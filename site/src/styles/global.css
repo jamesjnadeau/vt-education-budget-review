@@ -1123,3 +1123,11 @@ ul.journey-dotgrid-dots {
   color: var(--link);
 }
 
+
+/* A glossary definition linked from elsewhere (/explanations/vt-4-glossary/#cla): highlight it and keep it clear of the top edge. */
+article p[id]:target {
+  background: var(--accent-soft, rgba(255, 220, 120, 0.35));
+  scroll-margin-top: 1rem;
+  border-radius: 4px;
+  outline: 0.4rem solid var(--accent-soft, rgba(255, 220, 120, 0.35));
+}

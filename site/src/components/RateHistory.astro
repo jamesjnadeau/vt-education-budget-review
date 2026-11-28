@@ -10,6 +10,7 @@
  * A year with no figure is a gap (the line breaks) and is named in the
  * caption. Every value is printed beside its point.
  */
+import { glossaryHref, type GlossaryTerm } from '../lib/glossary.ts';
 import { myHref } from '../lib/years.ts';
 
 interface Props {
@@ -37,6 +38,10 @@ const tickCla = (v: number) => `${Math.round(v * 100)}%`;
 
 interface PanelSpec {
   id: 'rate' | 'cla';
+  /** The glossary entry the panel title links to. */
+  term: GlossaryTerm;
+  /** The question the link answers, for screen readers. */
+  what: string;
   title: string;
   values: { year: number; v: number | null }[];
   fmt: (v: number) => string;
@@ -49,8 +54,8 @@ interface PanelSpec {
 }
 
 const specs: PanelSpec[] = [
-  { id: 'rate', title: 'Homestead tax rate', values: series.map((p) => ({ year: p.year, v: p.rate })), fmt: fmtRate, tick: tickRate, minSpan: 0.2, showYears: false, height: 190 },
-  { id: 'cla', title: 'Common level of appraisal (CLA)', values: series.map((p) => ({ year: p.year, v: p.cla })), fmt: fmtCla, tick: tickCla, minSpan: 0.1, showYears: true, height: 225 },
+  { id: 'rate', term: 'homestead', what: 'What is a homestead tax rate?', title: 'Homestead tax rate', values: series.map((p) => ({ year: p.year, v: p.rate })), fmt: fmtRate, tick: tickRate, minSpan: 0.2, showYears: false, height: 190 },
+  { id: 'cla', term: 'cla', what: 'What is the common level of appraisal?', title: 'Common level of appraisal (CLA)', values: series.map((p) => ({ year: p.year, v: p.cla })), fmt: fmtCla, tick: tickCla, minSpan: 0.1, showYears: true, height: 225 },
 ];
 
 const panels = specs.map((spec) => {
@@ -115,7 +120,10 @@ const hasAny = panels.some((p) => p.known.length > 0);
     <div class="rate-history-scroll" tabindex="0" role="region" aria-label="Homestead tax rate and common level of appraisal charts (scroll sideways on narrow screens)">
       {panels.map((panel) => (
         <div class="rate-history-panel">
-          <p class="rate-history-panel-title">{panel.spec.title}</p>
+          <p class="rate-history-panel-title">
+            {panel.spec.title}
+            <a class="rate-history-what" href={`${base}${glossaryHref(panel.spec.term)}`} aria-label={`${panel.spec.what} Opens the glossary definition.`}>What is this?</a>
+          </p>
           {panel.known.length === 0 ? (
             <p class="blank-reason">None on file for this town.</p>
           ) : (
@@ -168,6 +176,12 @@ const hasAny = panels.some((p) => p.known.length > 0);
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text-muted);
+  }
+  .rate-history-what {
+    margin-left: 0.5rem;
+    font-size: 0.78rem;
+    font-weight: 400;
+    white-space: nowrap;
   }
   /* Narrow screens keep a readable size and scroll sideways instead of shrinking the text. */
   .rate-history-scroll {
