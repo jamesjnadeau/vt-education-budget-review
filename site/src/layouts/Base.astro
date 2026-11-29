@@ -1,7 +1,10 @@
 ---
 import '../styles/global.css';
 import PostHog from '../components/posthog.astro';
+import { getCollection } from 'astro:content';
 import { cfBeaconToken } from '../lib/analytics.ts';
+import { suggestEdit } from '../lib/suggest-edit.ts';
+import { CONFIG } from '../../../tools/src/config.ts';
 
 interface Props {
   title: string;
@@ -12,6 +15,15 @@ interface Props {
 const { title, description, feedHref } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const beaconToken = cfBeaconToken(import.meta.env);
+const explanationIds = (await getCollection('explanations')).map((e) => e.id);
+const edit = suggestEdit({
+  pathname: Astro.url.pathname,
+  title,
+  pageUrl: Astro.url.href,
+  repoUrl: CONFIG.repositoryUrl,
+  base,
+  explanationIds,
+});
 const modelingNav = [
   ['/model/', 'What-if tool'],
   ['/combiner/', 'Combine districts'],
@@ -81,6 +93,17 @@ const modelingNav = [
     <main id="main">
       <slot />
     </main>
+
+    <aside class="suggest-edit" aria-label="Suggest an edit">
+      <p>
+        See something wrong? <a href={edit.href} rel="noopener">Suggest an edit to this page.</a>
+      </p>
+      {
+        edit.generated && (
+          <p>These numbers come from AOE data and the model, so file an issue and we'll trace it to the source.</p>
+        )
+      }
+    </aside>
 
     <footer class="site-footer">
       <div class="inner">
