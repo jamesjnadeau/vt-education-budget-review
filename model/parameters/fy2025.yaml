@@ -370,23 +370,28 @@ parameters:
       verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5402.txt; awaiting human countersignature"
 
   tax.nonhomestead_base_rate:
-    value: null
+    value: 1.391
     unit: rate_per_100
     description: nonhomestead education property tax rate, before division by the statewide adjustment
     applies_to: all nonhomestead property
+    structural_note: >-
+      The FY2025 yield act overrides the codified $1.59 in 32 V.S.A. § 5402(a)(1)
+      for this year only. There is no statewide adjustment in FY2025, so the
+      billed nonhomestead rate is this figure divided by the town's CLA.
+      Cross-check, not the citation: the Tax Department's FY2025 rate table
+      (warehouse/tax-rates/fy2025.yaml) gives nonhomestead rate x CLA = 1.391 in
+      all 260 towns.
     citation:
       statute: "32 V.S.A. § 5402(a)(1)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05402"
+      session_law: "2024 Acts and Resolves No. 183 (H.887), Sec. 2(3)"
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf"
       quote: >-
-        The CURRENT text reads "$1.59 per $100.00 divided by the statewide
-        adjustment". That figure is set by the annual yield act and the snapshot
-        taken on 2026-07-29 reflects the rate in force at that date, not
-        necessarily the rate that governed FY2025. Left null rather than assumed:
-        read it off the FY2025 yield act.
+        For fiscal year 2025 only: (3) Notwithstanding 32 V.S.A. § 5402(a)(1) and
+        any other provision of law to the contrary, the nonhomestead property tax
+        rate shall be $1.391 per $100.00 of equalized education property value.
       verified: false
       verified_date: null
-      verified_by: null
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-29/act-2024-183-secs-2-25.txt; awaiting human countersignature"
 
   tax.spending_adjustment_floor:
     value: 1
@@ -430,24 +435,28 @@ parameters:
     description: share of capital reserve fund draws more than five years old counted toward the excess spending comparison
     applies_to: districts drawing on capital reserve funds more than five years old
     structural_note: >-
-      Excess spending was SUSPENDED for FY2025, so this multiplier is not
-      operative this year; it is recorded only so the calculation does not error
-      if a capital reserve figure is entered. Act 183 of 2024 reimplemented and
-      rebased the excess spending test beginning FY2026, adding this 150% capital
-      reserve add-on and an exclusion for pre-July-2024 bond principal and
-      interest (16 V.S.A. § 4001(6)(B)). See docs/excess-spending-threshold.md.
+      Excess spending was SUSPENDED for FY2025 (2022 Acts No. 127, Sec. 8(a);
+      the suspension's repeal, 2024 Acts No. 183, Sec. 19, takes effect July 1,
+      2025 under Sec. 25(b)), so this multiplier is not operative this year; it is
+      recorded only so the calculation does not error if a capital reserve figure
+      is entered. The 150 percent rule itself is old codified law in 24 V.S.A.
+      § 2804(b) (amended 1998, 2005, 2014), not new in Act 183. Act 183 restarted
+      and rebased the excess spending test from FY2026 and added the exclusion for
+      pre-July-2024 bond principal and interest (16 V.S.A. § 4001(6)(B)). See
+      docs/excess-spending-threshold.md.
     citation:
-      statute: "32 V.S.A. § 5401(12)"
-      session_law: "Act 183 of 2024"
-      source_url: "https://education.vermont.gov/data-and-reporting/financial-reports/excess-spending-threshold"
+      statute: "24 V.S.A. § 2804(b)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/24/077/02804"
       quote: >-
-        Agency of Education, Excess Spending Threshold Summary and Tax Rate Impact
-        (issued August 19, 2024): district per pupil spending includes "150% of
-        capital reserve funds more than 5-years old that were previously excluded
-        from excess spending per 24 V.S.A. § 2804 (b)."
+        If the Agency of Education determines that any amount in the reserve fund
+        has not been used for approved school capital construction within five
+        years after deposit into the fund, then 150 percent of that amount shall be
+        added to the district’s education spending in the then-current year for
+        purposes of calculating the excess spending penalty.
       verified: false
       verified_date: null
-      verified_by: null
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/24-vsa-2804.txt; awaiting human countersignature"
 
   tax.income_percentage_target:
     value: 0.02
