@@ -147,7 +147,7 @@ const shareCards = [
   <h2>How {page.name} fits in</h2>
 
   {/* --- Rate scale --- */}
-  <h3>Your town's tax rate, compared</h3>
+  <h3>Your town's tax rate</h3>
   {
     ratePct ? (
       <DotGrid
@@ -165,7 +165,7 @@ const shareCards = [
 
   {/* --- CLA scale --- */}
   <h3>
-    Your town's CLA, compared
+    Your town's CLA
     <GlossaryLink term="cla" aside what="What is the common level of appraisal?" />
   </h3>
   {
@@ -184,7 +184,7 @@ const shareCards = [
   }
 
   {/* --- Students scale --- */}
-  <h3>Your town's students, compared</h3>
+  <h3>Your town's students</h3>
   {
     studentsPct ? (
       <ScaleBar
@@ -197,7 +197,7 @@ const shareCards = [
   }
 
   {/* --- People scale --- */}
-  <h3>Your town's people, compared</h3>
+  <h3>Your town's census count</h3>
   {
     peoplePct ? (
       <ScaleBar
