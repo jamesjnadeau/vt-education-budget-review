@@ -103,11 +103,22 @@ describe('years that share a statutory basis agree', () => {
 });
 
 describe('year-specific provisions are not copied blindly', () => {
-  it('applies hold harmless in FY2025 and not afterwards', () => {
-    // § 4010(e) is "not in effect July 1, 2025-June 30, 2029". FY2025 ends the
-    // day before that window opens.
-    expect(sets.get(2025)?.parameters.get('membership.hold_harmless_applies')?.value).toBe(true);
-    expect(sets.get(2026)?.parameters.get('membership.hold_harmless_applies')?.value).toBe(false);
+  it('does not apply hold harmless in FY2025, FY2026 or FY2027', () => {
+    // 2022 Acts No. 127, Sec. 8(b): the § 4010(e) hold harmless provision "is
+    // suspended during fiscal years 2025–2029". The codified note now reads "not
+    // in effect July 1, 2024-June 30, 2029" (model/statute/2026-11-29/16-vsa-4010.txt).
+    for (const fy of [2025, 2026, 2027]) {
+      expect(sets.get(fy)?.parameters.get('membership.hold_harmless_applies')?.value, `FY${fy}`).toBe(false);
+    }
+  });
+
+  it('suspends the excess spending penalty in FY2025 only', () => {
+    // 2022 Acts No. 127, Sec. 8(a), repealed by 2024 Acts No. 183, Sec. 19
+    // effective July 1, 2025 (Sec. 25(b)). FY2026 on, the penalty applies.
+    expect(sets.get(2025)?.parameters.get('tax.excess_spending_suspended')?.value).toBe(true);
+    for (const fy of [2026, 2027]) {
+      expect(sets.get(fy)?.parameters.get('tax.excess_spending_suspended')?.value ?? false, `FY${fy}`).toBe(false);
+    }
   });
 
   it('carries the pre-repeal prekindergarten weight, including into FY2027', () => {

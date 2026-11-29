@@ -166,7 +166,11 @@ state average CLA) from the Department of Taxes, not a placeholder.
 ## What this means for the parameter files — checklist
 
 - **FY2025** (`fy2025.yaml`): threshold *suspended*. Do not enter a value that would compute
-  a threshold; the null records "the penalty did not apply."
+  a threshold; the null records "the penalty did not apply." The suspension itself is the
+  parameter `tax.excess_spending_suspended: true`, cited to 2022 Acts No. 127, Sec. 8(a),
+  whose repeal (2024 Acts No. 183, Sec. 19) takes effect July 1, 2025. While it is true,
+  `excessSpending` adds nothing and reads neither the threshold nor the average. Files
+  without it (FY2026 on) are not suspended.
 - **FY2026** (`fy2026.yaml`): enter `statewide_average_per_pupil = FY2026 threshold ÷ 1.18`
   once the FY2026 threshold is in hand (or `PPS_State(FY25) × NEEP_FY25→FY26`). Still null.
 - **FY2027** (`fy2027.yaml`): entered as **13958** (`= 16470 ÷ 1.18`), `verified: false`.

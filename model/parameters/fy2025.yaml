@@ -11,20 +11,18 @@ status: draft
 # and FY2025 runs from July 1, 2024 to June 30, 2025 -- so this is the FIRST
 # fiscal year the current weights govern. No amendment since has touched them.
 #
-# ONE THING DIFFERS FROM FY2026 AND FY2027, and it is not a copying decision:
+# TWO SUSPENSIONS GOVERN FY2025, both from 2022 Acts No. 127, Sec. 8
+# (snapshot model/statute/2026-11-29/act-2022-127-secs-8-30.txt):
 #
-#   HOLD HARMLESS APPLIES IN FY2025 AND ONLY IN FY2025. § 4010(e) is marked
-#   "not in effect July 1, 2025-June 30, 2029". FY2025 ends June 30, 2025, one
-#   day before that window opens, so the floor is in force for this year and
-#   switched off for FY2026 through FY2029.
+#   HOLD HARMLESS DOES NOT APPLY. Sec. 8(b) suspends § 4010(e) "during fiscal
+#   years 2025–2029". The codified note agrees: on 2026-11-29 it read "not in
+#   effect July 1, 2024-June 30, 2029". (On 2026-07-29 it read "July 1, 2025",
+#   and this file used to say the floor applied in FY2025 because of that.
+#   The enacted session law has said FY2025 all along.)
 #
-#   The engine implements this. computeWeightedMembership takes the prior year's
-#   weighted long-term membership and returns the floored figure, with the floor
-#   shown as its own step so the walkthrough can say plainly when a district's
-#   published membership is a statutory minimum rather than its computed one.
-#   In a year the floor is in force, an unknown prior year makes the result
-#   unknown rather than unfloored -- an unapplied floor and an absent one look
-#   identical in the output, so the engine declines instead of guessing.
+#   THE EXCESS SPENDING PENALTY DOES NOT APPLY. Sec. 8(a) suspends it for
+#   FY2024-FY2029. 2024 Acts No. 183, Sec. 19 repealed the suspension from July
+#   1, 2025, so it ends after FY2025. See tax.excess_spending_suspended.
 #
 # The prekindergarten weight is determinate here, as in FY2026: the contingent
 # repeal is effective July 1, 2026, which is two fiscal years after FY2025.
@@ -34,12 +32,11 @@ status: draft
 # ---------------------------------------------------------------------------
 
 note: >-
-  FY2025 weights read from statute text snapshotted in model/statute/2026-07-29/.
-  Identical to FY2026 except that the § 4010(e) hold harmless floor is IN FORCE
-  for this year. The engine applies it: a district that shrank by more than 3.5
-  percent is raised to 96.5 percent of its prior year figure. The
+  FY2025 weights read from statute text snapshotted in model/statute/2026-07-29/,
+  the same weights as FY2026. The § 4010(e) hold harmless floor and the excess
+  spending penalty are both suspended for FY2025 (2022 Acts No. 127, Sec. 8). The
   yields and nonhomestead rate are from the FY2025 yield act, 2024 Acts No. 183,
-  Sec. 2 (snapshot model/statute/2026-11-29/act-2024-183-secs-2-25.txt); there is
+  Sec. 2 (snapshot model/statute/2026-11-29/act-2024-183-secs-2-25.txt). There is
   no statewide adjustment until FY2026 (Sec. 25(b)). Entries whose verified_by
   says "awaiting human countersignature" still need a person's read.
 
@@ -100,22 +97,26 @@ parameters:
       verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4001.txt; awaiting human countersignature"
 
   membership.hold_harmless_applies:
-    value: true
+    value: false
     unit: boolean
     description: whether the hold harmless floor under § 4010(e) applies in this fiscal year
     applies_to: all school districts
+    structural_note: >-
+      Changed 2026-11-29 from true. The old reading went by the codified note as
+      it stood on 2026-07-29 ("not in effect July 1, 2025-June 30, 2029"). The
+      enacted session law suspends the floor from FY2025, and the codified note
+      now reads July 1, 2024.
     citation:
       statute: "16 V.S.A. § 4010(e)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      session_law: "2022 Acts and Resolves No. 127, Sec. 8(b)"
+      source_url: "https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf"
       quote: >-
-        "[Subsection (e) not in effect July 1, 2025-June 30, 2029.]" FY2025 runs
-        from July 1, 2024 to June 30, 2025 and so ends one day before that window
-        opens. The hold harmless floor is therefore in force for FY2025 and
-        switched off for FY2026 through FY2029.
+        (b) Suspension of hold harmless provision. Notwithstanding any provision
+        of law to the contrary, the hold harmless provision under 16 V.S.A. § 4010(e)
+        is suspended during fiscal years 2025–2029.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-11-29"
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshots in model/statute/2026-11-29/act-2022-127-secs-8-30.txt and model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
 
   membership.hold_harmless_floor:
     value: 0.965
@@ -430,6 +431,32 @@ parameters:
       verified: true
       verified_date: "2026-07-29"
       verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5401.txt; awaiting human countersignature"
+
+  tax.excess_spending_suspended:
+    value: true
+    unit: boolean
+    description: whether the excess spending penalty is suspended in this fiscal year
+    applies_to: all school districts
+    structural_note: >-
+      While this is true, the engine adds no excess spending: it does not
+      consult the threshold, the statewide average or the Act 183 adjustments.
+      Sec. 8(a) suspended the penalty for FY2024-FY2029. 2024 Acts No. 183,
+      Sec. 19 repealed it from July 1, 2025 (Sec. 25(b); snapshot
+      model/statute/2026-11-29/act-2024-183-secs-2-25.txt lines 42-43), so FY2025
+      is the last suspended year. A parameter file without this entry is not
+      suspended.
+    citation:
+      statute: "32 V.S.A. § 5401(12)"
+      session_law: "2022 Acts and Resolves No. 127, Sec. 8(a)"
+      source_url: "https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf"
+      quote: >-
+        (a) Suspension of excess spending penalty. Notwithstanding any provision
+        of law to the contrary, the excess spending penalty under 16 V.S.A.
+        § 4001(6)(B) and 32 V.S.A. § 5401(12) is suspended during fiscal years 2024–
+        2029.
+      verified: true
+      verified_date: "2026-11-29"
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshots in model/statute/2026-11-29/act-2022-127-secs-8-30.txt and model/statute/2026-11-29/act-2024-183-secs-2-25.txt; awaiting human countersignature"
 
   tax.excess_spending_capital_reserve_multiplier:
     value: 1.5
