@@ -16,7 +16,7 @@ import JourneyNext from '../../../../components/JourneyNext.astro';
 import DotGrid from '../../../../components/DotGrid.astro';
 import ScaleBar from '../../../../components/ScaleBar.astro';
 import Donut from '../../../../components/Donut.astro';
-import { glossaryHref } from '../../../../lib/glossary.ts';
+import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import RateHistory from '../../../../components/RateHistory.astro';
 
 export function getStaticPaths() {
@@ -89,19 +89,19 @@ const shareCards = [
   page.shares.district && {
     title: 'Your share of the school district',
     what: 'your school district',
-    help: undefined as string | undefined,
+    help: undefined as 'union' | undefined,
     share: page.shares.district,
   },
   page.shares.union && {
     title: 'Your share of the supervisory union',
     what: 'your supervisory union',
-    help: "A supervisory union is a group of nearby school districts that run their schools' business together.",
+    help: 'union' as const,
     share: page.shares.union,
   },
   page.shares.grouping && {
     title: 'Your share of your group',
     what: 'your group',
-    help: undefined as string | undefined,
+    help: undefined as 'union' | undefined,
     share: page.shares.grouping,
   },
 ].filter(Boolean) as { title: string; what: string; help: string | undefined; share: typeof page.shares.district & object }[];
@@ -127,10 +127,13 @@ const shareCards = [
     studentsLabel={studentsLabel(studentsSource)}
     peopleLabel="People (2020 Census)"
     rateHelp="The school tax rate for the home you live in."
-    studentsHelp="Public school students who live here (called ADM)."
     county={page.county}
     comparators={page.comparators}
-  />
+  >
+    <Fragment slot="students-help">
+      Public school students who live here (called <GlossaryLink term="adm">ADM</GlossaryLink>).
+    </Fragment>
+  </JourneyStats>
   {
     showsTownRateNotes(page.rate) && (
       <>
@@ -163,7 +166,7 @@ const shareCards = [
   {/* --- CLA scale --- */}
   <h3>
     Your town's CLA, compared
-    <a class="journey-what" href={`${base}${glossaryHref('cla')}`} aria-label="What is the common level of appraisal? Opens the glossary definition.">What is this?</a>
+    <GlossaryLink term="cla" aside what="What is the common level of appraisal?" />
   </h3>
   {
     claPct ? (
@@ -215,7 +218,11 @@ const shareCards = [
           return (
             <section class="journey-share">
               <h3>{c.title}</h3>
-              {c.help && <p class="journey-share-help">{c.help}</p>}
+              {c.help === 'union' && (
+                <p class="journey-share-help">
+                  A <GlossaryLink term="supervisoryUnion">supervisory union</GlossaryLink> is a group of nearby school districts that run their schools' business together.
+                </p>
+              )}
               {donuts.length > 0 ? (
                 <div class="journey-share-donuts">
                   {donuts.map((d) => <Donut fraction={d.fraction} caption={d.caption} />)}
@@ -236,7 +243,7 @@ const shareCards = [
       <div class="notice journey-no-group">
         <strong>The Vermont Learning Collaborative has not placed your school district in a group yet.</strong>
         <p>
-          Act 170 of 2026 lets the study's facilitators change the groups, and the Vermont
+          <GlossaryLink term="act170">Act 170 of 2026</GlossaryLink> lets the study's facilitators change the groups, and the Vermont
           Learning Collaborative publishes them. This journey stops at your supervisory union until your district
           has a group.
         </p>

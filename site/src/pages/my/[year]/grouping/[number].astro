@@ -9,6 +9,7 @@ import groupingsDoc from '../../../../generated/groupings.json';
 import { longDate } from '../../../../lib/groupings.ts';
 import { titleCase } from '../../../../lib/display.ts';
 import { rateRangeText } from '../../../../lib/rate-format.ts';
+import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import { groupRateReason, EXPLAIN } from '../../../../lib/rate-copy.ts';
 import JourneyStats from '../../../../components/JourneyStats.astro';
 
@@ -46,7 +47,7 @@ const preliminaryNote =
 
   <h1>Your group: {page.name}</h1>
   <p class="lede">
-    Act 170 divided Vermont's school districts into groups to plan how they'd work together.
+    <GlossaryLink term="act170">Act 170</GlossaryLink> divided Vermont's school districts into <GlossaryLink term="grouping">groups</GlossaryLink> to plan how they'd work together.
     The people in charge of the study later moved some districts into committees that meet now.
     Your town's district sits in one of those committees.
   </p>
@@ -54,7 +55,7 @@ const preliminaryNote =
   {
     page.rateRange.kind === 'value' ? (
       <dl class="facts">
-        <dt>Homestead tax rate (FY{year})</dt>
+        <dt>Homestead tax rate (FY{year}) <GlossaryLink term="homestead" aside what="What is a homestead tax rate?" /></dt>
         <dd>
           {rateRangeText(page.rateRange.value.low, page.rateRange.value.high)}{' '}
           Across{' '}

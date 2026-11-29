@@ -14,6 +14,7 @@
  */
 import { count } from '../lib/residents.ts';
 import { rateUnitFor, comparatorFigure } from '../lib/rate-format.ts';
+import GlossaryLink from './GlossaryLink.astro';
 import { EXPLAIN } from '../lib/rate-copy.ts';
 import type { Figure, Students, Comparators } from '../lib/journey.ts';
 
@@ -36,6 +37,7 @@ interface Props {
   peopleHelp?: string;
 }
 
+const hasStudentsHelp = Astro.slots.has('students-help');
 const { rate, students, people, rateLabel, studentsLabel, peopleLabel, county, comparators, showRate = true, rateHelp, studentsHelp, peopleHelp } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -77,7 +79,10 @@ const peopleCompare = comparators ? comparatorLine(comparators.people, county ??
 <div class="journey-stats">
   {showRate && (
   <article class="journey-stat">
-    <h3 class="journey-stat-heading">{rateLabel}</h3>
+    <h3 class="journey-stat-heading">
+      {rateLabel}
+      <GlossaryLink term="homestead" aside what="What is a homestead tax rate?" />
+    </h3>
     {rateHelp && <p class="journey-stat-help">{rateHelp}</p>}
     {
       rate.kind === 'value' ? (
@@ -106,7 +111,7 @@ const peopleCompare = comparators ? comparatorLine(comparators.people, county ??
 
   <article class="journey-stat">
     <h3 class="journey-stat-heading">{studentsLabel}</h3>
-    {studentsHelp && <p class="journey-stat-help">{studentsHelp}</p>}
+    {(studentsHelp || hasStudentsHelp) && <p class="journey-stat-help"><slot name="students-help">{studentsHelp}</slot></p>}
     {
       students.kind === 'sum'
         ? students.sum.kind === 'exact' ? (
