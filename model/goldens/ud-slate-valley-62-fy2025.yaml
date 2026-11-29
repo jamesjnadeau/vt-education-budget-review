@@ -1,0 +1,63 @@
+# Slate Valley Unified Union School District, FY2025: six towns, no Act 84 decrease.
+#
+# Proves: The plain chain: no transition decrease and, in FY2025, no excess spending.
+#
+# What the State published: $11,161.99 per weighted pupil (AOE) and a district
+# rate of 1.1283 (Tax Department). The FY2025 chain:
+#
+#   spending per pupil / property yield (2024 Acts No. 183, Sec. 2(1))
+#     11,161.99 / 9,893                                       = 1.128272
+#
+# Billed rates are the district rate / CLA (no statewide adjustment in FY2025).
+#
+# Spending and pupils: warehouse/aoe-edspend/fy2025.yaml, district row 64, town rows 52-57.
+# CLA and rates: intake/tax-rates/fy2025/FY25EdTaxRates_102424.xlsx.
+entity: ud/slate-valley-62
+fiscal_year: 2025
+
+source:
+  publisher: Vermont Agency of Education and Vermont Department of Taxes
+  document: >-
+    AOE EdSpend_LTWADM_FY26_FY25_FY24_FY23.xlsx, tab FY25 (Data Request #853;
+    warehouse/aoe-edspend/fy2025.yaml); Department of Taxes "FY2025 Education
+    Property Tax Rates", FY25EdTaxRates_102424.xlsx dated 2024-10-24
+    (intake/tax-rates/fy2025/)
+  url: https://tax.vermont.gov/document/fy2025-education-property-tax-rates
+  retrieved: "2026-11-28"
+  retrieved_by: Claude Code session, for James Nadeau
+
+inputs:
+  weighted_membership_published: 2355.43
+  education_spending: 26291291
+  # Excess spending is suspended in FY2025 (tax.excess_spending_suspended), so
+  # there is no statewide average to enter.
+  statewide_average_per_pupil: null
+  # Not on AOE's Act 84 worksheet, which lists only eligible districts, so no
+  # transition decrease (2024 Acts No. 84, Sec. 3(f)).
+  act84_transition:
+    fy2025_rate_decrease: 0
+    source: >-
+      not listed in AOE "FY25 to FY29 Act 127 Tax Rate Discount by District",
+      2024-02-08, which lists only districts eligible for a discount
+      (intake/aoe-guidance/2024-02-08-act-84-tax-rate-discount/)
+  towns:
+    - { town: town/benson, cla: 0.7268 }
+    - { town: town/castleton, cla: 0.7002 }
+    - { town: town/fair-haven, cla: 0.8585 }
+    - { town: town/hubbardton, cla: 0.6803 }
+    - { town: town/orwell, cla: 1.1544 }
+    - { town: town/west-haven, cla: 0.7014 }
+
+expected:
+  per_weighted_pupil: 11161.99
+  equalized_homestead_rate: 1.1283
+  town_rates:
+    - { town: town/benson, billed_rate: 1.5524 }
+    - { town: town/castleton, billed_rate: 1.6114 }
+    - { town: town/fair-haven, billed_rate: 1.3143 }
+    - { town: town/hubbardton, billed_rate: 1.6585 }
+    - { town: town/orwell, billed_rate: 0.9774 }
+    - { town: town/west-haven, billed_rate: 1.6086 }
+
+tolerance:
+  rates: 0.0001
