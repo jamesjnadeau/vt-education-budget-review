@@ -45,6 +45,7 @@ describe('faq entries', () => {
     expect(words).toBeGreaterThanOrEqual(80);
     expect(words).toBeLessThanOrEqual(150);
     for (const tag of tagsIn(e.body)) expect(ALLOWED_TAGS).toContain(tag);
+    expect(e.body).not.toContain('<!');
     expect(e.sources.length).toBeGreaterThanOrEqual(1);
     for (const s of e.sources) expect(s.url).toMatch(/^https:\/\//);
     expect(e.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);

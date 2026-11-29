@@ -23,9 +23,7 @@ export const GLOSSARY_TERMS = {
   grandList: 'Grand list',
   nonHomestead: 'Non-homestead',
   perPupilSpending: 'Per pupil spending',
-  propertyTaxCredit: 'Property tax credit',
   reappraisal: 'Reappraisal',
-  townMeetingDay: 'Town Meeting Day',
   weightedCount: 'Weighted student count',
   yield: 'Yield',
 } as const;

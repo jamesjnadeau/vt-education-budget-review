@@ -121,7 +121,8 @@ Held back for later: pupil weights; where the non-property money comes from.
 - `excess-spending`: for fiscal year 2027 (July 1, 2026 to June 30, 2027) the threshold is
   $16,470 per pupil (118% of the fiscal year 2025 average, adjusted for inflation). Spending
   above it is counted twice in the rate calculation. Payments on bonds approved before
-  July 1, 2024 are excluded.
+  July 1, 2026 are excluded (Act 169 of 2026; the Tax FAQ still says 2024). The answer also
+  says the line drops to 115.5% for fiscal year 2028.
 - `act-73`: Act 170 of 2026 replaced Act 73's State-directed redistricting with district-led
   merger committees. They meet from October 2026, report by September 2027, voters decide in
   March 2028, and approved mergers take effect for the 2029-2030 school year. The foundation

@@ -75,7 +75,13 @@ const checked = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00Z`));
       const items = () => Array.from(document.querySelectorAll('details.faq-item'));
       function openTarget() {
         if (!location.hash) return;
-        const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return;
+        }
+        const el = document.getElementById(id);
         if (el && el.tagName === 'DETAILS') {
           el.open = true;
           el.scrollIntoView();
@@ -90,7 +96,6 @@ const checked = (iso: string) => dateFmt.format(new Date(`${iso}T00:00:00Z`));
         const sync = () => {
           const allOpen = items().every((d) => d.open);
           button.textContent = allOpen ? 'Close all' : 'Open all';
-          button.setAttribute('aria-expanded', String(allOpen));
         };
         button.addEventListener('click', () => {
           const open = !items().every((d) => d.open);

@@ -33,6 +33,7 @@ Short names used below:
 - Claimed on Form HS-122 Section B plus Schedule HI-144, due with the income tax return (generally April 15). Maximums: $5,600 education, $2,400 municipal. (PTC)
 - The credit appears on the bill as the "Education State Payment"; the State pays it to the town. (TaxBill)
 - The rate shown on a bill is before the credit: "Your total Education Property Tax, before any property tax credit is subtracted." (TaxBill)
+- Scheduled replacement: "The homestead exemption will replace the existing education property tax credit", taking effect "alongside the foundation formula and statewide education property tax in 2029-2030." (AOE-ET)
 - Question wording: unchanged. Read more: vt-2, Part 6.
 
 ## credit-lag
@@ -41,7 +42,8 @@ Short names used below:
 - "If the tax rates in your town change a lot, your property substantially changes in value, or your income situation changes, you will have to wait a year to get the property tax credit that reflects those changes because the credit is based on the prior year." (TaxFAQ)
 - The credit lands on the following year's bill as "Education State Payments." (TaxFAQ)
 - The income limit is recalculated each year and "When property appreciates faster than income ... this causes the upper income eligibility limit to decrease"; credits phase out near the limit. (TaxFAQ) The limit fell from $128,000 (2023) to $115,000 (2024) to $115,400 (2025). (PTC)
-- Combined: TaxFAQ + PTC. Question wording: unchanged. Read more: vt-2, Part 6.
+- The planned exemption is meant to eliminate "the one-year delay associated with the current system." (AOE-ET)
+- Combined: TaxFAQ + PTC + AOE-ET. Question wording: unchanged. Read more: vt-2, Part 6.
 
 ## tax-up-budget-flat
 
@@ -56,8 +58,10 @@ Short names used below:
 
 - "for the 2026-2027 school year (FY27) the per pupil spending amount that triggers the penalty is $16,470. This figure is calculated as 118% of the average FY25 Vermont per pupil spending then adjusted for inflation to FY27." (TaxFAQ)
 - Example: $17,000 approved → $530 over → $17,530 used in the rate calculation ("double counted"). (TaxFAQ)
-- "Bond payments for bonds approved prior to July 1, 2024, are excluded from the penalty calculation." (TaxFAQ)
-- **Conflict:** vt-2 Part 4 says "This year's law walks it down to 115.5 percent, then 114.5 percent." The TaxFAQ describes the fiscal year 2027 threshold as 118%. Not edited; flagged in the PR.
+- TaxFAQ says bonds approved before July 1, 2024 are excluded, but that is out of date: "Under Act 169, bond payments for bonds approved by voters prior to July 1, 2026, will not be included in excess spending calculations." (AOE-ET) The answer uses 2026.
+- Schedule: "Fiscal Year 2027: 118% / Fiscal Year 2028: 115.5% / ... / Fiscal Year 2032 and thereafter: 112.5%" (AOE-ET, Act 169 of 2026). This agrees with vt-2 Part 4 ("walks it down to 115.5 percent, then 114.5 percent"), so there is no conflict.
+- Name: TaxFAQ calls it the "excess spending penalty"; AOE-ET calls the line the "excess spending threshold".
+- Combined: TaxFAQ + AOE-ET.
 - Question wording: unchanged. Read more: vt-2, Part 4.
 
 ## budget-fails
@@ -107,7 +111,8 @@ Short names used below:
 ## read-the-rate
 
 - Rates are per $100 of property value; tax = rate × value ÷ 100 (TaxFAQ's reappraisal example: "Actual Rate x Value / 100").
-- Rounded to the 4th decimal (e.g. $1.7211). (Muni-FAQ)
+- Education rates are rounded at the 4th decimal (e.g. $1.7211); towns "may continue to round the municipal rate". (Muni-FAQ)
+- Households with income under $47,000 can also get a municipal credit, shown as "Municipal State Payment" in the municipal column. (TaxFAQ)
 - The bill has an education column and a municipal column; the education total is shown "before any property tax credit is subtracted"; the Education State Payment is the credit; net total = municipal + education − state payment. (TaxBill)
 - The final rate is the district rate divided by CLA ÷ SA. (TaxFAQ)
 - Combined: TaxBill + TaxFAQ + Muni-FAQ. Question wording: unchanged. Read more: vt-2, "Putting it together".
@@ -123,7 +128,8 @@ Short names used below:
 
 - Renters don't receive an education property tax bill; the landlord's rental property is taxed at the nonhomestead rate (TaxBill: rental use shows as nonhomestead). Whether a landlord passes the tax on in rent is not stated by any source, so the answer doesn't claim it.
 - "The Renter Credit is a refundable tax credit for Vermont renters, based on income." Eligibility: lived in Vermont all of the past year, rented at least six months, income at or below the limit (65% of county median by family size), not someone's dependent. (Renter)
-- Credit amount: 10% of HUD fair market rent for your family size and county. Claims due April 15; final date accepted October 15, with no late filings. (Renter)
+- Credit amount: 10% of HUD fair market rent for your family size and county. (Renter)
+- Dates: the page's table says "Due Date April 15, 2026 / Final Date Accepted October 15, 2026", while its text says "Renter Credit claims are due October 15; we do not accept late filings." The answer follows the table (file by April 15; nothing accepted after October 15).
 - Combined: Renter + TaxBill. Question wording: unchanged. Read more: glossary, Non-homestead.
 
 ## act-73
@@ -132,5 +138,6 @@ Short names used below:
 - "Act 170 shifts away from the state-directed redistricting process established in Act 73 and establishes a district-led merger process." Every district must take part in a merger committee; "Voters in each district will have final say." (AOE-ET)
 - "Merger committees will begin meeting by October 2026 and will provide recommendations by September 2027. Any recommended mergers will be voted on in March 2028 and, if approved, will go into effect for the 2029-2030 school year." (AOE-ET)
 - Foundation formula: "July 1, 2029: Foundation Formula Takes Effect — Assuming contingencies are met"; the Legislature must first enact legislation on CTE, special education funding, sparsity and more. (AOE-ET)
-- School closure: none of the sources says these laws close schools. AOE-ET lists "class size minimums" among the laws' components; vt-3 says "Act 170 does not close a school." The answer says closure decisions are not made by these laws and stay with districts and voters.
-- Combined: AOE-ET + vt-3. Question wording: changed per owner to "What do Act 73 and Act 170 change, and will my school close or merge?" Read more: vt-3.
+- Conditions for the formula include CTE, special education funding, secondary student weighting, geographic cost differences, pre-K funding, and legacy contracts and debt. (AOE-ET)
+- Closure: no source says whether the laws close schools. AOE-ET lists "class size minimums" and a process for "eligible school districts" (not merged by July 1, 2028), where "the General Assembly ... will have final authority." So the answer makes no closure claim, and says what happens to any one school is not settled.
+- Combined: AOE-ET only (the answer no longer leans on vt-3). Question wording: changed per owner to "What do Act 73 and Act 170 change, and will my school close or merge?" Read more: vt-3.
