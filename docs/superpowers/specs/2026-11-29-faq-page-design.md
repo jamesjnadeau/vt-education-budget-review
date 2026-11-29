@@ -1,6 +1,6 @@
 # FAQ page — design
 
-Status: draft for review (2026-11-29)
+Status: draft for review (2026-11-29), revised to approach B
 
 ## Intent
 
@@ -18,60 +18,97 @@ credit) move to the new page, reworded as "what is it for" questions.
   and official FAQs (the Tax Department and Burlington/GRCSU budget FAQs).
 - Every answer is checked against a primary source (Vermont Tax Department, AOE, Joint
   Fiscal Office, or statute) and names that source.
+- An easy-to-scan page (expandable questions) that search engines can read (each question in
+  a real heading, a link to every question, structured data).
 - The owner reviews every question and answer in the PR before it reaches `main`.
 
 ## Non-goals
 
 - No per-town figures on the FAQ. It answers general questions, and the `/my/` pages hold
   the numbers.
-- No accordion or collapsible UI, and no schema.org FAQ markup (it can be added later).
 - No changes to the four explanation pieces or the glossary.
+- No search box or filter on the page (12 questions don't need one).
 
 ## Anti-goals
 
 - An answer that is out of date under Act 73 (2025), or that states a figure without a source.
 - Taking sides. Answers describe how the system works, not whether it is good or what to vote.
 - Jargon without a definition. The first mention of a glossary term links to the glossary.
+- A link from a `/my/` page that lands on a collapsed, closed question.
 
 ## Approaches considered
 
-- **A. Markdown file rendered on `/faq/` (chosen).** `site/src/copy/faq.md` is rendered by
-  `site/src/pages/faq/index.astro` inside an `<article>`, the same way as Who made this. It
-  is easy to edit and to review in a PR. Its trade-off is that FAQ markup for search engines
-  would mean a second copy of the questions.
-- **B. Questions as structured data in the page.** This would allow collapsible rows and FAQ
-  markup, but the answers would be HTML inside code, which is hard to edit or review.
+- **A. Markdown file rendered on `/faq/`.** This was the easiest to edit and review, but
+  structured data would need a second copy of the questions, and expandable rows would mean
+  raw HTML in the Markdown.
+- **B. Questions as structured data (chosen).** One typed list holds each question's id,
+  question, answer, read-more link and sources. The page renders it as expandable rows, and
+  the same list produces the FAQPage structured data, so the two can't drift apart. The cost
+  is that answers are HTML strings inside code, so editing an answer means editing a `.ts` file.
 - **C. A fifth explanation piece.** This doesn't match "a page called FAQ". It would sit in
   the list beside the pieces it links to, and every edit would show up in RSS.
 
-The owner picked A.
+The owner first picked A, then switched to B for the UI and searchability.
 
 ## Decided
 
-- **Answer shape (owner's pick):** one bold sentence that answers the question, then 80–150
-  words, then a "Read more" link to the relevant explanation piece or glossary entry, then
-  a "Source:" line.
+- **Answer shape:** one bold sentence that answers the question, then 80–150 words, then a
+  "Read more" link to the relevant explanation piece or glossary entry, then a "Sources:" line.
 - **Moved notes:** "What is the common level of appraisal (CLA) for?" and "What is the
   property tax credit for?". Both are removed from `/explanations/`, which gets one line
   pointing to the FAQ.
-- **Links:** `EXPLAIN.cla` / `EXPLAIN.credit` in `site/src/lib/rate-copy.ts` point at the FAQ
-  heading ids. The ids are auto-generated from the heading text, and the build is checked to
-  make sure they exist. `rate-copy.test.ts` is updated to match.
+
+## Build (builder's calls, made by Claude; owner to check)
+
+- **Data:** `site/src/lib/faq.ts` exports `FAQ: FaqEntry[]` with `{ id, question, short, body,
+  readMore: { href, label }, sources: { label, url }[] }`. `short` is plain text. `body` is a
+  small HTML string limited to `p`, `a`, `strong`, `em`, `ul`, `li` (the same set allowed in
+  structured-data answers). Glossary links are built with `glossaryHref()` from `glossary.ts`,
+  so a renamed glossary term fails a test instead of leaving a dead link.
+- **Stable ids:** hand-picked short ids (`cla`, `property-tax-credit`, `budget-fails`, …),
+  not ids generated from the heading text, so a reworded question keeps its links working.
+  `EXPLAIN.cla` / `EXPLAIN.credit` become `/faq/#cla` and `/faq/#property-tax-credit`.
+- **Page:** `site/src/pages/faq/index.astro`. At the top, an intro line and a list of the
+  questions linking to each one. Then each question is a `<details id=…>`, with the question
+  as an `<h2>` inside the `<summary>`, the bold `short` line, the `body` (`set:html`), then
+  read-more and sources. All rows start closed. An "Open all" / "Close all" button is added
+  by script, so without JavaScript every row still works on its own.
+- **Linking to a question:** a small inline script opens the `<details>` whose id matches the
+  page address (on load and whenever that changes) and scrolls it into view, so the
+  `/my/` links land on an open answer. Without JavaScript the link still scrolls to the
+  closed question.
+- **Structured data:** a `FAQPage` JSON-LD block in the `head` slot of `Base.astro` (it already
+  has one), built from the same list with `short` + `body` as the answer text.
+  **Caveat:** Google stopped showing FAQ dropdowns in search results for most sites in August
+  2023, and on 7 May 2026 stopped showing them for anyone. The markup will not produce a
+  dropdown in Google. It still gives Bing and AI answer tools clean question/answer pairs,
+  and it costs almost nothing because it is generated from the same list. Searchability
+  mostly comes from real `<h2>` questions, the anchors and a good page title and description.
+  Google does index text inside closed `<details>`.
+- **Styling:** a new `.faq` block in `global.css` using the existing variables (`--surface`,
+  `--border`, `--accent`, `--text-muted`), with a marker that rotates when a row opens.
+  Nothing shared is renamed.
+- **Tests:** `site/src/lib/faq.test.ts` checks that ids are unique and URL-safe, that
+  `EXPLAIN` targets exist as FAQ ids, that each `body` is 80–150 words, that each entry has at
+  least one source with an `https` URL, that `body` uses only the allowed tags, and that the
+  JSON-LD builder outputs every entry. `rate-copy.test.ts` is updated for the new paths.
 
 ## The 12 questions (proposed wording, owner to review)
 
-1. What is the common level of appraisal (CLA) for? *(moved)*
-2. What is the property tax credit for? *(moved)*
-3. Why did my school tax go up when our budget barely changed?
-4. If voters reject the school budget, what happens next?
-5. Does my school tax money go to the State or stay in my town?
-6. Does a town reappraisal raise my school taxes?
-7. Why do second homes and businesses pay a different rate?
-8. Do I need to file a homestead declaration, and what if I miss it?
-9. How do I read "$1.50 per $100" and work out my own bill?
-10. Why do some well-off towns have low school tax rates?
-11. Do renters pay school taxes?
-12. What does Act 73 change, and will my school close or merge?
+| id | Question |
+|----|----------|
+| `cla` | What is the common level of appraisal (CLA) for? *(moved)* |
+| `property-tax-credit` | What is the property tax credit for? *(moved)* |
+| `tax-up-budget-flat` | Why did my school tax go up when our budget barely changed? |
+| `budget-fails` | If voters reject the school budget, what happens next? |
+| `where-money-goes` | Does my school tax money go to the State or stay in my town? |
+| `reappraisal` | Does a town reappraisal raise my school taxes? |
+| `nonhomestead` | Why do second homes and businesses pay a different rate? |
+| `homestead-declaration` | Do I need to file a homestead declaration, and what if I miss it? |
+| `read-the-rate` | How do I read "$1.50 per $100" and work out my own bill? |
+| `low-rate-towns` | Why do some well-off towns have low school tax rates? |
+| `renters` | Do renters pay school taxes? |
+| `act-73` | What does Act 73 change, and will my school close or merge? |
 
 Held back for later: pupil weights; where the non-property money comes from.
 
@@ -80,11 +117,12 @@ Held back for later: pupil weights; where the non-property money comes from.
 - `*.vermont.gov` sources are fetched only with `npm run vt:fetch` (AGENT.md).
 - Facts describe the system as it stands for fiscal year 2027 (July 1, 2026 to June 30, 2027)
   and spell out dates rather than "FY".
-- The usual site checks: `site` build + `check`, root `typecheck` and `vitest`.
+- The usual site checks: `site` build + `check`, root `typecheck` and `vitest`. The built page
+  is checked in a browser at desktop and phone widths, including a `/my/` link opening `#cla`.
 
 ## Left to the builder
 
 - The exact wording of each answer, and which explanation piece each one links to.
 - Whether a source changes the question itself (e.g. if the renter credit has been folded
-  into another program, question 11 is reworded and the change is noted in the PR).
+  into another program, the `renters` question is reworded and the change is noted in the PR).
 - Where the "see the FAQ" line sits on `/explanations/`.
