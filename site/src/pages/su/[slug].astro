@@ -11,6 +11,8 @@ import groupings from '../../generated/groupings.json';
 import { buildJourney } from '../../lib/journey.ts';
 import { entityLabel, isOutOfState, operatorHref, slugTail, titleCase } from '../../lib/display';
 import { ROWS, count, sumCells, type Sum, type TownYear, type Year } from '../../lib/residents';
+import { githubFileUrl, intakeFilePath } from '../../lib/repo-files.ts';
+import { CONFIG } from '../../../../tools/src/config.ts';
 
 interface AdmGapEntry {
   input: string;
@@ -374,7 +376,20 @@ const homesteadRows = Object.entries(homesteadYears)
                   )}
                 </td>
                 <td>
-                  {c.warehouseFile ? <code>{c.warehouseFile}</code> : c.intakeFiles.join(', ') || '—'}
+                  {c.warehouseFile ? (
+                    <a href={githubFileUrl(c.warehouseFile, CONFIG.repositoryUrl)}>
+                      <code>{c.warehouseFile}</code>
+                    </a>
+                  ) : c.intakeFiles.length > 0 ? (
+                    c.intakeFiles.map((f, i) => (
+                      <>
+                        {i > 0 && ', '}
+                        <a href={githubFileUrl(intakeFilePath(c.entity, c.fiscalYear, f), CONFIG.repositoryUrl)}>{f}</a>
+                      </>
+                    ))
+                  ) : (
+                    '—'
+                  )}
                 </td>
               </tr>
             ))}
