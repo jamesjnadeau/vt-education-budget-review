@@ -87,19 +87,19 @@ function shareDonuts(
 
 const shareCards = [
   page.shares.district && {
-    title: 'Your share of the school district',
+    title: 'Census share of the school district',
     what: 'your school district',
     help: undefined as 'union' | undefined,
     share: page.shares.district,
   },
   page.shares.union && {
-    title: 'Your share of the supervisory union',
+    title: 'Census share of the supervisory union',
     what: 'your supervisory union',
     help: 'union' as const,
     share: page.shares.union,
   },
   page.shares.grouping && {
-    title: 'Your share of your group',
+    title: 'Census share of your group',
     what: 'your group',
     help: undefined as 'union' | undefined,
     share: page.shares.grouping,
