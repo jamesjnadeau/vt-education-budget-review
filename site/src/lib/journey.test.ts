@@ -381,6 +381,18 @@ describe('buildJourney for a chosen fiscal year', () => {
     return inputs;
   }
 
+  it('ranks towns by common level of appraisal, lowest first, leaving out towns without one', () => {
+    const inputs = withYears();
+    const year = inputs.years!.years.find((y) => y.fiscal_year === 2024)!;
+    year.towns['town/shared-a'] = { ...year.towns['town/shared-a']!, cla: 0.9 };
+    year.towns['town/shared-b'] = { ...year.towns['town/shared-b']!, cla: 0.7 };
+    year.towns['town/alone'] = { ...year.towns['town/alone']!, cla: 1.1 };
+    const j = buildJourney(inputs, 2024);
+    expect(j.claOrder.map((t) => [t.slug, t.cla])).toEqual([['shared-b', 0.7], ['shared-a', 0.9], ['alone', 1.1]]);
+    expect(j.towns['shared-a']?.claScale).toMatchObject({ kind: 'value', value: { of: 3 } });
+    expect(j.towns['shared-c']?.claScale.kind).toBe('blank');
+  });
+
   it('reads each year its own rates, order and comparison', () => {
     const y24 = buildJourney(withYears(), 2024);
     const y26 = buildJourney(withYears(), 2026);

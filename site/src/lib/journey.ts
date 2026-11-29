@@ -77,6 +77,8 @@ export interface TownPage {
   county: string | null;
   rate: Figure<number>;
   rateScale: Figure<Percentile>;
+  /** Where the town's common level of appraisal falls among all towns with one. */
+  claScale: Figure<Percentile>;
   students: Students;
   studentsScale: Figure<Percentile>;
   people: Figure<number>;
@@ -179,6 +181,8 @@ export interface Journey {
   townList: { slug: string; name: string }[];
   /** Every town with a published rate, lowest rate first (ties by name): one entry per dot in the rate comparison. */
   rateOrder: { slug: string; name: string; rate: number }[];
+  /** Every town with a common level of appraisal, lowest first (ties by name): one entry per dot in the CLA comparison. */
+  claOrder: { slug: string; name: string; cla: number }[];
 }
 
 const SY25 = 'SY25';
@@ -267,6 +271,8 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
     return sum.kind === 'exact' ? sum.value : null;
   };
 
+  const claOf = (slug: string): number | null => record.towns[slug]?.cla ?? null;
+  const claPool = activeTowns.map((t) => claOf(t.slug)).filter((v): v is number => v !== null);
   const ratePool = activeTowns.map((t) => rateOf(t.slug)).filter((v): v is number => v !== null);
   const peoplePool = activeTowns.map((t) => peopleOf(t.slug)).filter((v): v is number => v !== null);
   const studentPool = activeTowns
@@ -433,6 +439,7 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
           ? { kind: 'blank', why: 'missing_input', reason: 'the state did not publish a homestead rate for this town.' }
           : { kind: 'value', value: rate },
       rateScale: scale(rate, ratePool),
+      claScale: scale(claOf(town.slug), claPool),
       students: townStudents,
       studentsScale: scale(exactStudentValue(town.slug), studentPool),
       people:
@@ -580,5 +587,9 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       .map((t) => ({ slug: slugTail(t.slug), name: titleCase(t.name), rate: rateOf(t.slug) }))
       .filter((t): t is { slug: string; name: string; rate: number } => t.rate !== null)
       .sort((a, b) => a.rate - b.rate || a.name.localeCompare(b.name)),
+    claOrder: activeTowns
+      .map((t) => ({ slug: slugTail(t.slug), name: titleCase(t.name), cla: claOf(t.slug) }))
+      .filter((t): t is { slug: string; name: string; cla: number } => t.cla !== null)
+      .sort((a, b) => a.cla - b.cla || a.name.localeCompare(b.name)),
   };
 }
