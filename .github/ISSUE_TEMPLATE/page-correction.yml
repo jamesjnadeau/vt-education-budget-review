@@ -1,0 +1,49 @@
+name: Report a problem on a page
+description: >-
+  Something on a page of the site is wrong or unclear. Say what and, if you
+  can, what it should say.
+title: 'Page correction: '
+labels: [page-correction]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Thanks for flagging this. A person reads every report, and nothing
+        changes on the site until it has been checked against the source. You
+        do not need to know where the number comes from; just tell us what you
+        saw.
+
+  - type: input
+    id: page_url
+    attributes:
+      label: Page
+      description: The page you were on. Prefilled from the site; leave it as it was.
+      placeholder: https://vermont-school-budgets.org/su/addison-central/
+    validations:
+      required: true
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What looks wrong?
+      description: The sentence, number or chart, and what is off about it.
+    validations:
+      required: true
+
+  - type: textarea
+    id: should_say
+    attributes:
+      label: What should it say, and where is that published?
+      description: >-
+        If you know the right answer, say so and say where you found it. If you
+        only know that it looks off, write that.
+    validations:
+      required: true
+
+  - type: input
+    id: source_url
+    attributes:
+      label: Link to the source (optional)
+      description: A budget document, AOE page or statute that shows the right figure.
+    validations:
+      required: false

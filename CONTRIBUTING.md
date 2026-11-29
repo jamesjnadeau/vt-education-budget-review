@@ -52,7 +52,14 @@ open a pull request, and CI tells you what the `provenance.yaml` still needs.
 
 ## Reporting an error
 
-Open an issue. Errors get fixed in public: the correction is a commit, and it shows up in the
+Every page on the site ends with "See something wrong? Suggest an edit to this page." For pages
+written by hand and for the explanations, it opens that file in GitHub's web editor, so you can
+fix the wording and submit it as a pull request. For pages generated from data (supervisory
+unions, towns, groupings, and the `/my/` pages) it opens a pre-filled issue form instead, because
+a wrong number usually comes from the source data, not the page template. The mapping lives in
+`site/src/lib/suggest-edit.ts`.
+
+You can also open an issue directly. Errors get fixed in public: the correction is a commit, and it shows up in the
 changelog alongside everything else. A record of having been wrong and then correcting it is an
 asset, not something to be quietly edited away.
 
