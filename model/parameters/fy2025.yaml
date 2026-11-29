@@ -38,8 +38,10 @@ note: >-
   Identical to FY2026 except that the § 4010(e) hold harmless floor is IN FORCE
   for this year. The engine applies it: a district that shrank by more than 3.5
   percent is raised to 96.5 percent of its prior year figure. The
-  annually set yields and statewide adjustment are historical and should be
-  filled in from the FY2025 yield act. Awaiting human countersignature.
+  yields and nonhomestead rate are from the FY2025 yield act, 2024 Acts No. 183,
+  Sec. 2 (snapshot model/statute/2026-11-29/act-2024-183-secs-2-25.txt); there is
+  no statewide adjustment until FY2026 (Sec. 25(b)). Entries whose verified_by
+  says "awaiting human countersignature" still need a person's read.
 
 # Published determinations the formula consumes, kept separate from the
 # statutory parameters below. The what-if tool offers the value of any entry
@@ -389,9 +391,9 @@ parameters:
         For fiscal year 2025 only: (3) Notwithstanding 32 V.S.A. § 5402(a)(1) and
         any other provision of law to the contrary, the nonhomestead property tax
         rate shall be $1.391 per $100.00 of equalized education property value.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-29/act-2024-183-secs-2-25.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-11-29"
+      verified_by: James Nadeau
 
   tax.spending_adjustment_floor:
     value: 1
@@ -454,9 +456,9 @@ parameters:
         years after deposit into the fund, then 150 percent of that amount shall be
         added to the district’s education spending in the then-current year for
         purposes of calculating the excess spending penalty.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/24-vsa-2804.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-11-29"
+      verified_by: James Nadeau
 
   tax.income_percentage_target:
     value: 0.02
@@ -480,36 +482,41 @@ parameters:
   # lookup someone owes, not a wait. Do not copy them from another year.
 
   yield.property_dollar_equivalent:
-    value: 9846
+    value: 9893
     unit: usd_per_pupil
     description: property dollar equivalent yield -- per pupil education spending producing a $1.00 homestead rate
     applies_to: all homestead property
+    structural_note: >-
+      Corrected 2026-11-29 from 9846, which did not match the Act. Cross-check:
+      spending per pupil / district rate is about 9,893 for 20 of the 60 town
+      districts in the FY2025 AOE and Tax Department tables, and 9,846 for none.
     citation:
       statute: "32 V.S.A. § 5401(15)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      session_law: "2024 Acts and Resolves No. 183 (H.887), Sec. 2(1)"
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf"
       quote: >-
-        Definition at § 5401(15). The FY2025 amount was set by the FY2025 yield act
-        and has not been transcribed here. It is a published historical figure --
-        look it up rather than carrying another year's forward.
+        For fiscal year 2025 only: (1) Pursuant to 32 V.S.A. § 5402b(b), the
+        property dollar equivalent yield shall be $9,893.00.
       verified: true
-      verified_date: "2026-08-01"
+      verified_date: "2026-11-29"
       verified_by: James Nadeau
 
   yield.income_dollar_equivalent:
-    value: 10060
+    value: 10110
     unit: usd_per_pupil
     description: income dollar equivalent yield -- per pupil education spending producing a 2.0 percent income percentage
     applies_to: homesteads claiming an income adjustment
+    structural_note: >-
+      Corrected 2026-11-29 from 10060, which did not match the Act.
     citation:
       statute: "32 V.S.A. § 5401(16)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      session_law: "2024 Acts and Resolves No. 183 (H.887), Sec. 2(2)"
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf"
       quote: >-
-        Definition at § 5401(16). The FY2025 amount was set by the FY2025 yield act
-        and has not been transcribed here.
+        For fiscal year 2025 only: (2) Pursuant to 32 V.S.A. § 5402b(b), the
+        income dollar equivalent yield shall be $10,110.00.
       verified: true
-      verified_date: "2026-08-01"
+      verified_date: "2026-11-29"
       verified_by: James Nadeau
 
   tax.statewide_adjustment:
@@ -519,12 +526,13 @@ parameters:
     applies_to: every municipality
     citation:
       statute: "32 V.S.A. § 5401(17)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      session_law: "2024 Acts and Resolves No. 183 (H.887), Sec. 25(b)"
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf"
       quote: >-
-        There was no statewide adjustment in 2025
+        (b) Secs. 13a–16 (CLA effect on tax rates and statewide adjustment) and
+        19 (repeal of excess spending suspension) shall take effect July 1, 2025.
       verified: true
-      verified_date: "2026-08-02"
+      verified_date: "2026-11-29"
       verified_by: James Nadeau
 
   # --- Act 127 tax rate transition (2024 Acts No. 84, Sec. 3) -----------------

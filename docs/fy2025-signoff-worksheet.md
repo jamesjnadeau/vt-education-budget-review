@@ -31,6 +31,17 @@ Nothing below is a signature. The record is `model/parameters/fy2025.yaml`. It s
 
 Tests run after the YAML change: `npm run params` (24/26, the two unverified are items 1 and 2), `npm run validate` (0 errors), `npx vitest run model` (253 passed). No FY2025 golden fixtures exist, so nothing in the tests yet rests on the FY2025 yields.
 
+### Sign-off (2026-11-29)
+
+James Nadeau reviewed items 1-5 above and signed off on them. The changes are in `model/parameters/fy2025.yaml`, signed `verified_by: James Nadeau`, `verified_date: "2026-11-29"`:
+
+- `tax.nonhomestead_base_rate` = 1.391 and `tax.excess_spending_capital_reserve_multiplier` = 1.5 are signed as described in items 1 and 2.
+- The yields were **corrected** to 9893 and 10110 and re-cited to Act 183 Sec. 2(1)-(2). The previous 2026-08-01 signatures on 9846 and 10060 are replaced.
+- `tax.statewide_adjustment` is re-quoted to Act 183 Sec. 25(b) and re-dated.
+- The header `note:` has been rewritten.
+
+The file is still `status: draft`. 21 entries are still `verified_by: "automated retrieval ...; awaiting human countersignature"`, and those boxes below are unticked. The entry text below this log is from the earlier generation, so for the five signed entries the YAML is now authoritative.
+
 ---
 
 ## [ ] `membership.long_term_membership_years` = 2 years
@@ -365,7 +376,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
   20| or unified union school district shall be calculated as required under subsection
 ```
 
-## [ ] `tax.nonhomestead_base_rate` = 1.391 rate_per_100
+## [x] `tax.nonhomestead_base_rate` = 1.391 rate_per_100
 
 - Statute: 32 V.S.A. § 5402(a)(1) — 2024 Acts and Resolves No. 183 (H.887), Sec. 2(3)
 - Status: AWAITING countersignature (null)
@@ -431,7 +442,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
  137| “increased by inflation” means increasing the statewide average district per pupil
 ```
 
-## [ ] `tax.excess_spending_capital_reserve_multiplier` = 1.5 multiplier
+## [x] `tax.excess_spending_capital_reserve_multiplier` = 1.5 multiplier
 
 - Statute: 24 V.S.A. § 2804(b)
 - Status: AWAITING countersignature (null)
@@ -464,7 +475,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
  172| list of all municipalities to the aggregate value of the equalized education property
 ```
 
-## [ ] `yield.property_dollar_equivalent` = 9846 usd_per_pupil
+## [x] `yield.property_dollar_equivalent` = 9893 usd_per_pupil
 
 - Statute: 32 V.S.A. § 5401(15)
 - Status: signed: James Nadeau (2026-08-01)
@@ -475,7 +486,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot:** none cited (https://legislature.vermont.gov/statutes/section/32/135/05401). Check the source by hand.
 
-## [ ] `yield.income_dollar_equivalent` = 10060 usd_per_pupil
+## [x] `yield.income_dollar_equivalent` = 10110 usd_per_pupil
 
 - Statute: 32 V.S.A. § 5401(16)
 - Status: signed: James Nadeau (2026-08-01)
