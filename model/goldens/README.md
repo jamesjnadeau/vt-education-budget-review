@@ -2,8 +2,9 @@
 
 Fixtures that check the engine against figures the State of Vermont has already published.
 
-**Six fixtures reproduce the Tax Department's FY2026 rates. Four of them are Act 84
-transition districts.** Each is listed below with what it proves and what it does not.
+**Six fixtures reproduce the Tax Department's FY2026 rates, and seven reproduce its FY2025
+rates.** Nine of the thirteen are Act 84 transition districts. Each is listed below with what
+it proves and what it does not.
 
 ## Why these matter more than the unit tests
 
@@ -30,9 +31,26 @@ verified while no fixture in this directory passes.
 | `ud-champlain-valley-56-fy2026.yaml` | Five-town union district, decrease $0.17 | The same, for a larger decrease, with four billed rates | Williston's billed rate, left out (CLA ÷ SA rounding) |
 | `ud-mt-abraham-61-fy2026.yaml` | Four-town union district, decrease $0.02 | The same, for a small decrease, with four billed rates | — |
 | `town-colchester-fy2026.yaml` | Single-town district, decrease $0.08 | The same, for a town district | Its billed rate, left out (CLA ÷ SA rounding) |
+| `ud-slate-valley-62-fy2025.yaml` | The same six towns, FY2025 | The FY2025 property yield ($9,893, 2024 Acts No. 183, Sec. 2(1)), no statewide adjustment, and the suspended excess spending penalty (2022 Acts No. 127, Sec. 8(a)) | Anything about weighted membership |
+| `ud-addison-central-55-fy2025.yaml` | Seven towns, decrease $0.13 | The first transition year: the whole decrease, not divided by a statewide adjustment | Cornwall's billed rate, left out (the Department rounds an intermediate step) |
+| `ud-champlain-valley-56-fy2025.yaml` | Five towns, decrease $0.17 | The same, for a larger decrease | — |
+| `ud-mt-abraham-61-fy2025.yaml` | Four towns, decrease $0.02 | The same, for a small decrease | — |
+| `town-colchester-fy2025.yaml` | Town district, decrease $0.08 | The same, for a town district, with its billed rate | — |
+| `town-marlboro-fy2025.yaml` | Town district spending $16,673 per pupil | That the engine computes a rate with no statewide average when the penalty is suspended (`tax.excess_spending_suspended`) | That Marlboro was over a threshold in FY2025: none was set |
+| `town-stratton-fy2025.yaml` | Town district, decrease $0.14 | The $1.00 floor (Act 84 Sec. 3(d)): 1.00 − 0.14 is held at 1.00 | — |
 
 Slate Valley and Marlboro are not on AOE's worksheet and carry an explicit decrease of 0 with
 that as the source.
+
+**The FY2025 join.** AOE's FY2025 spending tab and the Tax Department's FY2025 rate table
+(`warehouse/aoe-edspend/fy2025.yaml`, `warehouse/tax-rates/fy2025.yaml`) match one-to-one
+for 90 districts. With the Act 183 yield of $9,893, no excess spending and each district's
+Act 84 decrease, 86 of the 90 reproduce the published district rate to the fourth place. All
+192 of their billed town rates are the district rate ÷ CLA. With the 9,846 the file carried
+before 2026-11-29, 2 of 90 reproduced. The four that do not are Canaan and Northeast Kingdom
+Choice (Essex North; Act 183 has FY2025 provisions for Canaan and its tuition towns, not
+yet read) and Ferdinand and Somerset (very small towns, both published at $1.00; the cause has not been read).
+None of the four has a fixture.
 
 All six fixtures take AOE's published long-term weighted ADM as an input
 (`weighted_membership_published`) rather than recomputing it from raw ADM. They therefore test

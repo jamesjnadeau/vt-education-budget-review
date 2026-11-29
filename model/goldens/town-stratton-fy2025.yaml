@@ -1,0 +1,56 @@
+# Stratton, FY2025: an Act 84 decrease that hits the $1.00 floor.
+#
+# Proves: the Act 84 Sec. 3(d) floor. The decrease would take the rate below
+# $1.00, so the rate is held at $1.00.
+#
+# What the State published: $9,756.15 per weighted pupil (AOE) and a district
+# rate of 1.0000 (Tax Department). The FY2025 chain:
+#
+#   spending per pupil / property yield (2024 Acts No. 183, Sec. 2(1))
+#     9,756.15 / 9,893                                       = 0.986167
+#   spending adjustment floor of 1 (32 V.S.A. § 5401(13)(A))  = 1.0000
+#   less the FY2025 Act 84 decrease (AOE worksheet), applied in full,
+#     with no statewide adjustment in FY2025              - 0.140 = 0.8600
+#   below the $1.00 transition floor (Act 84 Sec. 3(d)), so      = 1.0000
+#
+# Billed rates are the district rate / CLA (no statewide adjustment in FY2025).
+#
+# Spending and pupils: warehouse/aoe-edspend/fy2025.yaml, district row 419.
+# CLA and rates: intake/tax-rates/fy2025/FY25EdTaxRates_102424.xlsx.
+entity: town/stratton
+fiscal_year: 2025
+
+source:
+  publisher: Vermont Agency of Education and Vermont Department of Taxes
+  document: >-
+    AOE EdSpend_LTWADM_FY26_FY25_FY24_FY23.xlsx, tab FY25 (Data Request #853;
+    warehouse/aoe-edspend/fy2025.yaml); Department of Taxes "FY2025 Education
+    Property Tax Rates", FY25EdTaxRates_102424.xlsx dated 2024-10-24
+    (intake/tax-rates/fy2025/)
+  url: https://tax.vermont.gov/document/fy2025-education-property-tax-rates
+  retrieved: "2026-11-28"
+  retrieved_by: Claude Code session, for James Nadeau
+
+inputs:
+  weighted_membership_published: 73.96
+  education_spending: 721565
+  # Excess spending is suspended in FY2025 (tax.excess_spending_suspended), so
+  # there is no statewide average to enter.
+  statewide_average_per_pupil: null
+  act84_transition:
+    fy2025_rate_decrease: 0.14
+    source: >-
+      AOE "FY25 to FY29 Act 127 Tax Rate Discount by District", 2024-02-08, row
+      "46 Stratton", FY25 column
+      (intake/aoe-guidance/2024-02-08-act-84-tax-rate-discount/)
+  towns:
+    - { town: town/stratton, cla: 1.0725 }
+
+expected:
+  per_weighted_pupil: 9756.15
+  equalized_homestead_rate: 1.0000
+  town_rates:
+    - { town: town/stratton, billed_rate: 0.9324 }
+
+tolerance:
+  rates: 0.0001

@@ -204,6 +204,29 @@ export function excessSpending(
   statewideAveragePerPupil: number | null,
   adjustments: ExcessSpendingAdjustments = {},
 ): CalcNode {
+  // 2022 Acts No. 127, Sec. 8(a) suspended the penalty for FY2024-FY2029, and
+  // 2024 Acts No. 183, Sec. 19 repealed that suspension from July 1, 2025. In a
+  // suspended year the parameter file says so, and nothing is added: no
+  // threshold, no statewide average and no Act 183 adjustment is consulted. A
+  // year without the parameter is not suspended.
+  const suspension = ctx.parameters.parameters.get('tax.excess_spending_suspended');
+  if (suspension?.value === true) {
+    const cite = suspension.citation.session_law
+      ? `${suspension.citation.session_law}`
+      : suspension.citation.statute;
+    return derive(ctx, {
+      op: 'passthrough',
+      label: 'Excess spending',
+      unit: 'usd_per_pupil',
+      inputs: [],
+      parameters: [suspension],
+      compute: () => 0,
+      explain: () =>
+        `The excess spending penalty is suspended this fiscal year (${cite}), so nothing is ` +
+        `added, however much the district spends per pupil.`,
+    });
+  }
+
   const threshold = parameterNode(ctx, 'tax.excess_spending_threshold_ratio', 'ratio');
   const average = input(
     ctx,

@@ -1,0 +1,71 @@
+# Addison Central Unified School District, FY2025: an Act 84 transition district.
+#
+# Proves: The first year of the transition, when the whole decrease applies.
+#
+# What the State published: $16,099.36 per weighted pupil (AOE) and a district
+# rate of 1.4974 (Tax Department). The FY2025 chain:
+#
+#   spending per pupil / property yield (2024 Acts No. 183, Sec. 2(1))
+#     16,099.36 / 9,893                                       = 1.627348
+#   less the FY2025 Act 84 decrease (AOE worksheet), applied in full,
+#     with no statewide adjustment in FY2025              - 0.130
+#                                                       = 1.4973
+#
+# Billed rates are the district rate / CLA (no statewide adjustment in FY2025).
+#
+# Spending and pupils: warehouse/aoe-edspend/fy2025.yaml, district row 51, town rows 37-43.
+# CLA and rates: intake/tax-rates/fy2025/FY25EdTaxRates_102424.xlsx.
+entity: ud/addison-central-55
+fiscal_year: 2025
+
+source:
+  publisher: Vermont Agency of Education and Vermont Department of Taxes
+  document: >-
+    AOE EdSpend_LTWADM_FY26_FY25_FY24_FY23.xlsx, tab FY25 (Data Request #853;
+    warehouse/aoe-edspend/fy2025.yaml); Department of Taxes "FY2025 Education
+    Property Tax Rates", FY25EdTaxRates_102424.xlsx dated 2024-10-24
+    (intake/tax-rates/fy2025/)
+  url: https://tax.vermont.gov/document/fy2025-education-property-tax-rates
+  retrieved: "2026-11-28"
+  retrieved_by: Claude Code session, for James Nadeau
+
+inputs:
+  weighted_membership_published: 2487.15
+  education_spending: 40041512
+  # Excess spending is suspended in FY2025 (tax.excess_spending_suspended), so
+  # there is no statewide average to enter.
+  statewide_average_per_pupil: null
+  act84_transition:
+    fy2025_rate_decrease: 0.13
+    source: >-
+      AOE "FY25 to FY29 Act 127 Tax Rate Discount by District", 2024-02-08, row
+      "03 Addison Central USD", FY25 column
+      (intake/aoe-guidance/2024-02-08-act-84-tax-rate-discount/)
+  towns:
+    - { town: town/bridport, cla: 1.2501 }
+    - { town: town/cornwall, cla: 0.7060 }
+    - { town: town/middlebury, cla: 0.7695 }
+    - { town: town/ripton, cla: 0.7329 }
+    - { town: town/salisbury, cla: 0.9911 }
+    - { town: town/shoreham, cla: 1.2985 }
+    - { town: town/weybridge, cla: 0.7707 }
+
+expected:
+  per_weighted_pupil: 16099.36
+  equalized_homestead_rate: 1.4974
+  town_rates:
+    - { town: town/bridport, billed_rate: 1.1978 }
+    # Cornwall (published 2.1210) is left out. The chain gives a district rate of
+    # 1.497348, and the Department published 1.4974; within tolerance, but divided
+    # by Cornwall's CLA of 0.7060 the gap grows to 0.00018, past one unit in the
+    # fourth place. Same cause as Williston and Colchester in FY2026: the
+    # Department rounds an intermediate step the statute does not. See handoff.md,
+    # "Billed-rate rounding".
+    - { town: town/middlebury, billed_rate: 1.9459 }
+    - { town: town/ripton, billed_rate: 2.0431 }
+    - { town: town/salisbury, billed_rate: 1.5108 }
+    - { town: town/shoreham, billed_rate: 1.1532 }
+    - { town: town/weybridge, billed_rate: 1.9429 }
+
+tolerance:
+  rates: 0.0001

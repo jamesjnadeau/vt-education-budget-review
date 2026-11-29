@@ -29,7 +29,7 @@ const CITATION = {
   verified_by: 'test',
 } as const;
 
-function param(key: string, value: number, unit: string): Parameter {
+function param(key: string, value: number | boolean, unit: string): Parameter {
   return {
     key,
     value,
@@ -46,8 +46,9 @@ function param(key: string, value: number, unit: string): Parameter {
 
 // excessSpending reads the threshold ratio always, and the capital-reserve
 // multiplier only when a capital reserve amount is supplied.
-function ctx(ratio = 1.18, multiplier = 1.5) {
+function ctx(ratio = 1.18, multiplier = 1.5, extra: readonly Parameter[] = []) {
   const parameters = new Map<string, Parameter>([
+    ...extra.map((p): [string, Parameter] => [p.key, p]),
     ['tax.excess_spending_threshold_ratio', param('tax.excess_spending_threshold_ratio', ratio, 'ratio')],
     [
       'tax.excess_spending_capital_reserve_multiplier',
@@ -108,5 +109,37 @@ describe('excessSpending Act 183 adjustments', () => {
       weightedMembership: members(c, 10),
     });
     expect(e.value).toBe(400);
+  });
+});
+
+// 2022 Acts No. 127, Sec. 8(a) suspended the penalty for FY2024-FY2029; 2024
+// Acts No. 183, Sec. 19 repealed that suspension from July 1, 2025. So in
+// FY2024 and FY2025 no district pays excess spending, whatever it spent.
+describe('excessSpending when the penalty is suspended for the year', () => {
+  function suspendedCtx(suspended: boolean) {
+    return ctx(1.18, 1.5, [param('tax.excess_spending_suspended', suspended, 'boolean')]);
+  }
+
+  it('is zero even far above the threshold, and needs no statewide average', () => {
+    const c = suspendedCtx(true);
+    const e = excessSpending(c, pp(c, 50000), null);
+    expect(e.value).toBe(0);
+    expect(e.explanation).toMatch(/suspended/i);
+    expect(e.parameters.map((p) => p.key)).toContain('tax.excess_spending_suspended');
+  });
+
+  it('ignores the Act 183 adjustments while suspended', () => {
+    const c = suspendedCtx(true);
+    const e = excessSpending(c, pp(c, 11000), null, {
+      capitalReserveFivePlusYears: 10000,
+      bondExclusionPreJuly2024: null,
+      weightedMembership: members(c, 10),
+    });
+    expect(e.value).toBe(0);
+  });
+
+  it('computes as usual when the parameter says the penalty is not suspended', () => {
+    const c = suspendedCtx(false);
+    expect(excessSpending(c, pp(c, 12000), 10000).value).toBe(200);
   });
 });

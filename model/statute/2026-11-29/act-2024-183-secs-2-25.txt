@@ -1,0 +1,44 @@
+CITATION: 2024 Acts and Resolves No. 183 (H.887), Secs. 2 and 25(a)
+SOURCE:   https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf
+RETRIEVED:2026-11-29T12:33:00Z
+HTTP:     200
+SHA256:   55d7a992ee1fbccdb0af4b8abbabaa1ef07bb315ef8a42610c3fb759bb83e26a (raw PDF via npm run vt:fetch; same file as intake/vt-legislature/2024-acts/ACT183 As Enacted.pdf)
+
+Text extracted from the enacted PDF with pdftotext -layout; blank lines removed. Became law June 17, 2024 by veto override.
+Sec. 2 is not an amendment (no struck or inserted text). It sets the FY2025 yields and nonhomestead rate "for fiscal year 2025 only".
+Sec. 25(a)(1): Sec. 2 takes effect on passage. Do not edit.
+----------------------------------------------------------------------------
+                                * * * Yields * * *
+Sec. 2. PROPERTY DOLLAR EQUIVALENT YIELD, INCOME
+          DOLLAR EQUIVALENT YIELD, AND NONHOMESTEAD
+          PROPERTY TAX RATE FOR FISCAL YEAR 2025
+   For fiscal year 2025 only:
+      (1) Pursuant to 32 V.S.A. § 5402b(b), the property dollar equivalent
+yield shall be $9,893.00.
+      (2) Pursuant to 32 V.S.A. § 5402b(b), the income dollar equivalent yield
+shall be $10,110.00.
+                                                                VT LEG #377895 v.1
+No. 183                                                             Page 13 of 39
+2024
+      (3) Notwithstanding 32 V.S.A. § 5402(a)(1) and any other provision of
+law to the contrary, the nonhomestead property tax rate shall be $1.391 per
+$100.00 of equalized education property value.
+      (4)(A) For bills issued for fiscal year 2025, the Commissioner of Taxes
+shall increase the property tax credit determined pursuant to 32 V.S.A.
+§ 6066(a)(1) and (a)(4) by 13 percent for each claimant. Notwithstanding 32
+V.S.A. § 6067, and for purposes of this increase only, the cumulative credit
+under 32 V.S.A. § 6066(a)(1) and (4) shall also be increased by 13 percent.
+          (B) The increase in property tax credit provided under this
+subdivision (4) shall not be included in the calculation required under 32
+V.S.A. § 5402b(a)(4).
+[...]
+                              * * * Effective Dates * * *
+Sec. 25. EFFECTIVE DATES
+   (a) This section and the following sections shall take effect on passage:
+        (1) Sec. 2 (property tax rates and yields);
+        (2) Sec. 13 (State outreach; statewide adjustments); and
+        (3) Sec. 17 (Act 84 application to district mergers, withdrawals, and
+dissolutions).
+   (b) Secs. 13a–16 (CLA effect on tax rates and statewide adjustment) and
+19 (repeal of excess spending suspension) shall take effect July 1, 2025.
+[...]

@@ -1,0 +1,33 @@
+CITATION: 2022 Acts and Resolves No. 127 (S.287), Secs. 8 and 30(a)(7)
+SOURCE:   https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf
+RETRIEVED:2026-11-29T12:50:00Z
+HTTP:     200
+SHA256:   79e5a8893d9066356e096820dd463bdff315aab6321c3945c3356ac35986c629 (raw PDF via npm run vt:fetch)
+
+Text extracted from the enacted PDF with pdftotext -layout; blank lines removed. Sec. 8 is not an amendment (no struck or inserted text).
+Sec. 30(a)(7): Sec. 8 takes effect July 1, 2022.
+Later history, not in this file: 2024 Acts No. 183, Sec. 19 repeals Sec. 8(a) effective July 1, 2025 (Act 183 Sec. 25(b);
+snapshot act-2024-183-secs-2-25.txt beside this one), so the excess spending penalty is suspended for FY2024 and FY2025 only.
+2025 Acts No. 73, Sec. 42(b) repeals all of Sec. 8, contingently effective July 1, 2029 (not snapshotted; it does not affect FY2025).
+Do not edit.
+----------------------------------------------------------------------------
+Sec. 8. SUSPENSION OF LAWS
+   (a) Suspension of excess spending penalty. Notwithstanding any provision
+of law to the contrary, the excess spending penalty under 16 V.S.A.
+§ 4001(6)(B) and 32 V.S.A. § 5401(12) is suspended during fiscal years 2024–
+2029.
+   (b) Suspension of hold harmless provision. Notwithstanding any provision
+of law to the contrary, the hold harmless provision under 16 V.S.A. § 4010(e)
+is suspended during fiscal years 2025–2029.
+                                                                   VT LEG #363603 v.1
+No. 127                                                            Page 16 of 42
+2022
+   (c) Suspension of ballot language requirement. Notwithstanding 16 V.S.A.
+§ 563(11)(D), which requires specified language for a school budget ballot,
+this requirement is suspended during fiscal years 2025–2029.
+[...]
+Sec. 30. EFFECTIVE DATES
+   (a) The following sections shall take effect on July 1, 2022:
+[...]
+        (7) Sec. 8 (suspension of laws);
+[...]

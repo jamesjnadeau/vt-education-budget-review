@@ -9,7 +9,8 @@ versions (2026-10-22, 2026-11-22) are in git history.
 The pipeline is built and runs end to end: registry sync, validation, parameter tracking,
 engine, site. The warehouse holds AOE's education spending, pupils and tax rates for every
 town for FY2023–FY2026, ADM by resident district, Act 127 subgroup counts by town, and Census
-land area. All twenty Act 170 groupings are transcribed. FY2026 parameters are 25/25 verified
+land area. All twenty Act 170 groupings are transcribed. FY2025 parameters are 27/27
+countersigned (`status: verified`, 2026-11-29; seven FY2025 golden fixtures). FY2026 parameters are 25/25 verified
 and countersigned (`status: verified`, 2026-11-25). FY2027 is 27/27 verified, `status: draft`.
 The engine models the Act 127 tax-rate transition (2024 Acts No. 84, Sec. 3, as amended by
 Act 183) and reproduces the Tax Department's published FY2026 district rate for 86 of the 97
@@ -115,6 +116,6 @@ npm run typecheck                             # clean
 npx vitest run model/src/goldens.test.ts     # 42 passed, 0 expected fail
 npm test                                      # 1278 passed, 33 skipped, 0 failed (before build:data)
 npm run validate                              # 0 errors, 22 warnings (LFS pointers)
-npm run params                                # FY2026 25/25 verified; FY2027 27/27, draft
+npm run params                                # FY2025 27/27 and FY2026 25/25 verified; FY2027 27/27, draft
 gh run list --branch main --workflow validate.yml -L 3   # latest: success
 ```
