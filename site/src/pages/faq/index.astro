@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import { FAQ, faqJsonLd, rebaseLinks } from '../../lib/faq';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const origin = (Astro.site ? Astro.site.origin : '') + base;
+const jsonLd = JSON.stringify(faqJsonLd(FAQ, origin)).replace(/</g, '\\u003c');
+---
+
+<Base
+  title="Frequently asked questions — Vermont School Budgets"
+  description="Short, sourced answers to common questions about Vermont school budgets and education property taxes: the CLA, the property tax credit, failed budget votes, reappraisals, Act 73 and Act 170, and more."
+>
+  <script type="application/ld+json" slot="head" set:html={jsonLd} />
+
+  <h1>Frequently asked questions</h1>
+  <p class="lede">
+    Short answers to questions people often ask about Vermont school budgets and school taxes. Each
+    answer names its official source and links to a longer explanation.
+  </p>
+
+  <nav aria-label="Questions on this page">
+    <ul class="faq-index">
+      {FAQ.map((e) => (
+        <li>
+          <a href={`${base}/faq/#${e.id}`}>{e.question}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+
+  <div class="faq-tools" data-faq-tools></div>
+
+  <div class="faq-list">
+    {
+      FAQ.map((e) => (
+        <details class="faq-item" id={e.id}>
+          <summary>
+            <h2>{e.question}</h2>
+          </summary>
+          <div class="faq-answer">
+            <p class="faq-short">
+              <strong>{e.short}</strong>
+            </p>
+            <Fragment set:html={rebaseLinks(e.body, base)} />
+            <p class="faq-more">
+              Read more: <a href={`${base}${e.readMore.href}`}>{e.readMore.label}</a>
+            </p>
+            <p class="faq-sources">
+              {e.sources.length > 1 ? 'Sources' : 'Source'}:{' '}
+              {e.sources.map((s, i) => (
+                <>
+                  {i > 0 && '; '}
+                  <a href={s.url}>{s.label}</a>
+                </>
+              ))}.
+            </p>
+          </div>
+        </details>
+      ))
+    }
+  </div>
+
+  <script is:inline>
+    (() => {
+      const items = () => Array.from(document.querySelectorAll('details.faq-item'));
+      function openTarget() {
+        if (!location.hash) return;
+        let id;
+        try {
+          id = decodeURIComponent(location.hash.slice(1));
+        } catch {
+          return;
+        }
+        const el = document.getElementById(id);
+        if (el && el.tagName === 'DETAILS') {
+          el.open = true;
+          el.scrollIntoView();
+        }
+      }
+      function addToggle() {
+        const tools = document.querySelector('[data-faq-tools]');
+        if (!tools) return;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'faq-toggle';
+        const sync = () => {
+          const allOpen = items().every((d) => d.open);
+          button.textContent = allOpen ? 'Close all' : 'Open all';
+        };
+        button.addEventListener('click', () => {
+          const open = !items().every((d) => d.open);
+          items().forEach((d) => (d.open = open));
+          sync();
+        });
+        items().forEach((d) => d.addEventListener('toggle', sync));
+        tools.appendChild(button);
+        sync();
+      }
+      function start() {
+        addToggle();
+        openTarget();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+      else start();
+      window.addEventListener('hashchange', openTarget);
+      // A click on the link that is already in the address fires no hashchange.
+      document.addEventListener('click', (ev) => {
+        const link = ev.target instanceof Element ? ev.target.closest('a[href*="#"]') : null;
+        if (link && link.hash && link.hash === location.hash && link.pathname === location.pathname) {
+          openTarget();
+        }
+      });
+    })();
+  </script>
+</Base>

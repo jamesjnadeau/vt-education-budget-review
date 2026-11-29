@@ -22,9 +22,9 @@ describe('groupRateReason', () => {
 });
 
 describe('EXPLAIN', () => {
-  it('points at the two explanations sections', () => {
-    expect(EXPLAIN.cla).toBe('/explanations/#cla');
-    expect(EXPLAIN.credit).toBe('/explanations/#property-tax-credit');
+  it('points at the two FAQ answers', () => {
+    expect(EXPLAIN.cla).toBe('/faq/#cla');
+    expect(EXPLAIN.credit).toBe('/faq/#property-tax-credit');
   });
 });
 

@@ -16,6 +16,16 @@ export const GLOSSARY_TERMS = {
   supervisoryUnion: 'Supervisory union',
   grouping: 'Grouping',
   act170: 'Act 170, 2026',
+  act73: 'Act 73, 2025',
+  educationFund: 'Education Fund',
+  excessSpending: 'Excess spending threshold',
+  foundationFormula: 'Foundation formula',
+  grandList: 'Grand list',
+  nonHomestead: 'Non-homestead',
+  perPupilSpending: 'Per pupil spending',
+  reappraisal: 'Reappraisal',
+  weightedCount: 'Weighted student count',
+  yield: 'Yield',
 } as const;
 
 export type GlossaryTerm = keyof typeof GLOSSARY_TERMS;

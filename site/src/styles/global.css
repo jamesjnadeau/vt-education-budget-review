@@ -1156,3 +1156,103 @@ article p[id]:target {
   text-decoration-style: dotted;
   text-underline-offset: 3px;
 }
+
+/* FAQ (/faq/) */
+.faq-index {
+  list-style: none;
+  padding: 0;
+  margin: 1rem 0 1.5rem;
+  column-gap: 2rem;
+}
+.faq-index li {
+  break-inside: avoid;
+  margin-bottom: 0.4rem;
+}
+@media (min-width: 48rem) {
+  .faq-index {
+    columns: 2;
+  }
+}
+.faq-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.5rem;
+}
+.faq-toggle {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.faq-toggle:hover {
+  background: var(--accent-soft);
+}
+.faq-list {
+  display: grid;
+  gap: 0.6rem;
+}
+.faq-item {
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  scroll-margin-top: 1rem;
+}
+.faq-item:target,
+.faq-item[open] {
+  border-left-color: var(--accent);
+}
+.faq-item > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 0.8rem 1rem 0.8rem 2.4rem;
+  position: relative;
+}
+.faq-item > summary::-webkit-details-marker {
+  display: none;
+}
+.faq-item > summary::before {
+  content: '';
+  position: absolute;
+  left: 1rem;
+  top: 1.2rem;
+  border-style: solid;
+  border-width: 0.35rem 0 0.35rem 0.55rem;
+  border-color: transparent transparent transparent var(--accent);
+  transition: transform 0.15s ease;
+}
+.faq-item[open] > summary::before {
+  transform: rotate(90deg);
+}
+.faq-item > summary:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.faq-item > summary h2 {
+  display: inline;
+  font-size: 1.15rem;
+  margin: 0;
+}
+.faq-answer {
+  padding: 0 1rem 1rem 2.4rem;
+}
+.faq-short {
+  margin-top: 0;
+}
+.faq-more,
+.faq-sources {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.faq-sources {
+  margin-bottom: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-item > summary::before {
+    transition: none;
+  }
+}

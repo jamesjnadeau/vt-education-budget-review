@@ -1,3 +1,5 @@
+import { faqHref } from './faq.ts';
+
 /** Why a district, union or grouping page shows no single tax rate. */
 export function groupRateReason(level: 'district' | 'union' | 'grouping'): string {
   switch (level) {
@@ -10,10 +12,10 @@ export function groupRateReason(level: 'district' | 'union' | 'grouping'): strin
   }
 }
 
-/** Paths into the explanations page. Prefix with `base` at the call site. */
+/** Paths to the FAQ answers pages link to. Prefix with `base` at the call site. */
 export const EXPLAIN = {
-  cla: '/explanations/#cla',
-  credit: '/explanations/#property-tax-credit',
+  cla: faqHref('cla'),
+  credit: faqHref('property-tax-credit'),
 };
 
 /**
