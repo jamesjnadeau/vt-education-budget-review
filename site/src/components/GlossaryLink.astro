@@ -1,0 +1,28 @@
+---
+/**
+ * A link to one definition in the glossary explanation. By default it wraps
+ * the words it explains (the slot, which falls back to `label`). With `aside`
+ * it is a small "What is this?" link to put beside a heading instead.
+ */
+import { glossaryHref, type GlossaryTerm } from '../lib/glossary.ts';
+
+interface Props {
+  term: GlossaryTerm;
+  /** A small "What is this?" link beside a heading, not the words themselves. */
+  aside?: boolean;
+  /** Screen-reader question for an aside, e.g. "What is a homestead tax rate?". */
+  what?: string;
+}
+
+const { term, aside = false, what } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}${glossaryHref(term)}`;
+---
+
+{
+  aside ? (
+    <a class="journey-what" href={href} aria-label={`${what ?? 'What is this?'} Opens the glossary definition.`}>What is this?</a>
+  ) : (
+    <a class="glossary-link" href={href} title="See this word in the glossary"><slot /></a>
+  )
+}

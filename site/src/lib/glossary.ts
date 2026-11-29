@@ -10,8 +10,12 @@ export const GLOSSARY_PATH = '/explanations/vt-4-glossary/';
 
 /** The glossary's opening text for each term the site links to. */
 export const GLOSSARY_TERMS = {
+  adm: 'ADM (average daily membership)',
   cla: 'CLA (Common Level of Appraisal)',
   homestead: 'Homestead',
+  supervisoryUnion: 'Supervisory union',
+  grouping: 'Grouping',
+  act170: 'Act 170, 2026',
 } as const;
 
 export type GlossaryTerm = keyof typeof GLOSSARY_TERMS;
