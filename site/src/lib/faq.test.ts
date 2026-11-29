@@ -68,6 +68,25 @@ describe('faq entries', () => {
     expect(ids.slice(0, 3)).toEqual(['cla', 'property-tax-credit', 'credit-lag']);
   });
 
+  it('is the agreed set of questions, in order', () => {
+    expect(ids).toEqual([
+      'cla',
+      'property-tax-credit',
+      'credit-lag',
+      'tax-up-budget-flat',
+      'excess-spending',
+      'budget-fails',
+      'where-money-goes',
+      'reappraisal',
+      'nonhomestead',
+      'homestead-declaration',
+      'read-the-rate',
+      'low-rate-towns',
+      'renters',
+      'act-73',
+    ]);
+  });
+
 });
 
 describe('links from other pages', () => {
