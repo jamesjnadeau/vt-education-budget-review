@@ -10,13 +10,20 @@ I spent the next few years creating, testing, and then migrating our state data 
 
 I've re-written, fixed, and migrated the algorithm that calculates ADM through two platform changes, and reduced the human and wall time used for this process by 100 fold. I have detailed knowledge of how the budget process for schools works, and I've presented and met with most of the business office staff of your supervisory union at some point in my career at AOE.
 
-The secretaries in your schools are referencing documentation and websites I built when entering information into student information systems like PowerSchool and Infinite Campus. I spent the last 6 years learning about how education data works.
+The secretaries in your schools are referencing documentation and websites I built when entering information into student information systems like PowerSchool and Infinite Campus. 
 
-I'm here because I want to share what I know with others, so we can have an honest discussion about ways to make education funding sustainable in our state.
+I spent the last 6 years learning about how education data works.
 
-I grew up in Plymouth, VT, whose elementary school no longer exists, and which sits among the towns with the highest tax rates but the lowest CLA. I have the knowledge to help them understand why that makes their tax rate very high. I want to help share that knowledge with the rest of the state. I want to help empower everyone with information about how this works and how it is set up, and help us work together to better educate our communities.
+This is here because I want to share what I know with others, so we can have an honest discussion about ways to make education funding sustainable in our state.
 
-I believe that education is one of the best public services, as it truly benefits and lifts everyone. We are all better served by a society that is better educated, and this is one of my contributions to that betterment of the world.
+Plymouth, VT, whose elementary school no longer exists, is where I grew up. It sits among the towns with the highest tax rates but the lowest CLA. 
+I have the knowledge to help them understand why that makes their tax rate very high. 
+I want to help share that knowledge with the rest of the state. 
+I want to help empower everyone with information about how this works and how it is set up, and help us work together to better educate our communities.
+
+I believe that education is one of the best public services, as it truly benefits and lifts everyone in our society.
+We are all better served by a society that is better educated, and this is one of my contributions to that betterment of the world.
+There is always room for better.
 
 Thanks for reading,
 
