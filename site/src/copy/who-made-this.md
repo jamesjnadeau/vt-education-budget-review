@@ -15,7 +15,7 @@ The secretaries in your schools are referencing documentation and [websites](htt
 
 To summarize, I spent the last 6 years implementing the systems that run Vermont's data infrastructure and supporting the analysts who run it now.
 
-Plymouth, VT, whose elementary school no longer exists, is where I grew up. It sits among the towns with the highest tax rates but the lowest CLA. 
+[Plymouth, VT](/my/2026/town/plymouth/), whose elementary school no longer exists, is where I grew up. It sits among the towns with the highest tax rates but the lowest CLA. 
 I have the knowledge to help them understand why that makes their tax rate very high, although not many folks I know still live there.
 
 I want to help share my knowledge with the rest of the state. 
