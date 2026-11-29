@@ -52,9 +52,18 @@ Done to close the PR's "Not done" list. None of the five signatures above was to
 
 **Still needed for `status: verified`:** your read of the 22 boxes below that are not ticked. That is the 20 automated entries from the first round plus items 6 and 7. The golden gate is satisfied.
 
+### Countersignature (2026-11-29)
+
+James Nadeau ticked the remaining 22 boxes: the 20 automated entries and items 6 and 7. Their signatures are now in `model/parameters/fy2025.yaml` (`verified_by: James Nadeau`, `verified_date: "2026-11-29"`), and the file is **`status: verified`**. All 27 boxes are ticked.
+
+Before the YAML was changed, the agent took a second look; this is not a sign-off. Every ticked value matches its quote and the snapshot it cites. Where the automated check missed, the cause was wording ("two" school years, "one", "2.0 percent", "96 and one-half percent"), not a wrong value. Three entries rest on a reading rather than a printed figure, and they are yours to stand behind:
+- `weights.grade.prekindergarten`: the contingent repeal is effective July 1, 2026, after FY2025.
+- `weights.grade.kindergarten_through_5` = 0: § 4010(d)(1) lists no weight for it.
+- `tax.transition.phase_out_share` = 1: the full decrease applies in FY2025. The 38 transition districts that reproduce in the FY2025 join support this.
+
 ---
 
-## [ ] `membership.long_term_membership_years` = 2 years
+## [x] `membership.long_term_membership_years` = 2 years
 
 - Statute: 16 V.S.A. § 4001(7)
 - Status: AWAITING countersignature (2026-07-29)
@@ -76,7 +85,7 @@ Done to close the PR's "Not done" list. None of the five signatures above was to
 
 _Effective-date flags in this snapshot:_ L12, L13, L42, L43, L73, L74
 
-## [ ] `membership.hold_harmless_applies` = false boolean
+## [x] `membership.hold_harmless_applies` = false boolean
 
 - Statute: 16 V.S.A. § 4010(e) — 2022 Acts and Resolves No. 127, Sec. 8(b)
 - Status: AWAITING countersignature (2026-11-29)
@@ -106,7 +115,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 _Effective-date flags in this snapshot:_ L12, L122
 
-## [ ] `membership.hold_harmless_floor` = 0.965 ratio
+## [x] `membership.hold_harmless_floor` = 0.965 ratio
 
 - Statute: 16 V.S.A. § 4010(e)
 - Status: AWAITING countersignature (2026-07-29)
@@ -127,7 +136,7 @@ _Effective-date flags in this snapshot:_ L12, L122
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.grade.prekindergarten` = -0.54 multiplier
+## [x] `weights.grade.prekindergarten` = -0.54 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(1)(A) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -148,7 +157,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.grade.kindergarten_through_5` = 0 multiplier
+## [x] `weights.grade.kindergarten_through_5` = 0 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(1) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -163,7 +172,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.grade.6_through_8` = 0.36 multiplier
+## [x] `weights.grade.6_through_8` = 0.36 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(1)(B) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -184,7 +193,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.grade.9_through_12` = 0.39 multiplier
+## [x] `weights.grade.9_through_12` = 0.39 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(1)(C) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -205,7 +214,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.poverty_185_fpl` = 1.03 multiplier
+## [x] `weights.poverty_185_fpl` = 1.03 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(2) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -238,7 +247,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.english_learner` = 2.49 multiplier
+## [x] `weights.english_learner` = 2.49 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(3) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -262,7 +271,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.sparsity.density_under_36` = 0.15 multiplier
+## [x] `weights.sparsity.density_under_36` = 0.15 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(4)(A) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -283,7 +292,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.sparsity.density_36_to_55` = 0.12 multiplier
+## [x] `weights.sparsity.density_36_to_55` = 0.12 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(4)(B) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -304,7 +313,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.sparsity.density_55_to_100` = 0.07 multiplier
+## [x] `weights.sparsity.density_55_to_100` = 0.07 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(4)(C) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -325,7 +334,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.small_school.density_ceiling` = 55 count
+## [x] `weights.small_school.density_ceiling` = 55 count
 
 - Statute: 16 V.S.A. § 4010(d)(5) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -340,7 +349,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.small_school.enrollment_under_100` = 0.21 multiplier
+## [x] `weights.small_school.enrollment_under_100` = 0.21 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(5)(A) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -361,7 +370,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `weights.small_school.enrollment_100_to_250` = 0.07 multiplier
+## [x] `weights.small_school.enrollment_100_to_250` = 0.07 multiplier
 
 - Statute: 16 V.S.A. § 4010(d)(5)(B) — 2021 Acts and Resolves No. 127 (Adj. Sess.), § 4, eff. July 1, 2024
 - Status: AWAITING countersignature (2026-07-29)
@@ -382,7 +391,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
-## [ ] `tax.homestead_base_rate` = 1 rate_per_100
+## [x] `tax.homestead_base_rate` = 1 rate_per_100
 
 - Statute: 32 V.S.A. § 5402(a)(2)
 - Status: AWAITING countersignature (2026-07-29)
@@ -413,7 +422,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 **Snapshot:** none cited (https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf). Check the source by hand.
 
-## [ ] `tax.spending_adjustment_floor` = 1 ratio
+## [x] `tax.spending_adjustment_floor` = 1 ratio
 
 - Statute: 32 V.S.A. § 5401(13)(A)
 - Status: AWAITING countersignature (2026-07-29)
@@ -432,7 +441,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
  146| for the school year, and
 ```
 
-## [ ] `tax.excess_spending_threshold_ratio` = 1.18 ratio
+## [x] `tax.excess_spending_threshold_ratio` = 1.18 ratio
 
 - Statute: 32 V.S.A. § 5401(12)(B)
 - Status: AWAITING countersignature (2026-07-29)
@@ -451,7 +460,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
  137| “increased by inflation” means increasing the statewide average district per pupil
 ```
 
-## [ ] `tax.excess_spending_suspended` = true boolean
+## [x] `tax.excess_spending_suspended` = true boolean
 
 - Statute: 32 V.S.A. § 5401(12) — 2022 Acts and Resolves No. 127, Sec. 8(a)
 - Status: AWAITING countersignature (2026-11-29)
@@ -489,7 +498,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot:** none cited (https://legislature.vermont.gov/statutes/section/24/077/02804). Check the source by hand.
 
-## [ ] `tax.income_percentage_target` = 0.02 ratio
+## [x] `tax.income_percentage_target` = 0.02 ratio
 
 - Statute: 32 V.S.A. § 5401(16)
 - Status: AWAITING countersignature (2026-07-29)
@@ -543,7 +552,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot:** none cited (https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf). Check the source by hand.
 
-## [ ] `tax.transition.phase_out_share` = 1 ratio
+## [x] `tax.transition.phase_out_share` = 1 ratio
 
 - Statute: 2024 Acts and Resolves No. 84, Sec. 3(c)
 - Status: AWAITING countersignature (2026-10-22)
@@ -562,7 +571,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
   79| 
 ```
 
-## [ ] `tax.transition.rate_floor` = 1 rate_per_100
+## [x] `tax.transition.rate_floor` = 1 rate_per_100
 
 - Statute: 2024 Acts and Resolves No. 84, Sec. 3(d)
 - Status: AWAITING countersignature (2026-10-22)
