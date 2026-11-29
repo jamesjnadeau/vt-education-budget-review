@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { FALLBACK_REPO_URL, STATIC_PAGE_SOURCES, suggestEdit } from './suggest-edit';
+import { FALLBACK_REPO_URL, STATIC_PAGE_SOURCES, suggestEdit } from './suggest-edit.ts';
 
 const repoRoot = resolve(import.meta.dirname, '../../..');
 const REPO = 'https://github.com/jamesjnadeau/vt-education-budget-review';
@@ -24,7 +24,7 @@ describe('suggestEdit', () => {
   });
 
   it('every static source exists on disk', () => {
-    for (const file of Object.values(STATIC_PAGE_SOURCES)) {
+    for (const file of Object.values<string>(STATIC_PAGE_SOURCES)) {
       expect(existsSync(resolve(repoRoot, file)), file).toBe(true);
     }
   });
