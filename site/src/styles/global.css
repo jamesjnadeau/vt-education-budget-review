@@ -1131,3 +1131,11 @@ article p[id]:target {
   border-radius: 4px;
   outline: 0.4rem solid var(--accent-soft, rgba(255, 220, 120, 0.35));
 }
+
+/* The small "What is this?" link beside a heading. */
+.journey-what {
+  margin-left: 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 400;
+  white-space: nowrap;
+}

@@ -16,6 +16,7 @@ import JourneyNext from '../../../../components/JourneyNext.astro';
 import DotGrid from '../../../../components/DotGrid.astro';
 import ScaleBar from '../../../../components/ScaleBar.astro';
 import Donut from '../../../../components/Donut.astro';
+import { glossaryHref } from '../../../../lib/glossary.ts';
 import RateHistory from '../../../../components/RateHistory.astro';
 
 export function getStaticPaths() {
@@ -26,12 +27,12 @@ export function getStaticPaths() {
     const notes = yearNotes(journey, kinds);
     return Object.values(journey.towns).map((p) => ({
       params: { year: String(year), slug: p.slug },
-      props: { page: p, year, notes, studentsSource: journey.studentsSource, rateOrder: journey.rateOrder, rateSource: journey.rateSource },
+      props: { page: p, year, notes, studentsSource: journey.studentsSource, rateOrder: journey.rateOrder, claOrder: journey.claOrder, rateSource: journey.rateSource },
     }));
   });
 }
 
-const { page, rateOrder, year, notes, studentsSource, rateSource } = Astro.props;
+const { page, rateOrder, claOrder, year, notes, studentsSource, rateSource } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 // This town's homestead rate in every year on file, oldest first, for the chart above the heading.
@@ -45,6 +46,7 @@ const residual = year === RESIDUAL_YEAR ? (residualFor(page.districtSlug) ?? res
 
 const ratePct = page.rateScale.kind === 'value' ? page.rateScale.value : null;
 const studentsPct = page.studentsScale.kind === 'value' ? page.studentsScale.value : null;
+const claPct = page.claScale.kind === 'value' ? page.claScale.value : null;
 const peoplePct = page.peopleScale.kind === 'value' ? page.peopleScale.value : null;
 
 // One dot per town with a published rate, lowest first. This town's dot is its own place in that order.
@@ -55,6 +57,15 @@ const rateDots = rateOrder.map((t) => ({
 }));
 const foundIndex = rateOrder.findIndex((t) => t.slug === page.slug);
 const mineIndex = ratePct && foundIndex >= 0 ? foundIndex : null;
+
+// Same for the common level of appraisal, shown as a percent.
+const claDots = claOrder.map((t) => ({
+  slug: t.slug,
+  name: t.name,
+  detail: `${(t.cla * 100).toLocaleString('en-US', { maximumFractionDigits: 2 })}%`,
+}));
+const claFoundIndex = claOrder.findIndex((t) => t.slug === page.slug);
+const claMineIndex = claPct && claFoundIndex >= 0 ? claFoundIndex : null;
 
 type ShareFigure = { kind: string; value?: number; reason?: string };
 
@@ -146,6 +157,26 @@ const shareCards = [
       />
     ) : (
       <p class="blank-reason">{page.rateScale.kind === 'blank' ? page.rateScale.reason : 'The tax rate is not published, so there is nothing to compare.'}</p>
+    )
+  }
+
+  {/* --- CLA scale --- */}
+  <h3>
+    Your town's CLA, compared
+    <a class="journey-what" href={`${base}${glossaryHref('cla')}`} aria-label="What is the common level of appraisal? Opens the glossary definition.">What is this?</a>
+  </h3>
+  {
+    claPct ? (
+      <DotGrid
+        total={claPct.of}
+        mineIndex={claMineIndex}
+        towns={claDots}
+        year={year}
+        groupLabel="Towns by common level of appraisal, lowest first"
+        caption={`${percentileWords(claPct, 'towns')}. Each dot is a town, lowest common level of appraisal first; your dot is shown in green. Select any dot to go to that town.`}
+      />
+    ) : (
+      <p class="blank-reason">{page.claScale.kind === 'blank' ? page.claScale.reason : 'The common level of appraisal is not published, so there is nothing to compare.'}</p>
     )
   }
 
