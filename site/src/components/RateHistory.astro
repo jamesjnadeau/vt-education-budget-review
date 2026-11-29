@@ -10,7 +10,8 @@
  * A year with no figure is a gap (the line breaks) and is named in the
  * caption. Every value is printed beside its point.
  */
-import { glossaryHref, type GlossaryTerm } from '../lib/glossary.ts';
+import GlossaryLink from './GlossaryLink.astro';
+import type { GlossaryTerm } from '../lib/glossary.ts';
 import { myHref } from '../lib/years.ts';
 
 interface Props {
@@ -122,7 +123,7 @@ const hasAny = panels.some((p) => p.known.length > 0);
         <div class="rate-history-panel">
           <p class="rate-history-panel-title">
             {panel.spec.title}
-            <a class="rate-history-what" href={`${base}${glossaryHref(panel.spec.term)}`} aria-label={`${panel.spec.what} Opens the glossary definition.`}>What is this?</a>
+            <GlossaryLink term={panel.spec.term} aside what={panel.spec.what} />
           </p>
           {panel.known.length === 0 ? (
             <p class="blank-reason">None on file for this town.</p>
@@ -157,7 +158,7 @@ const hasAny = panels.some((p) => p.known.length > 0);
     </div>
   )}
   <p class="journey-caption">
-    Rate: dollars of tax per $100 of property value, for a home. Common level of appraisal (CLA): how close the town's listed property values are to market value, so 100% means they match; the state uses it to even out rates between towns. Select a year to see this town that year.
+    Rate: dollars of tax per $100 of property value, for a home. Common level of appraisal (CLA): how close the town's listed property values are to market value, so 100% means they match; the state uses it to even out rates between towns.
     {rateMissing.length > 0 && ` No rate was published for FY${rateMissing.join(', FY')}.`}
     {claMissing.length > 0 && ` No CLA was published for FY${claMissing.join(', FY')}.`}
   </p>
@@ -176,12 +177,6 @@ const hasAny = panels.some((p) => p.known.length > 0);
     font-size: 0.9rem;
     font-weight: 600;
     color: var(--text-muted);
-  }
-  .rate-history-what {
-    margin-left: 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 400;
-    white-space: nowrap;
   }
   /* Narrow screens keep a readable size and scroll sideways instead of shrinking the text. */
   .rate-history-scroll {

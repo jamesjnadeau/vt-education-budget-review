@@ -7,6 +7,7 @@ import JourneyTop from '../../../../components/JourneyTop.astro';
 import YearNotes from '../../../../components/YearNotes.astro';
 import { titleCase } from '../../../../lib/display.ts';
 import { rateRangeText } from '../../../../lib/rate-format.ts';
+import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import { groupRateReason, showsGroupRateCard, EXPLAIN } from '../../../../lib/rate-copy.ts';
 import ResidualNote from '../../../../components/ResidualNote.astro';
 import { residualFor, RESIDUAL_YEAR } from '../../../../lib/rate-residuals.ts';
@@ -40,7 +41,7 @@ const residual = year === RESIDUAL_YEAR ? residualFor(`ud/${page.slug}`) : null;
   {
     page.rateRange.kind === 'value' ? (
       <dl class="facts">
-        <dt>Homestead tax rate (FY{year})</dt>
+        <dt>Homestead tax rate (FY{year}) <GlossaryLink term="homestead" aside what="What is a homestead tax rate?" /></dt>
         <dd>
           {rateRangeText(page.rateRange.value.low, page.rateRange.value.high)}{' '}
           Across{' '}

@@ -1139,3 +1139,9 @@ article p[id]:target {
   font-weight: 400;
   white-space: nowrap;
 }
+
+/* A word in running text that links to its glossary definition. */
+.glossary-link {
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
+}
