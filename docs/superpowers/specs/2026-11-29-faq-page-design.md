@@ -27,7 +27,7 @@ credit) move to the new page, reworded as "what is it for" questions.
 - No per-town figures on the FAQ. It answers general questions, and the `/my/` pages hold
   the numbers.
 - No changes to the four explanation pieces or the glossary.
-- No search box or filter on the page (12 questions don't need one).
+- No search box or filter on the page (14 questions don't need one).
 
 ## Anti-goals
 
