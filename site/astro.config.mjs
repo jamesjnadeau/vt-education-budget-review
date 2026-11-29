@@ -10,6 +10,10 @@ const site = process.env.SITE_URL ?? 'https://example.invalid';
 export default defineConfig({
   site,
   output: 'static',
+  redirects: {
+    '/contact/': '/who-made-this/',
+    '/contact/thanks/': '/who-made-this/thanks/',
+  },
   trailingSlash: 'always',
   build: {
     format: 'directory',

@@ -1,21 +1,31 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { Content } from '../../copy/who-made-this.md';
 ---
 
 <Base
-  title="Contact — Vermont School Budgets"
-  description="Send a question, correction or comment to the people behind Vermont School Budgets."
+  title="Who made this — Vermont School Budgets"
+  description="Who built Vermont School Budgets, why, and how to contact them."
 >
-  <h1>Contact</h1>
+  <h1>Who made this</h1>
+  <p class="notice">
+    <strong>Independent work.</strong> This site reflects my own expertise and opinions. It does not reflect the
+    opinion of the State of Vermont.
+  </p>
+  <article class="who-made-this">
+    <Content />
+  </article>
+
+  <h2 id="contact">Contact me</h2>
   <p class="lede">
-    Found a mistake, have a question, or want to tell us something? Write here. Your message goes to the person who
-    runs this site. If you have a budget document to share, use <a href="/contribute/">the document form</a> instead.
+    Found a mistake, have a question, or want to tell me something? Write here and your message comes to me. If you
+    have a budget document to share, use <a href="/contribute/">the document form</a> instead.
   </p>
 
   <form
     name="contact"
     method="POST"
-    action="/contact/thanks/"
+    action="/who-made-this/thanks/"
     data-netlify="true"
     netlify-honeypot="bot-field"
     class="stack"
@@ -30,9 +40,9 @@ import Base from '../../layouts/Base.astro';
       <input id="name" name="name" type="text" autocomplete="name" />
     </div>
     <div class="field">
-      <label for="email">Your email, so we can reply</label>
+      <label for="email">Your email, so I can reply</label>
       <input id="email" name="email" type="email" autocomplete="email" required />
-      <p class="field-help">Used only to answer you. We never publish it.</p>
+      <p class="field-help">Used only to answer you. I never publish it.</p>
     </div>
     <div class="field">
       <label for="message">Message</label>
