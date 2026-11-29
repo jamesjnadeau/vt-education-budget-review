@@ -1,6 +1,6 @@
 # FAQ page — design
 
-Status: draft for review (2026-11-29), revised to approach B
+Status: draft for review (2026-11-29), revised to approach B; updated with official-source review (14 questions)
 
 ## Intent
 
@@ -14,8 +14,8 @@ credit) move to the new page, reworded as "what is it for" questions.
 ## Goals
 
 - A new page at `/faq/`, linked in the main nav and footer right after Explanations.
-- 12 questions: the 2 moved notes plus 10 common questions drawn from r/vermont threads
-  and official FAQs (the Tax Department and Burlington/GRCSU budget FAQs).
+- 14 questions: the 2 moved notes plus 12 common questions drawn from r/vermont threads
+  and official FAQs (the Tax Department, AOE, and Burlington/GRCSU budget FAQs).
 - Every answer is checked against a primary source (Vermont Tax Department, AOE, Joint
   Fiscal Office, or statute) and names that source.
 - An easy-to-scan page (expandable questions) that search engines can read (each question in
@@ -93,13 +93,15 @@ The owner first picked A, then switched to B for the UI and searchability.
   least one source with an `https` URL, that `body` uses only the allowed tags, and that the
   JSON-LD builder outputs every entry. `rate-copy.test.ts` is updated for the new paths.
 
-## The 12 questions (proposed wording, owner to review)
+## The 14 questions (proposed wording, owner to review)
 
 | id | Question |
 |----|----------|
 | `cla` | What is the common level of appraisal (CLA) for? *(moved)* |
 | `property-tax-credit` | What is the property tax credit for? *(moved)* |
+| `credit-lag` | Why did my property tax credit go down when my income dropped? |
 | `tax-up-budget-flat` | Why did my school tax go up when our budget barely changed? |
+| `excess-spending` | Is there a penalty for districts that spend a lot per pupil? |
 | `budget-fails` | If voters reject the school budget, what happens next? |
 | `where-money-goes` | Does my school tax money go to the State or stay in my town? |
 | `reappraisal` | Does a town reappraisal raise my school taxes? |
@@ -108,13 +110,50 @@ The owner first picked A, then switched to B for the UI and searchability.
 | `read-the-rate` | How do I read "$1.50 per $100" and work out my own bill? |
 | `low-rate-towns` | Why do some well-off towns have low school tax rates? |
 | `renters` | Do renters pay school taxes? |
-| `act-73` | What does Act 73 change, and will my school close or merge? |
+| `act-73` | What do Act 73 and Act 170 change, and will my school close or merge? |
 
 Held back for later: pupil weights; where the non-property money comes from.
 
+### What specific answers must say (from the official-source review)
+
+- `credit-lag`: the credit uses the prior year's household income, which the Tax Department
+  calls the "lag" or "lookback". A drop in income shows up in the following year's credit.
+- `excess-spending`: for fiscal year 2027 (July 1, 2026 to June 30, 2027) the threshold is
+  $16,470 per pupil (118% of the fiscal year 2025 average, adjusted for inflation). Spending
+  above it is counted twice in the rate calculation. Payments on bonds approved before
+  July 1, 2024 are excluded.
+- `act-73`: Act 170 of 2026 replaced Act 73's State-directed redistricting with district-led
+  merger committees. They meet from October 2026, report by September 2027, voters decide in
+  March 2028, and approved mergers take effect for the 2029-2030 school year. The foundation
+  formula is delayed to July 1, 2029, and only if its conditions are met. The id stays
+  `act-73` so links stay stable.
+- `reappraisal`: Act 164 of 2026, Sec. 8 sets a reappraising town's CLA to 100% in the
+  reappraisal year, which is then adjusted by the Statewide Adjustment.
+
+### Sources per answer
+
+Already fetched with `npm run vt:fetch` into `/workspace/scratch/faq-src/` (PDFs also as
+`.txt`). Cite these, and don't re-fetch unless a file is missing.
+
+| Source | Answers |
+|--------|---------|
+| Tax Dept, Education Tax Rate FAQ — https://tax.vermont.gov/property/education-property-tax-rates/faqs | cla, property-tax-credit, credit-lag, excess-spending, reappraisal, low-rate-towns, nonhomestead (partial), where-money-goes |
+| AOE, "Vermont's Education Funding System Explained" (2024) — https://education.vermont.gov/sites/aoe/files/documents/edu-vermont-education-funding-system-explained-2024.pdf | tax-up-budget-flat (its Q4; it predates Act 73, so check details against the 2026 Tax FAQ), where-money-goes (Q2), low-rate-towns (Q3) |
+| AOE, "What Happens When a School Budget Doesn't Pass?" (rev. Sept 18, 2026) — https://education.vermont.gov/sites/aoe/files/documents/edu-memo-what-happens-when-a-budget-fails-2026.pdf | budget-fails |
+| Tax Dept, Homestead Declaration FAQ — https://tax.vermont.gov/property-owners/homestead-declaration/faqs, plus the late-filing penalty in the Municipalities FAQ — https://tax.vermont.gov/municipal-officials/municipalities/faqs | homestead-declaration |
+| Tax Dept, Your Vermont Property Tax Bill — https://tax.vermont.gov/property/tax-bill | read-the-rate, nonhomestead |
+| Tax Dept, Renter Credit — https://tax.vermont.gov/renter-credit | renters |
+| Tax Dept, Property Tax Credit — https://tax.vermont.gov/ptc | property-tax-credit, credit-lag |
+| AOE, Education Transformation — https://education.vermont.gov/schools/school-governance/education-transformation | act-73 |
+| JFO, Pupil Weights FAQ — https://ljfo.vermont.gov/assets/Subjects/Issue-Briefs-Related-to-Education-Finance/368a9a4194/GENERAL-371568-v3-Understanding_Pupil_Weights-v2.pdf | held back; cite only if needed |
+
 ## Constraints
 
-- `*.vermont.gov` sources are fetched only with `npm run vt:fetch` (AGENT.md).
+- `*.vermont.gov` sources are fetched only with `npm run vt:fetch` (AGENT.md). This includes
+  any new source beyond the set above.
+- The "partial" questions (nonhomestead, homestead-declaration, read-the-rate, renters,
+  act-73) have no single official FAQ answer. Build those answers from more than one source,
+  and the PR notes which answers combine sources.
 - Facts describe the system as it stands for fiscal year 2027 (July 1, 2026 to June 30, 2027)
   and spell out dates rather than "FY".
 - The usual site checks: `site` build + `check`, root `typecheck` and `vitest`. The built page
@@ -125,4 +164,5 @@ Held back for later: pupil weights; where the non-property money comes from.
 - The exact wording of each answer, and which explanation piece each one links to.
 - Whether a source changes the question itself (e.g. if the renter credit has been folded
   into another program, the `renters` question is reworded and the change is noted in the PR).
+- For the partial questions, which sources to combine (listed in the PR).
 - Where the "see the FAQ" line sits on `/explanations/`.
