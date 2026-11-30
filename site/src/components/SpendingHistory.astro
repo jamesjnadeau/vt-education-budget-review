@@ -1,0 +1,143 @@
+---
+/**
+ * One line chart of a supervisory union's education spending across the fiscal
+ * years on file, from the SU's own budget documents. Same look as RateHistory
+ * (hand-rolled inline SVG, scrolls sideways on phones), with the axis starting
+ * at zero. A year with no figure is a gap and is named in the caption. A dot
+ * is filled when the figure comes from an approved budget and hollow when it
+ * comes from a budget that was only proposed or warned, so the two are never
+ * read as the same kind of number.
+ */
+import GlossaryLink from './GlossaryLink.astro';
+import { millions, spendingAxis, tickMillions } from '../lib/spending-axis.ts';
+
+interface Props {
+  suName: string;
+  /** Every fiscal year the chart spans, oldest first (the same for every SU). */
+  years: number[];
+  /** One entry per year that has a figure. */
+  points: { fiscal_year: number; education_spending: number; status: string }[];
+}
+
+const { suName, years, points } = Astro.props;
+
+const W = 900;
+const H = 225;
+const M = { top: 26, right: 22, left: 58, bottom: 34 };
+const PAD = 28;
+const iw = W - M.left - M.right - PAD * 2;
+const ih = H - M.top - M.bottom;
+const x = (i: number) => M.left + PAD + (years.length === 1 ? iw / 2 : (iw * i) / (years.length - 1));
+
+const axis = spendingAxis(Math.max(...points.map((p) => p.education_spending)));
+const gap = axis.ticks[1]!;
+const y = (v: number) => M.top + ih - (v / axis.hi) * ih;
+
+const byYear = new Map(points.map((p) => [p.fiscal_year, p]));
+const plotted = years.map((fy, i) => {
+  const p = byYear.get(fy);
+  return { fy, cx: x(i), cy: p ? y(p.education_spending) : null, p };
+});
+const runs: { cx: number; cy: number }[][] = [];
+for (const q of plotted) {
+  if (q.cy === null) runs.push([]);
+  else {
+    if (runs.length === 0) runs.push([]);
+    runs[runs.length - 1]!.push({ cx: q.cx, cy: q.cy });
+  }
+}
+const paths = runs
+  .filter((r) => r.length > 1)
+  .map((r) => r.map((q, i) => `${i === 0 ? 'M' : 'L'}${q.cx.toFixed(1)},${q.cy.toFixed(1)}`).join(' '));
+
+const missing = years.filter((fy) => !byYear.has(fy));
+const unsettled = points.filter((p) => p.status !== 'approved' && p.status !== 'actual');
+const dollars = (v: number) => `$${v.toLocaleString('en-US')}`;
+const first = points[0]!;
+const last = points[points.length - 1]!;
+const summary = `${suName}, education spending: ${millions(first.education_spending)} in FY${first.fiscal_year}, ${millions(last.education_spending)} in FY${last.fiscal_year}.`;
+---
+
+<figure class="spending-history">
+  <figcaption class="spending-history-title">
+    Education spending, by fiscal year
+    <GlossaryLink term="educationSpending" aside what="What is education spending?" />
+  </figcaption>
+  <div class="spending-history-scroll" tabindex="0" role="region" aria-label="Education spending chart (scroll sideways on narrow screens)">
+    <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={summary} class="spending-history-svg">
+      {axis.ticks.map((t) => (
+        <g>
+          <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} class="spending-history-grid" />
+          <text x={M.left - 8} y={y(t)} class="spending-history-tick" text-anchor="end" dominant-baseline="middle">{tickMillions(t, gap)}</text>
+        </g>
+      ))}
+      {paths.map((d) => <path d={d} class="spending-history-line" />)}
+      {plotted.map((q) => (
+        <g>
+          <text x={q.cx} y={H - 12} class="spending-history-year" text-anchor="middle">{q.fy}</text>
+          {q.cy !== null && q.p && (
+            <g role="img" aria-label={`FY${q.fy}: ${dollars(q.p.education_spending)}, ${q.p.status} budget`}>
+              <title>{`FY${q.fy}: ${dollars(q.p.education_spending)} (${q.p.status} budget)`}</title>
+              <circle cx={q.cx} cy={q.cy} r="5" class:list={['spending-history-dot', q.p.status !== 'approved' && q.p.status !== 'actual' && 'is-unsettled']} />
+              <text x={q.cx} y={q.cy - 12} class="spending-history-value" text-anchor="middle">{millions(q.p.education_spending)}</text>
+            </g>
+          )}
+        </g>
+      ))}
+    </svg>
+  </div>
+  <p class="journey-caption">
+    Education spending is the part of the budget the state school tax pays for, from this union's budget documents.
+    {unsettled.length > 0 && ` Hollow dots (FY${unsettled.map((p) => p.fiscal_year).join(', FY')}) come from a budget that was proposed or warned for a vote; the document we hold does not show it as approved.`}
+    {missing.length > 0 && ` No figure is on file for FY${missing.join(', FY')}.`}
+  </p>
+</figure>
+
+<style>
+  .spending-history {
+    margin: 0 0 1rem;
+  }
+  .spending-history-title {
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+  }
+  .spending-history-scroll {
+    overflow-x: auto;
+  }
+  .spending-history-svg {
+    display: block;
+    width: 100%;
+    min-width: 36rem;
+    height: auto;
+    overflow: visible;
+  }
+  .spending-history-grid {
+    stroke: var(--border, #ccc);
+    stroke-width: 1;
+  }
+  .spending-history-tick,
+  .spending-history-year {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .spending-history-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .spending-history-dot {
+    fill: var(--accent);
+    stroke: var(--surface, #fff);
+    stroke-width: 1.5;
+  }
+  .spending-history-dot.is-unsettled {
+    fill: var(--surface, #fff);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .spending-history-value {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+</style>

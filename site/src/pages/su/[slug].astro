@@ -7,6 +7,8 @@ import parameters from '../../generated/parameters.json';
 import homesteadComparison from '../../generated/homestead-comparison.json';
 import subgroups from '../../generated/adm-subgroups.json';
 import combiner from '../../generated/combiner.json';
+import suSpending from '../../generated/su-spending.json';
+import SpendingHistory from '../../components/SpendingHistory.astro';
 import groupings from '../../generated/groupings.json';
 import { buildJourney } from '../../lib/journey.ts';
 import { entityLabel, isOutOfState, operatorHref, slugTail, titleCase } from '../../lib/display';
@@ -175,6 +177,15 @@ const blockReasons = admGaps.weighted_membership_blocked_because;
 
 // 2. Spending. The numerator of per-pupil spending is education spending, which
 //    comes from this SU's own budget documents.
+// The chart spans every year any SU has a figure for, so each page shares one axis.
+const spendingPoints =
+  (suSpending as Record<string, { fiscal_year: number; education_spending: number; status: string }[]>)[
+    slugTail(su.slug)
+  ] ?? [];
+const latestSpendingYear = Math.max(
+  ...Object.values(suSpending as Record<string, { fiscal_year: number }[]>).flatMap((ps) => ps.map((p) => p.fiscal_year)),
+);
+const spendingYears = coverage.fiscalYears.filter((fy: number) => fy <= latestSpendingYear);
 const normalizedYears = cells.filter((c) => c.state === 'normalized').length;
 
 // 3. Statutory numbers. Homestead rates rest on yields and weights whose check
@@ -332,6 +343,9 @@ const homesteadRows = Object.entries(homesteadYears)
   }
 
   <h2>Budget documents</h2>
+  {spendingPoints.length >= 2 && (
+    <SpendingHistory suName={titleCase(su.name)} years={spendingYears} points={spendingPoints} />
+  )}
   {
     cells.every((c) => c.state === 'missing') ? (
       <div class="notice">

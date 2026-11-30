@@ -18,6 +18,7 @@ export const GLOSSARY_TERMS = {
   act170: 'Act 170, 2026',
   act73: 'Act 73, 2025',
   educationFund: 'Education Fund',
+  educationSpending: 'Education spending',
   excessSpending: 'Excess spending threshold',
   foundationFormula: 'Foundation formula',
   grandList: 'Grand list',
