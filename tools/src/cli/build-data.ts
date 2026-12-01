@@ -35,6 +35,7 @@ import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/reco
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
+import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { walkFiles } from '../fs-walk.ts';
@@ -393,6 +394,8 @@ function main(): number {
       today.toISOString(),
     ),
   );
+
+  writeJson(join(PATHS.siteGenerated, 'su-spending.json'), buildSuSpending(budgets as unknown as Parameters<typeof buildSuSpending>[0]));
 
   const budgetsByEntity = new Map<string, BudgetRecord[]>();
   for (const budget of budgets) {
