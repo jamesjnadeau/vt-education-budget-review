@@ -78,6 +78,16 @@ describe('titleOf', () => {
     ).toEqual({ title: 'show AOE pupil counts on grouping pages', pr: null });
   });
 
+  it('takes the title after the colon of a local-branch merge with no quotes', () => {
+    expect(
+      titleOf({
+        subject: 'Merge registry-corrections: send corrections back to AOE',
+        parents: ['a', 'b'],
+        body: '',
+      }),
+    ).toEqual({ title: 'send corrections back to AOE', pr: null });
+  });
+
   it('drops merges that carry no title', () => {
     expect(titleOf({ subject: 'Merge origin/main', parents: ['a', 'b'], body: '' })).toBeNull();
     expect(titleOf({ subject: "Merge branch 'main' into feat/x", parents: ['a', 'b'], body: '' })).toBeNull();

@@ -80,9 +80,10 @@ export function titleOf(c: Pick<RawCommit, 'subject' | 'body' | 'parents'>): { t
     return { title: first ? stripPr(first.trim()).title : c.subject, pr };
   }
 
-  // "Merge branch 'x': what it did" carries a title after the quote; plain
-  // branch syncs ("Merge origin/main") carry none and are not changes.
-  const branch = /^Merge branch '[^']*': (.+)$/.exec(c.subject);
+  // "Merge branch 'x': what it did" and "Merge x: what it did" carry a title
+  // after the colon; plain branch syncs ("Merge origin/main") carry none and
+  // are not changes.
+  const branch = /^Merge (?:branch )?(?:'[^']*'|[^\s:]+): (.+)$/.exec(c.subject);
   return branch?.[1] ? { title: branch[1].trim(), pr: null } : null;
 }
 
