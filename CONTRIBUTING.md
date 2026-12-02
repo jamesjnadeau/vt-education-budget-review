@@ -63,6 +63,10 @@ You can also open an issue directly. Errors get fixed in public: the correction 
 changelog alongside everything else. A record of having been wrong and then correcting it is an
 asset, not something to be quietly edited away.
 
+The changelog is built from the repository history, so the title of a pull request that changes
+`model/`, `registry/`, `warehouse/`, `intake/`, `collectors/` or `news-log/` appears word for word on
+`/changelog/`. Write it for a reader, not just for the reviewer.
+
 If a number here disagrees with a number a district published, that is worth reporting even if
 you think we are right — the disagreement itself is often the interesting part, and the schema
 keeps both figures deliberately.
