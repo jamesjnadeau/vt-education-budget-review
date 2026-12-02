@@ -88,10 +88,15 @@ for coverage/SU pages should be reused.
 Pure parsing/tagging functions are separate from the `git` call so they unit-test without a repo.
 
 **Shallow-clone guard.** If `git rev-parse --is-shallow-repository` is true, run
-`git fetch --unshallow` first. After that, if the history still looks truncated (fewer entries than
-a floor recorded in the code, set near today's count), fail the build with a clear message rather
-than publishing a short page. Locally (a dev clone with no `origin` access) the guard warns instead
-of failing.
+`git fetch --unshallow` first. After that, fail the build with a clear message if the clone is still
+shallow or the history does not reach a root commit (revised after review: a hand-kept count floor
+would break deploy previews of old branches). Locally (no `CI` set) the guard warns instead of failing.
+
+**Untitled merges (added after review).** A plain branch sync such as `Merge origin/main` has no title,
+but when its branch was fast-forwarded into `main` it is the only first-parent commit that records what
+arrived. If it touches tagged paths it takes the headline of the newest titled commit on the side it
+merged in; if none has a title it is dropped. Titles are the first line of the commit message, cut to
+140 characters.
 
 **Page.** `site/src/pages/changelog/index.astro` imports the JSON and renders entries grouped by
 month, newest first, each with date, tag chips, title, PR link. Tag filter works without JavaScript

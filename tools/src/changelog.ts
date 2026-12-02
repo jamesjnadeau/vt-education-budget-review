@@ -30,6 +30,11 @@ export interface RawCommit {
   body: string;
   /** Repo-relative files changed against the first parent. */
   paths: string[];
+  /**
+   * For a merge: the commits it brought in (newest first, first-parent walk of the
+   * merged side). Read only when the merge has no title of its own.
+   */
+  mergedSide?: Array<Pick<RawCommit, 'subject' | 'body' | 'parents'>>;
 }
 
 export interface ChangelogEntry {
@@ -87,14 +92,36 @@ export function titleOf(c: Pick<RawCommit, 'subject' | 'body' | 'parents'>): { t
   return branch?.[1] ? { title: branch[1].trim(), pr: null } : null;
 }
 
+export const MAX_TITLE_LENGTH = 140;
+
+function clip(title: string): string {
+  return title.length <= MAX_TITLE_LENGTH ? title : `${title.slice(0, MAX_TITLE_LENGTH - 1).trimEnd()}…`;
+}
+
+/**
+ * A plain branch sync ("Merge origin/main") has no title, but when the branch was
+ * fast-forwarded into main it is the only first-parent commit that records what
+ * arrived. Dropping it would hide real changes, so it takes the headline of the
+ * newest titled commit on the side it merged in.
+ */
+function headlineOf(c: RawCommit): { title: string; pr: number | null } | null {
+  const own = titleOf(c);
+  if (own) return own;
+  for (const m of c.mergedSide ?? []) {
+    const t = titleOf(m);
+    if (t) return t;
+  }
+  return null;
+}
+
 export function buildEntries(commits: readonly RawCommit[]): ChangelogEntry[] {
   const entries: ChangelogEntry[] = [];
   for (const c of commits) {
     const tags = tagsForPaths(c.paths);
     if (tags.length === 0) continue;
-    const t = titleOf(c);
+    const t = headlineOf(c);
     if (!t) continue;
-    entries.push({ sha: c.sha, date: c.date, pr: t.pr, title: t.title, tags });
+    entries.push({ sha: c.sha, date: c.date, pr: t.pr, title: clip(t.title), tags });
   }
   return entries;
 }

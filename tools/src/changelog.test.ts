@@ -112,3 +112,60 @@ describe('buildEntries', () => {
     ]);
   });
 });
+
+describe('buildEntries: merges that carry no title of their own', () => {
+  const side = (subject: string, body = '', parents: string[] = ['x']) => ({ subject, body, parents });
+
+  it('takes the headline from the newest titled commit on the merged side', () => {
+    const entries = buildEntries([
+      commit({
+        sha: '5'.repeat(40),
+        parents: ['a', 'b'],
+        subject: "Merge branch 'main' into release/must-fix",
+        paths: ['model/parameters/fy2026.yaml'],
+        mergedSide: [
+          side("Merge branch 'feedback/persona-reviews': FY2026 parameter sign-off", '', ['a', 'b']),
+          side('FY2026 parameters: countersign against statute'),
+        ],
+      }),
+      commit({
+        sha: '6'.repeat(40),
+        parents: ['a', 'b'],
+        subject: 'Merge origin/main',
+        paths: ['news-log/2026-11-15.md'],
+        mergedSide: [side('Merge pull request #65 from o/news-log/2026-11-15', 'news-log: watch, 2026-11-15\n', ['a', 'b'])],
+      }),
+    ]);
+    expect(entries.map((e) => [e.title, e.pr])).toEqual([
+      ['FY2026 parameter sign-off', null],
+      ['news-log: watch, 2026-11-15', 65],
+    ]);
+    expect(entries[0]?.sha).toBe('5'.repeat(40));
+  });
+
+  it('still drops an untitled merge when nothing on the merged side has a title', () => {
+    expect(
+      buildEntries([
+        commit({
+          parents: ['a', 'b'],
+          subject: 'Merge origin/main',
+          paths: ['model/src/x.ts'],
+          mergedSide: [side('Merge origin/main', '', ['a', 'b'])],
+        }),
+      ]),
+    ).toEqual([]);
+  });
+});
+
+describe('buildEntries: long titles', () => {
+  it('cuts a title longer than 140 characters and marks the cut', () => {
+    const [e] = buildEntries([commit({ subject: 'x'.repeat(300), paths: ['model/src/a.ts'] })]);
+    expect(e?.title.length).toBe(140);
+    expect(e?.title.endsWith('…')).toBe(true);
+  });
+
+  it('leaves a title of exactly 140 characters alone', () => {
+    const [e] = buildEntries([commit({ subject: 'y'.repeat(140), paths: ['model/src/a.ts'] })]);
+    expect(e?.title).toBe('y'.repeat(140));
+  });
+});

@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import { CHANGELOG_TAGS } from './changelog.ts';
-import { historyProblem, loadChangelog, MIN_FIRST_PARENT_COMMITS } from './changelog-git.ts';
+import { historyProblem, loadChangelog } from './changelog-git.ts';
 import { REPO_ROOT } from './paths.ts';
 
 function isShallow(): boolean {
@@ -14,17 +14,16 @@ function isShallow(): boolean {
 const shallow = isShallow();
 
 describe('historyProblem', () => {
-  it('accepts a full history at or above the floor', () => {
-    expect(historyProblem({ firstParentCount: MIN_FIRST_PARENT_COMMITS, shallow: false })).toBeNull();
-    expect(historyProblem({ firstParentCount: 302, shallow: false })).toBeNull();
+  it('accepts a full history that reaches the first commit', () => {
+    expect(historyProblem({ reachesRoot: true, shallow: false })).toBeNull();
   });
 
-  it('rejects a history shorter than the floor', () => {
-    expect(historyProblem({ firstParentCount: MIN_FIRST_PARENT_COMMITS - 1, shallow: false })).toEqual(expect.any(String));
+  it('rejects a history that does not reach the first commit', () => {
+    expect(historyProblem({ reachesRoot: false, shallow: false })).toEqual(expect.any(String));
   });
 
-  it('rejects a shallow clone however long it looks', () => {
-    expect(historyProblem({ firstParentCount: 500, shallow: true })).toEqual(expect.any(String));
+  it('rejects a shallow clone', () => {
+    expect(historyProblem({ reachesRoot: true, shallow: true })).toEqual(expect.any(String));
   });
 });
 
@@ -40,5 +39,21 @@ describe('loadChangelog on this repository', () => {
       expect(e.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     expect(Number.isNaN(Date.parse(data.generated))).toBe(false);
+  });
+
+  it.skipIf(shallow)('lists real changes that arrived through untitled merges, under the merged side headline', () => {
+    const { entries } = loadChangelog({ strict: false });
+    const signoff = entries.find((e) => e.sha.startsWith('5c13fe7'));
+    expect(signoff?.title).toBe('FY2026 parameter sign-off');
+    expect(signoff?.tags).toContain('Numbers');
+    const news = entries.find((e) => e.sha.startsWith('ed3b07b'));
+    expect(news?.pr).toBe(65);
+  });
+
+  it.skipIf(shallow)('uses only the first line of a commit message, and no title is longer than 140 characters', () => {
+    const { entries } = loadChangelog({ strict: false });
+    const long = entries.find((e) => e.sha.startsWith('6467e11'));
+    expect(long?.title).toBe('add per-year statewide average input with autofill; fix Example mode');
+    for (const e of entries) expect(e.title.length, e.sha).toBeLessThanOrEqual(140);
   });
 });
