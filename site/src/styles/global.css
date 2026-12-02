@@ -1256,3 +1256,68 @@ article p[id]:target {
     transition: none;
   }
 }
+
+/* What changed (/changelog/) */
+.changelog-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 1.25rem 0 0.5rem;
+}
+.changelog-filter {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+}
+.changelog-filter:hover {
+  background: var(--accent-soft);
+}
+.changelog-filter[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--surface);
+}
+.changelog-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1.5rem;
+}
+.changelog-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'date tags link' 'title title title';
+  column-gap: 0.75rem;
+  row-gap: 0.2rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.changelog-item[hidden],
+.changelog-month[hidden] {
+  display: none;
+}
+.changelog-item time {
+  grid-area: date;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.changelog-tags {
+  grid-area: tags;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.changelog-title {
+  grid-area: title;
+  overflow-wrap: anywhere;
+}
+.changelog-link {
+  grid-area: link;
+  font-variant-numeric: tabular-nums;
+}

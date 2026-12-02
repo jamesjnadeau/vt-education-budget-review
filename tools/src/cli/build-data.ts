@@ -35,6 +35,7 @@ import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/reco
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
+import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
@@ -176,6 +177,9 @@ function main(): number {
   // --- coverage ------------------------------------------------------------
   const coverage = buildCoverage(registry, { today });
   writeJson(join(PATHS.siteGenerated, 'coverage.json'), coverage);
+
+  // The /changelog page: the repository's own history, filtered to data changes.
+  writeJson(join(PATHS.siteGenerated, 'changelog.json'), loadChangelog());
 
   // --- AOE average daily membership ---------------------------------------
   // The district rollup is computed here, not stored: it is derived from the
