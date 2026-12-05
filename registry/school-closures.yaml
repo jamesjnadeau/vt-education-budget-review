@@ -2,7 +2,10 @@
 #
 # Hand-curated. Every date below was read from the cited document on 2026-12-05
 # (`retrieved`). A news story, an AOE registry snapshot or a school-list
-# spreadsheet is a lead, never the citation of record. Where two documents
+# spreadsheet is a lead, never the citation of record. AOE closure dates before
+# 2020 are NOT evidence at all: AOE fills a default date for older closures (user
+# correction, 2026-12-05). This covers the "Closing and Opening Schools" table, the
+# closedOrganizations snapshots and the school list's last-listed year. Where two documents
 # disagree the disagreement is written in `notes`; nothing is silently reconciled.
 #
 # Vocabulary (plan Task 2):
@@ -30,9 +33,9 @@ cases:
         retrieved: "2026-12-05"
     last_year_open: 2009-10
     last_year_open_citation:
-      url: http://legislature.vermont.gov/Documents/2014/WorkGroups/House%20Education/Bills/S.91/S.91~Jill%20Remick~Closing%20and%20Opening%20Schools~4-11-2014.pdf
-      title: AOE School Finance, "Closing and Opening Schools" (4 April 2014; Closed Schools since FY00)
-      page: row T156 Plymouth, closed 30-Jun-10
+      url: https://www.trorc.org/wp-content/uploads/2013/10/pltp061312.pdf
+      title: Plymouth Town Plan (adopted June 2012), Section VII, Education ("Effective September 2010, all students' primary and secondary educational needs are met outside of the community")
+      page: Section VII, Education
       retrieved: "2026-12-05"
     merger:
       vote:
@@ -54,9 +57,11 @@ cases:
       Vote year: the 2012 town plan says the school board voted in 2009 to close the
       elementary school and that from September 2010 all students attend elsewhere.
       A Vermont Journal article and publicschoolreview.com say the school closed in 2011;
-      both are secondary and conflict with the AOE table (closed 30-Jun-10) and the plan,
-      so 2009 / 2009-10 is used. The AOE school list also shows the school last listed
-      in 2010. The exact board vote date was not found in a primary document.
+      both are secondary and conflict with the town plan, so 2009 / 2009-10 is used. The
+      last year open (2009-10) is inferred from the plan's statement that all students
+      attended elsewhere from September 2010. The AOE closed-schools table (30-Jun-10) and
+      school list agree but are not used as evidence (AOE default dates before 2020).
+      The exact board vote date was not found in a primary document.
       Merger: State Board item P-2 (18 Oct 2017) gives 18 April 2017 as the day Plymouth
       voters approved joining the Windsor Central MUUSD. State Board item K-1 (20 Nov
       2019) says only "In March 2017, voters in ... Plymouth ... approved formation",
@@ -88,11 +93,9 @@ cases:
       Morgan town meeting of 5 March 2012 voted to close the school and tuition its 33
       K-6 students to Derby Elementary (Morgan Town Plan 2012; the March 2025 Morgan
       town and school meeting minutes at townofmorgan.com repeat that the vote was in
-      2012). CONFLICT: the AOE "Closing and Opening Schools" table (April 2014) lists
-      T131 Morgan as closed 30-Jun-10, which would put the last year open at 2009-10.
-      It conflicts with the 2012 vote and with the AOE school list, which shows the
-      school every year through 2012. The 2012 vote and the district page are used; the
-      AOE 2010 date looks like an error in that table. No Act 46 merger found (Morgan
+      2012). The AOE "Closing and Opening Schools" table (April 2014) lists Morgan as
+      closed 30-Jun-10. That is an AOE default date, not a real one, and is ignored. The
+      2012 vote and the district page are used. No Act 46 merger found (Morgan
       is not in the AOE lists of voter-approved unified districts); Morgan stays a
       separate tuition-paying district. The 2025 town meeting was warned at a building
       the minutes call "Morgan Elementary School", so the old school building is still
@@ -174,8 +177,9 @@ cases:
     notes: >-
       Granville and Hancock ran one joint contract school (formed 2004) and closed it
       together, so the Granville and Hancock cases are one closure event seen from two
-      towns, not two independent cases. CONFLICT: the AOE "Closing and Opening Schools"
-      table (April 2014) lists the joint school closed 30-Jun-08. Both town plans say
+      towns, not two independent cases. The AOE "Closing and Opening Schools"
+      table (April 2014) lists the joint school closed 30-Jun-08, an AOE default date
+      that is ignored. Both town plans say
       2009 (Granville 2010 plan: "closed in June of 2009"; Hancock 2013 plan: closed its
       doors in 2009), and Hancock's October 2008 plan still describes the school in the present
       tense and says Hancock "has considered closing" it, so 2008-09 is used. The Granville plan gives
@@ -216,8 +220,8 @@ cases:
         retrieved: "2026-12-05"
     status: proposed
     notes: >-
-      Same joint closure as the Granville case; see its notes for the AOE 30-Jun-08
-      conflict. The Hancock plan says the school "was closed in 2009" but does not
+      Same joint closure as the Granville case; see its notes (the AOE 30-Jun-08 date is
+      a default and is ignored). The Hancock plan says the school "was closed in 2009" but does not
       state a vote. The Addison Independent (news, a lead only) reports that Hancock
       voters at the March 2009 town meeting voted 41-24 to dissolve the joint school
       contract. The vote year 2009 therefore rests on the Granville plan's statement

@@ -19,8 +19,10 @@ Last year open is the school year ending that spring.
 | Hancock | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2013 proposed town plan; State Board item 051617-o1 |
 
 Effective FY comes from the AOE January 2019 Act 46 report ("fully operational 07.01.18" is FY2019).
-The AOE April 2014 "Closing and Opening Schools" table (S.91, Remick) is the best single lead for
-2005–2013 closures, but it has errors (below).
+**AOE closure dates before 2020 are not evidence.** AOE fills in a default date for older closures
+(user correction, 2026-12-05). That covers the April 2014 "Closing and Opening Schools" table, the
+`closedOrganizations` snapshots and the school list's last-listed year. The table is still a lead to
+find closed schools, but every date comes from a town plan, vote notice or State Board item.
 
 ## Recent closures (listed on the overview only)
 
@@ -31,16 +33,17 @@ The AOE April 2014 "Closing and Opening Schools" table (S.91, Remick) is the bes
 
 ## Conflicts between documents
 
-- **Plymouth vote year.** Vermont Journal says the school closed in 2011. The town plan, the AOE
-  table (closed 30-Jun-10) and the AOE school list say 2009 / 2009-10. Used 2009. No primary
+- **Plymouth vote year.** Vermont Journal says the school closed in 2011. The 2012 town plan says
+  the board voted in 2009 and all students attended elsewhere from September 2010. Used 2009 and
+  2009-10. The AOE table (closed 30-Jun-10) agrees but is a default date and is not used. No primary
   document gives the exact board vote date.
 - **Plymouth merger vote date.** State Board item K-1 says March 2017; item P-2 gives April 18, 2017.
   Used P-2. The Tax Dept FY2018 and FY2019 tables both show Plymouth under tax school ID 153, so
   check the rate series for the real switch year before fixing the town-alone window.
-- **Morgan.** The AOE table says closed 30-Jun-10. The 2012 town meeting vote, the NCSU page
-  ("closed June 2012") and the AOE school list through 2012 disagree. Used 2012.
-- **Granville and Hancock.** The AOE table says the joint school closed 30-Jun-08. Both town plans
-  say June 2009. Used 2008-09. They are one joint school closed together, so they are one closure
+- **Morgan.** The AOE table says closed 30-Jun-10, a default date. The 2012 town meeting vote and
+  the NCSU page ("closed June 2012") are used.
+- **Granville and Hancock.** The AOE table says the joint school closed 30-Jun-08, a default date.
+  Both town plans say June 2009. Used 2008-09. They are one joint school closed together, so they are one closure
   event seen from two towns, not two independent cases. Hancock's vote has no primary document yet;
   only a news lead (Addison Independent, March 2009, 41-24).
 - **Guildhall.** The exact vote date is left out (town notice dated 10/21/2015, news says 10/20).
