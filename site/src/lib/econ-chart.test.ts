@@ -303,6 +303,19 @@ describe('gaps', () => {
     expect(text).not.toContain('_');
   });
 
+  it('names towns with the same missing years and reasons together, once', () => {
+    const text = describeGaps(
+      [
+        { id: 'a', years: [2000, 2001], reasons: ['too early'] },
+        { id: 'b', years: [2000, 2001], reasons: ['too early'] },
+        { id: 'c', years: [2000, 2001], reasons: ['too early'] },
+        { id: 'd', years: [2005], reasons: ['too early'] },
+      ],
+      { a: 'Alton', b: 'Bree', c: 'Cato', d: 'Dune' },
+    );
+    expect(text).toBe('Alton, Bree and Cato: 2000 and 2001 (too early). Dune: 2005 (too early).');
+  });
+
   it('is empty when nothing is missing', () => {
     expect(layoutSeries(input()).gaps).toEqual([]);
     expect(describeGaps([], {})).toBe('');

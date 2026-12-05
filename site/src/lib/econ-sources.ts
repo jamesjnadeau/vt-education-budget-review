@@ -4,13 +4,21 @@
  * the publisher, title, date and link come from the intake provenance files,
  * never typed by hand (see sources.ts for the pattern).
  *
- * The registry starts empty: Task 15 fills it when the pages are built. A key
- * with no entry is written out as its file path, so a number is never shown
- * without saying where it came from.
+ * The registry is filled from the publication (economics.json), which
+ * tools/src/economics-sources.ts builds from the intake provenance files: the
+ * agency, the file names and the day we retrieved them are read from there,
+ * never typed here. A key with no entry is written out as its file path, so a
+ * number is never shown without saying where it came from.
  */
+import { economics, type SourceRef } from './economics.ts';
 import type { Source } from './sources.ts';
 
-export const ECON_SOURCES: Record<string, Source> = {};
+/** One source line per key, in the shape `SourceLine` draws. */
+export function sourcesFromRefs(refs: readonly SourceRef[]): Record<string, Source> {
+  return Object.fromEntries(refs.map((r) => [r.key, { publisher: r.publisher, document: r.document, date: r.date, url: r.url }]));
+}
+
+export const ECON_SOURCES: Record<string, Source> = sourcesFromRefs(economics.sources);
 
 export interface ResolvedSources {
   /** Keys with a full source entry, each shown with `SourceLine`. */

@@ -1,0 +1,264 @@
+---
+/**
+ * How we did this. Every number on the section's pages traces back to a source
+ * named here. Coverage years and counts are read from the data (economics.json),
+ * so this page cannot drift from the files.
+ */
+import EconLimits from './EconLimits.astro';
+import GlossaryLink from './GlossaryLink.astro';
+import SourceLine from './SourceLine.astro';
+import { casesAlphabetical, voteText } from '../lib/economics-pages.ts';
+import { economics } from '../lib/economics.ts';
+import { sourcesFromRefs } from '../lib/econ-sources.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cases = casesAlphabetical(economics);
+const m = economics.method!;
+const cov = m.coverage!;
+const sources = economics.sources;
+const sourceEntries = sourcesFromRefs(sources);
+const n = (x: number) => x.toLocaleString('en-US');
+const times = (x: number | null) => (x === null ? '' : `${x.toFixed(1)} times`);
+const taxLast = m.tax_index_last_year;
+const counts = [...new Set(cases.map((c) => c.comparisons.length))];
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+const howMany = counts.length === 1 ? (WORDS[counts[0]!] ?? String(counts[0])) : `${Math.min(...counts)} to ${Math.max(...counts)}`;
+const fileMade = voteText({ year: 0, date: cov.sos.file_made });
+---
+
+<h1>How we did this</h1>
+<p class="lede">Where the numbers come from, how we picked the comparison towns, and the choices we made.</p>
+
+<EconLimits />
+
+<nav class="econ-jump" aria-label="On this page">
+  <ul>
+    <li><a href="#sources">Sources and years</a></li>
+    <li><a href="#comparison-towns">Comparison towns</a></li>
+    <li><a href="#after">What “after” means</a></li>
+    <li><a href="#margin">Margin of error</a></li>
+    <li><a href="#counts">Why business numbers are counts</a></li>
+    <li><a href="#combined">Two towns as one</a></li>
+    <li><a href="#business-sources">Business data limits</a></li>
+    <li><a href="#taxes">The school tax number</a></li>
+    <li><a href="#dropped">A town we left out</a></li>
+  </ul>
+</nav>
+
+<h2 id="sources">Sources and years</h2>
+<p>
+  Every number comes from a public file that we saved and checked. Nothing is filled in. When a year
+  has no number, the chart shows a gap and says why.
+</p>
+<ul>
+  <li><strong>People:</strong> the Census Bureau's count of everyone in 2000, 2010 and 2020. It also gives a yearly estimate for every year from 2000 to {m.latest_data_year}. The estimates are modelled, so they do not match a census count in the same year.</li>
+  <li><strong>Age, seasonal homes:</strong> the same three census counts. Ages come in five bands: under 5, 5 to 17, 18 to 34, 35 to 64, and 65 and older.</li>
+  <li><strong>Income, poverty, income gap:</strong> the 2000 census long form, then the American Community Survey, a five-year survey. We hold its estimates for the periods ending {cov.acs.first_vintage} through {cov.acs.latest_vintage}. We show each by the last year of its five. A survey year is not one year. It is an average over five.</li>
+  <li><strong>Places of business:</strong> the Census Bureau's ZIP Code Business Patterns, {cov.zbp.first_year} to {cov.zbp.last_year}.</li>
+  <li><strong>Employers and jobs:</strong> the Vermont Department of Labor, {cov.dol.first_year} to {cov.dol.last_year}.</li>
+  <li><strong>New and ended business registrations:</strong> the Vermont Secretary of State's business registry, files made {fileMade}.</li>
+  <li><strong>School tax rates:</strong> the Vermont Department of Taxes annual reports, fiscal years 2007 to 2020.</li>
+  <li><strong>School spending per pupil:</strong> the Agency of Education. We hold fiscal years 2007 to 2010 and 2012 to 2018, and some towns in 2019. Nothing was published that we could find for 2011 and 2020.</li>
+</ul>
+<p>Dollar amounts are in each year's own dollars. We do not adjust for price changes.</p>
+
+<h3>Each source, with the day we retrieved it</h3>
+{sources.map((s) => <SourceLine source={sourceEntries[s.key]!} />)}
+
+<h2 id="comparison-towns">How we picked the comparison towns</h2>
+<p>
+  Each closed town is set beside {howMany} towns that kept their school. A comparison is only drawn when at least {m.k_min} of them have a number for the year.
+</p>
+<p>We picked them with a fixed recipe, so anyone can run it again and get the same list:</p>
+<ol>
+  <li>
+    For every Vermont town we took four numbers from the 2000 census:
+    <ul>
+      <li>its size (how many people live there),</li>
+      <li>the share of people under 18,</li>
+      <li>the share who are 65 or older,</li>
+      <li>and its middle household income.</li>
+    </ul>
+    Size and income are counted on a log scale, so doubling counts the same at any size.
+  </li>
+  <li>We put each of the four on the same scale, so no one number counts for more than another.</li>
+  <li>We measured how far each town is from the closed town across the four numbers. A small distance means the towns are alike.</li>
+  <li>We looked only at towns in the same county or a county next door. We left out every town on our list of closures, and any town we know had no school during the years we study.</li>
+  <li>We took the five nearest. For {cases.filter((c) => c.combined).map((c) => c.label).join(' and ') || 'a combined case'} we used the two towns' added-up 2000 numbers.</li>
+</ol>
+<p>
+  A comparison town also had to keep an elementary school in the town through the years we study. We
+  checked this against school records.
+</p>
+<p>The towns are alike, not the same. A lower distance means more alike.</p>
+
+{cases.map((c) => (
+  <>
+    <h3 id={`towns-${c.slug}`}>{c.label}</h3>
+    <table class="econ-towns">
+      <caption>Comparison towns for {c.label}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Town</th>
+          <th scope="col">Distance (lower is more alike)</th>
+          <th scope="col">Size next to {c.label}, 2000</th>
+          <th scope="col">Size next to {c.label}, 2020</th>
+          <th scope="col">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        {c.comparisons.map((x) => (
+          <tr>
+            <th scope="row">{x.name}</th>
+            <td>{x.distance.toFixed(2)}</td>
+            <td>{times(x.ratio_2000)}</td>
+            <td>{times(x.ratio_2020)}</td>
+            <td>
+              {x.selection === 'user_override' ? `Picked by hand in place of ${x.replaces_name}, the next closest match, so the comparison would include a ski town's growth. ` : ''}
+              {x.size_warning ? 'More than 3 times as big. Read this comparison with care. ' : ''}
+              {x.school_evidence === 'user_statement_unverified' ? 'We were told its school was shared after 2018. We have not checked that against a document. ' : ''}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </>
+))}
+
+<h2 id="after">What “after” means</h2>
+<p>
+  For each number we pick a “before” year and an “after” year. The “before” year is the last year on or
+  before the end of the school's last school year. The town and at least {m.k_min} comparison towns must all have a number
+  for that year. A figure taken in the summer or fall (a July estimate, a survey, a December count) is not
+  “before” for that year.
+</p>
+<p>
+  The “after” year is the latest year the town and at least {m.k_min} comparison towns all have a number.
+  It can be no later than the year before the union school district began. If the town never joined one, it is the latest
+  year we have. The years used are listed beside every change.
+</p>
+<ul>
+  {cases.map((c) => (
+    <li>
+      <strong>{c.label}:</strong> the school's last year open was {c.dates.last_year_open}. We count “after” through {c.window.town_alone_last_year}{c.window.merger_effective ? `, because the union school district began in fiscal year ${c.window.merger_effective}` : ', the latest year we have'}.
+    </li>
+  ))}
+</ul>
+<p>
+  The change in the comparison towns is the middle one of their own changes over the same two
+  years. We do not average them, so one odd town cannot pull it. We never call the gap between
+  the two changes a result of the closure.
+</p>
+<p>
+  We mark five dates on the charts. They are the vote to close, the last school year, the vote to merge, the
+  start of the union school district, and the start of Act 127. We do not cut a chart short at any of them.
+</p>
+
+<h2 id="margin">Margin of error</h2>
+<p>
+  A survey number is a good guess. Its <GlossaryLink term="marginOfError">margin of error</GlossaryLink> says
+  how far off it could be. We draw it as a short bar on each survey point. We say a survey number changed
+  only when the two margins do not overlap. If they overlap, or if one number has no margin, we say we
+  can't tell. When we add survey counts from two towns, the margin is the square root of the sum of the
+  squared margins.
+</p>
+
+<h2 id="counts">Why business numbers are counts, not percents</h2>
+<p>
+  These towns are small, so a business count is small too. If a town goes from 3 new registrations
+  to 5, that is 2 more. Calling it a jump of two thirds would make a small move look big. So businesses,
+  jobs and registrations are always shown as counts. A change in a share, such as the share of children,
+  is written in percentage points. If it goes from 20 percent to 18 percent, it is down 2 percentage points.
+</p>
+
+<h2 id="combined">Two towns as one</h2>
+<p>
+  Granville and Hancock closed one shared school together, so they are one case.
+  We add their counts. We work out shares again from the added counts. The margin of error of a sum
+  is the square root of the sum of the squared margins. We can't add medians or a Gini index. For
+  the middle income, we add up the households in each income range. Then we find the middle from those totals. It is rough
+  and has no margin of error. For the Gini index and for spending per pupil we show each town on its own.
+  School tax rates are the two towns' rates averaged. Each is weighted by the town's equalized grand list (the value of its
+  taxable property). Each town's own line is shown too.
+</p>
+
+<h2 id="business-sources">Business data limits</h2>
+<ul>
+  <li>
+    <strong>Secretary of State registrations.</strong> These are registrations, not businesses. One business can hold a company
+    registration and a trade name. Many sole proprietors hold neither. We count registrations by the town of the main office in Vermont.
+    We count companies, nonprofits and partnerships as one measure. Trade names (also called assumed names) are a separate measure and are never added in.
+  </li>
+  <li>
+    Company registrations are counted as <strong>started</strong> from {cov.sos.entity.formed[0]} to {cov.sos.entity.formed[1]} and as <strong>ended</strong> from{' '}
+    {cov.sos.entity.ended[0]} to {cov.sos.entity.ended[1]}. Trade names started are counted from {cov.sos.assumed_name.formed[0]} to {cov.sos.assumed_name.formed[1]}, and ended from{' '}
+    {cov.sos.assumed_name.ended[0]} to {cov.sos.assumed_name.ended[1]}. Earlier years are not complete in the files, and the latest partial year is left out.
+    A year with nothing in it inside those years is a 0. A year outside them is a gap.
+  </li>
+  <li>
+    Registrations we cannot place in a Vermont town are counted in no town. We placed {n(cov.sos.entity_placed)} company
+    registrations and could not place {n(cov.sos.entity_unplaced)} (for example, an office in another state or no address). For trade names, we placed {n(cov.sos.assumed_name_placed)} and
+    could not place {n(cov.sos.assumed_name_unplaced)}.
+  </li>
+  <li>
+    The state ends some registrations when the owner misses a yearly report. These are counted in the endings and again on their own line, so the second is a part of the first.
+  </li>
+  <li>
+    <strong>ZIP Code Business Patterns</strong> counts places of business by ZIP Code, not by town. We use a ZIP Code for a town only when at least
+    {' '}{Math.round(cov.zbp.min_land_share * 100)} percent of its land lies inside that town. A town with no such ZIP Code has no chart. That leaves fewer comparison
+    towns for some cases. A year with no row for a ZIP Code is a gap, not a zero. It counts only employers with at least one worker.
+  </li>
+  <li>
+    <strong>Employers and jobs</strong> from the Department of Labor count what is covered by unemployment insurance. School staff work for local government, so
+    they are in the “all employers” counts and not in the “private only” ones. These counts are different from the ZIP Code counts, so we never draw them together.
+  </li>
+</ul>
+
+<h2 id="taxes">The school tax number</h2>
+<p>
+  School tax rates are not directly comparable from year to year or from town to town. The state's base rate moves, and each town's{' '}
+  <GlossaryLink term="cla">common level of appraisal</GlossaryLink> (CLA) moves too. So we show an index:
+</p>
+<p class="econ-formula">
+  <strong>Equalized rate</strong> = the town's tax rate × its CLA.<br />
+  <strong>School tax index</strong> = the town's equalized homestead rate ÷ the state's base rate for that year.
+</p>
+<p>
+  An index of 1.00 means the town pays the same as the state's base. We make one index for the homestead rate and one for the
+  non-homestead rate (<GlossaryLink term="equalizedTaxRate">equalized tax rate</GlossaryLink>). We use the Department of Taxes' numbers for every rate. If the Department of Taxes and the Agency of
+  Education disagree on a rate, we use the Department of Taxes. We use the Agency of Education only for spending per pupil.
+</p>
+<ul>
+  <li><strong>It ends in fiscal year {taxLast}.</strong> We hold the state's base rate only through fiscal year {taxLast}. After that the chart shows gaps. Act 127 also changes how rates are set from fiscal year {m.act127_year ?? 2026}, and we have not checked that a later index would line up with this one.</li>
+  <li><strong>The CLA for fiscal year 2020.</strong> The Department's yearly report and its own list of rates for fiscal year 2020 agree on every rate, but give a different CLA for every town. We use the CLA in the list of rates. It matches how the rates were set: towns in one school district end up with the same equalized rate. Because of this, the index changes its definition by one year at fiscal year 2020.</li>
+  <li><strong>Plymouth, 2012.</strong> The Department's report prints a CLA of 118.74 percent for Plymouth in fiscal year 2012. Nearby towns were around 100 to 102 percent. We show it as printed. It makes Plymouth's index jump that year.</li>
+  <li><strong>Walden, 2014.</strong> Walden's printed row for fiscal year 2014 does not add up. We read it three times and got the same digits each time, but its own totals do not match. So we show no number for that year.</li>
+</ul>
+
+<h2 id="dropped">A town we left out</h2>
+<p>
+  We also looked at Guildhall. We dropped it. It has only about 2 years on its own before it joined a union school district. It has no ZIP Code business series.
+  And its comparison towns were 4 to 10 times its size. It is still left out of every comparison list, because it did close its school.
+</p>
+
+<p>
+  <a href={`${base}/economics/`}>Back to all the towns</a>
+</p>
+
+<style>
+  .econ-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+  .econ-towns {
+    margin: 0.5rem 0 1.5rem;
+    font-size: 0.95rem;
+  }
+  .econ-formula {
+    margin-left: 1rem;
+  }
+</style>

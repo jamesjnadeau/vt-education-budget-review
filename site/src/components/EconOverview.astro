@@ -1,0 +1,72 @@
+---
+/** The /economics/ overview: what this is, the towns (A to Z, none first), and the closures too recent to study. */
+import EconLimits from './EconLimits.astro';
+import { andList, casesAlphabetical, voteWhen } from '../lib/economics-pages.ts';
+import { economics } from '../lib/economics.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const cases = casesAlphabetical(economics);
+const recent = economics.recent_closures;
+---
+
+<h1>Economics</h1>
+<p class="lede">What happened to towns that closed their school</p>
+
+<p>
+  Some Vermont towns have closed their school. Others are thinking about it. What happens to a town
+  after that? We looked at {cases.length} towns that closed theirs. For each one we show how its people,
+  its money, its businesses and its school taxes changed. Then we put it next to nearby towns that
+  kept their school.
+</p>
+<p>This section shows numbers only. It does not say whether a town should close its school.</p>
+
+<EconLimits />
+
+<h2>The towns</h2>
+<p>They are in ABC order. No town is more important than another.</p>
+<ul class="grid econ-cards">
+  {cases.map((c) => (
+    <li class="card econ-card">
+      <h3><a href={`${base}/economics/${c.slug}/`}>{c.label}</a></h3>
+      <p>
+        {c.towns.length > 1 ? `${andList(c.towns.map((t) => t.name))} ran one school together. ` : ''}
+        Its last school year was {c.dates.last_year_open}. The town voted {voteWhen(c.dates.closure_vote)} to close it.
+      </p>
+      <p>
+        {c.dates.merger_effective_fy
+          ? `The town joined a union school district in fiscal year ${c.dates.merger_effective_fy}.`
+          : 'We found no vote to join a union school district.'}
+      </p>
+      <p>Compared with {andList(c.comparisons.map((x) => x.name))}.</p>
+    </li>
+  ))}
+</ul>
+
+<p>
+  Want to know how we did this? Read <a href={`${base}/economics/method/`}>how we did this</a>. It
+  lists every source, every comparison town, and every choice we made.
+</p>
+
+{recent.length > 0 && (
+  <>
+    <h2>Too recent to show change yet</h2>
+    <p>
+      These schools closed in 2019 or later. There are not enough years of numbers to see what changed,
+      so we do not give them their own page.
+    </p>
+    <ul>
+      {recent.map((r) => (
+        <li>{r.name}: {r.school}, closed {r.year}.</li>
+      ))}
+    </ul>
+  </>
+)}
+
+<style>
+  .econ-cards {
+    margin: 1rem 0 1.5rem;
+  }
+  .econ-card h3 {
+    margin-top: 0;
+  }
+</style>

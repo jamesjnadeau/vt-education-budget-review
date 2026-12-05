@@ -274,13 +274,25 @@ function yearList(years: number[]): string {
   return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
 }
 
-/** The caption sentence naming the years with no number, for each town, and why. */
+/**
+ * The caption sentence naming the years with no number, and why. Towns with the
+ * same missing years and the same reasons are named together, so six towns that
+ * all lack the years before the survey began are said once.
+ */
 export function describeGaps(gaps: Gap[], names: Record<string, string>): string {
-  return gaps
+  const groups = new Map<string, { ids: string[]; years: number[]; reasons: string[] }>();
+  for (const g of gaps) {
+    const key = JSON.stringify([g.years, g.reasons]);
+    const found = groups.get(key);
+    if (found) found.ids.push(g.id);
+    else groups.set(key, { ids: [g.id], years: g.years, reasons: g.reasons });
+  }
+  const nameOf = (id: string) => names[id] ?? (id === MEDIAN_ID ? 'Comparison median' : id);
+  const list = (xs: string[]) => (xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+  return [...groups.values()]
     .map((g) => {
-      const name = names[g.id] ?? (g.id === MEDIAN_ID ? 'Comparison median' : g.id);
       const why = g.reasons.length > 0 ? ` (${g.reasons.map((r) => r.replace(/_/g, ' ')).join('; ')})` : '';
-      return `${name}: ${yearList(g.years)}${why}.`;
+      return `${list(g.ids.map(nameOf))}: ${yearList(g.years)}${why}.`;
     })
     .join(' ');
 }

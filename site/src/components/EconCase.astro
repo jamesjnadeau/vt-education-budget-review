@@ -1,0 +1,322 @@
+---
+/**
+ * One town's page: the dates, the box that says what the numbers can't tell you,
+ * then one chart for every measure, in four groups. A measure's reading comes from
+ * the analysis (fixed sentences); the table under each chart sets the town's
+ * change next to the comparison towns' middle change over the same years.
+ */
+import EconSeries from './EconSeries.astro';
+import EconLimits from './EconLimits.astro';
+import GlossaryLink from './GlossaryLink.astro';
+import { andList, changeRows, unitText, voteText, type ChangeRow } from '../lib/economics-pages.ts';
+import type { CasePage, MeasurePage } from '../lib/economics.ts';
+import type { Event } from '../lib/econ-chart.ts';
+
+interface Props {
+  c: CasePage;
+}
+
+const { c } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const events = c.events as Event[];
+/** The combined line of a two-town case is named for both towns; each town's own line keeps its own name. */
+const combinedNames = { ...c.names, [c.entity]: c.label };
+const comparisonNames = c.comparisons.map((x) => x.name);
+const unverified = c.comparisons.filter((x) => x.school_evidence !== 'documented');
+const oversized = c.comparisons.filter((x) => x.size_warning);
+const sourceYears = (c.window.merger_effective ?? null) !== null;
+
+
+/** The comparison towns' lines, without the combined line (which a part chart replaces with one town's own). */
+function withoutCaseLine(m: MeasurePage) {
+  return Object.fromEntries(Object.entries(m.lines).filter(([id]) => id !== m.case_line));
+}
+
+function rowsFor(m: MeasurePage, entity?: string): ChangeRow[] {
+  const all = changeRows(m);
+  if (!entity) return all;
+  const label = m.changes.find((x) => x.entity === entity)?.label;
+  return all.filter((r) => r.label === label);
+}
+
+function readingFor(m: MeasurePage, entity: string): string | null {
+  return m.changes.find((x) => x.entity === entity)?.reading ?? null;
+}
+
+const noteFor = (m: MeasurePage): string[] => {
+  const notes: string[] = [];
+  if (m.rough) notes.push('This combined middle income is a rough figure. We worked it out from the number of households in each income range, so it has no margin of error.');
+  if (c.slug === 'plymouth' && (m.id === 'tax_homestead_rel' || m.id === 'tax_nonres_rel'))
+    notes.push('Plymouth\u2019s 2012 point is high because the Tax Department printed a common level of appraisal of 118.74 percent for that year. It is shown as printed.');
+  return notes;
+};
+---
+
+<h1>{c.label}</h1>
+<p class="lede">What changed in {c.label} after it closed its school</p>
+
+<EconLimits />
+
+<h2 id="dates">The dates</h2>
+<dl class="econ-dates">
+  <dt>Vote to close the school</dt>
+  <dd>{voteText(c.dates.closure_vote)}</dd>
+  <dt>Last school year the school was open</dt>
+  <dd>{c.dates.last_year_open}</dd>
+  {c.dates.merger_vote ? (
+    <>
+      <dt>Vote to join a union school district</dt>
+      <dd>{voteText(c.dates.merger_vote)}</dd>
+      <dt>Union school district started</dt>
+      <dd>Fiscal year {c.dates.merger_effective_fy}</dd>
+    </>
+  ) : (
+    <>
+      <dt>Union school district</dt>
+      <dd>We found no vote to join one.</dd>
+    </>
+  )}
+</dl>
+<details class="econ-cites">
+  <summary>Where these dates come from</summary>
+  <ul>
+    {c.dates.citations.map((x) => (
+      <li>
+        {x.label}: <a href={x.url}>{x.title}</a>{x.page ? `, ${x.page}` : ''}.
+      </li>
+    ))}
+  </ul>
+</details>
+<p>
+  The school was {c.school}. We compare changes from the closure year, {c.window.closure}, through
+  {' '}{c.window.town_alone_last_year}{sourceYears ? ', the last year before the union school district began' : ', the latest year we have'}.
+  {sourceYears ? ' The charts still draw the later years.' : ''}
+</p>
+
+{c.combined && (
+  <div class="notice econ-combined">
+    <strong>{andList(c.towns.map((t) => t.name))} are shown as one area</strong>
+    <p>
+      The two towns ran one school together and closed it together, so we treat them as one. We add
+      their counts together, such as people and businesses. Percents are worked out again from the added
+      counts. The middle income is a rough figure. A Gini index cannot be added, so we show each town
+      on its own.
+    </p>
+  </div>
+)}
+
+<h2 id="compared-with">Compared with</h2>
+<p>
+  {c.label} is shown next to {andList(comparisonNames)}. Each kept an elementary school through these
+  years. Each chart marks the comparison towns with thin grey lines and their middle value with a dashed line.
+  <a href={`${base}/economics/method/#comparison-towns`}>Why these towns?</a>
+</p>
+{oversized.length > 0 && (
+  <p>
+    <strong>Size warning.</strong>
+    {andList(oversized.map((x) => x.name))} {oversized.length === 1 ? 'is' : 'are'} much bigger than {c.label}. Read
+    the comparison with care.
+  </p>
+)}
+{unverified.length > 0 && (
+  <p>
+    <strong>About {andList(unverified.map((x) => x.name))}.</strong>
+    We were told that its school was shared with other towns after 2018. We have not checked this against a
+    document, and the records we found name three towns together. The changes we compare stop at {c.window.comparison_last_year},
+    so they do not use the years after it.
+  </p>
+)}
+
+<nav class="econ-jump" aria-label="On this page">
+  <p>Jump to:</p>
+  <ul>
+    {c.groups.map((g) => (
+      <li><a href={`#${g.id}`}>{g.title}</a></li>
+    ))}
+  </ul>
+</nav>
+
+{c.groups.map((g) => (
+  <section class="econ-group" aria-labelledby={`${g.id}-h`}>
+    <h2 id={g.id}><span id={`${g.id}-h`}>{g.title}</span></h2>
+
+    {g.id === 'people' && (
+      <p>
+        How many people live in town, how old they are, and how many homes are used only part of the year
+        (<GlossaryLink term="seasonalHome">seasonal homes</GlossaryLink>).
+      </p>
+    )}
+    {g.id === 'money' && (
+      <p>
+        What households earn. The <GlossaryLink term="giniIndex">Gini index</GlossaryLink> says how unequal incomes
+        are: 0 means every household earns the same, and 1 means one household earns it all. These are survey numbers, so each one
+        comes with a <GlossaryLink term="marginOfError">margin of error</GlossaryLink>.
+      </p>
+    )}
+    {g.id === 'businesses' && (
+      <p>
+        Yearly counts of places of business, jobs and new business registrations. They are counts, not percents,
+        because the numbers are small. A count that goes from 3 to 5 is a small move, not a jump of two thirds.
+      </p>
+    )}
+    {g.id === 'taxes' && (
+      <p>
+        The school tax rate is shown as an <GlossaryLink term="equalizedTaxRate">equalized tax rate</GlossaryLink> next to the
+        state's base rate. A 1.00 means the same as the state's base. School spending per pupil is shown too.
+        Our tax numbers end in fiscal year 2020, because we do not hold the state's base rate after that.
+      </p>
+    )}
+
+    {g.measures.map((m) => (
+      <article class="econ-measure" data-measure-id={m.id}>
+        {m.case_line !== null ? (
+          <>
+            <EconSeries
+              title={m.title}
+              unit={m.unit}
+              measure={m.id}
+              emphasis={m.case_line}
+              townNames={combinedNames}
+              events={events}
+              reading={m.reading}
+              sourceKeys={m.source_keys}
+              lines={m.lines}
+              median={m.median}
+              notes={noteFor(m)}
+              unitText={unitText(m)}
+            />
+            {rowsFor(m).length > 0 && (
+              <table class="econ-compare">
+                <caption>Change, side by side</caption>
+                <thead>
+                  <tr><th scope="col">Area</th><th scope="col">Years compared</th><th scope="col">Change in town</th><th scope="col">Middle change in the comparison towns</th></tr>
+                </thead>
+                <tbody>
+                  {rowsFor(m).map((r) => (
+                    <tr>
+                      <th scope="row">{r.label}</th>
+                      <td>{r.years}</td>
+                      <td>{r.town}{r.sure ? '' : ' (not a sure change)'}</td>
+                      <td>{r.comparison}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            {Object.keys(m.parts).length > 1 && (
+              <details class="econ-parts">
+                <summary>See each town on its own</summary>
+                {Object.keys(m.parts).map((id) => (
+                  <EconSeries
+                    title={`${m.title}: ${c.names[id] ?? id}`}
+                    unit={m.unit}
+                    measure={`${m.id}_${id.replace(/^town\//, '')}`}
+                    emphasis={id}
+                    townNames={c.names}
+                    events={events}
+                    reading={null}
+                    sourceKeys={m.source_keys}
+                    lines={{ ...withoutCaseLine(m), [id]: m.parts[id]! }}
+                    median={m.median}
+                    unitText={unitText(m)}
+                  />
+                ))}
+              </details>
+            )}
+          </>
+        ) : (
+          Object.keys(m.parts).map((id) => (
+            <div class="econ-part">
+              <EconSeries
+                title={`${m.title}: ${c.names[id] ?? id}`}
+                unit={m.unit}
+                measure={`${m.id}_${id.replace(/^town\//, '')}`}
+                emphasis={id}
+                townNames={c.names}
+                events={events}
+                reading={readingFor(m, id)}
+                sourceKeys={m.source_keys}
+                lines={{ ...withoutCaseLine(m), [id]: m.parts[id]! }}
+                median={m.median}
+                notes={noteFor(m)}
+                unitText={unitText(m)}
+              />
+              {rowsFor(m, id).length > 0 && (
+                <table class="econ-compare">
+                  <caption>Change, side by side</caption>
+                  <thead>
+                    <tr><th scope="col">Area</th><th scope="col">Years compared</th><th scope="col">Change in town</th><th scope="col">Middle change in the comparison towns</th></tr>
+                  </thead>
+                  <tbody>
+                    {rowsFor(m, id).map((r) => (
+                      <tr>
+                        <th scope="row">{r.label}</th>
+                        <td>{r.years}</td>
+                        <td>{r.town}{r.sure ? '' : ' (not a sure change)'}</td>
+                        <td>{r.comparison}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </div>
+          ))
+        )}
+      </article>
+    ))}
+  </section>
+))}
+
+<p class="econ-back"><a href={`${base}/economics/`}>Back to all the towns</a> · <a href={`${base}/economics/method/`}>How we did this</a></p>
+
+<style>
+  .econ-dates {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 0.35rem 1.5rem;
+    margin: 0 0 1rem;
+  }
+  .econ-dates dt {
+    font-weight: 600;
+  }
+  .econ-dates dd {
+    margin: 0;
+  }
+  .econ-cites {
+    margin: 0 0 1rem;
+  }
+  .econ-jump ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+  }
+  .econ-jump p {
+    margin: 0 0 0.25rem;
+    font-weight: 600;
+  }
+  .econ-group {
+    margin-top: 2.5rem;
+  }
+  .econ-measure {
+    margin: 0 0 2.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--border, #ccc);
+  }
+  .econ-compare {
+    margin: 0.5rem 0 1rem;
+    max-width: 48rem;
+    font-size: 0.95rem;
+  }
+  .econ-compare caption {
+    text-align: left;
+    font-weight: 600;
+    padding-bottom: 0.25rem;
+  }
+  .econ-parts {
+    margin-top: 1rem;
+  }
+</style>

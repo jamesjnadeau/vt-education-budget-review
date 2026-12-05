@@ -48,11 +48,13 @@ interface Props {
   median: Point[];
   /** Extra plain sentences for the caption. */
   notes?: string[];
+  /** What the numbers are, in words, when the default for the unit is not right (a share of homes, not of people; a Gini index). */
+  unitText?: string;
   /** Source entries to use instead of the site's registry (for tests and previews). */
   sources?: Record<string, Source>;
 }
 
-const { title, unit, measure, emphasis, townNames, events, reading, sourceKeys, lines, median, notes = [], sources } = Astro.props;
+const { title, unit, measure, emphasis, townNames, events, reading, sourceKeys, lines, median, notes = [], unitText, sources } = Astro.props;
 assertBusinessUnit(measure, unit);
 
 const W = 900;
@@ -94,7 +96,7 @@ const dropped = L.droppedEvents.map((e) => eventLabel(e)).join('; ');
 
 <figure class="econ-series" data-measure={measure} data-unit={unit}>
   <figcaption class="econ-series-title">{title}</figcaption>
-  <p class="econ-series-unit">{unitCaption(unit)}</p>
+  <p class="econ-series-unit">{unitText ?? unitCaption(unit)}</p>
 
   {L.empty ? (
     <p class="blank-reason">{L.emptyMessage}</p>
