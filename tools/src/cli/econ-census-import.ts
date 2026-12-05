@@ -5,6 +5,7 @@
  *   npm run econ:census -- --decennial      2000/2010/2020 age, housing, seasonal homes; 2000 income
  *   npm run econ:census -- --acs            ACS 5-year, every vintage 2009 to the latest published
  *   npm run econ:census -- --pep            yearly population estimates 2000-2025
+ *   npm run econ:census -- --brackets       household income brackets: 2000 SF3 P052, ACS B19001 2009-latest
  *   npm run econ:census                     all of the above
  *   npm run econ:census -- --from-intake    rebuild the warehouse from the held artifacts, no network
  *
@@ -23,7 +24,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { Document, isScalar, parse as parseYaml, stringify as stringifyYaml, visit } from 'yaml';
 
 import {
   ACS_FIRST_VINTAGE,
@@ -53,6 +54,16 @@ import {
   type DecennialYearInput,
   type Sf3Town,
 } from '../census/decennial.ts';
+import {
+  ACS_INCOME_BRACKETS,
+  SF3_DATASET as BRACKETS_SF3_DATASET,
+  acsBracketVariables,
+  assembleBrackets,
+  parseAcsBrackets,
+  parseSf3Brackets,
+  sf3BracketVariables,
+  type BracketsAcsInput,
+} from '../census/income-brackets.ts';
 import { assemblePepHistory, type PepFileInput } from '../census/pep-history.ts';
 import { PATHS, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
@@ -203,6 +214,26 @@ const slugOf = (dataset: string) => `econ-${dataset.replace(/\//g, '-')}`;
 function writeWarehouse(file: string, header: string, record: unknown): void {
   mkdirSync(WAREHOUSE_DIR, { recursive: true });
   writeFileSync(join(WAREHOUSE_DIR, file), header + stringifyYaml(record), 'utf8');
+  console.log(`Wrote ${rel(join(WAREHOUSE_DIR, file))}`);
+}
+
+/**
+ * Like writeWarehouse, but maps and lists that hold only scalars are written on
+ * one line ({estimate: 19, moe: 12}, [19, 10, 28]). The bracket tables have
+ * about a million numbers; block style would be 300,000 lines.
+ */
+function writeWarehouseCompact(file: string, header: string, record: unknown): void {
+  const doc = new Document(record);
+  visit(doc, {
+    Map(_key, node) {
+      if (node.items.every((pair) => isScalar(pair.value))) node.flow = true;
+    },
+    Seq(_key, node) {
+      if (node.items.every((item) => isScalar(item))) node.flow = true;
+    },
+  });
+  mkdirSync(WAREHOUSE_DIR, { recursive: true });
+  writeFileSync(join(WAREHOUSE_DIR, file), header + doc.toString({ lineWidth: 0 }), 'utf8');
   console.log(`Wrote ${rel(join(WAREHOUSE_DIR, file))}`);
 }
 
@@ -406,6 +437,135 @@ async function runAcs(fromIntake: boolean, key: string): Promise<void> {
 }
 
 // --------------------------------------------------------------------------
+// household income brackets (2000 SF3 P052, ACS B19001)
+// --------------------------------------------------------------------------
+
+const BRACKETS_SF3_NOTE =
+  '2000 Census Summary File 3 (the long-form sample), Vermont county subdivisions: households by ' +
+  'household income in 1999, P052001 (total) and the 16 brackets P052002-P052017. Needed to combine ' +
+  'towns: medians cannot be summed, the brackets can.';
+
+const bracketsAcsNote = (vintage: number) =>
+  `${vintage - 4}-${vintage} American Community Survey 5-year estimates (vintage ${vintage}), Vermont ` +
+  `county subdivisions: B19001 households by household income, total and the 16 brackets, each ` +
+  `estimate with its margin of error, in this vintage's own dollars. Needed to combine towns: ` +
+  `medians cannot be summed, the brackets can.`;
+
+const bracketsSlug = (dataset: string) => `econ-brackets-${dataset.replace(/\//g, '-')}`;
+
+function heldBracketVintages(): number[] {
+  return readdirSync(CENSUS_INTAKE)
+    .map((d) => /^econ-brackets-(\d{4})-acs-acs5$/.exec(d)?.[1])
+    .filter((v): v is string => v !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+async function runBrackets(fromIntake: boolean, key: string): Promise<void> {
+  const registry = readRegistry();
+  const sources: Array<Record<string, unknown>> = [];
+  const acsInputs: BracketsAcsInput[] = [];
+
+  console.log(`Income brackets 2000 SF3 (${BRACKETS_SF3_DATASET}) ...`);
+  const sf3Variables = sf3BracketVariables();
+  const sf3 = await acquireTable(
+    BRACKETS_SF3_DATASET, sf3Variables, bracketsSlug(BRACKETS_SF3_DATASET), 2000, BRACKETS_SF3_NOTE, fromIntake, key,
+  );
+  const decennial2000 = { towns: parseSf3Brackets(sf3.table), names: subdivisionNames(sf3.table) };
+  sources.push({
+    period: '2000',
+    dataset: `https://api.census.gov/data/${BRACKETS_SF3_DATASET}`,
+    variables: sf3Variables,
+    retrieved: sf3.held.retrieved,
+    artifact: rel(join(sf3.held.dir, sf3.held.file)),
+    sha256: sf3.held.sha256,
+  });
+  console.log(`  ${sf3.table.rows.length} county subdivisions`);
+
+  const fetchVintage = async (vintage: number) => {
+    const dataset = `${vintage}/acs/acs5`;
+    const variables = acsBracketVariables();
+    const { held, table } = await acquireTable(
+      dataset, variables, bracketsSlug(dataset), vintage, bracketsAcsNote(vintage), fromIntake, key,
+    );
+    acsInputs.push({ vintage, towns: parseAcsBrackets(table, vintage), names: subdivisionNames(table) });
+    sources.push({
+      period: `acs-${vintage}`,
+      dataset: `https://api.census.gov/data/${dataset}`,
+      variables,
+      retrieved: held.retrieved,
+      artifact: rel(join(held.dir, held.file)),
+      sha256: held.sha256,
+    });
+    console.log(`  ACS ${vintage}: ${table.rows.length} county subdivisions`);
+  };
+
+  if (fromIntake) {
+    for (const vintage of heldBracketVintages()) await fetchVintage(vintage);
+  } else {
+    for (let vintage = ACS_FIRST_VINTAGE; vintage <= new Date().getFullYear(); vintage++) {
+      try {
+        await fetchVintage(vintage);
+      } catch (error) {
+        if (error instanceof CensusApiError && error.status === 404 && acsInputs.length > 0) {
+          console.log(`  ACS ${vintage}: not published (HTTP 404); the latest vintage is ${vintage - 1}.`);
+          break;
+        }
+        throw error;
+      }
+    }
+  }
+  if (acsInputs.length === 0) throw new Error('No ACS vintage was retrieved.');
+
+  const { towns, unjoined } = assembleBrackets({ decennial2000, acs: acsInputs }, registry);
+  writeWarehouseCompact(
+    'income-brackets-town.yaml',
+    `# Households by household-income bracket, by Vermont town: 2000 census long form (SF3 P052,\n` +
+      `# 1999 incomes) and every ACS 5-year vintage from 2009 (B19001, with margins of error).\n` +
+      `#\n` +
+      `# Built by npm run econ:census -- --brackets from the hashed artifacts under\n` +
+      `# intake/census/econ-brackets-*/. Do not hand-edit; re-run the import.\n` +
+      `#\n` +
+      `# Why: a combined case (Granville-Hancock) has no median to sum. Sum these brackets across\n` +
+      `# the towns, then interpolate the median inside the bracket holding the 50th-percentile\n` +
+      `# household (tools/src/census/income-median.ts; sumMargins for the margin of a sum).\n` +
+      `#\n` +
+      `# \`bracket_bounds\` are the 16 brackets in table order, the same in SF3 and in every ACS\n` +
+      `# vintage; each town's \`brackets\` list is in that order. Dollars are the data year's own:\n` +
+      `# 1999 for SF3, each vintage's own year for ACS. Do not combine brackets across periods.\n` +
+      `# ACS cells are {estimate, moe}. Census sentinels are never stored as numbers: the estimate\n` +
+      `# is null with a blank_reason ('suppressed' or 'not_computed'); a real estimate whose margin\n` +
+      `# Census did not give keeps the estimate and has moe: null.\n` +
+      `# \`geoid_by_period\` records the GEOID each period used (Ferrisburgh, Alburgh, Enosburgh\n` +
+      `# were respelled). \`unjoined\` lists every county subdivision with no registry town.\n`,
+    {
+      schema_version: '1.0',
+      latest_vintage: Math.max(...acsInputs.map((i) => i.vintage)),
+      bracket_bounds: ACS_INCOME_BRACKETS.map((b) => ({ lower: b.lower, upper: b.upper })),
+      sources,
+      towns,
+      unjoined,
+      extracted_by: RETRIEVED_BY,
+    },
+  );
+  const blanks = towns.reduce(
+    (n, t) =>
+      n +
+      Object.values(t.acs).reduce(
+        (m, v) => m + [v.total, ...v.brackets].filter((x) => x.estimate === null).length,
+        0,
+      ),
+    0,
+  );
+  console.log(`  ${towns.length} towns joined to the registry, 2000 + ${acsInputs.length} ACS vintages`);
+  console.log(`  ${blanks} blank estimates (null with a blank_reason)`);
+  console.log(`  ${unjoined.length} unjoined subdivision-periods:`);
+  const byName = new Map<string, string[]>();
+  for (const u of unjoined) byName.set(u.name, [...(byName.get(u.name) ?? []), u.period]);
+  for (const [name, periods] of byName) console.log(`      ${name}: ${periods.join(', ')}`);
+}
+
+// --------------------------------------------------------------------------
 // PEP yearly population
 // --------------------------------------------------------------------------
 
@@ -526,18 +686,18 @@ async function runPep(fromIntake: boolean): Promise<void> {
 async function main(): Promise<number> {
   const args = new Set(process.argv.slice(2));
   const fromIntake = args.has('--from-intake');
-  const known = new Set(['--decennial', '--acs', '--pep', '--from-intake']);
+  const known = new Set(['--decennial', '--acs', '--pep', '--brackets', '--from-intake']);
   for (const a of args) {
     if (!known.has(a)) {
       console.error(`Unknown flag ${a}. Flags: ${[...known].join(' ')}`);
       return 1;
     }
   }
-  const any = args.has('--decennial') || args.has('--acs') || args.has('--pep');
+  const any = args.has('--decennial') || args.has('--acs') || args.has('--pep') || args.has('--brackets');
   const want = (flag: string) => !any || args.has(flag);
 
   const key = process.env['CENSUS_API_KEY'] ?? '';
-  if (!fromIntake && !key && (want('--decennial') || want('--acs'))) {
+  if (!fromIntake && !key && (want('--decennial') || want('--acs') || want('--brackets'))) {
     console.error(
       'CENSUS_API_KEY is not set. The Census API needs a key for county-subdivision queries. ' +
         'Load it with `set -a; . /workspace/.env; set +a` (never echo it), or use --from-intake.',
@@ -548,6 +708,7 @@ async function main(): Promise<number> {
   try {
     if (want('--decennial')) await runDecennial(fromIntake, key);
     if (want('--acs')) await runAcs(fromIntake, key);
+    if (want('--brackets')) await runBrackets(fromIntake, key);
     if (want('--pep')) await runPep(fromIntake);
   } catch (error) {
     console.error(error instanceof Error ? error.message.split(key || '\u0000').join('REDACTED') : error);

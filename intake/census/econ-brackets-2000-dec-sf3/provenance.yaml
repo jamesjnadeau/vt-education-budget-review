@@ -1,0 +1,18 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2000
+artifacts:
+  - file: vt-county-subdivisions.json
+    source_url: https://api.census.gov/data/2000/dec/sf3?get=NAME,P052001,P052002,P052003,P052004,P052005,P052006,P052007,P052008,P052009,P052010,P052011,P052012,P052013,P052014,P052015,P052016,P052017&for=county%20subdivision:*&in=state:50
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: a69d629743b9b316fb57b1e624f16b67638daa684d7e7cef76208a67d5ad01bf
+    bytes: 38134
+    media_type: application/json
+    retrieved_by: npm run econ:census
+    document_type: other
+    note: "2000 Census Summary File 3 (the long-form sample), Vermont county
+      subdivisions: households by household income in 1999, P052001 (total) and
+      the 16 brackets P052002-P052017. Needed to combine towns: medians cannot
+      be summed, the brackets can."
