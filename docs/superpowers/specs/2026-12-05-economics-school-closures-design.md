@@ -246,6 +246,12 @@ Add "Economics" to the site header and footer navigation, linking `/economics/`.
 - **Cases for the launch gate.** A case is one closure event. With Granville-Hancock merged, the
   proposed list is Plymouth, Morgan, Granville-Hancock and Guildhall, so three cases are already
   proposed. Guildhall has only about two town-alone years and may be dropped.
+- **Tax Department over AOE for tax rates (user decision).** Where the Tax Department and AOE
+  publish different equalized or effective rates for the same town and year (Plymouth FY2013:
+  1.0874 Tax Dept vs 1.1786 AOE), use the Tax Department's. Homestead rate, nonresidential rate,
+  CLA and grand list come from Tax Department reports only. AOE workbooks are used only for
+  spending per equalized pupil, which the Tax Department does not publish. A year with no
+  Tax Department figure is a labelled gap, not an AOE substitute.
 - **AOE closure dates before 2020 are defaults** and are never used as evidence (user
   correction).
 
