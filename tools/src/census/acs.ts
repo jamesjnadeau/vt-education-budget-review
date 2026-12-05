@@ -89,9 +89,10 @@ export function acsVariables(vintage: number): string[] {
  */
 const SENTINEL = /^-(\d)\1{8}(?:\.0+)?$/;
 
-type Cell = { kind: 'number'; value: number } | { kind: 'sentinel'; reason: BlankReason };
+export type Cell = { kind: 'number'; value: number } | { kind: 'sentinel'; reason: BlankReason };
 
-function readCell(raw: string | null | undefined, code: string, where: string): Cell {
+/** One API cell as a number or a blank with its reason. Shared with income-brackets.ts. */
+export function readCell(raw: string | null | undefined, code: string, where: string): Cell {
   if (raw === null || raw === undefined || raw === '') return { kind: 'sentinel', reason: 'suppressed' };
   if (SENTINEL.test(raw)) {
     return { kind: 'sentinel', reason: raw.startsWith('-888888888') ? 'not_computed' : 'suppressed' };
