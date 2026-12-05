@@ -24,7 +24,7 @@
       "default": "sourced"
     },
     "entity": { "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref" },
-    "fiscal_year": { "type": "integer", "minimum": 2015, "maximum": 2100 },
+    "fiscal_year": { "type": "integer", "minimum": 2000, "maximum": 2100, "description": "The fiscal year, census year or vintage the intake directory is for. Economics history imports go back to 2000." },
     "derivation": {
       "type": "object",
       "additionalProperties": false,

@@ -1,0 +1,16 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2010
+artifacts:
+  - file: vt-county-subdivisions.json
+    source_url: https://api.census.gov/data/2010/dec/sf1?get=NAME,P001001,H001001,H005006,P012003,P012004,P012005,P012006,P012007,P012008,P012009,P012010,P012011,P012012,P012013,P012014,P012015,P012016,P012017,P012018,P012019,P012020,P012021,P012022,P012023,P012024,P012025,P012027,P012028,P012029,P012030,P012031,P012032,P012033,P012034,P012035,P012036,P012037,P012038,P012039,P012040,P012041,P012042,P012043,P012044,P012045,P012046,P012047,P012048,P012049&for=county%20subdivision:*&in=state:50
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: e78a75ed34816313e94f7d993eeb4f88f55258f65a70ca034419c5d1c3acc1b6
+    bytes: 78904
+    media_type: application/json
+    retrieved_by: npm run econ:census
+    document_type: other
+    note: "2010 Census Summary File 1, Vermont county subdivisions: P001001, sex by
+      age P012003-P012049, H001001, and vacant for seasonal use (H005006)."

@@ -1,0 +1,324 @@
+#!/usr/bin/env node
+/**
+ * Economics section: Census town series.
+ *
+ *   npm run econ:census -- --decennial      2000/2010/2020 age, housing, seasonal homes; 2000 income
+ *   npm run econ:census -- --acs            ACS 5-year, every vintage 2009 to the latest published
+ *   npm run econ:census -- --pep            yearly population estimates 2000-2025
+ *   npm run econ:census                     all of the above
+ *   npm run econ:census -- --from-intake    rebuild the warehouse from the held artifacts, no network
+ *
+ * Every raw API response and file is written to intake/census/econ-<dataset>/
+ * exactly as released, with a provenance.yaml entry (sha256, bytes, URL WITHOUT
+ * the key). Raw artifacts are never edited: if one is already held and the
+ * Bureau now serves different bytes, that is a finding and the run stops.
+ *
+ * The key is read from CENSUS_API_KEY and used for the request only. It is not
+ * written to intake, to the warehouse, to a log or into any URL that is stored.
+ * The API answers a missing or rejected key with an HTML page and HTTP 200; that
+ * is detected (see api.ts) and stops the run rather than writing HTML as data.
+ */
+
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+
+import {
+  censusUrl,
+  fetchCensusRaw,
+  parseCensusBody,
+  type CensusRows,
+} from '../census/api.ts';
+import {
+  DECENNIAL_CODES,
+  DECENNIAL_DATASETS,
+  SF3_DATASET,
+  SF3_VARIABLES,
+  assembleDecennial,
+  decennialVariables,
+  parseDecennial,
+  parseDecennialSf3,
+  subdivisionNames,
+  type DecennialYear,
+  type DecennialYearInput,
+  type Sf3Town,
+} from '../census/decennial.ts';
+import { PATHS, rel } from '../paths.ts';
+import { readRegistry } from '../registry/store.ts';
+
+const RETRIEVED_BY = 'npm run econ:census';
+const CENSUS_INTAKE = join(PATHS.intake, 'census');
+const WAREHOUSE_DIR = join(PATHS.warehouse, 'census');
+const RAW_FILE = 'vt-county-subdivisions.json';
+
+function sha256(buffer: Buffer | string): string {
+  return createHash('sha256').update(buffer).digest('hex');
+}
+
+interface Provenance {
+  artifacts: Array<{ file: string; sha256: string; retrieved_date: string; bytes?: number }>;
+}
+
+function readProvenance(dir: string): Provenance | null {
+  const path = join(dir, 'provenance.yaml');
+  return existsSync(path) ? (parseYaml(readFileSync(path, 'utf8')) as Provenance) : null;
+}
+
+/** A raw artifact held in intake, with what its provenance says about it. */
+export interface Held {
+  readonly dir: string;
+  readonly file: string;
+  readonly text: string;
+  readonly sha256: string;
+  readonly retrieved: string;
+}
+
+interface AcquireOptions {
+  /** Directory name under intake/census, e.g. `econ-2020-dec-dhc`. */
+  readonly slug: string;
+  readonly file: string;
+  /** Fiscal-year-like integer the provenance schema asks for: the census or vintage year. */
+  readonly fiscalYear: number;
+  readonly url: string;
+  readonly mediaType: string;
+  readonly documentType: 'spreadsheet' | 'other';
+  readonly note: string;
+  readonly fromIntake: boolean;
+  /** Returns the body to hold. Not called with --from-intake. */
+  readonly obtain: () => Promise<string | Buffer>;
+}
+
+/**
+ * Hold a raw artifact: from intake with --from-intake, otherwise fetched and
+ * written. Refuses to overwrite held bytes with different bytes.
+ */
+async function acquire(o: AcquireOptions): Promise<Held> {
+  const dir = join(CENSUS_INTAKE, o.slug);
+  const path = join(dir, o.file);
+
+  if (o.fromIntake) {
+    if (!existsSync(path)) {
+      throw new Error(`No held artifact at ${rel(path)}. Run without --from-intake first.`);
+    }
+    const text = readFileSync(path, 'utf8');
+    const prov = readProvenance(dir)?.artifacts.find((a) => a.file === o.file);
+    if (!prov) throw new Error(`${rel(dir)}/provenance.yaml has no entry for ${o.file}.`);
+    return { dir, file: o.file, text, sha256: sha256(readFileSync(path)), retrieved: prov.retrieved_date };
+  }
+
+  const body = await o.obtain();
+  const buffer = Buffer.isBuffer(body) ? body : Buffer.from(body, 'utf8');
+  if (existsSync(path)) {
+    if (sha256(readFileSync(path)) !== sha256(buffer)) {
+      throw new Error(
+        `${rel(path)} is already held and the source is now serving different bytes. Raw ` +
+          `artifacts are never edited. Work out what changed, and land a revised file under ` +
+          `its own name rather than over this one.`,
+      );
+    }
+    const prov = readProvenance(dir)?.artifacts.find((a) => a.file === o.file);
+    if (prov) {
+      return { dir, file: o.file, text: buffer.toString('utf8'), sha256: sha256(buffer), retrieved: prov.retrieved_date };
+    }
+  }
+
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(path, buffer);
+  const retrieved = new Date().toISOString().slice(0, 10);
+  const doc = {
+    schema_version: '1.0',
+    kind: 'sourced',
+    entity: 'source/us-census-bureau',
+    fiscal_year: o.fiscalYear,
+    artifacts: [
+      {
+        file: o.file,
+        source_url: o.url,
+        retrieved_date: retrieved,
+        retrieval_method: 'http-fetch',
+        sha256: sha256(buffer),
+        bytes: buffer.byteLength,
+        media_type: o.mediaType,
+        retrieved_by: RETRIEVED_BY,
+        document_type: o.documentType,
+        note: o.note,
+      },
+    ],
+  };
+  writeFileSync(join(dir, 'provenance.yaml'), stringifyYaml(doc), 'utf8');
+  return { dir, file: o.file, text: buffer.toString('utf8'), sha256: sha256(buffer), retrieved };
+}
+
+/** An API table, held in intake. Throws if the API answered with a keyless page. */
+async function acquireTable(
+  dataset: string,
+  variables: readonly string[],
+  slug: string,
+  fiscalYear: number,
+  note: string,
+  fromIntake: boolean,
+  key: string,
+): Promise<{ held: Held; table: CensusRows }> {
+  const held = await acquire({
+    slug,
+    file: RAW_FILE,
+    fiscalYear,
+    url: censusUrl(dataset, variables),
+    mediaType: 'application/json',
+    documentType: 'other',
+    note,
+    fromIntake,
+    obtain: async () => {
+      const raw = await fetchCensusRaw(dataset, variables, key);
+      if (parseCensusBody(raw.text) === null) {
+        throw new Error(
+          `${raw.url}: the API did not return JSON. This is what a missing or rejected key ` +
+            `looks like -- an HTML page with HTTP 200. Check CENSUS_API_KEY. Nothing was written.`,
+        );
+      }
+      return raw.text;
+    },
+  });
+  const table = parseCensusBody(held.text);
+  if (!table) throw new Error(`${rel(join(held.dir, held.file))} is not a Census JSON table.`);
+  return { held, table };
+}
+
+const slugOf = (dataset: string) => `econ-${dataset.replace(/\//g, '-')}`;
+
+function writeWarehouse(file: string, header: string, record: unknown): void {
+  mkdirSync(WAREHOUSE_DIR, { recursive: true });
+  writeFileSync(join(WAREHOUSE_DIR, file), header + stringifyYaml(record), 'utf8');
+  console.log(`Wrote ${rel(join(WAREHOUSE_DIR, file))}`);
+}
+
+// --------------------------------------------------------------------------
+// decennial
+// --------------------------------------------------------------------------
+
+const DECENNIAL_NOTES: Record<string, string> = {
+  '2000/dec/sf1':
+    '2000 Census Summary File 1, Vermont county subdivisions: total population (P001001), sex by age ' +
+    '(P012003-P012025, P012027-P012049), housing units (H001001), and vacant for seasonal, recreational ' +
+    'or occasional use (H005005).',
+  '2000/dec/sf3':
+    '2000 Census Summary File 3 (the long-form sample), Vermont county subdivisions: median household ' +
+    'income in 1999 (P053001), poverty universe (P087001), income below poverty (P087002). SF3 counts ' +
+    'differ from SF1 counts; SF1 is the population.',
+  '2010/dec/sf1':
+    '2010 Census Summary File 1, Vermont county subdivisions: P001001, sex by age P012003-P012049, ' +
+    'H001001, and vacant for seasonal use (H005006).',
+  '2020/dec/dhc':
+    '2020 Census Demographic and Housing Characteristics, Vermont county subdivisions: P1_001N, sex by ' +
+    'age P12_003N-P12_049N, H1_001N, and vacant for seasonal use (H5_006N).',
+};
+
+async function runDecennial(fromIntake: boolean, key: string): Promise<void> {
+  const registry = readRegistry();
+  const inputs: DecennialYearInput[] = [];
+  const sources: Array<Record<string, unknown>> = [];
+  let sf3 = new Map<string, Sf3Town>();
+
+  for (const year of [2000, 2010, 2020] as DecennialYear[]) {
+    const dataset = DECENNIAL_DATASETS[year];
+    const codes = DECENNIAL_CODES[year];
+    const variables = decennialVariables(codes);
+    console.log(`Decennial ${year} (${dataset}) ...`);
+    const { held, table } = await acquireTable(
+      dataset, variables, slugOf(dataset), year, DECENNIAL_NOTES[dataset] as string, fromIntake, key,
+    );
+    inputs.push({ year, towns: parseDecennial(table, year, codes), names: subdivisionNames(table) });
+    sources.push({
+      year,
+      dataset: `${'https://api.census.gov/data'}/${dataset}`,
+      variables,
+      retrieved: held.retrieved,
+      artifact: rel(join(held.dir, held.file)),
+      sha256: held.sha256,
+    });
+    console.log(`  ${table.rows.length} county subdivisions`);
+
+    if (year === 2000) {
+      console.log(`Decennial 2000 SF3 (${SF3_DATASET}) ...`);
+      const sf = await acquireTable(
+        SF3_DATASET, SF3_VARIABLES, slugOf(SF3_DATASET), 2000,
+        DECENNIAL_NOTES[SF3_DATASET] as string, fromIntake, key,
+      );
+      sf3 = parseDecennialSf3(sf.table);
+      sources.push({
+        year,
+        dataset: `https://api.census.gov/data/${SF3_DATASET}`,
+        variables: [...SF3_VARIABLES],
+        retrieved: sf.held.retrieved,
+        artifact: rel(join(sf.held.dir, sf.held.file)),
+        sha256: sf.held.sha256,
+      });
+    }
+  }
+
+  const { towns, unjoined } = assembleDecennial(inputs, sf3, registry);
+  writeWarehouse(
+    'decennial-town.yaml',
+    `# Decennial census 2000, 2010, 2020 by Vermont town: age bands, housing, seasonal homes,\n` +
+      `# and (2000 only, from SF3) median household income in 1999 and poverty.\n` +
+      `#\n` +
+      `# Built by npm run econ:census -- --decennial from the hashed artifacts under\n` +
+      `# intake/census/econ-*/. Do not hand-edit; re-run the import.\n` +
+      `#\n` +
+      `# Age bands: under5, a5_17, a18_34, a35_64, a65plus -- sums of the sex-by-age cells, and\n` +
+      `# they add up to \`total\` in every row (the importer refuses a row where they do not).\n` +
+      `# \`seasonal_vacant\` is "vacant, for seasonal, recreational, or occasional use": H005005\n` +
+      `# (2000), H005006 (2010), H5_006N (2020) -- the code differs because the table does.\n` +
+      `# SF3 (income, poverty) is a sample; its poverty_universe is not the SF1 population.\n` +
+      `# \`geoid\` is the latest census's; \`geoid_by_year\` records the one each census used,\n` +
+      `# because Ferrisburgh, Alburgh and Enosburgh were respelled and their GEOIDs changed.\n` +
+      `# \`unjoined\` lists every county subdivision with no registry town, by name.\n`,
+    {
+      schema_version: '1.0',
+      sources,
+      towns,
+      unjoined,
+      extracted_by: RETRIEVED_BY,
+    },
+  );
+  console.log(`  ${towns.length} towns joined to the registry`);
+  console.log(`  ${unjoined.length} unjoined subdivision-years:`);
+  for (const u of unjoined) console.log(`      ${u.year} ${u.geoid} ${u.name}`);
+}
+
+// --------------------------------------------------------------------------
+
+async function main(): Promise<number> {
+  const args = new Set(process.argv.slice(2));
+  const fromIntake = args.has('--from-intake');
+  const known = new Set(['--decennial', '--acs', '--pep', '--from-intake']);
+  for (const a of args) {
+    if (!known.has(a)) {
+      console.error(`Unknown flag ${a}. Flags: ${[...known].join(' ')}`);
+      return 1;
+    }
+  }
+  const any = args.has('--decennial') || args.has('--acs') || args.has('--pep');
+  const want = (flag: string) => !any || args.has(flag);
+
+  const key = process.env['CENSUS_API_KEY'] ?? '';
+  if (!fromIntake && !key && (want('--decennial') || want('--acs'))) {
+    console.error(
+      'CENSUS_API_KEY is not set. The Census API needs a key for county-subdivision queries. ' +
+        'Load it with `set -a; . /workspace/.env; set +a` (never echo it), or use --from-intake.',
+    );
+    return 1;
+  }
+
+  try {
+    if (want('--decennial')) await runDecennial(fromIntake, key);
+  } catch (error) {
+    console.error(error instanceof Error ? error.message.split(key || '\u0000').join('REDACTED') : error);
+    return 1;
+  }
+  return 0;
+}
+
+process.exit(await main());

@@ -374,6 +374,15 @@ function main(): number {
       continue;
     }
 
+    // Economics-section census series (npm run econ:census). Routed by file
+    // name before the generic census branch below, which expects the
+    // land-and-population shape and would reject these.
+    if (relative === 'warehouse/census/decennial-town.yaml') {
+      findings.push(...schemaFindings('econ-decennial', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/census/')) {
       findings.push(...schemaFindings('census-town', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
