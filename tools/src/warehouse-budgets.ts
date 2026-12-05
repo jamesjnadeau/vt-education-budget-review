@@ -14,9 +14,11 @@ const NON_BUDGET_DIRS = [
   'aoe-adm-subgroups',
   'aoe-adm-subgroups-su',
   'aoe-edspend',
+  'business',
   'census',
   'small-sparse',
   'tax-rates',
+  'tax-rates-history',
 ] as const;
 
 /** `path` is repo-relative with forward slashes, as `rel()` returns it. */
