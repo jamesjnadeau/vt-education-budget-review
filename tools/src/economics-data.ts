@@ -177,7 +177,7 @@ export interface MethodFacts {
   acs: { first_vintage: number; latest_vintage: number };
 }
 
-export type ChartUnit = 'count' | 'share' | 'dollars' | 'index';
+export type ChartUnit = 'count' | 'share' | 'dollars' | 'index' | 'rate';
 
 export interface PagePoint {
   year: number;
@@ -196,6 +196,8 @@ export interface PageChange {
   comparison_n: number;
   difference: number | null;
   kind: 'change' | 'cant_tell' | 'not_enough';
+  /** The one-sentence reading for this subject alone. */
+  reading: string;
 }
 
 export interface MeasurePage {
@@ -312,21 +314,49 @@ export function measureHasValues(m: SeriesMeasure | undefined): boolean {
 }
 
 /**
- * The first plain sentence of a gap's reason. The series file keeps the long
- * wording for contributors; a page caption wants one sentence, and a reason
+ * Gap reasons the series file words for contributors, in plain words for a
+ * caption. The first one that matches wins; a reason that matches none is cut to
+ * its first sentence.
+ */
+const PLAIN_REASONS: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Read three times/, () => 'The printed figures for this year do not add up, so we show no number'],
+  [/^ACS five-year estimates held here run from the period ending (\d{4}) to the one ending (\d{4})/, (m) => `Survey estimates are held only for the five-year periods that end ${m[1]} through ${m[2]}`],
+  [/^The Secretary of State file covers (formed|ended) counts for (\d{4}) to (\d{4}) only/, (m) => `We count registrations ${m[1] === 'formed' ? 'started' : 'ended'} only from ${m[2]} to ${m[3]}`],
+  [/^The Tax Department annual reports held here start with FY(\d{4})/, (m) => `Tax Department reports start with fiscal year ${m[1]}`],
+  [/^No statewide base rate is held for FY\d{4}/, () => "We do not hold the state's base rate for these years, so there is no tax index"],
+  [/^Outside the years ZIP Code Business Patterns covers \((\d{4}) to (\d{4})\)/, (m) => `ZIP Code Business Patterns covers only ${m[1]} to ${m[2]}`],
+  [/^AOE spending per equalized pupil is held from FY(\d{4}) on/, (m) => `School spending per pupil is held from fiscal year ${m[1]} on`],
+  [/^No AOE spending per equalized pupil is held for this year/, () => 'We hold no school spending figure for this year'],
+  [/^No AOE spending figure for this town and year/, () => 'No school spending figure for this town and year'],
+  [/^No AOE spending-per-equalized-pupil workbook was found for FY(\d{4})/, (m) => `The Agency of Education has no spending-per-pupil file for fiscal year ${m[1]}`],
+  [/^The AOE workbook .* has no town-school-district row/, () => 'The Agency of Education file has no row for this town that year (its pupils belong to a union or other district, or the town is not listed)'],
+  [/^No income brackets for .* in the \d{4} period/, () => 'No income-range counts for this period, and we never mix periods'],
+  [/^ZIP Code Business Patterns has no row for ZIP (\d+) in \d{4}/, (m) => `ZIP Code Business Patterns has no row for ZIP ${m[1]} that year`],
+];
+
+function plainSentence(text: string): string {
+  for (const [re, make] of PLAIN_REASONS) {
+    const m = re.exec(text);
+    if (m) return make(m);
+  }
+  const first = /^(.*?\.)(?:\s|$)/.exec(text)?.[1] ?? text;
+  return first.replace(/\.$/, '');
+}
+
+/**
+ * A gap's reason in one plain phrase, with no closing period (the caption adds
+ * its own). The series file keeps the long wording for contributors; a reason
  * that two towns of a combined case both give is said once.
  */
 export function plainGapReason(reason: string | null | undefined): string | undefined {
   if (!reason) return undefined;
-  if (/^Read three times/.test(reason)) return 'The printed figures for this year do not add up, so we show no number.';
-  const firstSentence = (s: string) => /^(.*?\.)(?:\s|$)/.exec(s)?.[1] ?? s;
   const parts = reason.split('; ').map((p) => {
     const m = /^([A-Z][A-Za-z -]+): (.*)$/.exec(p);
-    return { who: m ? m[1]! : null, text: firstSentence(m ? m[2]! : p) };
+    return { who: m ? m[1]! : null, text: plainSentence(m ? m[2]! : p) };
   });
   const texts = [...new Set(parts.map((p) => p.text))];
   if (texts.length === 1) return texts[0];
-  return parts.map((p) => (p.who ? `${p.who}: ${p.text}` : p.text)).join(' ');
+  return parts.map((p) => (p.who ? `${p.who}: ${p.text}` : p.text)).join('; ');
 }
 
 const round = (n: number, places: number) => {
@@ -338,6 +368,8 @@ function chartUnitOf(m: SeriesMeasure): { unit: ChartUnit; percent: boolean } {
   if (m.unit === 'share') return { unit: 'share', percent: true };
   // The poverty rate is in percent too; draw it as a share so it reads as a percent.
   if (m.unit === 'rate' && m.unit_label === 'percentage points') return { unit: 'share', percent: true };
+  // A Gini index is a number from 0 to 1, not an index against the state; the chart's 'rate' has no 1.00 line.
+  if (m.unit === 'index' && m.unit_label === 'Gini points') return { unit: 'rate', percent: false };
   if (m.unit === 'rate') throw new Error(`Measure with unit "rate" and label "${m.unit_label}" has no chart unit.`);
   return { unit: m.unit, percent: false };
 }
@@ -397,6 +429,7 @@ function measurePage(id: string, m: SeriesMeasure): MeasurePage {
       comparison_n: c.comparison_n,
       difference: c.difference,
       kind: c.kind,
+      reading: c.reading,
     })),
     reading: m.reading,
   };
@@ -465,8 +498,19 @@ function casePage(
   };
 }
 
+/**
+ * A citation as the page shows it: the document's title and where in it. A
+ * quoted phrase in a title is dropped (the pages carry no quotes), and a page
+ * the title already names, or a long note about a page, is dropped too.
+ */
 function pickCitation(c: Citation) {
-  return { title: c.title, url: c.url, page: c.page ?? null };
+  const title = c.title
+    .replace(/\s*\((?:[^()]*["\u201c])[^()]*\)/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const raw = (c.page ?? '').trim();
+  const page = raw === '' || title.includes(raw) || raw.length > 30 ? null : /^\d+$/.test(raw) ? `page ${raw}` : raw;
+  return { title, url: c.url, page };
 }
 
 function lastTaxYear(cases: SeriesCase[]): number | null {

@@ -305,13 +305,43 @@ describe('buildEconomics output', () => {
     expect(c.dates.citations.map((x) => x.url)).toEqual(['https://example.gov/a', 'https://example.gov/b']);
   });
 
-  it('keeps long gap reasons to their first plain sentence', () => {
+  it('puts gap reasons in plain words, with no closing period', () => {
     expect(plainGapReason('The Secretary of State file covers ended counts for 2010 to 2025 only. Formed from 1999: LLCs and more words.')).toBe(
-      'The Secretary of State file covers ended counts for 2010 to 2025 only.',
+      'We count registrations ended only from 2010 to 2025',
     );
-    expect(plainGapReason('Granville: No base held for FY2021. More.; Hancock: No base held for FY2021. More.')).toBe('No base held for FY2021.');
+    expect(plainGapReason('ACS five-year estimates held here run from the period ending 2009 to the one ending 2024.')).toBe(
+      'Survey estimates are held only for the five-year periods that end 2009 through 2024',
+    );
+    expect(plainGapReason('Granville: No statewide base rate is held for FY2021: the reports end. More.; Hancock: No statewide base rate is held for FY2021: the reports end. More.')).toBe(
+      "We do not hold the state's base rate for these years, so there is no tax index",
+    );
     expect(plainGapReason('Read three times (two page-image reads) with the same digits, but the report fails: 738,8xx.')).toMatch(/do not add up/);
+    expect(plainGapReason('Something else. And more.')).toBe('Something else');
+    expect(plainGapReason('Granville: One thing.; Hancock: Another thing.')).toBe('Granville: One thing; Hancock: Another thing');
+    expect(plainGapReason('Outside the years ZIP Code Business Patterns covers (1994 to 2023).')).toBe('ZIP Code Business Patterns covers only 1994 to 2023');
+    expect(plainGapReason('No income brackets for Granville, Hancock in the 2001 period, and brackets are never mixed across periods.')).toBe('No income-range counts for this period, and we never mix periods');
+    expect(plainGapReason('ZIP Code Business Patterns has no row for ZIP 05746 in 2017. A ZIP with no row is not counted as zero establishments.')).toBe('ZIP Code Business Patterns has no row for ZIP 05746 that year');
     expect(plainGapReason(null)).toBeUndefined();
+    expect(plainGapReason('The AOE workbook edu-data-per-pupil-spending-fy2018.xlsx has no town-school-district row for these towns that year (x).')).toMatch(/^The Agency of Education file has no row/);
+  });
+
+  it('draws a Gini index as a plain number, not as an index against the state', () => {
+    const doc = seriesDoc(threeCases());
+    for (const c of doc.cases) c.measures['gini'] = measure('gini', { caseLine: c.town, unit: 'index', unit_label: 'Gini points', group: 'money', values: [0.4, 0.41, 0.42] });
+    doc.measure_order = [...ORDER, 'gini'];
+    const gini = buildEconomics(doc, closuresDoc(THREE)).cases[0]!.groups.flatMap((g) => g.measures).find((x) => x.id === 'gini')!;
+    expect(gini.unit).toBe('rate');
+    expect(gini.change_unit).toBe('index');
+  });
+
+  it('cleans a citation: no quoted phrase, no page the title already names', () => {
+    const c = closuresDoc(THREE);
+    c.cases[0]!.last_year_open_citation = { url: 'https://example.gov/b', title: 'Town Plan (2012), Section VII (\"all students go elsewhere\")', page: 'Section VII', retrieved: '2026-12-05' };
+    c.cases[0]!.closure_vote.citation = { url: 'https://example.gov/a', title: 'A plan', page: '1', retrieved: '2026-12-05' };
+    const alpha = buildEconomics(seriesDoc(threeCases()), c).cases.find((x) => x.slug === 'alpha')!;
+    expect(alpha.dates.citations[0]).toMatchObject({ title: 'A plan', page: 'page 1' });
+    expect(alpha.dates.citations[1]).toMatchObject({ title: 'Town Plan (2012), Section VII', page: null });
+    expect(JSON.stringify(alpha.dates)).not.toContain('all students');
   });
 
   it('is the same every time it runs', () => {
