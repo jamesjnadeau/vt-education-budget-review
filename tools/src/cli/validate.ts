@@ -395,6 +395,24 @@ function main(): number {
       continue;
     }
 
+    if (relative === 'warehouse/census/zcta-town.yaml') {
+      findings.push(...schemaFindings('econ-zcta', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/zbp-town.yaml') {
+      findings.push(...schemaFindings('econ-zbp', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/dol-qcew-town.yaml') {
+      findings.push(...schemaFindings('econ-dol', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/census/')) {
       findings.push(...schemaFindings('census-town', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
