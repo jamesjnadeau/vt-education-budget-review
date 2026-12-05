@@ -1,14 +1,15 @@
 # Proposed comparison towns for each closure case (derived; do not hand-edit).
 #
 # Written by `uv run econ match` (analysis/economics/src/econ/match.py) from the 2000 decennial
-# census, registry/school-closures.yaml, the AOE enrollment file and the user's overrides in
-# analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned in
-# provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
-# towns are more than three times bigger or smaller than the case, user overrides included.
+# census, registry/school-closures.yaml, the AOE enrollment file and the user's decisions (overrides
+# and removals) in analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned
+# in provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
+# towns are more than three times bigger or smaller than the case, user overrides included. `removed`
+# lists the towns the user took out of a case's comparisons; they are not replaced.
 schema_version: '1.0'
 method:
   algorithm: economics/comparison-towns
-  algorithm_version: 1.1.0
+  algorithm_version: 1.2.0
   feature_year: 2000
   features:
   - log_total
@@ -60,10 +61,12 @@ method:
       null.'
   decisions:
     file: analysis/economics/src/econ/data/town-decisions.yaml
-    sha256: 1a3e4e63d8ea07e206acfd554b96076d5686600e842a616e1b6f7e7ec8e45d0b
-    applied: 1
-    rule: a user override brings one pool town in as a comparison and moves the town it replaces to the reserves;
-      the swapped-in town keeps its own distance rank and still gets its pool check
+    sha256: 1089d3fcf5f40b7fc3709d315c11e3c07ac500a9d7d64401284b6bf6b9868bd8
+    applied: 3
+    rule: 'a user override brings one pool town in as a comparison and moves the town it replaces to the reserves;
+      the swapped-in town keeps its own distance rank and still gets its pool check. A user removal then takes one
+      comparison out: no town takes its place, it is not a reserve, and it is listed in the case''s `removed` with
+      its reason and the pool check it had. At least k_min comparisons must stay'
   pool_check_factor: 3
   county_adjacency:
     file: analysis/economics/src/econ/data/vt-county-adjacency.yaml
@@ -371,49 +374,6 @@ cases:
         2017: 69
         2018: 77
     school_evidence_note: null
-  - rank: 6
-    entity: town/ludlow
-    distance: 1.709988
-    features:
-      total: 2449
-      under18_share: 0.209882
-      age65plus_share: 0.186607
-      median_hh_income: 36969.0
-    z:
-      log_total: 0.532663
-      under18_share: -1.175064
-      age65plus_share: 1.340605
-      log_median_hh_income: -0.257124
-    selection: user_override
-    replaces: town/londonderry
-    reason: 'The user chose Ludlow in place of Londonderry to capture the ski-town boom. This is a deliberate choice,
-      not a best-match one: Ludlow was a reserve, and its population is more than 3 times Plymouth''s in 2000 and
-      2020, which the pool check keeps as a warning.'
-    decided_by: user
-    decided_on: '2026-12-05'
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2009
-        last_year: 2018
-      schools:
-      - ps_id: PS167
-        school: school/ludlow-elementary-school
-        name_as_published: Ludlow Elementary School
-        building_municipality: town/ludlow
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2009: 120
-        2010: 114
-        2011: 112
-        2012: 98
-        2013: 112
-        2014: 113
-        2015: 96
-        2016: 92
-        2017: 95
-        2018: 97
-    school_evidence_note: null
   reserves:
   - rank: 4
     entity: town/londonderry
@@ -615,6 +575,24 @@ cases:
         2017: 41
         2018: 42
     school_evidence_note: null
+  removed:
+  - rank: 6
+    entity: town/ludlow
+    distance: 1.709988
+    selection: user_removal
+    picked_by: user_override
+    replaces: town/londonderry
+    reason: The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: '2026-12-05'
+    pool_check:
+      warning: true
+      total_2000: 2449
+      ratio_2000: 4.412613
+      within_factor_3_2000: false
+      total_2020: 2172
+      ratio_2020: 3.388456
+      within_factor_3_2020: false
   pool_checks:
     factor: 3
     case:
@@ -653,14 +631,6 @@ cases:
       total_2020: 1099
       ratio_2020: 1.714509
       within_factor_3_2020: true
-    - entity: town/ludlow
-      group: comparison
-      total_2000: 2449
-      ratio_2000: 4.412613
-      within_factor_3_2000: false
-      total_2020: 2172
-      ratio_2020: 3.388456
-      within_factor_3_2020: false
     - entity: town/londonderry
       group: reserve
       total_2000: 1709
@@ -703,7 +673,6 @@ cases:
       within_factor_3_2020: true
     warnings:
     - town/londonderry
-    - town/ludlow
     - town/weathersfield
     - town/woodstock
 - case_id: town/morgan
@@ -1236,6 +1205,7 @@ cases:
         2025: 15
         2026: 14
     school_evidence_note: null
+  removed: []
   pool_checks:
     factor: 3
     case:
@@ -1651,43 +1621,6 @@ cases:
         2017: 62
         2018: 59
     school_evidence_note: null
-  - rank: 5
-    entity: town/bethel
-    distance: 1.205253
-    features:
-      total: 1968
-      under18_share: 0.246951
-      age65plus_share: 0.129573
-      median_hh_income: 34141.0
-    z:
-      log_total: 0.348767
-      under18_share: -0.055893
-      age65plus_share: 0.024939
-      log_median_hh_income: -0.609678
-    selection: distance
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2009
-        last_year: 2018
-      schools:
-      - ps_id: PS034
-        school: school/bethel-elementary-school
-        name_as_published: Bethel Elementary School
-        building_municipality: town/bethel
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2009: 146
-        2010: 143
-        2011: 151
-        2012: 137
-        2013: 139
-        2014: 150
-        2015: 147
-        2016: 146
-        2017: 135
-        2018: 146
-    school_evidence_note: null
   reserves:
   - rank: 6
     entity: town/wells
@@ -1874,6 +1807,23 @@ cases:
         2017: 181
         2018: 159
     school_evidence_note: null
+  removed:
+  - rank: 5
+    entity: town/bethel
+    distance: 1.205253
+    selection: user_removal
+    picked_by: distance
+    reason: The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: '2026-12-05'
+    pool_check:
+      warning: false
+      total_2000: 1968
+      ratio_2000: 2.872993
+      within_factor_3_2000: true
+      total_2020: 1942
+      ratio_2020: 2.942424
+      within_factor_3_2020: true
   pool_checks:
     factor: 3
     case:
@@ -1911,14 +1861,6 @@ cases:
       within_factor_3_2000: true
       total_2020: 794
       ratio_2020: 1.20303
-      within_factor_3_2020: true
-    - entity: town/bethel
-      group: comparison
-      total_2000: 1968
-      ratio_2000: 2.872993
-      within_factor_3_2000: true
-      total_2020: 1942
-      ratio_2020: 2.942424
       within_factor_3_2020: true
     - entity: town/wells
       group: reserve

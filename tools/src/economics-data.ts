@@ -84,6 +84,21 @@ export interface SeriesComparisonDetail {
   pool_check: { warning: boolean; ratio_2000?: number; ratio_2020?: number };
 }
 
+/** A town the user took out of a case's comparisons. Nothing took its place. */
+export interface SeriesRemoved {
+  entity: string;
+  name: string;
+  rank: number;
+  distance: number;
+  selection: 'user_removal';
+  picked_by: 'distance' | 'user_override';
+  replaces?: string;
+  reason: string;
+  decided_by: string;
+  decided_on: string;
+  pool_check: { warning: boolean; ratio_2000?: number; ratio_2020?: number | null };
+}
+
 export interface SeriesWindow {
   before_start?: number;
   closure: number;
@@ -103,6 +118,8 @@ export interface SeriesCase {
   names: Record<string, string>;
   comparisons: string[];
   comparison_details: SeriesComparisonDetail[];
+  /** Towns the user took out of this case's comparisons (never replaced). Empty when none. */
+  removed: SeriesRemoved[];
   pool_check_warnings: string[];
   comparison_window: { first_year: number; last_year: number };
   events: SeriesEvent[];
@@ -233,6 +250,24 @@ export interface ComparisonPage {
   ratio_2020: number | null;
 }
 
+/**
+ * A town the user took out of a case's comparisons. It is not drawn on any chart and no town replaced it; the
+ * method page and the town page say so. `replaces_name` is the town an earlier swap had put this one in place of
+ * (that town stays out too).
+ */
+export interface RemovedPage {
+  entity: string;
+  name: string;
+  rank: number;
+  distance: number;
+  picked_by: 'distance' | 'user_override';
+  replaces_name: string | null;
+  decided_on: string;
+  size_warning: boolean;
+  ratio_2000: number | null;
+  ratio_2020: number | null;
+}
+
 export interface CasePage {
   slug: string;
   entity: string;
@@ -251,6 +286,7 @@ export interface CasePage {
   events: { kind: string; year: number; label?: string }[];
   window: { closure: number; merger_effective: number | null; town_alone_last_year: number; latest_data_year: number; comparison_first_year: number; comparison_last_year: number };
   comparisons: ComparisonPage[];
+  removed: RemovedPage[];
   groups: { id: string; title: string; measures: MeasurePage[] }[];
 }
 
@@ -493,6 +529,18 @@ function casePage(
       size_warning: d.pool_check.warning,
       ratio_2000: d.pool_check.ratio_2000 ?? null,
       ratio_2020: d.pool_check.ratio_2020 ?? null,
+    })),
+    removed: sc.removed.map((r) => ({
+      entity: r.entity,
+      name: r.name,
+      rank: r.rank,
+      distance: r.distance,
+      picked_by: r.picked_by,
+      replaces_name: r.replaces ? townNames[r.replaces] ?? capitalise(slugOf(r.replaces)) : null,
+      decided_on: r.decided_on,
+      size_warning: r.pool_check.warning,
+      ratio_2000: r.pool_check.ratio_2000 ?? null,
+      ratio_2020: r.pool_check.ratio_2020 ?? null,
     })),
     groups: groupPages,
   };

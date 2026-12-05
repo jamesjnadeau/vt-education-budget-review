@@ -21,7 +21,7 @@ golden fixtures pass, and none is marked as a known disagreement.
 
 - **Economics section built, on branch `feat/economics-section`** (2026-12-05). Numbers-only pages under
   `/economics/` on three towns that closed their school: Plymouth, Morgan and Granville-Hancock (one
-  combined case), each beside five named comparison towns. Pipeline: TypeScript importers (Census,
+  combined case), each beside four or five named comparison towns (Ludlow and Bethel were removed from two lists at the user's request, 2026-12-05, and not replaced). Pipeline: TypeScript importers (Census,
   ZIP Code Business Patterns, Labor Department, Secretary of State, Tax Department history) write
   `warehouse/`; Python in `analysis/economics/` writes `derived/economics/`; the site renders it.
   The pages stay hidden unless three approved, complete cases exist. Start at

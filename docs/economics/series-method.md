@@ -18,14 +18,30 @@ Only cases with `status: approved` in `comparisons.yaml` (and in `registry/schoo
 Granville-Hancock. Both towns of Granville-Hancock are out of every pool (done by `econ match`). Per case the output
 lists `comparisons` (slugs) and `comparison_details`:
 
-- **Pool warning.** Plymouth's Ludlow is a user override (`selection: user_override`, replaces Londonderry). It is more
-  than 3 times Plymouth's size, so `pool_check.warning` is true and the case lists it in `pool_check_warnings`.
+- **Four comparisons for two cases.** Plymouth has four (Grafton, Windham, Cavendish, Rochester) and Granville-Hancock
+  four (Tinmouth, Whiting, Stockbridge, Middletown Springs); Morgan has five. The user removed Ludlow from Plymouth and
+  Bethel from Granville-Hancock (2026-12-05, `selection: user_removal`) and nothing replaced them. Each case lists such
+  a town under `removed` (entity, name, rank, distance, reason, `picked_by`, and the `pool_check` it had); a removed
+  town has no line, is in no median or change, and is not in `pool_check_warnings`. Plymouth's earlier swap of Londonderry
+  for Ludlow is still in the decisions file, so Londonderry stays a reserve and does not come back.
+- **Pool warning.** A comparison more than 3 times the case's size has `pool_check.warning` true and is listed in
+  `pool_check_warnings`. After the removals no comparison of the three cases has one (Ludlow, the only one in Plymouth,
+  is gone). A removed town keeps the check it had in `removed[].pool_check`.
 - **School evidence flag.** Whiting (a Granville-Hancock comparison) has `school_evidence.status:
   user_statement_unverified`: its 2018 school (PS412, shared with Leicester and Sudbury) is the user's statement,
   not a document. The research notes say Whiting's campus is pre-kindergarten only from 2018-19 and that K-6 is taught
   in Leicester. Granville-Hancock's window is 2009-2018 and its town-alone window ends in 2018, so the flagged year is
   the last window year and the town-alone comparison years do not use anything after it. Every measure of that case
   carries a note saying so.
+
+## Fewer comparison towns after the removals
+
+Removing a town changes the comparison. For Plymouth and Granville-Hancock, 45 of the 54 before-and-after readings have
+a different comparison change or `difference` than before the removals (23 of 26 and 22 of 28); no reading changed kind
+(change, can't tell, not enough years) and Morgan did not change at all. The median of a smaller group is noisier. The removal was chosen after the charts were
+seen, so it is a judgement made with the result in view, not part of the fixed recipe; the method page says so. The
+readings are still the same three templates, and a removal does not turn a reading into a claim of cause. `K_MIN` (3)
+still applies: a case with fewer than three comparisons left is not built.
 
 ## Measures
 
@@ -91,7 +107,9 @@ first fiscal year (a union district starts on 1 July), the latest data year othe
 
 For each measure, per subject (the case line, or each part for a measure with no combined line):
 
-1. A year is usable when the subject has a value and at least three comparison towns do.
+1. A year is usable when the subject has a value and at least three comparison towns do. (With four comparison towns,
+   the median is the mean of the middle two values; with three it is the middle one. `n` in `comparison_median` counts the
+   towns with a value that year, so it is 4 or fewer for Plymouth and Granville-Hancock and 5 or fewer for Morgan.)
 2. **Before** = the latest usable year taken on or before 30 June of the year the last school year ended in
    (`closure`). A figure taken after June is not "before" for that year: yearly estimates (July), ACS vintages and
    calendar-year figures (December) count only up to the year before.

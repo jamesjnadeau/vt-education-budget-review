@@ -3,7 +3,7 @@ kind: derived
 entity: source/vt-budget-pipeline
 derivation:
   algorithm: economics/comparison-towns+series
-  algorithm_version: 1.0.0
+  algorithm_version: 1.1.0
   engine: null
   inputs:
   - ref: analysis/economics/src/econ/data/school-placements.yaml
@@ -11,13 +11,13 @@ derivation:
     pin: 00d7c47b97ec95849cdaabab62006046e15a5f6652dc7ddabb3986dc4e6e2436
   - ref: analysis/economics/src/econ/data/town-decisions.yaml
     pinned_by: sha256
-    pin: 1a3e4e63d8ea07e206acfd554b96076d5686600e842a616e1b6f7e7ec8e45d0b
+    pin: 1089d3fcf5f40b7fc3709d315c11e3c07ac500a9d7d64401284b6bf6b9868bd8
   - ref: analysis/economics/src/econ/data/vt-county-adjacency.yaml
     pinned_by: sha256
     pin: ca9d74453b0a6ff529655d6896700845c7073af39d2bec9576077c2c3d45c7e7
   - ref: derived/economics/comparisons.yaml
     pinned_by: sha256
-    pin: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
+    pin: ef1c13432622858dc258e284bae2dec1eb42ccbb378808bcc340711f6433520c
   - ref: derived/school-municipality/vt-school-municipality.yaml
     pinned_by: sha256
     pin: 46d9ae75123f428b6d1f44dfc117bde20b47152f3b40e5fc03bb125a827fb483
@@ -129,11 +129,11 @@ derivation:
   parameters:
     comparison_towns:
       algorithm: economics/comparison-towns
-      algorithm_version: 1.1.0
+      algorithm_version: 1.2.0
       run_by: uv run econ match
     series:
       algorithm: economics/series
-      algorithm_version: 1.0.0
+      algorithm_version: 1.1.0
       k_min: 3
       first_year: 2000
       act127_fy: 2026
@@ -141,15 +141,15 @@ derivation:
       - town/plymouth
       - town/morgan
       - town/granville
-  run_id: 2026-12-05T18:31:25.169Z/eaf989
+  run_id: 2026-12-05T21:05:45.076Z/ef1c13
   run_by: uv run econ series
   output_file: comparisons.yaml
-  output_sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
+  output_sha256: ef1c13432622858dc258e284bae2dec1eb42ccbb378808bcc340711f6433520c
   outputs:
   - file: comparisons.yaml
-    sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
+    sha256: ef1c13432622858dc258e284bae2dec1eb42ccbb378808bcc340711f6433520c
   - file: series.yaml
-    sha256: 28debafc58285c29a67f3662da87333be795ceb53b1c54978c31a5a1dd556c84
+    sha256: 6ccc5284b4e6f2529065fc56e779c9a1da8c783f382464e0204e5f7af83b0a3b
   note: One record for both files in this directory. comparisons.yaml was written by `uv run econ match`;
     series.yaml by `uv run econ series`, which reads comparisons.yaml (pinned under inputs) and must be
     rerun after every `econ match`.

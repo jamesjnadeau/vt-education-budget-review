@@ -8,7 +8,7 @@
 import EconSeries from './EconSeries.astro';
 import EconLimits from './EconLimits.astro';
 import GlossaryLink from './GlossaryLink.astro';
-import { andList, changeRows, unitText, voteText, type ChangeRow } from '../lib/economics-pages.ts';
+import { andList, changeRows, numberWord, unitText, voteText, type ChangeRow } from '../lib/economics-pages.ts';
 import type { CasePage, MeasurePage } from '../lib/economics.ts';
 import type { Event } from '../lib/econ-chart.ts';
 
@@ -117,6 +117,16 @@ const noteFor = (m: MeasurePage): string[] => {
     <strong>Size warning.</strong>
     {andList(oversized.map((x) => x.name))} {oversized.length === 1 ? 'is' : 'are'} much bigger than {c.label}. Read
     the comparison with care.
+  </p>
+)}
+{c.removed.length > 0 && (
+  <p>
+    <strong>About {andList(c.removed.map((x) => x.name))}.</strong>
+    {andList(c.removed.map((x) => x.name))} {c.removed.length === 1 ? 'was' : 'were'} taken out of this list at the request of the
+    person who asked for this study, because {c.removed.length === 1 ? 'it' : 'they'} skewed the charts. Nothing took
+    {c.removed.length === 1 ? ' its' : ' their'} place, so {c.label} is set beside {numberWord(c.comparisons.length)} towns. With fewer towns, the middle change can jump around more.
+    This was decided after the charts had been seen.
+    <a href={`${base}/economics/method/#removed-towns`}>Read more</a>
   </p>
 )}
 {unverified.length > 0 && (

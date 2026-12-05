@@ -61,9 +61,27 @@ describe('derived/economics/series.yaml', () => {
     }
   });
 
-  it('carries the Ludlow pool warning and the unverified Whiting school flag through', () => {
+  it('has four comparisons for Plymouth and Granville-Hancock, five for Morgan, and names the removed towns', () => {
+    const by = (id: string) => doc['cases'].find((c: any) => c.town === id);
+    expect(by('town/plymouth').comparisons).toEqual(['town/grafton', 'town/windham', 'town/cavendish', 'town/rochester']);
+    expect(by('town/granville').comparisons).toEqual(['town/tinmouth', 'town/whiting', 'town/stockbridge', 'town/middletown-springs']);
+    expect(by('town/morgan').comparisons).toHaveLength(5);
+    expect(by('town/plymouth').removed.map((r: any) => [r.entity, r.name, r.selection])).toEqual([['town/ludlow', 'Ludlow', 'user_removal']]);
+    expect(by('town/granville').removed.map((r: any) => [r.entity, r.name, r.selection])).toEqual([['town/bethel', 'Bethel', 'user_removal']]);
+    expect(by('town/morgan').removed).toEqual([]);
+    for (const c of doc['cases']) {
+      const gone = c.removed.map((r: any) => r.entity);
+      for (const m of Object.values<any>(c.measures)) {
+        for (const g of gone) expect(Object.keys(m.lines)).not.toContain(g);
+        for (const p of m.comparison_median) expect(p.n).toBeLessThanOrEqual(c.comparisons.length);
+        for (const ch of m.changes) expect(ch.comparison_n).toBeLessThanOrEqual(c.comparisons.length);
+      }
+    }
+  });
+
+  it('has no size warning left in Plymouth, and carries the unverified Whiting school flag through', () => {
     const plymouth = doc['cases'].find((c: any) => c.town === 'town/plymouth');
-    expect(plymouth.pool_check_warnings).toContain('town/ludlow');
+    expect(plymouth.pool_check_warnings).toEqual([]);
     const gh = doc['cases'].find((c: any) => c.town === 'town/granville');
     const whiting = gh.comparison_details.find((d: any) => d.entity === 'town/whiting');
     expect(whiting.school_evidence.status).toBe('user_statement_unverified');
@@ -129,6 +147,28 @@ describe('econ-series schema', () => {
       m.changes[0].case_change = 5;
     });
     expect(validateAgainst('econ-series', num).length).toBeGreaterThan(0);
+  });
+
+  it('requires the removed list, and what a removal says', () => {
+    const noList = clone(doc);
+    delete noList.cases[0].removed;
+    expect(validateAgainst('econ-series', noList).length).toBeGreaterThan(0);
+    const noReason = clone(doc);
+    delete noReason.cases[0].removed[0].reason;
+    expect(validateAgainst('econ-series', noReason).length).toBeGreaterThan(0);
+    const wrongKind = clone(doc);
+    wrongKind.cases[0].removed[0].selection = 'distance';
+    expect(validateAgainst('econ-series', wrongKind).length).toBeGreaterThan(0);
+  });
+
+  it('allows three comparison towns but not two', () => {
+    const three = clone(doc);
+    three.cases[0].comparisons = three.cases[0].comparisons.slice(0, 3);
+    three.cases[0].comparison_details = three.cases[0].comparison_details.slice(0, 3);
+    expect(validateAgainst('econ-series', three)).toEqual([]);
+    const two = clone(doc);
+    two.cases[0].comparisons = two.cases[0].comparisons.slice(0, 2);
+    expect(validateAgainst('econ-series', two).length).toBeGreaterThan(0);
   });
 
   it('rejects a case that is not approved and a sixth comparison town', () => {

@@ -257,6 +257,17 @@ Add "Economics" to the site header and footer navigation, linking `/economics/`.
 - **AOE closure dates before 2020 are defaults** and are never used as evidence (user
   correction).
 
+## Amendment (user decision, 2026-12-05): two towns removed from the comparisons
+
+After seeing the charts the user said: "remove ludlow and bethal from these, it skews the charts too much."
+Ludlow is removed from Plymouth's comparison towns and Bethel from Granville-Hancock's. Neither is replaced, so
+Plymouth and Granville-Hancock have four comparison towns each (the 3-5 range above still holds) and Morgan has five.
+It is a second kind of user decision, `user_removal`, recorded in `town-decisions.yaml`; the generated files list the
+removed towns under `removed`. What it does to the result: a smaller comparison group is noisier (the median of four is
+the mean of the middle two), and because it was chosen after the charts were seen it is a researcher's choice, not part of
+the fixed matching recipe. The method page says both, in plain words, and still does not call any change an effect. The
+scanned tax-year reads for Ludlow and Bethel stay in the warehouse: they are statewide data.
+
 ## Left to the builder
 
 - Exact age bands, matching method and comparison-town count within 3–5.

@@ -98,6 +98,7 @@ function seriesCase(slug: string, label: string, over: Partial<SeriesCase> = {})
       { entity: 'town/x', name: 'Xton', rank: 1, distance: 0.5, selection: 'distance', school_evidence: { status: 'documented' }, pool_check: { warning: false, ratio_2000: 1.1, ratio_2020: 1.2 } },
       { entity: 'town/y', name: 'Yville', rank: 2, distance: 0.75, selection: 'distance', school_evidence: { status: 'documented' }, pool_check: { warning: false, ratio_2000: 0.9, ratio_2020: 0.8 } },
     ],
+    removed: [],
     pool_check_warnings: [],
     comparison_window: { first_year: 2009, last_year: 2018 },
     events: [
@@ -294,6 +295,21 @@ describe('buildEconomics output', () => {
       ['Xton', 0.5, 1],
       ['Yville', 0.75, 2],
     ]);
+  });
+
+  it('carries a removed town through by name, with no reason text and no replacement', () => {
+    const removed = {
+      entity: 'town/big', name: 'Bigton', rank: 6, distance: 1.7, selection: 'user_removal' as const, picked_by: 'user_override' as const,
+      replaces: 'town/near', reason: 'internal wording', decided_by: 'user', decided_on: '2026-12-05',
+      pool_check: { warning: true, ratio_2000: 4.4, ratio_2020: 3.4 },
+    };
+    const out = buildEconomics(seriesDoc([seriesCase('alpha', 'Alpha', { removed: [removed] }), seriesCase('bravo', 'Bravo'), seriesCase('charlie', 'Charlie')]), closuresDoc(THREE), { townNames: { 'town/near': 'Nearville' } });
+    const [alpha, beta] = out.cases;
+    expect(alpha!.removed).toEqual([
+      { entity: 'town/big', name: 'Bigton', rank: 6, distance: 1.7, picked_by: 'user_override', replaces_name: 'Nearville', decided_on: '2026-12-05', size_warning: true, ratio_2000: 4.4, ratio_2020: 3.4 },
+    ]);
+    expect(alpha!.comparisons.map((x) => x.entity)).toEqual(['town/x', 'town/y']);
+    expect(beta!.removed).toEqual([]);
   });
 
   it('gives the dates from the registry, with the document each came from', () => {

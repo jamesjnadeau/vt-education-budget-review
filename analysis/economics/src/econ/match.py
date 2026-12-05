@@ -16,11 +16,15 @@ throughout. The method is fixed (plan Task 10) and reproducible by script:
 5. The nearest five are the comparisons and the next five are reserves. Ties
    break by entity slug. Fewer than three candidates raises
    :class:`InsufficientComparisons`.
-6. The user's overrides (``data/town-decisions.yaml``, see :mod:`econ.decisions`)
-   are applied last: a chosen town replaces one of the nearest five and the
-   replaced town becomes a reserve. Every pick says whether it is by distance or
-   by user override, and the pool checks are computed after the swap, so a poor
-   match chosen on purpose still shows its warning.
+6. The user's decisions (``data/town-decisions.yaml``, see :mod:`econ.decisions`)
+   are applied last. An override: a chosen town replaces one of the nearest five
+   and the replaced town becomes a reserve. A removal: one comparison is taken
+   out and nothing takes its place, so the case has fewer than five. It is not a
+   reserve either; it is kept in the case's ``removed`` list with its distance,
+   the reason and the pool check it had. Fewer than ``k_min`` comparisons left
+   raises :class:`InsufficientComparisons`. Every pick says whether it is by
+   distance or by user override, and the pool checks are computed after the
+   swaps, so a poor match chosen on purpose still shows its warning.
 
 A case with ``status: rejected`` in the registry is dropped from the study: it is
 not matched and has no entry in the output. Its towns still count as closure
@@ -48,7 +52,7 @@ from . import decisions as decisions_mod
 from . import load, provenance
 
 ALGORITHM = "economics/comparison-towns"
-ALGORITHM_VERSION = "1.1.0"
+ALGORITHM_VERSION = "1.2.0"
 
 FEATURES = ("log_total", "under18_share", "age65plus_share", "log_median_hh_income")
 RAW_FEATURES = ("total", "under18_share", "age65plus_share", "median_hh_income")
@@ -555,7 +559,11 @@ def build_document(
         full = match(cid, pool, k=max(len(candidates), 1), k_min=k_min)
         for i, c in enumerate(full, start=1):
             c["rank"] = i  # place by distance in the whole pool; a user override keeps its own rank
-        picked, held = decisions_mod.select(full, decisions, cid, k, reserves)
+        picked, held, taken_out = decisions_mod.select(full, decisions, cid, k, reserves)
+        if len(picked) < k_min:
+            raise InsufficientComparisons(
+                f"{cid}: {len(picked)} comparison town(s) left after the user's removals, fewer than the {k_min} needed"
+            )
 
         ordered = []
         for c in picked + held:
@@ -578,28 +586,32 @@ def build_document(
         case_total_2000 = int(row["total"])
         case_2020 = [t2020.get(t) for t in towns]
         case_total_2020 = None if any(v is None for v in case_2020) else int(sum(case_2020))
+        def pool_check(e: str) -> dict[str, Any]:
+            r2000 = t2000[e] / case_total_2000
+            r2020 = None if case_total_2020 is None or t2020.get(e) is None else t2020[e] / case_total_2020
+            ok2000 = 1 / FACTOR <= r2000 <= FACTOR
+            ok2020 = None if r2020 is None else 1 / FACTOR <= r2020 <= FACTOR
+            return {
+                "total_2000": int(t2000[e]),
+                "ratio_2000": _r(r2000),
+                "within_factor_3_2000": ok2000,
+                "total_2020": None if t2020.get(e) is None else int(t2020[e]),
+                "ratio_2020": _r(r2020),
+                "within_factor_3_2020": ok2020,
+            }
+
+        def has_warning(chk: dict[str, Any]) -> bool:
+            return not chk["within_factor_3_2000"] or chk["within_factor_3_2020"] is False
+
         checks, warnings = [], []
         for group, items in (("comparison", ordered[:n_picked]), ("reserve", ordered[n_picked:])):
             for c in items:
-                e = c["entity"]
-                r2000 = t2000[e] / case_total_2000
-                r2020 = None if case_total_2020 is None or t2020.get(e) is None else t2020[e] / case_total_2020
-                ok2000 = 1 / FACTOR <= r2000 <= FACTOR
-                ok2020 = None if r2020 is None else 1 / FACTOR <= r2020 <= FACTOR
-                checks.append(
-                    {
-                        "entity": e,
-                        "group": group,
-                        "total_2000": int(t2000[e]),
-                        "ratio_2000": _r(r2000),
-                        "within_factor_3_2000": ok2000,
-                        "total_2020": None if t2020.get(e) is None else int(t2020[e]),
-                        "ratio_2020": _r(r2020),
-                        "within_factor_3_2020": ok2020,
-                    }
-                )
-                if not ok2000 or ok2020 is False:
-                    warnings.append(e)
+                chk = pool_check(c["entity"])
+                checks.append({"entity": c["entity"], "group": group, **chk})
+                if has_warning(chk):
+                    warnings.append(c["entity"])
+        # A removed town is in no list, so it is not a warning in `warnings`; its own record says what the check found.
+        removed_out = [{**r, "pool_check": {"warning": has_warning(chk := pool_check(r["entity"])), **chk}} for r in taken_out]
 
         out_cases.append(
             {
@@ -623,6 +635,7 @@ def build_document(
                 "pool_exclusions": exclusions,
                 "comparisons": ordered[:n_picked],
                 "reserves": ordered[n_picked:],
+                "removed": removed_out,
                 "pool_checks": {
                     "factor": FACTOR,
                     "case": {"total_2000": case_total_2000, "total_2020": case_total_2020},
@@ -682,7 +695,9 @@ def build_document(
                 "sha256": provenance.sha256_file(decisions_path),
                 "applied": len(decisions),
                 "rule": "a user override brings one pool town in as a comparison and moves the town it replaces to the "
-                "reserves; the swapped-in town keeps its own distance rank and still gets its pool check",
+                "reserves; the swapped-in town keeps its own distance rank and still gets its pool check. A user removal "
+                "then takes one comparison out: no town takes its place, it is not a reserve, and it is listed in the "
+                "case's `removed` with its reason and the pool check it had. At least k_min comparisons must stay",
             },
             "pool_check_factor": FACTOR,
             "county_adjacency": {"file": "analysis/economics/src/econ/data/vt-county-adjacency.yaml"},
@@ -723,10 +738,11 @@ HEADER = """\
 # Proposed comparison towns for each closure case (derived; do not hand-edit).
 #
 # Written by `uv run econ match` (analysis/economics/src/econ/match.py) from the 2000 decennial
-# census, registry/school-closures.yaml, the AOE enrollment file and the user's overrides in
-# analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned in
-# provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
-# towns are more than three times bigger or smaller than the case, user overrides included.
+# census, registry/school-closures.yaml, the AOE enrollment file and the user's decisions (overrides
+# and removals) in analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned
+# in provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
+# towns are more than three times bigger or smaller than the case, user overrides included. `removed`
+# lists the towns the user took out of a case's comparisons; they are not replaced.
 """
 
 

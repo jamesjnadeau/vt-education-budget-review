@@ -36,8 +36,8 @@ Always commit a changed `derived/economics/*.yaml` together with its
 | `src/econ/readings.py` | The three plain-language sentence templates and the margin-of-error rule that picks one |
 | `src/econ/income.py` | Median household income from summed income brackets (port of `income-median.ts`), margins of sums and shares |
 | `src/econ/provenance.py` | `provenance.write(...)`: input sha256 pins, run command, output hashes |
-| `src/econ/decisions.py` | Reads and checks the user's overrides, and applies them to a ranking |
-| `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited), `town-decisions.yaml` (the user's overrides) |
+| `src/econ/decisions.py` | Reads and checks the user's decisions (overrides and removals), and applies them to a ranking |
+| `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited), `town-decisions.yaml` (the user's overrides and removals) |
 | `src/econ/cli.py` | `uv run econ <command>` |
 | `tests/` | pytest; `tests/fixtures/repo/` is a tiny tree laid out like the real repo |
 
@@ -50,7 +50,8 @@ Method (fixed, see the plan's Task 10 and the module docstring in `src/econ/matc
 - Features from the 2000 census: log population, share under 18, share 65+, log median
   household income (SF3). Z-scored across every Vermont town that has all four.
 - Euclidean distance, equal weights. Nearest 5 are the comparisons, the next 5 are reserves.
-  Ties break by entity slug. Fewer than 3 candidates raises `InsufficientComparisons`.
+  Ties break by entity slug. Fewer than 3 candidates raises `InsufficientComparisons`; so does a
+  user removal that leaves fewer than 3 comparisons. A case can have 3 to 5 comparisons.
 - Pool: the case's county and counties that border it (`src/econ/data/vt-county-adjacency.yaml`,
   from the Census adjacency file), minus every town in `registry/school-closures.yaml`
   (any status, `joined_with` towns, `recent_closures`), minus towns with no elementary
@@ -71,6 +72,14 @@ Method (fixed, see the plan's Task 10 and the module docstring in `src/econ/matc
 - A case with `status: rejected` in the registry is dropped: no entry in the output, no matching. Its
   towns still count as closure towns and stay out of every other case's pool. `status` and
   `approved_by` / `approved_on` are copied from the registry, never set here.
+- **User removals** (`selection: user_removal`; fields `case`, `selection`, `entity`, `reason`, `decided_by`,
+  `decided_on`, and no `replaces`) take one comparison out. Nothing steps in, the town is not a reserve, and it is
+  recorded in the case's `removed` list: `rank`, `distance`, `picked_by` (`distance` or `user_override`, and
+  `replaces` for an override's town), the `reason`, and its own `pool_check` (the size check it had; a removed town
+  is in neither `pool_checks.towns` nor `pool_checks.warnings`). Overrides are applied first, then removals; a removal
+  of a town that is not a comparison by then is an error. Matcher version 1.2.0. Removed on 2026-12-05 at the user's
+  request: Ludlow (Plymouth) and Bethel (Granville-Hancock). Plymouth's override that had put Ludlow in place of
+  Londonderry stays in the file on purpose: without it Londonderry (the fourth nearest) would return by distance.
 - **User overrides** live in `src/econ/data/town-decisions.yaml`, never in a hand edit of
   `comparisons.yaml`. A decision brings one pool town in as a comparison (`selection: user_override`,
   with `replaces`, `reason`, `decided_by`, `decided_on`) and moves the town it replaces to the reserves

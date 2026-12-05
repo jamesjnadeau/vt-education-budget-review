@@ -181,7 +181,7 @@
     "case": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["town", "case_id", "label", "towns", "status", "approved_by", "approved_on", "names", "comparisons", "comparison_details", "pool_check_warnings", "comparison_window", "events", "window", "measures"],
+      "required": ["town", "case_id", "label", "towns", "status", "approved_by", "approved_on", "names", "comparisons", "comparison_details", "removed", "pool_check_warnings", "comparison_window", "events", "window", "measures"],
       "properties": {
         "town": { "$ref": "#/$defs/slug" },
         "case_id": { "$ref": "#/$defs/slug" },
@@ -218,6 +218,37 @@
                 "type": "object",
                 "required": ["warning"],
                 "properties": { "warning": { "type": "boolean" } }
+              }
+            }
+          }
+        },
+        "removed": {
+          "type": "array",
+          "maxItems": 2,
+          "description": "Towns the user took out of this case's comparisons. They are not replaced, have no line or median input in any measure, and are not in pool_check_warnings.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "name", "rank", "distance", "selection", "picked_by", "reason", "decided_by", "decided_on", "pool_check"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/slug" },
+              "name": { "type": "string", "minLength": 1 },
+              "rank": { "type": "integer", "minimum": 1 },
+              "distance": { "type": "number", "minimum": 0 },
+              "selection": { "const": "user_removal" },
+              "picked_by": { "enum": ["distance", "user_override"] },
+              "replaces": { "$ref": "#/$defs/slug" },
+              "reason": { "type": "string", "minLength": 1 },
+              "decided_by": { "const": "user" },
+              "decided_on": { "type": "string" },
+              "pool_check": {
+                "type": "object",
+                "required": ["warning"],
+                "properties": {
+                  "warning": { "type": "boolean" },
+                  "ratio_2000": { "type": "number" },
+                  "ratio_2020": { "type": ["number", "null"] }
+                }
               }
             }
           }

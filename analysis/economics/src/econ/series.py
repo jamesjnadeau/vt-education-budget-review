@@ -46,7 +46,7 @@ from . import income, load, match, provenance, readings
 from .readings import Endpoint, Style
 
 ALGORITHM = "economics/series"
-ALGORITHM_VERSION = "1.0.0"
+ALGORITHM_VERSION = "1.1.0"
 # provenance.yaml is one record for the directory: comparisons.yaml (`econ match`) and series.yaml (`econ series`).
 RECORD_ALGORITHM = "economics/comparison-towns+series"
 
@@ -852,6 +852,12 @@ def _comparison_details(cmp_case: dict[str, Any], names: dict[str, str]) -> list
     return out
 
 
+def _removed(cmp_case: dict[str, Any], names: dict[str, str]) -> list[dict[str, Any]]:
+    """The towns the user took out of the case's comparisons. They are named here and nowhere else in the case:
+    no line, no median input, no warning."""
+    return [{**r, "name": names.get(r["entity"], _label(r["entity"]))} for r in cmp_case.get("removed") or []]
+
+
 def _trim(cells: dict[int, Cell] | None, end: int) -> dict[int, Cell] | None:
     return None if cells is None else {y: c for y, c in cells.items() if y <= end}
 
@@ -941,7 +947,7 @@ def build_case(case: dict[str, Any], cmp_case: dict[str, Any], data: Data, names
         "town": case_id, "case_id": case_id, "label": label, "towns": towns, "status": case.get("status"),
         "approved_by": case.get("approved_by"), "approved_on": case.get("approved_on"),
         "names": {t: names.get(t, _label(t)) for t in [*towns, *comps]},
-        "comparisons": comps, "comparison_details": details,
+        "comparisons": comps, "comparison_details": details, "removed": _removed(cmp_case, names),
         "pool_check_warnings": [d["entity"] for d in details if d["pool_check"]["warning"]],
         "comparison_window": win or None,
         "events": events, "window": window, "measures": measures,

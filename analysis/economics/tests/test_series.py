@@ -38,7 +38,7 @@ def case(towns=("town/a",), vote=2009, last_open="2009-10", merger_fy=2019, labe
     }
 
 
-def comparison(case_id, entities, flags=None):
+def comparison(case_id, entities, flags=None, removed=None):
     comps = []
     for i, e in enumerate(entities, start=1):
         c = {"rank": i, "entity": e, "distance": float(i), "selection": "distance",
@@ -50,7 +50,8 @@ def comparison(case_id, entities, flags=None):
                  "verified": False, "source": "user statement", "shared_with": ["town/x", "town/y"]})
         comps.append(c)
     return {
-        "case_id": case_id, "comparisons": comps, "window": {"first_year": 2009, "last_year": 2018},
+        "case_id": case_id, "comparisons": comps, "removed": removed or [],
+        "window": {"first_year": 2009, "last_year": 2018},
         "pool_checks": {"factor": 3, "towns": [
             {"entity": e, "group": "comparison", "within_factor_3_2000": e != "town/big",
              "within_factor_3_2020": e != "town/big", "ratio_2000": 4.0 if e == "town/big" else 1.1,
@@ -547,6 +548,45 @@ def test_comparison_median_needs_three_towns_and_is_the_median():
     assert thin[2011]["n"] == 2 and thin[2011]["value"] is None  # two towns are not enough for a median
 
 
+def test_the_median_of_four_towns_is_the_mean_of_the_middle_two_and_n_says_four():
+    d, a, comps = synthetic_world(n_comps=4)
+    for c, v in zip(comps, (100, 110, 130, 1000)):
+        d.pep[c][2010] = v
+    out = build(d)
+    med = {p["year"]: p for p in out["measures"]["pep"]["comparison_median"]}
+    assert med[2010]["value"] == 120 and med[2010]["n"] == 4
+    # three towns with a value is still enough (k_min), two is not
+    del d.pep[comps[0]][2010]
+    assert {p["year"]: p for p in build(d)["measures"]["pep"]["comparison_median"]}[2010] == {"year": 2010, "value": 130, "n": 3}
+    del d.pep[comps[1]][2010]
+    assert {p["year"]: p for p in build(d)["measures"]["pep"]["comparison_median"]}[2010] == {"year": 2010, "value": None, "n": 2}
+
+
+def test_the_comparison_change_of_four_towns_is_the_mean_of_the_middle_two_changes():
+    d, a, comps = synthetic_world(n_comps=4)
+    for c, bump in zip(comps, (0, 2, 10, 100)):
+        for y in range(2012, 2026):
+            d.pep[c][y] += bump
+    ch = build(d)["measures"]["pep"]["changes"][0]
+    # the synthetic towns rise 1 a year, so 2009 to 2017 is +8 before any bump; the bumps start in 2012
+    assert ch["comparison_n"] == 4 and ch["comparison_median_change"] == pytest.approx(8 + 6.0)
+    assert ch["kind"] == "change"
+
+
+def test_a_removed_town_is_named_in_the_output_and_is_not_a_line_a_warning_or_a_median_input():
+    d, a, comps = synthetic_world(n_comps=4)
+    gone = {"entity": "town/c9", "rank": 6, "distance": 1.7, "selection": "user_removal", "picked_by": "distance",
+            "reason": "skews the charts", "decided_by": "user", "decided_on": "2026-12-05",
+            "pool_check": {"warning": True, "total_2000": 2000, "ratio_2000": 4.0, "within_factor_3_2000": False,
+                           "total_2020": 2000, "ratio_2020": 3.4, "within_factor_3_2020": False}}
+    out = series.build_case(case(), comparison("town/a", comps, removed=[gone]), d,
+                            {t: t.split("/")[1].title() for t in ["town/a", *comps, "town/c9"]})
+    assert out["removed"] == [{**gone, "name": "C9"}]
+    assert "town/c9" not in out["comparisons"] and "town/c9" not in out["pool_check_warnings"]
+    assert "town/c9" not in out["names"] and "town/c9" not in out["measures"]["population"]["lines"]
+    assert series.build_case(case(), comparison("town/a", comps), d, {})["removed"] == []
+
+
 def test_flags_travel_into_the_output_for_an_unverified_school_and_a_pool_warning():
     d, a, comps = synthetic_world()
     comps = ["town/c0", "town/c1", "town/big", "town/c3"]
@@ -605,14 +645,37 @@ def test_the_real_document_has_the_three_approved_cases_only():
     assert doc["measure_order"] == list(series.MEASURES)
 
 
-def test_every_measure_exists_for_every_case_and_ludlow_keeps_its_pool_warning():
+def test_every_measure_exists_for_every_case_and_no_case_has_a_removed_town_in_a_line_or_a_warning():
     doc, _ = real()
     for c in doc["cases"]:
         assert list(c["measures"]) == list(series.MEASURES)
     ply = doc["cases"][0]
-    assert "town/ludlow" in ply["comparisons"] and "town/ludlow" in ply["pool_check_warnings"]
-    ludlow = [d for d in ply["comparison_details"] if d["entity"] == "town/ludlow"][0]
-    assert ludlow["pool_check"]["warning"] is True and ludlow["selection"] == "user_override"
+    assert ply["comparisons"] == ["town/grafton", "town/windham", "town/cavendish", "town/rochester"]
+    assert ply["pool_check_warnings"] == []  # Ludlow was the only size warning among Plymouth's comparisons
+    gone = {c["town"]: [r["entity"] for r in c["removed"]] for c in doc["cases"]}
+    assert gone == {"town/plymouth": ["town/ludlow"], "town/morgan": [], "town/granville": ["town/bethel"]}
+    for c in doc["cases"]:
+        out = {r["entity"] for r in c["removed"]}
+        assert not out & set(c["comparisons"]) and not out & set(c["names"])
+        for m in c["measures"].values():
+            assert not out & set(m["lines"])
+            assert m["has_values"]["comparison_towns"] <= len(c["comparisons"])
+            assert all(p["n"] <= len(c["comparisons"]) for p in m["comparison_median"])
+            assert all(ch["comparison_n"] <= len(c["comparisons"]) for ch in m["changes"])
+
+
+def test_the_real_removed_towns_carry_their_reason_and_the_pool_check_they_had():
+    doc, _ = real()
+    (ludlow,) = doc["cases"][0]["removed"]
+    assert (ludlow["name"], ludlow["selection"], ludlow["decided_by"], ludlow["decided_on"]) == (
+        "Ludlow", "user_removal", "user", "2026-12-05")
+    assert ludlow["reason"] == "The user asked for this town to be removed because it skews the charts too much."
+    assert ludlow["pool_check"]["warning"] is True and ludlow["replaces"] == "town/londonderry"
+    (bethel,) = doc["cases"][2]["removed"]
+    assert bethel["name"] == "Bethel" and bethel["picked_by"] == "distance" and bethel["pool_check"]["warning"] is False
+    assert [c["comparisons"] for c in doc["cases"][1:]][0] == [
+        "town/sutton", "town/walden", "town/irasburg", "town/waterville", "town/franklin"]  # Morgan: unchanged, five
+    assert doc["cases"][2]["comparisons"] == ["town/tinmouth", "town/whiting", "town/stockbridge", "town/middletown-springs"]
 
 
 def test_whiting_is_flagged_as_an_unverified_user_statement():

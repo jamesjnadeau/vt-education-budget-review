@@ -378,6 +378,7 @@ def test_five_comparisons_and_up_to_five_reserves(tmp_path):
     assert len(plym["comparisons"]) == 5
     assert [c["rank"] for c in plym["comparisons"]] == [1, 2, 3, 4, 5]
     assert [c["rank"] for c in plym["reserves"]] == [6, 7, 8, 9]  # c1-c8 + guess = 9 candidates
+    assert plym["removed"] == []  # nobody was taken out
     dist = [c["distance"] for c in plym["comparisons"] + plym["reserves"]]
     assert dist == sorted(dist)
 
@@ -563,6 +564,78 @@ def test_a_decision_that_names_a_town_outside_the_pool_is_an_error(tmp_path):
     bad = {**SWAP_C8, "entity": "town/far"}  # Essex County, not next to Windsor or Addison
     with pytest.raises(decisions.DecisionError, match="not in the pool"):
         m.build_document(world(tmp_path), decisions_file=decisions_file(tmp_path, bad))
+
+
+def removal_of(entity, case="town/plym"):
+    return {"case": case, "selection": "user_removal", "entity": entity, "reason": "skews the charts",
+            "decided_by": "user", "decided_on": "2026-12-05"}
+
+
+def test_a_removal_leaves_one_comparison_fewer_with_no_backfill_and_no_reserve(tmp_path):
+    root = world(tmp_path / "w")
+    plain, _ = m.build_document(root)
+    plym0 = case_of(plain, "town/plym")
+    first = plym0["comparisons"][0]["entity"]
+    doc, inputs = m.build_document(root, decisions_file=decisions_file(tmp_path, removal_of(first)))
+    plym = case_of(doc, "town/plym")
+    assert [c["entity"] for c in plym["comparisons"]] == [c["entity"] for c in plym0["comparisons"][1:]]
+    assert len(plym["comparisons"]) == 4
+    assert [c["entity"] for c in plym["reserves"]] == [c["entity"] for c in plym0["reserves"]]  # nobody steps up
+    assert first not in [c["entity"] for c in plym["comparisons"] + plym["reserves"]]
+    assert [c["entity"] for c in plym["pool_checks"]["towns"]] == [c["entity"] for c in plym["comparisons"] + plym["reserves"]]
+    (gone,) = plym["removed"]
+    assert gone["entity"] == first and gone["distance"] == plym0["comparisons"][0]["distance"] and gone["rank"] == 1
+    assert gone["selection"] == "user_removal" and gone["picked_by"] == "distance" and gone["reason"] == "skews the charts"
+    assert gone["decided_by"] == "user" and gone["decided_on"] == "2026-12-05" and "replaces" not in gone
+    check = gone["pool_check"]
+    assert set(check) == {"warning", "total_2000", "ratio_2000", "within_factor_3_2000", "total_2020", "ratio_2020", "within_factor_3_2020"}
+    assert check["warning"] is False
+    # every other case is untouched and says so
+    assert case_of(doc, "town/gran")["removed"] == [] and case_of(doc, "town/mog")["removed"] == []
+    assert case_of(doc, "town/gran")["comparisons"] == case_of(plain, "town/gran")["comparisons"]
+    assert doc["method"]["decisions"]["applied"] == 1
+    assert doc["method"]["algorithm_version"] == "1.2.0"
+    assert any(p.name == "town-decisions.yaml" for p in inputs)
+
+
+def test_a_removed_town_keeps_the_pool_warning_it_had_but_leaves_the_warning_list(tmp_path):
+    towns = [town("town/case", "windsor", **BASE)] + [
+        town(f"town/b{i}", "windsor", total=500 * (i + 1) ** 2 if i == 7 else 500 + 20 * i, under18=100 + i, age65=80,
+             income=40000 + 1000 * i)
+        for i in range(8)
+    ]
+    root = write_world(tmp_path / "w", towns, [dict(town="town/case", vote=2009, last_open="2008-09", merger_fy=2019)])
+    swap = {**SWAP_C8, "case": "town/case", "entity": "town/b7", "replaces": "town/b0"}
+    doc, _ = m.build_document(root, decisions_file=decisions_file(tmp_path, swap, removal_of("town/b7", "town/case")))
+    case = doc["cases"][0]
+    assert "town/b7" not in [c["entity"] for c in case["comparisons"] + case["reserves"]]
+    assert len(case["comparisons"]) == 4
+    assert "town/b7" not in case["pool_checks"]["warnings"]
+    (gone,) = case["removed"]
+    assert gone["entity"] == "town/b7" and gone["picked_by"] == "user_override" and gone["replaces"] == "town/b0"
+    assert gone["pool_check"]["warning"] is True and gone["pool_check"]["within_factor_3_2000"] is False
+    assert gone["pool_check"]["ratio_2000"] > 3
+    # the swap's effect on the town it replaced stays: b0 is a reserve, not a comparison
+    assert "town/b0" in [c["entity"] for c in case["reserves"]]
+    assert doc["method"]["decisions"]["applied"] == 2
+
+
+def test_three_comparisons_still_stand_but_fewer_than_three_is_refused(tmp_path):
+    root = world(tmp_path / "w")
+    names = [c["entity"] for c in case_of(m.build_document(root)[0], "town/plym")["comparisons"]]
+    ok, _ = m.build_document(root, decisions_file=decisions_file(tmp_path, *[removal_of(e) for e in names[:2]]))
+    assert len(case_of(ok, "town/plym")["comparisons"]) == 3
+    with pytest.raises(m.InsufficientComparisons, match="town/plym.*3"):
+        m.build_document(root, decisions_file=decisions_file(tmp_path, *[removal_of(e) for e in names[:3]]))
+
+
+def test_removing_a_reserve_is_an_error(tmp_path):
+    from econ import decisions
+
+    root = world(tmp_path / "w")
+    reserve = case_of(m.build_document(root)[0], "town/plym")["reserves"][0]["entity"]
+    with pytest.raises(decisions.DecisionError, match="not one of the comparisons"):
+        m.build_document(root, decisions_file=decisions_file(tmp_path, removal_of(reserve)))
 
 
 def user_statement_placement(**over):

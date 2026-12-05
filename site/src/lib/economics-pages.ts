@@ -48,6 +48,22 @@ export function andList(items: readonly string[]): string {
   return `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }
 
+const NUMBER_WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** A small count in words ("four"), so a sentence does not start a number as a digit. Over ten it is the digits. */
+export function numberWord(n: number): string {
+  return Number.isInteger(n) && n >= 0 && n < NUMBER_WORDS.length ? NUMBER_WORDS[n]! : String(n);
+}
+
+/** "four", or "four or five" when the cases differ, or "three to five" when they span more than two counts. */
+export function howManyWords(counts: readonly number[]): string {
+  const distinct = [...new Set(counts)].sort((a, b) => a - b);
+  if (distinct.length === 0) return numberWord(0);
+  if (distinct.length === 1) return numberWord(distinct[0]!);
+  const [lo, hi] = [distinct[0]!, distinct[distinct.length - 1]!];
+  return distinct.length === 2 ? `${numberWord(lo)} or ${numberWord(hi)}` : `${numberWord(lo)} to ${numberWord(hi)}`;
+}
+
 /** Business, employer, job and registration measures are counts and are never written as percents. */
 export function isBusinessMeasure(id: string): boolean {
   return /^(sos_|zbp_|dol_)/.test(id);

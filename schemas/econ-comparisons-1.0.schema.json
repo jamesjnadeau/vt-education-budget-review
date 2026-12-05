@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:vt-budget:schema:econ-comparisons:1.0",
   "title": "Proposed comparison towns for each school-closure case",
-  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible. A user override (data/town-decisions.yaml) swaps one nearest-five town for another pool town: the chosen town has `selection: user_override` with the town it `replaces` and the reason, the replaced town moves to the reserves with `displaced_by`, and the pool check still covers both. A case the user dropped (registry status rejected) has no entry here; its towns are only listed in other cases' `pool_exclusions`.",
+  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible. The user can change the nearest-five list in two ways (data/town-decisions.yaml). An override swaps one nearest-five town for another pool town: the chosen town has `selection: user_override` with the town it `replaces` and the reason, the replaced town moves to the reserves with `displaced_by`, and the pool check still covers both. A removal (`selection: user_removal`) takes one comparison out and nothing takes its place, so a case can have fewer than five (never fewer than three): the town is in the case's `removed` list with its reason and the pool check it had, and is neither a comparison nor a reserve nor a pool-check warning. A case the user dropped (registry status rejected) has no entry here; its towns are only listed in other cases' `pool_exclusions`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "method", "cases"],
@@ -44,7 +44,7 @@
           }
         },
         "distance": { "type": "string", "minLength": 1 },
-        "comparisons_per_case": { "type": "integer", "minimum": 3, "maximum": 5 },
+        "comparisons_per_case": { "type": "integer", "minimum": 3, "maximum": 5, "description": "The most comparisons a case gets. A user removal can leave a case with fewer, down to k_min." },
         "reserves_per_case": { "type": "integer", "minimum": 0 },
         "k_min": { "type": "integer", "minimum": 1 },
         "tie_break": { "type": "string", "minLength": 1 },
@@ -67,11 +67,11 @@
           "type": "object",
           "additionalProperties": false,
           "required": ["file", "sha256", "applied", "rule"],
-          "description": "The user's overrides the matcher applied after ranking.",
+          "description": "The user's decisions (overrides and removals) the matcher applied after ranking.",
           "properties": {
             "file": { "type": "string", "minLength": 1 },
             "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
-            "applied": { "type": "integer", "minimum": 0 },
+            "applied": { "type": "integer", "minimum": 0, "description": "How many decisions were applied: overrides plus removals." },
             "rule": { "type": "string", "minLength": 1 }
           }
         },
@@ -242,12 +242,50 @@
         }
       ]
     },
+    "pool_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["warning", "total_2000", "ratio_2000", "within_factor_3_2000", "total_2020", "ratio_2020", "within_factor_3_2020"],
+      "properties": {
+        "warning": { "type": "boolean", "description": "True when the town's 2000 or 2020 population is not within a factor of 3 of the case's." },
+        "total_2000": { "type": "integer" },
+        "ratio_2000": { "type": "number" },
+        "within_factor_3_2000": { "type": "boolean" },
+        "total_2020": { "type": ["integer", "null"] },
+        "ratio_2020": { "type": ["number", "null"] },
+        "within_factor_3_2020": { "type": ["boolean", "null"] }
+      }
+    },
+    "removed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "entity", "distance", "selection", "picked_by", "reason", "decided_by", "decided_on", "pool_check"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1, "description": "Place by distance in the case's whole pool." },
+        "entity": { "$ref": "#/$defs/entity" },
+        "distance": { "type": "number", "minimum": 0 },
+        "selection": { "const": "user_removal" },
+        "picked_by": { "enum": ["distance", "user_override"], "description": "How the town came to be a comparison before it was removed." },
+        "replaces": { "$ref": "#/$defs/entity", "description": "Only when picked_by is user_override: the nearest-five town an override had put this one in place of. That town stays a reserve; it is not brought back." },
+        "reason": { "type": "string", "minLength": 1 },
+        "decided_by": { "const": "user" },
+        "decided_on": { "type": "string", "format": "date" },
+        "pool_check": { "$ref": "#/$defs/pool_check", "description": "The size check this town had. A removed town is not in pool_checks.towns or pool_checks.warnings." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "picked_by": { "const": "user_override" } }, "required": ["picked_by"] },
+          "then": { "required": ["replaces"] },
+          "else": { "not": { "required": ["replaces"] } }
+        }
+      ]
+    },
     "case": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "case_id", "label", "towns", "status", "window", "counties", "pool_counties", "features", "income_method",
-        "components", "pool_size", "pool_exclusions", "comparisons", "reserves", "pool_checks"
+        "components", "pool_size", "pool_exclusions", "comparisons", "reserves", "removed", "pool_checks"
       ],
       "allOf": [
         {
@@ -318,6 +356,12 @@
         },
         "comparisons": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
         "reserves": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
+        "removed": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/removed" },
+          "description": "Towns the user took out of this case's comparisons. They are not replaced and are not reserves. Empty when nothing was removed."
+        },
         "pool_checks": {
           "type": "object",
           "additionalProperties": false,

@@ -7,9 +7,19 @@ theirs. Pages are at `/economics/` and appear only when three approved, complete
 
 | Case | Comparison towns | Notes |
 |---|---|---|
-| Plymouth | Grafton, Windham, Cavendish, Rochester, Ludlow | Ludlow is a user choice (to include ski-town growth). It is 4.4 times Plymouth's size in 2000, so it carries a size warning. |
+| Plymouth | Grafton (0.38), Windham (0.92), Cavendish (1.57), Rochester (1.68) | Four, not five. Ludlow was taken out at the user's request (2026-12-05, "it skews the charts too much") and nothing replaced it. Londonderry, the fourth nearest, stays out too: an earlier user choice had put Ludlow in its place, and the removal does not bring it back. |
 | Morgan | Sutton, Walden, Irasburg, Waterville, Franklin | No merger. |
-| Granville-Hancock | Tinmouth, Whiting, Stockbridge, Middletown Springs, Bethel | Two towns counted as one. Whiting's school is shared with Leicester and Sudbury from 2018 and its placement is a user statement, not verified. |
+| Granville-Hancock | Tinmouth (0.34), Whiting (0.67), Stockbridge (0.93), Middletown Springs (1.01) | Four, not five. Bethel was taken out at the user's request (2026-12-05) and nothing replaced it. Two towns counted as one. Whiting's school is shared with Leicester and Sudbury from 2018 and its placement is a user statement, not verified. |
+
+Numbers in brackets are the distance from the case (lower is more alike). Morgan's list is unchanged at five.
+
+**Removals (2026-12-05).** The user asked for Ludlow (Plymouth) and Bethel (Granville-Hancock) to be removed
+"because it skews the charts too much", after seeing the charts. They are recorded as `selection: user_removal`
+decisions in `analysis/economics/src/econ/data/town-decisions.yaml`, listed under `removed` in
+`derived/economics/comparisons.yaml` and `series.yaml`, and not replaced. Effects: the comparison median of four towns
+is the mean of the middle two, a smaller group is noisier, and the removal was chosen after the charts were seen, so
+it is a researcher's choice, not part of the fixed matching recipe. The method page says all of this. Ludlow's and
+Bethel's scanned tax-year hand reads stay in the warehouse (`scanned-tax-reads.md`): they are statewide data.
 
 Guildhall was dropped by the user: about two years as a town alone, no ZIP-code business series,
 and comparison towns 4 to 10 times its size. It stays in the registry as `rejected`.

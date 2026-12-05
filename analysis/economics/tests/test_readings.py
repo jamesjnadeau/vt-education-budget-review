@@ -43,6 +43,16 @@ def test_comparison_median_is_the_median_of_the_town_changes_not_the_mean():
     assert "gained about 1 over" in r.text
 
 
+def test_four_comparison_towns_give_the_mean_of_the_middle_two_and_three_is_the_floor():
+    four = readings.read("Morgan", COUNT, survey=False, y0=ep(2011, 100), y1=ep(2025, 110),
+                         comparison_changes=[0, 2, 10, 100])
+    assert four.kind == "change" and "gained about 6 over" in four.text
+    three = readings.read("Morgan", COUNT, survey=False, y0=ep(2011, 100), y1=ep(2025, 110), comparison_changes=[0, 2, 10])
+    assert three.kind == "change" and "gained about 2 over" in three.text
+    two = readings.read("Morgan", COUNT, survey=False, y0=ep(2011, 100), y1=ep(2025, 110), comparison_changes=[0, 2])
+    assert two.kind == "not_enough"
+
+
 def test_dollar_amounts_carry_a_dollar_sign_and_no_unit_word():
     r = readings.read("Plymouth", DOLLARS, survey=False, y0=ep(2010, 50000), y1=ep(2018, 54250),
                       comparison_changes=[3000, 1000, 2000])

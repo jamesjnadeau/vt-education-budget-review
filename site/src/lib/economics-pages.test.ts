@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { CasePage, EconomicsPublication, MeasurePage } from './economics.ts';
-import { andList, casesAlphabetical, changeRows, economicsPaths, formatChange, isBusinessMeasure, METHOD_SLUG, unitText, voteText, voteWhen } from './economics-pages.ts';
+import { andList, casesAlphabetical, changeRows, economicsPaths, formatChange, howManyWords, isBusinessMeasure, METHOD_SLUG, numberWord, unitText, voteText, voteWhen } from './economics-pages.ts';
 
 const HERE = new URL('.', import.meta.url).pathname;
 const SITE = join(HERE, '..', '..');
@@ -54,6 +54,7 @@ function casePage(slug: string, label: string): CasePage {
     events: [],
     window: { closure: 2010, merger_effective: null, town_alone_last_year: 2025, latest_data_year: 2025, comparison_first_year: 2009, comparison_last_year: 2018 },
     comparisons: [],
+    removed: [],
     groups: [],
   };
 }
@@ -104,6 +105,12 @@ describe('writing a change in words', () => {
   it('says no change for a change that rounds to zero', () => {
     expect(formatChange('count', 'jobs', 0)).toBe('no change');
     expect(formatChange('index', 'index points', 0.001)).toBe('no change');
+  });
+  it('writes a small count in words, and how many comparison towns the cases have', () => {
+    expect([3, 4, 5, 0, 11].map(numberWord)).toEqual(['three', 'four', 'five', 'no', '11']);
+    expect(howManyWords([5, 5, 5])).toBe('five');
+    expect(howManyWords([4, 5, 4])).toBe('four or five');
+    expect(howManyWords([3, 5, 4])).toBe('three to five');
   });
   it('lists names with and', () => {
     expect(andList(['A'])).toBe('A');
@@ -194,6 +201,26 @@ describe('built output', () => {
     const home = readFileSync(join(dist, 'index.html'), 'utf8');
     const links = [...home.matchAll(/<a href="\/economics\/">Economics<\/a>/g)].length;
     expect(links).toBe(published ? 2 : 0);
+  });
+
+  it.skipIf(!built || !existsSync(join(dist, 'economics')))('names a removed town only where the page says it was taken out', () => {
+    const cases = (JSON.parse(readFileSync(generated, 'utf8')) as { cases: CasePage[] }).cases;
+    const gone = cases.flatMap((c) => c.removed.map((r) => ({ name: r.name, slug: c.slug })));
+    expect(gone.map((g) => g.name).sort()).toEqual(['Bethel', 'Ludlow']);
+    const pages = readdirSync(join(dist, 'economics'), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+    expect(pages.sort()).toEqual(['granville', 'method', 'morgan', 'plymouth']);
+    const text = (page: string | null) =>
+      readFileSync(join(dist, 'economics', ...(page ? [page] : []), 'index.html'), 'utf8')
+        .replace(/<(script|style)[\s\S]*?<\/\1>/g, ' ')
+        .replace(/<[^>]+>/g, ' ');
+    for (const page of [null, 'morgan', 'granville', 'plymouth', 'method']) {
+      const t = text(page);
+      for (const g of gone) {
+        const mentioned = new RegExp(`\\b${g.name}\\b`).test(t);
+        // The method page says it for every removal; a town's own page says it only for the town that lost one.
+        expect(mentioned, `${page ?? 'overview'} ${g.name}`).toBe(page === 'method' || page === g.slug);
+      }
+    }
   });
 
   it.skipIf(!built || !existsSync(join(dist, 'economics')))('writes no percent sign inside a business chart', () => {
