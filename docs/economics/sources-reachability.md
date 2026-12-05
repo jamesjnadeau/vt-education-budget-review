@@ -572,3 +572,34 @@ pdftotext -layout /workspace/scratch/econ-probe/tax/2010AnnualReport.pdf 2010.tx
 npm run vt:fetch -- "https://education.vermont.gov/sites/aoe/files/documents/edu-data-per-pupil-spending-fy2012.xlsx" --out /workspace/scratch/econ-probe/aoe
 npm run vt:fetch -- https://labor.vermont.gov/sites/labor/files/documents/LMI/vtqcew_town_h-r.xlsx --out /workspace/scratch/econ-probe/dol
 ```
+
+
+## 6a. Secretary of State bulk download: what the files look like (added 2026-12-05)
+
+Signed in through the user's saved vault login. `https://bizfilings.vermont.gov/bulk-download` ("Data Download" in the
+menu) lists *Weekly Full Data Downloads*, rebuilt every Sunday after 4 am EST (these were created 2026-11-29). Each row's
+button POSTs to `https://api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/<category>` and the page saves the
+response as `<category>.xlsx`. Eleven business files were downloaded to `/workspace/scratch/sos-download/` (about 110 MB,
+all valid zip/xlsx, sizes match; sha256 in `MANIFEST.json` there): Domestic and Foreign LLC, Domestic and Foreign Business
+Corporation, Domestic and Foreign Nonprofit Corporation, Domestic and Foreign Mutual Benefit Enterprise, Partnerships,
+Limited Liability Partnership, Assumed Name. UCC, lien, debtor and data-broker files were not downloaded.
+
+Columns (entity files): RecordNumber, FileNo, BusinessType, BusinessName, NaicsCodes, PrincipalOfficeAddress1/2/City/State/
+ZipCode, MailingAddress1/2/City/State/ZipCode, ForeignJurisdictionState, RegisteredAgent, AgentAddress1/2/City/State/Zip,
+DateOfIncorporation, BusinessStatus, LastAnnualReportDate, TerminationDate, FiscalYearMonth, TermDate, DissolvedDate,
+SubType. Assumed Name has no agent columns and adds ExpirationDate. Dates are ISO strings.
+
+Things the importer must handle:
+- Inactive records go back decades (assumed names from 1979, a foreign corporation from 2003), so closures are in the file.
+  How far back coverage is complete is not yet known; check the count of formations per year before trusting early years.
+- `BusinessStatus` includes values such as "Active - In Good Standing", "Inactive - Expired" and "Inactive - Administratively
+  ..." (cut off in the first look): administrative dissolutions are the missed-annual-report closures the design warns about.
+- For Foreign entities, `DateOfIncorporation` is the home-state date (a Verizon record shows 1903), not when it registered in
+  Vermont, and the principal office is usually out of state. Foreign files are not a clean measure of Vermont starts; the
+  Foreign files should count only for a Vermont principal-office town, and the formation date needs a caveat or exclusion.
+- Assumed Name records are trade names, which is where sole proprietors appear. This partly closes the "sole proprietors never
+  register" gap in the design. Registration date is `DateOfIncorporation`, the end is `ExpirationDate`.
+- Data quality: zip codes with a letter O instead of a zero ("O5482"), city names in mixed case or misspelled, village names
+  in place of town names. The town match needs the village-to-town map and ZIP as a second key.
+- Raw files are not committed. They are xlsx (Git LFS in this repo) and about 110 MB; Task 8 should commit only aggregated
+  counts and record the source hashes from `MANIFEST.json`, unless the user asks for the raw files to be kept.
