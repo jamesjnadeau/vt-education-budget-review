@@ -44,18 +44,57 @@ function columnIndex(letters: string): number {
   return n - 1;
 }
 
-export function readXlsxRows(file: Buffer): XlsxCell[][] {
+/** Sheet name -> worksheet part, from xl/workbook.xml and its relationships. */
+function sheetNames(file: Buffer, entries: ReturnType<typeof listZip>): Map<string, string> {
+  const wb = entries.find((e) => e.name === 'xl/workbook.xml');
+  const relsEntry = entries.find((e) => e.name === 'xl/_rels/workbook.xml.rels');
+  if (!wb || !relsEntry) throw new Error('The workbook has no xl/workbook.xml or its relationships file.');
+  const rels = new Map<string, string>();
+  for (const m of readZipEntry(file, relsEntry).toString('utf8').matchAll(/<Relationship\b([^>]*?)\/?>/g)) {
+    const id = /\bId="([^"]*)"/.exec(m[1] as string)?.[1];
+    const target = /\bTarget="([^"]*)"/.exec(m[1] as string)?.[1];
+    if (id && target) rels.set(id, target.replace(/^\//, '').replace(/^(?!xl\/)/, 'xl/'));
+  }
+  const out = new Map<string, string>();
+  for (const m of readZipEntry(file, wb).toString('utf8').matchAll(/<sheet\b([^>]*?)\/?>/g)) {
+    const name = /\bname="([^"]*)"/.exec(m[1] as string)?.[1];
+    const rid = /\br:id="([^"]*)"/.exec(m[1] as string)?.[1];
+    const part = rid ? rels.get(rid) : undefined;
+    if (name && part) out.set(unescapeXml(name), part);
+  }
+  return out;
+}
+
+/**
+ * Rows of one sheet. With no options the workbook must hold exactly one sheet.
+ * Pass `{ sheet }` to read a named sheet of a multi-sheet workbook (the
+ * Secretary of State files carry "Business Details" and "Principal List").
+ */
+export function readXlsxRows(file: Buffer, options: { sheet?: string } = {}): XlsxCell[][] {
   const entries = listZip(file);
-  const sheets = entries.filter((e) => /^xl\/worksheets\/sheet\d+\.xml$/.test(e.name));
-  if (sheets.length !== 1) {
-    throw new Error(
-      `Expected a single-sheet workbook but found ${sheets.length} worksheet files. ` +
-        `Refusing to guess which one is data.`,
-    );
+  let sheet: ReturnType<typeof listZip>[number] | undefined;
+  if (options.sheet !== undefined) {
+    const names = sheetNames(file, entries);
+    const part = names.get(options.sheet);
+    sheet = part ? entries.find((e) => e.name === part) : undefined;
+    if (!sheet) {
+      throw new Error(
+        `The workbook has no sheet named "${options.sheet}". Sheets present: ${[...names.keys()].join(', ')}.`,
+      );
+    }
+  } else {
+    const sheets = entries.filter((e) => /^xl\/worksheets\/sheet\d+\.xml$/.test(e.name));
+    if (sheets.length !== 1) {
+      throw new Error(
+        `Expected a single-sheet workbook but found ${sheets.length} worksheet files. ` +
+          `Refusing to guess which one is data.`,
+      );
+    }
+    sheet = sheets[0]!;
   }
   const sstEntry = entries.find((e) => e.name === 'xl/sharedStrings.xml');
   const strings = sstEntry ? sharedStrings(readZipEntry(file, sstEntry).toString('utf8')) : [];
-  const xml = readZipEntry(file, sheets[0]!).toString('utf8');
+  const xml = readZipEntry(file, sheet).toString('utf8');
 
   const rows: XlsxCell[][] = [];
   const cellRe = /<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;

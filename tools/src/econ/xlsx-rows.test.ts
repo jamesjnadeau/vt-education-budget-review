@@ -18,6 +18,25 @@ describe('readXlsxRows', () => {
     ]);
   });
 
+  it('refuses a workbook with two sheets unless a sheet is named', () => {
+    const two = readFileSync(join(here, 'fixtures', 'mini-two-sheets.xlsx'));
+    expect(() => readXlsxRows(two)).toThrow(/single-sheet/);
+  });
+
+  it('reads the named sheet of a two-sheet workbook and nothing else', () => {
+    const two = readFileSync(join(here, 'fixtures', 'mini-two-sheets.xlsx'));
+    expect(readXlsxRows(two, { sheet: 'Business Details' })).toEqual([
+      ['FileNo', 'BusinessName'],
+      [123, 'A & B Farm'],
+    ]);
+    expect(readXlsxRows(two, { sheet: 'Principal List' })).toEqual([['Name'], ['Some Person']]);
+  });
+
+  it('names the sheets that exist when the requested one is missing', () => {
+    const two = readFileSync(join(here, 'fixtures', 'mini-two-sheets.xlsx'));
+    expect(() => readXlsxRows(two, { sheet: 'Nope' })).toThrow(/Business Details.*Principal List/);
+  });
+
   it('refuses bytes that are not a workbook', () => {
     expect(() => readXlsxRows(Buffer.from('nope'))).toThrow();
   });

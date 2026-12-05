@@ -114,6 +114,11 @@
             "pattern": "^[a-f0-9]{64}$",
             "description": "Hash of the file as retrieved. CI re-verifies this on every PR; a mismatch means the artifact was edited, which is never permitted."
           },
+          "held_in_repo": {
+            "type": "boolean",
+            "default": true,
+            "description": "False when the repository deliberately does not keep this raw file (too large, or not wanted in LFS). The entry still records name, hash, size, URL and date, and `note` must say where the file is and how to get it again. The validator does not look for the file or check its hash; a hash recorded here is a claim about bytes held elsewhere, which is why source_url and note are required. Omitted means true."
+          },
           "bytes": { "type": ["integer", "null"], "minimum": 0, "default": null },
           "media_type": { "type": ["string", "null"], "default": null },
           "retrieved_by": { "type": "string", "minLength": 1 },
