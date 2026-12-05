@@ -1,0 +1,23 @@
+# The user's overrides of the nearest-five comparison towns.
+#
+# `uv run econ match` ranks each case's pool by distance and takes the nearest five. A decision
+# here swaps one of those five for another town in the same pool, for a reason the user gave.
+# The replacement becomes a comparison (selection: user_override) and the replaced town drops to
+# the reserves. Nothing is hidden: the replacement still gets its pool check (more than 3x the
+# case's population shows as a warning in derived/economics/comparisons.yaml).
+#
+# Never edit derived/economics/comparisons.yaml by hand; add a decision here and rerun the matcher.
+# Checked by econ.decisions.validate (tests/test_decisions.py).
+schema_version: "1.0"
+decisions:
+  - case: town/plymouth
+    selection: user_override
+    entity: town/ludlow
+    replaces: town/londonderry
+    reason: >-
+      The user chose Ludlow in place of Londonderry to capture the ski-town boom. This is a
+      deliberate choice, not a best-match one: Ludlow was a reserve, and its
+      population is more than 3 times Plymouth's in 2000 and 2020, which the pool check keeps as a
+      warning.
+    decided_by: user
+    decided_on: "2026-12-05"

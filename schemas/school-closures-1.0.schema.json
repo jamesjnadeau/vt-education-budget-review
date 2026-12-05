@@ -112,13 +112,38 @@
         },
         "status": {
           "enum": ["proposed", "approved", "rejected"],
-          "description": "Only the user moves a case to approved."
+          "description": "Only the user moves a case to approved or rejected. A rejected case is dropped from the study: it produces no case in derived/economics and no page, and does not count toward the launch gate, but its towns stay out of every comparison pool because the school still closed."
+        },
+        "approved_by": {
+          "const": "user",
+          "description": "Who approved the case. Required when status is approved, and not allowed otherwise."
+        },
+        "approved_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the user approved the case (YYYY-MM-DD). Required when status is approved, and not allowed otherwise."
+        },
+        "status_note": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the case has this status. Required when status is rejected."
         },
         "notes": {
           "type": ["string", "null"],
           "description": "Uncertainty, conflicting sources, anything a reader of the case should know. Null when there is none."
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+          "then": { "required": ["approved_by", "approved_on"] },
+          "else": { "not": { "anyOf": [{ "required": ["approved_by"] }, { "required": ["approved_on"] }] } }
+        },
+        {
+          "if": { "properties": { "status": { "const": "rejected" } }, "required": ["status"] },
+          "then": { "required": ["status_note"] }
+        }
+      ]
     },
     "recentClosure": {
       "type": "object",

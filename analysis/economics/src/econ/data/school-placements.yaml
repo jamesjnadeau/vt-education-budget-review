@@ -10,6 +10,12 @@
 # `ps_id` and the school name AOE prints (the town plan and AOE name the same school).
 # Every document was read on the date in `retrieved`; `sha256` is the hash of the file as
 # retrieved (the PDFs are large and are not copied into intake/). Pages are PDF page numbers.
+#
+# `basis: town_plan` is a primary document that places the school. `basis: user_statement` is the
+# user's word, used where the documents do not settle it: it carries `verified: false`, the
+# `source`, a `note` saying what the documents found do and do not show, and any `documents` read
+# on the way. `econ match` counts either as a placement, so the town's school_evidence is filled,
+# and copies `verified`, `source` and `note` into the output so nobody reads it as confirmed.
 schema_version: "1.0"
 placements:
   - ps_id: PS347
@@ -65,3 +71,55 @@ placements:
         statement: Whiting Elementary School (the Whiting Village School) is just south of the village, now part of the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018. The November 2017 draft of the same plan says preschool through grade 6.
         retrieved: "2026-12-05"
         sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+
+  # The user decided on 2026-12-05 that Whiting stays a Granville-Hancock comparison town. Its
+  # school evidence was null for 2018 only: that year AOE lists one school, PS412, for the whole
+  # Whiting-Sudbury-Leicester cluster, and nothing tied it to a town. Whiting Village School
+  # (PS340) is placed above and covers 2009-2017.
+  - ps_id: PS412
+    school_name_in_aoe_file: WHITING SUDBURY LEARNING ACADEMY
+    municipality: town/whiting
+    basis: user_statement
+    source: user statement 2026-12-05
+    verified: false
+    shared_with: [town/leicester, town/sudbury]
+    statement: >-
+      The user states that the Whiting school has stayed open and now serves pre-kindergarten to
+      grade 6 under the name Otter Creek Academy, and that AOE's 2018 enrollment lists it as
+      'Whiting Sudbury Learning Academy'.
+    note: >-
+      Partly confirmed, partly not. Consistent with the documents: AOE's 2018 row (PS412, 113
+      pupils) is the school that became Otter Creek Academy at Leicester, Sudbury and Whiting
+      (PS418, 2019 on): same supervisory union, name carried over, PS412 ends 2018-06-30 in the
+      registry. The 2021 district report lists Whiting Elementary School (the old Whiting Village
+      School building, 87 South Main Street, Whiting) as part of Otter Creek Academy. Whiting's own
+      town plan, adopted March 2018, says the Whiting school taught pre-kindergarten to grade 2
+      then, so Whiting did have a school with elementary grades in the last year of the
+      Granville-Hancock window. Not confirmed: the school is not a Whiting
+      school alone. PS412 is one count for a three-town cluster (Leicester, Sudbury and Whiting),
+      so the 2018 headcount of 113 is not Whiting's pupils. From 2018-19 the Whiting campus is
+      pre-kindergarten only (VTDigger, 31 July 2018, a news lead not held here) and the OVUUSD 2021 report calls it a
+      preschool and private childcare collaboration; kindergarten to grade 6 is taught in Leicester
+      (and in Sudbury for grades 5-6 until 2020). AOE's own school list puts PS412 and PS418 at 31
+      Schoolhouse Road, Sudbury; NCES puts PS418 at 87 South Main Street, Whiting; the district
+      puts it at 68 Schoolhouse Road, Leicester. No document places the building, as AOE counts
+      it, in Whiting alone. Whiting kept K-6 only through 2017 (PS340 above).
+    documents:
+      - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and Childcare
+        url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+        page: "63"
+        statement: Whiting Elementary School (the Whiting Village School) is just south of the village, part of the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018.
+        retrieved: "2026-12-05"
+        sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+      - title: Otter Valley Unified Union School District, Annual Report (January 2021), Otter Creek Academy at Leicester and Whiting
+        url: https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1344557/FINAL__with_Zoom_Mtg._Info__-_OVUUSD_Annual_Report__Jan._2021_.pdf
+        page: "23"
+        statement: Otter Creek Academy is a preschool to grade 6 school at two campuses for Leicester, Sudbury and Whiting. The Whiting school hosts a private childcare and preschool collaboration for children from infancy through age 4 (24 preschoolers); the Leicester campus teaches kindergarten to grade 6. The Sudbury Country School campus closed and its grades 5-6 moved to Leicester Central School. The report's contact list gives Whiting Elementary School at 87 South Main Street, Whiting.
+        retrieved: "2026-12-05"
+        sha256: c9bcf67e9d71daa05d1baa7811b7be0119e99dcabc606328e7ebf94049c91b80
+      - title: AOE school location list (Organization (002).xlsx), school years 2001-2022
+        url: https://education.vermont.gov/sites/aoe/files/documents/Organization%20(002).xlsx
+        page: "Sheet 1, rows for PS340 (2001-2017), PS412 (2018), PS418 (2019-2022)"
+        statement: Whiting Village School (PS340) is at 87 South Main Street, Whiting, through 2017. PS412 (Whiting Sudbury Learning Academy, 2018) and PS418 (Otter Creek Academy, 2019 on) are listed at 31 Schoolhouse Road, Sudbury, not in Whiting.
+        retrieved: "2026-12-05"
+        sha256: 1e2b403c75e813f0550392a45a7d14630e3a8bcd4af89a1506e8cfc965f1967e

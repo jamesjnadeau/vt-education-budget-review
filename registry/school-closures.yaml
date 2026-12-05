@@ -18,7 +18,11 @@
 #                   year the district became fully operational (July 1 of the prior
 #                   calendar year). That is when the union district's budget and tax
 #                   rate first applied; confirm against the rate series in analysis.
-#   status          only the user moves a case to approved.
+#   status          only the user moves a case to approved or rejected.
+#                   approved: also `approved_by: user` and `approved_on` (the day the user said so).
+#                   rejected: the case is dropped from the study. It never produces a case in
+#                   derived/economics or on the site and does not count toward the launch gate, but
+#                   its towns stay out of every comparison pool. `status_note` says why.
 schema_version: "1.0"
 
 cases:
@@ -52,7 +56,9 @@ cases:
         title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
         page: "PDF p. 22 (Windsor Central MUUSD, Plymouth, fully operational 07.01.18)"
         retrieved: "2026-12-05"
-    status: proposed
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
     notes: >-
       Vote year: the 2012 town plan says the school board voted in 2009 to close the
       elementary school and that from September 2010 all students attend elsewhere.
@@ -88,7 +94,9 @@ cases:
       page: null
       retrieved: "2026-12-05"
     merger: null
-    status: proposed
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
     notes: >-
       Morgan town meeting of 5 March 2012 voted to close the school and tuition its 33
       K-6 students to Derby Elementary (Morgan Town Plan 2012; the March 2025 Morgan
@@ -131,7 +139,8 @@ cases:
         title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
         page: "PDF p. 20 (NEK Choice School District, fully operational 07.01.18)"
         retrieved: "2026-12-05"
-    status: proposed
+    status: rejected
+    status_note: "dropped by user 2026-12-05: only about 2 town-alone years, no ZBP series, comparison towns 4-10x its size"
     notes: >-
       The vote was at a special school district meeting; the town notice is dated
       10/21/2015 and news reports put the vote on Tuesday 20 October 2015, so the exact
@@ -175,7 +184,9 @@ cases:
         title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
         page: "PDF p. 18 (Granville-Hancock Unified School District, fully operational 07.01.18)"
         retrieved: "2026-12-05"
-    status: proposed
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
     notes: >-
       Granville and Hancock ran one joint contract school (formed 2004) and closed it
       together, so this is one case covering two towns (user decision, 2026-12-05):

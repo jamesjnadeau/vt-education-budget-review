@@ -444,3 +444,172 @@ def test_run_writes_comparisons_and_provenance_and_is_repeatable(tmp_path):
     assert m.run(root, out, check=True) == 0
     (out / "comparisons.yaml").write_text("changed: true\n")
     assert m.run(root, out, check=True) == 1
+
+
+# --- user decisions: dropped cases, overrides, approvals ------------------------------
+
+
+def decisions_file(tmp_path, *decisions):
+    path = tmp_path / "town-decisions.yaml"
+    path.write_text(yaml.safe_dump({"schema_version": "1.0", "decisions": list(decisions)}))
+    return path
+
+
+SWAP_C8 = {"case": "town/plym", "selection": "user_override", "entity": "town/c8", "replaces": "town/c4",
+           "reason": "chosen on purpose", "decided_by": "user", "decided_on": "2026-12-05"}
+
+
+def test_a_rejected_case_gets_no_output_but_its_towns_stay_out_of_every_pool(tmp_path):
+    root = write_world_with(tmp_path, {"town/mog": dict(status="rejected")})
+    doc, _ = m.build_document(root)
+    assert [c["case_id"] for c in doc["cases"]] == ["town/plym", "town/gran"]
+    for case in doc["cases"]:
+        picked = {c["entity"] for c in case["comparisons"] + case["reserves"]}
+        assert "town/mog" not in picked
+    why = {e["entity"]: e["reason"] for e in case_of(doc, "town/plym")["pool_exclusions"]}
+    assert why["town/mog"] == "closure case (Mog, dropped from the study)"
+    assert why["town/hanc"] == "closure case (Granville-Hancock)"
+
+
+def write_world_with(tmp_path, per_town):
+    """The standard world, with registry fields changed for some cases."""
+    root = world(tmp_path)
+    path = root / "registry/school-closures.yaml"
+    reg = yaml.safe_load(path.read_text())
+    for c in reg["cases"]:
+        c.update(per_town.get(c["town"], {}))
+        if c["status"] == "rejected":
+            c["status_note"] = "dropped by user"
+    path.write_text(yaml.safe_dump(reg, sort_keys=False))
+    return root
+
+
+def test_approval_is_copied_from_the_registry_and_proposed_cases_carry_none(tmp_path):
+    root = write_world_with(tmp_path, {
+        "town/plym": dict(status="approved", approved_by="user", approved_on="2026-12-05"),
+    })
+    doc, _ = m.build_document(root)
+    plym, gran = case_of(doc, "town/plym"), case_of(doc, "town/gran")
+    assert (plym["status"], plym["approved_by"], plym["approved_on"]) == ("approved", "user", "2026-12-05")
+    assert gran["status"] == "proposed" and "approved_by" not in gran and "approved_on" not in gran
+
+
+def test_an_override_puts_the_chosen_town_in_the_comparisons_and_keeps_its_pool_warning(tmp_path):
+    towns = [town("town/case", "windsor", **BASE)] + [
+        town(f"town/b{i}", "windsor", total=500 * (i + 1) ** 2 if i == 7 else 500 + 20 * i, under18=100 + i, age65=80,
+             income=40000 + 1000 * i)
+        for i in range(8)
+    ]
+    root = write_world(tmp_path / "w", towns, [dict(town="town/case", vote=2009, last_open="2008-09", merger_fy=2019)])
+    plain, _ = m.build_document(root)
+    assert "town/b7" in [c["entity"] for c in plain["cases"][0]["reserves"]]  # far down the ranking by distance
+    dec = {**SWAP_C8, "case": "town/case", "entity": "town/b7", "replaces": "town/b0"}
+    chosen, inputs = m.build_document(root, decisions_file=decisions_file(tmp_path, dec))
+    case = chosen["cases"][0]
+    comp = {c["entity"]: c for c in case["comparisons"]}
+    assert "town/b7" in comp and "town/b0" not in comp
+    assert comp["town/b7"]["selection"] == "user_override" and comp["town/b7"]["replaces"] == "town/b0"
+    assert comp["town/b7"]["reason"] == "chosen on purpose"
+    res = {c["entity"]: c for c in case["reserves"]}
+    assert res["town/b0"]["displaced_by"] == "town/b7" and res["town/b0"]["selection"] == "distance"
+    # 500*64 = 32000 people against 500: far outside a factor of 3, and the warning is still there
+    checks = {c["entity"]: c for c in case["pool_checks"]["towns"]}
+    assert checks["town/b7"]["group"] == "comparison" and checks["town/b0"]["group"] == "reserve"
+    assert "town/b7" in case["pool_checks"]["warnings"]
+    assert [c["entity"] for c in case["pool_checks"]["towns"]] == [c["entity"] for c in case["comparisons"] + case["reserves"]]
+    assert chosen["method"]["decisions"]["applied"] == 1
+    assert any(p.name == "town-decisions.yaml" for p in inputs)
+
+
+def test_the_comparison_list_is_still_in_distance_order_after_an_override(tmp_path):
+    doc, _ = m.build_document(world(tmp_path), decisions_file=decisions_file(tmp_path, SWAP_C8))
+    plym = case_of(doc, "town/plym")
+    for group in (plym["comparisons"], plym["reserves"]):
+        assert [c["distance"] for c in group] == sorted(c["distance"] for c in group)
+        assert [c["rank"] for c in group] == sorted(c["rank"] for c in group)
+    assert len(plym["comparisons"]) == 5 and "town/c8" in [c["entity"] for c in plym["comparisons"]]
+
+
+def test_the_same_decisions_always_give_the_same_file(tmp_path):
+    root = world(tmp_path / "w")
+    dec = decisions_file(tmp_path, SWAP_C8)
+    a, b = tmp_path / "a", tmp_path / "b"
+    m.run(root, a, decisions_file=dec)
+    m.run(root, b, decisions_file=dec)
+    assert (a / "comparisons.yaml").read_bytes() == (b / "comparisons.yaml").read_bytes()
+    assert m.run(root, a, check=True, decisions_file=dec) == 0
+    # dropping the decision makes the committed file stale, which --check catches
+    empty = tmp_path / "empty.yaml"
+    empty.write_text('schema_version: "1.0"\ndecisions: []\n')
+    assert m.run(root, a, check=True, decisions_file=empty) == 1
+
+
+def test_a_decision_for_a_missing_or_rejected_case_is_an_error(tmp_path):
+    from econ import decisions
+
+    with pytest.raises(decisions.DecisionError, match="town/nowhere"):
+        m.build_document(world(tmp_path), decisions_file=decisions_file(tmp_path, {**SWAP_C8, "case": "town/nowhere"}))
+    root = write_world_with(tmp_path / "r", {"town/plym": dict(status="rejected")})
+    with pytest.raises(decisions.DecisionError, match="town/plym"):
+        m.build_document(root, decisions_file=decisions_file(tmp_path, SWAP_C8))
+    # (no decisions: the rejected case alone is fine)
+    doc, _ = m.build_document(root)
+    assert "town/plym" not in [c["case_id"] for c in doc["cases"]]
+
+
+def test_a_decision_that_names_a_town_outside_the_pool_is_an_error(tmp_path):
+    from econ import decisions
+
+    bad = {**SWAP_C8, "entity": "town/far"}  # Essex County, not next to Windsor or Addison
+    with pytest.raises(decisions.DecisionError, match="not in the pool"):
+        m.build_document(world(tmp_path), decisions_file=decisions_file(tmp_path, bad))
+
+
+def user_statement_placement(**over):
+    return {
+        "ps_id": "PS017", "school_name_in_aoe_file": "GUESS VILLAGE SCHOOL", "municipality": "town/guess",
+        "basis": "user_statement", "source": "user statement 2026-12-05", "verified": False,
+        "shared_with": ["town/other"], "statement": "The user says it is in Guess.",
+        "note": "No document places it.", **over,
+    }
+
+
+def test_a_user_statement_placement_fills_evidence_but_says_it_is_unverified(tmp_path):
+    root = world(tmp_path)
+    placements = tmp_path / "placements.yaml"
+    placements.write_text(yaml.safe_dump({"schema_version": "1.0", "placements": [user_statement_placement()]}))
+    doc, _ = m.build_document(root, placements_file=placements)
+    guess = next(c for c in case_of(doc, "town/plym")["comparisons"] + case_of(doc, "town/plym")["reserves"]
+                 if c["entity"] == "town/guess")
+    school = guess["school_evidence"]["schools"][0]
+    assert guess["school_evidence_note"] is None
+    assert school["placement_basis"] == "user_statement"
+    assert school["verified"] is False and school["source"] == "user statement 2026-12-05"
+    assert school["shared_with"] == ["town/other"] and school["note"] == "No document places it."
+    assert "documents" not in school
+
+
+def test_placements_must_say_what_backs_them(tmp_path):
+    for bad, message in [
+        (user_statement_placement(verified=None), "verified"),
+        (user_statement_placement(note=""), "note"),
+        (user_statement_placement(source=None), "source"),
+        (user_statement_placement(verified=True), "documents back it"),
+        (user_statement_placement(verified="no"), "true or false"),
+        ({"ps_id": "PS1", "municipality": "town/x", "basis": "town_plan"}, "documents"),
+        ({"ps_id": "PS1", "municipality": "town/x", "basis": "hunch"}, "basis"),
+    ]:
+        path = tmp_path / "p.yaml"
+        path.write_text(yaml.safe_dump({"schema_version": "1.0", "placements": [bad]}))
+        with pytest.raises(ValueError, match=message):
+            load.school_placements(path)
+
+
+def test_the_real_whiting_placement_is_a_flagged_user_statement():
+    by_ps = {p["ps_id"]: p for p in load.school_placements()}
+    p = by_ps["PS412"]
+    assert p["municipality"] == "town/whiting" and p["basis"] == "user_statement"
+    assert p["verified"] is False and p["source"] == "user statement 2026-12-05"
+    assert set(p["shared_with"]) == {"town/leicester", "town/sudbury"}
+    assert all(len(doc["sha256"]) == 64 for doc in p["documents"])
+    assert by_ps["PS340"]["basis"] == "town_plan"  # 2009-2017 stays on the town plan

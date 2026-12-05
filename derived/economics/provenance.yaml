@@ -3,12 +3,15 @@ kind: derived
 entity: source/vt-budget-pipeline
 derivation:
   algorithm: economics/comparison-towns
-  algorithm_version: 1.0.0
+  algorithm_version: 1.1.0
   engine: null
   inputs:
   - ref: analysis/economics/src/econ/data/school-placements.yaml
     pinned_by: sha256
-    pin: 65f6036f63b843a6892e09ab11ae8cc10696a4e912b9014fc6eeed4e9b18740c
+    pin: 00d7c47b97ec95849cdaabab62006046e15a5f6652dc7ddabb3986dc4e6e2436
+  - ref: analysis/economics/src/econ/data/town-decisions.yaml
+    pinned_by: sha256
+    pin: 1a3e4e63d8ea07e206acfd554b96076d5686600e842a616e1b6f7e7ec8e45d0b
   - ref: analysis/economics/src/econ/data/vt-county-adjacency.yaml
     pinned_by: sha256
     pin: ca9d74453b0a6ff529655d6896700845c7073af39d2bec9576077c2c3d45c7e7
@@ -26,7 +29,7 @@ derivation:
     pin: 7de6cca3079296d8e10e8ad4b7f650ffc6200f86f8b2ec8432b6001a4a79f2fe
   - ref: registry/school-closures.yaml
     pinned_by: sha256
-    pin: 09019a86336ebc8f2985f25de15de551b6705eb7dbed7ac95f7492240d9bfe6a
+    pin: 6d343caa3bb26805be8a0b06352e28f785f5ad7ad19764900a55fbb8904515a4
   - ref: warehouse/census/decennial-town.yaml
     pinned_by: sha256
     pin: b029a397c29992923d323c0ff9a26c40ed942aa05174c5e0fd6337c60ce2dddc
@@ -36,7 +39,7 @@ derivation:
     k_min: 3
     feature_year: 2000
     pool_check_factor: 3
-  run_id: 2026-12-05T13:16:08.957Z/dc8cbf
+  run_id: 2026-12-05T17:00:03.107Z/eaf989
   run_by: uv run econ match
   output_file: comparisons.yaml
-  output_sha256: dc8cbf1552cbb9614b8757c376fb30c26e5e57782fd14f4cba2f46b12b9ca228
+  output_sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903

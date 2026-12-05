@@ -694,4 +694,26 @@ def school_placements(path: Path | None = None) -> list[dict[str, Any]]:
     Each has `ps_id`, `municipality`, `basis` and the town-plan `documents` that say so.
     """
     doc = _read_yaml(Path(path) if path is not None else PLACEMENTS_FILE)
-    return list(doc.get("placements") or [])
+    placements = list(doc.get("placements") or [])
+    for p in placements:
+        _check_placement(p)
+    return placements
+
+
+def _check_placement(p: dict[str, Any]) -> None:
+    """A town-plan placement carries documents; a user-statement one carries its source and says it is unverified."""
+    where = f"school placement {p.get('ps_id')}"
+    basis = p.get("basis")
+    if basis == "town_plan":
+        if not p.get("documents"):
+            raise ValueError(f"{where}: basis town_plan needs the documents that place the school")
+    elif basis == "user_statement":
+        missing = [k for k in ("source", "verified", "note", "statement") if p.get(k) in (None, "")]
+        if missing:
+            raise ValueError(f"{where}: basis user_statement needs {', '.join(missing)}")
+        if not isinstance(p["verified"], bool):
+            raise ValueError(f"{where}: verified must be true or false")
+        if p["verified"] and not p.get("documents"):
+            raise ValueError(f"{where}: a user statement is only verified: true when documents back it")
+    else:
+        raise ValueError(f"{where}: basis must be town_plan or user_statement, got {basis!r}")

@@ -69,9 +69,46 @@ describe('school-closures schema', () => {
     expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
   });
 
-  it.each(['proposed', 'approved', 'rejected'])('accepts status %s', (status) => {
-    const doc = validDoc({ cases: [validCase({ status })] });
+  it.each([
+    ['proposed', {}],
+    ['approved', { approved_by: 'user', approved_on: '2026-12-05' }],
+    ['rejected', { status_note: 'dropped by user 2026-12-05: too few town-alone years' }],
+  ])('accepts status %s with its fields', (status, extra) => {
+    const doc = validDoc({ cases: [validCase({ status, ...extra })] });
     expect(validateAgainst('school-closures', doc)).toEqual([]);
+  });
+
+  it('requires approved_by and approved_on on an approved case', () => {
+    for (const extra of [{}, { approved_by: 'user' }, { approved_on: '2026-12-05' }]) {
+      const doc = validDoc({ cases: [validCase({ status: 'approved', ...extra })] });
+      expect(validateAgainst('school-closures', doc).length, JSON.stringify(extra)).toBeGreaterThan(0);
+    }
+  });
+
+  it('rejects an approver who is not the user and a malformed approval date', () => {
+    for (const extra of [
+      { approved_by: 'agent', approved_on: '2026-12-05' },
+      { approved_by: 'user', approved_on: 'December 5' },
+    ]) {
+      const doc = validDoc({ cases: [validCase({ status: 'approved', ...extra })] });
+      expect(validateAgainst('school-closures', doc).length, JSON.stringify(extra)).toBeGreaterThan(0);
+    }
+  });
+
+  it('does not allow approval fields on a case that is not approved', () => {
+    for (const status of ['proposed', 'rejected']) {
+      const doc = validDoc({
+        cases: [validCase({ status, status_note: 'x', approved_by: 'user', approved_on: '2026-12-05' })],
+      });
+      expect(validateAgainst('school-closures', doc).length, status).toBeGreaterThan(0);
+    }
+  });
+
+  it('requires a status_note on a rejected case, and not an empty one', () => {
+    for (const extra of [{}, { status_note: '' }]) {
+      const doc = validDoc({ cases: [validCase({ status: 'rejected', ...extra })] });
+      expect(validateAgainst('school-closures', doc).length, JSON.stringify(extra)).toBeGreaterThan(0);
+    }
   });
 
   it('rejects an unknown field (additionalProperties: false)', () => {
@@ -208,5 +245,23 @@ describe('registry/school-closures.yaml (live file)', () => {
     if (!existsSync(path)) return; // not yet written
     const findings = schoolClosuresFindings(parse(readFileSync(path, 'utf8')), path, readRegistry());
     expect(findings).toEqual([]);
+  });
+
+  it('records the user decisions of 2026-12-05: three approved cases, Guildhall dropped', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { parse } = await import('yaml');
+    const { REPO_ROOT } = await import('../paths.ts');
+    const { join } = await import('node:path');
+    const doc = parse(readFileSync(join(REPO_ROOT, 'registry', 'school-closures.yaml'), 'utf8')) as {
+      cases: Array<{ town: string; status: string; approved_by?: string; approved_on?: string; status_note?: string }>;
+    };
+    const by = new Map(doc.cases.map((c) => [c.town, c]));
+    for (const town of ['town/plymouth', 'town/morgan', 'town/granville']) {
+      expect(by.get(town)?.status, town).toBe('approved');
+      expect(by.get(town)?.approved_by, town).toBe('user');
+      expect(by.get(town)?.approved_on, town).toBe('2026-12-05');
+    }
+    expect(by.get('town/guildhall')?.status).toBe('rejected');
+    expect(by.get('town/guildhall')?.status_note).toMatch(/^dropped by user 2026-12-05/);
   });
 });

@@ -1,13 +1,14 @@
 # Proposed comparison towns for each closure case (derived; do not hand-edit).
 #
 # Written by `uv run econ match` (analysis/economics/src/econ/match.py) from the 2000 decennial
-# census, registry/school-closures.yaml and the AOE enrollment file. Inputs and output are pinned
-# in provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
-# towns are more than three times bigger or smaller than the case.
+# census, registry/school-closures.yaml, the AOE enrollment file and the user's overrides in
+# analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned in
+# provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
+# towns are more than three times bigger or smaller than the case, user overrides included.
 schema_version: '1.0'
 method:
   algorithm: economics/comparison-towns
-  algorithm_version: 1.0.0
+  algorithm_version: 1.1.0
   feature_year: 2000
   features:
   - log_total
@@ -57,6 +58,12 @@ method:
       or by a town plan listed in analysis/economics/src/econ/data/school-placements.yaml. A school with neither
       is matched to a town by name only, which is not evidence: the town stays in the pool and school_evidence is
       null.'
+  decisions:
+    file: analysis/economics/src/econ/data/town-decisions.yaml
+    sha256: 1a3e4e63d8ea07e206acfd554b96076d5686600e842a616e1b6f7e7ec8e45d0b
+    applied: 1
+    rule: a user override brings one pool town in as a comparison and moves the town it replaces to the reserves;
+      the swapped-in town keeps its own distance rank and still gets its pool check
   pool_check_factor: 3
   county_adjacency:
     file: analysis/economics/src/econ/data/vt-county-adjacency.yaml
@@ -65,7 +72,9 @@ cases:
   label: Plymouth
   towns:
   - town/plymouth
-  status: proposed
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
   window:
     first_year: 2009
     last_year: 2018
@@ -207,6 +216,7 @@ cases:
       under18_share: -2.022327
       age65plus_share: 1.23014
       log_median_hh_income: 0.34101
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -243,6 +253,7 @@ cases:
       under18_share: -1.712719
       age65plus_share: 2.170005
       log_median_hh_income: 0.054041
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -299,6 +310,7 @@ cases:
       under18_share: -1.268018
       age65plus_share: 1.16309
       log_median_hh_income: -0.534284
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -322,42 +334,6 @@ cases:
         2017: 100
         2018: 90
     school_evidence_note: null
-  - rank: 4
-    entity: town/londonderry
-    distance: 1.663805
-    features:
-      total: 1709
-      under18_share: 0.218841
-      age65plus_share: 0.165594
-      median_hh_income: 42669.0
-    z:
-      log_total: 0.230093
-      under18_share: -0.904557
-      age65plus_share: 0.855875
-      log_median_hh_income: 0.378127
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2009
-        last_year: 2018
-      schools:
-      - ps_id: PS111
-        school: school/flood-brook-school
-        name_as_published: Flood Brook School
-        building_municipality: town/londonderry
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2009: 216
-        2010: 204
-        2011: 193
-        2012: 199
-        2013: 201
-        2014: 214
-        2015: 209
-        2016: 210
-        2017: 224
-        2018: 228
-    school_evidence_note: null
   - rank: 5
     entity: town/rochester
     distance: 1.681361
@@ -371,6 +347,7 @@ cases:
       under18_share: -0.833999
       age65plus_share: 1.153133
       log_median_hh_income: -0.396999
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -394,7 +371,6 @@ cases:
         2017: 69
         2018: 77
     school_evidence_note: null
-  reserves:
   - rank: 6
     entity: town/ludlow
     distance: 1.709988
@@ -408,6 +384,13 @@ cases:
       under18_share: -1.175064
       age65plus_share: 1.340605
       log_median_hh_income: -0.257124
+    selection: user_override
+    replaces: town/londonderry
+    reason: 'The user chose Ludlow in place of Londonderry to capture the ski-town boom. This is a deliberate choice,
+      not a best-match one: Ludlow was a reserve, and its population is more than 3 times Plymouth''s in 2000 and
+      2020, which the pool check keeps as a warning.'
+    decided_by: user
+    decided_on: '2026-12-05'
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -431,6 +414,45 @@ cases:
         2017: 95
         2018: 97
     school_evidence_note: null
+  reserves:
+  - rank: 4
+    entity: town/londonderry
+    distance: 1.663805
+    features:
+      total: 1709
+      under18_share: 0.218841
+      age65plus_share: 0.165594
+      median_hh_income: 42669.0
+    z:
+      log_total: 0.230093
+      under18_share: -0.904557
+      age65plus_share: 0.855875
+      log_median_hh_income: 0.378127
+    selection: distance
+    displaced_by: town/ludlow
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS111
+        school: school/flood-brook-school
+        name_as_published: Flood Brook School
+        building_municipality: town/londonderry
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 216
+        2010: 204
+        2011: 193
+        2012: 199
+        2013: 201
+        2014: 214
+        2015: 209
+        2016: 210
+        2017: 224
+        2018: 228
+    school_evidence_note: null
   - rank: 7
     entity: town/sunderland
     distance: 1.726703
@@ -444,6 +466,7 @@ cases:
       under18_share: -0.443352
       age65plus_share: 1.242476
       log_median_hh_income: 0.147003
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -494,6 +517,7 @@ cases:
       under18_share: -1.271628
       age65plus_share: 1.382622
       log_median_hh_income: 0.819869
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -530,6 +554,7 @@ cases:
       under18_share: -1.306634
       age65plus_share: 0.800638
       log_median_hh_income: 0.314125
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -566,6 +591,7 @@ cases:
       under18_share: -0.658152
       age65plus_share: 0.629632
       log_median_hh_income: -0.218586
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -619,14 +645,6 @@ cases:
       total_2020: 1392
       ratio_2020: 2.171607
       within_factor_3_2020: true
-    - entity: town/londonderry
-      group: comparison
-      total_2000: 1709
-      ratio_2000: 3.079279
-      within_factor_3_2000: false
-      total_2020: 1919
-      ratio_2020: 2.99376
-      within_factor_3_2020: true
     - entity: town/rochester
       group: comparison
       total_2000: 1171
@@ -636,13 +654,21 @@ cases:
       ratio_2020: 1.714509
       within_factor_3_2020: true
     - entity: town/ludlow
-      group: reserve
+      group: comparison
       total_2000: 2449
       ratio_2000: 4.412613
       within_factor_3_2000: false
       total_2020: 2172
       ratio_2020: 3.388456
       within_factor_3_2020: false
+    - entity: town/londonderry
+      group: reserve
+      total_2000: 1709
+      ratio_2000: 3.079279
+      within_factor_3_2000: false
+      total_2020: 1919
+      ratio_2020: 2.99376
+      within_factor_3_2020: true
     - entity: town/sunderland
       group: reserve
       total_2000: 850
@@ -684,7 +710,9 @@ cases:
   label: Morgan
   towns:
   - town/morgan
-  status: proposed
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
   window:
     first_year: 2012
     last_year: 2026
@@ -746,7 +774,7 @@ cases:
     reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
       6: no school placed in the town or named for it had pupils)'
   - entity: town/guildhall
-    reason: closure case (Guildhall)
+    reason: closure case (Guildhall, dropped from the study)
   - entity: town/holland
     reason: recent closure (2019 or later, listed on the overview only)
   - entity: town/kirby
@@ -800,6 +828,7 @@ cases:
       under18_share: 1.476334
       age65plus_share: -0.290843
       log_median_hh_income: -0.283446
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -841,6 +870,7 @@ cases:
       under18_share: 1.097858
       age65plus_share: -0.692661
       log_median_hh_income: -0.193945
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -882,6 +912,7 @@ cases:
       under18_share: 1.038315
       age65plus_share: -0.35097
       log_median_hh_income: -0.355882
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -923,6 +954,7 @@ cases:
       under18_share: 0.934953
       age65plus_share: -0.614236
       log_median_hh_income: 0.030969
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -964,6 +996,7 @@ cases:
       under18_share: 1.41713
       age65plus_share: -0.398927
       log_median_hh_income: 0.083766
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1006,6 +1039,7 @@ cases:
       under18_share: 1.058471
       age65plus_share: -0.869995
       log_median_hh_income: -0.246352
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1047,6 +1081,7 @@ cases:
       under18_share: 0.646397
       age65plus_share: -0.313692
       log_median_hh_income: -0.67899
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1088,6 +1123,7 @@ cases:
       under18_share: 1.756917
       age65plus_share: -0.951548
       log_median_hh_income: 0.137915
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1129,6 +1165,7 @@ cases:
       under18_share: 0.586975
       age65plus_share: -0.780111
       log_median_hh_income: -0.695364
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1170,6 +1207,7 @@ cases:
       under18_share: 1.485251
       age65plus_share: -1.007769
       log_median_hh_income: 0.648772
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1285,509 +1323,14 @@ cases:
       ratio_2020: 1.388715
       within_factor_3_2020: true
     warnings: []
-- case_id: town/guildhall
-  label: Guildhall
-  towns:
-  - town/guildhall
-  status: proposed
-  window:
-    first_year: 2015
-    last_year: 2018
-  counties:
-  - Essex
-  pool_counties:
-  - Caledonia
-  - Essex
-  - Orleans
-  features:
-    total: 268
-    under18_share: 0.242537
-    age65plus_share: 0.212687
-    median_hh_income: 31750.0
-    z:
-      log_total: -1.32802
-      under18_share: -0.189154
-      age65plus_share: 1.94222
-      log_median_hh_income: -0.931334
-  income_method: census_2000_sf3_median
-  components:
-  - entity: town/guildhall
-    total: 268
-    under18: 65
-    age65plus: 57
-    households: 112
-    median_hh_income: 31750.0
-  pool_size: 31
-  pool_exclusions:
-  - entity: town/averill
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/averys-gore
-    reason: no complete 2000 census features (population, age bands, median income)
-  - entity: town/bloomfield
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/brunswick
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/east-haven
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/ferdinand
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/granby
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/groton
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/holland
-    reason: recent closure (2019 or later, listed on the overview only)
-  - entity: town/kirby
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/lemington
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/lewis
-    reason: no complete 2000 census features (population, age bands, median income)
-  - entity: town/maidstone
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/morgan
-    reason: closure case (Morgan)
-  - entity: town/norton
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/ryegate
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/stannard
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/victory
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/warners-grant
-    reason: no complete 2000 census features (population, age bands, median income)
-  - entity: town/westfield
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/westmore
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  - entity: town/wheelock
-    reason: 'no elementary enrollment found in the town in 2015-2018 (AOE October 1 count, kindergarten to grade
-      6: no school placed in the town or named for it had pupils)'
-  comparisons:
-  - rank: 1
-    entity: town/greensboro
-    distance: 1.202348
-    features:
-      total: 770
-      under18_share: 0.219481
-      age65plus_share: 0.205195
-      median_hh_income: 34583.0
-    z:
-      log_total: -0.440419
-      under18_share: -0.885262
-      age65plus_share: 1.769398
-      log_median_hh_income: -0.552692
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS126
-        school: school/lakeview-early-education-center
-        name_as_published: Lakeview Union School
-        building_municipality: town/greensboro
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 75
-        2016: 72
-        2017: 75
-        2018: 62
-    school_evidence_note: null
-  - rank: 2
-    entity: town/craftsbury
-    distance: 1.656404
-    features:
-      total: 1136
-      under18_share: 0.209507
-      age65plus_share: 0.196303
-      median_hh_income: 34453.0
-    z:
-      log_total: -0.11337
-      under18_share: -1.186372
-      age65plus_share: 1.564276
-      log_median_hh_income: -0.569377
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS078
-        school: school/craftsbury-schools
-        name_as_published: Craftsbury Schools
-        building_municipality: town/craftsbury
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 60
-        2016: 65
-        2017: 77
-        2018: 73
-    school_evidence_note: null
-  - rank: 3
-    entity: town/brighton
-    distance: 1.669253
-    features:
-      total: 1260
-      under18_share: 0.25
-      age65plus_share: 0.181746
-      median_hh_income: 26932.0
-    z:
-      log_total: -0.026243
-      under18_share: 0.036152
-      age65plus_share: 1.228476
-      log_median_hh_income: -1.660436
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS044
-        school: school/brighton-elementary-school
-        name_as_published: Brighton Elementary School
-        building_municipality: town/brighton
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 59
-        2016: 63
-        2017: 77
-        2018: 77
-    school_evidence_note: null
-  - rank: 4
-    entity: town/glover
-    distance: 2.006304
-    features:
-      total: 966
-      under18_share: 0.220497
-      age65plus_share: 0.145963
-      median_hh_income: 33403.0
-    z:
-      log_total: -0.249701
-      under18_share: -0.854577
-      age65plus_share: 0.403018
-      log_median_hh_income: -0.706491
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS118
-        school: school/glover-community-school
-        name_as_published: Glover Community School
-        building_municipality: town/glover
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 94
-        2016: 86
-        2017: 92
-        2018: 85
-    school_evidence_note: null
-  - rank: 5
-    entity: town/barton-id
-    distance: 2.127578
-    features:
-      total: 2780
-      under18_share: 0.247842
-      age65plus_share: 0.183813
-      median_hh_income: 28797.0
-    z:
-      log_total: 0.639279
-      under18_share: -0.029008
-      age65plus_share: 1.276156
-      log_median_hh_income: -1.363811
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS022
-        school: school/barton-graded-school
-        name_as_published: Barton Graded School
-        building_municipality: town/barton-id
-        placement_basis: derived/school-municipality
-      - ps_id: PS217
-        school: school/orleans-elementary-school
-        name_as_published: Orleans Elementary School
-        building_municipality: town/barton-id
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 207
-        2016: 193
-        2017: 183
-        2018: 206
-    school_evidence_note: null
-  reserves:
-  - rank: 6
-    entity: town/peacham
-    distance: 2.136838
-    features:
-      total: 665
-      under18_share: 0.276692
-      age65plus_share: 0.153383
-      median_hh_income: 40000.0
-    z:
-      log_total: -0.563713
-      under18_share: 0.842003
-      age65plus_share: 0.574201
-      log_median_hh_income: 0.09197
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS223
-        school: school/peacham-elementary-school
-        name_as_published: Peacham Elementary School
-        building_municipality: town/peacham
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 42
-        2016: 40
-        2017: 46
-        2018: 52
-    school_evidence_note: null
-  - rank: 7
-    entity: town/lunenburg
-    distance: 2.219013
-    features:
-      total: 1328
-      under18_share: 0.263554
-      age65plus_share: 0.143825
-      median_hh_income: 28802.0
-    z:
-      log_total: 0.017962
-      under18_share: 0.445368
-      age65plus_share: 0.353711
-      log_median_hh_income: -1.363042
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS168
-        school: school/lunenburg-school
-        name_as_published: Lunenburg & Gilman Schools
-        building_municipality: town/lunenburg
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 87
-        2016: 93
-        2017: 98
-        2018: 101
-    school_evidence_note: null
-  - rank: 8
-    entity: town/canaan
-    distance: 2.230069
-    features:
-      total: 1078
-      under18_share: 0.269017
-      age65plus_share: 0.138219
-      median_hh_income: 32574.0
-    z:
-      log_total: -0.157443
-      under18_share: 0.610286
-      age65plus_share: 0.224382
-      log_median_hh_income: -0.817826
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS059
-        school: school/canaan-schools
-        name_as_published: Canaan Schools
-        building_municipality: town/canaan
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 68
-        2016: 73
-        2017: 74
-        2018: 62
-    school_evidence_note: null
-  - rank: 9
-    entity: town/newark
-    distance: 2.46458
-    features:
-      total: 470
-      under18_share: 0.270213
-      age65plus_share: 0.114894
-      median_hh_income: 33611.0
-    z:
-      log_total: -0.855588
-      under18_share: 0.646397
-      age65plus_share: -0.313692
-      log_median_hh_income: -0.67899
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS201
-        school: school/newark-street-school
-        name_as_published: Newark School
-        building_municipality: town/newark
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 47
-        2016: 53
-        2017: 44
-        2018: 45
-    school_evidence_note: null
-  - rank: 10
-    entity: town/barnet
-    distance: 2.46571
-    features:
-      total: 1690
-      under18_share: 0.267456
-      age65plus_share: 0.140237
-      median_hh_income: 36089.0
-    z:
-      log_total: 0.220691
-      under18_share: 0.563156
-      age65plus_share: 0.270928
-      log_median_hh_income: -0.363853
-    school_evidence:
-      kind: aoe_enrollment_by_school
-      window:
-        first_year: 2015
-        last_year: 2018
-      schools:
-      - ps_id: PS018
-        school: school/barnet-elementary-school
-        name_as_published: Barnet Elementary School
-        building_municipality: town/barnet
-        placement_basis: derived/school-municipality
-      elementary_enrollment:
-        2015: 144
-        2016: 139
-        2017: 133
-        2018: 132
-    school_evidence_note: null
-  pool_checks:
-    factor: 3
-    case:
-      total_2000: 268
-      total_2020: 262
-    towns:
-    - entity: town/greensboro
-      group: comparison
-      total_2000: 770
-      ratio_2000: 2.873134
-      within_factor_3_2000: true
-      total_2020: 811
-      ratio_2020: 3.09542
-      within_factor_3_2020: false
-    - entity: town/craftsbury
-      group: comparison
-      total_2000: 1136
-      ratio_2000: 4.238806
-      within_factor_3_2000: false
-      total_2020: 1343
-      ratio_2020: 5.125954
-      within_factor_3_2020: false
-    - entity: town/brighton
-      group: comparison
-      total_2000: 1260
-      ratio_2000: 4.701493
-      within_factor_3_2000: false
-      total_2020: 1157
-      ratio_2020: 4.416031
-      within_factor_3_2020: false
-    - entity: town/glover
-      group: comparison
-      total_2000: 966
-      ratio_2000: 3.604478
-      within_factor_3_2000: false
-      total_2020: 1114
-      ratio_2020: 4.251908
-      within_factor_3_2020: false
-    - entity: town/barton-id
-      group: comparison
-      total_2000: 2780
-      ratio_2000: 10.373134
-      within_factor_3_2000: false
-      total_2020: 2872
-      ratio_2020: 10.961832
-      within_factor_3_2020: false
-    - entity: town/peacham
-      group: reserve
-      total_2000: 665
-      ratio_2000: 2.481343
-      within_factor_3_2000: true
-      total_2020: 715
-      ratio_2020: 2.729008
-      within_factor_3_2020: true
-    - entity: town/lunenburg
-      group: reserve
-      total_2000: 1328
-      ratio_2000: 4.955224
-      within_factor_3_2000: false
-      total_2020: 1246
-      ratio_2020: 4.755725
-      within_factor_3_2020: false
-    - entity: town/canaan
-      group: reserve
-      total_2000: 1078
-      ratio_2000: 4.022388
-      within_factor_3_2000: false
-      total_2020: 896
-      ratio_2020: 3.419847
-      within_factor_3_2020: false
-    - entity: town/newark
-      group: reserve
-      total_2000: 470
-      ratio_2000: 1.753731
-      within_factor_3_2000: true
-      total_2020: 584
-      ratio_2020: 2.229008
-      within_factor_3_2020: true
-    - entity: town/barnet
-      group: reserve
-      total_2000: 1690
-      ratio_2000: 6.30597
-      within_factor_3_2000: false
-      total_2020: 1663
-      ratio_2020: 6.347328
-      within_factor_3_2020: false
-    warnings:
-    - town/barnet
-    - town/barton-id
-    - town/brighton
-    - town/canaan
-    - town/craftsbury
-    - town/glover
-    - town/greensboro
-    - town/lunenburg
 - case_id: town/granville
   label: Granville-Hancock
   towns:
   - town/granville
   - town/hancock
-  status: proposed
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
   window:
     first_year: 2009
     last_year: 2018
@@ -1911,6 +1454,7 @@ cases:
       under18_share: -0.855734
       age65plus_share: 0.046584
       log_median_hh_income: -0.813748
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -1947,10 +1491,92 @@ cases:
       under18_share: -0.440548
       age65plus_share: -0.110909
       log_median_hh_income: -0.898665
-    school_evidence: null
-    school_evidence_note: In 2018 the only school tied to town/whiting is one that no building location or town
-      plan places in the town, so it is matched by name only (WHITING SUDBURY LEARNING ACADEMY). Not counted as
-      evidence.
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS340
+        school: null
+        name_as_published: WHITING VILLAGE SCHOOL
+        building_municipality: town/whiting
+        placement_basis: town_plan
+        documents:
+        - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and
+            Childcare
+          url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+          page: '63'
+          statement: Whiting Elementary School (the Whiting Village School) is just south of the village, now part
+            of the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018. The
+            November 2017 draft of the same plan says preschool through grade 6.
+          retrieved: '2026-12-05'
+          sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+      - ps_id: PS412
+        school: school/whiting-sudbury-learning-academy
+        name_as_published: WHITING SUDBURY LEARNING ACADEMY
+        building_municipality: town/whiting
+        placement_basis: user_statement
+        source: user statement 2026-12-05
+        verified: false
+        shared_with:
+        - town/leicester
+        - town/sudbury
+        note: 'Partly confirmed, partly not. Consistent with the documents: AOE''s 2018 row (PS412, 113 pupils)
+          is the school that became Otter Creek Academy at Leicester, Sudbury and Whiting (PS418, 2019 on): same
+          supervisory union, name carried over, PS412 ends 2018-06-30 in the registry. The 2021 district report
+          lists Whiting Elementary School (the old Whiting Village School building, 87 South Main Street, Whiting)
+          as part of Otter Creek Academy. Whiting''s own town plan, adopted March 2018, says the Whiting school
+          taught pre-kindergarten to grade 2 then, so Whiting did have a school with elementary grades in the last
+          year of the Granville-Hancock window. Not confirmed: the school is not a Whiting school alone. PS412 is
+          one count for a three-town cluster (Leicester, Sudbury and Whiting), so the 2018 headcount of 113 is not
+          Whiting''s pupils. From 2018-19 the Whiting campus is pre-kindergarten only (VTDigger, 31 July 2018, a
+          news lead not held here) and the OVUUSD 2021 report calls it a preschool and private childcare collaboration;
+          kindergarten to grade 6 is taught in Leicester (and in Sudbury for grades 5-6 until 2020). AOE''s own
+          school list puts PS412 and PS418 at 31 Schoolhouse Road, Sudbury; NCES puts PS418 at 87 South Main Street,
+          Whiting; the district puts it at 68 Schoolhouse Road, Leicester. No document places the building, as AOE
+          counts it, in Whiting alone. Whiting kept K-6 only through 2017 (PS340 above).'
+        documents:
+        - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and
+            Childcare
+          url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+          page: '63'
+          statement: Whiting Elementary School (the Whiting Village School) is just south of the village, part of
+            the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018.
+          retrieved: '2026-12-05'
+          sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+        - title: Otter Valley Unified Union School District, Annual Report (January 2021), Otter Creek Academy at
+            Leicester and Whiting
+          url: https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1344557/FINAL__with_Zoom_Mtg._Info__-_OVUUSD_Annual_Report__Jan._2021_.pdf
+          page: '23'
+          statement: Otter Creek Academy is a preschool to grade 6 school at two campuses for Leicester, Sudbury
+            and Whiting. The Whiting school hosts a private childcare and preschool collaboration for children from
+            infancy through age 4 (24 preschoolers); the Leicester campus teaches kindergarten to grade 6. The Sudbury
+            Country School campus closed and its grades 5-6 moved to Leicester Central School. The report's contact
+            list gives Whiting Elementary School at 87 South Main Street, Whiting.
+          retrieved: '2026-12-05'
+          sha256: c9bcf67e9d71daa05d1baa7811b7be0119e99dcabc606328e7ebf94049c91b80
+        - title: AOE school location list (Organization (002).xlsx), school years 2001-2022
+          url: https://education.vermont.gov/sites/aoe/files/documents/Organization%20(002).xlsx
+          page: Sheet 1, rows for PS340 (2001-2017), PS412 (2018), PS418 (2019-2022)
+          statement: Whiting Village School (PS340) is at 87 South Main Street, Whiting, through 2017. PS412 (Whiting
+            Sudbury Learning Academy, 2018) and PS418 (Otter Creek Academy, 2019 on) are listed at 31 Schoolhouse
+            Road, Sudbury, not in Whiting.
+          retrieved: '2026-12-05'
+          sha256: 1e2b403c75e813f0550392a45a7d14630e3a8bcd4af89a1506e8cfc965f1967e
+      elementary_enrollment:
+        2009: 27
+        2010: 28
+        2011: 29
+        2012: 30
+        2013: 37
+        2014: 33
+        2015: 31
+        2016: 31
+        2017: 28
+        2018: 92
+    school_evidence_note: null
   - rank: 3
     entity: town/stockbridge
     distance: 0.930782
@@ -1964,6 +1590,7 @@ cases:
       under18_share: -0.658152
       age65plus_share: 0.629632
       log_median_hh_income: -0.218586
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2000,6 +1627,7 @@ cases:
       under18_share: 0.008639
       age65plus_share: -0.133111
       log_median_hh_income: -0.451128
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2036,6 +1664,7 @@ cases:
       under18_share: -0.055893
       age65plus_share: 0.024939
       log_median_hh_income: -0.609678
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2073,6 +1702,7 @@ cases:
       under18_share: -0.80548
       age65plus_share: 1.316195
       log_median_hh_income: -0.84689
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2109,6 +1739,7 @@ cases:
       under18_share: -0.833999
       age65plus_share: 1.153133
       log_median_hh_income: -0.396999
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2145,6 +1776,7 @@ cases:
       under18_share: -0.017992
       age65plus_share: 0.676526
       log_median_hh_income: -0.322312
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2181,6 +1813,7 @@ cases:
       under18_share: 0.124652
       age65plus_share: -0.066066
       log_median_hh_income: -0.22572
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:
@@ -2217,6 +1850,7 @@ cases:
       under18_share: -0.784445
       age65plus_share: -0.464953
       log_median_hh_income: -1.045392
+    selection: distance
     school_evidence:
       kind: aoe_enrollment_by_school
       window:

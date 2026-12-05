@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:vt-budget:schema:econ-comparisons:1.0",
   "title": "Proposed comparison towns for each school-closure case",
-  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible.",
+  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible. A user override (data/town-decisions.yaml) swaps one nearest-five town for another pool town: the chosen town has `selection: user_override` with the town it `replaces` and the reason, the replaced town moves to the reserves with `displaced_by`, and the pool check still covers both. A case the user dropped (registry status rejected) has no entry here; its towns are only listed in other cases' `pool_exclusions`.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema_version", "method", "cases"],
@@ -14,7 +14,7 @@
       "required": [
         "algorithm", "algorithm_version", "feature_year", "features", "feature_notes", "standardization", "distance",
         "comparisons_per_case", "reserves_per_case", "k_min", "tie_break", "pool_rule", "pool_exclusions",
-        "window_rule", "school_evidence", "pool_check_factor", "county_adjacency"
+        "window_rule", "school_evidence", "decisions", "pool_check_factor", "county_adjacency"
       ],
       "properties": {
         "algorithm": { "const": "economics/comparison-towns" },
@@ -61,6 +61,18 @@
             "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
             "collection": { "type": "string", "minLength": 1 },
             "definition": { "type": "string", "minLength": 1 }
+          }
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "sha256", "applied", "rule"],
+          "description": "The user's overrides the matcher applied after ranking.",
+          "properties": {
+            "file": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "applied": { "type": "integer", "minimum": 0 },
+            "rule": { "type": "string", "minLength": 1 }
           }
         },
         "pool_check_factor": { "const": 3 },
@@ -145,11 +157,37 @@
               "school": { "type": ["string", "null"] },
               "name_as_published": { "type": "string", "minLength": 1 },
               "building_municipality": { "$ref": "#/$defs/entity" },
-              "placement_basis": { "enum": ["derived/school-municipality", "town_plan"] },
-              "documents": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/document" } }
+              "placement_basis": {
+                "enum": ["derived/school-municipality", "town_plan", "user_statement"],
+                "description": "How the school is tied to the town: a point in the town's boundary, a town plan that says so, or the user's word where the documents do not settle it."
+              },
+              "documents": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/document" },
+                "description": "For town_plan, the documents that place the school. For user_statement, the documents read on the way, which may only partly support it."
+              },
+              "source": { "type": "string", "minLength": 1, "description": "user_statement only: whose word it is and when." },
+              "verified": { "type": "boolean", "description": "user_statement only: false while no document places the school as stated." },
+              "shared_with": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/entity" },
+                "description": "Other towns the same school also serves, whose pupils are in the same enrollment count."
+              },
+              "note": { "type": "string", "minLength": 1, "description": "user_statement only: what the documents do and do not show." }
             },
-            "if": { "properties": { "placement_basis": { "const": "town_plan" } }, "required": ["placement_basis"] },
-            "then": { "required": ["documents"] }
+            "allOf": [
+              {
+                "if": { "properties": { "placement_basis": { "const": "town_plan" } }, "required": ["placement_basis"] },
+                "then": { "required": ["documents"] }
+              },
+              {
+                "if": { "properties": { "placement_basis": { "const": "user_statement" } }, "required": ["placement_basis"] },
+                "then": { "required": ["source", "verified", "note"] },
+                "else": { "not": { "anyOf": [{ "required": ["source"] }, { "required": ["verified"] }, { "required": ["note"] }] } }
+              }
+            ]
           }
         },
         "elementary_enrollment": {
@@ -164,9 +202,9 @@
     "match": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["rank", "entity", "distance", "features", "z", "school_evidence", "school_evidence_note"],
+      "required": ["rank", "entity", "distance", "features", "z", "selection", "school_evidence", "school_evidence_note"],
       "properties": {
-        "rank": { "type": "integer", "minimum": 1 },
+        "rank": { "type": "integer", "minimum": 1, "description": "Place by distance in the case's whole pool. A user override keeps its own rank, so the comparisons can read 1, 2, 3, 5, 6." },
         "entity": { "$ref": "#/$defs/entity" },
         "distance": { "type": "number", "minimum": 0 },
         "features": {
@@ -174,6 +212,15 @@
           "unevaluatedProperties": false
         },
         "z": { "$ref": "#/$defs/feature_numbers" },
+        "selection": {
+          "enum": ["distance", "user_override"],
+          "description": "distance: among the nearest by the fixed method (comparisons) or the next in line (reserves). user_override: the user chose this town for the stated reason."
+        },
+        "replaces": { "$ref": "#/$defs/entity", "description": "user_override only: the nearest-five town this one took the place of." },
+        "reason": { "type": "string", "minLength": 1, "description": "user_override only: why the user chose it." },
+        "decided_by": { "const": "user" },
+        "decided_on": { "type": "string", "format": "date" },
+        "displaced_by": { "$ref": "#/$defs/entity", "description": "A reserve that was one of the nearest five until a user override replaced it." },
         "school_evidence": {
           "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/school_evidence" }]
         },
@@ -182,9 +229,18 @@
           "description": "Why school_evidence is null. Null exactly when school_evidence is present."
         }
       },
-      "if": { "properties": { "school_evidence": { "type": "null" } }, "required": ["school_evidence"] },
-      "then": { "properties": { "school_evidence_note": { "type": "string", "minLength": 1 } } },
-      "else": { "properties": { "school_evidence_note": { "type": "null" } } }
+      "allOf": [
+        {
+          "if": { "properties": { "school_evidence": { "type": "null" } }, "required": ["school_evidence"] },
+          "then": { "properties": { "school_evidence_note": { "type": "string", "minLength": 1 } } },
+          "else": { "properties": { "school_evidence_note": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "selection": { "const": "user_override" } }, "required": ["selection"] },
+          "then": { "required": ["replaces", "reason", "decided_by", "decided_on"] },
+          "else": { "not": { "anyOf": [{ "required": ["replaces"] }, { "required": ["reason"] }, { "required": ["decided_by"] }, { "required": ["decided_on"] }] } }
+        }
+      ]
     },
     "case": {
       "type": "object",
@@ -193,11 +249,23 @@
         "case_id", "label", "towns", "status", "window", "counties", "pool_counties", "features", "income_method",
         "components", "pool_size", "pool_exclusions", "comparisons", "reserves", "pool_checks"
       ],
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+          "then": { "required": ["approved_by", "approved_on"] },
+          "else": { "not": { "anyOf": [{ "required": ["approved_by"] }, { "required": ["approved_on"] }] } }
+        }
+      ],
       "properties": {
         "case_id": { "$ref": "#/$defs/entity" },
         "label": { "type": "string", "minLength": 1 },
         "towns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entity" } },
-        "status": { "enum": ["proposed", "approved", "rejected"] },
+        "status": {
+          "enum": ["proposed", "approved"],
+          "description": "A case the user rejected (registry status rejected) is dropped from the study and has no entry."
+        },
+        "approved_by": { "const": "user", "description": "Copied from the registry; present exactly when status is approved." },
+        "approved_on": { "type": "string", "format": "date", "description": "Copied from the registry; present exactly when status is approved." },
         "window": {
           "type": "object",
           "additionalProperties": false,

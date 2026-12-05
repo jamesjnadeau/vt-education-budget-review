@@ -16,6 +16,15 @@ throughout. The method is fixed (plan Task 10) and reproducible by script:
 5. The nearest five are the comparisons and the next five are reserves. Ties
    break by entity slug. Fewer than three candidates raises
    :class:`InsufficientComparisons`.
+6. The user's overrides (``data/town-decisions.yaml``, see :mod:`econ.decisions`)
+   are applied last: a chosen town replaces one of the nearest five and the
+   replaced town becomes a reserve. Every pick says whether it is by distance or
+   by user override, and the pool checks are computed after the swap, so a poor
+   match chosen on purpose still shows its warning.
+
+A case with ``status: rejected`` in the registry is dropped from the study: it is
+not matched and has no entry in the output. Its towns still count as closure
+towns, so they stay out of every other case's pool.
 
 A case that covers several towns (Granville-Hancock) is one point: counts are
 summed over the towns and shares recomputed from the sums. Median income cannot
@@ -35,10 +44,11 @@ from typing import Any
 import polars as pl
 import yaml
 
+from . import decisions as decisions_mod
 from . import load, provenance
 
 ALGORITHM = "economics/comparison-towns"
-ALGORITHM_VERSION = "1.0.0"
+ALGORITHM_VERSION = "1.1.0"
 
 FEATURES = ("log_total", "under18_share", "age65plus_share", "log_median_hh_income")
 RAW_FEATURES = ("total", "under18_share", "age65plus_share", "median_hh_income")
@@ -362,6 +372,22 @@ def _span(years: list[int]) -> str:
     return ", ".join(out)
 
 
+def _placement_fields(ps_id: str, basis: str, placements: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    """What a hand-curated placement adds to a school's entry in `school_evidence`."""
+    p = placements.get(ps_id, {})
+    if basis == "town_plan":
+        return {"documents": p["documents"]}
+    if basis == "user_statement":
+        return {
+            "source": p["source"],
+            "verified": p["verified"],
+            **({"shared_with": p["shared_with"]} if p.get("shared_with") else {}),
+            "note": p["note"],
+            **({"documents": p["documents"]} if p.get("documents") else {}),
+        }
+    return {}
+
+
 def _evidence(
     entity: str,
     window: tuple[int, int],
@@ -370,7 +396,7 @@ def _evidence(
     schools: pl.DataFrame,
     names: dict[str, str],
     first_year_on_file: int,
-    documents: dict[str, list[dict[str, Any]]],
+    placements: dict[str, dict[str, Any]],
 ) -> tuple[dict[str, Any] | None, str | None]:
     """The school_evidence object for a town, or (None, why not)."""
     wanted = list(range(window[0], window[1] + 1))
@@ -415,7 +441,7 @@ def _evidence(
                     "name_as_published": latest_name[r["ps_id"]],
                     "building_municipality": entity,
                     "placement_basis": r["placement_basis"],
-                    **({"documents": documents[r["ps_id"]]} if r["placement_basis"] == "town_plan" else {}),
+                    **_placement_fields(r["ps_id"], r["placement_basis"], placements),
                 }
                 for r in mine.sort("ps_id").iter_rows(named=True)
                 if r["ps_id"] in used
@@ -443,7 +469,8 @@ def _feature_out(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def build_document(
-    root: Path | None = None, k: int = 5, reserves: int = 5, k_min: int = 3, placements_file: Path | None = None
+    root: Path | None = None, k: int = 5, reserves: int = 5, k_min: int = 3, placements_file: Path | None = None,
+    decisions_file: Path | None = None,
 ) -> tuple[dict[str, Any], list[Path]]:
     """Run the matching for every case. Returns the document and the input files it read."""
     base = Path(root) if root is not None else load.repo_root()
@@ -455,12 +482,24 @@ def build_document(
     cases = load.closure_cases(base)
     recent = load.recent_closures(base)
     recent_towns = set(recent["entity"].to_list())
-    case_of_town = {t: c["label"] for c in cases for t in c["towns"]}
+    case_of_town = {
+        t: c["label"] + (", dropped from the study" if c.get("status") == "rejected" else "")
+        for c in cases
+        for t in c["towns"]
+    }
 
     enr = load.enrollment(base)
     placements_path = Path(placements_file) if placements_file is not None else load.PLACEMENTS_FILE
     placements = load.school_placements(placements_path)
-    documents = {p_["ps_id"]: p_["documents"] for p_ in placements}
+    placements_by_ps = {p_["ps_id"]: p_ for p_ in placements}
+    decisions_path = Path(decisions_file) if decisions_file is not None else decisions_mod.DECISIONS_FILE
+    decisions = decisions_mod.load_decisions(decisions_path)
+    live_cases = {c["case_id"] for c in cases if c.get("status") != "rejected"}
+    for d in decisions:
+        if d["case"] not in live_cases:
+            raise decisions_mod.DecisionError(
+                f"decision for {d['case']}: no such case in registry/school-closures.yaml, or the case is rejected"
+            )
     schools = apply_placements(load.schools(base), placements)
     registry_names = {
         r["name"]: r["slug"]
@@ -475,6 +514,8 @@ def build_document(
 
     out_cases = []
     for case in cases:
+        if case.get("status") == "rejected":
+            continue  # dropped from the study: no case in the output (its towns are still pool exclusions)
         cid, towns = case["case_id"], case["towns"]
         row = combine(towns, table, cid)
         counties = sorted({geo[t] for t in towns if geo.get(t)})
@@ -511,23 +552,34 @@ def build_document(
             [case_z.select("entity", *Z_COLUMNS, *RAW_FEATURES), table_z.filter(pl.col("entity").is_in(candidates)).select("entity", *Z_COLUMNS, *RAW_FEATURES)],
             how="vertical_relaxed",
         )
-        ranked = match(cid, pool, k=k + reserves, k_min=k_min)
+        full = match(cid, pool, k=max(len(candidates), 1), k_min=k_min)
+        for i, c in enumerate(full, start=1):
+            c["rank"] = i  # place by distance in the whole pool; a user override keeps its own rank
+        picked, held = decisions_mod.select(full, decisions, cid, k, reserves)
 
-        school_note: dict[str, str | None] = {}
-        for i, c in enumerate(ranked, start=1):
-            c["rank"] = i
+        ordered = []
+        for c in picked + held:
             c["features"] = _feature_out(c["features"])
-            ev, why = _evidence(c["entity"], window, status, enr, schools, registry_names, first_year_on_file, documents)
+            ev, why = _evidence(c["entity"], window, status, enr, schools, registry_names, first_year_on_file, placements_by_ps)
             c["school_evidence"] = ev
             c["school_evidence_note"] = why
-            school_note[c["entity"]] = why
-        ordered = [{kk: c[kk] for kk in ("rank", "entity", "distance", "features", "z", "school_evidence", "school_evidence_note")} for c in ranked]
+            ordered.append(
+                {
+                    kk: c[kk]
+                    for kk in (
+                        "rank", "entity", "distance", "features", "z", "selection", "replaces", "displaced_by",
+                        "reason", "decided_by", "decided_on", "school_evidence", "school_evidence_note",
+                    )
+                    if kk in c
+                }
+            )
+        n_picked = len(picked)
 
         case_total_2000 = int(row["total"])
         case_2020 = [t2020.get(t) for t in towns]
         case_total_2020 = None if any(v is None for v in case_2020) else int(sum(case_2020))
         checks, warnings = [], []
-        for group, items in (("comparison", ordered[:k]), ("reserve", ordered[k:])):
+        for group, items in (("comparison", ordered[:n_picked]), ("reserve", ordered[n_picked:])):
             for c in items:
                 e = c["entity"]
                 r2000 = t2000[e] / case_total_2000
@@ -555,6 +607,7 @@ def build_document(
                 "label": case["label"],
                 "towns": towns,
                 "status": case.get("status"),
+                **({"approved_by": case["approved_by"], "approved_on": str(case["approved_on"])} if case.get("approved_by") else {}),
                 "window": {"first_year": window[0], "last_year": window[1]},
                 "counties": counties,
                 "pool_counties": sorted(zone),
@@ -568,8 +621,8 @@ def build_document(
                 ],
                 "pool_size": len(candidates),
                 "pool_exclusions": exclusions,
-                "comparisons": ordered[:k],
-                "reserves": ordered[k:],
+                "comparisons": ordered[:n_picked],
+                "reserves": ordered[n_picked:],
                 "pool_checks": {
                     "factor": FACTOR,
                     "case": {"total_2000": case_total_2000, "total_2020": case_total_2020},
@@ -624,6 +677,13 @@ def build_document(
                 "with neither is matched to a town by name only, which is not evidence: the town stays in the pool and "
                 "school_evidence is null.",
             },
+            "decisions": {
+                "file": _data_ref(decisions_path),
+                "sha256": provenance.sha256_file(decisions_path),
+                "applied": len(decisions),
+                "rule": "a user override brings one pool town in as a comparison and moves the town it replaces to the "
+                "reserves; the swapped-in town keeps its own distance rank and still gets its pool check",
+            },
             "pool_check_factor": FACTOR,
             "county_adjacency": {"file": "analysis/economics/src/econ/data/vt-county-adjacency.yaml"},
         },
@@ -638,8 +698,16 @@ def build_document(
         enr_path,
         adj_path,
         placements_path,
+        decisions_path,
     ]
     return doc, inputs
+
+
+def _data_ref(path: Path) -> str:
+    """Repo path of a file in this package's data directory; any other file (a test's) is named by its file name."""
+    if path.resolve().parent == (Path(__file__).parent / "data").resolve():
+        return f"analysis/economics/src/econ/data/{path.name}"
+    return path.name
 
 
 def _ref(path: Path, base: Path) -> str:
@@ -650,9 +718,10 @@ HEADER = """\
 # Proposed comparison towns for each closure case (derived; do not hand-edit).
 #
 # Written by `uv run econ match` (analysis/economics/src/econ/match.py) from the 2000 decennial
-# census, registry/school-closures.yaml and the AOE enrollment file. Inputs and output are pinned
-# in provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
-# towns are more than three times bigger or smaller than the case.
+# census, registry/school-closures.yaml, the AOE enrollment file and the user's overrides in
+# analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned in
+# provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
+# towns are more than three times bigger or smaller than the case, user overrides included.
 """
 
 
@@ -661,11 +730,13 @@ def dumps(doc: dict[str, Any]) -> str:
 
 
 def run(root: Path | None = None, out_dir: Path | None = None, check: bool = False,
-        k: int = 5, reserves: int = 5, k_min: int = 3, placements_file: Path | None = None) -> int:
+        k: int = 5, reserves: int = 5, k_min: int = 3, placements_file: Path | None = None,
+        decisions_file: Path | None = None) -> int:
     """Write derived/economics/comparisons.yaml and provenance.yaml; with `check`, only compare."""
     base = Path(root) if root is not None else load.repo_root()
     out = Path(out_dir) if out_dir is not None else base / "derived" / "economics"
-    doc, inputs = build_document(base, k=k, reserves=reserves, k_min=k_min, placements_file=placements_file)
+    doc, inputs = build_document(base, k=k, reserves=reserves, k_min=k_min, placements_file=placements_file,
+                                 decisions_file=decisions_file)
     text = dumps(doc)
     target = out / "comparisons.yaml"
     if check:

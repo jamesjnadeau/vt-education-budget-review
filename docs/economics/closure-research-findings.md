@@ -3,8 +3,12 @@
 Date: 2026-12-05. Branch: `feat/economics-section`.
 
 `registry/school-closures.yaml` is the record of authority: every date there is cited to a
-document and every status is `proposed` until the user approves it (plan Task 11). This file keeps
+document and every status is `proposed` until the user decides (plan Task 11). This file keeps
 the research notes around it: what was found, what was dropped and why, and what is still open.
+
+**Decided 2026-12-05 (user):** Plymouth, Morgan and Granville-Hancock are `approved`. Guildhall is
+`rejected` (dropped: only about 2 town-alone years, no ZBP series, comparison towns 4-10x its size).
+Its research below stays; its town stays out of every comparison pool.
 
 ## Proposed cases
 
@@ -54,8 +58,8 @@ find closed schools, but every date comes from a town plan, vote notice or State
   2026-12-05): about 660 residents in 2020 (301 + 359), the same size as Plymouth and Morgan. Hancock's
   own vote still has no primary document.
 - Guildhall has about two years as a town alone before it merged.
-- That makes Plymouth, Morgan and Granville-Hancock three independent cases. Guildhall is a fourth
-  that may be dropped. A reserve case (East Haven) would still help if one of the three is rejected.
+- That makes Plymouth, Morgan and Granville-Hancock three independent cases. Guildhall was a fourth;
+  the user dropped it on 2026-12-05. A reserve case (East Haven) would still help if one of the three is rejected.
 
 ## Candidates dropped (no primary document for the vote year)
 

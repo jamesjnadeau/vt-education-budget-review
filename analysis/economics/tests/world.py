@@ -87,9 +87,13 @@ def write_world(
             "merger": (
                 {"vote": {"year": 2017}, "effective_fy": c["merger_fy"], "citation": {}} if c.get("merger_fy") else None
             ),
-            "status": "proposed",
+            "status": c.get("status", "proposed"),
             "notes": None,
         }
+        if entry["status"] == "approved":
+            entry["approved_by"], entry["approved_on"] = "user", "2026-12-05"
+        if entry["status"] == "rejected":
+            entry["status_note"] = "dropped by user"
         if c.get("joined_with"):
             entry["joined_with"] = c["joined_with"]
             entry["label"] = c["label"]

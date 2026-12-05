@@ -31,7 +31,8 @@ Always commit a changed `derived/economics/*.yaml` together with its
 | `src/econ/load.py` | Loaders: long-format frames with `entity` and `year` (`decennial`, `acs`, `pep`, `tax`, `zbp`, `dol`, `sos`, `closures`, plus `enrollment` and `schools` for matching) |
 | `src/econ/match.py` | Comparison-town matching (`econ match`) |
 | `src/econ/provenance.py` | `provenance.write(...)`: input sha256 pins, run command, output hashes |
-| `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited) |
+| `src/econ/decisions.py` | Reads and checks the user's overrides, and applies them to a ranking |
+| `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited), `town-decisions.yaml` (the user's overrides) |
 | `src/econ/cli.py` | `uv run econ <command>` |
 | `tests/` | pytest; `tests/fixtures/repo/` is a tiny tree laid out like the real repo |
 
@@ -61,6 +62,19 @@ Method (fixed, see the plan's Task 10 and the module docstring in `src/econ/matc
   the town (by `derived/school-municipality`, or by a town plan in
   `src/econ/data/school-placements.yaml`). Otherwise it is null and `school_evidence_note`
   says why. A school matched to a town by name alone is not evidence.
+
+- A case with `status: rejected` in the registry is dropped: no entry in the output, no matching. Its
+  towns still count as closure towns and stay out of every other case's pool. `status` and
+  `approved_by` / `approved_on` are copied from the registry, never set here.
+- **User overrides** live in `src/econ/data/town-decisions.yaml`, never in a hand edit of
+  `comparisons.yaml`. A decision brings one pool town in as a comparison (`selection: user_override`,
+  with `replaces`, `reason`, `decided_by`, `decided_on`) and moves the town it replaces to the reserves
+  (`displaced_by`). The swapped-in town keeps its own distance `rank` and its pool check, so a town more
+  than 3x the case's size still shows its warning. A decision that does not fit the pool (case missing or
+  rejected, town not in the pool, replaced town not among the nearest five) is an error, not skipped.
+  Add one, then rerun `uv run econ match`.
+- A school placement with `basis: user_statement` is the user's word where documents do not settle it. It
+  fills `school_evidence` but carries `verified: false`, its `source` and a `note` into the output.
 
 To add a placement: read the town plan, add an entry with `ps_id`, the document `url`, `page`,
 what it says and the file's `sha256`, then rerun `uv run econ match`.

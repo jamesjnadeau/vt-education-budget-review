@@ -215,13 +215,18 @@ Method (fixed): features from 2000 decennial — `log(total)`, share under 18, s
 - [ ] **Steps 2–4:** FAIL → implement → PASS; `uv run econ match` writes comparisons + provenance; `npm run validate` clean.
 - [ ] **Step 5:** Fill `school_evidence` for every proposed comparison from primary documents. Commit: `git commit -m "analysis: proposed comparison towns"`
 
-### Task 11: CHECKPOINT — user approves towns
+### Task 11: CHECKPOINT — user approves towns — DONE 2026-12-05
 
-- [ ] **Step 1:** Present to the user, in one message: each proposed case (closure vote, last year open, merger dates, citation links) and its comparison towns (distance, 2000 features side by side, school evidence). Ask them to approve, drop or swap.
-- [ ] **Step 2:** Apply their answer: set `status: approved` / `rejected` in `registry/school-closures.yaml`; edit `comparisons.yaml` by re-running `econ match` with any user-specified swaps recorded as `override: {entity, reason: "user decision 2026-..-.."}`.
-- [ ] **Step 3:** Commit: `git commit -m "registry: user-approved closure cases and comparisons"`
+- [x] **Step 1:** Presented to the user: each proposed case and its comparison towns.
+- [x] **Step 2:** Applied the user's answer (2026-12-05). Overrides live in a committed decisions file the matcher reads (`analysis/economics/src/econ/data/town-decisions.yaml`, validated by `econ.decisions`, tests in `tests/test_decisions.py`), not in hand edits of `comparisons.yaml`:
+  - **Guildhall dropped.** `status: rejected` plus `status_note` in `registry/school-closures.yaml` ("only about 2 town-alone years, no ZBP series, comparison towns 4-10x its size"). It has no case in `derived/economics/comparisons.yaml` and does not count toward the launch gate. Its town stays out of every comparison pool (it still had a closure). Research stays in the registry and `docs/economics/closure-research-findings.md`.
+  - **Whiting stays** a Granville-Hancock comparison. Its 2018 school (AOE PS412, "Whiting Sudbury Learning Academy", later Otter Creek Academy) is a three-town school with no document placing it in Whiting alone, so it is recorded in `school-placements.yaml` as `basis: user_statement`, `verified: false`, with the documents found and what they do and do not show. Whiting Village School (PS340) covers 2009-2017 on its town plan.
+  - **Plymouth: Ludlow replaces Londonderry** (`selection: user_override`, `replaces: town/londonderry`, reason: capture the ski-town boom). Ludlow is more than 3x Plymouth's population; the pool-check warning stays in the output. Londonderry is a reserve (`displaced_by: town/ludlow`).
+  - **School records accepted** as evidence (AOE October 1 enrollment). **Granville-Hancock income** stays the household-weighted approximation for matching; final pages use the bracket-derived median.
+  - **Plymouth, Morgan and Granville-Hancock approved** (`status: approved`, `approved_by: user`, `approved_on: 2026-12-05`) in the registry and, copied through by the matcher, in `comparisons.yaml`. Schemas `school-closures-1.0` and `econ-comparisons-1.0` gained the fields, with tests.
+- [x] **Step 3:** Commit.
 
-**Do not start Task 12 until at least one case is approved. Do not publish until three are (Task 13).**
+**Do not start Task 12 until at least one case is approved (done). Do not publish until three are approved and complete (Task 13). Task 13's gate counts only cases with `status: approved`; a `rejected` case is never in `cases`.**
 
 ### Task 12: Series builder and plain-language readings
 
