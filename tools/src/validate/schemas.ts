@@ -42,10 +42,11 @@ export type SchemaName =
   | 'corrections'
   | 'econ-acs'
   | 'econ-decennial'
+  | 'econ-pep'
   | 'econ-dol'
   | 'econ-zbp'
   | 'econ-zcta'
-  | 'econ-pep'
+  | 'econ-tax-history'
   | 'school-closures';
 
 const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
@@ -67,10 +68,11 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   corrections: 'urn:vt-budget:schema:corrections:1.0',
   'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',
   'econ-decennial': 'urn:vt-budget:schema:econ-decennial:1.0',
+  'econ-pep': 'urn:vt-budget:schema:econ-pep:1.0',
   'econ-dol': 'urn:vt-budget:schema:econ-dol:1.0',
   'econ-zbp': 'urn:vt-budget:schema:econ-zbp:1.0',
   'econ-zcta': 'urn:vt-budget:schema:econ-zcta:1.0',
-  'econ-pep': 'urn:vt-budget:schema:econ-pep:1.0',
+  'econ-tax-history': 'urn:vt-budget:schema:econ-tax-history:1.0',
   'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };
 

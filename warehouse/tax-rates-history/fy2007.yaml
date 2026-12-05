@@ -1,0 +1,539 @@
+# FY2007 town education tax rates, common level of appraisal, equalized grand list and
+# spending per equalized pupil.
+#
+# No Tax Department town table was found for this year (see not_published).
+# Spending per equalized pupil: Agency of Education workbook (the Tax Department does not publish it).
+# Where the two sources disagree about a rate, the Tax Department is used; AOE never fills a Tax Department gap.
+#
+# CLA is a fraction (1.025 = 102.50%). Rates are per $100. equalized_grand_list is as printed (1% of value).
+# Do not hand-edit: re-run npm run tax-history:import so the record matches the hashed artifacts.
+schema_version: "1.0"
+fiscal_year: 2007
+source:
+  tax_department:
+    file: intake/tax-rates-history/fy2007/2007_Annual_Report.pdf
+    sha256: 7cd7886e5d0c273f4561a8c605e4c435362c0080c2935497867d9a0d8d2e420f
+    text: null
+    transcription: null
+    pages: null
+  aoe_spending:
+    file: intake/tax-rates-history/fy2007/edu-data-cost-effectiveness-comparison-fy2007.xlsx
+    sha256: e36414a389af38f112c589c1c342b2cb839bfbba990de55828713fe19b988b90
+    sheet: Fin Data
+statewide_base: null
+towns: []
+not_published:
+  - field: tax_rates
+    scope: year
+    reason: The Tax Department report for FY2007 is page scans with no text layer, and no hand-checked
+      transcription of its town tables could be made reliably. Left as a gap; the rates are not
+      filled from AOE.
+spending_without_tax_data:
+  - entity: town/addison
+    spending_per_equalized_pupil: 11075.22
+  - entity: town/albany
+    spending_per_equalized_pupil: 10060.33
+  - entity: town/alburgh
+    spending_per_equalized_pupil: 9997.91
+  - entity: town/andover
+    spending_per_equalized_pupil: 10609.02
+  - entity: town/arlington
+    spending_per_equalized_pupil: 11716.28
+  - entity: town/athens
+    spending_per_equalized_pupil: 10253.94
+  - entity: town/bakersfield
+    spending_per_equalized_pupil: 10333.9
+  - entity: town/baltimore
+    spending_per_equalized_pupil: 10836.35
+  - entity: town/barnard
+    spending_per_equalized_pupil: 10970.27
+  - entity: town/barnet
+    spending_per_equalized_pupil: 11123.5
+  - entity: town/barre-city
+    spending_per_equalized_pupil: 8164.33
+  - entity: town/barre-town
+    spending_per_equalized_pupil: 8505.11
+  - entity: town/barton-id
+    spending_per_equalized_pupil: 10600.22
+  - entity: town/belvidere
+    spending_per_equalized_pupil: 12225.7
+  - entity: town/bennington-id
+    spending_per_equalized_pupil: 9872.69
+  - entity: town/benson
+    spending_per_equalized_pupil: 9439.45
+  - entity: town/berkshire
+    spending_per_equalized_pupil: 9272.91
+  - entity: town/berlin
+    spending_per_equalized_pupil: 10697.81
+  - entity: town/bethel
+    spending_per_equalized_pupil: 11777.45
+  - entity: town/bloomfield
+    spending_per_equalized_pupil: 7152.37
+  - entity: town/bolton
+    spending_per_equalized_pupil: 10986.83
+  - entity: town/bradford-id
+    spending_per_equalized_pupil: 10848.34
+  - entity: town/braintree
+    spending_per_equalized_pupil: 11293.21
+  - entity: town/brandon
+    spending_per_equalized_pupil: 11053.74
+  - entity: town/brattleboro
+    spending_per_equalized_pupil: 12752.21
+  - entity: town/bridgewater
+    spending_per_equalized_pupil: 10355.23
+  - entity: town/bridport
+    spending_per_equalized_pupil: 11557.04
+  - entity: town/brighton
+    spending_per_equalized_pupil: 8607.16
+  - entity: town/bristol
+    spending_per_equalized_pupil: 10975.96
+  - entity: town/brookfield
+    spending_per_equalized_pupil: 11273.16
+  - entity: town/brookline
+    spending_per_equalized_pupil: 10592.46
+  - entity: town/brownington
+    spending_per_equalized_pupil: 10253.61
+  - entity: town/brunswick
+    spending_per_equalized_pupil: 7128.95
+  - entity: town/buels-gore
+    spending_per_equalized_pupil: 9515.51
+  - entity: town/burke
+    spending_per_equalized_pupil: 9855.5
+  - entity: town/burlington
+    spending_per_equalized_pupil: 8461.89
+  - entity: town/cabot
+    spending_per_equalized_pupil: 11664.41
+  - entity: town/calais
+    spending_per_equalized_pupil: 11285.14
+  - entity: town/cambridge
+    spending_per_equalized_pupil: 12445.01
+  - entity: town/canaan
+    spending_per_equalized_pupil: 9294.65
+  - entity: town/castleton
+    spending_per_equalized_pupil: 10040.41
+  - entity: town/cavendish
+    spending_per_equalized_pupil: 11496.83
+  - entity: town/charleston
+    spending_per_equalized_pupil: 9684.59
+  - entity: town/charlotte
+    spending_per_equalized_pupil: 11850.26
+  - entity: town/chelsea
+    spending_per_equalized_pupil: 10541.6
+  - entity: town/chester
+    spending_per_equalized_pupil: 10535.08
+  - entity: town/chittenden
+    spending_per_equalized_pupil: 10279.17
+  - entity: town/clarendon
+    spending_per_equalized_pupil: 12098.64
+  - entity: town/colchester
+    spending_per_equalized_pupil: 9210.36
+  - entity: town/concord
+    spending_per_equalized_pupil: 10202.1
+  - entity: town/corinth
+    spending_per_equalized_pupil: 10452.28
+  - entity: town/cornwall
+    spending_per_equalized_pupil: 12163.89
+  - entity: town/coventry
+    spending_per_equalized_pupil: 9032.14
+  - entity: town/craftsbury
+    spending_per_equalized_pupil: 11660.34
+  - entity: town/danby
+    spending_per_equalized_pupil: 10438.2
+  - entity: town/danville
+    spending_per_equalized_pupil: 9954.13
+  - entity: town/derby
+    spending_per_equalized_pupil: 9250.45
+  - entity: town/dorset
+    spending_per_equalized_pupil: 11838.22
+  - entity: town/dover
+    spending_per_equalized_pupil: 10001.2
+  - entity: town/dummerston
+    spending_per_equalized_pupil: 13777.42
+  - entity: town/duxbury
+    spending_per_equalized_pupil: 10349.8
+  - entity: town/east-haven
+    spending_per_equalized_pupil: 10374.18
+  - entity: town/east-montpelier
+    spending_per_equalized_pupil: 11162.92
+  - entity: town/eden
+    spending_per_equalized_pupil: 12222.52
+  - entity: town/elmore
+    spending_per_equalized_pupil: 7624.28
+  - entity: town/enosburgh
+    spending_per_equalized_pupil: 10775.79
+  - entity: town/essex-junction
+    spending_per_equalized_pupil: 11930.37
+  - entity: town/essex-town
+    spending_per_equalized_pupil: 11553.25
+  - entity: town/fair-haven
+    spending_per_equalized_pupil: 10638.6
+  - entity: town/fairfax
+    spending_per_equalized_pupil: 9685.2
+  - entity: town/fairfield
+    spending_per_equalized_pupil: 9531.1
+  - entity: town/fairlee
+    spending_per_equalized_pupil: 10721.05
+  - entity: town/fayston
+    spending_per_equalized_pupil: 11586.42
+  - entity: town/ferdinand
+    spending_per_equalized_pupil: 37371.2
+  - entity: town/ferrisburgh
+    spending_per_equalized_pupil: 11111.57
+  - entity: town/fletcher
+    spending_per_equalized_pupil: 10427.72
+  - entity: town/franklin
+    spending_per_equalized_pupil: 8959.21
+  - entity: town/georgia
+    spending_per_equalized_pupil: 9773.64
+  - entity: town/glover
+    spending_per_equalized_pupil: 11746.17
+  - entity: town/goshen
+    spending_per_equalized_pupil: 11532.65
+  - entity: town/grafton
+    spending_per_equalized_pupil: 11695.74
+  - entity: town/granby
+    spending_per_equalized_pupil: 8280.86
+  - entity: town/grand-isle
+    spending_per_equalized_pupil: 11301.23
+  - entity: town/granville
+    spending_per_equalized_pupil: 9023.96
+  - entity: town/greensboro
+    spending_per_equalized_pupil: 10814.01
+  - entity: town/groton
+    spending_per_equalized_pupil: 10817.86
+  - entity: town/guildhall
+    spending_per_equalized_pupil: 5979.94
+  - entity: town/guilford
+    spending_per_equalized_pupil: 12182.04
+  - entity: town/halifax
+    spending_per_equalized_pupil: 10302.35
+  - entity: town/hancock
+    spending_per_equalized_pupil: 9251.04
+  - entity: town/hardwick
+    spending_per_equalized_pupil: 11069.06
+  - entity: town/hartford
+    spending_per_equalized_pupil: 9726.67
+  - entity: town/hartland
+    spending_per_equalized_pupil: 11534.89
+  - entity: town/highgate
+    spending_per_equalized_pupil: 9427.02
+  - entity: town/hinesburg
+    spending_per_equalized_pupil: 11846.64
+  - entity: town/holland
+    spending_per_equalized_pupil: 9718.98
+  - entity: town/hubbardton
+    spending_per_equalized_pupil: 9009.18
+  - entity: town/huntington
+    spending_per_equalized_pupil: 10368.96
+  - entity: town/hyde-park
+    spending_per_equalized_pupil: 11075.53
+  - entity: town/ira
+    spending_per_equalized_pupil: 8829.25
+  - entity: town/irasburg
+    spending_per_equalized_pupil: 9519.29
+  - entity: town/isle-lamotte
+    spending_per_equalized_pupil: 12016.27
+  - entity: town/jamaica
+    spending_per_equalized_pupil: 11194.21
+  - entity: town/jay
+    spending_per_equalized_pupil: 10704
+  - entity: town/jericho
+    spending_per_equalized_pupil: 10426.31
+  - entity: town/johnson
+    spending_per_equalized_pupil: 10654.3
+  - entity: town/killington
+    spending_per_equalized_pupil: 12687.2
+  - entity: town/kirby
+    spending_per_equalized_pupil: 10782.59
+  - entity: town/landgrove
+    spending_per_equalized_pupil: 10274.85
+  - entity: town/leicester
+    spending_per_equalized_pupil: 10436.97
+  - entity: town/lemington
+    spending_per_equalized_pupil: 11393.91
+  - entity: town/lincoln
+    spending_per_equalized_pupil: 11213.58
+  - entity: town/londonderry
+    spending_per_equalized_pupil: 11859.96
+  - entity: town/lowell
+    spending_per_equalized_pupil: 8522.48
+  - entity: town/ludlow
+    spending_per_equalized_pupil: 11358.47
+  - entity: town/lunenburg
+    spending_per_equalized_pupil: 9724.79
+  - entity: town/lyndon
+    spending_per_equalized_pupil: 9960.96
+  - entity: town/maidstone
+    spending_per_equalized_pupil: 11681.29
+  - entity: town/manchester
+    spending_per_equalized_pupil: 11123
+  - entity: town/marlboro
+    spending_per_equalized_pupil: 11761.87
+  - entity: town/marshfield
+    spending_per_equalized_pupil: 9267.18
+  - entity: town/mendon
+    spending_per_equalized_pupil: 10470.94
+  - entity: town/middlebury
+    spending_per_equalized_pupil: 12410.99
+  - entity: town/middlesex
+    spending_per_equalized_pupil: 11383.66
+  - entity: town/middletown-springs
+    spending_per_equalized_pupil: 12197.36
+  - entity: town/milton
+    spending_per_equalized_pupil: 9400.1
+  - entity: town/monkton
+    spending_per_equalized_pupil: 11382.08
+  - entity: town/montgomery
+    spending_per_equalized_pupil: 9114.77
+  - entity: town/montpelier
+    spending_per_equalized_pupil: 10483.55
+  - entity: town/moretown
+    spending_per_equalized_pupil: 11274.87
+  - entity: town/morgan
+    spending_per_equalized_pupil: 9338.3
+  - entity: town/morristown
+    spending_per_equalized_pupil: 9011.24
+  - entity: town/mt-holly
+    spending_per_equalized_pupil: 11439.35
+  - entity: town/mt-tabor
+    spending_per_equalized_pupil: 11267.16
+  - entity: town/new-haven
+    spending_per_equalized_pupil: 11060.83
+  - entity: town/newark
+    spending_per_equalized_pupil: 8924.36
+  - entity: town/newbury
+    spending_per_equalized_pupil: 10939.28
+  - entity: town/newfane
+    spending_per_equalized_pupil: 12274.09
+  - entity: town/newport-city
+    spending_per_equalized_pupil: 9992.8
+  - entity: town/newport-town
+    spending_per_equalized_pupil: 9703.34
+  - entity: town/north-bennington
+    spending_per_equalized_pupil: 11189.66
+  - entity: town/north-hero
+    spending_per_equalized_pupil: 11727.16
+  - entity: town/northfield
+    spending_per_equalized_pupil: 10862.05
+  - entity: town/norton
+    spending_per_equalized_pupil: 7836.15
+  - entity: town/norwich
+    spending_per_equalized_pupil: 12515.31
+  - entity: town/orange
+    spending_per_equalized_pupil: 9753.07
+  - entity: town/orleans-id
+    spending_per_equalized_pupil: 11624.12
+  - entity: town/orwell
+    spending_per_equalized_pupil: 9182.55
+  - entity: town/panton
+    spending_per_equalized_pupil: 10562.38
+  - entity: town/pawlet
+    spending_per_equalized_pupil: 9988.95
+  - entity: town/peacham
+    spending_per_equalized_pupil: 10643.84
+  - entity: town/peru
+    spending_per_equalized_pupil: 10969.04
+  - entity: town/pittsfield
+    spending_per_equalized_pupil: 9956.83
+  - entity: town/pittsford
+    spending_per_equalized_pupil: 11500.25
+  - entity: town/plainfield
+    spending_per_equalized_pupil: 9265.65
+  - entity: town/plymouth
+    spending_per_equalized_pupil: 11677.97
+  - entity: town/pomfret
+    spending_per_equalized_pupil: 11548.99
+  - entity: town/poultney
+    spending_per_equalized_pupil: 11751.58
+  - entity: town/pownal
+    spending_per_equalized_pupil: 9445.55
+  - entity: town/proctor
+    spending_per_equalized_pupil: 12543.48
+  - entity: town/putney
+    spending_per_equalized_pupil: 12100.62
+  - entity: town/randolph
+    spending_per_equalized_pupil: 11085.78
+  - entity: town/reading
+    spending_per_equalized_pupil: 12396.36
+  - entity: town/readsboro
+    spending_per_equalized_pupil: 7330.02
+  - entity: town/richford
+    spending_per_equalized_pupil: 9480.12
+  - entity: town/richmond
+    spending_per_equalized_pupil: 10095.56
+  - entity: town/ripton
+    spending_per_equalized_pupil: 12123.44
+  - entity: town/rochester
+    spending_per_equalized_pupil: 12092.4
+  - entity: town/rockingham
+    spending_per_equalized_pupil: 11240.76
+  - entity: town/roxbury
+    spending_per_equalized_pupil: 10782.45
+  - entity: town/royalton
+    spending_per_equalized_pupil: 9206.65
+  - entity: town/rupert
+    spending_per_equalized_pupil: 9940.08
+  - entity: town/rutland-city
+    spending_per_equalized_pupil: 9051.21
+  - entity: town/rutland-town
+    spending_per_equalized_pupil: 11657.63
+  - entity: town/ryegate
+    spending_per_equalized_pupil: 10816.54
+  - entity: town/salisbury
+    spending_per_equalized_pupil: 12376.7
+  - entity: town/sandgate
+    spending_per_equalized_pupil: 11727.41
+  - entity: town/searsburg
+    spending_per_equalized_pupil: 7330.02
+  - entity: town/shaftsbury
+    spending_per_equalized_pupil: 10192.43
+  - entity: town/sharon
+    spending_per_equalized_pupil: 10345.29
+  - entity: town/sheffield
+    spending_per_equalized_pupil: 9814.53
+  - entity: town/shelburne
+    spending_per_equalized_pupil: 11324.69
+  - entity: town/sheldon
+    spending_per_equalized_pupil: 9123.67
+  - entity: town/shoreham
+    spending_per_equalized_pupil: 12323.39
+  - entity: town/shrewsbury
+    spending_per_equalized_pupil: 9930.12
+  - entity: town/south-burlington
+    spending_per_equalized_pupil: 10996.68
+  - entity: town/south-hero
+    spending_per_equalized_pupil: 10518.65
+  - entity: town/springfield
+    spending_per_equalized_pupil: 11279.75
+  - entity: town/st-albans-city
+    spending_per_equalized_pupil: 9760.43
+  - entity: town/st-albans-town
+    spending_per_equalized_pupil: 9757.69
+  - entity: town/st-george
+    spending_per_equalized_pupil: 8880.79
+  - entity: town/st-johnsbury
+    spending_per_equalized_pupil: 10026.97
+  - entity: town/stamford
+    spending_per_equalized_pupil: 8312.48
+  - entity: town/stannard
+    spending_per_equalized_pupil: 11553.3
+  - entity: town/starksboro
+    spending_per_equalized_pupil: 11466.05
+  - entity: town/stockbridge
+    spending_per_equalized_pupil: 10453.12
+  - entity: town/stowe
+    spending_per_equalized_pupil: 10861.22
+  - entity: town/strafford
+    spending_per_equalized_pupil: 10696.95
+  - entity: town/stratton
+    spending_per_equalized_pupil: 10234.58
+  - entity: town/sudbury
+    spending_per_equalized_pupil: 11537.18
+  - entity: town/sunderland
+    spending_per_equalized_pupil: 10568.91
+  - entity: town/sutton
+    spending_per_equalized_pupil: 10186.36
+  - entity: town/swanton
+    spending_per_equalized_pupil: 9402.88
+  - entity: town/thetford
+    spending_per_equalized_pupil: 12158.13
+  - entity: town/tinmouth
+    spending_per_equalized_pupil: 10633.6
+  - entity: town/topsham
+    spending_per_equalized_pupil: 10451.13
+  - entity: town/townshend
+    spending_per_equalized_pupil: 12132.43
+  - entity: town/troy
+    spending_per_equalized_pupil: 8985.24
+  - entity: town/tunbridge
+    spending_per_equalized_pupil: 9052.74
+  - entity: town/underhill-id
+    spending_per_equalized_pupil: 10062.44
+  - entity: town/underhill-town
+    spending_per_equalized_pupil: 10056.45
+  - entity: town/vergennes
+    spending_per_equalized_pupil: 10325.88
+  - entity: town/vernon
+    spending_per_equalized_pupil: 11739.97
+  - entity: town/vershire
+    spending_per_equalized_pupil: 12419.95
+  - entity: town/victory
+    spending_per_equalized_pupil: 10534.66
+  - entity: town/waitsfield
+    spending_per_equalized_pupil: 10662.01
+  - entity: town/walden
+    spending_per_equalized_pupil: 8979
+  - entity: town/wallingford
+    spending_per_equalized_pupil: 11585.37
+  - entity: town/waltham
+    spending_per_equalized_pupil: 10682.1
+  - entity: town/wardsboro
+    spending_per_equalized_pupil: 11008.46
+  - entity: town/warren
+    spending_per_equalized_pupil: 10768.87
+  - entity: town/washington
+    spending_per_equalized_pupil: 9050.45
+  - entity: town/waterbury
+    spending_per_equalized_pupil: 10152.67
+  - entity: town/waterford
+    spending_per_equalized_pupil: 11073.33
+  - entity: town/waterville
+    spending_per_equalized_pupil: 10320.34
+  - entity: town/weathersfield
+    spending_per_equalized_pupil: 11059.93
+  - entity: town/wells
+    spending_per_equalized_pupil: 9309.45
+  - entity: town/wells-river
+    spending_per_equalized_pupil: 10817.46
+  - entity: town/west-fairlee
+    spending_per_equalized_pupil: 12419.42
+  - entity: town/west-haven
+    spending_per_equalized_pupil: 11033.69
+  - entity: town/west-rutland
+    spending_per_equalized_pupil: 10285.68
+  - entity: town/west-windsor
+    spending_per_equalized_pupil: 9889.29
+  - entity: town/westfield
+    spending_per_equalized_pupil: 9702.07
+  - entity: town/westford
+    spending_per_equalized_pupil: 10763.26
+  - entity: town/westminster
+    spending_per_equalized_pupil: 12157.9
+  - entity: town/westmore
+    spending_per_equalized_pupil: 7822.85
+  - entity: town/weston
+    spending_per_equalized_pupil: 9182.72
+  - entity: town/weybridge
+    spending_per_equalized_pupil: 11865.2
+  - entity: town/wheelock
+    spending_per_equalized_pupil: 9814.41
+  - entity: town/whiting
+    spending_per_equalized_pupil: 10718.29
+  - entity: town/whitingham
+    spending_per_equalized_pupil: 12731.01
+  - entity: town/williamstown
+    spending_per_equalized_pupil: 10083.52
+  - entity: town/williston
+    spending_per_equalized_pupil: 11151.07
+  - entity: town/wilmington
+    spending_per_equalized_pupil: 12296.18
+  - entity: town/windham
+    spending_per_equalized_pupil: 10668.47
+  - entity: town/windsor
+    spending_per_equalized_pupil: 10934.8
+  - entity: town/winhall
+    spending_per_equalized_pupil: 10266.3
+  - entity: town/winooski
+    spending_per_equalized_pupil: 9709.25
+  - entity: town/wolcott
+    spending_per_equalized_pupil: 9458.94
+  - entity: town/woodbury
+    spending_per_equalized_pupil: 10791.75
+  - entity: town/woodford
+    spending_per_equalized_pupil: 8227.53
+  - entity: town/woodstock
+    spending_per_equalized_pupil: 11625.38
+  - entity: town/worcester
+    spending_per_equalized_pupil: 11256.49
+extracted_by: tools/src/cli/tax-history-import.ts (npm run tax-history:import)
+extracted_date: 2026-12-05

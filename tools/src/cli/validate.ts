@@ -420,6 +420,14 @@ function main(): number {
       continue;
     }
 
+    // Pre-FY2020 town education tax rates and spending per pupil (npm run tax-history:import).
+    // Its own schema, unlike the FY2020+ warehouse/tax-rates/ tables below.
+    if (relative.startsWith('warehouse/tax-rates-history/')) {
+      findings.push(...schemaFindings('econ-tax-history', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/tax-rates/')) {
       // The Tax Department's per-town rate and CLA table, written by
       // `npm run tax-rates:import`. It is not a budget record and has no schema

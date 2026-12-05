@@ -1,0 +1,16 @@
+                               2009 Taxes and Tax Rates
+                                             Addison
+                          Education     Education                      Education     Education     Municipal /
+                         Homestead    NonResidential
+                                      Non-Residential     Municipal    Homestead     Residential
+                                                                                   Non-Residential Local Agr
+ Town Name                 Taxes          Taxes            Taxes        Tax Rate      Tax Rate      Tax Rate
+Addison                  1,768,626      1,106,357          686,842       1.5082         1.3988        0.3500
+Bridport                 1,184,176        702,281          515,855       2.0457         2.0307        0.5637
+Bristol                  2,631,037      1,522,768         1,532,477      1.4609         1.6071        0.5621
+  Bristol Police Distr           0              0          288,315           0               0        0.2609
+Ferrisburgh              3,107,166      3,338,170         1,194,164      1.3675         1.4590        0.2622
+Granville                  195,741        344,739          140,011       1.2625         1.3783        0.3458
+Hancock                    255,052        288,860          286,418       1.5335         1.7532        0.8332
+Whiting                    271,244        101,546          190,709       1.4384         1.5978        0.7564
+County Totals            32,651,162     24,328,184        18,896,418

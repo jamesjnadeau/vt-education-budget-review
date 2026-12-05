@@ -1,0 +1,38 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2014
+artifacts:
+  - file: 2014AnnualReport.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2014AnnualReport.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 29068e0ec50a2a3ce68333b77a230fd388ee1ef2886883a97a6e21fbc2f0794a
+    bytes: 17726291
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2014 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2014 rates (the report file year is the fiscal year: it shows the 2013
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The PDF is page scans with no text layer; the tables are
+      read from rendered page images (see read-by-eye.yaml beside it).
+  - file: edu-data-per-pupil-spending-fy2014.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-data-per-pupil-spending-fy2014.xlsx
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 4deddf793d1664b9bb40445592e6c2eac2f662f7751950e504b04b0b187f0e5f
+    bytes: 530200
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: Vermont Agency of Education
+    title: "FY2014 Per Pupil Spending by School Type"
+    document_page: https://education.vermont.gov/accountability-data/financial-reports/per-pupil-spending
+    note: >-
+      Agency of Education workbook; used ONLY for education spending per equalized pupil (the
+      Tax Department does not publish it). Its tax-rate and CLA columns are not read: the Tax
+      Department report beside it is the source for those.

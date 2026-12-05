@@ -1,0 +1,5 @@
+ The homestead base rate remained the same at 1.00. However, starting in tax year 2016, the primary
+ factor for calculating the homestead tax rate became the homestead property yield.  For tax year 2018
+ the homestead property yield is set at $10,220.
+ The nonresidential rate increased to 1.58.  
+

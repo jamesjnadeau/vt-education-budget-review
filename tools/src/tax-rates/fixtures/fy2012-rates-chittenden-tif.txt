@@ -1,0 +1,12 @@
+                             2011 Taxes and Tax Rates
+                                         Chittenden
+                       Education      Education                      Education     Education     Municipal /
+                      Homestead     NonResidential
+                                    Non-Residential     Municipal    Homestead     Residential
+                                                                                 Non-Residential Local Agr
+Town Name               Taxes           Taxes            Taxes        Tax Rate      Tax Rate      Tax Rate
+Bolton                 1,026,262        756,483          602,173       1.3487         1.3674        0.4500
+Burlington            21,231,434     26,513,348        25,870,652      1.3019         1.5441        0.7280
+Milton                 8,252,576      4,167,063         4,453,041      1.1079         1.3226        0.4130
+South Burlington      20,167,404     18,201,400        10,543,540      1.3733         1.4133        0.3831
+County Totals         144,829,377   102,623,349         90,463,093
