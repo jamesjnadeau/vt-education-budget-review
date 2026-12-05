@@ -144,7 +144,9 @@ cases:
       closure also falls at the edge of the 2005-2015 range.
 
   - town: town/granville
-    school: Granville-Hancock Village School (joint contract school, Granville campus)
+    joined_with: [town/hancock]
+    label: Granville-Hancock
+    school: Granville-Hancock Village School (joint contract school)
     closure_vote:
       year: 2009
       citation:
@@ -176,58 +178,20 @@ cases:
     status: proposed
     notes: >-
       Granville and Hancock ran one joint contract school (formed 2004) and closed it
-      together, so the Granville and Hancock cases are one closure event seen from two
-      towns, not two independent cases. The AOE "Closing and Opening Schools"
-      table (April 2014) lists the joint school closed 30-Jun-08, an AOE default date
-      that is ignored. Both town plans say
-      2009 (Granville 2010 plan: "closed in June of 2009"; Hancock 2013 plan: closed its
-      doors in 2009), and Hancock's October 2008 plan still describes the school in the present
-      tense and says Hancock "has considered closing" it, so 2008-09 is used. The Granville plan gives
-      the vote year (2009) but no date. The AOE school list has no entry for the joint
-      school after 2004 and cannot settle it. Granville's population is under 300, so
-      series will be noisy. Merger: Granville-Hancock UUSD (K-12 tuition) approved
-      11 April 2017 (Granville 23-3, Hancock 35-4), fully operational 1 July 2018.
-
-  - town: town/hancock
-    school: Granville-Hancock Village School (joint contract school, Hancock campus)
-    closure_vote:
-      year: 2009
-      citation:
-        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/HancockProposedTownPlanOct_2013.pdf
-        title: Hancock Town Plan (proposed October 2013), Section VIII Education ("the Hancock Village School was closed in 2009")
-        page: "PDF p. 31"
-        retrieved: "2026-12-05"
-    last_year_open: 2008-09
-    last_year_open_citation:
-      url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Granville_Adopted_TownPlan_September_2010.pdf
-      title: Granville Town Plan (adopted September 2010), Town Office section ("The school closed in June of 2009")
-      page: "PDF p. 16"
-      retrieved: "2026-12-05"
-    merger:
-      vote:
-        year: 2017
-        date: "2017-04-11"
-        citation:
-          url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-051617-o1-bethel-rochester-unified-school-district.pdf
-          title: State Board of Education, 16 May 2017, Item O-1 (Bethel-Rochester and related White River Valley mergers)
-          page: "PDF p. 13 (vote tally: Hancock 35-4); p. 2 gives the 11 April 2017 vote date"
-          retrieved: "2026-12-05"
-      effective_fy: 2019
-      citation:
-        url: https://legislature.vermont.gov/assets/Legislative-Reports/edu-legislative-report-act46-merger-activity-2019.pdf
-        title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
-        page: "PDF p. 18 (Granville-Hancock Unified School District, fully operational 07.01.18)"
-        retrieved: "2026-12-05"
-    status: proposed
-    notes: >-
-      Same joint closure as the Granville case; see its notes (the AOE 30-Jun-08 date is
-      a default and is ignored). The Hancock plan says the school "was closed in 2009" but does not
-      state a vote. The Addison Independent (news, a lead only) reports that Hancock
-      voters at the March 2009 town meeting voted 41-24 to dissolve the joint school
-      contract. The vote year 2009 therefore rests on the Granville plan's statement
-      that the towns voted in 2009 plus that lead; a primary Hancock document for the
-      vote is still needed. Hancock's 2022 adopted plan also says the school operated
-      until 2009. Population is under 400, so series will be noisy.
+      together, so this is one case covering two towns (user decision, 2026-12-05):
+      counts are summed across the two towns, giving about 660 residents in 2020
+      (Granville 301, Hancock 359), close to Plymouth and Morgan. The AOE \"Closing and
+      Opening Schools\" table (April 2014) lists the school closed 30-Jun-08, an AOE
+      default date that is ignored. Both town plans say 2009 (Granville 2010 plan: \"closed
+      in June of 2009\"; Hancock 2013 proposed plan, PDF p. 31,
+      https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/HancockProposedTownPlanOct_2013.pdf:
+      \"the Hancock Village School was closed in 2009\"), and Hancock's October 2008 plan still
+      describes the school in the present tense, so 2008-09 is used. The Granville plan gives
+      the vote year (2009) but no date. Hancock's own vote has no primary document yet: only
+      a news lead (Addison Independent, March 2009: Hancock voters 41-24 to dissolve the joint
+      contract), so the vote year rests on the Granville plan plus that lead. Merger:
+      Granville-Hancock UUSD (K-12 tuition) approved 11 April 2017 (Granville 23-3,
+      Hancock 35-4), fully operational 1 July 2018.
 
 recent_closures:
   - town: town/holland

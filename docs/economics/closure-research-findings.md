@@ -12,11 +12,10 @@ Last year open is the school year ending that spring.
 
 | Town | Closure vote | Last year open | Merger (vote, effective FY) | Main citations |
 |---|---|---|---|---|
-| Plymouth | 2009 | 2009-10 | 2017-04-18, FY2019 (Windsor Central) | 2012 town plan (trorc.org); AOE "Closing and Opening Schools" table; State Board item 101817-p2 |
+| Plymouth | 2009 | 2009-10 | 2017-04-18, FY2019 (Windsor Central) | 2012 town plan (trorc.org); State Board item 101817-p2 |
 | Morgan | 2012-03-05 | 2011-12 | none | 2012 town plan p. 20; NCSU business office page |
 | Guildhall | 2015 | 2015-16 | 2017-03-07, FY2019 (NEK Choice) | guildhallvt.org special meeting vote notice |
-| Granville | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2010 town plan; State Board item 051617-o1 |
-| Hancock | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2013 proposed town plan; State Board item 051617-o1 |
+| Granville-Hancock (one case, two towns) | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2010 Granville town plan; 2013 Hancock plan; State Board item 051617-o1 |
 
 Effective FY comes from the AOE January 2019 Act 46 report ("fully operational 07.01.18" is FY2019).
 **AOE closure dates before 2020 are not evidence.** AOE fills in a default date for older closures
@@ -51,11 +50,12 @@ find closed schools, but every date comes from a town plan, vote notice or State
 
 ## Weak points for the three-town launch gate
 
-- Granville and Hancock count as one event, and both have under 400 residents, so their series will
-  be noisy.
-- Guildhall has about two years as a town alone.
-- That leaves Plymouth and Morgan as the cleanest cases. At least three independent cases are needed
-  before launch, so one more is likely needed.
+- Granville and Hancock closed one joint school, so they are analysed as one case (user decision,
+  2026-12-05): about 660 residents in 2020 (301 + 359), the same size as Plymouth and Morgan. Hancock's
+  own vote still has no primary document.
+- Guildhall has about two years as a town alone before it merged.
+- That makes Plymouth, Morgan and Granville-Hancock three independent cases. Guildhall is a fourth
+  that may be dropped. A reserve case (East Haven) would still help if one of the three is rejected.
 
 ## Candidates dropped (no primary document for the vote year)
 

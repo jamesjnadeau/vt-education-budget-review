@@ -225,6 +225,30 @@ Add "Economics" to the site header and footer navigation, linking `/economics/`.
 - **Navigation label.** "Economics", as the user named it, with a plain subtitle on the overview
   page ("What happened to towns that closed their school").
 
+## Added after approval (user decision, 2026-12-05)
+
+- **Granville and Hancock are one case.** They closed one shared school as a single event, and each
+  town alone has under 400 residents. The case is analysed as one combined area (about 660
+  residents in 2020), recorded in the registry as `town: town/granville`, `joined_with:
+  [town/hancock]`, `label: Granville-Hancock`.
+- **How a combined case is computed (agent's calls).**
+  - Counts (population, age bands, housing units, seasonal homes, people in poverty, business
+    registrations, establishments) are summed across the towns.
+  - Shares and rates (under-18 share, poverty rate, seasonal share) are recomputed from the sums.
+  - ACS margins of error on a sum are the square root of the sum of the squared margins.
+  - Median household income and the Gini index cannot be summed. Their combined values are derived
+    from the summed income brackets (ACS B19001, 2000 SF3 P052) with the median found by linear
+    interpolation inside the bracket. If a vintage can't support that, the page shows each town's
+    own median and says why.
+  - Education tax rates are shown as the average of the two towns' equalized rates weighted by
+    equalized grand list, with each town's own line shown as well.
+  - Matching uses the combined 2000 features and excludes both towns from the pool.
+- **Cases for the launch gate.** A case is one closure event. With Granville-Hancock merged, the
+  proposed list is Plymouth, Morgan, Granville-Hancock and Guildhall, so three cases are already
+  proposed. Guildhall has only about two town-alone years and may be dropped.
+- **AOE closure dates before 2020 are defaults** and are never used as evidence (user
+  correction).
+
 ## Left to the builder
 
 - Exact age bands, matching method and comparison-town count within 3–5.

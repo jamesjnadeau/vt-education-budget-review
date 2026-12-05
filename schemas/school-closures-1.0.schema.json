@@ -80,6 +80,18 @@
       "required": ["town", "school", "closure_vote", "last_year_open", "merger", "status", "notes"],
       "properties": {
         "town": { "$ref": "#/$defs/town" },
+        "joined_with": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/town" },
+          "description": "Other towns analysed together with `town` as one case, because they closed one shared school as a single event. Counts are summed across the towns; shares are recomputed from the sums. Optional."
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Display name for a case that covers more than one town (for example Granville-Hancock). Optional."
+        },
         "school": { "type": "string", "minLength": 1 },
         "closure_vote": {
           "$ref": "#/$defs/datedCitation",

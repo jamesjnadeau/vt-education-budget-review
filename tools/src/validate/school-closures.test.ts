@@ -113,6 +113,18 @@ describe('school-closures schema', () => {
     expect(validateAgainst('school-closures', validDoc({ cases: [validCase({ merger })] }))).toEqual([]);
   });
 
+  it('accepts a case that covers more than one town (joined_with and label)', () => {
+    const c = validCase({ joined_with: ['town/hancock'], label: 'Granville-Hancock' });
+    expect(validateAgainst('school-closures', validDoc({ cases: [c] }))).toEqual([]);
+  });
+
+  it('rejects an empty joined_with, a repeated town in it, and a non-town slug', () => {
+    for (const joined of [[], ['town/hancock', 'town/hancock'], ['hancock']]) {
+      const doc = validDoc({ cases: [validCase({ joined_with: joined })] });
+      expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+    }
+  });
+
   it('rejects a recent closure with no citation', () => {
     const doc = validDoc({
       recent_closures: [{ town: 'town/roxbury', school: 'Roxbury Village School', year: 2024 }],
@@ -153,6 +165,30 @@ describe('schoolClosuresFindings (registry references)', () => {
     const doc = validDoc({ cases: [validCase({ status: 'maybe' })] });
     const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
     expect(findings.some((f) => f.rule === 'schema:school-closures' && f.severity === 'error')).toBe(true);
+  });
+
+  it('flags a joined_with town that is not in the registry', () => {
+    const doc = validDoc({ cases: [validCase({ joined_with: ['town/atlantis'] })] });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings.map((f) => f.rule)).toEqual(['registry-reference']);
+  });
+
+  it('flags a town that is joined into one case and has its own case', () => {
+    const reg = new Map(registry).set('town/hancock', { slug: 'town/hancock' } as RegistryEntity);
+    const doc = validDoc({
+      cases: [
+        validCase({ joined_with: ['town/hancock'] }),
+        validCase({ town: 'town/hancock', school: 'Other' }),
+      ],
+    });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', reg);
+    expect(findings.map((f) => f.rule)).toContain('school-closures-duplicate-town');
+  });
+
+  it('flags a case that is joined with itself', () => {
+    const doc = validDoc({ cases: [validCase({ joined_with: ['town/plymouth'] })] });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings.map((f) => f.rule)).toContain('school-closures-duplicate-town');
   });
 
   it('flags the same town listed twice in cases', () => {

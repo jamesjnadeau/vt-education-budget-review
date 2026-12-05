@@ -122,8 +122,8 @@ export function correctionsFindings(
  * without writing a file. Every `town` slug (in `cases` and in
  * `recent_closures`) must be a real registry entity: `checkRegistryRefs` walks
  * every string and flags any entity-shaped one that does not resolve, which is
- * exactly the rule needed here. A town listed twice in `cases` would collide on
- * its page slug, so that is its own finding.
+ * exactly the rule needed here. A town listed twice in `cases` (as `town` or in
+ * `joined_with`) would collide on its page slug, so that is its own finding.
  */
 export function schoolClosuresFindings(
   data: unknown,
@@ -138,17 +138,23 @@ export function schoolClosuresFindings(
   const cases = (data as { cases?: unknown } | null)?.cases;
   if (Array.isArray(cases)) {
     const seen = new Set<string>();
-    for (const c of cases as Array<{ town?: unknown }>) {
-      if (typeof c?.town !== 'string') continue;
-      if (seen.has(c.town)) {
-        findings.push({
-          severity: 'error',
-          file,
-          rule: 'school-closures-duplicate-town',
-          message: `"${c.town}" appears in more than one case. Each town gets one case page.`,
-        });
+    for (const c of cases as Array<{ town?: unknown; joined_with?: unknown }>) {
+      const towns: string[] = [];
+      if (typeof c?.town === 'string') towns.push(c.town);
+      if (Array.isArray(c?.joined_with)) {
+        for (const t of c.joined_with) if (typeof t === 'string') towns.push(t);
       }
-      seen.add(c.town);
+      for (const town of towns) {
+        if (seen.has(town)) {
+          findings.push({
+            severity: 'error',
+            file,
+            rule: 'school-closures-duplicate-town',
+            message: `"${town}" appears in more than one case, or twice in one. Each town belongs to one case.`,
+          });
+        }
+        seen.add(town);
+      }
     }
   }
   return findings;

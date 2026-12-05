@@ -55,6 +55,13 @@
 
 ---
 
+## Amendments after approval (2026-12-05)
+
+- A case may cover several towns (`joined_with`, `label` in `registry/school-closures.yaml`). Granville-Hancock is one case. Everywhere a task says "town", read "case area": the sum over `town` and `joined_with`. Rules for summing, margins of error, medians, Gini and tax are in the spec section "Added after approval". Task 10 matching uses combined features, and Task 12 series build combined lines (counts summed, shares recomputed, ACS margin = root of summed squares). Add tests for these to Task 12: a two-town case's population equals the sum, its share equals sum-of-numerators over sum-of-denominators, and its margin is the root of summed squares.
+- AOE closure dates before 2020 are default dates and are never used as evidence.
+- Task 1 found Department of Labor town-level covered employment (2000–2025), so the optional `--dol` step in Task 7 is on. It covers 248 areas, so a town with no row is a gap.
+- Task 1 found renamed towns (Ferrisburg→Ferrisburgh, Alburg→Alburgh, Enosburg→Enosburgh). Task 3's geoid join must map them, with a test.
+
 ## Phase 0 — Research (no product code)
 
 ### Task 1: Source reachability survey
