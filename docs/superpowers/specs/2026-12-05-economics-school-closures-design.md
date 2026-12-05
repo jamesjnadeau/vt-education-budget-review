@@ -1,6 +1,6 @@
 # Economics: what happened to towns that closed their school (design)
 
-Date: 2026-12-05. Size: project. Status: awaiting approval.
+Date: 2026-12-05. Size: project. Status: approved 2026-12-05.
 
 ## Intent
 
