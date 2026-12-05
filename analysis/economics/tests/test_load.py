@@ -56,6 +56,8 @@ def test_tax_reads_history_and_current_and_tolerates_gaps(root):
     a = row(df, entity="town/alpha", year=2010)
     assert a["homestead_rate"] == 1.5082 and a["cla"] == 0.9198 and a["read_by_eye"] is False
     assert a["source"] == "tax-rates-history"
+    # the year's statewide base rates travel with each row: homestead per town, nonresidential from the year's header
+    assert a["statewide_base_rate"] == 0.87 and a["statewide_base_nonres_rate"] == 1.36
     b = row(df, entity="town/beta", year=2010)
     assert b["read_by_eye"] is True
     assert b["spending_per_equalized_pupil"] is None

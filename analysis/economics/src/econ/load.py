@@ -32,9 +32,12 @@ def repo_root() -> Path:
     return Path(__file__).resolve().parents[4]
 
 
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)  # the C loader is ~10x faster on the big warehouse files
+
+
 def _read_yaml(path: Path) -> Any:
     with path.open("r", encoding="utf-8") as fh:
-        return yaml.safe_load(fh)
+        return yaml.load(fh, Loader=_YAML_LOADER)  # noqa: S506  (a safe loader)
 
 
 def _root(root: Path | None) -> Path:
@@ -177,6 +180,7 @@ _TAX_SCHEMA = {
     "active_tif": pl.Boolean,
     "spending_per_equalized_pupil": pl.Float64,
     "statewide_base_rate": pl.Float64,
+    "statewide_base_nonres_rate": pl.Float64,
     "read_by_eye": pl.Boolean,
     "gap_reason": pl.Utf8,
     "spending_gap_reason": pl.Utf8,
@@ -223,6 +227,7 @@ def _tax_history_rows(root: Path) -> list[dict[str, Any]]:
     for path in sorted((root / "warehouse" / "tax-rates-history").glob("fy*.yaml")):
         doc = _read_yaml(path)
         year = int(doc["fiscal_year"])
+        base_nonres = (doc.get("statewide_base") or {}).get("nonresidential_rate")
         year_rates_gap: str | None = None
         year_spend_gap: str | None = None
         towns_rates_gap: dict[str, str] = {}
@@ -260,6 +265,7 @@ def _tax_history_rows(root: Path) -> list[dict[str, Any]]:
                     "active_tif": t.get("active_tif"),
                     "spending_per_equalized_pupil": spend,
                     "statewide_base_rate": t.get("statewide_base_rate"),
+                    "statewide_base_nonres_rate": base_nonres,
                     "read_by_eye": bool(t.get("read_by_eye", False)),
                     "gap_reason": None,
                     "spending_gap_reason": (
@@ -287,6 +293,7 @@ def _tax_history_rows(root: Path) -> list[dict[str, Any]]:
                     "active_tif": None,
                     "spending_per_equalized_pupil": s.get("spending_per_equalized_pupil"),
                     "statewide_base_rate": None,
+                    "statewide_base_nonres_rate": None,
                     "read_by_eye": False,
                     "gap_reason": towns_rates_gap.get(s["entity"]) or year_rates_gap or "no Tax Department row",
                     "spending_gap_reason": None,
@@ -334,6 +341,7 @@ def _tax_current_rows(root: Path, names: dict[str, str]) -> tuple[list[dict[str,
                     "active_tif": None,
                     "spending_per_equalized_pupil": None,
                     "statewide_base_rate": None,
+                    "statewide_base_nonres_rate": None,
                     "read_by_eye": False,
                     "gap_reason": None,
                     "spending_gap_reason": None,
@@ -717,3 +725,55 @@ def _check_placement(p: dict[str, Any]) -> None:
             raise ValueError(f"{where}: a user statement is only verified: true when documents back it")
     else:
         raise ValueError(f"{where}: basis must be town_plan or user_statement, got {basis!r}")
+
+
+# --- series inputs that are not long frames ------------------------------------
+
+
+def sos_coverage(root: Path | None = None) -> dict[str, Any]:
+    """Which years each Secretary of State file group covers, and why, from the warehouse header.
+
+    ``{group: {"formed": (first, last), "ended": (first, last), "basis": str}}``. Empty while
+    the file does not exist. A year outside the range is a gap, not a zero.
+    """
+    path = _root(root) / "warehouse" / "business" / "sos-town.yaml"
+    if not path.exists():
+        return {}
+    doc = _read_yaml(path)
+    out: dict[str, Any] = {}
+    for group, body in (doc.get("file_groups") or {}).items():
+        cov = body.get("coverage") or {}
+        out[group] = {
+            kind: (int(cov[kind]["first_year"]), int(cov[kind]["last_year"]))
+            for kind in ("formed", "ended")
+            if cov.get(kind)
+        }
+        out[group]["basis"] = body.get("coverage_basis")
+    return out
+
+
+def dol_missing_years(root: Path | None = None) -> dict[str, list[int]]:
+    """Years inside the DOL file's span for which a town has no row at all (a gap, never 0)."""
+    doc = _read_yaml(_root(root) / "warehouse" / "business" / "dol-qcew-town.yaml")
+    return {t["entity"]: [int(y) for y in (t.get("missing_years") or [])] for t in doc["towns"]}
+
+
+def income_brackets(root: Path | None = None) -> dict[str, Any]:
+    """Household income brackets by town and period (2000 SF3 P052, ACS B19001).
+
+    ``{"bounds": [{lower, upper}, ...], "towns": {entity: {"decennial_2000": [counts] | None,
+    "acs": {year: [counts]}}}}``. The 16 counts follow ``bounds``. ACS counts are the
+    estimates only; a combined median needs no margin here.
+    """
+    doc = _read_yaml(_root(root) / "warehouse" / "census" / "income-brackets-town.yaml")
+    towns: dict[str, Any] = {}
+    for t in doc["towns"]:
+        dec = t.get("decennial_2000")
+        towns[t["entity"]] = {
+            "decennial_2000": list(dec["brackets"]) if dec and dec.get("brackets") is not None else None,
+            "acs": {
+                int(y): [b["estimate"] if isinstance(b, dict) else b for b in v["brackets"]]
+                for y, v in (t.get("acs") or {}).items()
+            },
+        }
+    return {"bounds": doc["bracket_bounds"], "towns": towns}

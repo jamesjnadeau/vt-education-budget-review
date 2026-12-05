@@ -689,18 +689,23 @@ def build_document(
         },
         "cases": out_cases,
     }
-    inputs = [
+    inputs = input_files(base, placements_path, decisions_path)
+    return doc, inputs
+
+
+def input_files(base: Path, placements_file: Path | None = None, decisions_file: Path | None = None) -> list[Path]:
+    """Every file a match run reads. `econ series` pins these too: its provenance record covers both outputs."""
+    return [
         base / "warehouse/census/decennial-town.yaml",
         base / "registry/school-closures.yaml",
         base / "registry/entities/town.json",
         base / "registry/entities/school.json",
         base / "derived/school-municipality/vt-school-municipality.yaml",
-        enr_path,
-        adj_path,
-        placements_path,
-        decisions_path,
+        load.enrollment_path(base),
+        ADJACENCY_FILE,
+        Path(placements_file) if placements_file is not None else load.PLACEMENTS_FILE,
+        Path(decisions_file) if decisions_file is not None else decisions_mod.DECISIONS_FILE,
     ]
-    return doc, inputs
 
 
 def _data_ref(path: Path) -> str:

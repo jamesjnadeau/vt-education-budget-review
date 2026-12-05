@@ -63,6 +63,45 @@
 - Tax Department over AOE (user decision): Task 6 takes rates, CLA and grand list from Tax Department reports only. AOE workbooks feed spending per equalized pupil only. For the Tax Department years that are scanned images (FY2007–FY2009, and the FY2014 tables), read the rows for the case and comparison towns from rendered page images (`pdftoppm`), have the parser test pin each hand-read value, and mark them `read_by_eye: true` in the warehouse. Where that isn't done, the year is a gap. Never fill from AOE.
 - Task 1 found renamed towns (Ferrisburg→Ferrisburgh, Alburg→Alburgh, Enosburg→Enosburgh). Task 3's geoid join must map them, with a test.
 
+### Task 12 build amendments (2026-12-05)
+
+What the built `derived/economics/series.yaml` adds to or changes in the Task 12 interface. Method in
+`docs/economics/series-method.md`; schema `schemas/econ-series-1.0.schema.json`.
+
+- **Top level:** `schema_version`, `method` (templates, before/after rule, tax notes), `groups` (people, money, businesses,
+  taxes), `measure_order`, `cases`. Only cases approved in `comparisons.yaml` (and the registry).
+- **Case:** plan fields plus `case_id`, `label`, `towns`, `status`/`approved_*`, `names`, `comparison_details` (rank,
+  distance, `selection`, override fields, `school_evidence.status` = `documented | user_statement_unverified | none`,
+  `pool_check.warning`), `pool_check_warnings`, `comparison_window`. Events carry `label` (and `school_year` for
+  `last_year_open`, whose `year` is the year that school year ends in).
+- **Window:** `{before_start, closure, closure_vote, merger_effective, town_alone_end, town_alone_last_year, latest_data_year}`.
+  `town_alone_end` is the plan's value (merger first fiscal year, or the latest data year with no merger);
+  `town_alone_last_year` is the last year counted as town alone (one less than the merger year).
+- **Measures** (26, not the plan's 14): `population` (census), `pep`, `under18_share`, five age-band shares
+  (`age_under5` ... `age_65plus`) instead of one `age_bands`, `seasonal_share` (census) and `seasonal_share_acs`,
+  `median_income`, `poverty_rate`, `gini`, `zbp_establishments`, DOL `dol_employment` / `dol_establishments` and their
+  `_private` variants, five SoS measures (`sos_formed`, `sos_ended`, `sos_ended_administrative`, `sos_assumed_formed`,
+  `sos_assumed_ended`), `tax_homestead_rel`, `tax_nonres_rel`, `spending_per_pupil`. Shares and rates are percent.
+- **Per measure:** `title`, `group`, `unit` (`count | share | dollars | index | rate`), `unit_label`, `precision`, `survey`,
+  `x_range`, `source_keys`, `notes` (includes the Whiting flag note), `case_line` (key of the case's line in `lines`, or
+  null when a combined case has no combined line), `lines` (case line + comparison towns), `parts` (each town of a
+  combined case, for median income, Gini, tax and spending), `comparison_median` (`{year, value, n}`; null below three
+  towns), `changes`, `reading`, `has_values`. Points are `{year, value, moe, gap_reason}` plus `basis`, `period_start`
+  (ACS), `method` / `rough` where they apply.
+- **Changes:** one per subject (the case line, or each part when there is no combined line): `y0`, `y1`, `case_change`,
+  `comparison_median_change`, `comparison_n`, `difference` (only for a reading that is a change; never called an
+  effect), `kind` (`change | cant_tell | not_enough`), `reading`. `measures[].reading` joins them, saying a repeated
+  sentence once.
+- **Before and after years** are per measure, by when each figure is taken (see the method doc); the comparison change is
+  the median of the comparison towns' own changes.
+- **Tax index** is a gap from FY2021 (no statewide base held after FY2020); FY2020 takes its CLA from the Tax
+  Department's rate listing, not the annual report (the two are one year out of step, see the method doc).
+- **Files:** `income.py` (median from brackets ported from `income-median.ts`, margins of sums and shares), `load.py`
+  gained `sos_coverage`, `dol_missing_years`, `income_brackets` and a `statewide_base_nonres_rate` column in `tax()`,
+  and reads YAML with the C loader. `provenance.yaml` is one record for both outputs: `output_file` stays
+  `comparisons.yaml`, `outputs` lists `comparisons.yaml` then `series.yaml`, inputs are the union of what `econ match`
+  and `econ series` read. Run `econ match` then `econ series`.
+
 ## Phase 0 — Research (no product code)
 
 ### Task 1: Source reachability survey
@@ -257,13 +296,13 @@ Readings come only from these templates (fill-ins in braces), chosen by `reading
 - `"The change in {town} is inside the survey's margin of error, so we can't tell if it really changed."`
 - `"There are not enough years of data after the closure to compare."`
 
-- [ ] **Step 1: Failing tests:**
+- [x] **Step 1: Failing tests:**
   - town with no merger: `events` lacks merger kinds and `town_alone_end` = latest data year (Review Focus 5);
   - merger vote before closure vote: events sorted by year, `town_alone_end` = merger effective year;
   - ACS estimates whose MOE intervals overlap → second template, never the first;
   - a business count series never yields a percentage string (assert no `%` in any reading);
   - a gap year stays `value: null` with its `gap_reason`.
-- [ ] **Steps 2–4:** FAIL → implement → PASS; `uv run econ series`; `npm run validate` clean.
+- [x] **Steps 2–4:** FAIL → implement → PASS; `uv run econ series`; `npm run validate` clean.
 - [ ] **Step 5:** Commit: `git commit -m "analysis: per-case series and plain-language readings"`
 
 ---

@@ -2,8 +2,8 @@ schema_version: '1.0'
 kind: derived
 entity: source/vt-budget-pipeline
 derivation:
-  algorithm: economics/comparison-towns
-  algorithm_version: 1.1.0
+  algorithm: economics/comparison-towns+series
+  algorithm_version: 1.0.0
   engine: null
   inputs:
   - ref: analysis/economics/src/econ/data/school-placements.yaml
@@ -15,6 +15,9 @@ derivation:
   - ref: analysis/economics/src/econ/data/vt-county-adjacency.yaml
     pinned_by: sha256
     pin: ca9d74453b0a6ff529655d6896700845c7073af39d2bec9576077c2c3d45c7e7
+  - ref: derived/economics/comparisons.yaml
+    pinned_by: sha256
+    pin: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
   - ref: derived/school-municipality/vt-school-municipality.yaml
     pinned_by: sha256
     pin: 46d9ae75123f428b6d1f44dfc117bde20b47152f3b40e5fc03bb125a827fb483
@@ -30,16 +33,123 @@ derivation:
   - ref: registry/school-closures.yaml
     pinned_by: sha256
     pin: 6d343caa3bb26805be8a0b06352e28f785f5ad7ad19764900a55fbb8904515a4
+  - ref: warehouse/business/dol-qcew-town.yaml
+    pinned_by: sha256
+    pin: 6c9b2c88b7b4af55ce75e7263729b13c4bff6cf14af78218aed83fb7163cdc86
+  - ref: warehouse/business/sos-town.yaml
+    pinned_by: sha256
+    pin: 267b3bd36372af2399b20c13dab379dd82ab89182847b62d2b2291b67008d51e
+  - ref: warehouse/business/zbp-town.yaml
+    pinned_by: sha256
+    pin: 03d1b399fb16b8e1cb15459bafb37d6d66218b118ca34ed91d6b7818e1e63f10
+  - ref: warehouse/census/acs5-town.yaml
+    pinned_by: sha256
+    pin: b88138a762f2fdc384e2461751ffba42611df482234e520f3a362ad22a932430
   - ref: warehouse/census/decennial-town.yaml
     pinned_by: sha256
     pin: b029a397c29992923d323c0ff9a26c40ed942aa05174c5e0fd6337c60ce2dddc
+  - ref: warehouse/census/income-brackets-town.yaml
+    pinned_by: sha256
+    pin: cb97cff9a7ca0b76ae017590d01385474af4e6e78ef0c009da8c1029eb6eb63f
+  - ref: warehouse/census/pep-town-yearly.yaml
+    pinned_by: sha256
+    pin: 0dc56d58431a20b03f382bead2e6c25177961f898be00f7b65ab14f111feb26d
+  - ref: warehouse/tax-rates-history/fy2005.yaml
+    pinned_by: sha256
+    pin: e857de4411962db55e03356e15a81c34d6ab9f268cc1546312c3cd169c68696c
+  - ref: warehouse/tax-rates-history/fy2006.yaml
+    pinned_by: sha256
+    pin: 69e0ad1d86527cf57506e16c46223762826bdabc174ffc0bdb4c05c00da8990b
+  - ref: warehouse/tax-rates-history/fy2007.yaml
+    pinned_by: sha256
+    pin: 9bdec92c56935fb69d5277a5e06a528b0b66ba5be78e6faac90bcebee2a89326
+  - ref: warehouse/tax-rates-history/fy2008.yaml
+    pinned_by: sha256
+    pin: 1ebd26bbe779236ef6097fd325321de8d198e5093fa7b8e794896f90f763c00e
+  - ref: warehouse/tax-rates-history/fy2009.yaml
+    pinned_by: sha256
+    pin: 51afecc25bc2619ec128e7e9e1573d4a38e35ad4b07e585f1967ddad331c9795
+  - ref: warehouse/tax-rates-history/fy2010.yaml
+    pinned_by: sha256
+    pin: 7a599107231dc9f850295aeae3aeab8bc896b65f9ce91aa521ad237867a02d6e
+  - ref: warehouse/tax-rates-history/fy2011.yaml
+    pinned_by: sha256
+    pin: 8f9242ae3466bf4782507f9b6e2618c1bb391c954c40f41371814052b6f646eb
+  - ref: warehouse/tax-rates-history/fy2012.yaml
+    pinned_by: sha256
+    pin: e59030eac7cc55509aaceac51c57f0726845d23d9b925c704453a6cd757c566b
+  - ref: warehouse/tax-rates-history/fy2013.yaml
+    pinned_by: sha256
+    pin: 56be40314d05e7927a440b75a3294cb61da5675fc4a1645ad2a6c57926a7753e
+  - ref: warehouse/tax-rates-history/fy2014.yaml
+    pinned_by: sha256
+    pin: 0542c67b05e51d947e65fbe913a682115c1a0c08e255fddcf00957a90f9663ed
+  - ref: warehouse/tax-rates-history/fy2015.yaml
+    pinned_by: sha256
+    pin: a9362b527fd80d047d535480a0b732d751b936bc08181bce174811db7156fd29
+  - ref: warehouse/tax-rates-history/fy2016.yaml
+    pinned_by: sha256
+    pin: 2c1931b3e5469a01738fe998cb9ba222cdd941dca3ff522ec20248f67b2c0dd7
+  - ref: warehouse/tax-rates-history/fy2017.yaml
+    pinned_by: sha256
+    pin: 7c78214a90b22989f4b61e097d2ebb370e53268ff24a6b022fce1b4b5f64e643
+  - ref: warehouse/tax-rates-history/fy2018.yaml
+    pinned_by: sha256
+    pin: 9219afe6557cdc22cb4f721bf819efbc4c01dfa9b4045f0e16f1a3461e0feb74
+  - ref: warehouse/tax-rates-history/fy2019.yaml
+    pinned_by: sha256
+    pin: e33f421aa2d455e7a6886ebdf007ade64ce24408bf0449cdeba6e2a9a2225382
+  - ref: warehouse/tax-rates-history/fy2020.yaml
+    pinned_by: sha256
+    pin: c33073d2da9110e5a210f222d64d303b56bf8b619aa9e18cd2e4d116cbf96448
+  - ref: warehouse/tax-rates/fy2020.yaml
+    pinned_by: sha256
+    pin: c5ee869751aba98d3fd6ea91b5b15a676e7e16667bedd393371d95fa849a4cd8
+  - ref: warehouse/tax-rates/fy2021.yaml
+    pinned_by: sha256
+    pin: 633d0e91ab9048a8b74c4975b62406606a89bfd81b7bd7cac5944fa7317c052f
+  - ref: warehouse/tax-rates/fy2022.yaml
+    pinned_by: sha256
+    pin: 55490c21a0d585b2b9549182ef280d200dc4eb339cccd5669a48a4e10ea6d522
+  - ref: warehouse/tax-rates/fy2023.yaml
+    pinned_by: sha256
+    pin: 77776885f33469a36db45910f95a0a3f6ef3b5d65578eedc4db617ad2b772311
+  - ref: warehouse/tax-rates/fy2024.yaml
+    pinned_by: sha256
+    pin: 22055c9a863fcbead0afc3b2ec185a5527c8a4d1c4657a3053ac51742273cc3c
+  - ref: warehouse/tax-rates/fy2025.yaml
+    pinned_by: sha256
+    pin: 35cffc35b00f19badae47b26e1b049e0db1c5c9a7e7e030dead081362add48ad
+  - ref: warehouse/tax-rates/fy2026.yaml
+    pinned_by: sha256
+    pin: 9039243e6e1ae59cab9142788d1a96143a898b2ee6bb118524b5da90af0d65ff
+  - ref: warehouse/tax-rates/fy2027.yaml
+    pinned_by: sha256
+    pin: 5b05b02fefee07ccd1d024a8bc1b69d94f1bb70c172031a2e559058244d534ce
   parameters:
-    k: 5
-    reserves: 5
-    k_min: 3
-    feature_year: 2000
-    pool_check_factor: 3
-  run_id: 2026-12-05T17:00:03.107Z/eaf989
-  run_by: uv run econ match
+    comparison_towns:
+      algorithm: economics/comparison-towns
+      algorithm_version: 1.1.0
+      run_by: uv run econ match
+    series:
+      algorithm: economics/series
+      algorithm_version: 1.0.0
+      k_min: 3
+      first_year: 2000
+      act127_fy: 2026
+      cases:
+      - town/plymouth
+      - town/morgan
+      - town/granville
+  run_id: 2026-12-05T17:42:33.598Z/eaf989
+  run_by: uv run econ series
   output_file: comparisons.yaml
   output_sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
+  outputs:
+  - file: comparisons.yaml
+    sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
+  - file: series.yaml
+    sha256: 1089f4ae1d81afd3f7962a3f1de221f213d0d5597cb0ee1e25dfd04b3cd66a39
+  note: One record for both files in this directory. comparisons.yaml was written by `uv run econ match`;
+    series.yaml by `uv run econ series`, which reads comparisons.yaml (pinned under inputs) and must be
+    rerun after every `econ match`.

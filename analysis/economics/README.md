@@ -17,6 +17,8 @@ uv sync                                     # create .venv from uv.lock
 uv run pytest                               # tests (use tiny fixtures in tests/fixtures/)
 uv run econ match                           # derived/economics/comparisons.yaml + provenance.yaml
 uv run econ match --check                   # recompute and compare; writes nothing, exit 1 if stale
+uv run econ series                          # derived/economics/series.yaml + provenance.yaml (run after `econ match`)
+uv run econ series --check                  # series text, input pins and output hashes; exit 1 if stale
 
 cd ../.. && npm run validate               # schema + provenance checks on the outputs
 ```
@@ -30,6 +32,9 @@ Always commit a changed `derived/economics/*.yaml` together with its
 |---|---|
 | `src/econ/load.py` | Loaders: long-format frames with `entity` and `year` (`decennial`, `acs`, `pep`, `tax`, `zbp`, `dol`, `sos`, `closures`, plus `enrollment` and `schools` for matching) |
 | `src/econ/match.py` | Comparison-town matching (`econ match`) |
+| `src/econ/series.py` | Per-case series, comparison medians, before/after changes, readings (`econ series`; method in `docs/economics/series-method.md`) |
+| `src/econ/readings.py` | The three plain-language sentence templates and the margin-of-error rule that picks one |
+| `src/econ/income.py` | Median household income from summed income brackets (port of `income-median.ts`), margins of sums and shares |
 | `src/econ/provenance.py` | `provenance.write(...)`: input sha256 pins, run command, output hashes |
 | `src/econ/decisions.py` | Reads and checks the user's overrides, and applies them to a ranking |
 | `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited), `town-decisions.yaml` (the user's overrides) |
@@ -92,3 +97,13 @@ what it says and the file's `sha256`, then rerun `uv run econ match`.
   it a town with nothing is 0. It returns an empty frame with the same columns if
   `warehouse/business/sos-town.yaml` does not exist.
 - Closure cases with `joined_with` list every town; `case_id` is the primary town slug.
+
+## Per-case series (`econ series`)
+
+Reads `derived/economics/comparisons.yaml` (only `status: approved` cases) and the warehouse, writes
+`derived/economics/series.yaml`. `derived/economics/provenance.yaml` is one record for both outputs
+(`comparisons.yaml` first, then `series.yaml`) and pins the inputs of `match` and `series`, so run
+`uv run econ match` and then `uv run econ series`; a rerun of `match` alone leaves a record that
+`econ series --check` reports as stale. Combined cases (Granville-Hancock) are summed as described in the method
+doc; Gini and spending per pupil have no combined line. Readings come only from the three templates in
+`readings.py`; no reading has a percent sign. Every null value has a `gap_reason`.
