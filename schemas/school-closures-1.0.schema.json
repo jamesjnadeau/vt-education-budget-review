@@ -49,6 +49,11 @@
       "required": ["year", "citation"],
       "properties": {
         "year": { "$ref": "#/$defs/year" },
+        "date": {
+          "type": "string",
+          "format": "date",
+          "description": "The full vote date (YYYY-MM-DD), when the cited document states it. Optional: omit rather than guess."
+        },
         "citation": { "$ref": "#/$defs/citation" }
       }
     },

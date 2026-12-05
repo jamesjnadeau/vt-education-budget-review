@@ -97,6 +97,22 @@ describe('school-closures schema', () => {
     expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
   });
 
+  it('accepts an optional full vote date and rejects a malformed one', () => {
+    const ok = validCase({ closure_vote: { year: 2012, date: '2012-03-05', citation: citation() } });
+    expect(validateAgainst('school-closures', validDoc({ cases: [ok] }))).toEqual([]);
+    const bad = validCase({ closure_vote: { year: 2012, date: 'March 2012', citation: citation() } });
+    expect(validateAgainst('school-closures', validDoc({ cases: [bad] })).length).toBeGreaterThan(0);
+  });
+
+  it('accepts a merger vote date', () => {
+    const merger = {
+      vote: { year: 2017, date: '2017-04-18', citation: citation() },
+      effective_fy: 2019,
+      citation: citation(),
+    };
+    expect(validateAgainst('school-closures', validDoc({ cases: [validCase({ merger })] }))).toEqual([]);
+  });
+
   it('rejects a recent closure with no citation', () => {
     const doc = validDoc({
       recent_closures: [{ town: 'town/roxbury', school: 'Roxbury Village School', year: 2024 }],
