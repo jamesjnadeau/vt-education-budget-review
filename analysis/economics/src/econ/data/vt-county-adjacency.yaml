@@ -1,0 +1,29 @@
+# Vermont counties that share a border with each other, for the comparison-town pool
+# ("same or an adjacent county").
+#
+# Source: US Census Bureau county adjacency file (Vermont-to-Vermont pairs only; the
+# New Hampshire, New York, Massachusetts and Quebec neighbours are dropped).
+#   https://www2.census.gov/geo/docs/reference/county_adjacency.txt
+#   retrieved 2026-12-05, sha256 b6df774db9ad5b94c47036379e207dd4622e46ef22c01ca2b7603453a4901014
+# Every pair below is the Census file's, nothing added or removed (the pairs I could
+# confirm from the map by hand are the obvious ones; Addison-Orange is a short corner
+# boundary taken on the Census file's word, and Grand Isle's neighbours are the
+# counties across Lake Champlain, which the Census file counts).
+# The list is symmetric (tests/test_match.py checks it) and uses the county names that
+# tools/src/census/county.ts gives the three-digit FIPS code in a town's GEOID.
+schema_version: "1.0"
+adjacent:
+  Addison: [Chittenden, Orange, Rutland, Washington, Windsor]
+  Bennington: [Rutland, Windham, Windsor]
+  Caledonia: [Essex, Lamoille, Orange, Orleans, Washington]
+  Chittenden: [Addison, Franklin, Grand Isle, Lamoille, Washington]
+  Essex: [Caledonia, Orleans]
+  Franklin: [Chittenden, Grand Isle, Lamoille, Orleans]
+  Grand Isle: [Chittenden, Franklin]
+  Lamoille: [Caledonia, Chittenden, Franklin, Orleans, Washington]
+  Orange: [Addison, Caledonia, Washington, Windsor]
+  Orleans: [Caledonia, Essex, Franklin, Lamoille]
+  Rutland: [Addison, Bennington, Windsor]
+  Washington: [Addison, Caledonia, Chittenden, Lamoille, Orange]
+  Windham: [Bennington, Windsor]
+  Windsor: [Addison, Bennington, Orange, Rutland, Windham]

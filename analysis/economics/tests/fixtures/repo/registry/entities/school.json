@@ -1,0 +1,5 @@
+{"schema_version":"1.0","entity_type":"school","synced_from":"fixture","records":[
+ {"slug":"school/alpha-elementary","name":"Alpha Elementary","type":"school","aoe_org_id":"PS001","grade_span_class":"elementary","effective_to":null},
+ {"slug":"school/gamma-union","name":"Gamma Union","type":"school","aoe_org_id":"PS002","grade_span_class":"elementary_middle","effective_to":null},
+ {"slug":"school/zeta-school","name":"Zeta School","type":"school","aoe_org_id":"PS003","grade_span_class":"elementary","effective_to":"2026-06-30"}
+]}

@@ -458,6 +458,7 @@ def dol(root: Path | None = None) -> pl.DataFrame:
 _SOS_SCHEMA = {
     "entity": pl.Utf8,
     "year": pl.Int64,
+    "group": pl.Utf8,
     "formed": pl.Int64,
     "ended": pl.Int64,
     "ended_administrative": pl.Int64,
@@ -465,12 +466,15 @@ _SOS_SCHEMA = {
 
 
 def sos(root: Path | None = None) -> pl.DataFrame:
-    """Secretary of State business formations and terminations by town and year.
+    """Secretary of State registrations formed and ended, by town, year and file group.
 
-    `warehouse/business/sos-town.yaml` is written by a separate importer and may
-    not exist yet; then this returns an empty frame with the right columns. A
-    year outside the file's coverage has no row (a gap); a covered year with no
-    registrations is 0.
+    `warehouse/business/sos-town.yaml` (npm run econ:business -- --sos) keeps each town's
+    counts per `group` ("entity": LLCs, corporations, nonprofits and partnerships;
+    "assumed_name": trade names), because the two are different kinds of registration
+    and are never added together here. A year outside a group's coverage has no row (a
+    gap); inside it a town with nothing is 0. A count the file gives for only one of
+    `formed` / `ended` in a year (the two have different coverage) is null for the other.
+    Returns an empty frame with the same columns while the file does not exist.
     """
     path = _root(root) / "warehouse" / "business" / "sos-town.yaml"
     if not path.exists():
@@ -478,18 +482,19 @@ def sos(root: Path | None = None) -> pl.DataFrame:
     doc = _read_yaml(path)
     rows: list[dict[str, Any]] = []
     for town in doc.get("towns") or []:
-        years = town.get("years") or {}
-        items = years.items() if isinstance(years, dict) else [(y["year"], y) for y in years]
-        for year, v in sorted(items, key=lambda kv: int(kv[0])):
-            rows.append(
-                {
-                    "entity": town["entity"],
-                    "year": int(year),
-                    "formed": v.get("formed"),
-                    "ended": v.get("ended"),
-                    "ended_administrative": v.get("ended_administrative"),
-                }
-            )
+        groups = town.get("groups") or {}
+        for group, body in sorted(groups.items()):
+            for year, v in sorted((body.get("years") or {}).items(), key=lambda kv: int(kv[0])):
+                rows.append(
+                    {
+                        "entity": town["entity"],
+                        "year": int(year),
+                        "group": group,
+                        "formed": v.get("formed"),
+                        "ended": v.get("ended"),
+                        "ended_administrative": v.get("ended_administrative"),
+                    }
+                )
     return _rows_frame(rows, _SOS_SCHEMA)
 
 
@@ -579,3 +584,114 @@ def recent_closures(root: Path | None = None) -> pl.DataFrame:
         for r in doc.get("recent_closures") or []
     ]
     return _rows_frame(rows, _RECENT_SCHEMA)
+
+
+# --- schools and enrollment (evidence that a town kept a school) ---------------
+
+_ENROLLMENT_SCHEMA = {
+    "year": pl.Int64,
+    "ps_id": pl.Utf8,
+    "name": pl.Utf8,
+    "elementary": pl.Int64,
+    "total": pl.Int64,
+}
+_ELEMENTARY_COLUMNS = (
+    "Kindergarten Full Time",
+    "Kindergarten Part Time",
+    "First Grade",
+    "Second Grade",
+    "Third Grade",
+    "Fourth Grade",
+    "Fifth Grade",
+    "Sixth Grade",
+)
+FALL_COLLECTION = "DC#06_FALL_ADM_Official"
+
+
+def enrollment_path(root: Path | None = None) -> Path:
+    """The AOE enrollment dashboard CSV under intake/aoe-enrollment/ (the one file there)."""
+    found = sorted((_root(root) / "intake" / "aoe-enrollment").glob("*/Vermont-Education-Dashboard-Enrollment-*.csv"))
+    if len(found) != 1:
+        raise FileNotFoundError(f"expected one AOE enrollment CSV under intake/aoe-enrollment/, found {len(found)}")
+    return found[0]
+
+
+def enrollment(root: Path | None = None) -> pl.DataFrame:
+    """AOE school enrollment, one row per school (`ps_id`) and school year.
+
+    `year` is the year the school year ENDS (2009-10 is 2010), AOE's own key.
+    Only the October 1 headcount (``DC#06_FALL_ADM_Official``) is used, as the
+    small-sparse work does. `elementary` is kindergarten (full and part time)
+    plus grades 1-6; a K-8 school counts, a 7-12 school has 0. The file repeats a
+    few school-years, so repeats collapse to the largest figure.
+    """
+    import csv
+
+    best: dict[tuple[int, str], dict[str, Any]] = {}
+    with enrollment_path(root).open("r", encoding="utf-8-sig", newline="") as fh:
+        for rec in csv.DictReader(fh):
+            if rec.get("Data Collection Name") != FALL_COLLECTION:
+                continue
+            key = (int(rec["School Year"]), rec["School Identifier"])
+            elem = sum(int(rec[c] or 0) for c in _ELEMENTARY_COLUMNS)
+            row = {
+                "year": key[0],
+                "ps_id": key[1],
+                "name": rec["Organization Name"],
+                "elementary": elem,
+                "total": int(rec["Total"] or 0),
+            }
+            if key not in best or elem > best[key]["elementary"]:
+                best[key] = row
+    return _rows_frame(sorted(best.values(), key=lambda r: (r["ps_id"], r["year"])), _ENROLLMENT_SCHEMA)
+
+
+_SCHOOLS_SCHEMA = {
+    "ps_id": pl.Utf8,
+    "school": pl.Utf8,
+    "name": pl.Utf8,
+    "grade_span_class": pl.Utf8,
+    "effective_to": pl.Utf8,
+    "municipality": pl.Utf8,
+    "placement_basis": pl.Utf8,
+}
+
+
+def schools(root: Path | None = None) -> pl.DataFrame:
+    """Registry schools with the town each building stands in.
+
+    The town comes from derived/school-municipality (a point-in-polygon on AOE's
+    coordinates), never from a mailing city. A school that file does not place
+    has a null `municipality`; nothing is inferred here.
+    """
+    r = _root(root)
+    reg = json.loads((r / "registry" / "entities" / "school.json").read_text(encoding="utf-8"))["records"]
+    placed = {
+        s["school"]: s.get("municipality")
+        for s in _read_yaml(r / "derived" / "school-municipality" / "vt-school-municipality.yaml")["schools"]
+    }
+    rows = [
+        {
+            "ps_id": s["aoe_org_id"],
+            "school": s["slug"],
+            "name": s["name"],
+            "grade_span_class": s.get("grade_span_class"),
+            "effective_to": s.get("effective_to"),
+            "municipality": placed.get(s["slug"]),
+            "placement_basis": "derived/school-municipality" if placed.get(s["slug"]) else None,
+        }
+        for s in reg
+    ]
+    return _rows_frame(rows, _SCHOOLS_SCHEMA)
+
+
+PLACEMENTS_FILE = Path(__file__).parent / "data" / "school-placements.yaml"
+
+
+def school_placements(path: Path | None = None) -> list[dict[str, Any]]:
+    """Hand-curated placements of schools that derived/school-municipality does not locate.
+
+    Each has `ps_id`, `municipality`, `basis` and the town-plan `documents` that say so.
+    """
+    doc = _read_yaml(Path(path) if path is not None else PLACEMENTS_FILE)
+    return list(doc.get("placements") or [])

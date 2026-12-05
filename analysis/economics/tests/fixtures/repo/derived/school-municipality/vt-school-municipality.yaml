@@ -1,0 +1,5 @@
+schema_version: "1.0"
+algorithm: geocode/school-municipality
+schools:
+  - {school: school/alpha-elementary, latitude: 43.0, longitude: -72.0, geoid: "5002711111", census_name: Alpha town, municipality: town/alpha, note: null}
+  - {school: school/gamma-union, latitude: 43.1, longitude: -72.1, geoid: "5002733333", census_name: Gamma town, municipality: town/gamma, note: null}

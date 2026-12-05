@@ -1,0 +1,67 @@
+# Which town a school stands in, where derived/school-municipality does not place it.
+#
+# Hand-curated. derived/school-municipality locates 280 of the 307 registry schools from AOE's
+# coordinates; the rest (and every school that closed before the registry was first synced) have
+# no building location on file. For those, matching the town name inside the school's name is a
+# lead, not evidence, so `econ match` leaves the comparison town's school_evidence null.
+#
+# An entry here replaces that lead with a primary document: a town plan, adopted by the town,
+# that says the named school is in the town. The school is tied to the AOE enrollment rows by
+# `ps_id` and the school name AOE prints (the town plan and AOE name the same school).
+# Every document was read on the date in `retrieved`; `sha256` is the hash of the file as
+# retrieved (the PDFs are large and are not copied into intake/). Pages are PDF page numbers.
+schema_version: "1.0"
+placements:
+  - ps_id: PS347
+    school_name_in_aoe_file: WINDHAM ELEMENTARY SCHOOL
+    municipality: town/windham
+    basis: town_plan
+    documents:
+      - title: Windham Town Plan (September 9, 2008), Chapter III, Community Facilities and Services
+        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_MunicipalPlan_2008.pdf
+        page: "14"
+        statement: Lists Windham Elementary School as located on Windham Hill Road.
+        retrieved: "2026-12-05"
+        sha256: f25a51e6982d3ad635890516ba300a8ae50465e4ddcf707d5cf09feb1f2363a7
+      - title: Windham Town Plan (January 2015), Chapter III, Community Utilities, Facilities and Services
+        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_Adopted_MunicipalPlan_January_2015.pdf
+        page: "21"
+        statement: Windham Elementary School is on Windham Hill Road and serves pre-kindergarten through grade 6.
+        retrieved: "2026-12-05"
+        sha256: 0bf6d12fdd2c39be6248e9b86667646aa662ecd0bf30d835b9318b9ede1796e3
+      - title: Windham Town Plan 2020 (adopted by the Selectboard 16 December 2019), Chapter III
+        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_Adopted_MunicipalPlan_January_2020.pdf
+        page: "19-20"
+        statement: Windham Elementary School is on Windham Hill Road, pre-kindergarten through grade 6.
+        retrieved: "2026-12-05"
+        sha256: d8ac6f955e6763ee124098ab35710dbfae77ec4e3a5930e2f6faeab344e6ccc5
+
+  - ps_id: PS293
+    school_name_in_aoe_file: SUNDERLAND ELEM SCHOOL
+    municipality: town/sunderland
+    basis: town_plan
+    documents:
+      - title: Sunderland Town Plan (2015), Public Utilities, Facilities and Services, Schools
+        url: https://www.sunderlandvt.org/wp-content/uploads/2011/03/2015-Sunderland-Town-Plan-With-Maps.pdf
+        page: "32"
+        statement: The town opened its elementary school in 1969 and operates it for kindergarten through grade 6.
+        retrieved: "2026-12-05"
+        sha256: 5213c563d35f7de035c2ad4b64dfccc488ec3455c781cea43ca7e930698466e3
+      - title: Sunderland Municipal Plan (adopted by the Selectboard 20 August 2018), Schools
+        url: https://sunderlandvt.org/wp-content/uploads/2018/08/SUNDERLAND-TOWN-PLAN-Adopted-Aug-20-2018.pdf
+        page: "33"
+        statement: The town operates the elementary school for kindergarten through grade 6.
+        retrieved: "2026-12-05"
+        sha256: a159edb438a8eb30d7efa04dede82f8a628b98a7a17ef449b694ecb6cd6bb533
+
+  - ps_id: PS340
+    school_name_in_aoe_file: WHITING VILLAGE SCHOOL
+    municipality: town/whiting
+    basis: town_plan
+    documents:
+      - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and Childcare
+        url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+        page: "63"
+        statement: Whiting Elementary School (the Whiting Village School) is just south of the village, now part of the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018. The November 2017 draft of the same plan says preschool through grade 6.
+        retrieved: "2026-12-05"
+        sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c

@@ -16,7 +16,7 @@ cd analysis/economics
 uv sync                                     # create .venv from uv.lock
 uv run pytest                               # tests (use tiny fixtures in tests/fixtures/)
 uv run econ match                           # derived/economics/comparisons.yaml + provenance.yaml
-uv run econ match --check                   # recompute and compare; writes nothing
+uv run econ match --check                   # recompute and compare; writes nothing, exit 1 if stale
 
 cd ../.. && npm run validate               # schema + provenance checks on the outputs
 ```
@@ -31,10 +31,39 @@ Always commit a changed `derived/economics/*.yaml` together with its
 | `src/econ/load.py` | Loaders: long-format frames with `entity` and `year` (`decennial`, `acs`, `pep`, `tax`, `zbp`, `dol`, `sos`, `closures`, plus `enrollment` and `schools` for matching) |
 | `src/econ/match.py` | Comparison-town matching (`econ match`) |
 | `src/econ/provenance.py` | `provenance.write(...)`: input sha256 pins, run command, output hashes |
+| `src/econ/data/` | `vt-county-adjacency.yaml` (Census), `school-placements.yaml` (hand-curated, cited) |
 | `src/econ/cli.py` | `uv run econ <command>` |
 | `tests/` | pytest; `tests/fixtures/repo/` is a tiny tree laid out like the real repo |
 
 Loaders take an optional `root` (the repo root). `ECON_REPO_ROOT` overrides the default.
+
+## Comparison towns (`econ match`)
+
+Method (fixed, see the plan's Task 10 and the module docstring in `src/econ/match.py`):
+
+- Features from the 2000 census: log population, share under 18, share 65+, log median
+  household income (SF3). Z-scored across every Vermont town that has all four.
+- Euclidean distance, equal weights. Nearest 5 are the comparisons, the next 5 are reserves.
+  Ties break by entity slug. Fewer than 3 candidates raises `InsufficientComparisons`.
+- Pool: the case's county and counties that border it (`src/econ/data/vt-county-adjacency.yaml`,
+  from the Census adjacency file), minus every town in `registry/school-closures.yaml`
+  (any status, `joined_with` towns, `recent_closures`), minus towns with no elementary
+  enrollment in some school year of the case window.
+- Case window: closure vote year to the year before the merger took effect (or the latest year
+  on file). Elementary enrollment comes from the AOE October 1 count in
+  `intake/aoe-enrollment/`, kindergarten to grade 6, by building town.
+- A multi-town case (Granville-Hancock) is one point: counts summed, shares recomputed from
+  the sums, median income a household-weighted mean of the towns' medians (an approximation,
+  recorded in the output as `income_method`).
+- `pool_checks` lists every comparison and reserve more than 3x bigger or smaller than the case
+  in 2000 or 2020. It is information; nothing is dropped for it.
+- `school_evidence` is filled only where every window year is confirmed by a school placed in
+  the town (by `derived/school-municipality`, or by a town plan in
+  `src/econ/data/school-placements.yaml`). Otherwise it is null and `school_evidence_note`
+  says why. A school matched to a town by name alone is not evidence.
+
+To add a placement: read the town plan, add an entry with `ps_id`, the document `url`, `page`,
+what it says and the file's `sha256`, then rerun `uv run econ match`.
 
 ## Rules the loaders keep
 
@@ -44,6 +73,8 @@ Loaders take an optional `root` (the repo root). `ECON_REPO_ROOT` overrides the 
   margin keeps the estimate and has a null `moe`.
 - `tax()` reads `warehouse/tax-rates-history/` and `warehouse/tax-rates/` and keeps a
   `source` column. FY2020 is in both: the rates agree, the CLA does not. Both rows are kept.
-- `sos()` returns an empty frame with the right columns until
-  `warehouse/business/sos-town.yaml` exists.
+- `sos()` has one row per town, year and `group` (`entity` registrations vs `assumed_name`
+  trade names, never added together). A year outside a group's coverage has no row; inside
+  it a town with nothing is 0. It returns an empty frame with the same columns if
+  `warehouse/business/sos-town.yaml` does not exist.
 - Closure cases with `joined_with` list every town; `case_id` is the primary town slug.

@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-comparisons:1.0",
+  "title": "Proposed comparison towns for each school-closure case",
+  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "method", "cases"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm", "algorithm_version", "feature_year", "features", "feature_notes", "standardization", "distance",
+        "comparisons_per_case", "reserves_per_case", "k_min", "tie_break", "pool_rule", "pool_exclusions",
+        "window_rule", "school_evidence", "pool_check_factor", "county_adjacency"
+      ],
+      "properties": {
+        "algorithm": { "const": "economics/comparison-towns" },
+        "algorithm_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "feature_year": { "const": 2000 },
+        "features": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "enum": ["log_total", "under18_share", "age65plus_share", "log_median_hh_income"] },
+          "uniqueItems": true
+        },
+        "feature_notes": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "standardization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["population", "n", "ddof", "mean", "std"],
+          "properties": {
+            "population": { "type": "string", "minLength": 1 },
+            "n": { "type": "integer", "minimum": 2 },
+            "ddof": { "type": "integer", "minimum": 0 },
+            "mean": { "$ref": "#/$defs/feature_numbers" },
+            "std": { "$ref": "#/$defs/feature_numbers" }
+          }
+        },
+        "distance": { "type": "string", "minLength": 1 },
+        "comparisons_per_case": { "type": "integer", "minimum": 3, "maximum": 5 },
+        "reserves_per_case": { "type": "integer", "minimum": 0 },
+        "k_min": { "type": "integer", "minimum": 1 },
+        "tie_break": { "type": "string", "minLength": 1 },
+        "pool_rule": { "type": "string", "minLength": 1 },
+        "pool_exclusions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "window_rule": { "type": "string", "minLength": 1 },
+        "school_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "file", "sha256", "collection", "definition"],
+          "properties": {
+            "kind": { "const": "aoe_enrollment_by_school" },
+            "file": { "type": "string", "pattern": "^intake/aoe-enrollment/[^/]+/[^/]+\\.csv$" },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "collection": { "type": "string", "minLength": 1 },
+            "definition": { "type": "string", "minLength": 1 }
+          }
+        },
+        "pool_check_factor": { "const": 3 },
+        "county_adjacency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": { "file": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "string",
+      "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A registry town slug."
+    },
+    "feature_numbers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["log_total", "under18_share", "age65plus_share", "log_median_hh_income"],
+      "properties": {
+        "log_total": { "type": "number" },
+        "under18_share": { "type": "number" },
+        "age65plus_share": { "type": "number" },
+        "log_median_hh_income": { "type": "number" }
+      }
+    },
+    "raw_features": {
+      "type": "object",
+      "required": ["total", "under18_share", "age65plus_share", "median_hh_income"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 1, "description": "2000 decennial population (summed over the towns of a case)." },
+        "under18_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "age65plus_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "median_hh_income": { "type": "number", "exclusiveMinimum": 0, "description": "1999 dollars, 2000 SF3. For a multi-town case a household-weighted mean of the towns' medians." }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url", "page", "statement", "retrieved", "sha256"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "page": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "minLength": 1 },
+        "retrieved": { "type": "string", "format": "date" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "school_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "window", "schools", "elementary_enrollment"],
+      "properties": {
+        "kind": { "const": "aoe_enrollment_by_school" },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first_year", "last_year"],
+          "properties": {
+            "first_year": { "type": "integer" },
+            "last_year": { "type": "integer" }
+          }
+        },
+        "schools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ps_id", "school", "name_as_published", "building_municipality", "placement_basis"],
+            "properties": {
+              "ps_id": { "type": "string", "pattern": "^P[A-Z][0-9]+$" },
+              "school": { "type": ["string", "null"] },
+              "name_as_published": { "type": "string", "minLength": 1 },
+              "building_municipality": { "$ref": "#/$defs/entity" },
+              "placement_basis": { "enum": ["derived/school-municipality", "town_plan"] },
+              "documents": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/document" } }
+            },
+            "if": { "properties": { "placement_basis": { "const": "town_plan" } }, "required": ["placement_basis"] },
+            "then": { "required": ["documents"] }
+          }
+        },
+        "elementary_enrollment": {
+          "description": "Kindergarten to grade 6 headcount (October 1) in the town's placed schools, by the year the school year ends. Every year of the window is present.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[0-9]{4}$" },
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "entity", "distance", "features", "z", "school_evidence", "school_evidence_note"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "entity": { "$ref": "#/$defs/entity" },
+        "distance": { "type": "number", "minimum": 0 },
+        "features": {
+          "allOf": [{ "$ref": "#/$defs/raw_features" }],
+          "unevaluatedProperties": false
+        },
+        "z": { "$ref": "#/$defs/feature_numbers" },
+        "school_evidence": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/school_evidence" }]
+        },
+        "school_evidence_note": {
+          "type": ["string", "null"],
+          "description": "Why school_evidence is null. Null exactly when school_evidence is present."
+        }
+      },
+      "if": { "properties": { "school_evidence": { "type": "null" } }, "required": ["school_evidence"] },
+      "then": { "properties": { "school_evidence_note": { "type": "string", "minLength": 1 } } },
+      "else": { "properties": { "school_evidence_note": { "type": "null" } } }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id", "label", "towns", "status", "window", "counties", "pool_counties", "features", "income_method",
+        "components", "pool_size", "pool_exclusions", "comparisons", "reserves", "pool_checks"
+      ],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/entity" },
+        "label": { "type": "string", "minLength": 1 },
+        "towns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entity" } },
+        "status": { "enum": ["proposed", "approved", "rejected"] },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first_year", "last_year"],
+          "properties": {
+            "first_year": { "type": "integer" },
+            "last_year": { "type": "integer" }
+          }
+        },
+        "counties": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "pool_counties": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "features": {
+          "allOf": [{ "$ref": "#/$defs/raw_features" }],
+          "required": ["z"],
+          "properties": { "z": { "$ref": "#/$defs/feature_numbers" } },
+          "unevaluatedProperties": false
+        },
+        "income_method": { "type": "string", "minLength": 1 },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each town's own 2000 counts, so a combined case can be checked by hand.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "total", "under18", "age65plus", "households", "median_hh_income"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "total": { "type": "integer" },
+              "under18": { "type": "integer" },
+              "age65plus": { "type": "integer" },
+              "households": { "type": ["integer", "null"] },
+              "median_hh_income": { "type": "number" }
+            }
+          }
+        },
+        "pool_size": { "type": "integer", "minimum": 0 },
+        "pool_exclusions": {
+          "type": "array",
+          "description": "Towns in the pool's counties that were left out, each with the reason.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "reason"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "comparisons": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
+        "reserves": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
+        "pool_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["factor", "case", "towns", "warnings"],
+          "properties": {
+            "factor": { "const": 3 },
+            "case": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["total_2000", "total_2020"],
+              "properties": {
+                "total_2000": { "type": "integer" },
+                "total_2020": { "type": ["integer", "null"] }
+              }
+            },
+            "towns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entity", "group", "total_2000", "ratio_2000", "within_factor_3_2000",
+                  "total_2020", "ratio_2020", "within_factor_3_2020"
+                ],
+                "properties": {
+                  "entity": { "$ref": "#/$defs/entity" },
+                  "group": { "enum": ["comparison", "reserve"] },
+                  "total_2000": { "type": "integer" },
+                  "ratio_2000": { "type": "number", "description": "This town's 2000 population divided by the case's." },
+                  "within_factor_3_2000": { "type": "boolean" },
+                  "total_2020": { "type": ["integer", "null"] },
+                  "ratio_2020": { "type": ["number", "null"] },
+                  "within_factor_3_2020": { "type": ["boolean", "null"] }
+                }
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "description": "Towns whose 2000 or 2020 population is not within a factor of 3 of the case's.",
+              "items": { "$ref": "#/$defs/entity" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

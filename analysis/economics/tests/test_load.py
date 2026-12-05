@@ -95,7 +95,29 @@ def test_dol_gap_keeps_reason_and_private_series(root):
 def test_sos_absent_file_returns_empty_frame_with_columns(root):
     df = load.sos(root)
     assert df.is_empty()
-    assert {"entity", "year", "formed", "ended", "ended_administrative"} <= set(df.columns)
+    assert {"entity", "year", "group", "formed", "ended", "ended_administrative"} <= set(df.columns)
+
+
+def test_sos_reads_groups_and_keeps_zero_apart_from_missing(tmp_path):
+    import yaml
+
+    d = tmp_path / "warehouse" / "business"
+    d.mkdir(parents=True)
+    (d / "sos-town.yaml").write_text(yaml.safe_dump({
+        "schema_version": "1.0",
+        "towns": [{"entity": "town/alpha", "groups": {
+            "entity": {"years": {"2009": {"formed": 5}, "2010": {"formed": 0, "ended": 4, "ended_administrative": 2}}},
+            "assumed_name": {"years": {"2024": {"ended": 6, "ended_administrative": 0}}},
+        }}],
+    }))
+    df = load.sos(tmp_path)
+    assert df.height == 3
+    zero = row(df, entity="town/alpha", year=2010, group="entity")
+    assert zero["formed"] == 0 and zero["ended"] == 4 and zero["ended_administrative"] == 2
+    before = row(df, entity="town/alpha", year=2009, group="entity")
+    assert before["formed"] == 5 and before["ended"] is None  # ended coverage starts in 2010: a gap, not 0
+    assert row(df, entity="town/alpha", year=2024, group="assumed_name")["formed"] is None
+    assert df.filter(pl.col("year") == 2011).is_empty()  # no entry, no row
 
 
 def test_closures_expand_joined_towns_and_label(root):
@@ -118,3 +140,21 @@ def test_closures_expand_joined_towns_and_label(root):
 def test_recent_closures(root):
     df = load.recent_closures(root)
     assert df["entity"].to_list() == ["town/beta"] and df["year"].to_list() == [2024]
+
+
+def test_enrollment_counts_k6_from_the_fall_collection_only(root):
+    df = load.enrollment(root)
+    assert {"year", "ps_id", "name", "elementary", "total"} <= set(df.columns)
+    # year-end rows are ignored; a duplicate fall row is one row
+    assert df.filter(pl.col("ps_id") == "PS001").sort("year")["year"].to_list() == [2010, 2011]
+    assert row(df, ps_id="PS001", year=2010)["elementary"] == 11  # K full time 5 + grade 1 6
+    # a school with only grade 7+ pupils has no elementary enrollment
+    assert row(df, ps_id="PS001", year=2011)["elementary"] == 0
+    assert row(df, ps_id="PS002", year=2011)["elementary"] == 10  # K 4 + K part 1 + g1 2 + g2 3
+
+
+def test_schools_join_the_registry_to_the_building_town(root):
+    df = load.schools(root)
+    assert row(df, ps_id="PS001")["municipality"] == "town/alpha"
+    # a registry school the geocoder file does not place has a null town, never a guess
+    assert row(df, ps_id="PS003")["municipality"] is None
