@@ -32,6 +32,17 @@ describe('fetchCensusTable', () => {
     expect(table?.rows[0]?.[1]).toBe('641');
   });
 
+  it('throws on an HTML 404 too: only HTTP 200 HTML is the keyless page', async () => {
+    const error = await fetchCensusTable(
+      '2025/acs/acs5',
+      ['B01003_001E'],
+      KEY,
+      respond('<!doctype html><title>HTTP Status 404 Not Found</title>', 404),
+    ).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(CensusApiError);
+    expect((error as CensusApiError).status).toBe(404);
+  });
+
   it('throws, without the key in the message, on a non-200 answer that is not a keyless page', async () => {
     const error = await fetchCensusTable(
       '2025/acs/acs5',

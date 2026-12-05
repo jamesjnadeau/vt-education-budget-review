@@ -383,6 +383,12 @@ function main(): number {
       continue;
     }
 
+    if (relative === 'warehouse/census/acs5-town.yaml') {
+      findings.push(...schemaFindings('econ-acs', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/census/')) {
       findings.push(...schemaFindings('census-town', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));

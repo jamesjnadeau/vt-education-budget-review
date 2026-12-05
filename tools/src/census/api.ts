@@ -92,9 +92,11 @@ export async function fetchCensusRaw(
     );
   }
   const text = await response.text();
-  if (response.status !== 200 && !text.trimStart().startsWith('<')) {
+  // Only HTTP 200 can be the keyless page. Any other status is a real answer
+  // (404 for an unpublished vintage, 400 for an unknown variable), HTML or not.
+  if (response.status !== 200) {
     throw new CensusApiError(
-      scrub(`${url} returned HTTP ${response.status}: ${text.slice(0, 200)}`, key),
+      scrub(`${url} returned HTTP ${response.status}: ${text.slice(0, 120).replace(/\s+/g, ' ')}`, key),
       response.status,
     );
   }

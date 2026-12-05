@@ -40,6 +40,7 @@ export type SchemaName =
   | 'census-town'
   | 'derived-municipality'
   | 'corrections'
+  | 'econ-acs'
   | 'econ-decennial'
   | 'school-closures';
 
@@ -60,6 +61,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'census-town': 'urn:vt-budget:schema:census-town:1.0',
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
+  'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',
   'econ-decennial': 'urn:vt-budget:schema:econ-decennial:1.0',
   'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };

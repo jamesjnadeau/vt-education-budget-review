@@ -20,12 +20,20 @@
  */
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 import {
+  ACS_FIRST_VINTAGE,
+  acsVariables,
+  assembleAcs,
+  parseAcs,
+  type AcsVintageInput,
+} from '../census/acs.ts';
+import {
+  CensusApiError,
   censusUrl,
   fetchCensusRaw,
   parseCensusBody,
@@ -288,6 +296,111 @@ async function runDecennial(fromIntake: boolean, key: string): Promise<void> {
   for (const u of unjoined) console.log(`      ${u.year} ${u.geoid} ${u.name}`);
 }
 
+
+// --------------------------------------------------------------------------
+// ACS 5-year
+// --------------------------------------------------------------------------
+
+const acsNote = (vintage: number) =>
+  `${vintage - 4}-${vintage} American Community Survey 5-year estimates (vintage ${vintage}), Vermont ` +
+  `county subdivisions: B01003 population, B19013 median household income, B17001 poverty, ` +
+  `${vintage >= 2010 ? 'B19083 Gini index, ' : ''}B25004_006 vacant for seasonal use, B25001 housing ` +
+  `units; each estimate with its margin of error. Dollar figures are in this vintage's own dollars.`;
+
+/** Vintages already held in intake, for --from-intake. */
+function heldAcsVintages(): number[] {
+  return readdirSync(CENSUS_INTAKE)
+    .map((d) => /^econ-(\d{4})-acs-acs5$/.exec(d)?.[1])
+    .filter((v): v is string => v !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
+}
+
+async function runAcs(fromIntake: boolean, key: string): Promise<void> {
+  const registry = readRegistry();
+  const inputs: AcsVintageInput[] = [];
+  const sources: Array<Record<string, unknown>> = [];
+
+  const fetchVintage = async (vintage: number) => {
+    const dataset = `${vintage}/acs/acs5`;
+    const variables = acsVariables(vintage);
+    const { held, table } = await acquireTable(
+      dataset, variables, slugOf(dataset), vintage, acsNote(vintage), fromIntake, key,
+    );
+    inputs.push({ vintage, towns: parseAcs(table, vintage), names: subdivisionNames(table) });
+    sources.push({
+      vintage,
+      dataset: `https://api.census.gov/data/${dataset}`,
+      variables,
+      retrieved: held.retrieved,
+      artifact: rel(join(held.dir, held.file)),
+      sha256: held.sha256,
+    });
+    console.log(`  ACS ${vintage}: ${table.rows.length} county subdivisions`);
+  };
+
+  if (fromIntake) {
+    for (const vintage of heldAcsVintages()) await fetchVintage(vintage);
+  } else {
+    // Walk forward until the Bureau has no such vintage. 2025 answers 404 today.
+    for (let vintage = ACS_FIRST_VINTAGE; vintage <= new Date().getFullYear(); vintage++) {
+      try {
+        await fetchVintage(vintage);
+      } catch (error) {
+        if (error instanceof CensusApiError && error.status === 404 && inputs.length > 0) {
+          console.log(`  ACS ${vintage}: not published (HTTP 404); the latest vintage is ${vintage - 1}.`);
+          break;
+        }
+        throw error;
+      }
+    }
+  }
+  if (inputs.length === 0) throw new Error('No ACS vintage was retrieved.');
+
+  const { towns, unjoined } = assembleAcs(inputs, registry);
+  writeWarehouse(
+    'acs5-town.yaml',
+    `# American Community Survey 5-year estimates by Vermont town, vintages 2009 onward:\n` +
+      `# population, median household income, poverty, Gini index, seasonal homes, housing units.\n` +
+      `#\n` +
+      `# Built by npm run econ:census -- --acs from the hashed artifacts under\n` +
+      `# intake/census/econ-<vintage>-acs-acs5/. Do not hand-edit; re-run the import.\n` +
+      `#\n` +
+      `# A vintage V covers years V-4 to V. Every measure is {estimate, moe}. Census sentinels\n` +
+      `# (-666666666, -999999999, -888888888, -222222222 ...) are never stored as numbers: the\n` +
+      `# estimate is null with a blank_reason ('suppressed': too little sample; 'not_computed':\n` +
+      `# not applicable, or the vintage does not publish it -- no Gini in 2009). A real estimate\n` +
+      `# whose margin Census did not give keeps the estimate and has moe: null.\n` +
+      `# Dollars are each vintage's own inflation-adjusted dollars.\n` +
+      `# \`geoid\` is the latest vintage's; \`geoid_by_vintage\` has the one each vintage used\n` +
+      `# (Alburgh from 2012, Enosburgh from 2013). Essex Junction city exists from vintage 2023.\n` +
+      `# \`unjoined\` lists every county subdivision with no registry town, by name.\n`,
+    {
+      schema_version: '1.0',
+      latest_vintage: Math.max(...inputs.map((i) => i.vintage)),
+      sources,
+      towns,
+      unjoined,
+      extracted_by: RETRIEVED_BY,
+    },
+  );
+  const blanks = towns.reduce(
+    (n, t) =>
+      n +
+      Object.values(t.vintages).reduce(
+        (m, v) => m + Object.values(v).filter((x) => x.estimate === null).length,
+        0,
+      ),
+    0,
+  );
+  console.log(`  ${towns.length} towns joined to the registry, ${inputs.length} vintages`);
+  console.log(`  ${blanks} blank estimates (null with a blank_reason)`);
+  console.log(`  ${unjoined.length} unjoined subdivision-vintages:`);
+  const byName = new Map<string, number[]>();
+  for (const u of unjoined) byName.set(u.name, [...(byName.get(u.name) ?? []), u.vintage]);
+  for (const [name, vintages] of byName) console.log(`      ${name}: ${vintages.join(', ')}`);
+}
+
 // --------------------------------------------------------------------------
 
 async function main(): Promise<number> {
@@ -314,6 +427,7 @@ async function main(): Promise<number> {
 
   try {
     if (want('--decennial')) await runDecennial(fromIntake, key);
+    if (want('--acs')) await runAcs(fromIntake, key);
   } catch (error) {
     console.error(error instanceof Error ? error.message.split(key || '\u0000').join('REDACTED') : error);
     return 1;
