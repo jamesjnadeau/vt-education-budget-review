@@ -1,0 +1,74 @@
+# School closure research findings (Economics, Task 2)
+
+Date: 2026-12-05. Branch: `feat/economics-section`.
+
+`registry/school-closures.yaml` is the record of authority: every date there is cited to a
+document and every status is `proposed` until the user approves it (plan Task 11). This file keeps
+the research notes around it: what was found, what was dropped and why, and what is still open.
+
+## Proposed cases
+
+Last year open is the school year ending that spring.
+
+| Town | Closure vote | Last year open | Merger (vote, effective FY) | Main citations |
+|---|---|---|---|---|
+| Plymouth | 2009 | 2009-10 | 2017-04-18, FY2019 (Windsor Central) | 2012 town plan (trorc.org); AOE "Closing and Opening Schools" table; State Board item 101817-p2 |
+| Morgan | 2012-03-05 | 2011-12 | none | 2012 town plan p. 20; NCSU business office page |
+| Guildhall | 2015 | 2015-16 | 2017-03-07, FY2019 (NEK Choice) | guildhallvt.org special meeting vote notice |
+| Granville | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2010 town plan; State Board item 051617-o1 |
+| Hancock | 2009 | 2008-09 | 2017-04-11, FY2019 (Granville-Hancock) | 2013 proposed town plan; State Board item 051617-o1 |
+
+Effective FY comes from the AOE January 2019 Act 46 report ("fully operational 07.01.18" is FY2019).
+The AOE April 2014 "Closing and Opening Schools" table (S.91, Remick) is the best single lead for
+2005–2013 closures, but it has errors (below).
+
+## Recent closures (listed on the overview only)
+
+- Holland, 2019 (vote 2018-09-11; NVDA report)
+- Roxbury Village School, 2024 (MRPS superintendent testimony to House Education)
+- Ripton, 2025 (citation is a district home page news item that may roll off; replace with board
+  minutes or the warning)
+
+## Conflicts between documents
+
+- **Plymouth vote year.** Vermont Journal says the school closed in 2011. The town plan, the AOE
+  table (closed 30-Jun-10) and the AOE school list say 2009 / 2009-10. Used 2009. No primary
+  document gives the exact board vote date.
+- **Plymouth merger vote date.** State Board item K-1 says March 2017; item P-2 gives April 18, 2017.
+  Used P-2. The Tax Dept FY2018 and FY2019 tables both show Plymouth under tax school ID 153, so
+  check the rate series for the real switch year before fixing the town-alone window.
+- **Morgan.** The AOE table says closed 30-Jun-10. The 2012 town meeting vote, the NCSU page
+  ("closed June 2012") and the AOE school list through 2012 disagree. Used 2012.
+- **Granville and Hancock.** The AOE table says the joint school closed 30-Jun-08. Both town plans
+  say June 2009. Used 2008-09. They are one joint school closed together, so they are one closure
+  event seen from two towns, not two independent cases. Hancock's vote has no primary document yet;
+  only a news lead (Addison Independent, March 2009, 41-24).
+- **Guildhall.** The exact vote date is left out (town notice dated 10/21/2015, news says 10/20).
+  The closure is at the edge of the 2005–2015 range, and the town-alone window is only FY2017–FY2018.
+
+## Weak points for the three-town launch gate
+
+- Granville and Hancock count as one event, and both have under 400 residents, so their series will
+  be noisy.
+- Guildhall has about two years as a town alone.
+- That leaves Plymouth and Morgan as the cleanest cases. At least three independent cases are needed
+  before launch, so one more is likely needed.
+
+## Candidates dropped (no primary document for the vote year)
+
+- **East Haven:** last open 2011-12 per AOE documents, merged into NEK Choice (FY2019). The vote year
+  (2011) is news-only. Best candidate to add if a town report or board minutes turn up.
+- **Granby:** closed 2006; under about 200 people.
+- **Norton:** closed 2005; under about 200 people.
+- **Belvidere:** closed temporarily in 2004; skipped.
+- **North Hero, Isle La Motte, Underhill ID, Windham:** records are tangled, and the 2026-06-30 batch
+  of AOE `closedOrganizations` records looks like district reorganization, not closures.
+
+## Method notes
+
+- Every `*.vermont.gov` file went through `npm run vt:fetch`. Downloads are in
+  `/workspace/scratch/closures` (not committed).
+- A news story, an AOE registry snapshot or a school-list spreadsheet is a lead, never the citation
+  of record.
+- This summary comes from the research helper's report. Check dates against the YAML and the cited
+  documents, not this file.
