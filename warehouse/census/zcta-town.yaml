@@ -1,0 +1,4687 @@
+# Which Vermont towns each ZIP Code Tabulation Area (ZCTA) lies in.
+#
+# Written by npm run econ:business -- --zbp from intake/census/zcta/tab20_zcta520_cousub20_natl.txt. Do not hand-edit.
+# Shares are of the ZCTA's LAND AREA, because that is all the Census file carries.
+schema_version: "1.0"
+source: intake/census/zcta/tab20_zcta520_cousub20_natl.txt
+source_sha256: 406d2f1b11692a185e930e53f63a68951e5b64dbb7b0cf201a934a8e54aee27b
+geography: 2020 ZCTA and county subdivision boundaries
+share_basis: land_area_of_zip_inside_town
+min_share: 0.8
+zctas:
+  - zcta: "05001"
+    land_area_m2: 110662975
+    towns:
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 98457053
+        share_of_zip_area: 0.889702
+        counts_toward_town: true
+      - geoid: "5002752900"
+        entity: town/norwich
+        name: Norwich town
+        area_inside_m2: 11251106
+        share_of_zip_area: 0.10167
+        counts_toward_town: false
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 954816
+        share_of_zip_area: 0.008628
+        counts_toward_town: false
+  - zcta: "05009"
+    land_area_m2: 92118
+    towns:
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 92118
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05030"
+    land_area_m2: 1354018
+    towns:
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 1354018
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05031"
+    land_area_m2: 6446020
+    towns:
+      - geoid: "5002702725"
+        entity: town/barnard
+        name: Barnard town
+        area_inside_m2: 6446020
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05032"
+    land_area_m2: 176699703
+    towns:
+      - geoid: "5002705800"
+        entity: town/bethel
+        name: Bethel town
+        area_inside_m2: 94017695
+        share_of_zip_area: 0.532076
+        counts_toward_town: false
+      - geoid: "5002702725"
+        entity: town/barnard
+        name: Barnard town
+        area_inside_m2: 63395622
+        share_of_zip_area: 0.358776
+        counts_toward_town: false
+      - geoid: "5002760850"
+        entity: town/royalton
+        name: Royalton town
+        area_inside_m2: 18533176
+        share_of_zip_area: 0.104885
+        counts_toward_town: false
+      - geoid: "5002770375"
+        entity: town/stockbridge
+        name: Stockbridge town
+        area_inside_m2: 753210
+        share_of_zip_area: 0.004263
+        counts_toward_town: false
+  - zcta: "05033"
+    land_area_m2: 95445318
+    towns:
+      - geoid: "5001707375"
+        entity: town/bradford-id
+        name: Bradford town
+        area_inside_m2: 73171013
+        share_of_zip_area: 0.766628
+        counts_toward_town: false
+      - geoid: "5001779975"
+        entity: town/west-fairlee
+        name: West Fairlee town
+        area_inside_m2: 11783424
+        share_of_zip_area: 0.123457
+        counts_toward_town: false
+      - geoid: "5001725675"
+        entity: town/fairlee
+        name: Fairlee town
+        area_inside_m2: 5400346
+        share_of_zip_area: 0.056581
+        counts_toward_town: false
+      - geoid: "5001715700"
+        entity: town/corinth
+        name: Corinth town
+        area_inside_m2: 2994827
+        share_of_zip_area: 0.031377
+        counts_toward_town: false
+      - geoid: "5001748175"
+        entity: town/newbury
+        name: Newbury town
+        area_inside_m2: 2095708
+        share_of_zip_area: 0.021957
+        counts_toward_town: false
+  - zcta: "05034"
+    land_area_m2: 9135018
+    towns:
+      - geoid: "5002708275"
+        entity: town/bridgewater
+        name: Bridgewater town
+        area_inside_m2: 5584276
+        share_of_zip_area: 0.611304
+        counts_toward_town: false
+      - geoid: "5002785975"
+        entity: town/woodstock
+        name: Woodstock town
+        area_inside_m2: 3550742
+        share_of_zip_area: 0.388696
+        counts_toward_town: false
+  - zcta: "05035"
+    land_area_m2: 105678129
+    towns:
+      - geoid: "5002708275"
+        entity: town/bridgewater
+        name: Bridgewater town
+        area_inside_m2: 100560278
+        share_of_zip_area: 0.951571
+        counts_toward_town: true
+      - geoid: "5002756050"
+        entity: town/plymouth
+        name: Plymouth town
+        area_inside_m2: 5117851
+        share_of_zip_area: 0.048429
+        counts_toward_town: false
+  - zcta: "05036"
+    land_area_m2: 79672834
+    towns:
+      - geoid: "5001709325"
+        entity: town/brookfield
+        name: Brookfield town
+        area_inside_m2: 79672834
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05037"
+    land_area_m2: 33161135
+    towns:
+      - geoid: "5002783050"
+        entity: town/west-windsor
+        name: West Windsor town
+        area_inside_m2: 29160853
+        share_of_zip_area: 0.879368
+        counts_toward_town: true
+      - geoid: "5002784925"
+        entity: town/windsor
+        name: Windsor town
+        area_inside_m2: 4000282
+        share_of_zip_area: 0.120632
+        counts_toward_town: false
+  - zcta: "05038"
+    land_area_m2: 113196810
+    towns:
+      - geoid: "5001713525"
+        entity: town/chelsea
+        name: Chelsea town
+        area_inside_m2: 103137283
+        share_of_zip_area: 0.911132
+        counts_toward_town: true
+      - geoid: "5001773675"
+        entity: town/tunbridge
+        name: Tunbridge town
+        area_inside_m2: 6593565
+        share_of_zip_area: 0.058249
+        counts_toward_town: false
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 3458610
+        share_of_zip_area: 0.030554
+        counts_toward_town: false
+      - geoid: "5001758075"
+        entity: town/randolph
+        name: Randolph town
+        area_inside_m2: 7352
+        share_of_zip_area: 0.000065
+        counts_toward_town: false
+  - zcta: "05039"
+    land_area_m2: 105439161
+    towns:
+      - geoid: "5001715700"
+        entity: town/corinth
+        name: Corinth town
+        area_inside_m2: 105439161
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05040"
+    land_area_m2: 29715232
+    towns:
+      - geoid: "5001715700"
+        entity: town/corinth
+        name: Corinth town
+        area_inside_m2: 11842971
+        share_of_zip_area: 0.398549
+        counts_toward_town: false
+      - geoid: "5001748175"
+        entity: town/newbury
+        name: Newbury town
+        area_inside_m2: 11191209
+        share_of_zip_area: 0.376615
+        counts_toward_town: false
+      - geoid: "5001707375"
+        entity: town/bradford-id
+        name: Bradford town
+        area_inside_m2: 3627415
+        share_of_zip_area: 0.122073
+        counts_toward_town: false
+      - geoid: "5001773075"
+        entity: town/topsham
+        name: Topsham town
+        area_inside_m2: 3053637
+        share_of_zip_area: 0.102763
+        counts_toward_town: false
+  - zcta: "05041"
+    land_area_m2: 14471413
+    towns:
+      - geoid: "5001758075"
+        entity: town/randolph
+        name: Randolph town
+        area_inside_m2: 10983509
+        share_of_zip_area: 0.75898
+        counts_toward_town: false
+      - geoid: "5001709325"
+        entity: town/brookfield
+        name: Brookfield town
+        area_inside_m2: 3487904
+        share_of_zip_area: 0.24102
+        counts_toward_town: false
+  - zcta: "05042"
+    land_area_m2: 68815366
+    towns:
+      - geoid: "5000561525"
+        entity: town/ryegate
+        name: Ryegate town
+        area_inside_m2: 56390224
+        share_of_zip_area: 0.819442
+        counts_toward_town: true
+      - geoid: "5000502875"
+        entity: town/barnet
+        name: Barnet town
+        area_inside_m2: 12425142
+        share_of_zip_area: 0.180558
+        counts_toward_town: false
+  - zcta: "05043"
+    land_area_m2: 23483078
+    towns:
+      - geoid: "5001772400"
+        entity: town/thetford
+        name: Thetford town
+        area_inside_m2: 23483078
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05045"
+    land_area_m2: 111741022
+    towns:
+      - geoid: "5001725675"
+        entity: town/fairlee
+        name: Fairlee town
+        area_inside_m2: 46378469
+        share_of_zip_area: 0.415053
+        counts_toward_town: false
+      - geoid: "5001779975"
+        entity: town/west-fairlee
+        name: West Fairlee town
+        area_inside_m2: 42550956
+        share_of_zip_area: 0.3808
+        counts_toward_town: false
+      - geoid: "5001772400"
+        entity: town/thetford
+        name: Thetford town
+        area_inside_m2: 22811597
+        share_of_zip_area: 0.204147
+        counts_toward_town: false
+  - zcta: "05046"
+    land_area_m2: 160986813
+    towns:
+      - geoid: "5000530550"
+        entity: town/groton
+        name: Groton town
+        area_inside_m2: 139204740
+        share_of_zip_area: 0.864697
+        counts_toward_town: true
+      - geoid: "5000561525"
+        entity: town/ryegate
+        name: Ryegate town
+        area_inside_m2: 12114463
+        share_of_zip_area: 0.075251
+        counts_toward_town: false
+      - geoid: "5000554400"
+        entity: town/peacham
+        name: Peacham town
+        area_inside_m2: 5916990
+        share_of_zip_area: 0.036755
+        counts_toward_town: false
+      - geoid: "5000502875"
+        entity: town/barnet
+        name: Barnet town
+        area_inside_m2: 3750620
+        share_of_zip_area: 0.023298
+        counts_toward_town: false
+  - zcta: "05048"
+    land_area_m2: 76667395
+    towns:
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 76667395
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05050"
+    land_area_m2: 860692
+    towns:
+      - geoid: "5000502875"
+        entity: town/barnet
+        name: Barnet town
+        area_inside_m2: 860692
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05051"
+    land_area_m2: 82878101
+    towns:
+      - geoid: "5001748175"
+        entity: town/newbury
+        name: Newbury town
+        area_inside_m2: 82878101
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05052"
+    land_area_m2: 6013901
+    towns:
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 6013901
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05053"
+    land_area_m2: 20150626
+    towns:
+      - geoid: "5002756350"
+        entity: town/pomfret
+        name: Pomfret town
+        area_inside_m2: 20150626
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05055"
+    land_area_m2: 103925261
+    towns:
+      - geoid: "5002752900"
+        entity: town/norwich
+        name: Norwich town
+        area_inside_m2: 103925261
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05056"
+    land_area_m2: 104735313
+    towns:
+      - geoid: "5002756050"
+        entity: town/plymouth
+        name: Plymouth town
+        area_inside_m2: 104735313
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05058"
+    land_area_m2: 7681694
+    towns:
+      - geoid: "5001772400"
+        entity: town/thetford
+        name: Thetford town
+        area_inside_m2: 7681694
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05059"
+    land_area_m2: 14534222
+    towns:
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 14534222
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05060"
+    land_area_m2: 197418899
+    towns:
+      - geoid: "5001707600"
+        entity: town/braintree
+        name: Braintree town
+        area_inside_m2: 90609622
+        share_of_zip_area: 0.458971
+        counts_toward_town: false
+      - geoid: "5001758075"
+        entity: town/randolph
+        name: Randolph town
+        area_inside_m2: 50240933
+        share_of_zip_area: 0.254489
+        counts_toward_town: false
+      - geoid: "5002705800"
+        entity: town/bethel
+        name: Bethel town
+        area_inside_m2: 23187700
+        share_of_zip_area: 0.117454
+        counts_toward_town: false
+      - geoid: "5001709325"
+        entity: town/brookfield
+        name: Brookfield town
+        area_inside_m2: 21206074
+        share_of_zip_area: 0.107417
+        counts_toward_town: false
+      - geoid: "5002360625"
+        entity: town/roxbury
+        name: Roxbury town
+        area_inside_m2: 12174570
+        share_of_zip_area: 0.061669
+        counts_toward_town: false
+  - zcta: "05061"
+    land_area_m2: 72369429
+    towns:
+      - geoid: "5001758075"
+        entity: town/randolph
+        name: Randolph town
+        area_inside_m2: 62983981
+        share_of_zip_area: 0.870312
+        counts_toward_town: true
+      - geoid: "5001773675"
+        entity: town/tunbridge
+        name: Tunbridge town
+        area_inside_m2: 9385448
+        share_of_zip_area: 0.129688
+        counts_toward_town: false
+  - zcta: "05062"
+    land_area_m2: 93448529
+    towns:
+      - geoid: "5002758375"
+        entity: town/reading
+        name: Reading town
+        area_inside_m2: 87254416
+        share_of_zip_area: 0.933716
+        counts_toward_town: true
+      - geoid: "5002783050"
+        entity: town/west-windsor
+        name: West Windsor town
+        area_inside_m2: 3045030
+        share_of_zip_area: 0.032585
+        counts_toward_town: false
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 3024808
+        share_of_zip_area: 0.032369
+        counts_toward_town: false
+      - geoid: "5002712250"
+        entity: town/cavendish
+        name: Cavendish town
+        area_inside_m2: 124275
+        share_of_zip_area: 0.00133
+        counts_toward_town: false
+  - zcta: "05065"
+    land_area_m2: 72148342
+    towns:
+      - geoid: "5002763775"
+        entity: town/sharon
+        name: Sharon town
+        area_inside_m2: 68644956
+        share_of_zip_area: 0.951442
+        counts_toward_town: true
+      - geoid: "5001770675"
+        entity: town/strafford
+        name: Strafford town
+        area_inside_m2: 3503386
+        share_of_zip_area: 0.048558
+        counts_toward_town: false
+  - zcta: "05067"
+    land_area_m2: 29519741
+    towns:
+      - geoid: "5002756350"
+        entity: town/pomfret
+        name: Pomfret town
+        area_inside_m2: 26283337
+        share_of_zip_area: 0.890365
+        counts_toward_town: true
+      - geoid: "5002702725"
+        entity: town/barnard
+        name: Barnard town
+        area_inside_m2: 3236404
+        share_of_zip_area: 0.109635
+        counts_toward_town: false
+  - zcta: "05068"
+    land_area_m2: 153763000
+    towns:
+      - geoid: "5002760850"
+        entity: town/royalton
+        name: Royalton town
+        area_inside_m2: 86246100
+        share_of_zip_area: 0.560903
+        counts_toward_town: false
+      - geoid: "5002763775"
+        entity: town/sharon
+        name: Sharon town
+        area_inside_m2: 34422941
+        share_of_zip_area: 0.22387
+        counts_toward_town: false
+      - geoid: "5002702725"
+        entity: town/barnard
+        name: Barnard town
+        area_inside_m2: 19844350
+        share_of_zip_area: 0.129058
+        counts_toward_town: false
+      - geoid: "5002756350"
+        entity: town/pomfret
+        name: Pomfret town
+        area_inside_m2: 12598283
+        share_of_zip_area: 0.081933
+        counts_toward_town: false
+      - geoid: "5001773675"
+        entity: town/tunbridge
+        name: Tunbridge town
+        area_inside_m2: 477140
+        share_of_zip_area: 0.003103
+        counts_toward_town: false
+      - geoid: "5002705800"
+        entity: town/bethel
+        name: Bethel town
+        area_inside_m2: 174186
+        share_of_zip_area: 0.001133
+        counts_toward_town: false
+  - zcta: "05069"
+    land_area_m2: 45327393
+    towns:
+      - geoid: "5001748175"
+        entity: town/newbury
+        name: Newbury town
+        area_inside_m2: 27510930
+        share_of_zip_area: 0.606938
+        counts_toward_town: false
+      - geoid: "5000561525"
+        entity: town/ryegate
+        name: Ryegate town
+        area_inside_m2: 17816463
+        share_of_zip_area: 0.393062
+        counts_toward_town: false
+  - zcta: "05070"
+    land_area_m2: 27728732
+    towns:
+      - geoid: "5001770675"
+        entity: town/strafford
+        name: Strafford town
+        area_inside_m2: 27728732
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05071"
+    land_area_m2: 37441829
+    towns:
+      - geoid: "5002785975"
+        entity: town/woodstock
+        name: Woodstock town
+        area_inside_m2: 37441829
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05072"
+    land_area_m2: 66027975
+    towns:
+      - geoid: "5001770675"
+        entity: town/strafford
+        name: Strafford town
+        area_inside_m2: 62589973
+        share_of_zip_area: 0.947931
+        counts_toward_town: true
+      - geoid: "5001774950"
+        entity: town/vershire
+        name: Vershire town
+        area_inside_m2: 3438002
+        share_of_zip_area: 0.052069
+        counts_toward_town: false
+  - zcta: "05073"
+    land_area_m2: 208287
+    towns:
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 208287
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05075"
+    land_area_m2: 79207105
+    towns:
+      - geoid: "5001772400"
+        entity: town/thetford
+        name: Thetford town
+        area_inside_m2: 58908580
+        share_of_zip_area: 0.743728
+        counts_toward_town: false
+      - geoid: "5001770675"
+        entity: town/strafford
+        name: Strafford town
+        area_inside_m2: 20298525
+        share_of_zip_area: 0.256272
+        counts_toward_town: false
+  - zcta: "05076"
+    land_area_m2: 70433374
+    towns:
+      - geoid: "5001773075"
+        entity: town/topsham
+        name: Topsham town
+        area_inside_m2: 70433374
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05077"
+    land_area_m2: 99669118
+    towns:
+      - geoid: "5001773675"
+        entity: town/tunbridge
+        name: Tunbridge town
+        area_inside_m2: 99005486
+        share_of_zip_area: 0.993342
+        counts_toward_town: true
+      - geoid: "5001713525"
+        entity: town/chelsea
+        name: Chelsea town
+        area_inside_m2: 663632
+        share_of_zip_area: 0.006658
+        counts_toward_town: false
+  - zcta: "05079"
+    land_area_m2: 92221251
+    towns:
+      - geoid: "5001774950"
+        entity: town/vershire
+        name: Vershire town
+        area_inside_m2: 90191916
+        share_of_zip_area: 0.977995
+        counts_toward_town: true
+      - geoid: "5001779975"
+        entity: town/west-fairlee
+        name: West Fairlee town
+        area_inside_m2: 2029335
+        share_of_zip_area: 0.022005
+        counts_toward_town: false
+  - zcta: "05081"
+    land_area_m2: 50390134
+    towns:
+      - geoid: "5001748175"
+        entity: town/newbury
+        name: Newbury town
+        area_inside_m2: 42200738
+        share_of_zip_area: 0.83748
+        counts_toward_town: true
+      - geoid: "5000561525"
+        entity: town/ryegate
+        name: Ryegate town
+        area_inside_m2: 8189396
+        share_of_zip_area: 0.16252
+        counts_toward_town: false
+  - zcta: "05083"
+    land_area_m2: 2046765
+    towns:
+      - geoid: "5001779975"
+        entity: town/west-fairlee
+        name: West Fairlee town
+        area_inside_m2: 2046765
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05084"
+    land_area_m2: 5800410
+    towns:
+      - geoid: "5002756350"
+        entity: town/pomfret
+        name: Pomfret town
+        area_inside_m2: 5101539
+        share_of_zip_area: 0.879514
+        counts_toward_town: true
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 698871
+        share_of_zip_area: 0.120486
+        counts_toward_town: false
+  - zcta: "05086"
+    land_area_m2: 76147051
+    towns:
+      - geoid: "5001773075"
+        entity: town/topsham
+        name: Topsham town
+        area_inside_m2: 53163588
+        share_of_zip_area: 0.69817
+        counts_toward_town: false
+      - geoid: "5001753425"
+        entity: town/orange
+        name: Orange town
+        area_inside_m2: 16374167
+        share_of_zip_area: 0.215034
+        counts_toward_town: false
+      - geoid: "5001715700"
+        entity: town/corinth
+        name: Corinth town
+        area_inside_m2: 4538326
+        share_of_zip_area: 0.059599
+        counts_toward_town: false
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 2070970
+        share_of_zip_area: 0.027197
+        counts_toward_town: false
+  - zcta: "05088"
+    land_area_m2: 1109005
+    towns:
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 1109005
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05089"
+    land_area_m2: 113288951
+    towns:
+      - geoid: "5002784925"
+        entity: town/windsor
+        name: Windsor town
+        area_inside_m2: 46391757
+        share_of_zip_area: 0.409499
+        counts_toward_town: false
+      - geoid: "5002783050"
+        entity: town/west-windsor
+        name: West Windsor town
+        area_inside_m2: 31969502
+        share_of_zip_area: 0.282194
+        counts_toward_town: false
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 26318752
+        share_of_zip_area: 0.232315
+        counts_toward_town: false
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 8608940
+        share_of_zip_area: 0.075991
+        counts_toward_town: false
+  - zcta: "05091"
+    land_area_m2: 174821210
+    towns:
+      - geoid: "5002785975"
+        entity: town/woodstock
+        name: Woodstock town
+        area_inside_m2: 73150607
+        share_of_zip_area: 0.418431
+        counts_toward_town: false
+      - geoid: "5002756350"
+        entity: town/pomfret
+        name: Pomfret town
+        area_inside_m2: 38253360
+        share_of_zip_area: 0.218814
+        counts_toward_town: false
+      - geoid: "5002702725"
+        entity: town/barnard
+        name: Barnard town
+        area_inside_m2: 32374914
+        share_of_zip_area: 0.185189
+        counts_toward_town: false
+      - geoid: "5002708275"
+        entity: town/bridgewater
+        name: Bridgewater town
+        area_inside_m2: 22513512
+        share_of_zip_area: 0.12878
+        counts_toward_town: false
+      - geoid: "5002732425"
+        entity: town/hartland
+        name: Hartland town
+        area_inside_m2: 6764205
+        share_of_zip_area: 0.038692
+        counts_toward_town: false
+      - geoid: "5002732275"
+        entity: town/hartford
+        name: Hartford town
+        area_inside_m2: 1764612
+        share_of_zip_area: 0.010094
+        counts_toward_town: false
+  - zcta: "05101"
+    land_area_m2: 72232425
+    towns:
+      - geoid: "5002560250"
+        entity: town/rockingham
+        name: Rockingham town
+        area_inside_m2: 70888563
+        share_of_zip_area: 0.981395
+        counts_toward_town: true
+      - geoid: "5002581400"
+        entity: town/westminster
+        name: Westminster town
+        area_inside_m2: 1343862
+        share_of_zip_area: 0.018605
+        counts_toward_town: false
+  - zcta: "05141"
+    land_area_m2: 1012114
+    towns:
+      - geoid: "5002528900"
+        entity: town/grafton
+        name: Grafton town
+        area_inside_m2: 805241
+        share_of_zip_area: 0.795603
+        counts_toward_town: false
+      - geoid: "5002560250"
+        entity: town/rockingham
+        name: Rockingham town
+        area_inside_m2: 203051
+        share_of_zip_area: 0.200621
+        counts_toward_town: false
+      - geoid: "5002501900"
+        entity: town/athens
+        name: Athens town
+        area_inside_m2: 3822
+        share_of_zip_area: 0.003776
+        counts_toward_town: false
+  - zcta: "05142"
+    land_area_m2: 69258519
+    towns:
+      - geoid: "5002712250"
+        entity: town/cavendish
+        name: Cavendish town
+        area_inside_m2: 68509525
+        share_of_zip_area: 0.989186
+        counts_toward_town: true
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 748994
+        share_of_zip_area: 0.010814
+        counts_toward_town: false
+  - zcta: "05143"
+    land_area_m2: 295672598
+    towns:
+      - geoid: "5002713675"
+        entity: town/chester
+        name: Chester town
+        area_inside_m2: 144055534
+        share_of_zip_area: 0.487213
+        counts_toward_town: false
+      - geoid: "5002701300"
+        entity: town/andover
+        name: Andover town
+        area_inside_m2: 70613364
+        share_of_zip_area: 0.238823
+        counts_toward_town: false
+      - geoid: "5002560250"
+        entity: town/rockingham
+        name: Rockingham town
+        area_inside_m2: 29326952
+        share_of_zip_area: 0.099187
+        counts_toward_town: false
+      - geoid: "5002501900"
+        entity: town/athens
+        name: Athens town
+        area_inside_m2: 27137666
+        share_of_zip_area: 0.091783
+        counts_toward_town: false
+      - geoid: "5002702575"
+        entity: town/baltimore
+        name: Baltimore town
+        area_inside_m2: 12042072
+        share_of_zip_area: 0.040728
+        counts_toward_town: false
+      - geoid: "5002584850"
+        entity: town/windham
+        name: Windham town
+        area_inside_m2: 8707572
+        share_of_zip_area: 0.02945
+        counts_toward_town: false
+      - geoid: "5002528900"
+        entity: town/grafton
+        name: Grafton town
+        area_inside_m2: 2364272
+        share_of_zip_area: 0.007996
+        counts_toward_town: false
+      - geoid: "5002769550"
+        entity: town/springfield
+        name: Springfield town
+        area_inside_m2: 1425166
+        share_of_zip_area: 0.00482
+        counts_toward_town: false
+  - zcta: "05146"
+    land_area_m2: 109166168
+    towns:
+      - geoid: "5002528900"
+        entity: town/grafton
+        name: Grafton town
+        area_inside_m2: 95717444
+        share_of_zip_area: 0.876805
+        counts_toward_town: true
+      - geoid: "5002501900"
+        entity: town/athens
+        name: Athens town
+        area_inside_m2: 9009234
+        share_of_zip_area: 0.082528
+        counts_toward_town: false
+      - geoid: "5002584850"
+        entity: town/windham
+        name: Windham town
+        area_inside_m2: 4439490
+        share_of_zip_area: 0.040667
+        counts_toward_town: false
+  - zcta: "05148"
+    land_area_m2: 69555277
+    towns:
+      - geoid: "5002540225"
+        entity: town/londonderry
+        name: Londonderry town
+        area_inside_m2: 44123242
+        share_of_zip_area: 0.634362
+        counts_toward_town: false
+      - geoid: "5000339025"
+        entity: town/landgrove
+        name: Landgrove town
+        area_inside_m2: 18022750
+        share_of_zip_area: 0.259114
+        counts_toward_town: false
+      - geoid: "5000355000"
+        entity: town/peru
+        name: Peru town
+        area_inside_m2: 6487417
+        share_of_zip_area: 0.09327
+        counts_toward_town: false
+      - geoid: "5002782000"
+        entity: town/weston
+        name: Weston town
+        area_inside_m2: 921868
+        share_of_zip_area: 0.013254
+        counts_toward_town: false
+  - zcta: "05149"
+    land_area_m2: 109898284
+    towns:
+      - geoid: "5002741275"
+        entity: town/ludlow
+        name: Ludlow town
+        area_inside_m2: 90311100
+        share_of_zip_area: 0.82177
+        counts_toward_town: true
+      - geoid: "5002756050"
+        entity: town/plymouth
+        name: Plymouth town
+        area_inside_m2: 15260027
+        share_of_zip_area: 0.138856
+        counts_toward_town: false
+      - geoid: "5002701300"
+        entity: town/andover
+        name: Andover town
+        area_inside_m2: 4327157
+        share_of_zip_area: 0.039374
+        counts_toward_town: false
+  - zcta: "05150"
+    land_area_m2: 5237493
+    towns:
+      - geoid: "5002769550"
+        entity: town/springfield
+        name: Springfield town
+        area_inside_m2: 5237493
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05151"
+    land_area_m2: 61540646
+    towns:
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 61540646
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05152"
+    land_area_m2: 94935058
+    towns:
+      - geoid: "5000355000"
+        entity: town/peru
+        name: Peru town
+        area_inside_m2: 90028191
+        share_of_zip_area: 0.948313
+        counts_toward_town: true
+      - geoid: "5000339025"
+        entity: town/landgrove
+        name: Landgrove town
+        area_inside_m2: 4906867
+        share_of_zip_area: 0.051687
+        counts_toward_town: false
+  - zcta: "05153"
+    land_area_m2: 52773947
+    towns:
+      - geoid: "5002712250"
+        entity: town/cavendish
+        name: Cavendish town
+        area_inside_m2: 33335672
+        share_of_zip_area: 0.631669
+        counts_toward_town: false
+      - geoid: "5002758375"
+        entity: town/reading
+        name: Reading town
+        area_inside_m2: 19438275
+        share_of_zip_area: 0.368331
+        counts_toward_town: false
+  - zcta: "05154"
+    land_area_m2: 6354750
+    towns:
+      - geoid: "5002560250"
+        entity: town/rockingham
+        name: Rockingham town
+        area_inside_m2: 6354750
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05155"
+    land_area_m2: 54518073
+    towns:
+      - geoid: "5002540225"
+        entity: town/londonderry
+        name: Londonderry town
+        area_inside_m2: 47383217
+        share_of_zip_area: 0.869129
+        counts_toward_town: true
+      - geoid: "5002536175"
+        entity: town/jamaica
+        name: Jamaica town
+        area_inside_m2: 4725972
+        share_of_zip_area: 0.086686
+        counts_toward_town: false
+      - geoid: "5002570750"
+        entity: town/stratton
+        name: Stratton town
+        area_inside_m2: 2382286
+        share_of_zip_area: 0.043697
+        counts_toward_town: false
+      - geoid: "5000385075"
+        entity: town/winhall
+        name: Winhall town
+        area_inside_m2: 26598
+        share_of_zip_area: 0.000488
+        counts_toward_town: false
+  - zcta: "05156"
+    land_area_m2: 158172232
+    towns:
+      - geoid: "5002769550"
+        entity: town/springfield
+        name: Springfield town
+        area_inside_m2: 120798802
+        share_of_zip_area: 0.763717
+        counts_toward_town: false
+      - geoid: "5002777500"
+        entity: town/weathersfield
+        name: Weathersfield town
+        area_inside_m2: 37373430
+        share_of_zip_area: 0.236283
+        counts_toward_town: false
+  - zcta: "05158"
+    land_area_m2: 26617430
+    towns:
+      - geoid: "5002581400"
+        entity: town/westminster
+        name: Westminster town
+        area_inside_m2: 26617430
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05161"
+    land_area_m2: 90816116
+    towns:
+      - geoid: "5002782000"
+        entity: town/weston
+        name: Weston town
+        area_inside_m2: 90816116
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05201"
+    land_area_m2: 256768837
+    towns:
+      - geoid: "5000385675"
+        entity: town/woodford
+        name: Woodford town
+        area_inside_m2: 122597058
+        share_of_zip_area: 0.477461
+        counts_toward_town: false
+      - geoid: "5000304825"
+        entity: town/bennington-id
+        name: Bennington town
+        area_inside_m2: 94851957
+        share_of_zip_area: 0.369406
+        counts_toward_town: false
+      - geoid: "5000357025"
+        entity: town/pownal
+        name: Pownal town
+        area_inside_m2: 30996775
+        share_of_zip_area: 0.120719
+        counts_toward_town: false
+      - geoid: "5000363550"
+        entity: town/shaftsbury
+        name: Shaftsbury town
+        area_inside_m2: 8323047
+        share_of_zip_area: 0.032415
+        counts_toward_town: false
+  - zcta: "05250"
+    land_area_m2: 236397993
+    towns:
+      - geoid: "5000362875"
+        entity: town/sandgate
+        name: Sandgate town
+        area_inside_m2: 109940073
+        share_of_zip_area: 0.465063
+        counts_toward_town: false
+      - geoid: "5000301450"
+        entity: town/arlington
+        name: Arlington town
+        area_inside_m2: 107891442
+        share_of_zip_area: 0.456397
+        counts_toward_town: false
+      - geoid: "5000371425"
+        entity: town/sunderland
+        name: Sunderland town
+        area_inside_m2: 16477149
+        share_of_zip_area: 0.069701
+        counts_toward_town: false
+      - geoid: "5000342850"
+        entity: town/manchester
+        name: Manchester town
+        area_inside_m2: 2089329
+        share_of_zip_area: 0.008838
+        counts_toward_town: false
+  - zcta: "05251"
+    land_area_m2: 107784495
+    towns:
+      - geoid: "5000317725"
+        entity: town/dorset
+        name: Dorset town
+        area_inside_m2: 90421124
+        share_of_zip_area: 0.838907
+        counts_toward_town: true
+      - geoid: "5000361000"
+        entity: town/rupert
+        name: Rupert town
+        area_inside_m2: 17363371
+        share_of_zip_area: 0.161093
+        counts_toward_town: false
+  - zcta: "05252"
+    land_area_m2: 102037587
+    towns:
+      - geoid: "5000371425"
+        entity: town/sunderland
+        name: Sunderland town
+        area_inside_m2: 101355947
+        share_of_zip_area: 0.99332
+        counts_toward_town: true
+      - geoid: "5000301450"
+        entity: town/arlington
+        name: Arlington town
+        area_inside_m2: 681640
+        share_of_zip_area: 0.00668
+        counts_toward_town: false
+  - zcta: "05253"
+    land_area_m2: 34366014
+    towns:
+      - geoid: "5000317725"
+        entity: town/dorset
+        name: Dorset town
+        area_inside_m2: 32775115
+        share_of_zip_area: 0.953707
+        counts_toward_town: true
+      - geoid: "5002147425"
+        entity: town/mt-tabor
+        name: Mount Tabor town
+        area_inside_m2: 1590899
+        share_of_zip_area: 0.046293
+        counts_toward_town: false
+  - zcta: "05254"
+    land_area_m2: 6497258
+    towns:
+      - geoid: "5000342850"
+        entity: town/manchester
+        name: Manchester town
+        area_inside_m2: 6497258
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05255"
+    land_area_m2: 99801219
+    towns:
+      - geoid: "5000342850"
+        entity: town/manchester
+        name: Manchester town
+        area_inside_m2: 99400959
+        share_of_zip_area: 0.995989
+        counts_toward_town: true
+      - geoid: "5000317725"
+        entity: town/dorset
+        name: Dorset town
+        area_inside_m2: 320434
+        share_of_zip_area: 0.003211
+        counts_toward_town: false
+      - geoid: "5000385075"
+        entity: town/winhall
+        name: Winhall town
+        area_inside_m2: 79826
+        share_of_zip_area: 0.0008
+        counts_toward_town: false
+  - zcta: "05257"
+    land_area_m2: 45520961
+    towns:
+      - geoid: "5000363550"
+        entity: town/shaftsbury
+        name: Shaftsbury town
+        area_inside_m2: 31630805
+        share_of_zip_area: 0.694862
+        counts_toward_town: false
+      - geoid: "5000304825"
+        entity: town/bennington-id
+        name: Bennington town
+        area_inside_m2: 13890156
+        share_of_zip_area: 0.305138
+        counts_toward_town: false
+  - zcta: "05260"
+    land_area_m2: 14979389
+    towns:
+      - geoid: "5000357025"
+        entity: town/pownal
+        name: Pownal town
+        area_inside_m2: 14979389
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05261"
+    land_area_m2: 75107830
+    towns:
+      - geoid: "5000357025"
+        entity: town/pownal
+        name: Pownal town
+        area_inside_m2: 75107830
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05262"
+    land_area_m2: 186777530
+    towns:
+      - geoid: "5000327962"
+        entity: town/glastenbury
+        name: Glastenbury town
+        area_inside_m2: 114948413
+        share_of_zip_area: 0.61543
+        counts_toward_town: false
+      - geoid: "5000363550"
+        entity: town/shaftsbury
+        name: Shaftsbury town
+        area_inside_m2: 71829117
+        share_of_zip_area: 0.38457
+        counts_toward_town: false
+  - zcta: "05301"
+    land_area_m2: 373774655
+    towns:
+      - geoid: "5002530925"
+        entity: town/guilford
+        name: Guilford town
+        area_inside_m2: 102819025
+        share_of_zip_area: 0.275083
+        counts_toward_town: false
+      - geoid: "5002543375"
+        entity: town/marlboro
+        name: Marlboro town
+        area_inside_m2: 87869083
+        share_of_zip_area: 0.235086
+        counts_toward_town: false
+      - geoid: "5002507900"
+        entity: town/brattleboro
+        name: Brattleboro town
+        area_inside_m2: 83072992
+        share_of_zip_area: 0.222254
+        counts_toward_town: false
+      - geoid: "5002518325"
+        entity: town/dummerston
+        name: Dummerston town
+        area_inside_m2: 55844410
+        share_of_zip_area: 0.149407
+        counts_toward_town: false
+      - geoid: "5002531150"
+        entity: town/halifax
+        name: Halifax town
+        area_inside_m2: 41319161
+        share_of_zip_area: 0.110546
+        counts_toward_town: false
+      - geoid: "5002584700"
+        entity: town/wilmington
+        name: Wilmington town
+        area_inside_m2: 1840753
+        share_of_zip_area: 0.004925
+        counts_toward_town: false
+      - geoid: "5002574800"
+        entity: town/vernon
+        name: Vernon town
+        area_inside_m2: 519565
+        share_of_zip_area: 0.00139
+        counts_toward_town: false
+      - geoid: "5002548400"
+        entity: town/newfane
+        name: Newfane town
+        area_inside_m2: 489666
+        share_of_zip_area: 0.00131
+        counts_toward_town: false
+  - zcta: "05340"
+    land_area_m2: 113809863
+    towns:
+      - geoid: "5000385075"
+        entity: town/winhall
+        name: Winhall town
+        area_inside_m2: 113809863
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05341"
+    land_area_m2: 34131171
+    towns:
+      - geoid: "5002517875"
+        entity: town/dover
+        name: Dover town
+        area_inside_m2: 34131171
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05342"
+    land_area_m2: 45044927
+    towns:
+      - geoid: "5002531150"
+        entity: town/halifax
+        name: Halifax town
+        area_inside_m2: 23210008
+        share_of_zip_area: 0.515264
+        counts_toward_town: false
+      - geoid: "5002583950"
+        entity: town/whitingham
+        name: Whitingham town
+        area_inside_m2: 21834919
+        share_of_zip_area: 0.484736
+        counts_toward_town: false
+  - zcta: "05343"
+    land_area_m2: 120506952
+    towns:
+      - geoid: "5002536175"
+        entity: town/jamaica
+        name: Jamaica town
+        area_inside_m2: 116636761
+        share_of_zip_area: 0.967884
+        counts_toward_town: true
+      - geoid: "5002570750"
+        entity: town/stratton
+        name: Stratton town
+        area_inside_m2: 3870191
+        share_of_zip_area: 0.032116
+        counts_toward_town: false
+  - zcta: "05344"
+    land_area_m2: 324168
+    towns:
+      - geoid: "5002543375"
+        entity: town/marlboro
+        name: Marlboro town
+        area_inside_m2: 324168
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05345"
+    land_area_m2: 101758835
+    towns:
+      - geoid: "5002548400"
+        entity: town/newfane
+        name: Newfane town
+        area_inside_m2: 68555922
+        share_of_zip_area: 0.67371
+        counts_toward_town: false
+      - geoid: "5002509475"
+        entity: town/brookline
+        name: Brookline town
+        area_inside_m2: 33125974
+        share_of_zip_area: 0.325534
+        counts_toward_town: false
+      - geoid: "5002573300"
+        entity: town/townshend
+        name: Townshend town
+        area_inside_m2: 76939
+        share_of_zip_area: 0.000756
+        counts_toward_town: false
+  - zcta: "05346"
+    land_area_m2: 181885927
+    towns:
+      - geoid: "5002581400"
+        entity: town/westminster
+        name: Westminster town
+        area_inside_m2: 89105232
+        share_of_zip_area: 0.489896
+        counts_toward_town: false
+      - geoid: "5002557700"
+        entity: town/putney
+        name: Putney town
+        area_inside_m2: 69166941
+        share_of_zip_area: 0.380276
+        counts_toward_town: false
+      - geoid: "5002518325"
+        entity: town/dummerston
+        name: Dummerston town
+        area_inside_m2: 23613754
+        share_of_zip_area: 0.129827
+        counts_toward_town: false
+  - zcta: "05350"
+    land_area_m2: 94231450
+    towns:
+      - geoid: "5000358600"
+        entity: town/readsboro
+        name: Readsboro town
+        area_inside_m2: 94088294
+        share_of_zip_area: 0.998481
+        counts_toward_town: true
+      - geoid: "5000369775"
+        entity: town/stamford
+        name: Stamford town
+        area_inside_m2: 143156
+        share_of_zip_area: 0.001519
+        counts_toward_town: false
+  - zcta: "05351"
+    land_area_m2: 29211338
+    towns:
+      - geoid: "5002548400"
+        entity: town/newfane
+        name: Newfane town
+        area_inside_m2: 17821175
+        share_of_zip_area: 0.610077
+        counts_toward_town: false
+      - geoid: "5002543375"
+        entity: town/marlboro
+        name: Marlboro town
+        area_inside_m2: 11390163
+        share_of_zip_area: 0.389923
+        counts_toward_town: false
+  - zcta: "05352"
+    land_area_m2: 102150337
+    towns:
+      - geoid: "5000369775"
+        entity: town/stamford
+        name: Stamford town
+        area_inside_m2: 102150337
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05353"
+    land_area_m2: 93196085
+    towns:
+      - geoid: "5002573300"
+        entity: town/townshend
+        name: Townshend town
+        area_inside_m2: 92925867
+        share_of_zip_area: 0.997101
+        counts_toward_town: true
+      - geoid: "5002576225"
+        entity: town/wardsboro
+        name: Wardsboro town
+        area_inside_m2: 270218
+        share_of_zip_area: 0.002899
+        counts_toward_town: false
+  - zcta: "05354"
+    land_area_m2: 49794206
+    towns:
+      - geoid: "5002574800"
+        entity: town/vernon
+        name: Vernon town
+        area_inside_m2: 49794206
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05355"
+    land_area_m2: 70665696
+    towns:
+      - geoid: "5002576225"
+        entity: town/wardsboro
+        name: Wardsboro town
+        area_inside_m2: 70665696
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05356"
+    land_area_m2: 57717361
+    towns:
+      - geoid: "5002517875"
+        entity: town/dover
+        name: Dover town
+        area_inside_m2: 57717361
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05358"
+    land_area_m2: 38099379
+    towns:
+      - geoid: "5002531150"
+        entity: town/halifax
+        name: Halifax town
+        area_inside_m2: 38099379
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05359"
+    land_area_m2: 76407157
+    towns:
+      - geoid: "5002584850"
+        entity: town/windham
+        name: Windham town
+        area_inside_m2: 54456066
+        share_of_zip_area: 0.712709
+        counts_toward_town: false
+      - geoid: "5002573300"
+        entity: town/townshend
+        name: Townshend town
+        area_inside_m2: 16233519
+        share_of_zip_area: 0.212461
+        counts_toward_town: false
+      - geoid: "5002536175"
+        entity: town/jamaica
+        name: Jamaica town
+        area_inside_m2: 5717572
+        share_of_zip_area: 0.07483
+        counts_toward_town: false
+  - zcta: "05360"
+    land_area_m2: 183859706
+    towns:
+      - geoid: "5002570750"
+        entity: town/stratton
+        name: Stratton town
+        area_inside_m2: 112645344
+        share_of_zip_area: 0.61267
+        counts_toward_town: false
+      - geoid: "5002565762"
+        entity: town/somerset
+        name: Somerset town
+        area_inside_m2: 66570727
+        share_of_zip_area: 0.362073
+        counts_toward_town: false
+      - geoid: "5002576225"
+        entity: town/wardsboro
+        name: Wardsboro town
+        area_inside_m2: 4643635
+        share_of_zip_area: 0.025256
+        counts_toward_town: false
+  - zcta: "05361"
+    land_area_m2: 73103300
+    towns:
+      - geoid: "5002583950"
+        entity: town/whitingham
+        name: Whitingham town
+        area_inside_m2: 73103300
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05362"
+    land_area_m2: 16743778
+    towns:
+      - geoid: "5002548400"
+        entity: town/newfane
+        name: Newfane town
+        area_inside_m2: 16743778
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05363"
+    land_area_m2: 162129013
+    towns:
+      - geoid: "5002584700"
+        entity: town/wilmington
+        name: Wilmington town
+        area_inside_m2: 101700524
+        share_of_zip_area: 0.627281
+        counts_toward_town: false
+      - geoid: "5000363175"
+        entity: town/searsburg
+        name: Searsburg town
+        area_inside_m2: 55541319
+        share_of_zip_area: 0.342575
+        counts_toward_town: false
+      - geoid: "5002543375"
+        entity: town/marlboro
+        name: Marlboro town
+        area_inside_m2: 4887170
+        share_of_zip_area: 0.030144
+        counts_toward_town: false
+  - zcta: "05401"
+    land_area_m2: 15806400
+    towns:
+      - geoid: "5000710675"
+        entity: town/burlington
+        name: Burlington city
+        area_inside_m2: 15768441
+        share_of_zip_area: 0.997599
+        counts_toward_town: true
+      - geoid: "5000766175"
+        entity: town/south-burlington
+        name: South Burlington city
+        area_inside_m2: 37959
+        share_of_zip_area: 0.002401
+        counts_toward_town: false
+  - zcta: "05403"
+    land_area_m2: 42409069
+    towns:
+      - geoid: "5000766175"
+        entity: town/south-burlington
+        name: South Burlington city
+        area_inside_m2: 42389913
+        share_of_zip_area: 0.999548
+        counts_toward_town: true
+      - geoid: "5000710675"
+        entity: town/burlington
+        name: Burlington city
+        area_inside_m2: 19156
+        share_of_zip_area: 0.000452
+        counts_toward_town: false
+  - zcta: "05404"
+    land_area_m2: 3617910
+    towns:
+      - geoid: "5000785150"
+        entity: town/winooski
+        name: Winooski city
+        area_inside_m2: 3617910
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05405"
+    land_area_m2: 511281
+    towns:
+      - geoid: "5000710675"
+        entity: town/burlington
+        name: Burlington city
+        area_inside_m2: 511281
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05408"
+    land_area_m2: 10457912
+    towns:
+      - geoid: "5000710675"
+        entity: town/burlington
+        name: Burlington city
+        area_inside_m2: 10405967
+        share_of_zip_area: 0.995033
+        counts_toward_town: true
+      - geoid: "5000766175"
+        entity: town/south-burlington
+        name: South Burlington city
+        area_inside_m2: 51945
+        share_of_zip_area: 0.004967
+        counts_toward_town: false
+  - zcta: "05439"
+    land_area_m2: 376420
+    towns:
+      - geoid: "5000714875"
+        entity: town/colchester
+        name: Colchester town
+        area_inside_m2: 376420
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05440"
+    land_area_m2: 75363081
+    towns:
+      - geoid: "5001300860"
+        entity: town/alburgh
+        name: Alburgh town
+        area_inside_m2: 75363081
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05441"
+    land_area_m2: 31359800
+    towns:
+      - geoid: "5001102500"
+        entity: town/bakersfield
+        name: Bakersfield town
+        area_inside_m2: 31358543
+        share_of_zip_area: 0.99996
+        counts_toward_town: true
+      - geoid: "5001126500"
+        entity: town/fletcher
+        name: Fletcher town
+        area_inside_m2: 1257
+        share_of_zip_area: 0.00004
+        counts_toward_town: false
+  - zcta: "05442"
+    land_area_m2: 92095566
+    towns:
+      - geoid: "5001504375"
+        entity: town/belvidere
+        name: Belvidere town
+        area_inside_m2: 92095566
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05443"
+    land_area_m2: 280221657
+    towns:
+      - geoid: "5000140075"
+        entity: town/lincoln
+        name: Lincoln town
+        area_inside_m2: 117440625
+        share_of_zip_area: 0.419099
+        counts_toward_town: false
+      - geoid: "5000109025"
+        entity: town/bristol
+        name: Bristol town
+        area_inside_m2: 105580399
+        share_of_zip_area: 0.376775
+        counts_toward_town: false
+      - geoid: "5000145550"
+        entity: town/monkton
+        name: Monkton town
+        area_inside_m2: 47396329
+        share_of_zip_area: 0.169139
+        counts_toward_town: false
+      - geoid: "5000170075"
+        entity: town/starksboro
+        name: Starksboro town
+        area_inside_m2: 9804304
+        share_of_zip_area: 0.034988
+        counts_toward_town: false
+  - zcta: "05444"
+    land_area_m2: 72632951
+    towns:
+      - geoid: "5001511500"
+        entity: town/cambridge
+        name: Cambridge town
+        area_inside_m2: 43800340
+        share_of_zip_area: 0.603037
+        counts_toward_town: false
+      - geoid: "5001126500"
+        entity: town/fletcher
+        name: Fletcher town
+        area_inside_m2: 17066742
+        share_of_zip_area: 0.234972
+        counts_toward_town: false
+      - geoid: "5001124925"
+        entity: town/fairfax
+        name: Fairfax town
+        area_inside_m2: 11251335
+        share_of_zip_area: 0.154907
+        counts_toward_town: false
+      - geoid: "5000780350"
+        entity: town/westford
+        name: Westford town
+        area_inside_m2: 514534
+        share_of_zip_area: 0.007084
+        counts_toward_town: false
+  - zcta: "05445"
+    land_area_m2: 106905376
+    towns:
+      - geoid: "5000713300"
+        entity: town/charlotte
+        name: Charlotte town
+        area_inside_m2: 106905376
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05446"
+    land_area_m2: 94699913
+    towns:
+      - geoid: "5000714875"
+        entity: town/colchester
+        name: Colchester town
+        area_inside_m2: 93287884
+        share_of_zip_area: 0.985089
+        counts_toward_town: true
+      - geoid: "5000724175"
+        entity: town/essex-town
+        name: Essex town
+        area_inside_m2: 1394808
+        share_of_zip_area: 0.014729
+        counts_toward_town: false
+      - geoid: "5000785150"
+        entity: town/winooski
+        name: Winooski city
+        area_inside_m2: 17221
+        share_of_zip_area: 0.000182
+        counts_toward_town: false
+  - zcta: "05447"
+    land_area_m2: 2559212
+    towns:
+      - geoid: "5001105425"
+        entity: town/berkshire
+        name: Berkshire town
+        area_inside_m2: 2559212
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05448"
+    land_area_m2: 97121995
+    towns:
+      - geoid: "5001126500"
+        entity: town/fletcher
+        name: Fletcher town
+        area_inside_m2: 37366334
+        share_of_zip_area: 0.384736
+        counts_toward_town: false
+      - geoid: "5001125225"
+        entity: town/fairfield
+        name: Fairfield town
+        area_inside_m2: 35623038
+        share_of_zip_area: 0.366787
+        counts_toward_town: false
+      - geoid: "5001102500"
+        entity: town/bakersfield
+        name: Bakersfield town
+        area_inside_m2: 24132623
+        share_of_zip_area: 0.248477
+        counts_toward_town: false
+  - zcta: "05450"
+    land_area_m2: 367820120
+    towns:
+      - geoid: "5001124050"
+        entity: town/enosburgh
+        name: Enosburgh town
+        area_inside_m2: 106091240
+        share_of_zip_area: 0.288432
+        counts_toward_town: false
+      - geoid: "5001105425"
+        entity: town/berkshire
+        name: Berkshire town
+        area_inside_m2: 75680051
+        share_of_zip_area: 0.205753
+        counts_toward_town: false
+      - geoid: "5001102500"
+        entity: town/bakersfield
+        name: Bakersfield town
+        area_inside_m2: 53266120
+        share_of_zip_area: 0.144816
+        counts_toward_town: false
+      - geoid: "5001164600"
+        entity: town/sheldon
+        name: Sheldon town
+        area_inside_m2: 50494041
+        share_of_zip_area: 0.137279
+        counts_toward_town: false
+      - geoid: "5001125225"
+        entity: town/fairfield
+        name: Fairfield town
+        area_inside_m2: 37345518
+        share_of_zip_area: 0.101532
+        counts_toward_town: false
+      - geoid: "5001127100"
+        entity: town/franklin
+        name: Franklin town
+        area_inside_m2: 24707565
+        share_of_zip_area: 0.067173
+        counts_toward_town: false
+      - geoid: "5001145850"
+        entity: town/montgomery
+        name: Montgomery town
+        area_inside_m2: 20235585
+        share_of_zip_area: 0.055015
+        counts_toward_town: false
+  - zcta: "05452"
+    land_area_m2: 104514210
+    towns:
+      - geoid: "5000724175"
+        entity: town/essex-town
+        name: Essex town
+        area_inside_m2: 96177203
+        share_of_zip_area: 0.920231
+        counts_toward_town: true
+      - geoid: "5000780350"
+        entity: town/westford
+        name: Westford town
+        area_inside_m2: 8337007
+        share_of_zip_area: 0.079769
+        counts_toward_town: false
+  - zcta: "05454"
+    land_area_m2: 124579650
+    towns:
+      - geoid: "5001124925"
+        entity: town/fairfax
+        name: Fairfax town
+        area_inside_m2: 90923639
+        share_of_zip_area: 0.729843
+        counts_toward_town: false
+      - geoid: "5001127700"
+        entity: town/georgia
+        name: Georgia town
+        area_inside_m2: 23775225
+        share_of_zip_area: 0.190844
+        counts_toward_town: false
+      - geoid: "5001126500"
+        entity: town/fletcher
+        name: Fletcher town
+        area_inside_m2: 8388235
+        share_of_zip_area: 0.067332
+        counts_toward_town: false
+      - geoid: "5001125225"
+        entity: town/fairfield
+        name: Fairfield town
+        area_inside_m2: 1492551
+        share_of_zip_area: 0.011981
+        counts_toward_town: false
+  - zcta: "05455"
+    land_area_m2: 93809194
+    towns:
+      - geoid: "5001125225"
+        entity: town/fairfield
+        name: Fairfield town
+        area_inside_m2: 90991144
+        share_of_zip_area: 0.96996
+        counts_toward_town: true
+      - geoid: "5001171725"
+        entity: town/swanton
+        name: Swanton town
+        area_inside_m2: 1965284
+        share_of_zip_area: 0.02095
+        counts_toward_town: false
+      - geoid: "5001161750"
+        entity: town/st-albans-town
+        name: St. Albans town
+        area_inside_m2: 852766
+        share_of_zip_area: 0.00909
+        counts_toward_town: false
+  - zcta: "05456"
+    land_area_m2: 59506968
+    towns:
+      - geoid: "5000126300"
+        entity: town/ferrisburgh
+        name: Ferrisburgh town
+        area_inside_m2: 59506968
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05457"
+    land_area_m2: 98269736
+    towns:
+      - geoid: "5001127100"
+        entity: town/franklin
+        name: Franklin town
+        area_inside_m2: 74219164
+        share_of_zip_area: 0.75526
+        counts_toward_town: false
+      - geoid: "5001164600"
+        entity: town/sheldon
+        name: Sheldon town
+        area_inside_m2: 12783509
+        share_of_zip_area: 0.130086
+        counts_toward_town: false
+      - geoid: "5001133025"
+        entity: town/highgate
+        name: Highgate town
+        area_inside_m2: 11241981
+        share_of_zip_area: 0.114399
+        counts_toward_town: false
+      - geoid: "5001105425"
+        entity: town/berkshire
+        name: Berkshire town
+        area_inside_m2: 25082
+        share_of_zip_area: 0.000255
+        counts_toward_town: false
+  - zcta: "05458"
+    land_area_m2: 43533437
+    towns:
+      - geoid: "5001329275"
+        entity: town/grand-isle
+        name: Grand Isle town
+        area_inside_m2: 42524868
+        share_of_zip_area: 0.976832
+        counts_toward_town: true
+      - geoid: "5001367000"
+        entity: town/south-hero
+        name: South Hero town
+        area_inside_m2: 1008569
+        share_of_zip_area: 0.023168
+        counts_toward_town: false
+  - zcta: "05459"
+    land_area_m2: 58093034
+    towns:
+      - geoid: "5001133025"
+        entity: town/highgate
+        name: Highgate town
+        area_inside_m2: 57619434
+        share_of_zip_area: 0.991848
+        counts_toward_town: true
+      - geoid: "5001127100"
+        entity: town/franklin
+        name: Franklin town
+        area_inside_m2: 473600
+        share_of_zip_area: 0.008152
+        counts_toward_town: false
+  - zcta: "05461"
+    land_area_m2: 108517692
+    towns:
+      - geoid: "5000733475"
+        entity: town/hinesburg
+        name: Hinesburg town
+        area_inside_m2: 101713909
+        share_of_zip_area: 0.937303
+        counts_toward_town: true
+      - geoid: "5000145550"
+        entity: town/monkton
+        name: Monkton town
+        area_inside_m2: 6314722
+        share_of_zip_area: 0.058191
+        counts_toward_town: false
+      - geoid: "5000170075"
+        entity: town/starksboro
+        name: Starksboro town
+        area_inside_m2: 489061
+        share_of_zip_area: 0.004507
+        counts_toward_town: false
+  - zcta: "05462"
+    land_area_m2: 97887846
+    towns:
+      - geoid: "5000734600"
+        entity: town/huntington
+        name: Huntington town
+        area_inside_m2: 97768916
+        share_of_zip_area: 0.998785
+        counts_toward_town: true
+      - geoid: "5000170075"
+        entity: town/starksboro
+        name: Starksboro town
+        area_inside_m2: 118930
+        share_of_zip_area: 0.001215
+        counts_toward_town: false
+  - zcta: "05463"
+    land_area_m2: 20421053
+    towns:
+      - geoid: "5001335875"
+        entity: town/isle-lamotte
+        name: Isle La Motte town
+        area_inside_m2: 20421053
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05464"
+    land_area_m2: 145981520
+    towns:
+      - geoid: "5001511500"
+        entity: town/cambridge
+        name: Cambridge town
+        area_inside_m2: 110372111
+        share_of_zip_area: 0.756069
+        counts_toward_town: false
+      - geoid: "5001126500"
+        entity: town/fletcher
+        name: Fletcher town
+        area_inside_m2: 35609409
+        share_of_zip_area: 0.243931
+        counts_toward_town: false
+  - zcta: "05465"
+    land_area_m2: 151640070
+    towns:
+      - geoid: "5000736700"
+        entity: town/jericho
+        name: Jericho town
+        area_inside_m2: 91940889
+        share_of_zip_area: 0.60631
+        counts_toward_town: false
+      - geoid: "5000706550"
+        entity: town/bolton
+        name: Bolton town
+        area_inside_m2: 56703514
+        share_of_zip_area: 0.373935
+        counts_toward_town: false
+      - geoid: "5000724175"
+        entity: town/essex-town
+        name: Essex town
+        area_inside_m2: 2995667
+        share_of_zip_area: 0.019755
+        counts_toward_town: false
+  - zcta: "05468"
+    land_area_m2: 161854011
+    towns:
+      - geoid: "5000745250"
+        entity: town/milton
+        name: Milton town
+        area_inside_m2: 133826174
+        share_of_zip_area: 0.826833
+        counts_toward_town: true
+      - geoid: "5001127700"
+        entity: town/georgia
+        name: Georgia town
+        area_inside_m2: 27825031
+        share_of_zip_area: 0.171914
+        counts_toward_town: false
+      - geoid: "5000714875"
+        entity: town/colchester
+        name: Colchester town
+        area_inside_m2: 202806
+        share_of_zip_area: 0.001253
+        counts_toward_town: false
+  - zcta: "05471"
+    land_area_m2: 127129029
+    towns:
+      - geoid: "5001145850"
+        entity: town/montgomery
+        name: Montgomery town
+        area_inside_m2: 117901524
+        share_of_zip_area: 0.927416
+        counts_toward_town: true
+      - geoid: "5001980200"
+        entity: town/westfield
+        name: Westfield town
+        area_inside_m2: 9227505
+        share_of_zip_area: 0.072584
+        counts_toward_town: false
+  - zcta: "05472"
+    land_area_m2: 110927715
+    towns:
+      - geoid: "5000148700"
+        entity: town/new-haven
+        name: New Haven town
+        area_inside_m2: 99925888
+        share_of_zip_area: 0.90082
+        counts_toward_town: true
+      - geoid: "5000145550"
+        entity: town/monkton
+        name: Monkton town
+        area_inside_m2: 11001827
+        share_of_zip_area: 0.09918
+        counts_toward_town: false
+  - zcta: "05473"
+    land_area_m2: 50850720
+    towns:
+      - geoid: "5000145550"
+        entity: town/monkton
+        name: Monkton town
+        area_inside_m2: 28084942
+        share_of_zip_area: 0.552302
+        counts_toward_town: false
+      - geoid: "5000126300"
+        entity: town/ferrisburgh
+        name: Ferrisburgh town
+        area_inside_m2: 22765778
+        share_of_zip_area: 0.447698
+        counts_toward_town: false
+  - zcta: "05474"
+    land_area_m2: 34846768
+    towns:
+      - geoid: "5001350650"
+        entity: town/north-hero
+        name: North Hero town
+        area_inside_m2: 34846768
+        share_of_zip_area: 1
+        counts_toward_town: true
+      - geoid: "5001329275"
+        entity: town/grand-isle
+        name: Grand Isle town
+        area_inside_m2: 0
+        share_of_zip_area: 0
+        counts_toward_town: false
+  - zcta: "05476"
+    land_area_m2: 166509545
+    towns:
+      - geoid: "5001159125"
+        entity: town/richford
+        name: Richford town
+        area_inside_m2: 111571930
+        share_of_zip_area: 0.670063
+        counts_toward_town: false
+      - geoid: "5001105425"
+        entity: town/berkshire
+        name: Berkshire town
+        area_inside_m2: 29377400
+        share_of_zip_area: 0.176431
+        counts_toward_town: false
+      - geoid: "5001124050"
+        entity: town/enosburgh
+        name: Enosburgh town
+        area_inside_m2: 17482059
+        share_of_zip_area: 0.104991
+        counts_toward_town: false
+      - geoid: "5001145850"
+        entity: town/montgomery
+        name: Montgomery town
+        area_inside_m2: 8078156
+        share_of_zip_area: 0.048515
+        counts_toward_town: false
+  - zcta: "05477"
+    land_area_m2: 86445198
+    towns:
+      - geoid: "5000759275"
+        entity: town/richmond
+        name: Richmond town
+        area_inside_m2: 83756945
+        share_of_zip_area: 0.968902
+        counts_toward_town: true
+      - geoid: "5000734600"
+        entity: town/huntington
+        name: Huntington town
+        area_inside_m2: 1468811
+        share_of_zip_area: 0.016991
+        counts_toward_town: false
+      - geoid: "5000706550"
+        entity: town/bolton
+        name: Bolton town
+        area_inside_m2: 1128451
+        share_of_zip_area: 0.013054
+        counts_toward_town: false
+      - geoid: "5000736700"
+        entity: town/jericho
+        name: Jericho town
+        area_inside_m2: 90991
+        share_of_zip_area: 0.001053
+        counts_toward_town: false
+  - zcta: "05478"
+    land_area_m2: 153524016
+    towns:
+      - geoid: "5001161750"
+        entity: town/st-albans-town
+        name: St. Albans town
+        area_inside_m2: 63314172
+        share_of_zip_area: 0.412406
+        counts_toward_town: false
+      - geoid: "5001127700"
+        entity: town/georgia
+        name: Georgia town
+        area_inside_m2: 50293721
+        share_of_zip_area: 0.327595
+        counts_toward_town: false
+      - geoid: "5001171725"
+        entity: town/swanton
+        name: Swanton town
+        area_inside_m2: 30792336
+        share_of_zip_area: 0.20057
+        counts_toward_town: false
+      - geoid: "5001161675"
+        entity: town/st-albans-city
+        name: St. Albans city
+        area_inside_m2: 5066084
+        share_of_zip_area: 0.032999
+        counts_toward_town: false
+      - geoid: "5001164600"
+        entity: town/sheldon
+        name: Sheldon town
+        area_inside_m2: 1720280
+        share_of_zip_area: 0.011205
+        counts_toward_town: false
+      - geoid: "5001133025"
+        entity: town/highgate
+        name: Highgate town
+        area_inside_m2: 1669321
+        share_of_zip_area: 0.010873
+        counts_toward_town: false
+      - geoid: "5001124925"
+        entity: town/fairfax
+        name: Fairfax town
+        area_inside_m2: 668102
+        share_of_zip_area: 0.004352
+        counts_toward_town: false
+  - zcta: "05481"
+    land_area_m2: 11931
+    towns:
+      - geoid: "5001161750"
+        entity: town/st-albans-town
+        name: St. Albans town
+        area_inside_m2: 11931
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05482"
+    land_area_m2: 63003345
+    towns:
+      - geoid: "5000764300"
+        entity: town/shelburne
+        name: Shelburne town
+        area_inside_m2: 62858606
+        share_of_zip_area: 0.997703
+        counts_toward_town: true
+      - geoid: "5000766175"
+        entity: town/south-burlington
+        name: South Burlington city
+        area_inside_m2: 144739
+        share_of_zip_area: 0.002297
+        counts_toward_town: false
+  - zcta: "05483"
+    land_area_m2: 56800062
+    towns:
+      - geoid: "5001164600"
+        entity: town/sheldon
+        name: Sheldon town
+        area_inside_m2: 35288656
+        share_of_zip_area: 0.621278
+        counts_toward_town: false
+      - geoid: "5001171725"
+        entity: town/swanton
+        name: Swanton town
+        area_inside_m2: 9962077
+        share_of_zip_area: 0.175388
+        counts_toward_town: false
+      - geoid: "5001125225"
+        entity: town/fairfield
+        name: Fairfield town
+        area_inside_m2: 9421520
+        share_of_zip_area: 0.165872
+        counts_toward_town: false
+      - geoid: "5001133025"
+        entity: town/highgate
+        name: Highgate town
+        area_inside_m2: 2127809
+        share_of_zip_area: 0.037461
+        counts_toward_town: false
+  - zcta: "05485"
+    land_area_m2: 42511
+    towns:
+      - geoid: "5001164600"
+        entity: town/sheldon
+        name: Sheldon town
+        area_inside_m2: 42511
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05486"
+    land_area_m2: 37617433
+    towns:
+      - geoid: "5001367000"
+        entity: town/south-hero
+        name: South Hero town
+        area_inside_m2: 37617433
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05487"
+    land_area_m2: 120104668
+    towns:
+      - geoid: "5000170075"
+        entity: town/starksboro
+        name: Starksboro town
+        area_inside_m2: 107255122
+        share_of_zip_area: 0.893014
+        counts_toward_town: true
+      - geoid: "5000710300"
+        entity: town/buels-gore
+        name: Buels gore
+        area_inside_m2: 12849546
+        share_of_zip_area: 0.106986
+        counts_toward_town: false
+  - zcta: "05488"
+    land_area_m2: 173289068
+    towns:
+      - geoid: "5001171725"
+        entity: town/swanton
+        name: Swanton town
+        area_inside_m2: 81489152
+        share_of_zip_area: 0.47025
+        counts_toward_town: false
+      - geoid: "5001133025"
+        entity: town/highgate
+        name: Highgate town
+        area_inside_m2: 59587080
+        share_of_zip_area: 0.343859
+        counts_toward_town: false
+      - geoid: "5001161750"
+        entity: town/st-albans-town
+        name: St. Albans town
+        area_inside_m2: 32212836
+        share_of_zip_area: 0.185891
+        counts_toward_town: false
+  - zcta: "05489"
+    land_area_m2: 152547264
+    towns:
+      - geoid: "5000773975"
+        entity: town/underhill-town
+        name: Underhill town
+        area_inside_m2: 132661802
+        share_of_zip_area: 0.869644
+        counts_toward_town: true
+      - geoid: "5000780350"
+        entity: town/westford
+        name: Westford town
+        area_inside_m2: 19834865
+        share_of_zip_area: 0.130024
+        counts_toward_town: false
+      - geoid: "5000736700"
+        entity: town/jericho
+        name: Jericho town
+        area_inside_m2: 50597
+        share_of_zip_area: 0.000332
+        counts_toward_town: false
+  - zcta: "05491"
+    land_area_m2: 226735089
+    towns:
+      - geoid: "5000100325"
+        entity: town/addison
+        name: Addison town
+        area_inside_m2: 107628529
+        share_of_zip_area: 0.474688
+        counts_toward_town: false
+      - geoid: "5000126300"
+        entity: town/ferrisburgh
+        name: Ferrisburgh town
+        area_inside_m2: 40685643
+        share_of_zip_area: 0.179441
+        counts_toward_town: false
+      - geoid: "5000153950"
+        entity: town/panton
+        name: Panton town
+        area_inside_m2: 39990911
+        share_of_zip_area: 0.176377
+        counts_toward_town: false
+      - geoid: "5000176075"
+        entity: town/waltham
+        name: Waltham town
+        area_inside_m2: 23616657
+        share_of_zip_area: 0.10416
+        counts_toward_town: false
+      - geoid: "5000148700"
+        entity: town/new-haven
+        name: New Haven town
+        area_inside_m2: 6395797
+        share_of_zip_area: 0.028208
+        counts_toward_town: false
+      - geoid: "5000174650"
+        entity: town/vergennes
+        name: Vergennes city
+        area_inside_m2: 6359939
+        share_of_zip_area: 0.02805
+        counts_toward_town: false
+      - geoid: "5000108575"
+        entity: town/bridport
+        name: Bridport town
+        area_inside_m2: 1910951
+        share_of_zip_area: 0.008428
+        counts_toward_town: false
+      - geoid: "5000183275"
+        entity: town/weybridge
+        name: Weybridge town
+        area_inside_m2: 146662
+        share_of_zip_area: 0.000647
+        counts_toward_town: false
+  - zcta: "05492"
+    land_area_m2: 45522689
+    towns:
+      - geoid: "5001577425"
+        entity: town/waterville
+        name: Waterville town
+        area_inside_m2: 41521246
+        share_of_zip_area: 0.9121
+        counts_toward_town: true
+      - geoid: "5001511500"
+        entity: town/cambridge
+        name: Cambridge town
+        area_inside_m2: 4001443
+        share_of_zip_area: 0.0879
+        counts_toward_town: false
+  - zcta: "05494"
+    land_area_m2: 72000191
+    towns:
+      - geoid: "5000780350"
+        entity: town/westford
+        name: Westford town
+        area_inside_m2: 72000191
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05495"
+    land_area_m2: 88740255
+    towns:
+      - geoid: "5000784475"
+        entity: town/williston
+        name: Williston town
+        area_inside_m2: 78935981
+        share_of_zip_area: 0.889517
+        counts_toward_town: true
+      - geoid: "5000762050"
+        entity: town/st-george
+        name: St. George town
+        area_inside_m2: 9534730
+        share_of_zip_area: 0.107445
+        counts_toward_town: false
+      - geoid: "5000724175"
+        entity: town/essex-town
+        name: Essex town
+        area_inside_m2: 269544
+        share_of_zip_area: 0.003037
+        counts_toward_town: false
+  - zcta: "05602"
+    land_area_m2: 227511571
+    towns:
+      - geoid: "5002344500"
+        entity: town/middlesex
+        name: Middlesex town
+        area_inside_m2: 92461055
+        share_of_zip_area: 0.406402
+        counts_toward_town: false
+      - geoid: "5002305650"
+        entity: town/berlin
+        name: Berlin town
+        area_inside_m2: 44343444
+        share_of_zip_area: 0.194906
+        counts_toward_town: false
+      - geoid: "5002321925"
+        entity: town/east-montpelier
+        name: East Montpelier town
+        area_inside_m2: 32696481
+        share_of_zip_area: 0.143713
+        counts_toward_town: false
+      - geoid: "5002346225"
+        entity: town/moretown
+        name: Moretown town
+        area_inside_m2: 31913006
+        share_of_zip_area: 0.14027
+        counts_toward_town: false
+      - geoid: "5002346000"
+        entity: town/montpelier
+        name: Montpelier city
+        area_inside_m2: 26049011
+        share_of_zip_area: 0.114495
+        counts_toward_town: false
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 48574
+        share_of_zip_area: 0.000214
+        counts_toward_town: false
+  - zcta: "05640"
+    land_area_m2: 6284107
+    towns:
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 6284107
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05641"
+    land_area_m2: 173826308
+    towns:
+      - geoid: "5002303250"
+        entity: town/barre-town
+        name: Barre town
+        area_inside_m2: 69680383
+        share_of_zip_area: 0.400862
+        counts_toward_town: false
+      - geoid: "5001753425"
+        entity: town/orange
+        name: Orange town
+        area_inside_m2: 65609140
+        share_of_zip_area: 0.377441
+        counts_toward_town: false
+      - geoid: "5002305650"
+        entity: town/berlin
+        name: Berlin town
+        area_inside_m2: 20966615
+        share_of_zip_area: 0.120618
+        counts_toward_town: false
+      - geoid: "5002303175"
+        entity: town/barre-city
+        name: Barre city
+        area_inside_m2: 10321130
+        share_of_zip_area: 0.059376
+        counts_toward_town: false
+      - geoid: "5002355825"
+        entity: town/plainfield
+        name: Plainfield town
+        area_inside_m2: 6254821
+        share_of_zip_area: 0.035983
+        counts_toward_town: false
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 994219
+        share_of_zip_area: 0.00572
+        counts_toward_town: false
+      - geoid: "5002325825"
+        entity: town/fayston
+        name: Fayston town
+        area_inside_m2: 0
+        share_of_zip_area: 0
+        counts_toward_town: false
+  - zcta: "05647"
+    land_area_m2: 70504813
+    towns:
+      - geoid: "5002311125"
+        entity: town/cabot
+        name: Cabot town
+        area_inside_m2: 70504813
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05648"
+    land_area_m2: 23968110
+    towns:
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 23968110
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05649"
+    land_area_m2: 13083998
+    towns:
+      - geoid: "5001753425"
+        entity: town/orange
+        name: Orange town
+        area_inside_m2: 11943263
+        share_of_zip_area: 0.912814
+        counts_toward_town: true
+      - geoid: "5002303250"
+        entity: town/barre-town
+        name: Barre town
+        area_inside_m2: 1140735
+        share_of_zip_area: 0.087186
+        counts_toward_town: false
+  - zcta: "05650"
+    land_area_m2: 61620046
+    towns:
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 32583319
+        share_of_zip_area: 0.528778
+        counts_toward_town: false
+      - geoid: "5002385525"
+        entity: town/woodbury
+        name: Woodbury town
+        area_inside_m2: 29036727
+        share_of_zip_area: 0.471222
+        counts_toward_town: false
+  - zcta: "05651"
+    land_area_m2: 43560668
+    towns:
+      - geoid: "5002321925"
+        entity: town/east-montpelier
+        name: East Montpelier town
+        area_inside_m2: 43560668
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05652"
+    land_area_m2: 81489352
+    towns:
+      - geoid: "5001523500"
+        entity: town/eden
+        name: Eden town
+        area_inside_m2: 81489352
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05653"
+    land_area_m2: 81726426
+    towns:
+      - geoid: "5001523500"
+        entity: town/eden
+        name: Eden town
+        area_inside_m2: 81726426
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05654"
+    land_area_m2: 12426574
+    towns:
+      - geoid: "5002303250"
+        entity: town/barre-town
+        name: Barre town
+        area_inside_m2: 6005526
+        share_of_zip_area: 0.483281
+        counts_toward_town: false
+      - geoid: "5001784175"
+        entity: town/williamstown
+        name: Williamstown town
+        area_inside_m2: 4682878
+        share_of_zip_area: 0.376844
+        counts_toward_town: false
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 1738170
+        share_of_zip_area: 0.139875
+        counts_toward_town: false
+  - zcta: "05655"
+    land_area_m2: 97719222
+    towns:
+      - geoid: "5001535050"
+        entity: town/hyde-park
+        name: Hyde Park town
+        area_inside_m2: 97719222
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05656"
+    land_area_m2: 122659384
+    towns:
+      - geoid: "5001537075"
+        entity: town/johnson
+        name: Johnson town
+        area_inside_m2: 117525679
+        share_of_zip_area: 0.958147
+        counts_toward_town: true
+      - geoid: "5001511500"
+        entity: town/cambridge
+        name: Cambridge town
+        area_inside_m2: 5133705
+        share_of_zip_area: 0.041853
+        counts_toward_town: false
+  - zcta: "05658"
+    land_area_m2: 100273528
+    towns:
+      - geoid: "5002343600"
+        entity: town/marshfield
+        name: Marshfield town
+        area_inside_m2: 59143853
+        share_of_zip_area: 0.589825
+        counts_toward_town: false
+      - geoid: "5002311125"
+        entity: town/cabot
+        name: Cabot town
+        area_inside_m2: 23438236
+        share_of_zip_area: 0.233743
+        counts_toward_town: false
+      - geoid: "5002385525"
+        entity: town/woodbury
+        name: Woodbury town
+        area_inside_m2: 14157044
+        share_of_zip_area: 0.141184
+        counts_toward_town: false
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 3534395
+        share_of_zip_area: 0.035248
+        counts_toward_town: false
+  - zcta: "05660"
+    land_area_m2: 97239584
+    towns:
+      - geoid: "5002346225"
+        entity: town/moretown
+        name: Moretown town
+        area_inside_m2: 57341235
+        share_of_zip_area: 0.58969
+        counts_toward_town: false
+      - geoid: "5002325825"
+        entity: town/fayston
+        name: Fayston town
+        area_inside_m2: 23631444
+        share_of_zip_area: 0.243023
+        counts_toward_town: false
+      - geoid: "5002318550"
+        entity: town/duxbury
+        name: Duxbury town
+        area_inside_m2: 16172811
+        share_of_zip_area: 0.166319
+        counts_toward_town: false
+      - geoid: "5002375325"
+        entity: town/waitsfield
+        name: Waitsfield town
+        area_inside_m2: 94094
+        share_of_zip_area: 0.000968
+        counts_toward_town: false
+  - zcta: "05661"
+    land_area_m2: 169081046
+    towns:
+      - geoid: "5001546675"
+        entity: town/morristown
+        name: Morristown town
+        area_inside_m2: 130947169
+        share_of_zip_area: 0.774464
+        counts_toward_town: false
+      - geoid: "5001523725"
+        entity: town/elmore
+        name: Elmore town
+        area_inside_m2: 38133877
+        share_of_zip_area: 0.225536
+        counts_toward_town: false
+  - zcta: "05663"
+    land_area_m2: 157245203
+    towns:
+      - geoid: "5002350275"
+        entity: town/northfield
+        name: Northfield town
+        area_inside_m2: 115595758
+        share_of_zip_area: 0.735131
+        counts_toward_town: false
+      - geoid: "5002305650"
+        entity: town/berlin
+        name: Berlin town
+        area_inside_m2: 28120101
+        share_of_zip_area: 0.17883
+        counts_toward_town: false
+      - geoid: "5002360625"
+        entity: town/roxbury
+        name: Roxbury town
+        area_inside_m2: 9198565
+        share_of_zip_area: 0.058498
+        counts_toward_town: false
+      - geoid: "5001784175"
+        entity: town/williamstown
+        name: Williamstown town
+        area_inside_m2: 3482903
+        share_of_zip_area: 0.02215
+        counts_toward_town: false
+      - geoid: "5001709325"
+        entity: town/brookfield
+        name: Brookfield town
+        area_inside_m2: 847876
+        share_of_zip_area: 0.005392
+        counts_toward_town: false
+  - zcta: "05664"
+    land_area_m2: 43125
+    towns:
+      - geoid: "5002350275"
+        entity: town/northfield
+        name: Northfield town
+        area_inside_m2: 43125
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05666"
+    land_area_m2: 2304326
+    towns:
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 2304326
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05667"
+    land_area_m2: 128124315
+    towns:
+      - geoid: "5002343600"
+        entity: town/marshfield
+        name: Marshfield town
+        area_inside_m2: 52618605
+        share_of_zip_area: 0.410684
+        counts_toward_town: false
+      - geoid: "5002355825"
+        entity: town/plainfield
+        name: Plainfield town
+        area_inside_m2: 48362458
+        share_of_zip_area: 0.377465
+        counts_toward_town: false
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 21234124
+        share_of_zip_area: 0.165731
+        counts_toward_town: false
+      - geoid: "5002321925"
+        entity: town/east-montpelier
+        name: East Montpelier town
+        area_inside_m2: 5909128
+        share_of_zip_area: 0.04612
+        counts_toward_town: false
+  - zcta: "05669"
+    land_area_m2: 125370199
+    towns:
+      - geoid: "5002360625"
+        entity: town/roxbury
+        name: Roxbury town
+        area_inside_m2: 87362968
+        share_of_zip_area: 0.69684
+        counts_toward_town: false
+      - geoid: "5000129575"
+        entity: town/granville
+        name: Granville town
+        area_inside_m2: 28708444
+        share_of_zip_area: 0.228989
+        counts_toward_town: false
+      - geoid: "5001707600"
+        entity: town/braintree
+        name: Braintree town
+        area_inside_m2: 9298787
+        share_of_zip_area: 0.074171
+        counts_toward_town: false
+  - zcta: "05670"
+    land_area_m2: 151441
+    towns:
+      - geoid: "5002303250"
+        entity: town/barre-town
+        name: Barre town
+        area_inside_m2: 151441
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05672"
+    land_area_m2: 188707470
+    towns:
+      - geoid: "5001570525"
+        entity: town/stowe
+        name: Stowe town
+        area_inside_m2: 187960538
+        share_of_zip_area: 0.996042
+        counts_toward_town: true
+      - geoid: "5001546675"
+        entity: town/morristown
+        name: Morristown town
+        area_inside_m2: 746932
+        share_of_zip_area: 0.003958
+        counts_toward_town: false
+  - zcta: "05673"
+    land_area_m2: 137231436
+    towns:
+      - geoid: "5002325825"
+        entity: town/fayston
+        name: Fayston town
+        area_inside_m2: 70808296
+        share_of_zip_area: 0.515977
+        counts_toward_town: false
+      - geoid: "5002375325"
+        entity: town/waitsfield
+        name: Waitsfield town
+        area_inside_m2: 66423140
+        share_of_zip_area: 0.484023
+        counts_toward_town: false
+  - zcta: "05674"
+    land_area_m2: 103664791
+    towns:
+      - geoid: "5002376525"
+        entity: town/warren
+        name: Warren town
+        area_inside_m2: 103664791
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05675"
+    land_area_m2: 96462226
+    towns:
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 90053401
+        share_of_zip_area: 0.933561
+        counts_toward_town: true
+      - geoid: "5001753425"
+        entity: town/orange
+        name: Orange town
+        area_inside_m2: 6408825
+        share_of_zip_area: 0.066439
+        counts_toward_town: false
+  - zcta: "05676"
+    land_area_m2: 242940098
+    towns:
+      - geoid: "5002318550"
+        entity: town/duxbury
+        name: Duxbury town
+        area_inside_m2: 93887964
+        share_of_zip_area: 0.386465
+        counts_toward_town: false
+      - geoid: "5002376975"
+        entity: town/waterbury
+        name: Waterbury town
+        area_inside_m2: 84282942
+        share_of_zip_area: 0.346929
+        counts_toward_town: false
+      - geoid: "5000706550"
+        entity: town/bolton
+        name: Bolton town
+        area_inside_m2: 51006060
+        share_of_zip_area: 0.209953
+        counts_toward_town: false
+      - geoid: "5002346225"
+        entity: town/moretown
+        name: Moretown town
+        area_inside_m2: 13763132
+        share_of_zip_area: 0.056652
+        counts_toward_town: false
+  - zcta: "05677"
+    land_area_m2: 40648335
+    towns:
+      - geoid: "5002376975"
+        entity: town/waterbury
+        name: Waterbury town
+        area_inside_m2: 40648335
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05678"
+    land_area_m2: 2105128
+    towns:
+      - geoid: "5002303250"
+        entity: town/barre-town
+        name: Barre town
+        area_inside_m2: 2105128
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05679"
+    land_area_m2: 99433177
+    towns:
+      - geoid: "5001784175"
+        entity: town/williamstown
+        name: Williamstown town
+        area_inside_m2: 96018418
+        share_of_zip_area: 0.965658
+        counts_toward_town: true
+      - geoid: "5001776750"
+        entity: town/washington
+        name: Washington town
+        area_inside_m2: 2771685
+        share_of_zip_area: 0.027875
+        counts_toward_town: false
+      - geoid: "5001709325"
+        entity: town/brookfield
+        name: Brookfield town
+        area_inside_m2: 643074
+        share_of_zip_area: 0.006467
+        counts_toward_town: false
+  - zcta: "05680"
+    land_area_m2: 167837328
+    towns:
+      - geoid: "5001585375"
+        entity: town/wolcott
+        name: Wolcott town
+        area_inside_m2: 100626807
+        share_of_zip_area: 0.59955
+        counts_toward_town: false
+      - geoid: "5001523725"
+        entity: town/elmore
+        name: Elmore town
+        area_inside_m2: 63430445
+        share_of_zip_area: 0.377928
+        counts_toward_town: false
+      - geoid: "5002385525"
+        entity: town/woodbury
+        name: Woodbury town
+        area_inside_m2: 3780076
+        share_of_zip_area: 0.022522
+        counts_toward_town: false
+  - zcta: "05681"
+    land_area_m2: 35013602
+    towns:
+      - geoid: "5002385525"
+        entity: town/woodbury
+        name: Woodbury town
+        area_inside_m2: 35013602
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05682"
+    land_area_m2: 118150764
+    towns:
+      - geoid: "5002386125"
+        entity: town/worcester
+        name: Worcester town
+        area_inside_m2: 99922167
+        share_of_zip_area: 0.845717
+        counts_toward_town: true
+      - geoid: "5002344500"
+        entity: town/middlesex
+        name: Middlesex town
+        area_inside_m2: 10069193
+        share_of_zip_area: 0.085223
+        counts_toward_town: false
+      - geoid: "5002311350"
+        entity: town/calais
+        name: Calais town
+        area_inside_m2: 8159404
+        share_of_zip_area: 0.069059
+        counts_toward_town: false
+  - zcta: "05701"
+    land_area_m2: 175445655
+    towns:
+      - geoid: "5002144125"
+        entity: town/mendon
+        name: Mendon town
+        area_inside_m2: 98307327
+        share_of_zip_area: 0.560329
+        counts_toward_town: false
+      - geoid: "5002161300"
+        entity: town/rutland-town
+        name: Rutland town
+        area_inside_m2: 36351192
+        share_of_zip_area: 0.207193
+        counts_toward_town: false
+      - geoid: "5002114350"
+        entity: town/chittenden
+        name: Chittenden town
+        area_inside_m2: 20732664
+        share_of_zip_area: 0.118171
+        counts_toward_town: false
+      - geoid: "5002161225"
+        entity: town/rutland-city
+        name: Rutland city
+        area_inside_m2: 19550880
+        share_of_zip_area: 0.111436
+        counts_toward_town: false
+      - geoid: "5002155600"
+        entity: town/pittsford
+        name: Pittsford town
+        area_inside_m2: 503592
+        share_of_zip_area: 0.00287
+        counts_toward_town: false
+  - zcta: "05730"
+    land_area_m2: 51494392
+    towns:
+      - geoid: "5002147200"
+        entity: town/mt-holly
+        name: Mount Holly town
+        area_inside_m2: 51494392
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05731"
+    land_area_m2: 3618177
+    towns:
+      - geoid: "5002105200"
+        entity: town/benson
+        name: Benson town
+        area_inside_m2: 3618177
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05732"
+    land_area_m2: 28310858
+    towns:
+      - geoid: "5002134450"
+        entity: town/hubbardton
+        name: Hubbardton town
+        area_inside_m2: 15929537
+        share_of_zip_area: 0.562665
+        counts_toward_town: false
+      - geoid: "5002111950"
+        entity: town/castleton
+        name: Castleton town
+        area_inside_m2: 12381321
+        share_of_zip_area: 0.437335
+        counts_toward_town: false
+  - zcta: "05733"
+    land_area_m2: 279967899
+    towns:
+      - geoid: "5002107750"
+        entity: town/brandon
+        name: Brandon town
+        area_inside_m2: 103380835
+        share_of_zip_area: 0.36926
+        counts_toward_town: false
+      - geoid: "5000128600"
+        entity: town/goshen
+        name: Goshen town
+        area_inside_m2: 53287082
+        share_of_zip_area: 0.190333
+        counts_toward_town: false
+      - geoid: "5002171050"
+        entity: town/sudbury
+        name: Sudbury town
+        area_inside_m2: 50366027
+        share_of_zip_area: 0.179899
+        counts_toward_town: false
+      - geoid: "5000139325"
+        entity: town/leicester
+        name: Leicester town
+        area_inside_m2: 42327389
+        share_of_zip_area: 0.151187
+        counts_toward_town: false
+      - geoid: "5000153725"
+        entity: town/orwell
+        name: Orwell town
+        area_inside_m2: 11844421
+        share_of_zip_area: 0.042306
+        counts_toward_town: false
+      - geoid: "5002155600"
+        entity: town/pittsford
+        name: Pittsford town
+        area_inside_m2: 9667240
+        share_of_zip_area: 0.03453
+        counts_toward_town: false
+      - geoid: "5002134450"
+        entity: town/hubbardton
+        name: Hubbardton town
+        area_inside_m2: 6411189
+        share_of_zip_area: 0.0229
+        counts_toward_town: false
+      - geoid: "5000162575"
+        entity: town/salisbury
+        name: Salisbury town
+        area_inside_m2: 2683716
+        share_of_zip_area: 0.009586
+        counts_toward_town: false
+  - zcta: "05734"
+    land_area_m2: 111972787
+    towns:
+      - geoid: "5000108575"
+        entity: town/bridport
+        name: Bridport town
+        area_inside_m2: 111211267
+        share_of_zip_area: 0.993199
+        counts_toward_town: true
+      - geoid: "5000165050"
+        entity: town/shoreham
+        name: Shoreham town
+        area_inside_m2: 368105
+        share_of_zip_area: 0.003287
+        counts_toward_town: false
+      - geoid: "5000100325"
+        entity: town/addison
+        name: Addison town
+        area_inside_m2: 222364
+        share_of_zip_area: 0.001986
+        counts_toward_town: false
+      - geoid: "5000116000"
+        entity: town/cornwall
+        name: Cornwall town
+        area_inside_m2: 171051
+        share_of_zip_area: 0.001528
+        counts_toward_town: false
+  - zcta: "05735"
+    land_area_m2: 114682159
+    towns:
+      - geoid: "5002111950"
+        entity: town/castleton
+        name: Castleton town
+        area_inside_m2: 80986868
+        share_of_zip_area: 0.706185
+        counts_toward_town: false
+      - geoid: "5002134450"
+        entity: town/hubbardton
+        name: Hubbardton town
+        area_inside_m2: 27615010
+        share_of_zip_area: 0.240796
+        counts_toward_town: false
+      - geoid: "5002135425"
+        entity: town/ira
+        name: Ira town
+        area_inside_m2: 5310891
+        share_of_zip_area: 0.04631
+        counts_toward_town: false
+      - geoid: "5002182300"
+        entity: town/west-rutland
+        name: West Rutland town
+        area_inside_m2: 769390
+        share_of_zip_area: 0.006709
+        counts_toward_town: false
+  - zcta: "05736"
+    land_area_m2: 8751954
+    towns:
+      - geoid: "5002161300"
+        entity: town/rutland-town
+        name: Rutland town
+        area_inside_m2: 8751954
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05737"
+    land_area_m2: 125263972
+    towns:
+      - geoid: "5002114350"
+        entity: town/chittenden
+        name: Chittenden town
+        area_inside_m2: 125263972
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05738"
+    land_area_m2: 130863576
+    towns:
+      - geoid: "5002165275"
+        entity: town/shrewsbury
+        name: Shrewsbury town
+        area_inside_m2: 129192374
+        share_of_zip_area: 0.987229
+        counts_toward_town: true
+      - geoid: "5002147200"
+        entity: town/mt-holly
+        name: Mount Holly town
+        area_inside_m2: 1384179
+        share_of_zip_area: 0.010577
+        counts_toward_town: false
+      - geoid: "5002175925"
+        entity: town/wallingford
+        name: Wallingford town
+        area_inside_m2: 287023
+        share_of_zip_area: 0.002193
+        counts_toward_town: false
+  - zcta: "05739"
+    land_area_m2: 121458397
+    towns:
+      - geoid: "5002116825"
+        entity: town/danby
+        name: Danby town
+        area_inside_m2: 90595607
+        share_of_zip_area: 0.745898
+        counts_toward_town: false
+      - geoid: "5002147425"
+        entity: town/mt-tabor
+        name: Mount Tabor town
+        area_inside_m2: 30099641
+        share_of_zip_area: 0.247819
+        counts_toward_town: false
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 763149
+        share_of_zip_area: 0.006283
+        counts_toward_town: false
+  - zcta: "05742"
+    land_area_m2: 63527456
+    towns:
+      - geoid: "5002175925"
+        entity: town/wallingford
+        name: Wallingford town
+        area_inside_m2: 53084700
+        share_of_zip_area: 0.835618
+        counts_toward_town: true
+      - geoid: "5002147200"
+        entity: town/mt-holly
+        name: Mount Holly town
+        area_inside_m2: 10442756
+        share_of_zip_area: 0.164382
+        counts_toward_town: false
+  - zcta: "05743"
+    land_area_m2: 255624692
+    towns:
+      - geoid: "5002105200"
+        entity: town/benson
+        name: Benson town
+        area_inside_m2: 108887552
+        share_of_zip_area: 0.425966
+        counts_toward_town: false
+      - geoid: "5002180875"
+        entity: town/west-haven
+        name: West Haven town
+        area_inside_m2: 72838833
+        share_of_zip_area: 0.284944
+        counts_toward_town: false
+      - geoid: "5002125375"
+        entity: town/fair-haven
+        name: Fair Haven town
+        area_inside_m2: 45354761
+        share_of_zip_area: 0.177427
+        counts_toward_town: false
+      - geoid: "5002134450"
+        entity: town/hubbardton
+        name: Hubbardton town
+        area_inside_m2: 21168903
+        share_of_zip_area: 0.082812
+        counts_toward_town: false
+      - geoid: "5002111950"
+        entity: town/castleton
+        name: Castleton town
+        area_inside_m2: 7374643
+        share_of_zip_area: 0.028849
+        counts_toward_town: false
+  - zcta: "05744"
+    land_area_m2: 66463484
+    towns:
+      - geoid: "5002155600"
+        entity: town/pittsford
+        name: Pittsford town
+        area_inside_m2: 50208259
+        share_of_zip_area: 0.755426
+        counts_toward_town: false
+      - geoid: "5002182300"
+        entity: town/west-rutland
+        name: West Rutland town
+        area_inside_m2: 15584207
+        share_of_zip_area: 0.234478
+        counts_toward_town: false
+      - geoid: "5002157250"
+        entity: town/proctor
+        name: Proctor town
+        area_inside_m2: 671018
+        share_of_zip_area: 0.010096
+        counts_toward_town: false
+  - zcta: "05746"
+    land_area_m2: 11409676
+    towns:
+      - geoid: "5002770375"
+        entity: town/stockbridge
+        name: Stockbridge town
+        area_inside_m2: 11409676
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05747"
+    land_area_m2: 103192524
+    towns:
+      - geoid: "5000129575"
+        entity: town/granville
+        name: Granville town
+        area_inside_m2: 103192524
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05748"
+    land_area_m2: 99558922
+    towns:
+      - geoid: "5000131525"
+        entity: town/hancock
+        name: Hancock town
+        area_inside_m2: 99558922
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05751"
+    land_area_m2: 120878423
+    towns:
+      - geoid: "5002137685"
+        entity: town/killington
+        name: Killington town
+        area_inside_m2: 120819238
+        share_of_zip_area: 0.99951
+        counts_toward_town: true
+      - geoid: "5002144125"
+        entity: town/mendon
+        name: Mendon town
+        area_inside_m2: 59185
+        share_of_zip_area: 0.00049
+        counts_toward_town: false
+  - zcta: "05753"
+    land_area_m2: 216985069
+    towns:
+      - geoid: "5000144350"
+        entity: town/middlebury
+        name: Middlebury town
+        area_inside_m2: 101630030
+        share_of_zip_area: 0.468373
+        counts_toward_town: false
+      - geoid: "5000116000"
+        entity: town/cornwall
+        name: Cornwall town
+        area_inside_m2: 71264161
+        share_of_zip_area: 0.328429
+        counts_toward_town: false
+      - geoid: "5000183275"
+        entity: town/weybridge
+        name: Weybridge town
+        area_inside_m2: 44090878
+        share_of_zip_area: 0.203198
+        counts_toward_town: false
+  - zcta: "05757"
+    land_area_m2: 63954850
+    towns:
+      - geoid: "5002144800"
+        entity: town/middletown-springs
+        name: Middletown Springs town
+        area_inside_m2: 58791399
+        share_of_zip_area: 0.919264
+        counts_toward_town: true
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 5163451
+        share_of_zip_area: 0.080736
+        counts_toward_town: false
+  - zcta: "05758"
+    land_area_m2: 63849424
+    towns:
+      - geoid: "5002147200"
+        entity: town/mt-holly
+        name: Mount Holly town
+        area_inside_m2: 63847735
+        share_of_zip_area: 0.999974
+        counts_toward_town: true
+      - geoid: "5002756050"
+        entity: town/plymouth
+        name: Plymouth town
+        area_inside_m2: 1689
+        share_of_zip_area: 0.000026
+        counts_toward_town: false
+  - zcta: "05759"
+    land_area_m2: 50968412
+    towns:
+      - geoid: "5002114500"
+        entity: town/clarendon
+        name: Clarendon town
+        area_inside_m2: 46183469
+        share_of_zip_area: 0.906119
+        counts_toward_town: true
+      - geoid: "5002161300"
+        entity: town/rutland-town
+        name: Rutland town
+        area_inside_m2: 4626927
+        share_of_zip_area: 0.09078
+        counts_toward_town: false
+      - geoid: "5002175925"
+        entity: town/wallingford
+        name: Wallingford town
+        area_inside_m2: 158016
+        share_of_zip_area: 0.0031
+        counts_toward_town: false
+  - zcta: "05760"
+    land_area_m2: 92801919
+    towns:
+      - geoid: "5000153725"
+        entity: town/orwell
+        name: Orwell town
+        area_inside_m2: 91584138
+        share_of_zip_area: 0.986878
+        counts_toward_town: true
+      - geoid: "5000165050"
+        entity: town/shoreham
+        name: Shoreham town
+        area_inside_m2: 781239
+        share_of_zip_area: 0.008418
+        counts_toward_town: false
+      - geoid: "5002105200"
+        entity: town/benson
+        name: Benson town
+        area_inside_m2: 436542
+        share_of_zip_area: 0.004704
+        counts_toward_town: false
+  - zcta: "05761"
+    land_area_m2: 106093224
+    towns:
+      - geoid: "5002154250"
+        entity: town/pawlet
+        name: Pawlet town
+        area_inside_m2: 61764585
+        share_of_zip_area: 0.582173
+        counts_toward_town: false
+      - geoid: "5000361000"
+        entity: town/rupert
+        name: Rupert town
+        area_inside_m2: 22364424
+        share_of_zip_area: 0.2108
+        counts_toward_town: false
+      - geoid: "5002116825"
+        entity: town/danby
+        name: Danby town
+        area_inside_m2: 16976674
+        share_of_zip_area: 0.160017
+        counts_toward_town: false
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 4987541
+        share_of_zip_area: 0.047011
+        counts_toward_town: false
+  - zcta: "05762"
+    land_area_m2: 52066861
+    towns:
+      - geoid: "5002155450"
+        entity: town/pittsfield
+        name: Pittsfield town
+        area_inside_m2: 52060093
+        share_of_zip_area: 0.99987
+        counts_toward_town: true
+      - geoid: "5002770375"
+        entity: town/stockbridge
+        name: Stockbridge town
+        area_inside_m2: 6768
+        share_of_zip_area: 0.00013
+        counts_toward_town: false
+  - zcta: "05763"
+    land_area_m2: 93870826
+    towns:
+      - geoid: "5002155600"
+        entity: town/pittsford
+        name: Pittsford town
+        area_inside_m2: 51805891
+        share_of_zip_area: 0.551885
+        counts_toward_town: false
+      - geoid: "5002114350"
+        entity: town/chittenden
+        name: Chittenden town
+        area_inside_m2: 42064935
+        share_of_zip_area: 0.448115
+        counts_toward_town: false
+  - zcta: "05764"
+    land_area_m2: 115322184
+    towns:
+      - geoid: "5002156875"
+        entity: town/poultney
+        name: Poultney town
+        area_inside_m2: 109185489
+        share_of_zip_area: 0.946787
+        counts_toward_town: true
+      - geoid: "5002177950"
+        entity: town/wells
+        name: Wells town
+        area_inside_m2: 6136695
+        share_of_zip_area: 0.053213
+        counts_toward_town: false
+  - zcta: "05765"
+    land_area_m2: 18528702
+    towns:
+      - geoid: "5002157250"
+        entity: town/proctor
+        name: Proctor town
+        area_inside_m2: 18528702
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05766"
+    land_area_m2: 127383447
+    towns:
+      - geoid: "5000159650"
+        entity: town/ripton
+        name: Ripton town
+        area_inside_m2: 127383447
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05767"
+    land_area_m2: 148287361
+    towns:
+      - geoid: "5002760100"
+        entity: town/rochester
+        name: Rochester town
+        area_inside_m2: 147161951
+        share_of_zip_area: 0.992411
+        counts_toward_town: true
+      - geoid: "5002155450"
+        entity: town/pittsfield
+        name: Pittsfield town
+        area_inside_m2: 1035447
+        share_of_zip_area: 0.006983
+        counts_toward_town: false
+      - geoid: "5000131525"
+        entity: town/hancock
+        name: Hancock town
+        area_inside_m2: 89963
+        share_of_zip_area: 0.000607
+        counts_toward_town: false
+  - zcta: "05768"
+    land_area_m2: 11801482
+    towns:
+      - geoid: "5000361000"
+        entity: town/rupert
+        name: Rupert town
+        area_inside_m2: 11801482
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05769"
+    land_area_m2: 79717646
+    towns:
+      - geoid: "5000162575"
+        entity: town/salisbury
+        name: Salisbury town
+        area_inside_m2: 72280713
+        share_of_zip_area: 0.906709
+        counts_toward_town: true
+      - geoid: "5000139325"
+        entity: town/leicester
+        name: Leicester town
+        area_inside_m2: 7436933
+        share_of_zip_area: 0.093291
+        counts_toward_town: false
+  - zcta: "05770"
+    land_area_m2: 108675264
+    towns:
+      - geoid: "5000165050"
+        entity: town/shoreham
+        name: Shoreham town
+        area_inside_m2: 92243995
+        share_of_zip_area: 0.848804
+        counts_toward_town: true
+      - geoid: "5000153725"
+        entity: town/orwell
+        name: Orwell town
+        area_inside_m2: 16431269
+        share_of_zip_area: 0.151196
+        counts_toward_town: false
+  - zcta: "05772"
+    land_area_m2: 106380085
+    towns:
+      - geoid: "5002770375"
+        entity: town/stockbridge
+        name: Stockbridge town
+        area_inside_m2: 106380085
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05773"
+    land_area_m2: 194761750
+    towns:
+      - geoid: "5002147425"
+        entity: town/mt-tabor
+        name: Mount Tabor town
+        area_inside_m2: 81393318
+        share_of_zip_area: 0.417912
+        counts_toward_town: false
+      - geoid: "5002175925"
+        entity: town/wallingford
+        name: Wallingford town
+        area_inside_m2: 57561382
+        share_of_zip_area: 0.295548
+        counts_toward_town: false
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 53274979
+        share_of_zip_area: 0.273539
+        counts_toward_town: false
+      - geoid: "5002114500"
+        entity: town/clarendon
+        name: Clarendon town
+        area_inside_m2: 2532071
+        share_of_zip_area: 0.013001
+        counts_toward_town: false
+  - zcta: "05774"
+    land_area_m2: 71846298
+    towns:
+      - geoid: "5002177950"
+        entity: town/wells
+        name: Wells town
+        area_inside_m2: 51730892
+        share_of_zip_area: 0.720022
+        counts_toward_town: false
+      - geoid: "5002154250"
+        entity: town/pawlet
+        name: Pawlet town
+        area_inside_m2: 9952611
+        share_of_zip_area: 0.138526
+        counts_toward_town: false
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 8848781
+        share_of_zip_area: 0.123163
+        counts_toward_town: false
+      - geoid: "5002156875"
+        entity: town/poultney
+        name: Poultney town
+        area_inside_m2: 1314014
+        share_of_zip_area: 0.018289
+        counts_toward_town: false
+  - zcta: "05775"
+    land_area_m2: 42526223
+    towns:
+      - geoid: "5002154250"
+        entity: town/pawlet
+        name: Pawlet town
+        area_inside_m2: 39203760
+        share_of_zip_area: 0.921873
+        counts_toward_town: true
+      - geoid: "5000361000"
+        entity: town/rupert
+        name: Rupert town
+        area_inside_m2: 3322463
+        share_of_zip_area: 0.078127
+        counts_toward_town: false
+  - zcta: "05776"
+    land_area_m2: 60599661
+    towns:
+      - geoid: "5000361000"
+        entity: town/rupert
+        name: Rupert town
+        area_inside_m2: 60599661
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05777"
+    land_area_m2: 115364254
+    towns:
+      - geoid: "5002135425"
+        entity: town/ira
+        name: Ira town
+        area_inside_m2: 52140153
+        share_of_zip_area: 0.451961
+        counts_toward_town: false
+      - geoid: "5002114500"
+        entity: town/clarendon
+        name: Clarendon town
+        area_inside_m2: 32196078
+        share_of_zip_area: 0.279082
+        counts_toward_town: false
+      - geoid: "5002182300"
+        entity: town/west-rutland
+        name: West Rutland town
+        area_inside_m2: 30082454
+        share_of_zip_area: 0.260761
+        counts_toward_town: false
+      - geoid: "5002172925"
+        entity: town/tinmouth
+        name: Tinmouth town
+        area_inside_m2: 945569
+        share_of_zip_area: 0.008196
+        counts_toward_town: false
+  - zcta: "05778"
+    land_area_m2: 68238948
+    towns:
+      - geoid: "5000183800"
+        entity: town/whiting
+        name: Whiting town
+        area_inside_m2: 35209633
+        share_of_zip_area: 0.515976
+        counts_toward_town: false
+      - geoid: "5000165050"
+        entity: town/shoreham
+        name: Shoreham town
+        area_inside_m2: 18575262
+        share_of_zip_area: 0.272209
+        counts_toward_town: false
+      - geoid: "5002171050"
+        entity: town/sudbury
+        name: Sudbury town
+        area_inside_m2: 5241463
+        share_of_zip_area: 0.07681
+        counts_toward_town: false
+      - geoid: "5000139325"
+        entity: town/leicester
+        name: Leicester town
+        area_inside_m2: 4196953
+        share_of_zip_area: 0.061504
+        counts_toward_town: false
+      - geoid: "5000116000"
+        entity: town/cornwall
+        name: Cornwall town
+        area_inside_m2: 2567413
+        share_of_zip_area: 0.037624
+        counts_toward_town: false
+      - geoid: "5000153725"
+        entity: town/orwell
+        name: Orwell town
+        area_inside_m2: 2448224
+        share_of_zip_area: 0.035877
+        counts_toward_town: false
+  - zcta: "05819"
+    land_area_m2: 229881812
+    towns:
+      - geoid: "5000577125"
+        entity: town/waterford
+        name: Waterford town
+        area_inside_m2: 98758711
+        share_of_zip_area: 0.429606
+        counts_toward_town: false
+      - geoid: "5000562200"
+        entity: town/st-johnsbury
+        name: St. Johnsbury town
+        area_inside_m2: 88147181
+        share_of_zip_area: 0.383446
+        counts_toward_town: false
+      - geoid: "5000502875"
+        entity: town/barnet
+        name: Barnet town
+        area_inside_m2: 36999722
+        share_of_zip_area: 0.160951
+        counts_toward_town: false
+      - geoid: "5000517125"
+        entity: town/danville
+        name: Danville town
+        area_inside_m2: 5319240
+        share_of_zip_area: 0.023139
+        counts_toward_town: false
+      - geoid: "5000537900"
+        entity: town/kirby
+        name: Kirby town
+        area_inside_m2: 656958
+        share_of_zip_area: 0.002858
+        counts_toward_town: false
+  - zcta: "05820"
+    land_area_m2: 34729390
+    towns:
+      - geoid: "5001900475"
+        entity: town/albany
+        name: Albany town
+        area_inside_m2: 34729390
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05821"
+    land_area_m2: 81179472
+    towns:
+      - geoid: "5000502875"
+        entity: town/barnet
+        name: Barnet town
+        area_inside_m2: 55537960
+        share_of_zip_area: 0.684138
+        counts_toward_town: false
+      - geoid: "5000554400"
+        entity: town/peacham
+        name: Peacham town
+        area_inside_m2: 25641512
+        share_of_zip_area: 0.315862
+        counts_toward_town: false
+  - zcta: "05822"
+    land_area_m2: 110421847
+    towns:
+      - geoid: "5001903550"
+        entity: town/barton-id
+        name: Barton town
+        area_inside_m2: 96455315
+        share_of_zip_area: 0.873517
+        counts_toward_town: true
+      - geoid: "5001981700"
+        entity: town/westmore
+        name: Westmore town
+        area_inside_m2: 10882896
+        share_of_zip_area: 0.098557
+        counts_toward_town: false
+      - geoid: "5001935575"
+        entity: town/irasburg
+        name: Irasburg town
+        area_inside_m2: 3083636
+        share_of_zip_area: 0.027926
+        counts_toward_town: false
+  - zcta: "05824"
+    land_area_m2: 132835962
+    towns:
+      - geoid: "5000915250"
+        entity: town/concord
+        name: Concord town
+        area_inside_m2: 90279413
+        share_of_zip_area: 0.679631
+        counts_toward_town: false
+      - geoid: "5000537900"
+        entity: town/kirby
+        name: Kirby town
+        area_inside_m2: 38777654
+        share_of_zip_area: 0.291921
+        counts_toward_town: false
+      - geoid: "5000562200"
+        entity: town/st-johnsbury
+        name: St. Johnsbury town
+        area_inside_m2: 3459552
+        share_of_zip_area: 0.026044
+        counts_toward_town: false
+      - geoid: "5000577125"
+        entity: town/waterford
+        name: Waterford town
+        area_inside_m2: 319343
+        share_of_zip_area: 0.002404
+        counts_toward_town: false
+  - zcta: "05825"
+    land_area_m2: 2546293
+    towns:
+      - geoid: "5001916150"
+        entity: town/coventry
+        name: Coventry town
+        area_inside_m2: 2546293
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05826"
+    land_area_m2: 74766089
+    towns:
+      - geoid: "5001916300"
+        entity: town/craftsbury
+        name: Craftsbury town
+        area_inside_m2: 72825061
+        share_of_zip_area: 0.974039
+        counts_toward_town: true
+      - geoid: "5001930175"
+        entity: town/greensboro
+        name: Greensboro town
+        area_inside_m2: 1941028
+        share_of_zip_area: 0.025961
+        counts_toward_town: false
+  - zcta: "05827"
+    land_area_m2: 43526004
+    towns:
+      - geoid: "5001916300"
+        entity: town/craftsbury
+        name: Craftsbury town
+        area_inside_m2: 28291332
+        share_of_zip_area: 0.649987
+        counts_toward_town: false
+      - geoid: "5001900475"
+        entity: town/albany
+        name: Albany town
+        area_inside_m2: 12918493
+        share_of_zip_area: 0.296799
+        counts_toward_town: false
+      - geoid: "5001930175"
+        entity: town/greensboro
+        name: Greensboro town
+        area_inside_m2: 2316179
+        share_of_zip_area: 0.053214
+        counts_toward_town: false
+  - zcta: "05828"
+    land_area_m2: 144186482
+    towns:
+      - geoid: "5000517125"
+        entity: town/danville
+        name: Danville town
+        area_inside_m2: 140659928
+        share_of_zip_area: 0.975542
+        counts_toward_town: true
+      - geoid: "5000575700"
+        entity: town/walden
+        name: Walden town
+        area_inside_m2: 3526554
+        share_of_zip_area: 0.024458
+        counts_toward_town: false
+  - zcta: "05829"
+    land_area_m2: 61813147
+    towns:
+      - geoid: "5001917350"
+        entity: town/derby
+        name: Derby town
+        area_inside_m2: 38075401
+        share_of_zip_area: 0.615976
+        counts_toward_town: false
+      - geoid: "5001933775"
+        entity: town/holland
+        name: Holland town
+        area_inside_m2: 20354565
+        share_of_zip_area: 0.329292
+        counts_toward_town: false
+      - geoid: "5001946450"
+        entity: town/morgan
+        name: Morgan town
+        area_inside_m2: 3383181
+        share_of_zip_area: 0.054732
+        counts_toward_town: false
+  - zcta: "05830"
+    land_area_m2: 86846296
+    towns:
+      - geoid: "5001933775"
+        entity: town/holland
+        name: Holland town
+        area_inside_m2: 77263011
+        share_of_zip_area: 0.889652
+        counts_toward_town: true
+      - geoid: "5001917350"
+        entity: town/derby
+        name: Derby town
+        area_inside_m2: 9583285
+        share_of_zip_area: 0.110348
+        counts_toward_town: false
+  - zcta: "05832"
+    land_area_m2: 65108139
+    towns:
+      - geoid: "5000510450"
+        entity: town/burke
+        name: Burke town
+        area_inside_m2: 52054386
+        share_of_zip_area: 0.799507
+        counts_toward_town: false
+      - geoid: "5000537900"
+        entity: town/kirby
+        name: Kirby town
+        area_inside_m2: 8095763
+        share_of_zip_area: 0.124343
+        counts_toward_town: false
+      - geoid: "5000541725"
+        entity: town/lyndon
+        name: Lyndon town
+        area_inside_m2: 4957990
+        share_of_zip_area: 0.07615
+        counts_toward_town: false
+  - zcta: "05833"
+    land_area_m2: 2947932
+    towns:
+      - geoid: "5001913150"
+        entity: town/charleston
+        name: Charleston town
+        area_inside_m2: 2947932
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05836"
+    land_area_m2: 85164386
+    towns:
+      - geoid: "5000575700"
+        entity: town/walden
+        name: Walden town
+        area_inside_m2: 34621766
+        share_of_zip_area: 0.406529
+        counts_toward_town: false
+      - geoid: "5000531825"
+        entity: town/hardwick
+        name: Hardwick town
+        area_inside_m2: 28896688
+        share_of_zip_area: 0.339305
+        counts_toward_town: false
+      - geoid: "5000569925"
+        entity: town/stannard
+        name: Stannard town
+        area_inside_m2: 21645932
+        share_of_zip_area: 0.254166
+        counts_toward_town: false
+  - zcta: "05837"
+    land_area_m2: 128516229
+    towns:
+      - geoid: "5000921250"
+        entity: town/east-haven
+        name: East Haven town
+        area_inside_m2: 96858598
+        share_of_zip_area: 0.753668
+        counts_toward_town: false
+      - geoid: "5000547725"
+        entity: town/newark
+        name: Newark town
+        area_inside_m2: 31657631
+        share_of_zip_area: 0.246332
+        counts_toward_town: false
+  - zcta: "05839"
+    land_area_m2: 61580064
+    towns:
+      - geoid: "5001928075"
+        entity: town/glover
+        name: Glover town
+        area_inside_m2: 60705204
+        share_of_zip_area: 0.985793
+        counts_toward_town: true
+      - geoid: "5000564075"
+        entity: town/sheffield
+        name: Sheffield town
+        area_inside_m2: 874860
+        share_of_zip_area: 0.014207
+        counts_toward_town: false
+  - zcta: "05840"
+    land_area_m2: 68832374
+    towns:
+      - geoid: "5000929125"
+        entity: town/granby
+        name: Granby town
+        area_inside_m2: 68832374
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05841"
+    land_area_m2: 62903327
+    towns:
+      - geoid: "5001930175"
+        entity: town/greensboro
+        name: Greensboro town
+        area_inside_m2: 62903327
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05842"
+    land_area_m2: 46940909
+    towns:
+      - geoid: "5001930175"
+        entity: town/greensboro
+        name: Greensboro town
+        area_inside_m2: 30529221
+        share_of_zip_area: 0.650376
+        counts_toward_town: false
+      - geoid: "5000569925"
+        entity: town/stannard
+        name: Stannard town
+        area_inside_m2: 11269622
+        share_of_zip_area: 0.240081
+        counts_toward_town: false
+      - geoid: "5000583500"
+        entity: town/wheelock
+        name: Wheelock town
+        area_inside_m2: 4985876
+        share_of_zip_area: 0.106216
+        counts_toward_town: false
+      - geoid: "5000531825"
+        entity: town/hardwick
+        name: Hardwick town
+        area_inside_m2: 84548
+        share_of_zip_area: 0.001801
+        counts_toward_town: false
+      - geoid: "5000575700"
+        entity: town/walden
+        name: Walden town
+        area_inside_m2: 71642
+        share_of_zip_area: 0.001526
+        counts_toward_town: false
+  - zcta: "05843"
+    land_area_m2: 120791215
+    towns:
+      - geoid: "5000531825"
+        entity: town/hardwick
+        name: Hardwick town
+        area_inside_m2: 70196661
+        share_of_zip_area: 0.58114
+        counts_toward_town: false
+      - geoid: "5000575700"
+        entity: town/walden
+        name: Walden town
+        area_inside_m2: 35723392
+        share_of_zip_area: 0.295745
+        counts_toward_town: false
+      - geoid: "5002385525"
+        entity: town/woodbury
+        name: Woodbury town
+        area_inside_m2: 14871162
+        share_of_zip_area: 0.123115
+        counts_toward_town: false
+  - zcta: "05845"
+    land_area_m2: 111126131
+    towns:
+      - geoid: "5001935575"
+        entity: town/irasburg
+        name: Irasburg town
+        area_inside_m2: 74654326
+        share_of_zip_area: 0.671798
+        counts_toward_town: false
+      - geoid: "5001900475"
+        entity: town/albany
+        name: Albany town
+        area_inside_m2: 35971647
+        share_of_zip_area: 0.323701
+        counts_toward_town: false
+      - geoid: "5001916150"
+        entity: town/coventry
+        name: Coventry town
+        area_inside_m2: 500158
+        share_of_zip_area: 0.004501
+        counts_toward_town: false
+  - zcta: "05846"
+    land_area_m2: 263845211
+    towns:
+      - geoid: "5000908725"
+        entity: town/brighton
+        name: Brighton town
+        area_inside_m2: 136930382
+        share_of_zip_area: 0.51898
+        counts_toward_town: false
+      - geoid: "5000939775"
+        entity: town/lewis
+        name: Lewis town
+        area_inside_m2: 98977717
+        share_of_zip_area: 0.375136
+        counts_toward_town: false
+      - geoid: "5001913150"
+        entity: town/charleston
+        name: Charleston town
+        area_inside_m2: 16240424
+        share_of_zip_area: 0.061553
+        counts_toward_town: false
+      - geoid: "5000925975"
+        entity: town/ferdinand
+        name: Ferdinand town
+        area_inside_m2: 10670367
+        share_of_zip_area: 0.040442
+        counts_toward_town: false
+      - geoid: "5001981700"
+        entity: town/westmore
+        name: Westmore town
+        area_inside_m2: 1026321
+        share_of_zip_area: 0.00389
+        counts_toward_town: false
+  - zcta: "05847"
+    land_area_m2: 145185517
+    towns:
+      - geoid: "5001940525"
+        entity: town/lowell
+        name: Lowell town
+        area_inside_m2: 145185517
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05850"
+    land_area_m2: 3618965
+    towns:
+      - geoid: "5000541725"
+        entity: town/lyndon
+        name: Lyndon town
+        area_inside_m2: 3462831
+        share_of_zip_area: 0.956857
+        counts_toward_town: true
+      - geoid: "5000583500"
+        entity: town/wheelock
+        name: Wheelock town
+        area_inside_m2: 156134
+        share_of_zip_area: 0.043143
+        counts_toward_town: false
+  - zcta: "05851"
+    land_area_m2: 212005664
+    towns:
+      - geoid: "5000541725"
+        entity: town/lyndon
+        name: Lyndon town
+        area_inside_m2: 93509591
+        share_of_zip_area: 0.441071
+        counts_toward_town: false
+      - geoid: "5000583500"
+        entity: town/wheelock
+        name: Wheelock town
+        area_inside_m2: 91214508
+        share_of_zip_area: 0.430246
+        counts_toward_town: false
+      - geoid: "5000537900"
+        entity: town/kirby
+        name: Kirby town
+        area_inside_m2: 16229326
+        share_of_zip_area: 0.076551
+        counts_toward_town: false
+      - geoid: "5000510450"
+        entity: town/burke
+        name: Burke town
+        area_inside_m2: 4610545
+        share_of_zip_area: 0.021747
+        counts_toward_town: false
+      - geoid: "5000571575"
+        entity: town/sutton
+        name: Sutton town
+        area_inside_m2: 3587363
+        share_of_zip_area: 0.016921
+        counts_toward_town: false
+      - geoid: "5000562200"
+        entity: town/st-johnsbury
+        name: St. Johnsbury town
+        area_inside_m2: 2854331
+        share_of_zip_area: 0.013463
+        counts_toward_town: false
+  - zcta: "05853"
+    land_area_m2: 75540446
+    towns:
+      - geoid: "5001946450"
+        entity: town/morgan
+        name: Morgan town
+        area_inside_m2: 75540446
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05855"
+    land_area_m2: 153132116
+    towns:
+      - geoid: "5001917350"
+        entity: town/derby
+        name: Derby town
+        area_inside_m2: 77874303
+        share_of_zip_area: 0.508543
+        counts_toward_town: false
+      - geoid: "5001916150"
+        entity: town/coventry
+        name: Coventry town
+        area_inside_m2: 54622805
+        share_of_zip_area: 0.356704
+        counts_toward_town: false
+      - geoid: "5001948850"
+        entity: town/newport-city
+        name: Newport city
+        area_inside_m2: 15178047
+        share_of_zip_area: 0.099117
+        counts_toward_town: false
+      - geoid: "5001948925"
+        entity: town/newport-town
+        name: Newport town
+        area_inside_m2: 4340924
+        share_of_zip_area: 0.028348
+        counts_toward_town: false
+      - geoid: "5001909850"
+        entity: town/brownington
+        name: Brownington town
+        area_inside_m2: 1116037
+        share_of_zip_area: 0.007288
+        counts_toward_town: false
+  - zcta: "05857"
+    land_area_m2: 103261901
+    towns:
+      - geoid: "5001948925"
+        entity: town/newport-town
+        name: Newport town
+        area_inside_m2: 103129934
+        share_of_zip_area: 0.998722
+        counts_toward_town: true
+      - geoid: "5001973525"
+        entity: town/troy
+        name: Troy town
+        area_inside_m2: 131967
+        share_of_zip_area: 0.001278
+        counts_toward_town: false
+  - zcta: "05858"
+    land_area_m2: 169044313
+    towns:
+      - geoid: "5000975175"
+        entity: town/victory
+        name: Victory town
+        area_inside_m2: 111079835
+        share_of_zip_area: 0.657105
+        counts_toward_town: false
+      - geoid: "5000915250"
+        entity: town/concord
+        name: Concord town
+        area_inside_m2: 32940591
+        share_of_zip_area: 0.194864
+        counts_toward_town: false
+      - geoid: "5000929125"
+        entity: town/granby
+        name: Granby town
+        area_inside_m2: 25023887
+        share_of_zip_area: 0.148032
+        counts_toward_town: false
+  - zcta: "05859"
+    land_area_m2: 161149841
+    towns:
+      - geoid: "5001936325"
+        entity: town/jay
+        name: Jay town
+        area_inside_m2: 87871927
+        share_of_zip_area: 0.545281
+        counts_toward_town: false
+      - geoid: "5001973525"
+        entity: town/troy
+        name: Troy town
+        area_inside_m2: 73277914
+        share_of_zip_area: 0.454719
+        counts_toward_town: false
+  - zcta: "05860"
+    land_area_m2: 198482003
+    towns:
+      - geoid: "5001981700"
+        entity: town/westmore
+        name: Westmore town
+        area_inside_m2: 77384739
+        share_of_zip_area: 0.389883
+        counts_toward_town: false
+      - geoid: "5001909850"
+        entity: town/brownington
+        name: Brownington town
+        area_inside_m2: 71662393
+        share_of_zip_area: 0.361052
+        counts_toward_town: false
+      - geoid: "5001935575"
+        entity: town/irasburg
+        name: Irasburg town
+        area_inside_m2: 27188727
+        share_of_zip_area: 0.136983
+        counts_toward_town: false
+      - geoid: "5001916150"
+        entity: town/coventry
+        name: Coventry town
+        area_inside_m2: 12350136
+        share_of_zip_area: 0.062223
+        counts_toward_town: false
+      - geoid: "5001903550"
+        entity: town/barton-id
+        name: Barton town
+        area_inside_m2: 8414158
+        share_of_zip_area: 0.042393
+        counts_toward_town: false
+      - geoid: "5001913150"
+        entity: town/charleston
+        name: Charleston town
+        area_inside_m2: 1481850
+        share_of_zip_area: 0.007466
+        counts_toward_town: false
+  - zcta: "05862"
+    land_area_m2: 62124741
+    towns:
+      - geoid: "5000554400"
+        entity: town/peacham
+        name: Peacham town
+        area_inside_m2: 62124741
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05866"
+    land_area_m2: 89175193
+    towns:
+      - geoid: "5000564075"
+        entity: town/sheffield
+        name: Sheffield town
+        area_inside_m2: 83165292
+        share_of_zip_area: 0.932606
+        counts_toward_town: true
+      - geoid: "5000583500"
+        entity: town/wheelock
+        name: Wheelock town
+        area_inside_m2: 6009901
+        share_of_zip_area: 0.067394
+        counts_toward_town: false
+  - zcta: "05867"
+    land_area_m2: 89878059
+    towns:
+      - geoid: "5000571575"
+        entity: town/sutton
+        name: Sutton town
+        area_inside_m2: 89492893
+        share_of_zip_area: 0.995715
+        counts_toward_town: true
+      - geoid: "5000547725"
+        entity: town/newark
+        name: Newark town
+        area_inside_m2: 276898
+        share_of_zip_area: 0.003081
+        counts_toward_town: false
+      - geoid: "5000564075"
+        entity: town/sheffield
+        name: Sheffield town
+        area_inside_m2: 108268
+        share_of_zip_area: 0.001205
+        counts_toward_town: false
+  - zcta: "05868"
+    land_area_m2: 11709437
+    towns:
+      - geoid: "5001973525"
+        entity: town/troy
+        name: Troy town
+        area_inside_m2: 11709437
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05871"
+    land_area_m2: 99451321
+    towns:
+      - geoid: "5000547725"
+        entity: town/newark
+        name: Newark town
+        area_inside_m2: 63115147
+        share_of_zip_area: 0.634634
+        counts_toward_town: false
+      - geoid: "5000510450"
+        entity: town/burke
+        name: Burke town
+        area_inside_m2: 30404828
+        share_of_zip_area: 0.305726
+        counts_toward_town: false
+      - geoid: "5000571575"
+        entity: town/sutton
+        name: Sutton town
+        area_inside_m2: 5931346
+        share_of_zip_area: 0.059641
+        counts_toward_town: false
+  - zcta: "05872"
+    land_area_m2: 79274144
+    towns:
+      - geoid: "5001913150"
+        entity: town/charleston
+        name: Charleston town
+        area_inside_m2: 75472907
+        share_of_zip_area: 0.952049
+        counts_toward_town: true
+      - geoid: "5001946450"
+        entity: town/morgan
+        name: Morgan town
+        area_inside_m2: 2501165
+        share_of_zip_area: 0.031551
+        counts_toward_town: false
+      - geoid: "5001917350"
+        entity: town/derby
+        name: Derby town
+        area_inside_m2: 1300072
+        share_of_zip_area: 0.0164
+        counts_toward_town: false
+  - zcta: "05873"
+    land_area_m2: 66832721
+    towns:
+      - geoid: "5000554400"
+        entity: town/peacham
+        name: Peacham town
+        area_inside_m2: 27445583
+        share_of_zip_area: 0.410661
+        counts_toward_town: false
+      - geoid: "5000575700"
+        entity: town/walden
+        name: Walden town
+        area_inside_m2: 25867535
+        share_of_zip_area: 0.387049
+        counts_toward_town: false
+      - geoid: "5000517125"
+        entity: town/danville
+        name: Danville town
+        area_inside_m2: 11096348
+        share_of_zip_area: 0.166032
+        counts_toward_town: false
+      - geoid: "5002311125"
+        entity: town/cabot
+        name: Cabot town
+        area_inside_m2: 2423255
+        share_of_zip_area: 0.036259
+        counts_toward_town: false
+  - zcta: "05874"
+    land_area_m2: 102481343
+    towns:
+      - geoid: "5001980200"
+        entity: town/westfield
+        name: Westfield town
+        area_inside_m2: 94054247
+        share_of_zip_area: 0.917769
+        counts_toward_town: true
+      - geoid: "5001973525"
+        entity: town/troy
+        name: Troy town
+        area_inside_m2: 8427096
+        share_of_zip_area: 0.082231
+        counts_toward_town: false
+  - zcta: "05875"
+    land_area_m2: 59212151
+    towns:
+      - geoid: "5001928075"
+        entity: town/glover
+        name: Glover town
+        area_inside_m2: 36693067
+        share_of_zip_area: 0.619688
+        counts_toward_town: false
+      - geoid: "5001900475"
+        entity: town/albany
+        name: Albany town
+        area_inside_m2: 15950618
+        share_of_zip_area: 0.269381
+        counts_toward_town: false
+      - geoid: "5001903550"
+        entity: town/barton-id
+        name: Barton town
+        area_inside_m2: 6568466
+        share_of_zip_area: 0.110931
+        counts_toward_town: false
+  - zcta: "05901"
+    land_area_m2: 88614383
+    towns:
+      - geoid: "5000902125"
+        entity: town/averill
+        name: Averill town
+        area_inside_m2: 88600949
+        share_of_zip_area: 0.999848
+        counts_toward_town: true
+      - geoid: "5000952750"
+        entity: town/norton
+        name: Norton town
+        area_inside_m2: 13434
+        share_of_zip_area: 0.000152
+        counts_toward_town: false
+  - zcta: "05902"
+    land_area_m2: 3381831
+    towns:
+      - geoid: "5000911800"
+        entity: town/canaan
+        name: Canaan town
+        area_inside_m2: 3381831
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05903"
+    land_area_m2: 160755790
+    towns:
+      - geoid: "5000911800"
+        entity: town/canaan
+        name: Canaan town
+        area_inside_m2: 81971509
+        share_of_zip_area: 0.509913
+        counts_toward_town: false
+      - geoid: "5000939700"
+        entity: town/lemington
+        name: Lemington town
+        area_inside_m2: 78784281
+        share_of_zip_area: 0.490087
+        counts_toward_town: false
+  - zcta: "05904"
+    land_area_m2: 1424143
+    towns:
+      - geoid: "5000941425"
+        entity: town/lunenburg
+        name: Lunenburg town
+        area_inside_m2: 1424143
+        share_of_zip_area: 1
+        counts_toward_town: true
+  - zcta: "05905"
+    land_area_m2: 482198107
+    towns:
+      - geoid: "5000925975"
+        entity: town/ferdinand
+        name: Ferdinand town
+        area_inside_m2: 126128370
+        share_of_zip_area: 0.26157
+        counts_toward_town: false
+      - geoid: "5000906325"
+        entity: town/bloomfield
+        name: Bloomfield town
+        area_inside_m2: 104497326
+        share_of_zip_area: 0.21671
+        counts_toward_town: false
+      - geoid: "5000930775"
+        entity: town/guildhall
+        name: Guildhall town
+        area_inside_m2: 85420592
+        share_of_zip_area: 0.177148
+        counts_toward_town: false
+      - geoid: "5000942475"
+        entity: town/maidstone
+        name: Maidstone town
+        area_inside_m2: 79498953
+        share_of_zip_area: 0.164868
+        counts_toward_town: false
+      - geoid: "5000910075"
+        entity: town/brunswick
+        name: Brunswick town
+        area_inside_m2: 64039021
+        share_of_zip_area: 0.132806
+        counts_toward_town: false
+      - geoid: "5000939700"
+        entity: town/lemington
+        name: Lemington town
+        area_inside_m2: 12924333
+        share_of_zip_area: 0.026803
+        counts_toward_town: false
+      - geoid: "5000929125"
+        entity: town/granby
+        name: Granby town
+        area_inside_m2: 6374613
+        share_of_zip_area: 0.01322
+        counts_toward_town: false
+      - geoid: "5000939775"
+        entity: town/lewis
+        name: Lewis town
+        area_inside_m2: 3310408
+        share_of_zip_area: 0.006865
+        counts_toward_town: false
+      - geoid: "5000941425"
+        entity: town/lunenburg
+        name: Lunenburg town
+        area_inside_m2: 4491
+        share_of_zip_area: 0.000009
+        counts_toward_town: false
+  - zcta: "05906"
+    land_area_m2: 125519428
+    towns:
+      - geoid: "5000941425"
+        entity: town/lunenburg
+        name: Lunenburg town
+        area_inside_m2: 115311973
+        share_of_zip_area: 0.918678
+        counts_toward_town: true
+      - geoid: "5000915250"
+        entity: town/concord
+        name: Concord town
+        area_inside_m2: 9707351
+        share_of_zip_area: 0.077337
+        counts_toward_town: false
+      - geoid: "5000975175"
+        entity: town/victory
+        name: Victory town
+        area_inside_m2: 500104
+        share_of_zip_area: 0.003984
+        counts_toward_town: false
+  - zcta: "05907"
+    land_area_m2: 182482496
+    towns:
+      - geoid: "5000952750"
+        entity: town/norton
+        name: Norton town
+        area_inside_m2: 99495644
+        share_of_zip_area: 0.545234
+        counts_toward_town: false
+      - geoid: "5000902162"
+        entity: town/averys-gore
+        name: Avery's gore
+        area_inside_m2: 45433761
+        share_of_zip_area: 0.248976
+        counts_toward_town: false
+      - geoid: "5000976562"
+        entity: null
+        name: Warren's gore
+        area_inside_m2: 24968783
+        share_of_zip_area: 0.136828
+        counts_toward_town: false
+      - geoid: "5000976337"
+        entity: town/warners-grant
+        name: Warner's grant
+        area_inside_m2: 8286193
+        share_of_zip_area: 0.045408
+        counts_toward_town: false
+      - geoid: "5000902125"
+        entity: town/averill
+        name: Averill town
+        area_inside_m2: 4298115
+        share_of_zip_area: 0.023554
+        counts_toward_town: false
+unjoined:
+  - geoid: "5000976562"
+    name: Warren's gore
+extracted_by: npm run econ:business
+extracted_date: 2026-12-05
