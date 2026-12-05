@@ -6,11 +6,19 @@
  *                                                 plus the ZCTA-to-town crosswalk it needs
  *   npm run econ:business -- --dol                Vermont Department of Labor covered employment by town
  *   npm run econ:business -- --zbp --dol --from-intake    rebuild from the held artifacts, no network
- *   npm run econ:business -- --sos <download>     NOT IMPLEMENTED: needs the Secretary of State download
+ *   npm run econ:business -- --sos <dir> [--created 2026-11-29]
+ *                                                 Secretary of State registrations (formations and endings
+ *                                                 by town and year) from a folder of the eleven Weekly Full
+ *                                                 Data Download workbooks
  *
- * Writes warehouse/census/zcta-town.yaml, warehouse/business/zbp-town.yaml and
- * warehouse/business/dol-qcew-town.yaml, and hashes every raw file into intake/
- * with a provenance.yaml (intake/census/zbp, intake/census/zcta, intake/vt-dol/qcew).
+ * Writes warehouse/census/zcta-town.yaml, warehouse/business/zbp-town.yaml,
+ * warehouse/business/dol-qcew-town.yaml and warehouse/business/sos-town.yaml, and hashes
+ * every raw file into intake/ with a provenance.yaml (intake/census/zbp, intake/census/zcta,
+ * intake/vt-dol/qcew, intake/business/sos/<created>).
+ *
+ * The Secretary of State workbooks are about 110 MB and are NOT committed: --sos hashes them,
+ * writes a provenance.yaml that says so (`held_in_repo: false`), and counts. The folder
+ * intake/business/sos/<created>/ is where a copy may be kept; its *.xlsx are gitignored.
  *
  * Federal files come straight from www2.census.gov, no key. The Department of
  * Labor files come through the vermont.gov fetch tool (tools/src/fetch/vermont.ts,
@@ -24,9 +32,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { Document, isScalar, parse as parseYaml, stringify as stringifyYaml, visit } from 'yaml';
 
 import { parseGazetteer } from '../census/gazetteer.ts';
 import { joinSubdivisions, type Subdivision } from '../census/town-join.ts';
@@ -47,6 +55,15 @@ import {
   zctaToTown,
 } from '../census/zcta.ts';
 import { buildDolTowns, mapDolAreas, parseQcewSheet, type QcewRecord } from '../econ/dol.ts';
+import {
+  SOS_GROUPS,
+  buildPlaceIndex,
+  buildSosTowns,
+  parseSosSheet,
+  type SosConfig,
+  type SosGroup,
+  type SosRecord,
+} from '../econ/sos.ts';
 import { readXlsxRows } from '../econ/xlsx-rows.ts';
 import { fetchToFolder } from '../fetch/vermont.ts';
 import { PATHS, rel } from '../paths.ts';
@@ -89,7 +106,7 @@ interface Artifact {
   file: string;
   source_url: string;
   retrieved_date: string;
-  retrieval_method: 'http-fetch';
+  retrieval_method: 'http-fetch' | 'manual-download';
   sha256: string;
   bytes: number;
   media_type: string;
@@ -98,6 +115,9 @@ interface Artifact {
   publisher: string;
   title: string;
   document_page?: string;
+  published_date?: string;
+  /** False when the raw file is deliberately not kept in the repository (see schemas/provenance). */
+  held_in_repo?: boolean;
   note: string;
 }
 
@@ -598,6 +618,297 @@ async function runDol(fromIntake: boolean): Promise<void> {
   console.log(`  ${withGaps.length} towns have at least one missing year`);
 }
 
+// --- Secretary of State ----------------------------------------------------
+
+const SOS_PAGE = 'https://bizfilings.vermont.gov/bulk-download';
+const SOS_API = 'https://api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile';
+const SOS_SHEET = 'Business Details';
+const SOS_WAREHOUSE = join(PATHS.warehouse, 'business', 'sos-town.yaml');
+const VILLAGE_LIST = join(PATHS.registry, 'village-to-town.yaml');
+const ZCTA_WAREHOUSE_FILE = join(PATHS.warehouse, 'census', 'zcta-town.yaml');
+
+const SOS_FILES: readonly { file: string; group: SosGroup; title: string }[] = [
+  { file: 'Domestic_Limited_Liability_Company.xlsx', group: 'entity', title: 'Domestic Limited Liability Company' },
+  { file: 'Foreign_Limited_Liability_Company.xlsx', group: 'entity', title: 'Foreign Limited Liability Company' },
+  { file: 'Domestic_Business_Corporation.xlsx', group: 'entity', title: 'Domestic Business Corporation' },
+  { file: 'Foreign_Business_Corporation.xlsx', group: 'entity', title: 'Foreign Business Corporation' },
+  { file: 'Domestic_Nonprofit_Corporation.xlsx', group: 'entity', title: 'Domestic Nonprofit Corporation' },
+  { file: 'Foreign_Nonprofit_Corporation.xlsx', group: 'entity', title: 'Foreign Nonprofit Corporation' },
+  { file: 'Domestic_Mutual_Benefit_EnterPrise.xlsx', group: 'entity', title: 'Domestic Mutual Benefit Enterprise' },
+  { file: 'Foreign_Mutual_Benefit_Enterprise.xlsx', group: 'entity', title: 'Foreign Mutual Benefit Enterprise' },
+  { file: 'Partnerships.xlsx', group: 'entity', title: 'Partnerships (domestic and foreign)' },
+  { file: 'LimitedLiabilityPartnership.xlsx', group: 'entity', title: 'Limited partnerships (domestic and foreign; the file is named LimitedLiabilityPartnership)' },
+  { file: 'Assumed_Name.xlsx', group: 'assumed_name', title: 'Assumed Names (trade names)' },
+];
+
+/**
+ * The years each group is trusted for. Chosen from the profile in docs/economics/sos-profile.md:
+ *
+ *  entity formed 1999   the latest onset among the forms in the group: LLCs begin in 1996 (140 that
+ *                       year), limited partnerships in 1996, general partnerships in 1999; mutual
+ *                       benefit enterprises in 2014 (the form is new, so 0 earlier is real).
+ *  entity ended 2010    administrative terminations, most of the endings, carry a date only from
+ *                       about 2008 (corporations) and 2010 (LLCs, nonprofits). Earlier endings
+ *                       exist as a status with no date.
+ *  assumed name formed 1979   1978 is the first, partial, year (1,126 against 2,122).
+ *  assumed name formed to 2023  assumed names registered from December 2024 carry no address
+ *                       (99.9% blank in 2025), so they cannot be placed in a town; 2024 is
+ *                       held back because its December is blank.
+ *  assumed name ended 1989    registrations ran ten years, the first expiries in volume are 1988.
+ *  assumed name ended to 2024  2025 shows a 50% jump on 2024 with 1.7% of records unplaced for
+ *                       want of an address: not trusted yet.
+ *  entity to 2025       complete but for general partnerships made from December 2024, which
+ *                       also carry no address (68 of 76 in 2025: under 1% of the group).
+ *  2026 is partial (files made 2026-11-29) for every group.
+ */
+const SOS_COVERAGE: SosConfig['groups'] = {
+  entity: { formed: { first_year: 1999, last_year: 2025 }, ended: { first_year: 2010, last_year: 2025 } },
+  assumed_name: { formed: { first_year: 1979, last_year: 2023 }, ended: { first_year: 1989, last_year: 2024 } },
+};
+
+const SOS_COVERAGE_BASIS: Record<SosGroup, string> = {
+  entity:
+    'Formed from 1999: LLCs and limited partnerships begin in 1996 and general partnerships in 1999, so 1999 is the first ' +
+    'year every kind is present. Ended from 2010: administrative terminations (about two thirds of endings) carry a date only ' +
+    'from about 2008 (corporations) and 2010 (LLCs, nonprofits). To 2025: 2026 is a partial year. General partnerships made from ' +
+    'December 2024 carry no address (68 of 76 in 2025), so 2025 leaves out about 60 of roughly 8,800 formations.',
+  assumed_name:
+    'Formed from 1979: the registry starts in 1978 with half a year (1,126 against 2,122 in 1979). Formed to 2023: names ' +
+    'registered from December 2024 carry no address (99.9 percent blank in 2025), so they cannot be placed, and 2024 is held back ' +
+    'because its December is blank. Ended from 1989: registrations ran ten years, so the first expiries in volume are 1988 and 1989 ' +
+    'is the first full year. Ended to 2024: 2025 is up 50 percent on 2024 with 1.7 percent of records lacking an address, and is not trusted yet.',
+};
+
+const SOS_NOTES: readonly string[] = [
+  'Counts of registrations, not of businesses or jobs. A business may hold several registrations (an LLC and a trade name) and many sole proprietors hold none.',
+  'Foreign registrations (companies formed elsewhere) are left out of every count. Their DateOfIncorporation is the home-state date, and 51 to 68 percent of their ended Vermont-office registrations have no end date.',
+  'A town is the principal-office city or ZIP of a record whose principal-office state is VT, matched to a town, to a village or post-office name in registry/village-to-town.yaml, or to a ZIP code that lies 80 percent or more in one town. Records that match none are counted under unplaced, never guessed.',
+  'Essex Junction became a city in 2022. A record that says Essex Junction is in town/essex-junction and one that says Essex Center is in town/essex-town; add the two on purpose for a combined Essex.',
+  'An ending needs a status that says inactive. A TerminationDate on an Active record is the date a late annual report started the clock, and is not an ending. TermDate is the stated lifetime of the entity and is never read.',
+  'ended_administrative counts the endings whose status begins "Inactive - Administratively" (administrative terminations, dissolutions and revocations); they are also in ended. Bare "Revoked" is not counted as administrative.',
+  'Administrative terminations were stopped in 2020 to 2022 and resumed in 2025 and 2026, so ended jumps in 2025 with no change in the towns. Read ended beside ended_administrative.',
+  'Assumed names end by expiry. The registration term fell from ten years to five, so 2009 to 2013 carries two groups of expiries at once. The end date is the date the owner stopped (DissolvedDate) when there is one, otherwise ExpirationDate.',
+  'Merged, converted and domesticated registrations are not endings: the business carried on under another registration. Records that ended with no usable date are counted in undated_end, not placed in a year.',
+  'Assumed names and general partnerships registered from December 2024 carry no principal-office address in these files, so they cannot be placed. That is why assumed names stop at 2023 for formations and at 2024 for endings, and why the entity series for 2025 leaves out about 60 partnerships. A shortfall in the latest years of these two kinds is the file, not the town.',
+  'Towns are placed by present boundaries and names. A year with no entry is a gap, not zero.',
+];
+
+function sha256File(path: string): { sha256: string; bytes: number } {
+  const b = readFileSync(path);
+  return { sha256: sha256(b), bytes: b.byteLength };
+}
+
+function flowYears(doc: Document): void {
+  // One line per year: "2012": {formed: 1, ended: 1, ended_administrative: 1}.
+  visit(doc, {
+    Map(_key, node) {
+      if (node.items.length > 0 && node.items.every((p) => isScalar(p.value) && typeof p.value.value === 'number')) {
+        node.flow = true;
+      }
+    },
+  });
+}
+
+async function runSos(dirArg: string, createdArg: string | undefined): Promise<void> {
+  const dir = resolve(dirArg);
+  const created = createdArg ?? (/^\d{4}-\d{2}-\d{2}$/.test(basename(dir)) ? basename(dir) : '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(created)) {
+    throw new Error('--sos needs the date the registry made the files: --created YYYY-MM-DD (or a folder named for it).');
+  }
+  const intakeDir = join(PATHS.intake, 'business', 'sos', created);
+  mkdirSync(intakeDir, { recursive: true });
+
+  // MANIFEST.json, if the download folder has one, is the record made at download time.
+  const manifestPath = join(dir, 'MANIFEST.json');
+  const manifest = existsSync(manifestPath)
+    ? (JSON.parse(readFileSync(manifestPath, 'utf8')) as { retrieved?: string; files?: Record<string, string> })
+    : null;
+  const retrieved = manifest?.retrieved ?? TODAY;
+
+  const sources: {
+    file: string;
+    group: SosGroup;
+    sha256: string;
+    bytes: number;
+    title: string;
+    records: number;
+  }[] = [];
+  const records: SosRecord[] = [];
+
+  for (const f of SOS_FILES) {
+    const path = join(dir, f.file);
+    if (!existsSync(path)) throw new Error(`No ${f.file} in ${dir}.`);
+    const bytes = readFileSync(path);
+    const digest = sha256(bytes);
+    const expected = manifest?.files?.[f.file];
+    if (expected && expected !== digest) {
+      throw new Error(`${f.file} hashes to ${digest} but MANIFEST.json recorded ${expected}.`);
+    }
+    console.log(`Reading ${f.file} (${(bytes.byteLength / 1e6).toFixed(1)} MB)`);
+    const rows = readXlsxRows(bytes, { sheet: SOS_SHEET });
+    const parsed = parseSosSheet(rows, f.file, f.group);
+    console.log(`  ${parsed.length} records`);
+    sources.push({ file: f.file, group: f.group, sha256: digest, bytes: bytes.byteLength, title: f.title, records: parsed.length });
+    for (const r of parsed) records.push(r);
+    // A copy may be kept beside the provenance record; it is gitignored.
+    if (resolve(intakeDir) !== dir && !existsSync(join(intakeDir, f.file))) {
+      writeFileSync(join(intakeDir, f.file), bytes);
+    }
+  }
+
+  // --- provenance: the raw files are not committed ---------------------------------
+  const artifacts: Artifact[] = sources.map((s): Artifact => ({
+    file: s.file,
+    source_url: SOS_PAGE,
+    retrieved_date: retrieved,
+    retrieval_method: 'manual-download',
+    sha256: s.sha256,
+    bytes: s.bytes,
+    media_type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    retrieved_by: `${RUN_BY} -- --sos (file saved from the signed-in page; see note)`,
+    document_type: 'spreadsheet',
+    publisher: 'Vermont Secretary of State, Business Services Division',
+    title: `Weekly Full Data Download: ${s.title}`,
+    document_page: SOS_PAGE,
+    published_date: created,
+    held_in_repo: false,
+    note:
+      'raw file not committed; held in scratch and re-downloadable from the page while signed in. ' +
+      `Made by the registry ${created} and rebuilt every Sunday, so a later download differs. ` +
+      `The page button POSTs to ${SOS_API.replace('https://', '')}/NAME and the browser saves the response as ${s.file}. ` +
+      `The workbook has two sheets, ${SOS_SHEET} (read) and Principal List (people, never read). ` +
+      `${s.records} rows in ${SOS_SHEET}.`,
+  }));
+  writeProvenance(intakeDir, 'source/vt-secretary-of-state', Number(created.slice(0, 4)), artifacts);
+
+  // --- town index ------------------------------------------------------------------
+  const crosswalkPath = join(ZCTA_DIR, ZCTA_FILE);
+  const extra: Subdivision[] = existsSync(crosswalkPath)
+    ? [
+        ...new Map(
+          parseRelationship(readFileSync(crosswalkPath, 'utf8')).map((r) => [
+            r.cousubGeoid,
+            { geoid: r.cousubGeoid, name: r.cousubName },
+          ]),
+        ).values(),
+      ]
+    : [];
+  const { joined } = registryJoin(extra);
+  const names = new Map<string, Set<string>>();
+  for (const j of joined) {
+    if (!j.entity) continue;
+    const set = names.get(j.entity) ?? new Set<string>();
+    set.add(j.name.split(',')[0]?.trim() ?? j.name);
+    names.set(j.entity, set);
+  }
+  const townList = [...names.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([entity, set]) => ({ entity, names: [...set] }));
+
+  const zcta = parseYaml(readFileSync(ZCTA_WAREHOUSE_FILE, 'utf8')) as {
+    zctas: { zcta: string; towns: { entity: string; share_of_zip_area: number }[] }[];
+  };
+  const zips = new Map(
+    zcta.zctas.map((z) => [z.zcta, z.towns.map((t) => ({ entity: t.entity, share: t.share_of_zip_area }))]),
+  );
+  const villages = parseYaml(readFileSync(VILLAGE_LIST, 'utf8')) as { villages: { name: string; town: string }[] };
+  const index = buildPlaceIndex({
+    towns: townList,
+    zips,
+    aliases: new Map(villages.villages.map((v) => [v.name, v.town])),
+  });
+
+  const config: SosConfig = { fileDate: created, towns: townList.map((t) => t.entity), groups: SOS_COVERAGE };
+  const result = buildSosTowns(records, index, config);
+
+  // --- warehouse -------------------------------------------------------------------
+  const groupFiles = (g: SosGroup) => SOS_FILES.filter((f) => f.group === g).map((f) => f.file);
+  const doc = new Document({
+    schema_version: '1.0',
+    file_created: created,
+    retrieved,
+    source_page: SOS_PAGE,
+    source_dir: `intake/business/sos/${created}`,
+    sources: sources.map((s) => ({
+      artifact: `intake/business/sos/${created}/${s.file}`,
+      sha256: s.sha256,
+      bytes: s.bytes,
+      group: s.group,
+      records: s.records,
+      held_in_repo: false,
+    })),
+    file_groups: {
+      entity: {
+        description:
+          'LLCs, business corporations, nonprofit corporations, partnerships, limited partnerships and mutual benefit enterprises. Domestic registrations only.',
+        files: groupFiles('entity'),
+        coverage: SOS_COVERAGE.entity,
+        coverage_basis: SOS_COVERAGE_BASIS.entity,
+      },
+      assumed_name: {
+        description:
+          'Assumed (trade) names. Where sole proprietors appear. A registration lasts a term and is then renewed or lapses, so an ending is an expiry or an owner closing it.',
+        files: groupFiles('assumed_name'),
+        coverage: SOS_COVERAGE.assumed_name,
+        coverage_basis: SOS_COVERAGE_BASIS.assumed_name,
+      },
+    },
+    partial_year: {
+      year: Number(created.slice(0, 4)),
+      through: created,
+      note: 'The files were made on this date, so this year is incomplete and has no entry.',
+    },
+    excluded_foreign: {
+      reason:
+        'DateOfIncorporation on a Foreign registration is the home-state date, not the date it began in Vermont, so no formations are counted. Endings are not counted either: 51 to 68 percent of the ended Foreign registrations with a Vermont principal office have no usable end date.',
+      ...result.excluded_foreign,
+    },
+    placed: result.placed,
+    unplaced: result.unplaced,
+    out_of_town_address_count: result.out_of_town_address_count,
+    undated_end: result.undated_end,
+    continued_elsewhere: result.continued_elsewhere,
+    unusable_formation_date: result.unusable_formation_date,
+    events_outside_coverage: result.events_outside_coverage,
+    ...(Object.keys(result.unrecognized_status).length > 0 ? { unrecognized_status: result.unrecognized_status } : {}),
+    unmatched_cities: result.unmatched_cities,
+    notes: [...SOS_NOTES],
+    towns: result.towns,
+    extracted_by: RUN_BY,
+    extracted_date: TODAY,
+  });
+  flowYears(doc);
+  mkdirSync(join(SOS_WAREHOUSE, '..'), { recursive: true });
+  writeFileSync(
+    SOS_WAREHOUSE,
+    `# Secretary of State business registrations: formed and ended per Vermont town per year.\n#\n` +
+      `# Written by ${RUN_BY} -- --sos from the Weekly Full Data Downloads made ${created}. Do not hand-edit.\n` +
+      `# Counts only. The raw workbooks are not committed (see ${rel(intakeDir)}/provenance.yaml).\n` +
+      `# Inside a group's covered years a town with nothing is 0; a year outside has no entry. Read the notes.\n` +
+      doc.toString({ lineWidth: 0 }),
+    'utf8',
+  );
+
+  // --- report ----------------------------------------------------------------------
+  console.log(`\nWrote ${rel(SOS_WAREHOUSE)}  (${result.towns.length} towns)`);
+  console.log(`Wrote ${rel(join(intakeDir, 'provenance.yaml'))}`);
+  for (const g of SOS_GROUPS) {
+    const p = result.placed[g];
+    const u = result.unplaced[g];
+    console.log(`\n${g}: ${p.records} records placed (${JSON.stringify(p.by)})`);
+    console.log(`  unplaced ${u.records}: ${JSON.stringify(u.by_reason)}`);
+    console.log(`  unplaced events in covered years: formed ${u.formed_events}, ended ${u.ended_events}`);
+    console.log(`  out-of-state principal office: ${result.out_of_town_address_count[g]}`);
+    console.log(`  ended with no usable date: ${JSON.stringify(result.undated_end[g])}; continued elsewhere: ${result.continued_elsewhere[g]}`);
+    console.log(`  unusable formation date: ${result.unusable_formation_date[g]}; events outside coverage: ${JSON.stringify(result.events_outside_coverage[g])}`);
+  }
+  console.log(`\nForeign set aside: ${JSON.stringify(result.excluded_foreign)}`);
+  if (Object.keys(result.unrecognized_status).length > 0) {
+    console.log(`UNRECOGNIZED STATUS VALUES: ${JSON.stringify(result.unrecognized_status)}`);
+  }
+  console.log(`Top unmatched cities: ${result.unmatched_cities.slice(0, 15).map((c) => `${c.city}(${c.records})`).join(', ')}`);
+}
+
 // --- entry -----------------------------------------------------------------
 
 async function main(): Promise<number> {
@@ -605,16 +916,21 @@ async function main(): Promise<number> {
   const has = (f: string) => argv.includes(f);
   const fromIntake = has('--from-intake');
 
+  const arg = (flag: string): string | undefined => {
+    const i = argv.indexOf(flag);
+    return i >= 0 ? argv[i + 1] : undefined;
+  };
   if (has('--sos')) {
-    console.error(
-      '--sos is not implemented: it needs the Secretary of State bulk download, which sits behind a login ' +
-        '(https://bizfilings.vermont.gov). Save the login with the browser vault and download the file first; ' +
-        'plan Task 8 writes this step. Nothing was run.',
-    );
-    return 2;
+    const dir = arg('--sos');
+    if (!dir || dir.startsWith('--')) {
+      console.error('usage: npm run econ:business -- --sos <folder with the 11 workbooks> [--created YYYY-MM-DD]');
+      return 1;
+    }
+    await runSos(dir, arg('--created'));
+    if (!has('--zbp') && !has('--dol')) return 0;
   }
   if (!has('--zbp') && !has('--dol')) {
-    console.error('usage: npm run econ:business -- [--zbp] [--dol] [--from-intake]   (--sos is not implemented)');
+    console.error('usage: npm run econ:business -- [--zbp] [--dol] [--sos <folder> [--created YYYY-MM-DD]] [--from-intake]');
     return 1;
   }
   if (has('--zbp')) await runZbp(fromIntake);

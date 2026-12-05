@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-sos:1.0",
+  "title": "Secretary of State business registrations by town and year",
+  "description": "Formations and endings of Vermont business registrations, counted by principal-office town and calendar year, from the Secretary of State's Weekly Full Data Downloads. Two file groups are kept apart: `entity` (LLC, corporation, nonprofit, partnership, limited partnership, mutual benefit) and `assumed_name` (trade names). Foreign registrations are not counted. Each group has a covered range of years for formations and another for endings. Inside the range a town with nothing in a year is 0. Outside it the year has no entry. Every Vermont record that could not be placed in a town is counted under `unplaced`, with a reason. Counts only: no name, address or person is kept.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "file_created",
+    "retrieved",
+    "source_page",
+    "source_dir",
+    "sources",
+    "file_groups",
+    "partial_year",
+    "excluded_foreign",
+    "placed",
+    "unplaced",
+    "out_of_town_address_count",
+    "undated_end",
+    "continued_elsewhere",
+    "unusable_formation_date",
+    "events_outside_coverage",
+    "unmatched_cities",
+    "notes",
+    "towns",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "file_created": { "type": "string", "format": "date", "description": "The day the registry made the files. Dates after it are not real." },
+    "retrieved": { "type": "string", "format": "date" },
+    "source_page": { "type": "string", "format": "uri" },
+    "source_dir": { "type": "string", "pattern": "^intake/business/sos/[0-9-]+$" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact", "sha256", "bytes", "group", "records"],
+        "properties": {
+          "artifact": { "type": "string", "pattern": "^intake/business/sos/[0-9-]+/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "bytes": { "type": "integer", "minimum": 0 },
+          "group": { "enum": ["entity", "assumed_name"] },
+          "records": { "type": "integer", "minimum": 0, "description": "Rows of the Business Details sheet, Foreign included." },
+          "held_in_repo": { "const": false }
+        }
+      }
+    },
+    "file_groups": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/fileGroup" },
+        "assumed_name": { "$ref": "#/$defs/fileGroup" }
+      }
+    },
+    "partial_year": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["year", "through", "note"],
+      "properties": {
+        "year": { "type": "integer" },
+        "through": { "type": "string", "format": "date" },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "excluded_foreign": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason", "records", "vermont_office_records", "by_file"],
+      "properties": {
+        "reason": { "type": "string", "minLength": 1 },
+        "records": { "type": "integer", "minimum": 0 },
+        "vermont_office_records": { "type": "integer", "minimum": 0 },
+        "by_file": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["records", "vermont_office_records"],
+            "properties": {
+              "records": { "type": "integer", "minimum": 0 },
+              "vermont_office_records": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    "placed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/placed" },
+        "assumed_name": { "$ref": "#/$defs/placed" }
+      }
+    },
+    "unplaced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/unplaced" },
+        "assumed_name": { "$ref": "#/$defs/unplaced" }
+      }
+    },
+    "out_of_town_address_count": {
+      "type": "object",
+      "description": "Records whose principal office is outside Vermont (state present and not VT). A subset of `unplaced`.",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "type": "integer", "minimum": 0 },
+        "assumed_name": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "undated_end": {
+      "type": "object",
+      "description": "Records whose status says they ended but which carry no usable end date. Not in any year.",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/undated" },
+        "assumed_name": { "$ref": "#/$defs/undated" }
+      }
+    },
+    "continued_elsewhere": {
+      "type": "object",
+      "description": "Merged, converted or domesticated records: the business carried on under another registration, so not counted as ended.",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "type": "integer", "minimum": 0 },
+        "assumed_name": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "unusable_formation_date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "type": "integer", "minimum": 0 },
+        "assumed_name": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "events_outside_coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "assumed_name"],
+      "properties": {
+        "entity": { "$ref": "#/$defs/outside" },
+        "assumed_name": { "$ref": "#/$defs/outside" }
+      }
+    },
+    "unrecognized_status": {
+      "type": "object",
+      "description": "Status values the importer does not know, with counts. Empty when every status is known.",
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "unmatched_cities": {
+      "type": "array",
+      "description": "The most common city spellings, in Vermont-state records, that matched no town, village or ZIP. For the next person extending the village list.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["city", "records"],
+        "properties": {
+          "city": { "type": "string" },
+          "records": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+    "towns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "groups"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "groups": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "assumed_name"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/series" },
+              "assumed_name": { "$ref": "#/$defs/series" }
+            }
+          }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first_year", "last_year"],
+      "properties": {
+        "first_year": { "type": "integer", "minimum": 1900 },
+        "last_year": { "type": "integer", "minimum": 1900 }
+      }
+    },
+    "fileGroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "files", "coverage", "coverage_basis"],
+      "properties": {
+        "description": { "type": "string", "minLength": 1 },
+        "files": { "type": "array", "items": { "type": "string" } },
+        "coverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["formed", "ended"],
+          "properties": {
+            "formed": { "$ref": "#/$defs/coverage" },
+            "ended": { "$ref": "#/$defs/coverage" }
+          }
+        },
+        "coverage_basis": { "type": "string", "minLength": 1 }
+      }
+    },
+    "placed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "by"],
+      "properties": {
+        "records": { "type": "integer", "minimum": 0 },
+        "by": {
+          "type": "object",
+          "description": "How the town was found: the city named a town, the village list, the ZIP code, a city-or-town name settled by ZIP, or a one-letter spelling fix.",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "unplaced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "by_reason", "formed_events", "ended_events", "ended_administrative_events"],
+      "properties": {
+        "records": { "type": "integer", "minimum": 0 },
+        "by_reason": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "formed_events": { "type": "integer", "minimum": 0, "description": "Formations in the covered years that belong to records not placed in any town." },
+        "ended_events": { "type": "integer", "minimum": 0 },
+        "ended_administrative_events": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "undated": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["records", "administrative"],
+      "properties": {
+        "records": { "type": "integer", "minimum": 0 },
+        "administrative": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "outside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["formed", "ended"],
+      "properties": {
+        "formed": { "type": "integer", "minimum": 0 },
+        "ended": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["years"],
+      "properties": {
+        "years": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^(19|20)[0-9]{2}$": {
+              "type": "object",
+              "additionalProperties": false,
+              "minProperties": 1,
+              "properties": {
+                "formed": { "type": "integer", "minimum": 0 },
+                "ended": { "type": "integer", "minimum": 0 },
+                "ended_administrative": { "type": "integer", "minimum": 0 }
+              },
+              "dependentRequired": {
+                "ended": ["ended_administrative"],
+                "ended_administrative": ["ended"]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

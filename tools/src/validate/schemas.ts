@@ -47,6 +47,8 @@ export type SchemaName =
   | 'econ-dol'
   | 'econ-zbp'
   | 'econ-zcta'
+  | 'econ-sos'
+  | 'village-to-town'
   | 'econ-tax-history'
   | 'econ-comparisons'
   | 'econ-series'
@@ -76,6 +78,8 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'econ-dol': 'urn:vt-budget:schema:econ-dol:1.0',
   'econ-zbp': 'urn:vt-budget:schema:econ-zbp:1.0',
   'econ-zcta': 'urn:vt-budget:schema:econ-zcta:1.0',
+  'econ-sos': 'urn:vt-budget:schema:econ-sos:1.0',
+  'village-to-town': 'urn:vt-budget:schema:village-to-town:1.0',
   'econ-tax-history': 'urn:vt-budget:schema:econ-tax-history:1.0',
   'econ-comparisons': 'urn:vt-budget:schema:econ-comparisons:1.0',
   'econ-series': 'urn:vt-budget:schema:econ-series:1.0',

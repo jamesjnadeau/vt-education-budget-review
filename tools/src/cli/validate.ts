@@ -49,6 +49,7 @@ import {
 } from '../validate/rules.ts';
 import { derivedSchemaFor } from '../validate/derived-routing.ts';
 import { validateAgainst, type SchemaName } from '../validate/schemas.ts';
+import { villageToTownFindings } from '../validate/village-to-town.ts';
 
 function readData(path: string): unknown {
   const text = readFileSync(path, 'utf8');
@@ -221,6 +222,14 @@ function main(): number {
   try {
     const closures = readData(PATHS.schoolClosures);
     findings.push(...schoolClosuresFindings(closures, PATHS.schoolClosures, registry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+
+  // --- village / post-office names -> town (Economics business-registry importer) -----
+  try {
+    const villages = readData(PATHS.villageToTown);
+    findings.push(...villageToTownFindings(villages, PATHS.villageToTown, registry));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
@@ -421,6 +430,12 @@ function main(): number {
 
     if (relative === 'warehouse/business/dol-qcew-town.yaml') {
       findings.push(...schemaFindings('econ-dol', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/sos-town.yaml') {
+      findings.push(...schemaFindings('econ-sos', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
       continue;
     }
