@@ -47,6 +47,7 @@ import {
   type ProvenanceEntryRef,
   type SnapshotReader,
 } from '../validate/rules.ts';
+import { derivedSchemaFor } from '../validate/derived-routing.ts';
 import { validateAgainst, type SchemaName } from '../validate/schemas.ts';
 
 function readData(path: string): unknown {
@@ -302,7 +303,12 @@ function main(): number {
       findings.push(...checkDerivedProvenance(data, file));
       continue;
     }
-    findings.push(...schemaFindings('derived-municipality', data, file));
+    const route = derivedSchemaFor(rel(file));
+    if ('error' in route) {
+      findings.push({ severity: 'error', file, rule: 'derived-schema-routing', message: route.error });
+    } else {
+      findings.push(...schemaFindings(route.schema, data, file));
+    }
     findings.push(...checkRegistryRefs(data, file, registry));
 
     const provenancePath = join(dirname(file), 'provenance.yaml');

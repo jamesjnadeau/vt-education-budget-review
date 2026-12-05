@@ -1,0 +1,36 @@
+schema_version: "1.0"
+towns:
+  - entity: town/alpha
+    geoid: "5002711111"
+    years:
+      "2000":
+        total: 500
+        age: {under5: 20, a5_17: 80, a18_34: 100, a35_64: 200, a65plus: 100}
+        housing_units: 300
+        seasonal_vacant: 60
+        median_hh_income: 40000
+        poverty_universe: 490
+        below_poverty: 49
+      "2010":
+        total: 520
+        age: {under5: 20, a5_17: 70, a18_34: 100, a35_64: 220, a65plus: 110}
+        housing_units: 310
+        seasonal_vacant: 62
+      "2020":
+        total: 540
+        age: {under5: 20, a5_17: 60, a18_34: 100, a35_64: 240, a65plus: 120}
+        housing_units: 320
+        seasonal_vacant: 64
+  - entity: town/beta
+    geoid: "5002722222"
+    years:
+      "2000":
+        total: 200
+        age: {under5: 10, a5_17: 30, a18_34: 40, a35_64: 80, a65plus: 40}
+        housing_units: 120
+        seasonal_vacant: 20
+        median_hh_income: 30000
+        poverty_universe: 190
+        below_poverty: 19
+unjoined:
+  - {geoid: "5000976562", name: "Warren's gore", year: 2000}

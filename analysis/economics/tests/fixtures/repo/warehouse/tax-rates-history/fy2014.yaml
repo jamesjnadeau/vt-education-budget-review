@@ -1,0 +1,12 @@
+schema_version: "1.0"
+fiscal_year: 2014
+source: {tax_department: null, aoe_spending: null}
+statewide_base: null
+towns: []
+not_published:
+  - field: tax_rates
+    scope: year
+    reason: The FY2014 town tables are page scans with no text layer.
+spending_without_tax_data:
+  - entity: town/alpha
+    spending_per_equalized_pupil: 11075.22

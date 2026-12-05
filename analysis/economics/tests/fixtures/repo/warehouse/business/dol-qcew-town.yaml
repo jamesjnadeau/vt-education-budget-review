@@ -1,0 +1,21 @@
+schema_version: "1.0"
+first_year: 2000
+last_year: 2001
+towns:
+  - entity: town/alpha
+    area: Alpha town
+    years:
+      "2000":
+        establishments: 30
+        employment: 220
+        total_wages: 3887550
+        private: {establishments: 27, employment: 163, total_wages: 2825709}
+      "2001":
+        establishments: null
+        employment: null
+        total_wages: null
+        gaps:
+          establishments: no Total Covered row for this year
+          employment: no Total Covered row for this year
+          total_wages: no Total Covered row for this year
+        private: {establishments: 9, employment: 30, total_wages: 528508}

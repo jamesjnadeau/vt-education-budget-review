@@ -1,0 +1,14 @@
+schema_version: "1.0"
+year_sources:
+  "2000": sub-est00int.csv
+  "2001": sub-est00int.csv
+towns:
+  - entity: town/alpha
+    geoid: "5002711111"
+    years:
+      "2000": 500
+      "2001": 505
+  - entity: town/beta
+    geoid: "5002722222"
+    years:
+      "2000": 200

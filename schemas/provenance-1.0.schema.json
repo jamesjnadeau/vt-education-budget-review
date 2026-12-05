@@ -71,6 +71,20 @@
         "run_by": { "type": "string", "minLength": 1 },
         "output_file": { "type": "string", "minLength": 1 },
         "output_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "outputs": {
+          "type": "array",
+          "minItems": 2,
+          "description": "Only for a run that writes several files into this directory. Every output with its own hash, in the order written; the first is the one `output_file` and `output_sha256` name. A run with a single output omits this.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["file", "sha256"],
+            "properties": {
+              "file": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+            }
+          }
+        },
         "note": { "type": ["string", "null"], "default": null }
       }
     },
