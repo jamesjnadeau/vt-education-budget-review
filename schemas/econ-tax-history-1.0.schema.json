@@ -121,8 +121,13 @@
           "statewide_base_rate": { "type": ["number", "null"], "description": "The year's statewide homestead base rate (same as statewide_base.homestead_rate)." },
           "read_by_eye": {
             "const": true,
-            "description": "Present only where the figures were read from a page image (the report has no text layer for the year), not from a text layer."
-          }
+            "description": "Present only where a person read the figures from a page image twice (the report has no text layer for the year) and the two reads agreed. Same as read_method hand_read_twice."
+          },
+          "read_method": {
+            "enum": ["hand_read_twice", "ocr_machine_verified"],
+            "description": "How a scanned year's row was verified. hand_read_twice: two separately cropped page images read by eye, every digit equal, and the report's own arithmetic holds. ocr_machine_verified: two OCR runs agree in every field and the same arithmetic holds. Absent for years read from a text layer."
+          },
+          "note": { "type": "string", "description": "A caveat on this row, e.g. a gap between the printed effective rate and billed rate x CLA that the Department's other years show too." }
         }
       }
     },

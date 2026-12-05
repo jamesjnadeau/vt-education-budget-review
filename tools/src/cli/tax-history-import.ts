@@ -119,10 +119,15 @@ function readRegistry(): { byName: Map<string, string>; byLea: Map<string, strin
   return { byName, byLea };
 }
 
+/** A merged town plus, for a scanned year, how its row was verified. */
+type SourcedTown = MergedTown & { readonly read_method?: ReadMethod; readonly note?: string };
+
 /** What a year's Tax Department source gives: merged towns plus what was left out. */
 interface TaxYear {
-  readonly towns: MergedTown[];
+  readonly towns: SourcedTown[];
   readonly read_by_eye: boolean;
+  /** Scanned years: rows that were read and rejected, with the reason. Never filled. */
+  readonly read_gaps: Array<{ readonly county: string; readonly town: string; readonly reason: string }>;
   readonly base: (BaseRates & { page: number; read_by_eye?: boolean }) | null;
   readonly tables: ReportTables | null;
   readonly incomplete: string[];
@@ -193,6 +198,7 @@ function fromTextLayer(year: number, dir: string, pdf: string, artifacts: Proven
   return {
     towns: merged.towns,
     read_by_eye: false,
+    read_gaps: [],
     base: base ? { ...base.base, page: base.page } : null,
     tables,
     incomplete: merged.incomplete.map((i) => i.town),
@@ -201,10 +207,13 @@ function fromTextLayer(year: number, dir: string, pdf: string, artifacts: Proven
   };
 }
 
+type ReadMethod = 'hand_read_twice' | 'ocr_machine_verified';
+
 interface TranscribedRow {
   readonly county: string;
   readonly town: string;
-  readonly parcels: number;
+  /** Null in the FY2007-FY2008 reports, which print no parcel count. */
+  readonly parcels: number | null;
   readonly education_grand_list: number;
   readonly cla_percent: number;
   readonly cod: number;
@@ -216,6 +225,10 @@ interface TranscribedRow {
   readonly effective_homestead_rate?: number | null;
   readonly effective_nonresidential_rate?: number | null;
   readonly active_tif?: boolean;
+  /** `hand_read_twice`: read from two separately cropped page images that agree digit for digit.
+   *  `ocr_machine_verified`: two OCR runs agree in every field and the report's own arithmetic holds. */
+  readonly read_method: ReadMethod;
+  readonly note?: string;
 }
 
 interface Transcription {
@@ -233,6 +246,8 @@ interface Transcription {
     readonly sentence: string;
   } | null;
   readonly county_totals?: Array<Record<string, number | string>>;
+  /** Rows that were read and then rejected, with why. Listed in `not_published`, never filled. */
+  readonly gaps?: Array<{ readonly county: string; readonly town: string; readonly reason: string }>;
   readonly rows: TranscribedRow[];
 }
 
@@ -245,7 +260,7 @@ function fromTranscription(year: number, dir: string, pdf: string, artifacts: Pr
   if (t.fiscal_year !== year) throw new Error(`${rel(file)} says FY${t.fiscal_year}, expected FY${year}.`);
 
   const round = (n: number, p: number): number => Math.round(n * 10 ** p) / 10 ** p;
-  const towns: MergedTown[] = t.rows.map((r) => {
+  const towns: SourcedTown[] = t.rows.map((r) => {
     const cla = round(r.cla_percent / 100, 6);
     const hsX = round(r.homestead_rate * cla, 4);
     const nrX = round(r.nonresidential_rate * cla, 4);
@@ -270,11 +285,14 @@ function fromTranscription(year: number, dir: string, pdf: string, artifacts: Pr
       homestead_rate_x_cla: hsX,
       nonresidential_rate_x_cla: nrX,
       published_effective_matches: eh === null || en === null ? null : Math.abs(eh - hsX) <= 0.0005 && Math.abs(en - nrX) <= 0.0005,
+      read_method: r.read_method,
+      ...(r.note ? { note: r.note } : {}),
     };
   });
   return {
     towns,
     read_by_eye: true,
+    read_gaps: t.gaps ?? [],
     base: t.statewide_base
       ? {
           homestead_rate: t.statewide_base.homestead_rate,
@@ -388,7 +406,7 @@ async function importYear(year: number, check: boolean): Promise<{ year: number;
 
   // --- join, by registry entity ------------------------------------------------------
   const unplaced: string[] = [];
-  const entities = new Map<string, MergedTown>();
+  const entities = new Map<string, SourcedTown>();
   for (const t of tax?.towns ?? []) {
     const slug = townEntity(t.town, registry.byName);
     if (slug === null) {
@@ -397,6 +415,30 @@ async function importYear(year: number, check: boolean): Promise<{ year: number;
     }
     if (entities.has(slug)) throw new Error(`FY${year}: ${t.town} and ${entities.get(slug)?.town} both map to ${slug}`);
     entities.set(slug, t);
+  }
+
+  // A scanned year is read for some towns only. Every other registry town is a labelled gap,
+  // and a row that was read but failed the report's own arithmetic is a gap with its reason.
+  if (tax?.read_by_eye) {
+    const gapSlugs = new Set<string>();
+    for (const g of tax.read_gaps) {
+      const slug = townEntity(g.town, registry.byName);
+      if (slug === null) throw new Error(`FY${year}: gap for ${g.town} (${g.county}) matches no registry town`);
+      if (entities.has(slug)) throw new Error(`FY${year}: ${g.town} is both a read row and a gap`);
+      gapSlugs.add(slug);
+      notPublished.push({ field: 'tax_rates', scope: 'towns', entities: [slug], reason: g.reason });
+    }
+    const unread = [...new Set(registry.byName.values())].filter((slug) => !entities.has(slug) && !gapSlugs.has(slug)).sort();
+    if (unread.length > 0) {
+      notPublished.push({
+        field: 'tax_rates',
+        scope: 'towns',
+        entities: unread,
+        reason:
+          `The FY${year} Tax Department report is page scans with no text layer. Only the towns that were read by hand twice, ` +
+          `or read by OCR twice with the report's own arithmetic holding, are filled. These towns have neither, so they stay a gap and are not filled from AOE.`,
+      });
+    }
   }
 
   const baseRate = tax?.base?.homestead_rate ?? null;
@@ -413,7 +455,9 @@ async function importYear(year: number, check: boolean): Promise<{ year: number;
       active_tif: t.active_tif,
       spending_per_equalized_pupil: spendingBySlug.get(slug) ?? null,
       statewide_base_rate: baseRate,
-      ...(tax?.read_by_eye ? { read_by_eye: true } : {}),
+      ...(t.read_method === 'hand_read_twice' ? { read_by_eye: true } : {}),
+      ...(t.read_method ? { read_method: t.read_method } : {}),
+      ...(t.note ? { note: t.note } : {}),
     }));
 
   if (spending) {
@@ -550,7 +594,7 @@ function header(year: number, tax: TaxYear | null): string {
     lines.push(
       `# Rates, CLA and grand list: Vermont Department of Taxes annual report, ${tax.source.file}`,
       tax.read_by_eye
-        ? `# (a scan with no text layer, read from page images: ${tax.source.transcription}). Every town below is read_by_eye: true.`
+        ? `# (a scan with no text layer, read from page images: ${tax.source.transcription}). Each town below says how it was verified:\n# read_method hand_read_twice (read_by_eye: true) or ocr_machine_verified. Towns with neither are listed under not_published.`
         : `# (text layer: ${tax.source.text}).`,
     );
   } else {
