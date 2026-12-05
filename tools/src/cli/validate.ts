@@ -116,6 +116,45 @@ export function correctionsFindings(
 }
 
 /**
+ * Checks the hand-curated school-closure cases.
+ *
+ * Takes parsed data rather than a path so a test can hand it a document
+ * without writing a file. Every `town` slug (in `cases` and in
+ * `recent_closures`) must be a real registry entity: `checkRegistryRefs` walks
+ * every string and flags any entity-shaped one that does not resolve, which is
+ * exactly the rule needed here. A town listed twice in `cases` would collide on
+ * its page slug, so that is its own finding.
+ */
+export function schoolClosuresFindings(
+  data: unknown,
+  file: string,
+  registry: ReadonlyMap<string, RegistryEntity>,
+): Finding[] {
+  const findings: Finding[] = [
+    ...schemaFindings('school-closures', data, file),
+    ...checkRegistryRefs(data, file, registry),
+  ];
+
+  const cases = (data as { cases?: unknown } | null)?.cases;
+  if (Array.isArray(cases)) {
+    const seen = new Set<string>();
+    for (const c of cases as Array<{ town?: unknown }>) {
+      if (typeof c?.town !== 'string') continue;
+      if (seen.has(c.town)) {
+        findings.push({
+          severity: 'error',
+          file,
+          rule: 'school-closures-duplicate-town',
+          message: `"${c.town}" appears in more than one case. Each town gets one case page.`,
+        });
+      }
+      seen.add(c.town);
+    }
+  }
+  return findings;
+}
+
+/**
  * Absolute paths of the artifacts CI fetched selectively this run, read from
  * `VALIDATE_CHANGED_ARTIFACTS` (newline- or whitespace-separated, repo-relative
  * -- exactly the list the workflow feeds `git lfs pull --include`). An artifact
@@ -170,6 +209,14 @@ function main(): number {
 
   // --- corrections register -----------------------------------------------
   findings.push(...correctionsFindings(PATHS.corrections, registry));
+
+  // --- school closure cases -----------------------------------------------
+  try {
+    const closures = readData(PATHS.schoolClosures);
+    findings.push(...schoolClosuresFindings(closures, PATHS.schoolClosures, registry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
 
   // --- groupings ----------------------------------------------------------
   try {

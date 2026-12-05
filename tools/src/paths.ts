@@ -12,6 +12,7 @@ export const PATHS = {
   registryRaw: join(REPO_ROOT, 'registry', 'raw'),
   groupings: join(REPO_ROOT, 'registry', 'groupings.yaml'),
   corrections: join(REPO_ROOT, 'registry', 'corrections.yaml'),
+  schoolClosures: join(REPO_ROOT, 'registry', 'school-closures.yaml'),
   intake: join(REPO_ROOT, 'intake'),
   warehouse: join(REPO_ROOT, 'warehouse'),
   /** Committed derived products: computed here, never retrieved. */

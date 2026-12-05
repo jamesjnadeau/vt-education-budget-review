@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:school-closures:1.0",
+  "title": "Vermont school closure cases",
+  "description": "Hand-curated cases of Vermont towns whose school closed, for the Economics section. Every date carries a citation to a primary document (a town plan, a State Board of Education item, school board minutes, an AOE report). A closure has two dates that differ -- the year the board or voters decided (closure_vote) and the last school year the school was open (last_year_open) -- and a merger has two as well (vote, and the first fiscal year the union's rate applied). Only a person moves a case from proposed to approved; nothing here is published until the launch gate in tools/src/economics-data.ts is met. `recent_closures` (2019 onward) are listed on the overview only and carry no series.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "cases", "recent_closures"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "cases": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/case" }
+    },
+    "recent_closures": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/recentClosure" }
+    }
+  },
+  "$defs": {
+    "town": {
+      "type": "string",
+      "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A registry town slug (registry/entities/town.json). Existence is checked by validate, not by this pattern."
+    },
+    "year": { "type": "integer", "minimum": 1990, "maximum": 2100 },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "title"],
+      "description": "The document a date was read from. A lead (a news story, a snapshot record) is not a citation; this must be the primary document.",
+      "properties": {
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "title": { "type": "string", "minLength": 1 },
+        "page": {
+          "type": ["string", "integer", "null"],
+          "description": "Page, section or item number where the date appears. Null when the document is a single page."
+        },
+        "retrieved": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the document was read."
+        }
+      }
+    },
+    "datedCitation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["year", "citation"],
+      "properties": {
+        "year": { "$ref": "#/$defs/year" },
+        "citation": { "$ref": "#/$defs/citation" }
+      }
+    },
+    "merger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["vote", "effective_fy", "citation"],
+      "description": "An Act 46 merger. The town-alone window ends at effective_fy, not at the vote.",
+      "properties": {
+        "vote": {
+          "$ref": "#/$defs/datedCitation",
+          "description": "The year voters approved the merger."
+        },
+        "effective_fy": {
+          "$ref": "#/$defs/year",
+          "description": "The first fiscal year the union district's rate applied to the town."
+        },
+        "citation": { "$ref": "#/$defs/citation" }
+      }
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["town", "school", "closure_vote", "last_year_open", "merger", "status", "notes"],
+      "properties": {
+        "town": { "$ref": "#/$defs/town" },
+        "school": { "type": "string", "minLength": 1 },
+        "closure_vote": {
+          "$ref": "#/$defs/datedCitation",
+          "description": "The year the board or voters decided to close the school."
+        },
+        "last_year_open": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}$",
+          "description": "The last school year the school taught students, as YYYY-YY (for example 2009-10). Differs from the vote year."
+        },
+        "last_year_open_citation": {
+          "$ref": "#/$defs/citation",
+          "description": "Document for last_year_open when it differs from the closure_vote citation. Optional."
+        },
+        "merger": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/merger" }],
+          "description": "Null when the town never joined a merged district."
+        },
+        "status": {
+          "enum": ["proposed", "approved", "rejected"],
+          "description": "Only the user moves a case to approved."
+        },
+        "notes": {
+          "type": ["string", "null"],
+          "description": "Uncertainty, conflicting sources, anything a reader of the case should know. Null when there is none."
+        }
+      }
+    },
+    "recentClosure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["town", "school", "year", "citation"],
+      "properties": {
+        "town": { "$ref": "#/$defs/town" },
+        "school": { "type": "string", "minLength": 1 },
+        "year": {
+          "$ref": "#/$defs/year",
+          "description": "The calendar year the school's last school year ended (the school closed at the end of that spring)."
+        },
+        "citation": { "$ref": "#/$defs/citation" },
+        "notes": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

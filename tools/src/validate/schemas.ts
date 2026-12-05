@@ -39,7 +39,8 @@ export type SchemaName =
   | 'small-sparse'
   | 'census-town'
   | 'derived-municipality'
-  | 'corrections';
+  | 'corrections'
+  | 'school-closures';
 
 const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   budget: 'urn:vt-budget:schema:budget:1.0',
@@ -58,6 +59,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'census-town': 'urn:vt-budget:schema:census-town:1.0',
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
+  'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };
 
 export interface SchemaError {

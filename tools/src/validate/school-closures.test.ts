@@ -1,0 +1,160 @@
+import { describe, expect, it } from 'vitest';
+
+import { schoolClosuresFindings } from '../cli/validate.ts';
+import { readRegistry } from '../registry/store.ts';
+import type { RegistryEntity } from '../registry/types.ts';
+import { validateAgainst } from './schemas.ts';
+
+const citation = (over: Record<string, unknown> = {}) => ({
+  url: 'https://www.trorc.org/wp-content/uploads/2013/10/pltp061312.pdf',
+  title: 'Plymouth Town Plan (2012)',
+  page: '41',
+  ...over,
+});
+
+function validCase(over: Record<string, unknown> = {}) {
+  return {
+    town: 'town/plymouth',
+    school: 'Plymouth Elementary School',
+    closure_vote: { year: 2009, citation: citation() },
+    last_year_open: '2009-10',
+    merger: {
+      vote: { year: 2017, citation: citation() },
+      effective_fy: 2019,
+      citation: citation(),
+    },
+    status: 'proposed',
+    notes: null,
+    ...over,
+  };
+}
+
+function validDoc(over: Record<string, unknown> = {}) {
+  return {
+    schema_version: '1.0',
+    cases: [validCase()],
+    recent_closures: [
+      { town: 'town/roxbury', school: 'Roxbury Village School', year: 2024, citation: citation() },
+    ],
+    ...over,
+  };
+}
+
+describe('school-closures schema', () => {
+  it('accepts a valid record', () => {
+    expect(validateAgainst('school-closures', validDoc())).toEqual([]);
+  });
+
+  it('accepts a case with merger: null and notes text', () => {
+    const doc = validDoc({ cases: [validCase({ merger: null, notes: 'Date is from the plan.' })] });
+    expect(validateAgainst('school-closures', doc)).toEqual([]);
+  });
+
+  it('rejects a closure_vote citation with no url', () => {
+    const { url: _omit, ...noUrl } = citation();
+    const doc = validDoc({ cases: [validCase({ closure_vote: { year: 2009, citation: noUrl } })] });
+    const errors = validateAgainst('school-closures', doc);
+    expect(errors.length).toBeGreaterThan(0);
+    expect(errors.some((e) => e.message.includes('url'))).toBe(true);
+  });
+
+  it('rejects a citation with no title', () => {
+    const { title: _omit, ...noTitle } = citation();
+    const doc = validDoc({ cases: [validCase({ closure_vote: { year: 2009, citation: noTitle } })] });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+
+  it('rejects a status outside proposed | approved | rejected', () => {
+    const doc = validDoc({ cases: [validCase({ status: 'maybe' })] });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+
+  it.each(['proposed', 'approved', 'rejected'])('accepts status %s', (status) => {
+    const doc = validDoc({ cases: [validCase({ status })] });
+    expect(validateAgainst('school-closures', doc)).toEqual([]);
+  });
+
+  it('rejects an unknown field (additionalProperties: false)', () => {
+    const doc = validDoc({ cases: [validCase({ nickname: 'x' })] });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+
+  it('rejects a last_year_open that is not a school year', () => {
+    for (const bad of ['2009', '2009-2010', 2009]) {
+      const doc = validDoc({ cases: [validCase({ last_year_open: bad })] });
+      expect(validateAgainst('school-closures', doc).length, String(bad)).toBeGreaterThan(0);
+    }
+  });
+
+  it('rejects a town that is not a town/ slug', () => {
+    const doc = validDoc({ cases: [validCase({ town: 'school/plymouth-elementary' })] });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+
+  it('rejects a merger with no effective_fy', () => {
+    const merger = { vote: { year: 2017, citation: citation() }, citation: citation() };
+    const doc = validDoc({ cases: [validCase({ merger })] });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+
+  it('rejects a recent closure with no citation', () => {
+    const doc = validDoc({
+      recent_closures: [{ town: 'town/roxbury', school: 'Roxbury Village School', year: 2024 }],
+    });
+    expect(validateAgainst('school-closures', doc).length).toBeGreaterThan(0);
+  });
+});
+
+describe('schoolClosuresFindings (registry references)', () => {
+  const registry: ReadonlyMap<string, RegistryEntity> = new Map([
+    ['town/plymouth', { slug: 'town/plymouth' } as RegistryEntity],
+    ['town/roxbury', { slug: 'town/roxbury' } as RegistryEntity],
+  ]);
+
+  it('is clean when every town is in the registry', () => {
+    expect(schoolClosuresFindings(validDoc(), 'registry/school-closures.yaml', registry)).toEqual([]);
+  });
+
+  it('flags a case town that is not in the registry', () => {
+    const doc = validDoc({ cases: [validCase({ town: 'town/nowhere' })] });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings).toHaveLength(1);
+    expect(findings[0]?.rule).toBe('registry-reference');
+    expect(findings[0]?.message).toMatch(/"town\/nowhere" is not a known registry entity/);
+  });
+
+  it('flags a recent_closures town that is not in the registry', () => {
+    const doc = validDoc({
+      recent_closures: [
+        { town: 'town/atlantis', school: 'X School', year: 2021, citation: citation() },
+      ],
+    });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings.map((f) => f.rule)).toEqual(['registry-reference']);
+  });
+
+  it('reports schema errors as findings with the schema rule name', () => {
+    const doc = validDoc({ cases: [validCase({ status: 'maybe' })] });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings.some((f) => f.rule === 'schema:school-closures' && f.severity === 'error')).toBe(true);
+  });
+
+  it('flags the same town listed twice in cases', () => {
+    const doc = validDoc({ cases: [validCase(), validCase({ school: 'Other' })] });
+    const findings = schoolClosuresFindings(doc, 'registry/school-closures.yaml', registry);
+    expect(findings.map((f) => f.rule)).toContain('school-closures-duplicate-town');
+  });
+});
+
+describe('registry/school-closures.yaml (live file)', () => {
+  it('validates against the schema and the real town registry', async () => {
+    const { existsSync, readFileSync } = await import('node:fs');
+    const { parse } = await import('yaml');
+    const { REPO_ROOT } = await import('../paths.ts');
+    const { join } = await import('node:path');
+    const path = join(REPO_ROOT, 'registry', 'school-closures.yaml');
+    if (!existsSync(path)) return; // not yet written
+    const findings = schoolClosuresFindings(parse(readFileSync(path, 'utf8')), path, readRegistry());
+    expect(findings).toEqual([]);
+  });
+});
