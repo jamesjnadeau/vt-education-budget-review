@@ -65,7 +65,8 @@ export interface RateRow {
 export interface GrandListRow {
   readonly county: string;
   readonly town: string;
-  readonly parcels: number;
+  /** Null in the FY2007-FY2008 reports, whose grand list table has no parcel column. */
+  readonly parcels: number | null;
   readonly education_grand_list: number;
   /** As printed: a percent (95.74). */
   readonly cla_percent: number;
@@ -122,7 +123,8 @@ const PCT = String.raw`\d+\.\d{2}`;
 const RATE_ROW = new RegExp(
   `^(.+?)\\s+(${NUM})\\s+(${NUM})\\s+(${NUM})\\s+(${RATE})\\s+(${RATE})\\s+(${RATE})(?:\\s+(${RATE}))?$`,
 );
-const GRAND_LIST_ROW = new RegExp(`^(.+?)\\s+(${NUM})\\s+(${NUM})\\s+(${PCT})\\s+(${PCT})\\s+(${NUM})$`);
+// FY2007-FY2008 print no parcel count: four numbers, not five.
+const GRAND_LIST_ROW = new RegExp(`^(.+?)\\s+(?:(${NUM})\\s+)?(${NUM})\\s+(${PCT})\\s+(${PCT})\\s+(${NUM})$`);
 const EFFECTIVE_ROW = new RegExp(`^(.+?)\\s+(${RATE})\\s+(${RATE})\\s+(${RATE})\\s+(${RATE})$`);
 /** Unorganized places print N/A for the homestead rate (no homestead property). */
 const EFFECTIVE_NO_HOMESTEAD = new RegExp(`^(.+?)\\s+N/A\\s+(${RATE})\\s+(${RATE})\\s+(${RATE})$`);
@@ -340,7 +342,7 @@ export function parseReport(text: string): ReportTables {
           county,
           town: cleanName(name as string),
           active_tif: (name as string).trimStart().startsWith('*'),
-          parcels: num(parcels as string),
+          parcels: parcels === undefined ? null : num(parcels),
           education_grand_list: num(gl as string),
           cla_percent: Number(cla),
           cod: Number(cod),
@@ -459,7 +461,7 @@ export interface MergedTown {
   readonly cla_percent: number;
   readonly equalized_grand_list: number;
   readonly education_grand_list: number;
-  readonly parcels: number;
+  readonly parcels: number | null;
   readonly cod: number;
   readonly active_tif: boolean;
   readonly homestead_taxes: number;

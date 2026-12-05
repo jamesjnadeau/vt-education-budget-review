@@ -79,6 +79,35 @@ describe('parseReport: FY2010 report (Addison county)', () => {
   });
 });
 
+describe('parseReport: the FY2007-FY2008 grand list has no parcel count', () => {
+  // These two reports are page scans; the text below is the rows as read from the page image
+  // (Addison FY2008: 1,881,603 / 1,781,580 = 105.61%, the identity the real figures satisfy).
+  const text =
+    'Equalized Education Grand List\n  Effective January 1, 2008\n  Addison\n' +
+    'Town Name        Education     Education             Total Equalized\n' +
+    '                Grand List       CLA       COD       Grand List\n' +
+    'Addison            1,881,603    105.61    11.39      1,781,580\n' +
+    'Bridport             906,068     67.97    22.16      1,332,980\n';
+
+  it('reads a four-number row, leaving the parcel count null', () => {
+    expect(parseReport(text).grandList[0]).toEqual({
+      county: 'Addison',
+      town: 'Addison',
+      parcels: null,
+      education_grand_list: 1881603,
+      cla_percent: 105.61,
+      cod: 11.39,
+      equalized_grand_list: 1781580,
+      active_tif: false,
+    });
+  });
+
+  it('still reads a five-number row with its parcel count', () => {
+    const five = parseReport(`${fixture('fy2010-eegl-addison.txt')}`).grandList[0];
+    expect(five?.parcels).toBe(824);
+  });
+});
+
 describe('parseReport: a county table that runs across a page break', () => {
   const report = parseReport(fixture('fy2010-rates-rutland-page-break.txt'));
 
