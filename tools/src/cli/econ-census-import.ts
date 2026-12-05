@@ -53,6 +53,7 @@ import {
   type DecennialYearInput,
   type Sf3Town,
 } from '../census/decennial.ts';
+import { assemblePepHistory, type PepFileInput } from '../census/pep-history.ts';
 import { PATHS, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 
@@ -79,6 +80,8 @@ export interface Held {
   readonly dir: string;
   readonly file: string;
   readonly text: string;
+  /** The artifact byte for byte (PEP files are not all UTF-8). */
+  readonly buffer: Buffer;
   readonly sha256: string;
   readonly retrieved: string;
 }
@@ -113,7 +116,8 @@ async function acquire(o: AcquireOptions): Promise<Held> {
     const text = readFileSync(path, 'utf8');
     const prov = readProvenance(dir)?.artifacts.find((a) => a.file === o.file);
     if (!prov) throw new Error(`${rel(dir)}/provenance.yaml has no entry for ${o.file}.`);
-    return { dir, file: o.file, text, sha256: sha256(readFileSync(path)), retrieved: prov.retrieved_date };
+    const buffer = readFileSync(path);
+    return { dir, file: o.file, text, buffer, sha256: sha256(buffer), retrieved: prov.retrieved_date };
   }
 
   const body = await o.obtain();
@@ -128,7 +132,7 @@ async function acquire(o: AcquireOptions): Promise<Held> {
     }
     const prov = readProvenance(dir)?.artifacts.find((a) => a.file === o.file);
     if (prov) {
-      return { dir, file: o.file, text: buffer.toString('utf8'), sha256: sha256(buffer), retrieved: prov.retrieved_date };
+      return { dir, file: o.file, text: buffer.toString('utf8'), buffer, sha256: sha256(buffer), retrieved: prov.retrieved_date };
     }
   }
 
@@ -156,7 +160,7 @@ async function acquire(o: AcquireOptions): Promise<Held> {
     ],
   };
   writeFileSync(join(dir, 'provenance.yaml'), stringifyYaml(doc), 'utf8');
-  return { dir, file: o.file, text: buffer.toString('utf8'), sha256: sha256(buffer), retrieved };
+  return { dir, file: o.file, text: buffer.toString('utf8'), buffer, sha256: sha256(buffer), retrieved };
 }
 
 /** An API table, held in intake. Throws if the API answered with a keyless page. */
@@ -402,6 +406,122 @@ async function runAcs(fromIntake: boolean, key: string): Promise<void> {
 }
 
 // --------------------------------------------------------------------------
+// PEP yearly population
+// --------------------------------------------------------------------------
+
+const PEP_BASE = 'https://www2.census.gov/programs-surveys/popest/datasets';
+
+/** The two intercensal files fetched here; the vintage-2025 file is already held. */
+const PEP_FILES = [
+  {
+    file: 'sub-est00int.csv',
+    url: `${PEP_BASE}/2000-2010/intercensal/cities/sub-est00int.csv`,
+    fiscalYear: 2010,
+    note:
+      'Census Population Estimates Program, 2000-2010 intercensal estimates, all states (national file), ' +
+      'county subdivisions and places. Only Vermont SUMLEV 061 rows (towns) are used, and only ' +
+      'POPESTIMATE2000-POPESTIMATE2010.',
+  },
+  {
+    file: 'sub-est2020int.csv',
+    url: `${PEP_BASE}/2010-2020/intercensal/cities/sub-est2020int.csv`,
+    fiscalYear: 2020,
+    note:
+      'Census Population Estimates Program, 2010-2020 intercensal estimates, all states (national file). ' +
+      'Only Vermont SUMLEV 061 rows (towns) are used, and only POPESTIMATE2010-POPESTIMATE2019; the file ' +
+      'has no 2020 estimate (CENSUS2020POP is a count and is not used).',
+  },
+] as const;
+
+const PEP_HELD = { slug: 'pep2025', file: 'sub-est2025_50.csv' } as const;
+
+async function runPep(fromIntake: boolean): Promise<void> {
+  const registry = readRegistry();
+  const inputs: PepFileInput[] = [];
+  const sources: Array<Record<string, unknown>> = [];
+
+  for (const f of PEP_FILES) {
+    console.log(`PEP ${f.file} ...`);
+    const held = await acquire({
+      slug: `econ-pep-${f.file.replace(/\.csv$/, '')}`,
+      file: f.file,
+      fiscalYear: f.fiscalYear,
+      url: f.url,
+      mediaType: 'text/csv',
+      documentType: 'spreadsheet',
+      note: f.note,
+      fromIntake,
+      obtain: async () => {
+        const response = await fetch(f.url);
+        if (!response.ok) throw new Error(`${f.url} returned HTTP ${response.status}.`);
+        return Buffer.from(await response.arrayBuffer());
+      },
+    });
+    inputs.push({ file: f.file, text: held.buffer.toString('latin1') });
+    sources.push({
+      file: f.file,
+      url: f.url,
+      retrieved: held.retrieved,
+      artifact: rel(join(held.dir, held.file)),
+      sha256: held.sha256,
+    });
+  }
+
+  // The 2020-2025 file belongs to `npm run census:import` and is read as held.
+  const heldDir = join(CENSUS_INTAKE, PEP_HELD.slug);
+  const heldPath = join(heldDir, PEP_HELD.file);
+  const heldProv = readProvenance(heldDir)?.artifacts.find((a) => a.file === PEP_HELD.file) as
+    | (Provenance['artifacts'][number] & { source_url?: string })
+    | undefined;
+  if (!existsSync(heldPath) || !heldProv) {
+    throw new Error(`${rel(heldPath)} is not held. Run \`npm run census:import\` first.`);
+  }
+  const heldBytes = readFileSync(heldPath);
+  if (sha256(heldBytes) !== heldProv.sha256) {
+    throw new Error(`${rel(heldPath)} does not match its recorded hash. Raw artifacts are never edited.`);
+  }
+  inputs.push({ file: PEP_HELD.file, text: heldBytes.toString('latin1') });
+  sources.push({
+    file: PEP_HELD.file,
+    url: heldProv.source_url,
+    retrieved: heldProv.retrieved_date,
+    artifact: rel(heldPath),
+    sha256: heldProv.sha256,
+  });
+
+  const history = assemblePepHistory(inputs, registry);
+  writeWarehouse(
+    'pep-town-yearly.yaml',
+    `# Yearly population estimates by Vermont town, 2000-2025, from the Census Population\n` +
+      `# Estimates Program county-subdivision files (SUMLEV 061).\n` +
+      `#\n` +
+      `# Built by npm run econ:census -- --pep from the hashed files under intake/census/.\n` +
+      `# Do not hand-edit; re-run the import.\n` +
+      `#\n` +
+      `# MODELLED ESTIMATES, not counts: none equals a decennial census figure. Where two files\n` +
+      `# cover one year the later file wins; \`year_sources\` says which file each year came from.\n` +
+      `# \`unjoined\` lists every subdivision with no registry town, by name and file.\n`,
+    {
+      schema_version: '1.0',
+      sources,
+      year_sources: history.year_sources,
+      source_exceptions: history.source_exceptions,
+      towns: history.towns,
+      unjoined: history.unjoined,
+      series_notes: history.series_notes,
+      extracted_by: RETRIEVED_BY,
+    },
+  );
+  const years = Object.keys(history.year_sources);
+  console.log(`  ${history.towns.length} towns joined, years ${years[0]}-${years[years.length - 1]} (${years.length} years)`);
+  console.log(`  ${history.source_exceptions.length} town-years from a file other than the year's file`);
+  console.log(`  ${history.unjoined.length} unjoined subdivision-files:`);
+  const byName = new Map<string, string[]>();
+  for (const u of history.unjoined) byName.set(u.name, [...(byName.get(u.name) ?? []), u.file]);
+  for (const [name, fs] of byName) console.log(`      ${name}: ${fs.join(', ')}`);
+}
+
+// --------------------------------------------------------------------------
 
 async function main(): Promise<number> {
   const args = new Set(process.argv.slice(2));
@@ -428,6 +548,7 @@ async function main(): Promise<number> {
   try {
     if (want('--decennial')) await runDecennial(fromIntake, key);
     if (want('--acs')) await runAcs(fromIntake, key);
+    if (want('--pep')) await runPep(fromIntake);
   } catch (error) {
     console.error(error instanceof Error ? error.message.split(key || '\u0000').join('REDACTED') : error);
     return 1;

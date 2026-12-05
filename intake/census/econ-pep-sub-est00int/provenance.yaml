@@ -1,0 +1,18 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2010
+artifacts:
+  - file: sub-est00int.csv
+    source_url: https://www2.census.gov/programs-surveys/popest/datasets/2000-2010/intercensal/cities/sub-est00int.csv
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 401fe5599b9dbbba53baefad5b2e9736b87026e1756d40db72d747107e3fda6c
+    bytes: 9015719
+    media_type: text/csv
+    retrieved_by: npm run econ:census
+    document_type: spreadsheet
+    note: Census Population Estimates Program, 2000-2010 intercensal estimates, all
+      states (national file), county subdivisions and places. Only Vermont
+      SUMLEV 061 rows (towns) are used, and only
+      POPESTIMATE2000-POPESTIMATE2010.

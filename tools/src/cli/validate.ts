@@ -389,6 +389,12 @@ function main(): number {
       continue;
     }
 
+    if (relative === 'warehouse/census/pep-town-yearly.yaml') {
+      findings.push(...schemaFindings('econ-pep', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/census/')) {
       findings.push(...schemaFindings('census-town', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
