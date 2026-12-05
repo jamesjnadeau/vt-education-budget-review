@@ -76,7 +76,7 @@
       "type": "string",
       "description": "Exactly one of the three templates (the template-1 pattern allows only one sentence pair).",
       "anyOf": [
-        { "pattern": "^[^%]+ (gained|lost) about [^%]+ between [0-9]{4} and [0-9]{4}\\. The towns that kept their schools (gained|lost) about [^%]+ over the same years\\.$" },
+        { "pattern": "^[^%]+ ((gained|lost) about [^%]+|did not change) between [0-9]{4} and [0-9]{4}\\. The towns that kept their schools ((gained|lost) about [^%]+ over the same years|did not change over the same years)\\.$" },
         { "pattern": "^The change in [^%]+ is inside the survey's margin of error, so we can't tell if it really changed\\.$" },
         { "const": "There are not enough years of data after the closure to compare." }
       ]

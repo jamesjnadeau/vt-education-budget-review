@@ -2087,8 +2087,8 @@ cases:
       - {year: 2024, value: 54.0, n: 5}
       - {year: 2025, value: 53.0, n: 5}
       changes:
-      - {subject: town/plymouth, label: Plymouth, y0: 2009, y1: 2017, case_change: -1.0, comparison_median_change: 2.0, comparison_n: 5, difference: -3.0, kind: change, reading: Plymouth lost about 1 private employers between 2009 and 2017. The towns that kept their schools gained about 2 over the same years.}
-      reading: Plymouth lost about 1 private employers between 2009 and 2017. The towns that kept their schools gained about 2 over the same years.
+      - {subject: town/plymouth, label: Plymouth, y0: 2009, y1: 2017, case_change: -1.0, comparison_median_change: 2.0, comparison_n: 5, difference: -3.0, kind: change, reading: Plymouth lost about 1 private employer between 2009 and 2017. The towns that kept their schools gained about 2 over the same years.}
+      reading: Plymouth lost about 1 private employer between 2009 and 2017. The towns that kept their schools gained about 2 over the same years.
       has_values: {case: true, comparison_towns: 5}
     dol_employment:
       title: Jobs in town (all employers)
@@ -2293,8 +2293,8 @@ cases:
       - {year: 2024, value: 283.0, n: 5}
       - {year: 2025, value: 274.0, n: 5}
       changes:
-      - {subject: town/plymouth, label: Plymouth, y0: 2009, y1: 2017, case_change: -83.0, comparison_median_change: 0.0, comparison_n: 5, difference: -83.0, kind: change, reading: Plymouth lost about 83 jobs between 2009 and 2017. The towns that kept their schools gained about 0 over the same years.}
-      reading: Plymouth lost about 83 jobs between 2009 and 2017. The towns that kept their schools gained about 0 over the same years.
+      - {subject: town/plymouth, label: Plymouth, y0: 2009, y1: 2017, case_change: -83.0, comparison_median_change: 0.0, comparison_n: 5, difference: -83.0, kind: change, reading: Plymouth lost about 83 jobs between 2009 and 2017. The towns that kept their schools did not change over the same years.}
+      reading: Plymouth lost about 83 jobs between 2009 and 2017. The towns that kept their schools did not change over the same years.
       has_values: {case: true, comparison_towns: 5}
     dol_employment_private:
       title: Jobs in town (private employers only)
@@ -6002,8 +6002,8 @@ cases:
       - {year: 2024, value: 24.0, n: 4}
       - {year: 2025, value: 25.5, n: 4}
       changes:
-      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 1.0, comparison_median_change: 7.5, comparison_n: 4, difference: -6.5, kind: change, reading: Morgan gained about 1 employers between 2011 and 2025. The towns that kept their schools gained about 8 over the same years.}
-      reading: Morgan gained about 1 employers between 2011 and 2025. The towns that kept their schools gained about 8 over the same years.
+      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 1.0, comparison_median_change: 7.5, comparison_n: 4, difference: -6.5, kind: change, reading: Morgan gained about 1 employer between 2011 and 2025. The towns that kept their schools gained about 8 over the same years.}
+      reading: Morgan gained about 1 employer between 2011 and 2025. The towns that kept their schools gained about 8 over the same years.
       has_values: {case: true, comparison_towns: 5}
     dol_establishments_private:
       title: Employers in town (private employers only)
@@ -7032,8 +7032,8 @@ cases:
       - {year: 2024, value: 2.0, n: 5}
       - {year: 2025, value: 8.0, n: 5}
       changes:
-      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 0.0, comparison_median_change: 5.0, comparison_n: 5, difference: -5.0, kind: change, reading: Morgan gained about 0 registrations ending a year between 2011 and 2025. The towns that kept their schools gained about 5 over the same years.}
-      reading: Morgan gained about 0 registrations ending a year between 2011 and 2025. The towns that kept their schools gained about 5 over the same years.
+      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 0.0, comparison_median_change: 5.0, comparison_n: 5, difference: -5.0, kind: change, reading: Morgan did not change between 2011 and 2025. The towns that kept their schools gained about 5 over the same years.}
+      reading: Morgan did not change between 2011 and 2025. The towns that kept their schools gained about 5 over the same years.
       has_values: {case: true, comparison_towns: 5}
     sos_ended_administrative:
       title: Business registrations ended by the state per year
@@ -7238,8 +7238,8 @@ cases:
       - {year: 2024, value: 0.0, n: 5}
       - {year: 2025, value: 4.0, n: 5}
       changes:
-      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 0.0, comparison_median_change: 3.0, comparison_n: 5, difference: -3.0, kind: change, reading: Morgan gained about 0 state-ended registrations a year between 2011 and 2025. The towns that kept their schools gained about 3 over the same years.}
-      reading: Morgan gained about 0 state-ended registrations a year between 2011 and 2025. The towns that kept their schools gained about 3 over the same years.
+      - {subject: town/morgan, label: Morgan, y0: 2011, y1: 2025, case_change: 0.0, comparison_median_change: 3.0, comparison_n: 5, difference: -3.0, kind: change, reading: Morgan did not change between 2011 and 2025. The towns that kept their schools gained about 3 over the same years.}
+      reading: Morgan did not change between 2011 and 2025. The towns that kept their schools gained about 3 over the same years.
       has_values: {case: true, comparison_towns: 5}
     sos_assumed_formed:
       title: New trade names registered per year
@@ -11658,8 +11658,8 @@ cases:
       - {year: 2024, value: null, n: 0}
       - {year: 2025, value: null, n: 0}
       changes:
-      - {subject: town/granville, label: Granville-Hancock, y0: 2008, y1: 2017, case_change: -1.0, comparison_median_change: 0.0, comparison_n: 5, difference: -1.0, kind: change, reading: Granville-Hancock lost about 1 new trade names a year between 2008 and 2017. The towns that kept their schools gained about 0 over the same years.}
-      reading: Granville-Hancock lost about 1 new trade names a year between 2008 and 2017. The towns that kept their schools gained about 0 over the same years.
+      - {subject: town/granville, label: Granville-Hancock, y0: 2008, y1: 2017, case_change: -1.0, comparison_median_change: 0.0, comparison_n: 5, difference: -1.0, kind: change, reading: Granville-Hancock lost about 1 new trade name a year between 2008 and 2017. The towns that kept their schools did not change over the same years.}
+      reading: Granville-Hancock lost about 1 new trade name a year between 2008 and 2017. The towns that kept their schools did not change over the same years.
       has_values: {case: true, comparison_towns: 5}
     sos_assumed_ended:
       title: Trade names ended per year
@@ -11864,8 +11864,8 @@ cases:
       - {year: 2024, value: 6.0, n: 5}
       - {year: 2025, value: null, n: 0}
       changes:
-      - {subject: town/granville, label: Granville-Hancock, y0: 2008, y1: 2017, case_change: 0.0, comparison_median_change: 3.0, comparison_n: 5, difference: -3.0, kind: change, reading: Granville-Hancock gained about 0 trade names ending a year between 2008 and 2017. The towns that kept their schools gained about 3 over the same years.}
-      reading: Granville-Hancock gained about 0 trade names ending a year between 2008 and 2017. The towns that kept their schools gained about 3 over the same years.
+      - {subject: town/granville, label: Granville-Hancock, y0: 2008, y1: 2017, case_change: 0.0, comparison_median_change: 3.0, comparison_n: 5, difference: -3.0, kind: change, reading: Granville-Hancock did not change between 2008 and 2017. The towns that kept their schools gained about 3 over the same years.}
+      reading: Granville-Hancock did not change between 2008 and 2017. The towns that kept their schools gained about 3 over the same years.
       has_values: {case: true, comparison_towns: 5}
     tax_homestead_rel:
       title: Home school tax rate compared with the state

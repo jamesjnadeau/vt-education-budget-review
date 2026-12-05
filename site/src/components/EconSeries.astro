@@ -170,7 +170,8 @@ const dropped = L.droppedEvents.map((e) => eventLabel(e)).join('; ');
         </svg>
       </div>
 
-      <table class="econ-series-table visually-hidden">
+      <div class="visually-hidden">
+        <table class="econ-series-table">
         <caption>{`${title}, by year`}</caption>
         <thead>
           <tr>
@@ -187,6 +188,7 @@ const dropped = L.droppedEvents.map((e) => eventLabel(e)).join('; ');
           ))}
         </tbody>
       </table>
+</div>
     </>
   )}
 

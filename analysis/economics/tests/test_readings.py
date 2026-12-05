@@ -116,7 +116,8 @@ def test_a_business_count_never_produces_a_percent_sign(value):
     r = readings.read("Plymouth", BUSINESSES, survey=False, y0=ep(2010, 3), y1=ep(2018, 3 + value),
                       comparison_changes=[1, 2, 3])
     assert "%" not in r.text and "percent" not in r.text.lower()
-    assert "businesses" in r.text
+    # no change reads "did not change" (no unit word); an amount of 1 reads "1 business"
+    assert ("business" in r.text) == (value != 0)
 
 
 def test_the_percent_sign_is_refused_if_a_style_ever_asks_for_one():
@@ -135,3 +136,25 @@ def test_every_text_is_one_of_the_three_templates():
     assert cases[0].text.startswith("T gained about 8 people between 2010 and 2018. The towns that kept their schools")
     assert cases[1].text == "The change in T is inside the survey's margin of error, so we can't tell if it really changed."
     assert cases[2].text == NOT_ENOUGH
+
+
+def test_a_change_of_one_uses_the_singular_unit_word():
+    employers = Style(unit_phrase="private employers", decimals=0)
+    r = readings.read("Plymouth", employers, survey=False, y0=ep(2009, 10), y1=ep(2017, 9),
+                      comparison_changes=[2, 2, 2])
+    assert r.text.startswith("Plymouth lost about 1 private employer between 2009 and 2017.")
+    assert "private employers between" not in r.text
+
+
+def test_a_comparison_change_that_rounds_to_zero_is_not_called_a_gain():
+    r = readings.read("Plymouth", COUNT, survey=False, y0=ep(2010, 100), y1=ep(2018, 140),
+                      comparison_changes=[-0.2, 0.1, 0.3])
+    assert "gained about 0" not in r.text and "lost about 0" not in r.text
+    assert r.text.endswith("The towns that kept their schools did not change over the same years.")
+
+
+def test_a_town_change_that_rounds_to_zero_says_it_did_not_change():
+    r = readings.read("Plymouth", COUNT, survey=False, y0=ep(2010, 100), y1=ep(2018, 100.2),
+                      comparison_changes=[5, 6, 7])
+    assert r.text.startswith("Plymouth did not change between 2010 and 2018.")
+    assert r.text.endswith("The towns that kept their schools gained about 6 over the same years.")

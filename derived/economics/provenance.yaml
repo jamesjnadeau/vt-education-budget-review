@@ -141,7 +141,7 @@ derivation:
       - town/plymouth
       - town/morgan
       - town/granville
-  run_id: 2026-12-05T17:42:33.598Z/eaf989
+  run_id: 2026-12-05T18:31:25.169Z/eaf989
   run_by: uv run econ series
   output_file: comparisons.yaml
   output_sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
@@ -149,7 +149,7 @@ derivation:
   - file: comparisons.yaml
     sha256: eaf989b178d1fa792041be1300eab3c8e75e9ad4f93dc93153c4892146bb1903
   - file: series.yaml
-    sha256: 1089f4ae1d81afd3f7962a3f1de221f213d0d5597cb0ee1e25dfd04b3cd66a39
+    sha256: 28debafc58285c29a67f3662da87333be795ceb53b1c54978c31a5a1dd556c84
   note: One record for both files in this directory. comparisons.yaml was written by `uv run econ match`;
     series.yaml by `uv run econ series`, which reads comparisons.yaml (pinned under inputs) and must be
     rerun after every `econ match`.

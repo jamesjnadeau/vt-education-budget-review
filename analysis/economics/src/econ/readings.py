@@ -9,6 +9,9 @@ drift into advocacy. The three templates (fill-ins in braces):
    really changed.``
 3. ``There are not enough years of data after the closure to compare.``
 
+Wording variants of template 1: a unit word is singular for an amount of exactly 1, and a change
+that rounds to zero is written "did not change" instead of "gained about 0".
+
 Rules that pick between them (:func:`read`):
 
 * No usable year before, no usable year after, an "after" year that is not later than the
@@ -72,10 +75,34 @@ class Reading:
     text: str
 
 
+SINGULAR = {
+    "people": "person",
+    "businesses": "business",
+    "employers": "employer",
+    "private employers": "private employer",
+    "jobs": "job",
+    "private jobs": "private job",
+    "new registrations a year": "new registration a year",
+    "registrations ending a year": "registration ending a year",
+    "state-ended registrations a year": "state-ended registration a year",
+    "new trade names a year": "new trade name a year",
+    "trade names ending a year": "trade name ending a year",
+}
+
+
+def _rounds_to_zero(x: float, style: Style) -> bool:
+    return round(abs(x), style.decimals) == 0
+
+
 def _amount(x: float, style: Style, with_unit: bool = True) -> str:
     """The size of a change. The unit words are said once, on the town's own change."""
     text = f"{style.prefix}{abs(x):,.{style.decimals}f}"
-    return f"{text} {style.unit_phrase}" if with_unit and style.unit_phrase else text
+    if not (with_unit and style.unit_phrase):
+        return text
+    unit = style.unit_phrase
+    if text == "1":  # one person, one job: the unit word is singular
+        unit = SINGULAR.get(unit, unit)
+    return f"{text} {unit}"
 
 
 def _verb(x: float) -> str:
@@ -125,6 +152,20 @@ def read(
 
     change = y1.value - y0.value
     median = comparison_median(comparison_changes)
+    if _rounds_to_zero(change, style) or _rounds_to_zero(median, style):
+        # "gained about 0" is not a plain sentence: say there was no change at that size.
+        first = (
+            f"{town} did not change between {y0.year} and {y1.year}."
+            if _rounds_to_zero(change, style)
+            else f"{town} {_verb(change)} about {_amount(change, style)} between {y0.year} and {y1.year}."
+        )
+        second = (
+            "The towns that kept their schools did not change over the same years."
+            if _rounds_to_zero(median, style)
+            else f"The towns that kept their schools {_verb(median)} about "
+            f"{_amount(median, style, with_unit=False)} over the same years."
+        )
+        return done(CHANGE, f"{first} {second}")
     return done(
         CHANGE,
         TEMPLATE_CHANGE.format(
