@@ -38,7 +38,8 @@
     "build": "npm run validate && npm run build:data && npm run build:site",
     "dev": "npm run build:data && npm run dev --workspace site",
     "statute:sync": "tsx tools/src/cli/statute-sync.ts",
-    "vt:fetch": "tsx tools/src/cli/vt-fetch.ts"
+    "vt:fetch": "tsx tools/src/cli/vt-fetch.ts",
+    "trackers:weekly": "tsx tools/src/cli/trackers-weekly.ts"
   },
   "devDependencies": {
     "@types/node": "^26.1.2",

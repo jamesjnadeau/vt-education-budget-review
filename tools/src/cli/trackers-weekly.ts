@@ -1,0 +1,77 @@
+#!/usr/bin/env node
+/**
+ * The weekly group tracker job's commands. See docs/trackers-weekly-job.md.
+ *
+ *   npm run trackers:weekly -- prepare [--groups 10,12,14]
+ *   npm run trackers:weekly -- check <group>
+ *   npm run trackers:weekly -- finish  [--groups 10,12,14]
+ *
+ * `prepare` and `finish` print JSON on stdout. A fatal problem prints a line starting `[CRON_FAILURE]`
+ * and exits 1.
+ */
+import { randomBytes } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+
+import { REPO_ROOT } from '../paths.ts';
+import { check, finish, prepare, type Env } from '../trackers/weekly.ts';
+
+/** Any 2xx answer to a GET (some sites refuse HEAD), redirects followed, 20 seconds at most. */
+async function fetchOk(url: string): Promise<boolean> {
+  try {
+    const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; vt-school-budgets-weekly-job)' } });
+    await res.body?.cancel();
+    return res.status >= 200 && res.status < 300;
+  } catch {
+    return false;
+  }
+}
+
+const env: Env = {
+  root: REPO_ROOT,
+  run(cmd, args, opts) {
+    // The job never needs the LFS files (intake PDFs), so a checkout must not try to download them.
+    const r = spawnSync(cmd, args, { cwd: opts?.cwd ?? REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' } });
+    return { code: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? (r.error ? String(r.error) : '') };
+  },
+  fetchOk,
+  now: () => new Date(),
+  newId: () => `${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString('hex')}`,
+};
+
+function groupsFlag(argv: string[]): number[] | undefined {
+  const i = argv.indexOf('--groups');
+  if (i === -1) return undefined;
+  const value = argv[i + 1];
+  if (!value) throw new Error('[CRON_FAILURE] --groups needs a list like 10,12,14');
+  const groups = value.split(',').map((s) => Number(s.trim()));
+  if (groups.some((n) => !Number.isInteger(n) || n < 1)) throw new Error(`[CRON_FAILURE] --groups "${value}" is not a list of group numbers`);
+  return groups;
+}
+
+async function main(argv: string[]): Promise<number> {
+  const [command, ...rest] = argv;
+  try {
+    if (command === 'prepare') {
+      console.log(JSON.stringify(await prepare(env, { groups: groupsFlag(rest) }), null, 2));
+      return 0;
+    }
+    if (command === 'finish') {
+      console.log(JSON.stringify(await finish(env, { groups: groupsFlag(rest) }), null, 2));
+      return 0;
+    }
+    if (command === 'check') {
+      const group = Number(rest[0]);
+      if (!Number.isInteger(group)) throw new Error('usage: npm run trackers:weekly -- check <group>');
+      const r = check(env, group);
+      console.log(r.message);
+      return r.ok ? 0 : 1;
+    }
+    throw new Error('usage: npm run trackers:weekly -- prepare|check <group>|finish [--groups 10,12,14]');
+  } catch (error) {
+    const message = (error as Error).message;
+    console.log(message.startsWith('[CRON_FAILURE]') ? message : `[CRON_FAILURE] ${message}`);
+    return 1;
+  }
+}
+
+process.exit(await main(process.argv.slice(2)));
