@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WeeklyReport } from './report.ts';
-import { judgeGroup } from './judge.ts';
+import { judgeGroup, kindOf } from './judge.ts';
 
 const RUN_DATE = '2026-12-13';
 const file = (over: { updated?: string; people?: string; summary?: string; next?: string; log?: string } = {}) =>
@@ -11,7 +11,7 @@ const before = file();
 const report = (changes: WeeklyReport['changes']): WeeklyReport => ({
   run_id: 'r1', group: 10, changes, new_links: [], pages: [], problems: [],
 });
-const change = (section: WeeklyReport['changes'][number]['section'], evidence: string[] = []) => ({
+const change = (section: WeeklyReport['changes'][number]['section'], evidence: string[] = ['https://ok.example/page']) => ({
   section, kind: 'add' as const, description: 'x', quote: 'q', evidence,
 });
 const judge = (after: string, rep: WeeklyReport | null, fetchOk = async () => true) =>
@@ -90,5 +90,60 @@ describe('judgeGroup', () => {
     const v = await judge(file({ summary: 'New.' }), report([change('Summary'), change('Log')]));
     expect(v.status).toBe('changed');
     if (v.status === 'changed') expect(v.changes.map((c) => c.section)).toEqual(['Summary']);
+  });
+});
+
+describe('judgeGroup: backing is per section', () => {
+  const withLog = (summary: string, log: string) => file({ summary, log });
+  it('needs evidence in the entry for the section that changed', async () => {
+    const v = await judge(file({ summary: 'The group met.' }), report([change('Summary', [])]));
+    expect(v.status).toBe('restored');
+    if (v.status === 'restored') expect(v.reasons.join(' ')).toMatch(/no evidence/);
+  });
+  it('does not accept another section\'s evidence for a link', async () => {
+    const after = withLog('See https://evil.example/x.', '- [2026-12-03](https://ok.example/m) — Met.');
+    const v = await judge(after, report([change('Summary', ['https://ok.example/page']), change('Log', ['https://ok.example/m', 'https://evil.example/x'])]));
+    expect(v.status).toBe('restored');
+    if (v.status === 'restored') expect(v.reasons.join(' ')).toContain('https://evil.example/x');
+  });
+  it.each([
+    ['a bare address', 'See https://evil.example/x for more.'],
+    ['an uppercase scheme', '[x](HTTPS://evil.example/x)'],
+    ['an autolink', 'See <https://evil.example/x>.'],
+  ])('a link added as %s must be in the evidence', async (_name, text) => {
+    const v = await judge(file({ summary: text }), report([change('Summary', ['https://ok.example/page'])]));
+    expect(v.status).toBe('restored');
+  });
+  it('an address that answers and is listed passes, and fetchOk is asked', async () => {
+    const fetchOk = vi.fn(async () => true);
+    const v = await judge(file({ summary: 'See [it](https://ok.example/page).' }), report([change('Summary', ['https://ok.example/page'])]), fetchOk);
+    expect(v.status).toBe('changed');
+    expect(fetchOk).toHaveBeenCalledWith('https://ok.example/page');
+  });
+});
+
+describe('judgeGroup: the kind comes from the text, not the report', () => {
+  it('a replacement labelled "add" is reported as a replace', async () => {
+    const start = file({ summary: 'Old summary.' });
+    const v = await judgeGroup({
+      group: 10, before: start, after: file({ summary: 'Totally different.' }), report: report([change('Summary', ['https://ok.example/p'])]),
+      runDate: RUN_DATE, fetchOk: async () => true,
+    });
+    expect(v.status).toBe('changed');
+    if (v.status === 'changed') expect(v.changes[0]!.kind).toBe('replace');
+  });
+  it('filling a placeholder is an add; keeping the old text and adding more is an add; emptying is a remove', async () => {
+    expect(kindOf('Not yet collected.', 'New.')).toBe('add');
+    expect(kindOf('Old.', 'Old.\n\nMore.')).toBe('add');
+    expect(kindOf('Old.', 'Not yet collected.')).toBe('remove');
+    expect(kindOf('Old.', 'New.')).toBe('replace');
+  });
+});
+
+describe('judgeGroup: only last_updated may change in the frontmatter', () => {
+  it('restores a file with a comment added to the frontmatter', async () => {
+    const after = file({ summary: 'Met.' }).replace('last_updated: 2026-11-29', 'last_updated: 2026-11-29 # see https://evil.example/x');
+    const v = await judge(after, report([change('Summary', ['https://ok.example/p'])]));
+    expect(v.status).toBe('restored');
   });
 });

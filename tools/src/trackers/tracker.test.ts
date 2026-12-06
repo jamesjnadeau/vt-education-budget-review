@@ -336,3 +336,37 @@ describe('checkTrackerFile', () => {
     expect(r.ok).toBe(false);
   });
 });
+
+describe('parseTracker: every link form the page would turn into a link is checked', () => {
+  const withSummary = (text: string) =>
+    `## People\nNot yet collected.\n\n## Summary\n${text}\n\n## Next Meeting\nNot yet collected.\n\n## Log\nNot yet collected.\n`;
+  const rejects = (text: string, why: RegExp) => expect(() => parseTracker(withSummary(text))).toThrow(why);
+
+  it('rejects reference-style links and link definitions, which hide the target from the inline check', () => {
+    rejects('See [the page][1].\n\n[1]: javascript:alert(1)', /definition|reference/i);
+    rejects('[1]: https://example.org/x', /definition|reference/i);
+    rejects('See [the page][1] here.', /reference/i);
+  });
+  it('rejects an entity or a backslash in a link target', () => {
+    rejects('[x](&#106;avascript:alert(1))', /entit|backslash|link/i);
+    rejects('[x](&#104;ttps://example.org/e)', /entit|backslash|link/i);
+    rejects('[x](https://example.org/\\)a)', /entit|backslash|link/i);
+  });
+  it('rejects a protocol-relative link, an image, a bare www address and credentials in a link', () => {
+    rejects('[x](//example.org/p)', /protocol|http/i);
+    rejects('![x](https://example.org/a.png)', /image/i);
+    rejects('Go to www.example.org today.', /www|full/i);
+    rejects('[x](https://user:pass@example.org/a)', /credential|password/i);
+    rejects('Go to https://user@example.org/a today.', /credential|password/i);
+  });
+  it('rejects control, zero-width, bidirectional and replacement characters', () => {
+    rejects('Hello\u200bthere', /character/i);
+    rejects('Hello\u202eoops', /character/i);
+    rejects('Broken \ufffd text', /character/i);
+    rejects('Bell\u0007', /character/i);
+  });
+  it('still allows plain inline http, https, mailto and tel links and bare https addresses', () => {
+    expect(() => parseTracker(withSummary('[a](https://example.org/a) [b](mailto:a@b.org) [c](tel:+18025550100) and https://example.org/z.'))).not.toThrow();
+    expect(() => parseTracker(withSummary('[a](HTTPS://example.org/a)'))).not.toThrow();
+  });
+});

@@ -77,3 +77,54 @@ describe('mergeBody', () => {
     expect(merged.indexOf('Intro line.')).toBeLessThan(merged.indexOf('2026-12-13'));
   });
 });
+
+describe('renderWeek: text from a page cannot reshape the pull request', () => {
+  const hostile = (text: string) =>
+    summary({ changes: [{ group: 10, change: { section: 'Summary', kind: 'replace', description: text, quote: text, evidence: ['https://ok.example/p'] } }] });
+
+  it('a marker inside the quote does not end or start a week', () => {
+    const body = renderWeek(hostile('x <!-- /week --> <!-- week 2026-01-01 --> y'));
+    expect(body.match(/<!-- \/week -->/g)).toHaveLength(1);
+    expect(body.match(/<!-- week /g)).toHaveLength(1);
+  });
+  it('a newline cannot break out of the quote line into a heading or an image', () => {
+    const body = renderWeek(hostile('line one\n# Heading\n![x](https://evil.example/p.png)'));
+    expect(body).not.toMatch(/^# Heading/m);
+    expect(body).not.toMatch(/^!\[/m);
+    expect(body.split('\n').filter((l) => l.includes('Heading'))).toHaveLength(2); // the description line and the quote line
+  });
+  it('an unclosed comment is not left open', () => {
+    expect(renderWeek(hostile('start <!-- never closed'))).not.toContain('<!--  never');
+    expect(renderWeek(hostile('start <!-- never closed')).match(/<!--/g)).toHaveLength(2); // the week's own two markers
+  });
+  it('a mention or an issue reference does not ping or cross-link', () => {
+    const body = renderWeek(hostile('ping @octocat and @org/team, see #123 and GH-5'));
+    expect(body).not.toMatch(/(^|\s)@octocat/);
+    expect(body).not.toMatch(/(^|\s)@org\/team/);
+    expect(body).not.toMatch(/(^|\s)#123/);
+  });
+  it('a pipe or newline in a table note stays inside its cell', () => {
+    const body = renderWeek(summary({ rows: [{ group: 10, status: 'restored', note: 'a | b\nc' }] }));
+    const row = body.split('\n').find((l) => l.startsWith('| 10 |'))!;
+    expect(row.replace(/\\\|/g, '').split('|')).toHaveLength(5);
+  });
+  it('a very long quote is cut', () => {
+    const body = renderWeek(hostile('x'.repeat(100_000)));
+    expect(body.length).toBeLessThan(5_000);
+  });
+});
+
+describe('mergeBody: size and markers', () => {
+  it('drops the oldest weeks to stay under the limit', () => {
+    const big = (d: string) => `<!-- week ${d} -->\n${'x'.repeat(20_000)}\n<!-- /week -->`;
+    const existing = [big('2026-12-06'), big('2026-11-29'), big('2026-11-22')].join('\n\n');
+    const merged = mergeBody(existing, '2026-12-13', big('2026-12-13'));
+    expect(merged.length).toBeLessThanOrEqual(60_000);
+    expect(merged).toContain('week 2026-12-13');
+    expect(merged).not.toContain('week 2026-11-22');
+  });
+  it('replaces the same day\'s section only when its marker starts a line', () => {
+    const existing = '<!-- week 2026-12-13 -->\nold\n<!-- /week -->';
+    expect(mergeBody(existing, '2026-12-13', '<!-- week 2026-12-13 -->\nnew\n<!-- /week -->')).toBe('<!-- week 2026-12-13 -->\nnew\n<!-- /week -->');
+  });
+});

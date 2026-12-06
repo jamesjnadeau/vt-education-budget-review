@@ -35,3 +35,15 @@ describe('urlsAddedBy', () => {
     expect(urlsAddedBy('[a](https://example.org/a)', '[a](https://example.org/a)')).toEqual([]);
   });
 });
+
+describe('urlsAddedBy: every address the page would link counts as added', () => {
+  it('finds bare, uppercase-scheme and autolinked addresses', () => {
+    expect(urlsAddedBy('', 'See https://evil.example/x for more.')).toEqual(['https://evil.example/x']);
+    expect(urlsAddedBy('', '[x](HTTPS://Evil.example/p)')).toEqual(['https://evil.example/p']);
+    expect(urlsAddedBy('', 'at <https://a.example/q>.')).toEqual(['https://a.example/q']);
+    expect(urlsAddedBy('', '[x](https://a.example/p_(1)) and https://b.example.')).toEqual(['https://a.example/p_(1)', 'https://b.example']);
+  });
+  it('does not count an address that was already there', () => {
+    expect(urlsAddedBy('https://a.example/x', '[x](https://a.example/x/)')).toEqual([]);
+  });
+});

@@ -16,14 +16,13 @@ export function normalizeUrl(url: string): string {
   return `${u.protocol}//${u.host}${path}${u.search}`;
 }
 
-// `](target)`, one level of balanced parentheses allowed in the target, optional <angle brackets>.
-const LINK_TARGET = /\]\(\s*<?(https?:\/\/(?:[^\s()<>]|\([^\s()]*\))+)/g;
-const AUTOLINK = /<(https?:\/\/[^\s>]+)>/g;
+// Every http(s) address in the text, wherever it is: in a link target, an autolink or plain text (the
+// site's markdown turns all three into links). One level of balanced parentheses is allowed.
+const ANY_HTTP_URL = /https?:\/\/(?:[^\s<>()\]]|\([^\s()]*\))+/gi;
 
 function httpUrls(text: string): Set<string> {
   const found = new Set<string>();
-  for (const m of text.matchAll(LINK_TARGET)) found.add(normalizeUrl(m[1] as string));
-  for (const m of text.matchAll(AUTOLINK)) found.add(normalizeUrl(m[1] as string));
+  for (const m of text.matchAll(ANY_HTTP_URL)) found.add(normalizeUrl(m[0].replace(/[.,;:!?'"]+$/, '')));
   return found;
 }
 

@@ -1,5 +1,5 @@
 import type { WeeklyChange, WeeklyReport } from './report.ts';
-import { SECTION_NAMES, checkTrackerFile, splitFrontmatter, type SectionName } from './tracker.ts';
+import { PLACEHOLDER, SECTION_NAMES, checkTrackerFile, splitFrontmatter, type SectionName } from './tracker.ts';
 import { normalizeUrl, urlsAddedBy } from './urls.ts';
 
 export type Verdict =
@@ -38,26 +38,47 @@ export async function judgeGroup(input: {
   const b = checkTrackerFile(id, before);
   if (!b.ok) return restored(`The starting file fails the tracker checks: ${b.error}`);
 
+  // Nothing but last_updated may change in the frontmatter (no comments, no extra lines).
+  const frontmatterOf = (text: string): string =>
+    splitFrontmatter(text).frontmatter.split('\n').filter((l) => !/^last_updated:\s*\d{4}-\d{2}-\d{2}\s*$/.test(l)).join('\n').trim();
+  if (frontmatterOf(before) !== frontmatterOf(after)) return restored('The frontmatter changed. Only last_updated may change, and the job sets it.');
+
   const changed = SECTION_NAMES.filter((s) => collapse(a.parsed.sections[s]) !== collapse(b.parsed.sections[s]));
   if (changed.length === 0) return { group, status: 'unchanged' };
   if (!report) return restored(`${changed.join(', ')} changed but there is no report.`);
 
+  // Each changed section needs its own report entry, with evidence, and every address it adds must be
+  // in that entry's evidence and answer. Evidence given for another section does not back this one.
   const reasons: string[] = [];
-  const reported = new Set<SectionName>(report.changes.map((c) => c.section));
-  for (const s of changed) if (!reported.has(s)) reasons.push(`${s} changed but the report has no entry for it.`);
-
-  const evidence = new Set(report.changes.flatMap((c) => c.evidence.map(normalizeUrl)));
-  const added = urlsAddedBy(splitFrontmatter(before).body, splitFrontmatter(after).body);
-  for (const url of added) {
-    if (!evidence.has(url)) reasons.push(`The file adds ${url}, which is not in the report's evidence.`);
-    else if (!(await fetchOk(url))) reasons.push(`The file adds ${url}, which did not answer.`);
+  const kept: WeeklyChange[] = [];
+  for (const s of changed) {
+    const entries = report.changes.filter((c) => c.section === s);
+    if (entries.length === 0) {
+      reasons.push(`${s} changed but the report has no entry for it.`);
+      continue;
+    }
+    const evidence = new Set(entries.flatMap((c) => c.evidence.filter((u) => /^https?:\/\//i.test(u)).map(normalizeUrl)));
+    if (evidence.size === 0) {
+      reasons.push(`${s} changed but its report entry names no evidence page.`);
+      continue;
+    }
+    for (const url of urlsAddedBy(b.parsed.sections[s], a.parsed.sections[s])) {
+      if (!evidence.has(url)) reasons.push(`${s} adds ${url}, which is not in that entry's evidence.`);
+      else if (!(await fetchOk(url))) reasons.push(`${s} adds ${url}, which did not answer.`);
+    }
+    // The kind comes from the text, not from the report: it decides what the reviewer is told to check first.
+    kept.push({ ...entries[0]!, kind: kindOf(b.parsed.sections[s], a.parsed.sections[s]), evidence: [...new Set(entries.flatMap((c) => c.evidence))] });
   }
   if (reasons.length > 0) return restored(...reasons);
 
-  return {
-    group,
-    status: 'changed',
-    text: withLastUpdated(after, runDate),
-    changes: report.changes.filter((c) => changed.includes(c.section)),
-  };
+  return { group, status: 'changed', text: withLastUpdated(after, runDate), changes: kept };
+}
+
+/** add: it was empty and now has text, or the old text is still all there. remove: now empty. Anything else replaces. */
+export function kindOf(before: string, after: string): WeeklyChange['kind'] {
+  const was = collapse(before);
+  const now = collapse(after);
+  if (now === '' || now === PLACEHOLDER) return 'remove';
+  if (was === '' || was === PLACEHOLDER || now.includes(was)) return 'add';
+  return 'replace';
 }

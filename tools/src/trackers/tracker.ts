@@ -42,6 +42,16 @@ const SETEXT_UNDERLINE = /^ {0,3}(?:=+|-{2,})[ \t]*$/;
 // Raw HTML, comments included. `<https://…>` and `<mailto:…>` autolinks are plain markdown and stay allowed.
 const RAW_HTML = /<(?!(?:https?:\/\/|mailto:)[^\s>]*>)\/?[A-Za-z!?]/;
 const LINK_TARGET = /\]\(\s*<?([^\s)>]+)/g;
+// `[text][ref]` and `[ref]: target` hide the target from the inline check above.
+const REFERENCE_LINK = /\]\s?\[/;
+const LINK_DEFINITION = /^ {0,3}\[[^\]]+\]:/;
+const BARE_WWW = /(?:^|[\s(])www\./i;
+const IMAGE = /!\[/;
+const ENTITY = /&(?:#\d+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);/;
+const HTTP_URL = /https?:\/\/[^\s<>)\]]+/gi;
+// Control characters other than tab and newline, zero-width and bidirectional marks, the BOM and U+FFFD.
+// eslint-disable-next-line no-control-regex
+const ODD_CHARACTER = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufffd]/;
 const SAFE_SCHEME = /^(?:https?|mailto|tel):/i;
 const ANY_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/;
 // Entries start at the left edge, so the page shows them as siblings, never nested.
@@ -85,10 +95,26 @@ function checkSafe(lines: string[], firstLine: number): void {
   lines.forEach((line, i) => {
     const at = firstLine + i;
     if (RAW_HTML.test(line)) throw new TrackerError(`Raw HTML is not allowed: "${line.trim()}". Use plain markdown.`, at);
+    if (ODD_CHARACTER.test(line))
+      throw new TrackerError(`The line has an invisible, control or replacement character (a broken or hidden character): "${line.trim()}". Retype it.`, at);
+    if (LINK_DEFINITION.test(line) || REFERENCE_LINK.test(line))
+      throw new TrackerError(
+        `Reference-style links and link definitions are not allowed (a link definition or [text][ref]): "${line.trim()}". Write the link inline, as [text](https://…).`,
+        at,
+      );
+    if (IMAGE.test(line)) throw new TrackerError(`Images are not allowed: "${line.trim()}".`, at);
+    if (BARE_WWW.test(line)) throw new TrackerError(`Write the full address (https://…), not a bare www. address: "${line.trim()}".`, at);
+    for (const m of line.matchAll(HTTP_URL)) {
+      const authority = /^https?:\/\/([^/?#]*)/i.exec(m[0])![1]!;
+      if (authority.includes('@')) throw new TrackerError(`A web address may not carry a user name or password (credentials): "${m[0]}".`, at);
+    }
     if (SETEXT_UNDERLINE.test(line) && (lines[i - 1] ?? '').trim() !== '')
       throw new TrackerError(`A line of only = or - turns the line above it ("${lines[i - 1]!.trim()}") into a heading. Remove it.`, at);
     for (const m of line.matchAll(LINK_TARGET)) {
       const target = m[1] as string;
+      if (ENTITY.test(target) || target.includes('\\'))
+        throw new TrackerError(`A link target may not contain an entity (&…;) or a backslash: \"${target}\".`, at);
+      if (target.startsWith('//')) throw new TrackerError(`A link must start with http://, https://, mailto: or tel: (a protocol-relative link): \"${target}\".`, at);
       if (ANY_SCHEME.test(target) && !SAFE_SCHEME.test(target))
         throw new TrackerError(`A link may only go to http, https, mailto or tel: "${target}".`, at);
     }
