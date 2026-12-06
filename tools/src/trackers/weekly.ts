@@ -23,7 +23,7 @@ export interface Env {
   root: string;
   run(cmd: string, args: string[], opts?: { cwd?: string }): { code: number; stdout: string; stderr: string };
   /** True when a GET of the URL answers 2xx. */
-  fetchOk(url: string): Promise<boolean>;
+  fetchOk(url: string): Promise<boolean | 'blocked'>;
   now(): Date;
   newId(): string;
 }
@@ -382,6 +382,7 @@ export async function finish(env: Env, opts: { groups?: number[] | undefined }):
     failedPages: [...reports.values()].flatMap((r) => r.pages.filter((p) => p.status !== 'ok').map((p) => ({ group: r.group, ...p }))),
     proposed: links.added.map((p) => ({ group: p.group, url: p.url, owner: p.owner })),
     alreadyListed: links.alreadyListed.length,
+    unchecked: changed.flatMap((v) => v.unchecked.map((url) => ({ group: v.group, url }))),
     notAdded,
     checks,
   };

@@ -147,3 +147,20 @@ describe('judgeGroup: only last_updated may change in the frontmatter', () => {
     expect(v.status).toBe('restored');
   });
 });
+
+describe('judgeGroup: a link the site blocks us from checking', () => {
+  const after = file({ summary: 'See [it](https://blocked.example/page).' });
+  it('is accepted when it is in the evidence, and listed as unchecked', async () => {
+    const v = await judge(after, report([change('Summary', ['https://blocked.example/page'])]), async () => 'blocked' as never);
+    expect(v.status).toBe('changed');
+    if (v.status === 'changed') expect(v.unchecked).toEqual(['https://blocked.example/page']);
+  });
+  it('is still refused when it is not in the evidence', async () => {
+    const v = await judge(after, report([change('Summary', ['https://other.example/p'])]), async () => 'blocked' as never);
+    expect(v.status).toBe('restored');
+  });
+  it('a link that answers is not listed as unchecked', async () => {
+    const v = await judge(after, report([change('Summary', ['https://blocked.example/page'])]));
+    if (v.status === 'changed') expect(v.unchecked).toEqual([]);
+  });
+});

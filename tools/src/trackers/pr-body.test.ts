@@ -128,3 +128,19 @@ describe('mergeBody: size and markers', () => {
     expect(mergeBody(existing, '2026-12-13', '<!-- week 2026-12-13 -->\nnew\n<!-- /week -->')).toBe('<!-- week 2026-12-13 -->\nnew\n<!-- /week -->');
   });
 });
+
+describe('renderWeek: unchecked links and single escaping', () => {
+  it('lists links the job could not check, for the reviewer to open', () => {
+    const body = renderWeek(summary({ unchecked: [{ group: 7, url: 'https://wnesu.org/x' }] }));
+    expect(body).toContain('### Links the job could not check');
+    expect(body).toContain('Group 7: <https://wnesu.org/x>');
+  });
+  it('has no such section when there are none', () => expect(renderWeek(summary())).not.toContain('could not check'));
+  it('escapes a pipe, an at-sign and a hash once, not twice', () => {
+    const body = renderWeek(
+      summary({ changes: [{ group: 5, change: { section: 'People', kind: 'add', description: 'd', quote: 'a | b @c #1', evidence: ['https://x.example/'] } }] }),
+    );
+    expect(body).toContain('a &#124; b &#64;c &#35;1');
+    expect(body).not.toContain('&&');
+  });
+});

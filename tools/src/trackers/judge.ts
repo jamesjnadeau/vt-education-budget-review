@@ -4,7 +4,7 @@ import { normalizeUrl, urlsAddedBy } from './urls.ts';
 
 export type Verdict =
   | { group: number; status: 'unchanged' }
-  | { group: number; status: 'changed'; text: string; changes: WeeklyChange[] }
+  | { group: number; status: 'changed'; text: string; changes: WeeklyChange[]; unchecked: string[] }
   | { group: number; status: 'restored'; reasons: string[] };
 
 const collapse = (s: string): string => s.replace(/\s+/g, ' ').trim();
@@ -26,7 +26,8 @@ export async function judgeGroup(input: {
   after: string;
   report: WeeklyReport | null;
   runDate: string;
-  fetchOk: (url: string) => Promise<boolean>;
+  /** `'blocked'`: the site refused an automated request, so the link could not be checked. */
+  fetchOk: (url: string) => Promise<boolean | 'blocked'>;
 }): Promise<Verdict> {
   const { group, before, after, report, runDate, fetchOk } = input;
   const restored = (...reasons: string[]): Verdict => ({ group, status: 'restored', reasons });
@@ -51,6 +52,7 @@ export async function judgeGroup(input: {
   // in that entry's evidence and answer. Evidence given for another section does not back this one.
   const reasons: string[] = [];
   const kept: WeeklyChange[] = [];
+  const unchecked: string[] = [];
   for (const s of changed) {
     const entries = report.changes.filter((c) => c.section === s);
     if (entries.length === 0) {
@@ -64,14 +66,18 @@ export async function judgeGroup(input: {
     }
     for (const url of urlsAddedBy(b.parsed.sections[s], a.parsed.sections[s])) {
       if (!evidence.has(url)) reasons.push(`${s} adds ${url}, which is not in that entry's evidence.`);
-      else if (!(await fetchOk(url))) reasons.push(`${s} adds ${url}, which did not answer.`);
+      else {
+        const answer = await fetchOk(url);
+        if (answer === 'blocked') unchecked.push(url);
+        else if (!answer) reasons.push(`${s} adds ${url}, which did not answer.`);
+      }
     }
     // The kind comes from the text, not from the report: it decides what the reviewer is told to check first.
     kept.push({ ...entries[0]!, kind: kindOf(b.parsed.sections[s], a.parsed.sections[s]), evidence: [...new Set(entries.flatMap((c) => c.evidence))] });
   }
   if (reasons.length > 0) return restored(...reasons);
 
-  return { group, status: 'changed', text: withLastUpdated(after, runDate), changes: kept };
+  return { group, status: 'changed', text: withLastUpdated(after, runDate), changes: kept, unchecked };
 }
 
 /** add: it was empty and now has text, or the old text is still all there. remove: now empty. Anything else replaces. */

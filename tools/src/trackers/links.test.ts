@@ -1,11 +1,30 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { parse } from 'yaml';
+import { isMap, isSeq, parse, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml';
 import { PATHS } from '../paths.ts';
 import { validateAgainst } from '../validate/schemas.ts';
-import { addLinks, screenProposals, type LinkProposal } from './links.ts';
+import { JOB_DOCUMENT_ID, addLinks, screenProposals, type LinkProposal } from './links.ts';
 
-const real = readFileSync(PATHS.groupSources, 'utf8');
+/**
+ * The live registry, without anything the weekly job itself has written. These tests are about the job
+ * adding its first links to a registry like the seeded one; once a weekly run has been merged the live
+ * file already has the job's document and sites, which would make "adds the document" untrue.
+ */
+function withoutJobEntries(text: string): string {
+  const doc = parseDocument(text);
+  const documents = doc.get('documents');
+  if (isSeq(documents)) documents.items = documents.items.filter((d) => !(isMap(d) && d.get('id') === JOB_DOCUMENT_ID));
+  const groups = doc.get('groups');
+  if (isSeq(groups)) {
+    for (const g of groups.items) {
+      const sites = isMap(g) ? (g as YAMLMap).get('sites') : null;
+      if (isSeq(sites)) (sites as YAMLSeq).items = (sites as YAMLSeq).items.filter((x) => !(isMap(x) && x.get('listed_by') === JOB_DOCUMENT_ID));
+    }
+  }
+  return doc.toString({ lineWidth: 0 });
+}
+
+const real = withoutJobEntries(readFileSync(PATHS.groupSources, 'utf8'));
 const PUBLISHED = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20];
 const ctx = {
   runDate: '2026-12-13',

@@ -50,7 +50,9 @@ delete pull requests; run `finish` twice in one run.
   the groups' trackers changed. A tracker file that was deleted, turned into a link or directory, made
   executable or is not valid UTF-8 is put back, for that group only. It then decides from the files, not from what a subagent says, whether each group changed and whether the
   change is backed: every section that changed needs a report entry, every link added to the file must be in
-  that entry's evidence and must answer. A group that fails is put back as it was, with the reason in the pull
+  that entry's evidence and must answer. A site that refuses automated requests (401, 403 or 429) counts as
+  answering, because many district sites do that to real pages; those links are listed in the pull request as
+  "could not check" for the reviewer to open. A 404, a timeout or an unsafe address still puts the group back. A group that fails is put back as it was, with the reason in the pull
   request. A change that touches only `last_updated` or spacing is dropped. Whether a change adds, replaces or
   removes text is worked out from the file, not taken from the report. Links the subagents propose are screened
   (public https addresses only, short single-line text, five per group) before they go into the registry, and

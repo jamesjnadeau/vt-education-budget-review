@@ -8,6 +8,8 @@ export interface WeekSummary {
   proposed: { group: number; url: string; owner: string }[];
   alreadyListed: number;
   notAdded: { url: string; reason: string }[];
+  /** Links in the new text whose sites refuse automated requests: open them by hand. */
+  unchecked?: { group: number; url: string }[];
   checks: string[];
 }
 
@@ -22,16 +24,11 @@ const BODY_LIMIT = 60_000;
 export function plain(text: string, max = 300): string {
   const one = text.replace(/\s+/g, ' ').trim();
   const cut = one.length > max ? `${one.slice(0, max)}…` : one;
-  return cut
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/\|/g, '&#124;')
-    .replace(/`/g, '&#96;')
-    .replace(/@/g, '&#64;')
-    .replace(/#/g, '&#35;')
-    .replace(/!\[/g, '&#33;[')
-    .replace(/\[/g, '&#91;');
+  const entities: Record<string, string> = {
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '|': '&#124;', '`': '&#96;', '@': '&#64;', '#': '&#35;', '[': '&#91;',
+  };
+  entities['!'] = '&#33;';
+  return cut.replace(/!(?=\[)|[&<>|`@#[]/g, (c) => entities[c]!);
 }
 
 function changeLine({ group, change }: { group: number; change: WeeklyChange }): string {
@@ -66,6 +63,11 @@ export function renderWeek(w: WeekSummary): string {
     out.push('### Links proposed (unchecked)', '');
     for (const p of w.proposed) out.push(`- Group ${p.group}: <${plain(p.url, 200)}> (${plain(p.owner, 120)})`);
     if (w.alreadyListed > 0) out.push(`- ${w.alreadyListed} proposed link(s) were already listed and were skipped.`);
+    out.push('');
+  }
+  if (w.unchecked && w.unchecked.length > 0) {
+    out.push('### Links the job could not check (the site refuses automated requests, so open them yourself)', '');
+    for (const u of w.unchecked) out.push(`- Group ${u.group}: <${plain(u.url, 300).replace(/&amp;/g, '&')}>`);
     out.push('');
   }
   if (w.notAdded.length > 0) {
