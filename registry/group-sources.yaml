@@ -480,6 +480,15 @@ groups:
           - Winooski ID
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://burlington-south-burlington-winooski-merger-study.org/
+        owner: Act 170 Merger Committee for Burlington, South Burlington, and Winooski (official committee website)
+        districts:
+          - Burlington School District
+          - South Burlington School District
+          - Winooski ID
+        listed_by: weekly-tracker-job
+        verified: false
+        note: Found on https://www.wsdvt.org/project/act170/ by the weekly tracker job, 2026-12-06.
   - group: 19
     sites:
       - url: https://www.gisu.org/o/gisu/page/future-of-education
