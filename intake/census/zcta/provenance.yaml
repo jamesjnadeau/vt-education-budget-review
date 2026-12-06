@@ -1,0 +1,20 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2020
+artifacts:
+  - file: tab20_zcta520_cousub20_natl.txt
+    source_url: https://www2.census.gov/geo/docs/maps-data/data/rel2020/zcta520/tab20_zcta520_cousub20_natl.txt
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 406d2f1b11692a185e930e53f63a68951e5b64dbb7b0cf201a934a8e54aee27b
+    bytes: 16262349
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: other
+    publisher: U.S. Census Bureau
+    title: 2020 Census ZCTA to county subdivision relationship file (national)
+    note: Pipe-delimited, UTF-8 with a byte-order mark, all states. Overlap is LAND
+      AREA only (AREALAND_PART, square metres); there is no population or
+      housing share. Vermont rows are those whose GEOID_COUSUB_20 starts with
+      50. Uses 2020 county subdivision boundaries.

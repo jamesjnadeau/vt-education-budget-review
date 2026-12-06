@@ -1,0 +1,27 @@
+schema_version: "1.0"
+first_year: 1994
+last_year: 1995
+towns:
+  - entity: town/alpha
+    geoid: "5002711111"
+    zips: ["05001"]
+    excluded_zips: []
+    years:
+      "1994":
+        establishments: 12
+        by_size: {"1-4": 8, "5-9": 3, "10-19": 1, "20+": 0}
+        zips: ["05001"]
+      "1995":
+        establishments: 0
+        by_size: {"1-4": 0, "5-9": 0, "10-19": 0, "20+": 0}
+        zips: ["05001"]
+  - entity: town/beta
+    geoid: "5002722222"
+    zips: []
+    excluded_zips: []
+    years:
+      "1994":
+        establishments: null
+        by_size: null
+        zips: []
+        gap_reason: No ZIP Code is at least 80 percent inside this town, so no ZIP count can stand for it.

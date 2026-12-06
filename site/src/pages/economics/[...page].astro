@@ -1,0 +1,41 @@
+---
+/**
+ * The whole /economics/ section in one catch-all route, so the launch gate can
+ * emit zero routes: `getStaticPaths` returns [] until three cases are approved
+ * and complete (economics.json `published`). Overview, method page, and one page
+ * per case all come from here. Page copy is in the Econ* components.
+ */
+import Base from '../../layouts/Base.astro';
+import EconCase from '../../components/EconCase.astro';
+import EconMethod from '../../components/EconMethod.astro';
+import EconOverview from '../../components/EconOverview.astro';
+import { economics } from '../../lib/economics.ts';
+import { economicsPaths, type EconProps } from '../../lib/economics-pages.ts';
+
+export function getStaticPaths() {
+  return economicsPaths(economics);
+}
+
+const props = Astro.props as EconProps;
+const c = props.kind === 'case' ? economics.cases.find((x) => x.slug === props.slug)! : null;
+
+const title =
+  props.kind === 'overview'
+    ? 'Economics — Vermont School Budgets'
+    : props.kind === 'method'
+      ? 'Economics: how we did this — Vermont School Budgets'
+      : `Economics: ${c!.label} — Vermont School Budgets`;
+
+const description =
+  props.kind === 'overview'
+    ? 'What happened to Vermont towns that closed their school. Numbers on people, money, businesses and school taxes, next to similar towns that kept theirs.'
+    : props.kind === 'method'
+      ? 'Where the economics numbers come from, how the comparison towns were picked, and the choices we made.'
+      : `What changed in ${c!.label} after it closed its school, next to similar towns that kept theirs. Numbers only.`;
+---
+
+<Base title={title} description={description}>
+  {props.kind === 'overview' && <EconOverview />}
+  {props.kind === 'method' && <EconMethod />}
+  {c && <EconCase c={c} />}
+</Base>

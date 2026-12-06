@@ -1,0 +1,340 @@
+---
+/**
+ * One line chart for one economics measure: the closure town drawn heavy, the
+ * comparison towns thin and grey, the comparison median dashed, margin-of-error
+ * bars where a margin was published, and labelled vertical markers for the
+ * policy breaks. Same look as RateHistory (hand-rolled inline SVG, scrolls
+ * sideways on phones). All geometry comes from lib/econ-chart.ts.
+ *
+ * Not colour alone: the closure town differs by weight, the median by its dash,
+ * and every line is named at its right-hand end. A year with no number is a gap
+ * (the line breaks) and is named in the caption with the reason. A table of the
+ * same numbers follows the chart for screen readers.
+ *
+ * Shares are fractions (0.18 draws as 18%). A business measure must be a count.
+ */
+import SourceLine from './SourceLine.astro';
+import {
+  assertBusinessUnit,
+  describeGaps,
+  formatValue,
+  layoutSeries,
+  tableRows,
+  unitCaption,
+  eventLabel,
+  type Event,
+  type Point,
+  type Unit,
+} from '../lib/econ-chart.ts';
+import { resolveSources } from '../lib/econ-sources.ts';
+import type { Source } from '../lib/sources.ts';
+
+interface Props {
+  /** The measure's plain-words name, shown above the chart. */
+  title: string;
+  unit: Unit;
+  /** The measure id from the series file (e.g. "sos_formed"); used for ids and the business-count check. */
+  measure: string;
+  /** The entity id of the closure town (a key of `lines`). */
+  emphasis: string;
+  /** Entity id to the name people know it by. */
+  townNames: Record<string, string>;
+  events: Event[];
+  /** The one-sentence plain-language reading from the series file, if there is one. */
+  reading: string | null;
+  /** Warehouse paths the numbers came from. */
+  sourceKeys: string[];
+  lines: Record<string, Point[]>;
+  median: Point[];
+  /** Extra plain sentences for the caption. */
+  notes?: string[];
+  /** What the numbers are, in words, when the default for the unit is not right (a share of homes, not of people; a Gini index). */
+  unitText?: string;
+  /** Source entries to use instead of the site's registry (for tests and previews). */
+  sources?: Record<string, Source>;
+}
+
+const { title, unit, measure, emphasis, townNames, events, reading, sourceKeys, lines, median, notes = [], unitText, sources } = Astro.props;
+assertBusinessUnit(measure, unit);
+
+const W = 900;
+const H = 340;
+const L = layoutSeries({ lines, emphasis, median, events, width: W, height: H, unit });
+const name = (id: string) => townNames[id] ?? (id === 'median' ? 'Comparison median' : id);
+const idBase = `econ-${measure.replace(/[^a-z0-9]+/gi, '-')}`;
+
+const emphasisLine = L.lines.find((l) => l.emphasis);
+const first = emphasisLine?.points[0];
+const last = emphasisLine?.points[emphasisLine.points.length - 1];
+const pointsById = new Map(Object.entries(lines).map(([id, ps]) => [id, new Map(ps.map((p) => [p.year, p]))]));
+const withMargin = (id: string, year: number, v: number) => {
+  const moe = pointsById.get(id)?.get(year)?.moe;
+  return typeof moe === 'number' && Number.isFinite(moe) && moe >= 0 ? `${formatValue(unit, v)} (plus or minus ${formatValue(unit, moe)})` : formatValue(unit, v);
+};
+
+const comparisonCount = L.lines.filter((l) => !l.emphasis && l.points.length > 0).length;
+const summary = L.empty
+  ? `${title}: no numbers on file.`
+  : [
+      emphasisLine && first && last
+        ? first.year === last.year
+          ? `${name(emphasis)}: ${formatValue(unit, first.value)} in ${first.year}.`
+          : `${name(emphasis)}: ${formatValue(unit, first.value)} in ${first.year}, ${formatValue(unit, last.value)} in ${last.year}.`
+        : `No numbers on file for ${name(emphasis)}.`,
+      comparisonCount > 0 ? `Compared with ${comparisonCount} other ${comparisonCount === 1 ? 'town' : 'towns'}${L.median ? ' and their median' : ''}.` : '',
+      L.markers.length > 0 ? `Marked: ${L.markers.map((m) => m.label).join('; ')}.` : '',
+      'The same numbers are in the table below.',
+    ]
+      .filter(Boolean)
+      .join(' ');
+
+const table = tableRows({ lines, median, emphasis }, unit);
+const gapText = describeGaps(L.gaps, townNames);
+const src = resolveSources(sourceKeys, sources);
+const dropped = L.droppedEvents.map((e) => eventLabel(e)).join('; ');
+---
+
+<figure class="econ-series" data-measure={measure} data-unit={unit}>
+  <figcaption class="econ-series-title">{title}</figcaption>
+  <p class="econ-series-unit">{unitText ?? unitCaption(unit)}</p>
+
+  {L.empty ? (
+    <p class="blank-reason">{L.emptyMessage}</p>
+  ) : (
+    <>
+      <div class="econ-series-scroll" tabindex="0" role="region" aria-label={`${title} chart (scroll sideways on narrow screens)`}>
+        <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-labelledby={`${idBase}-t ${idBase}-d`} class="econ-series-svg">
+          <title id={`${idBase}-t`}>{title}</title>
+          <desc id={`${idBase}-d`}>{summary}</desc>
+
+          {L.yTicks.map((t) => (
+            <g>
+              <line x1={L.plot.left} x2={L.plot.right} y1={t.y} y2={t.y} class="econ-grid" />
+              <text x={L.plot.left - 8} y={t.y} class="econ-tick" text-anchor="end" dominant-baseline="middle">{t.label}</text>
+            </g>
+          ))}
+          {L.xTicks.map((t) => (
+            <text x={t.x} y={L.plot.bottom + 18} class="econ-tick" text-anchor="middle">{t.year}</text>
+          ))}
+          {L.reference && (
+            <g>
+              <line x1={L.plot.left} x2={L.plot.right} y1={L.reference.y} y2={L.reference.y} class="econ-reference" />
+              <text x={L.plot.left + 4} y={L.reference.y - 4} class="econ-tick">{`${L.reference.label} = same as the state`}</text>
+            </g>
+          )}
+
+          {L.markers.map((m) => (
+            <g>
+              <line x1={m.x} x2={m.x} y1={m.labelY + 3} y2={L.plot.bottom} class="econ-marker" />
+              <text x={m.labelX} y={m.labelY} class="econ-marker-label" text-anchor={m.anchor}>{m.label}</text>
+            </g>
+          ))}
+
+          {L.moeBars.map((b) => (
+            <g class:list={['econ-moe', b.id === emphasis ? 'is-emphasis' : 'is-comparison']}>
+              <line x1={b.x} x2={b.x} y1={b.yTop} y2={b.yBottom} />
+              <line x1={b.x - 3} x2={b.x + 3} y1={b.yTop} y2={b.yTop} />
+              <line x1={b.x - 3} x2={b.x + 3} y1={b.yBottom} y2={b.yBottom} />
+            </g>
+          ))}
+
+          {L.lines.filter((l) => !l.emphasis).map((l) => (
+            <g class="econ-comparison">
+              {l.segments.map((d) => <path d={d} class="econ-line econ-line--comparison" />)}
+              {l.dots.map((p) => <circle cx={p.x} cy={p.y} r="2.5" class="econ-dot econ-dot--comparison" />)}
+            </g>
+          ))}
+          {L.median && (
+            <g>
+              {L.median.segments.map((d) => <path d={d} class="econ-line econ-line--median" />)}
+              {L.median.dots.map((p) => <circle cx={p.x} cy={p.y} r="2.5" class="econ-dot econ-dot--median" />)}
+            </g>
+          )}
+          {emphasisLine && (
+            <g>
+              {emphasisLine.segments.map((d) => <path d={d} class="econ-line econ-line--emphasis" />)}
+              {emphasisLine.points.map((p) => (
+                <circle cx={p.x} cy={p.y} r="4" class="econ-dot econ-dot--emphasis">
+                  <title>{`${name(emphasis)}, ${p.year}: ${withMargin(emphasis, p.year, p.value)}`}</title>
+                </circle>
+              ))}
+            </g>
+          )}
+
+          {L.endLabels.map((e) => (
+            <g>
+              {Math.abs(e.y - e.pointY) > 3 && <line x1={e.x - 8} y1={e.pointY} x2={e.x - 2} y2={e.y} class="econ-leader" />}
+              <text x={e.x} y={e.y} dominant-baseline="middle" class:list={['econ-end-label', e.id === emphasis && 'is-emphasis', e.id === 'median' && 'is-median']}>{name(e.id)}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+
+      <div class="visually-hidden">
+        <table class="econ-series-table">
+        <caption>{`${title}, by year`}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Year</th>
+            {table.ids.map((id) => <th scope="col">{name(id)}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {table.years.map((y, r) => (
+            <tr>
+              <th scope="row">{y}</th>
+              {table.cells[r]!.map((c) => <td>{c}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+</div>
+    </>
+  )}
+
+  {reading && <p class="econ-series-reading">{reading}</p>}
+
+  <div class="econ-series-caption">
+    {L.moeBars.length > 0 && <p>Short vertical bars show the margin of error. The real number is likely somewhere inside the bar.</p>}
+    {gapText && <p>Years with no number: {gapText} We leave these blank. We do not fill them in.</p>}
+    {!L.empty && dropped && <p>Not on the chart, because they fall outside these years: {dropped}.</p>}
+    {notes.map((n) => <p>{n}</p>)}
+  </div>
+
+  {src.known.map((s) => <SourceLine source={s.source} />)}
+  {src.unknown.length > 0 && <p class="econ-series-source">Source files: {src.unknown.join(', ')}.</p>}
+</figure>
+
+<style>
+  .econ-series {
+    margin: 0 0 1.5rem;
+  }
+  .econ-series-title {
+    font-weight: 600;
+  }
+  .econ-series-unit {
+    margin: 0 0 0.25rem;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+  }
+  /* Narrow screens keep a readable size and scroll sideways instead of shrinking the text. */
+  .econ-series-scroll {
+    overflow-x: auto;
+  }
+  .econ-series-svg {
+    display: block;
+    width: 100%;
+    min-width: 40rem;
+    height: auto;
+    overflow: visible;
+  }
+  .econ-grid {
+    stroke: var(--border, #ccc);
+    stroke-width: 1;
+  }
+  .econ-tick {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .econ-reference {
+    stroke: var(--text-muted);
+    stroke-width: 1;
+    stroke-dasharray: 1 3;
+  }
+  /* Policy breaks: thin dotted rules with a plain-words label. */
+  .econ-marker {
+    stroke: var(--text, #000);
+    stroke-width: 1;
+    stroke-dasharray: 2 3;
+  }
+  .econ-marker-label {
+    font-size: 11px;
+    fill: var(--text, currentColor);
+    paint-order: stroke;
+    stroke: var(--surface, #fff);
+    stroke-width: 3px;
+  }
+  .econ-line {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  /* The closure town is told apart by weight, not by colour alone. */
+  .econ-line--emphasis {
+    stroke: var(--accent);
+    stroke-width: 3.5;
+  }
+  .econ-line--comparison {
+    stroke: var(--text-muted);
+    stroke-width: 1.25;
+    opacity: 0.75;
+  }
+  /* The median is told apart by its dash. */
+  .econ-line--median {
+    stroke: var(--text, #000);
+    stroke-width: 2;
+    stroke-dasharray: 7 4;
+  }
+  .econ-dot--emphasis {
+    fill: var(--accent);
+    stroke: var(--surface, #fff);
+    stroke-width: 1.5;
+  }
+  .econ-dot--comparison {
+    fill: var(--text-muted);
+  }
+  .econ-dot--median {
+    fill: var(--text, #000);
+  }
+  .econ-moe line {
+    stroke-width: 1.5;
+  }
+  .econ-moe.is-emphasis line {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .econ-moe.is-comparison line {
+    stroke: var(--text-muted);
+    opacity: 0.55;
+    stroke-width: 1;
+  }
+  .econ-leader {
+    stroke: var(--text-muted);
+    stroke-width: 1;
+  }
+  .econ-end-label {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .econ-end-label.is-emphasis {
+    fill: var(--text, currentColor);
+    font-weight: 700;
+    font-size: 12px;
+  }
+  .econ-end-label.is-median {
+    font-style: italic;
+  }
+  .econ-series-reading {
+    margin: 0.5rem 0 0;
+    max-width: 60ch;
+    font-weight: 600;
+  }
+  .econ-series-caption p,
+  .econ-series-source {
+    margin: 0.4rem 0 0;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: 60ch;
+  }
+  .econ-series-source {
+    font-size: 0.85rem;
+  }
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>

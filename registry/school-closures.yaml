@@ -1,0 +1,254 @@
+# Vermont school closure cases for the Economics section.
+#
+# Hand-curated. Every date below was read from the cited document on 2026-12-05
+# (`retrieved`). A news story, an AOE registry snapshot or a school-list
+# spreadsheet is a lead, never the citation of record. AOE closure dates before
+# 2020 are NOT evidence at all: AOE fills a default date for older closures (user
+# correction, 2026-12-05). This covers the "Closing and Opening Schools" table, the
+# closedOrganizations snapshots and the school list's last-listed year. Where two documents
+# disagree the disagreement is written in `notes`; nothing is silently reconciled.
+#
+# Vocabulary (plan Task 2):
+#   closure_vote    the year (and date, when the document states it) the board or
+#                   voters decided to close the school.
+#   last_year_open  the last school year the school taught students (YYYY-YY).
+#                   The AOE school list is keyed by the year a school year ENDS;
+#                   a school last listed in 2010 last taught in 2009-10.
+#   merger          Act 46 union district: the vote, and effective_fy = the fiscal
+#                   year the district became fully operational (July 1 of the prior
+#                   calendar year). That is when the union district's budget and tax
+#                   rate first applied; confirm against the rate series in analysis.
+#   status          only the user moves a case to approved or rejected.
+#                   approved: also `approved_by: user` and `approved_on` (the day the user said so).
+#                   rejected: the case is dropped from the study. It never produces a case in
+#                   derived/economics or on the site and does not count toward the launch gate, but
+#                   its towns stay out of every comparison pool. `status_note` says why.
+schema_version: "1.0"
+
+cases:
+  - town: town/plymouth
+    school: Plymouth Elementary School
+    closure_vote:
+      year: 2009
+      citation:
+        url: https://www.trorc.org/wp-content/uploads/2013/10/pltp061312.pdf
+        title: Plymouth Town Plan (adopted June 2012), Two Rivers-Ottauquechee Regional Commission
+        page: Section VII, Education
+        retrieved: "2026-12-05"
+    last_year_open: 2009-10
+    last_year_open_citation:
+      url: https://www.trorc.org/wp-content/uploads/2013/10/pltp061312.pdf
+      title: Plymouth Town Plan (adopted June 2012), Section VII, Education ("Effective September 2010, all students' primary and secondary educational needs are met outside of the community")
+      page: Section VII, Education
+      retrieved: "2026-12-05"
+    merger:
+      vote:
+        year: 2017
+        date: "2017-04-18"
+        citation:
+          url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-101817-p2.pdf
+          title: State Board of Education, 18 October 2017, Item P-2 (Ludlow-Mount Holly), background section
+          page: "1"
+          retrieved: "2026-12-05"
+      effective_fy: 2019
+      citation:
+        url: https://legislature.vermont.gov/assets/Legislative-Reports/edu-legislative-report-act46-merger-activity-2019.pdf
+        title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
+        page: "PDF p. 22 (Windsor Central MUUSD, Plymouth, fully operational 07.01.18)"
+        retrieved: "2026-12-05"
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
+    notes: >-
+      Vote year: the 2012 town plan says the school board voted in 2009 to close the
+      elementary school and that from September 2010 all students attend elsewhere.
+      A Vermont Journal article and publicschoolreview.com say the school closed in 2011;
+      both are secondary and conflict with the town plan, so 2009 / 2009-10 is used. The
+      last year open (2009-10) is inferred from the plan's statement that all students
+      attended elsewhere from September 2010. The AOE closed-schools table (30-Jun-10) and
+      school list agree but are not used as evidence (AOE default dates before 2020).
+      The exact board vote date was not found in a primary document.
+      Merger: State Board item P-2 (18 Oct 2017) gives 18 April 2017 as the day Plymouth
+      voters approved joining the Windsor Central MUUSD. State Board item K-1 (20 Nov
+      2019) says only "In March 2017, voters in ... Plymouth ... approved formation",
+      which conflicts; the date-specific P-2 is used. The AOE January
+      2019 report and State Board item P-2 both give 1 July 2018 as the day the union
+      became fully operational, so effective_fy is 2019. The Tax Dept FY2018 and FY2019
+      rate tables both show Plymouth under tax school ID 153, so the rate series should
+      be checked for the actual switch year before the town-alone window is fixed.
+
+  - town: town/morgan
+    school: Elizabeth Taylor Hatton School
+    closure_vote:
+      year: 2012
+      date: "2012-03-05"
+      citation:
+        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Morgan_Adopted_MunicipalPlan_December_2012.pdf
+        title: Morgan Town Plan (adopted 17 December 2012)
+        page: "20 (Section VI, Educational Facilities, D. Present)"
+        retrieved: "2026-12-05"
+    last_year_open: 2011-12
+    last_year_open_citation:
+      url: https://sites.google.com/a/ncsuvt.org/business-office/schools/ncsu
+      title: North Country Supervisory Union business office, Morgan school page ("Elizabeth Taylor Hatton School in Morgan Closed June of 2012")
+      page: null
+      retrieved: "2026-12-05"
+    merger: null
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
+    notes: >-
+      Morgan town meeting of 5 March 2012 voted to close the school and tuition its 33
+      K-6 students to Derby Elementary (Morgan Town Plan 2012; the March 2025 Morgan
+      town and school meeting minutes at townofmorgan.com repeat that the vote was in
+      2012). The AOE "Closing and Opening Schools" table (April 2014) lists Morgan as
+      closed 30-Jun-10. That is an AOE default date, not a real one, and is ignored. The
+      2012 vote and the district page are used. No Act 46 merger found (Morgan
+      is not in the AOE lists of voter-approved unified districts); Morgan stays a
+      separate tuition-paying district. The 2025 town meeting was warned at a building
+      the minutes call "Morgan Elementary School", so the old school building is still
+      in use by the town.
+
+  - town: town/guildhall
+    school: Guildhall Elementary School
+    closure_vote:
+      year: 2015
+      citation:
+        url: https://www.guildhallvt.org/notices/special-guildhall-school-district-meeting-vote-results
+        title: Town of Guildhall, "Special Guildhall School District Meeting vote results" (posted 10/21/2015)
+        page: Article 1, 63 yes to 9 no
+        retrieved: "2026-12-05"
+    last_year_open: 2015-16
+    last_year_open_citation:
+      url: https://www.guildhallvt.org/notices/special-guildhall-school-district-meeting-vote-results
+      title: Town of Guildhall, "Special Guildhall School District Meeting vote results" (tuition begins July 1, 2016)
+      page: Article 1
+      retrieved: "2026-12-05"
+    merger:
+      vote:
+        year: 2017
+        date: "2017-03-07"
+        citation:
+          url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-083017-q1.pdf
+          title: State Board of Education, 30 August 2017, Item Q-1 (NEK Choice School District), background section
+          page: "1-2"
+          retrieved: "2026-12-05"
+      effective_fy: 2019
+      citation:
+        url: https://legislature.vermont.gov/assets/Legislative-Reports/edu-legislative-report-act46-merger-activity-2019.pdf
+        title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
+        page: "PDF p. 20 (NEK Choice School District, fully operational 07.01.18)"
+        retrieved: "2026-12-05"
+    status: rejected
+    status_note: "dropped by user 2026-12-05: only about 2 town-alone years, no ZBP series, comparison towns 4-10x its size"
+    notes: >-
+      The vote was at a special school district meeting; the town notice is dated
+      10/21/2015 and news reports put the vote on Tuesday 20 October 2015, so the exact
+      date is left out. The notice says tuition begins 1 July 2016, so the last school
+      year open is 2015-16; the AOE school list also shows the school last listed in
+      2016. Guildhall is one of the nine districts that voted on 7 March 2017 to form
+      NEK Choice (Lemington joined by a later vote on 18 July 2017). NEK Choice became
+      fully operational 1 July 2018, so the town-alone window after the closure is only
+      FY2017-FY2018, about two years. That is short for before/after work. The
+      closure also falls at the edge of the 2005-2015 range.
+
+  - town: town/granville
+    joined_with: [town/hancock]
+    label: Granville-Hancock
+    school: Granville-Hancock Village School (joint contract school)
+    closure_vote:
+      year: 2009
+      citation:
+        url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Granville_Adopted_TownPlan_September_2010.pdf
+        title: Granville Town Plan (adopted September 2010)
+        page: "PDF p. 19 (Education)"
+        retrieved: "2026-12-05"
+    last_year_open: 2008-09
+    last_year_open_citation:
+      url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Granville_Adopted_TownPlan_September_2010.pdf
+      title: Granville Town Plan (adopted September 2010), Town Office section ("The school closed in June of 2009")
+      page: "PDF p. 16"
+      retrieved: "2026-12-05"
+    merger:
+      vote:
+        year: 2017
+        date: "2017-04-11"
+        citation:
+          url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-051617-o1-bethel-rochester-unified-school-district.pdf
+          title: State Board of Education, 16 May 2017, Item O-1 (Bethel-Rochester and related White River Valley mergers)
+          page: "PDF p. 13 (vote tally: Granville 23-3); p. 2 gives the 11 April 2017 vote date"
+          retrieved: "2026-12-05"
+      effective_fy: 2019
+      citation:
+        url: https://legislature.vermont.gov/assets/Legislative-Reports/edu-legislative-report-act46-merger-activity-2019.pdf
+        title: AOE Report on Act 46 of 2015, Merger Activity and Data (revised 30 January 2019), table of voter-approved unified union districts
+        page: "PDF p. 18 (Granville-Hancock Unified School District, fully operational 07.01.18)"
+        retrieved: "2026-12-05"
+    status: approved
+    approved_by: user
+    approved_on: "2026-12-05"
+    notes: >-
+      Granville and Hancock ran one joint contract school (formed 2004) and closed it
+      together, so this is one case covering two towns (user decision, 2026-12-05):
+      counts are summed across the two towns, giving about 660 residents in 2020
+      (Granville 301, Hancock 359), close to Plymouth and Morgan. The AOE \"Closing and
+      Opening Schools\" table (April 2014) lists the school closed 30-Jun-08, an AOE
+      default date that is ignored. Both town plans say 2009 (Granville 2010 plan: \"closed
+      in June of 2009\"; Hancock 2013 proposed plan, PDF p. 31,
+      https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/HancockProposedTownPlanOct_2013.pdf:
+      \"the Hancock Village School was closed in 2009\"), and Hancock's October 2008 plan still
+      describes the school in the present tense, so 2008-09 is used. The Granville plan gives
+      the vote year (2009) but no date. Hancock's own vote has no primary document yet. Leads
+      only: the AP (17 June 2009) says Hancock voters dissolved the contract with Granville at
+      the March 2009 town meeting (Addison Independent: 41-24) and then voted 65-37 to close
+      the school; Seven Days (17 June 2009) dates that close vote to 7 May 2009. Two outlets
+      agree on 2009, and the school's last day was 18 June 2009, which fits last_year_open
+      2008-09. Stacey Peters, chair of the Granville-Hancock UUSD, told Senate Education on
+      13 Feb 2026 that the towns closed their schools in 2009 (legislature.vermont.gov
+      testimony). The primary documents to find are Hancock's 2009 town report or the minutes
+      of the 7 May 2009 special meeting. Merger:
+      Granville-Hancock UUSD (K-12 tuition) approved 11 April 2017 (Granville 23-3,
+      Hancock 35-4), fully operational 1 July 2018.
+
+recent_closures:
+  - town: town/holland
+    school: Holland Elementary School
+    year: 2019
+    citation:
+      url: https://nvda.net/files/holland-school.pdf
+      title: Holland School Feasibility and Re-Purposing Committee, Final Report (30 June 2020), Northeastern Vermont Development Association
+      page: "1 (Introduction)"
+      retrieved: "2026-12-05"
+    notes: >-
+      Holland voted 57-21 on 11 September 2018 to close its only school at the end of
+      that school year, to avoid a forced Act 46 merger. The AOE closed-organizations
+      record shows the school closed 30 June 2019.
+
+  - town: town/roxbury
+    school: Roxbury Village School
+    year: 2024
+    citation:
+      url: http://legislature.vermont.gov/Documents/2026/Workgroups/House%20Education/School%20Governance/Instructional%20Scale/W~Libby%20Bonesteel~Instructional%20Scale%20-%20Written%20Testimony~2-20-2025.pdf
+      title: Libby Bonesteel, Superintendent, Montpelier Roxbury Public Schools, written testimony to House Education (20 February 2025)
+      page: "1"
+      retrieved: "2026-12-05"
+    notes: >-
+      The testimony says the district operated four buildings, including Roxbury Village
+      School, "up until last year" (2024). The Montpelier Roxbury board voted 5-4 in
+      spring 2024 to close it (news; board minutes are Google Docs and were not read).
+      The AOE closed-organizations record shows 30 June 2024.
+
+  - town: town/ripton
+    school: Ripton Elementary School
+    year: 2025
+    citation:
+      url: https://www.acsdvt.org/
+      title: Addison Central School District home page, "Town Meeting 2026 Results" ("The voters also approved the closure of Ripton Elementary School")
+      page: null
+      retrieved: "2026-12-05"
+    notes: >-
+      The ACSD board voted unanimously on 31 March 2025 to close the school for 2025-26
+      and move its students to Salisbury (Addison Independent, 3 April 2025, a lead).
+      Voters approved formal closure at Town Meeting in March 2026. The AOE record shows
+      the school closed 1 July 2025. The citation is a district home page news item that
+      may roll off; replace it with the board minutes or the warning when found.

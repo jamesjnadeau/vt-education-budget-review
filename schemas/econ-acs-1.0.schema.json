@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-acs:1.0",
+  "title": "ACS 5-year estimates by Vermont town",
+  "description": "American Community Survey 5-year estimates per registry town and vintage (2009 onward): population, median household income, poverty, Gini index, seasonal homes and housing units, each as an estimate with its margin of error. Census suppression sentinels are never stored as numbers: the estimate is null and `blank_reason` says why. A real estimate whose margin Census did not publish keeps the estimate and has `moe: null`. At town scale the margins are large; every consumer must show them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "latest_vintage", "sources", "towns", "unjoined", "extracted_by"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "latest_vintage": { "type": "integer", "minimum": 2009 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per vintage: dataset, variables asked for, when retrieved, and the hashed artifact in intake/. The URL has no API key in it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["vintage", "dataset", "variables", "retrieved", "artifact", "sha256"],
+        "properties": {
+          "vintage": { "type": "integer", "minimum": 2009 },
+          "dataset": { "type": "string", "pattern": "^https://api\\.census\\.gov/data/[0-9]{4}/acs/acs5$" },
+          "variables": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "retrieved": { "type": "string", "format": "date" },
+          "artifact": { "type": "string", "pattern": "^intake/census/econ-[^/]+/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "geoid", "geoid_by_vintage", "vintages"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$", "description": "The latest vintage's county subdivision GEOID." },
+          "geoid_by_vintage": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The GEOID each vintage used. Differs only for respelled towns (Alburgh from 2012, Enosburgh from 2013).",
+            "patternProperties": { "^[0-9]{4}$": { "type": "string", "pattern": "^[0-9]{10}$" } }
+          },
+          "vintages": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": { "^[0-9]{4}$": { "$ref": "#/$defs/acs_town" } }
+          }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "description": "County subdivisions in a vintage that matched no registry town, by name. Never silently dropped.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name", "vintage"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "vintage": { "type": "integer", "minimum": 2009 }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "moe"],
+      "properties": {
+        "estimate": { "type": ["number", "null"], "minimum": 0 },
+        "moe": { "type": ["number", "null"], "minimum": 0, "description": "90% margin of error. Null when Census did not publish one for a real estimate, or when the estimate is blank." },
+        "blank_reason": {
+          "enum": ["suppressed", "not_computed"],
+          "description": "Present exactly when the estimate is null. 'suppressed': Census withheld it for want of sample. 'not_computed': not applicable, or this vintage does not publish the measure."
+        }
+      },
+      "if": { "properties": { "estimate": { "type": "null" } } },
+      "then": { "required": ["blank_reason"], "properties": { "moe": { "type": "null" } } },
+      "else": { "not": { "required": ["blank_reason"] } }
+    },
+    "acs_town": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["population", "median_hh_income", "poverty_universe", "below_poverty", "gini", "seasonal_vacant", "housing_units"],
+      "properties": {
+        "population": { "$ref": "#/$defs/measure" },
+        "median_hh_income": { "$ref": "#/$defs/measure", "description": "Dollars of the vintage's own year." },
+        "poverty_universe": { "$ref": "#/$defs/measure" },
+        "below_poverty": { "$ref": "#/$defs/measure" },
+        "gini": { "$ref": "#/$defs/measure", "description": "Gini index of income inequality, 0 to 1. Not published in vintage 2009." },
+        "seasonal_vacant": { "$ref": "#/$defs/measure", "description": "Housing units vacant for seasonal, recreational, or occasional use (B25004_006)." },
+        "housing_units": { "$ref": "#/$defs/measure" }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2020
+artifacts:
+  - file: PVR_Annual_Report_2019.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/PVR%20Annual%20Report%202019.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 47d31ad1db13e2f660e18bb12fb2d8541e4d553fab737a84dc3a2a6da7e2a1e0
+    bytes: 1850734
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2020 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2020 rates (the report file year is the fiscal year: it shows the 2019
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The .txt beside it is pdftotext -layout output of this
+      PDF.

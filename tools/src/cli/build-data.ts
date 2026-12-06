@@ -37,6 +37,8 @@ import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
 import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
+import { buildEconomics, type ClosuresDoc, type SeriesDoc } from '../economics-data.ts';
+import { econMethodFacts, econSourceRefs } from '../economics-sources.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { walkFiles } from '../fs-walk.ts';
@@ -401,6 +403,20 @@ function main(): number {
 
   writeJson(join(PATHS.siteGenerated, 'su-spending.json'), buildSuSpending(budgets as unknown as Parameters<typeof buildSuSpending>[0]));
 
+  // --- economics: closure cases against comparison towns, behind a launch gate ---
+  const seriesPath = join(PATHS.derived, 'economics', 'series.yaml');
+  const economics = existsSync(seriesPath)
+    ? buildEconomics(
+        parseYaml(readFileSync(seriesPath, 'utf8')) as SeriesDoc,
+        parseYaml(readFileSync(PATHS.schoolClosures, 'utf8')) as ClosuresDoc,
+        {
+          sources: econSourceRefs(),
+          coverage: econMethodFacts(),
+        },
+      )
+    : buildEconomics({ schema_version: '1.0', method: {}, groups: [], measure_order: [], cases: [] }, { cases: [], recent_closures: [] });
+  writeJson(join(PATHS.siteGenerated, 'economics.json'), economics);
+
   const budgetsByEntity = new Map<string, BudgetRecord[]>();
   for (const budget of budgets) {
     const list = budgetsByEntity.get(budget.entity) ?? [];
@@ -449,6 +465,9 @@ function main(): number {
   console.log(`  ${registry.size} registry entities`);
   console.log(`  ${subgroupRecords.length} town-of-residence subgroup year(s)`);
   console.log(`  ${sus.length} active supervisory union files`);
+  console.log(
+    `  economics: ${economics.published ? `published, ${economics.cases.length} cases` : `NOT published (${economics.gate.approved} of ${economics.gate.needed} cases ready)`}`,
+  );
   console.log(`  ${budgets.length} budget record(s)`);
   console.log(`  coverage: ${JSON.stringify(coverage.totals)}`);
   console.log(`  ${parameterSets.length} parameter set(s), ${parameterSets.reduce((n, p) => n + p.unverified_count, 0)} unverified parameter(s)`);

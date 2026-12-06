@@ -1,0 +1,10 @@
+                        2012 Effective Tax Rates
+                                     Windsor
+                School / Estimated     School / Estimated     Local
+Town Name          Homestead              Residential
+                                        Non-Residential     Agreement   Municipal
+Andover                1.4152               1.5331               0       0.3478
+Baltimore              1.3209               1.2254               0       0.4528
+Barnard                1.4523               1.4028               0       0.2423
+Plymouth               1.0874               1.2731               0       0.3998
+Pomfret                1.6239               1.4657           0.0009      0.3768

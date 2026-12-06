@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-tax-history:1.0",
+  "title": "Town education tax rates and spending per equalized pupil, one fiscal year (FY2005-FY2020)",
+  "description": "One file per fiscal year in warehouse/tax-rates-history/. Rates, common level of appraisal (CLA) and equalized grand list come ONLY from the Vermont Department of Taxes annual (PVR) report for that year; where the Tax Department and the Agency of Education disagree, the Tax Department is used (user decision, 2026-12-05). Spending per equalized pupil comes ONLY from the Agency of Education's workbooks, because the Tax Department does not publish it. A year or a town with no Tax Department figure is listed under `not_published` with the reason, never filled from AOE. A town the report does not list is absent from `towns`, never a zero row.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "fiscal_year", "source", "statewide_base", "towns", "not_published", "extracted_by", "extracted_date"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "fiscal_year": { "type": "integer", "minimum": 2005, "maximum": 2020 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tax_department", "aoe_spending"],
+      "properties": {
+        "tax_department": {
+          "description": "The annual report the rates, CLA and grand list were read from. Null for a year with no town table (FY2005, FY2006).",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file", "sha256", "text", "transcription", "pages"],
+              "properties": {
+                "file": { "type": "string", "pattern": "^intake/tax-rates-history/fy[0-9]{4}/[^/]+$" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "text": {
+                  "description": "pdftotext -layout output beside the PDF. Null for the scanned years, which have no text layer.",
+                  "type": ["string", "null"]
+                },
+                "transcription": {
+                  "description": "Hand-checked transcription of the scanned pages (see `read_by_eye`). Null for a year read from a text layer.",
+                  "type": ["string", "null"]
+                },
+                "transcription_sha256": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+                "pages": {
+                  "type": ["object", "null"],
+                  "additionalProperties": false,
+                  "required": ["rates", "grand_list", "effective", "base_rates"],
+                  "description": "Null for a scanned year left as a gap. Otherwise PDF page numbers (1-based) the tables sit on, by table, as ranges (\"79-89, 91-93\"). `effective` is empty where the report prints no effective-rate table.",
+                  "properties": {
+                    "rates": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?(, [0-9]+(-[0-9]+)?)*$" },
+                    "grand_list": { "type": "string", "pattern": "^[0-9]+(-[0-9]+)?(, [0-9]+(-[0-9]+)?)*$" },
+                    "effective": { "type": "string", "pattern": "^([0-9]+(-[0-9]+)?(, [0-9]+(-[0-9]+)?)*)?$" },
+                    "base_rates": { "type": ["integer", "null"], "minimum": 1 }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "aoe_spending": {
+          "description": "The AOE workbook spending per equalized pupil was read from. Null where none was found.",
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["file", "sha256", "sheet"],
+              "properties": {
+                "file": { "type": "string", "pattern": "^intake/tax-rates-history/fy[0-9]{4}/[^/]+$" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+                "sheet": { "type": "string", "minLength": 1 },
+                "note": { "type": ["string", "null"] }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "statewide_base": {
+      "description": "The statewide base education rate for the year, as the Tax Department report states it, so a town's equalized rate can be shown relative to the state. Null where the report was not obtained.",
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["homestead_rate", "nonresidential_rate", "property_yield", "source_page", "sentence", "note"],
+          "properties": {
+            "homestead_rate": { "type": "number", "exclusiveMinimum": 0 },
+            "nonresidential_rate": { "type": ["number", "null"], "exclusiveMinimum": 0 },
+            "property_yield": {
+              "description": "Homestead property yield in dollars, stated from tax year 2016. Null before.",
+              "type": ["number", "null"]
+            },
+            "source_page": { "type": "integer", "minimum": 1, "description": "PDF page of the report." },
+            "sentence": { "type": "string", "minLength": 1, "description": "The sentence the figure was read from, as printed." },
+            "read_by_eye": { "type": "boolean" },
+            "note": { "type": ["string", "null"] }
+          }
+        }
+      ]
+    },
+    "towns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entity", "homestead_rate", "nonresidential_rate", "cla", "equalized_grand_list",
+          "effective_homestead_rate", "effective_nonresidential_rate", "active_tif",
+          "spending_per_equalized_pupil", "statewide_base_rate"
+        ],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "homestead_rate": { "type": "number", "exclusiveMinimum": 0, "description": "Education homestead tax rate as billed, per $100 of assessed value." },
+          "nonresidential_rate": { "type": "number", "exclusiveMinimum": 0, "description": "Education nonresidential (nonhomestead) rate as billed, per $100." },
+          "cla": { "type": "number", "exclusiveMinimum": 0, "description": "Common level of appraisal as a fraction: 1.025 is 102.50%." },
+          "equalized_grand_list": { "type": "number", "exclusiveMinimum": 0, "description": "Total equalized education grand list as printed. The grand list is 1% of value, so this is not rescaled." },
+          "effective_homestead_rate": {
+            "type": ["number", "null"],
+            "description": "The Tax Department's own printed equalized (effective) homestead rate: billed rate x CLA. Plymouth FY2013: 1.0874. Null where the report prints no effective-rate table for the town; it is never computed here."
+          },
+          "effective_nonresidential_rate": { "type": ["number", "null"] },
+          "active_tif": { "type": "boolean", "description": "The report stars the town: it has an active tax increment financing district, whose increment is not taxed for education." },
+          "spending_per_equalized_pupil": {
+            "type": ["number", "null"],
+            "description": "AOE education spending per equalized pupil for the town's school district. Null where the AOE workbook has no town-district row; `not_published` says why."
+          },
+          "statewide_base_rate": { "type": ["number", "null"], "description": "The year's statewide homestead base rate (same as statewide_base.homestead_rate)." },
+          "read_by_eye": {
+            "const": true,
+            "description": "Present only where a person read the figures from a page image twice (the report has no text layer for the year) and the two reads agreed. Same as read_method hand_read_twice."
+          },
+          "read_method": {
+            "enum": ["hand_read_twice", "ocr_machine_verified"],
+            "description": "How a scanned year's row was verified. hand_read_twice: two separately cropped page images read by eye, every digit equal, and the report's own arithmetic holds. ocr_machine_verified: two OCR runs agree in every field and the same arithmetic holds. Absent for years read from a text layer."
+          },
+          "note": { "type": "string", "description": "A caveat on this row, e.g. a gap between the printed effective rate and billed rate x CLA that the Department's other years show too." }
+        }
+      }
+    },
+    "not_published": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "reason"],
+        "properties": {
+          "field": { "enum": ["tax_rates", "spending_per_equalized_pupil"] },
+          "scope": { "enum": ["year", "towns"], "description": "`year`: every town. `towns`: only the listed entities." },
+          "entities": { "type": "array", "items": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" } },
+          "reason": { "type": "string", "minLength": 10 }
+        },
+        "allOf": [
+          { "if": { "properties": { "scope": { "const": "towns" } }, "required": ["scope"] }, "then": { "required": ["entities"] } }
+        ]
+      }
+    },
+    "spending_without_tax_data": {
+      "description": "Towns with a spending figure for the year but no Tax Department row read, so no entry in `towns`. Listed rather than dropped.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "spending_per_equalized_pupil"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "spending_per_equalized_pupil": { "type": "number" }
+        }
+      }
+    },
+    "unplaced": {
+      "description": "Names in the Tax Department tables with a rate and grand list that match no registry town (a gore or unorganized place with no registry record, a union tax district). Reported by name, never dropped silently.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "no_grand_list": {
+      "description": "Names with a rate row but no grand list row (unorganized places). Not in `towns`.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" }
+  }
+}

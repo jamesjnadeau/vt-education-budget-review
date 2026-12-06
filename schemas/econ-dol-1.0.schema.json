@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-dol:1.0",
+  "title": "Vermont Department of Labor covered employment and wages by town (annual)",
+  "description": "Covered establishments, average employment and total wages per town and year, from the Department's QCEW town workbooks. A town with no row in any workbook is absent from `towns` and named in `towns_without_rows`. A year with no row is listed in `missing_years` and has no entry. A cell the Department left blank or marked is null with a reason in `gaps`. None of these is 0.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "first_year",
+    "last_year",
+    "source_dir",
+    "sources",
+    "measure_notes",
+    "towns",
+    "towns_without_rows",
+    "unmatched_areas",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "first_year": { "type": "integer", "minimum": 2000 },
+    "last_year": { "type": "integer", "minimum": 2000 },
+    "source_dir": { "type": "string", "pattern": "^intake/vt-dol/qcew$" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["artifact", "sha256", "url"],
+        "properties": {
+          "artifact": { "type": "string", "pattern": "^intake/vt-dol/qcew/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "url": { "type": "string", "format": "uri" }
+        }
+      }
+    },
+    "measure_notes": { "type": "object" },
+    "towns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "area", "years", "missing_years"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "area": { "type": "string", "minLength": 1, "description": "The area name as the Department published it." },
+          "years": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": { "^20[0-9]{2}$": { "$ref": "#/$defs/year" } }
+          },
+          "missing_years": {
+            "type": "array",
+            "description": "Years in the covered range with no Total Covered row. Gaps, not zeros.",
+            "items": { "type": "integer" }
+          }
+        }
+      }
+    },
+    "towns_without_rows": {
+      "type": "array",
+      "description": "Registry towns with no row in any workbook.",
+      "items": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" }
+    },
+    "unmatched_areas": {
+      "type": "array",
+      "description": "Department areas that join no registry town, by name (for example \"Unknown or Undefined\").",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "figures": {
+      "type": "object",
+      "required": ["establishments", "employment", "total_wages"],
+      "properties": {
+        "establishments": { "type": ["integer", "null"], "minimum": 0 },
+        "employment": { "type": ["number", "null"], "minimum": 0 },
+        "total_wages": { "type": ["number", "null"], "minimum": 0 },
+        "gaps": {
+          "type": "object",
+          "description": "Field name -> why it is null.",
+          "propertyNames": { "enum": ["establishments", "employment", "total_wages"] },
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        }
+      },
+      "allOf": [
+        {
+          "$comment": "Every null figure must carry a reason in gaps.",
+          "if": { "properties": { "establishments": { "type": "null" } }, "required": ["establishments"] },
+          "then": { "required": ["gaps"], "properties": { "gaps": { "required": ["establishments"] } } }
+        },
+        {
+          "if": { "properties": { "employment": { "type": "null" } }, "required": ["employment"] },
+          "then": { "required": ["gaps"], "properties": { "gaps": { "required": ["employment"] } } }
+        },
+        {
+          "if": { "properties": { "total_wages": { "type": "null" } }, "required": ["total_wages"] },
+          "then": { "required": ["gaps"], "properties": { "gaps": { "required": ["total_wages"] } } }
+        }
+      ]
+    },
+    "year": {
+      "allOf": [{ "$ref": "#/$defs/figures" }],
+      "type": "object",
+      "properties": {
+        "establishments": {},
+        "employment": {},
+        "total_wages": {},
+        "gaps": {},
+        "private": { "$ref": "#/$defs/figures" }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-zbp:1.0",
+  "title": "ZIP Code Business Patterns establishments by Vermont town",
+  "description": "Employer establishments per town and year, summed from the ZIP Codes at least `share_rule.min_share` inside the town (by land area; the Census crosswalk has no population shares). A town-year whose ZIPs lack a row in the file is a gap with a reason (`establishments: null`, `gap_reason`), never 0. ZBP lists a ZIP only in years it had an establishment, and the Vermont ZIP list itself changed (302 ZIPs in 2016, 285 in 2017).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "first_year",
+    "last_year",
+    "share_rule",
+    "source_dir",
+    "measure",
+    "vermont_zip_counts",
+    "zips_without_zcta",
+    "unjoined",
+    "towns",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "first_year": { "type": "integer", "minimum": 1994 },
+    "last_year": { "type": "integer", "minimum": 1994 },
+    "share_rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["basis", "min_share", "crosswalk", "crosswalk_geography"],
+      "properties": {
+        "basis": { "const": "land_area_of_zip_inside_town" },
+        "min_share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "crosswalk": { "type": "string", "pattern": "^intake/census/zcta/[^/]+$" },
+        "crosswalk_geography": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source_dir": { "type": "string", "pattern": "^intake/census/zbp$" },
+    "measure": { "const": "establishments" },
+    "size_bands_note": { "type": "string" },
+    "vermont_zip_counts": {
+      "type": "array",
+      "description": "How many Vermont ZIPs the file lists each year. A drop is a change in the ZIP list, not a loss of businesses.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["year", "vermont_zips"],
+        "properties": {
+          "year": { "type": "integer" },
+          "vermont_zips": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "size_totals_checked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["compared", "differing"],
+      "properties": {
+        "compared": { "type": "integer", "minimum": 0 },
+        "differing": { "type": "integer", "minimum": 0, "description": "ZIP-years where the size file's total differs from the totals file's." }
+      }
+    },
+    "zips_without_zcta": {
+      "type": "array",
+      "description": "Vermont ZIPs in the business file that have no ZCTA in the crosswalk (PO-box-only and unique ZIPs). Their establishments are counted toward no town.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["zip", "name", "years"],
+        "properties": {
+          "zip": { "type": "string", "pattern": "^[0-9]{5}$" },
+          "name": { "type": "string" },
+          "years": { "type": "array", "items": { "type": "integer" } }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "geoid", "name_as_published", "zips", "excluded_zips", "years"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name_as_published": { "type": "string", "minLength": 1 },
+          "note": { "type": "string" },
+          "zips": {
+            "type": "array",
+            "description": "ZIPs at least min_share inside this town. Their establishments are the town's.",
+            "items": { "$ref": "#/$defs/zip_share" }
+          },
+          "excluded_zips": {
+            "type": "array",
+            "description": "Every other ZIP that touches the town, with the share of the ZIP inside it. Listed, never dropped.",
+            "items": { "$ref": "#/$defs/zip_share" }
+          },
+          "years": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": { "^(19|20)[0-9]{2}$": { "$ref": "#/$defs/town_year" } }
+          }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" }
+  },
+  "$defs": {
+    "zip_share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["zip", "share_of_zip_area"],
+      "properties": {
+        "zip": { "type": "string", "pattern": "^[0-9]{5}$" },
+        "share_of_zip_area": { "type": "number", "minimum": 0, "maximum": 1.000001 }
+      }
+    },
+    "size_bands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["1-4", "5-9", "10-19", "20+"],
+      "properties": {
+        "1-4": { "type": ["integer", "null"], "minimum": 0 },
+        "5-9": { "type": ["integer", "null"], "minimum": 0 },
+        "10-19": { "type": ["integer", "null"], "minimum": 0 },
+        "20+": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "town_year": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["establishments", "by_size", "zips"],
+      "properties": {
+        "establishments": { "type": ["integer", "null"], "minimum": 0 },
+        "by_size": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/size_bands" }] },
+        "zips": { "type": "array", "items": { "type": "string", "pattern": "^[0-9]{5}$" } },
+        "gap_reason": { "type": "string", "minLength": 1 },
+        "by_size_gap_reason": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        {
+          "$comment": "A null count must say why. A number must not carry a gap reason.",
+          "if": { "properties": { "establishments": { "type": "null" } } },
+          "then": { "required": ["gap_reason"] },
+          "else": { "not": { "required": ["gap_reason"] } }
+        }
+      ]
+    }
+  }
+}

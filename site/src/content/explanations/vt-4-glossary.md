@@ -30,9 +30,13 @@ Here are the words, in ABC order. The laws are listed separately at the end, in 
 
 **Equalized pupil.** The old name for the weighted student count. You will still hear it. See **weighted student count**.
 
+**Equalized tax rate.** A town's school tax rate after the CLA is taken into account, so towns can be compared fairly. We multiply the rate on the tax bill by the town's CLA. On the Economics pages we then divide by the state's base rate for that year. A result of 1.00 means the town pays the same as the state's base rate. A result of 1.20 means 20 percent more.
+
 **Excess spending threshold.** A line above the state average per student. A district that spends over that line gets taxed a second time on the money above it. The line is set as a percentage of the state average, and that percentage is being lowered each year.
 
 **Foundation formula.** A new funding system. The state decides what it costs to educate one student for one year, then pays that amount per student, plus extra for students who cost more. Most states already work this way. Vermont voted for it in 2025. It is now set to start in the 2029 to 2030 school year, and only if lawmakers act again first.
+
+**Gini index.** A number from 0 to 1 that says how unequal incomes are. At 0, every household earns the same. At 1, one household earns everything. A higher number means a bigger gap between the highest and lowest incomes.
 
 **Grand list.** The total value of all the land and buildings in a town. A big grand list means a town can raise a lot of money at a low tax rate.
 
@@ -44,6 +48,8 @@ Here are the words, in ABC order. The laws are listed separately at the end, in 
 
 **Joint Fiscal Office (JFO).** The Legislature's own team of number people. They are not on anybody's side. When you want a straight estimate of what a bill costs, their fiscal notes are the place to look.
 
+**Margin of error.** The "plus or minus" on a survey number. A survey asks only some households, so its answer is a good guess, not an exact count. The margin says how far off the guess could be. In a small town the margin can be big. If a change is smaller than the margin, we cannot tell if anything really changed.
+
 **Non-homestead.** Everything that is not the house you live in. Second homes, rental buildings, businesses, camps, bare land. The state sets one non-homestead rate for the whole state. It used to be called the non-residential rate.
 
 **Per pupil spending.** A district's spending divided by its student count. Watch out here. The number your district prints usually divides by the **weighted** student count, not by kids in seats. So it will not match the math you do on a napkin, and that is not a trick.
@@ -51,6 +57,8 @@ Here are the words, in ABC order. The laws are listed separately at the end, in 
 **Property tax credit.** The money income sensitivity takes off your school tax bill. You claim it on your Vermont tax return. About two thirds of Vermont homeowners get one.
 
 **Reappraisal.** When a town rechecks the value of all its property. A reappraisal resets the CLA, which changes your tax rate whether or not the school did anything.
+
+**Seasonal home.** A home that is kept for use some of the year, such as a camp or a ski house. Its owners live somewhere else most of the time. The census counts these homes as vacant for seasonal, recreational or occasional use. They are not counted in a town's people.
 
 **Study committee.** The group of school board members from neighboring districts that has to study merging and write a report. Created by the 2026 law. Reports are due September 2027.
 

@@ -1,0 +1,411 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-comparisons:1.0",
+  "title": "Proposed comparison towns for each school-closure case",
+  "description": "derived/economics/comparisons.yaml, written by `uv run econ match`. For each closure case, the Vermont towns that looked most like it in the 2000 census (population, share under 18, share 65 and over, median household income) and kept an elementary school through the case window. Committed derived output with a kind: derived provenance.yaml beside it. A case that covers several towns is one point: counts are summed over its towns, shares recomputed from the sums, and median income is a household-weighted mean of the towns' medians (an approximation, stated in `income_method`). `school_evidence` is null where no document or record shows a school in the town every year of the window; it is never filled by guess. `pool_checks` lists comparison and reserve towns more than three times bigger or smaller than the case, so a poor match is visible. The user can change the nearest-five list in two ways (data/town-decisions.yaml). An override swaps one nearest-five town for another pool town: the chosen town has `selection: user_override` with the town it `replaces` and the reason, the replaced town moves to the reserves with `displaced_by`, and the pool check still covers both. A removal (`selection: user_removal`) takes one comparison out and nothing takes its place, so a case can have fewer than five (never fewer than three): the town is in the case's `removed` list with its reason and the pool check it had, and is neither a comparison nor a reserve nor a pool-check warning. A case the user dropped (registry status rejected) has no entry here; its towns are only listed in other cases' `pool_exclusions`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "method", "cases"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm", "algorithm_version", "feature_year", "features", "feature_notes", "standardization", "distance",
+        "comparisons_per_case", "reserves_per_case", "k_min", "tie_break", "pool_rule", "pool_exclusions",
+        "window_rule", "school_evidence", "decisions", "pool_check_factor", "county_adjacency"
+      ],
+      "properties": {
+        "algorithm": { "const": "economics/comparison-towns" },
+        "algorithm_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "feature_year": { "const": 2000 },
+        "features": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "enum": ["log_total", "under18_share", "age65plus_share", "log_median_hh_income"] },
+          "uniqueItems": true
+        },
+        "feature_notes": {
+          "type": "object",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
+        "standardization": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["population", "n", "ddof", "mean", "std"],
+          "properties": {
+            "population": { "type": "string", "minLength": 1 },
+            "n": { "type": "integer", "minimum": 2 },
+            "ddof": { "type": "integer", "minimum": 0 },
+            "mean": { "$ref": "#/$defs/feature_numbers" },
+            "std": { "$ref": "#/$defs/feature_numbers" }
+          }
+        },
+        "distance": { "type": "string", "minLength": 1 },
+        "comparisons_per_case": { "type": "integer", "minimum": 3, "maximum": 5, "description": "The most comparisons a case gets. A user removal can leave a case with fewer, down to k_min." },
+        "reserves_per_case": { "type": "integer", "minimum": 0 },
+        "k_min": { "type": "integer", "minimum": 1 },
+        "tie_break": { "type": "string", "minLength": 1 },
+        "pool_rule": { "type": "string", "minLength": 1 },
+        "pool_exclusions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "window_rule": { "type": "string", "minLength": 1 },
+        "school_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "file", "sha256", "collection", "definition"],
+          "properties": {
+            "kind": { "const": "aoe_enrollment_by_school" },
+            "file": { "type": "string", "pattern": "^intake/aoe-enrollment/[^/]+/[^/]+\\.csv$" },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "collection": { "type": "string", "minLength": 1 },
+            "definition": { "type": "string", "minLength": 1 }
+          }
+        },
+        "decisions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file", "sha256", "applied", "rule"],
+          "description": "The user's decisions (overrides and removals) the matcher applied after ranking.",
+          "properties": {
+            "file": { "type": "string", "minLength": 1 },
+            "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+            "applied": { "type": "integer", "minimum": 0, "description": "How many decisions were applied: overrides plus removals." },
+            "rule": { "type": "string", "minLength": 1 }
+          }
+        },
+        "pool_check_factor": { "const": 3 },
+        "county_adjacency": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["file"],
+          "properties": { "file": { "type": "string", "minLength": 1 } }
+        }
+      }
+    },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/case" }
+    }
+  },
+  "$defs": {
+    "entity": {
+      "type": "string",
+      "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "A registry town slug."
+    },
+    "feature_numbers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["log_total", "under18_share", "age65plus_share", "log_median_hh_income"],
+      "properties": {
+        "log_total": { "type": "number" },
+        "under18_share": { "type": "number" },
+        "age65plus_share": { "type": "number" },
+        "log_median_hh_income": { "type": "number" }
+      }
+    },
+    "raw_features": {
+      "type": "object",
+      "required": ["total", "under18_share", "age65plus_share", "median_hh_income"],
+      "properties": {
+        "total": { "type": "integer", "minimum": 1, "description": "2000 decennial population (summed over the towns of a case)." },
+        "under18_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "age65plus_share": { "type": "number", "minimum": 0, "maximum": 1 },
+        "median_hh_income": { "type": "number", "exclusiveMinimum": 0, "description": "1999 dollars, 2000 SF3. For a multi-town case a household-weighted mean of the towns' medians." }
+      }
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title", "url", "page", "statement", "retrieved", "sha256"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "page": { "type": "string", "minLength": 1 },
+        "statement": { "type": "string", "minLength": 1 },
+        "retrieved": { "type": "string", "format": "date" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+      }
+    },
+    "school_evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "window", "schools", "elementary_enrollment"],
+      "properties": {
+        "kind": { "const": "aoe_enrollment_by_school" },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first_year", "last_year"],
+          "properties": {
+            "first_year": { "type": "integer" },
+            "last_year": { "type": "integer" }
+          }
+        },
+        "schools": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ps_id", "school", "name_as_published", "building_municipality", "placement_basis"],
+            "properties": {
+              "ps_id": { "type": "string", "pattern": "^P[A-Z][0-9]+$" },
+              "school": { "type": ["string", "null"] },
+              "name_as_published": { "type": "string", "minLength": 1 },
+              "building_municipality": { "$ref": "#/$defs/entity" },
+              "placement_basis": {
+                "enum": ["derived/school-municipality", "town_plan", "user_statement"],
+                "description": "How the school is tied to the town: a point in the town's boundary, a town plan that says so, or the user's word where the documents do not settle it."
+              },
+              "documents": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/document" },
+                "description": "For town_plan, the documents that place the school. For user_statement, the documents read on the way, which may only partly support it."
+              },
+              "source": { "type": "string", "minLength": 1, "description": "user_statement only: whose word it is and when." },
+              "verified": { "type": "boolean", "description": "user_statement only: false while no document places the school as stated." },
+              "shared_with": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "$ref": "#/$defs/entity" },
+                "description": "Other towns the same school also serves, whose pupils are in the same enrollment count."
+              },
+              "note": { "type": "string", "minLength": 1, "description": "user_statement only: what the documents do and do not show." }
+            },
+            "allOf": [
+              {
+                "if": { "properties": { "placement_basis": { "const": "town_plan" } }, "required": ["placement_basis"] },
+                "then": { "required": ["documents"] }
+              },
+              {
+                "if": { "properties": { "placement_basis": { "const": "user_statement" } }, "required": ["placement_basis"] },
+                "then": { "required": ["source", "verified", "note"] },
+                "else": { "not": { "anyOf": [{ "required": ["source"] }, { "required": ["verified"] }, { "required": ["note"] }] } }
+              }
+            ]
+          }
+        },
+        "elementary_enrollment": {
+          "description": "Kindergarten to grade 6 headcount (October 1) in the town's placed schools, by the year the school year ends. Every year of the window is present.",
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": { "pattern": "^[0-9]{4}$" },
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        }
+      }
+    },
+    "match": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "entity", "distance", "features", "z", "selection", "school_evidence", "school_evidence_note"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1, "description": "Place by distance in the case's whole pool. A user override keeps its own rank, so the comparisons can read 1, 2, 3, 5, 6." },
+        "entity": { "$ref": "#/$defs/entity" },
+        "distance": { "type": "number", "minimum": 0 },
+        "features": {
+          "allOf": [{ "$ref": "#/$defs/raw_features" }],
+          "unevaluatedProperties": false
+        },
+        "z": { "$ref": "#/$defs/feature_numbers" },
+        "selection": {
+          "enum": ["distance", "user_override"],
+          "description": "distance: among the nearest by the fixed method (comparisons) or the next in line (reserves). user_override: the user chose this town for the stated reason."
+        },
+        "replaces": { "$ref": "#/$defs/entity", "description": "user_override only: the nearest-five town this one took the place of." },
+        "reason": { "type": "string", "minLength": 1, "description": "user_override only: why the user chose it." },
+        "decided_by": { "const": "user" },
+        "decided_on": { "type": "string", "format": "date" },
+        "displaced_by": { "$ref": "#/$defs/entity", "description": "A reserve that was one of the nearest five until a user override replaced it." },
+        "school_evidence": {
+          "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/school_evidence" }]
+        },
+        "school_evidence_note": {
+          "type": ["string", "null"],
+          "description": "Why school_evidence is null. Null exactly when school_evidence is present."
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "school_evidence": { "type": "null" } }, "required": ["school_evidence"] },
+          "then": { "properties": { "school_evidence_note": { "type": "string", "minLength": 1 } } },
+          "else": { "properties": { "school_evidence_note": { "type": "null" } } }
+        },
+        {
+          "if": { "properties": { "selection": { "const": "user_override" } }, "required": ["selection"] },
+          "then": { "required": ["replaces", "reason", "decided_by", "decided_on"] },
+          "else": { "not": { "anyOf": [{ "required": ["replaces"] }, { "required": ["reason"] }, { "required": ["decided_by"] }, { "required": ["decided_on"] }] } }
+        }
+      ]
+    },
+    "pool_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["warning", "total_2000", "ratio_2000", "within_factor_3_2000", "total_2020", "ratio_2020", "within_factor_3_2020"],
+      "properties": {
+        "warning": { "type": "boolean", "description": "True when the town's 2000 or 2020 population is not within a factor of 3 of the case's." },
+        "total_2000": { "type": "integer" },
+        "ratio_2000": { "type": "number" },
+        "within_factor_3_2000": { "type": "boolean" },
+        "total_2020": { "type": ["integer", "null"] },
+        "ratio_2020": { "type": ["number", "null"] },
+        "within_factor_3_2020": { "type": ["boolean", "null"] }
+      }
+    },
+    "removed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rank", "entity", "distance", "selection", "picked_by", "reason", "decided_by", "decided_on", "pool_check"],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1, "description": "Place by distance in the case's whole pool." },
+        "entity": { "$ref": "#/$defs/entity" },
+        "distance": { "type": "number", "minimum": 0 },
+        "selection": { "const": "user_removal" },
+        "picked_by": { "enum": ["distance", "user_override"], "description": "How the town came to be a comparison before it was removed." },
+        "replaces": { "$ref": "#/$defs/entity", "description": "Only when picked_by is user_override: the nearest-five town an override had put this one in place of. That town stays a reserve; it is not brought back." },
+        "reason": { "type": "string", "minLength": 1 },
+        "decided_by": { "const": "user" },
+        "decided_on": { "type": "string", "format": "date" },
+        "pool_check": { "$ref": "#/$defs/pool_check", "description": "The size check this town had. A removed town is not in pool_checks.towns or pool_checks.warnings." }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "picked_by": { "const": "user_override" } }, "required": ["picked_by"] },
+          "then": { "required": ["replaces"] },
+          "else": { "not": { "required": ["replaces"] } }
+        }
+      ]
+    },
+    "case": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "case_id", "label", "towns", "status", "window", "counties", "pool_counties", "features", "income_method",
+        "components", "pool_size", "pool_exclusions", "comparisons", "reserves", "removed", "pool_checks"
+      ],
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "approved" } }, "required": ["status"] },
+          "then": { "required": ["approved_by", "approved_on"] },
+          "else": { "not": { "anyOf": [{ "required": ["approved_by"] }, { "required": ["approved_on"] }] } }
+        }
+      ],
+      "properties": {
+        "case_id": { "$ref": "#/$defs/entity" },
+        "label": { "type": "string", "minLength": 1 },
+        "towns": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/entity" } },
+        "status": {
+          "enum": ["proposed", "approved"],
+          "description": "A case the user rejected (registry status rejected) is dropped from the study and has no entry."
+        },
+        "approved_by": { "const": "user", "description": "Copied from the registry; present exactly when status is approved." },
+        "approved_on": { "type": "string", "format": "date", "description": "Copied from the registry; present exactly when status is approved." },
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["first_year", "last_year"],
+          "properties": {
+            "first_year": { "type": "integer" },
+            "last_year": { "type": "integer" }
+          }
+        },
+        "counties": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "pool_counties": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "features": {
+          "allOf": [{ "$ref": "#/$defs/raw_features" }],
+          "required": ["z"],
+          "properties": { "z": { "$ref": "#/$defs/feature_numbers" } },
+          "unevaluatedProperties": false
+        },
+        "income_method": { "type": "string", "minLength": 1 },
+        "components": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each town's own 2000 counts, so a combined case can be checked by hand.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "total", "under18", "age65plus", "households", "median_hh_income"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "total": { "type": "integer" },
+              "under18": { "type": "integer" },
+              "age65plus": { "type": "integer" },
+              "households": { "type": ["integer", "null"] },
+              "median_hh_income": { "type": "number" }
+            }
+          }
+        },
+        "pool_size": { "type": "integer", "minimum": 0 },
+        "pool_exclusions": {
+          "type": "array",
+          "description": "Towns in the pool's counties that were left out, each with the reason.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "reason"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "reason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        "comparisons": { "type": "array", "minItems": 3, "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
+        "reserves": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/match" } },
+        "removed": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/removed" },
+          "description": "Towns the user took out of this case's comparisons. They are not replaced and are not reserves. Empty when nothing was removed."
+        },
+        "pool_checks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["factor", "case", "towns", "warnings"],
+          "properties": {
+            "factor": { "const": 3 },
+            "case": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["total_2000", "total_2020"],
+              "properties": {
+                "total_2000": { "type": "integer" },
+                "total_2020": { "type": ["integer", "null"] }
+              }
+            },
+            "towns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "entity", "group", "total_2000", "ratio_2000", "within_factor_3_2000",
+                  "total_2020", "ratio_2020", "within_factor_3_2020"
+                ],
+                "properties": {
+                  "entity": { "$ref": "#/$defs/entity" },
+                  "group": { "enum": ["comparison", "reserve"] },
+                  "total_2000": { "type": "integer" },
+                  "ratio_2000": { "type": "number", "description": "This town's 2000 population divided by the case's." },
+                  "within_factor_3_2000": { "type": "boolean" },
+                  "total_2020": { "type": ["integer", "null"] },
+                  "ratio_2020": { "type": ["number", "null"] },
+                  "within_factor_3_2020": { "type": ["boolean", "null"] }
+                }
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "description": "Towns whose 2000 or 2020 population is not within a factor of 3 of the case's.",
+              "items": { "$ref": "#/$defs/entity" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

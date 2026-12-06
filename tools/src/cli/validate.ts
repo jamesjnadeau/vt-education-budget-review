@@ -47,7 +47,9 @@ import {
   type ProvenanceEntryRef,
   type SnapshotReader,
 } from '../validate/rules.ts';
+import { derivedSchemaFor } from '../validate/derived-routing.ts';
 import { validateAgainst, type SchemaName } from '../validate/schemas.ts';
+import { villageToTownFindings } from '../validate/village-to-town.ts';
 
 function readData(path: string): unknown {
   const text = readFileSync(path, 'utf8');
@@ -116,6 +118,51 @@ export function correctionsFindings(
 }
 
 /**
+ * Checks the hand-curated school-closure cases.
+ *
+ * Takes parsed data rather than a path so a test can hand it a document
+ * without writing a file. Every `town` slug (in `cases` and in
+ * `recent_closures`) must be a real registry entity: `checkRegistryRefs` walks
+ * every string and flags any entity-shaped one that does not resolve, which is
+ * exactly the rule needed here. A town listed twice in `cases` (as `town` or in
+ * `joined_with`) would collide on its page slug, so that is its own finding.
+ */
+export function schoolClosuresFindings(
+  data: unknown,
+  file: string,
+  registry: ReadonlyMap<string, RegistryEntity>,
+): Finding[] {
+  const findings: Finding[] = [
+    ...schemaFindings('school-closures', data, file),
+    ...checkRegistryRefs(data, file, registry),
+  ];
+
+  const cases = (data as { cases?: unknown } | null)?.cases;
+  if (Array.isArray(cases)) {
+    const seen = new Set<string>();
+    for (const c of cases as Array<{ town?: unknown; joined_with?: unknown }>) {
+      const towns: string[] = [];
+      if (typeof c?.town === 'string') towns.push(c.town);
+      if (Array.isArray(c?.joined_with)) {
+        for (const t of c.joined_with) if (typeof t === 'string') towns.push(t);
+      }
+      for (const town of towns) {
+        if (seen.has(town)) {
+          findings.push({
+            severity: 'error',
+            file,
+            rule: 'school-closures-duplicate-town',
+            message: `"${town}" appears in more than one case, or twice in one. Each town belongs to one case.`,
+          });
+        }
+        seen.add(town);
+      }
+    }
+  }
+  return findings;
+}
+
+/**
  * Absolute paths of the artifacts CI fetched selectively this run, read from
  * `VALIDATE_CHANGED_ARTIFACTS` (newline- or whitespace-separated, repo-relative
  * -- exactly the list the workflow feeds `git lfs pull --include`). An artifact
@@ -170,6 +217,22 @@ function main(): number {
 
   // --- corrections register -----------------------------------------------
   findings.push(...correctionsFindings(PATHS.corrections, registry));
+
+  // --- school closure cases -----------------------------------------------
+  try {
+    const closures = readData(PATHS.schoolClosures);
+    findings.push(...schoolClosuresFindings(closures, PATHS.schoolClosures, registry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+
+  // --- village / post-office names -> town (Economics business-registry importer) -----
+  try {
+    const villages = readData(PATHS.villageToTown);
+    findings.push(...villageToTownFindings(villages, PATHS.villageToTown, registry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
 
   // --- groupings ----------------------------------------------------------
   try {
@@ -249,7 +312,12 @@ function main(): number {
       findings.push(...checkDerivedProvenance(data, file));
       continue;
     }
-    findings.push(...schemaFindings('derived-municipality', data, file));
+    const route = derivedSchemaFor(rel(file));
+    if ('error' in route) {
+      findings.push({ severity: 'error', file, rule: 'derived-schema-routing', message: route.error });
+    } else {
+      findings.push(...schemaFindings(route.schema, data, file));
+    }
     findings.push(...checkRegistryRefs(data, file, registry));
 
     const provenancePath = join(dirname(file), 'provenance.yaml');
@@ -321,10 +389,69 @@ function main(): number {
       continue;
     }
 
+    // Economics-section census series (npm run econ:census). Routed by file
+    // name before the generic census branch below, which expects the
+    // land-and-population shape and would reject these.
+    if (relative === 'warehouse/census/decennial-town.yaml') {
+      findings.push(...schemaFindings('econ-decennial', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/census/income-brackets-town.yaml') {
+      findings.push(...schemaFindings('econ-income-brackets', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/census/acs5-town.yaml') {
+      findings.push(...schemaFindings('econ-acs', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/census/pep-town-yearly.yaml') {
+      findings.push(...schemaFindings('econ-pep', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/census/zcta-town.yaml') {
+      findings.push(...schemaFindings('econ-zcta', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/zbp-town.yaml') {
+      findings.push(...schemaFindings('econ-zbp', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/dol-qcew-town.yaml') {
+      findings.push(...schemaFindings('econ-dol', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
+    if (relative === 'warehouse/business/sos-town.yaml') {
+      findings.push(...schemaFindings('econ-sos', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/census/')) {
       findings.push(...schemaFindings('census-town', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
       findings.push(...checkLandAreaOnly(data, file));
+      continue;
+    }
+
+    // Pre-FY2020 town education tax rates and spending per pupil (npm run tax-history:import).
+    // Its own schema, unlike the FY2020+ warehouse/tax-rates/ tables below.
+    if (relative.startsWith('warehouse/tax-rates-history/')) {
+      findings.push(...schemaFindings('econ-tax-history', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
       continue;
     }
 

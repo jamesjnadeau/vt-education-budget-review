@@ -1,0 +1,23 @@
+schema_version: "1.0"
+latest_vintage: 2010
+towns:
+  - entity: town/alpha
+    geoid: "5002711111"
+    vintages:
+      "2009":
+        population: {estimate: 488, moe: 122}
+        median_hh_income: {estimate: 43750, moe: 14818}
+        poverty_universe: {estimate: 488, moe: 122}
+        below_poverty: {estimate: 28, moe: 22}
+        gini: {estimate: null, moe: null, blank_reason: not_computed}
+        seasonal_vacant: {estimate: 609, moe: 72}
+        housing_units: {estimate: 862, moe: 73}
+      "2010":
+        population: {estimate: 473, moe: 83}
+        median_hh_income: {estimate: null, moe: null, blank_reason: suppressed}
+        poverty_universe: {estimate: 473, moe: 83}
+        below_poverty: {estimate: 25, moe: null}
+        gini: {estimate: 0.407, moe: 0.049}
+        seasonal_vacant: {estimate: 587, moe: 67}
+        housing_units: {estimate: 840, moe: 69}
+unjoined: []

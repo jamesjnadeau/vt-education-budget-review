@@ -39,7 +39,20 @@ export type SchemaName =
   | 'small-sparse'
   | 'census-town'
   | 'derived-municipality'
-  | 'corrections';
+  | 'corrections'
+  | 'econ-acs'
+  | 'econ-decennial'
+  | 'econ-income-brackets'
+  | 'econ-pep'
+  | 'econ-dol'
+  | 'econ-zbp'
+  | 'econ-zcta'
+  | 'econ-sos'
+  | 'village-to-town'
+  | 'econ-tax-history'
+  | 'econ-comparisons'
+  | 'econ-series'
+  | 'school-closures';
 
 const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   budget: 'urn:vt-budget:schema:budget:1.0',
@@ -58,6 +71,19 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'census-town': 'urn:vt-budget:schema:census-town:1.0',
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
+  'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',
+  'econ-decennial': 'urn:vt-budget:schema:econ-decennial:1.0',
+  'econ-income-brackets': 'urn:vt-budget:schema:econ-income-brackets:1.0',
+  'econ-pep': 'urn:vt-budget:schema:econ-pep:1.0',
+  'econ-dol': 'urn:vt-budget:schema:econ-dol:1.0',
+  'econ-zbp': 'urn:vt-budget:schema:econ-zbp:1.0',
+  'econ-zcta': 'urn:vt-budget:schema:econ-zcta:1.0',
+  'econ-sos': 'urn:vt-budget:schema:econ-sos:1.0',
+  'village-to-town': 'urn:vt-budget:schema:village-to-town:1.0',
+  'econ-tax-history': 'urn:vt-budget:schema:econ-tax-history:1.0',
+  'econ-comparisons': 'urn:vt-budget:schema:econ-comparisons:1.0',
+  'econ-series': 'urn:vt-budget:schema:econ-series:1.0',
+  'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };
 
 export interface SchemaError {

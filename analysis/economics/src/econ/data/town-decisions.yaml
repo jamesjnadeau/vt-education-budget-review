@@ -1,0 +1,47 @@
+# The user's decisions about the comparison towns.
+#
+# `uv run econ match` ranks each case's pool by distance and takes the nearest five. A decision
+# here changes that, for a reason the user gave. There are two kinds:
+#
+#   user_override  swaps one of the five for another town in the same pool. The replacement is a
+#                  comparison and the replaced town drops to the reserves.
+#   user_removal   takes one comparison out. Nothing takes its place and it is not a reserve; the
+#                  case is listed with one comparison fewer, and the town is recorded under the
+#                  case's `removed` list with this reason. At least 3 comparisons must stay.
+#
+# Overrides are applied first, then removals. Nothing is hidden: every town still gets its pool
+# check (more than 3x the case's population shows as a warning in derived/economics/comparisons.yaml).
+#
+# Never edit derived/economics/comparisons.yaml by hand; add a decision here and rerun the matcher.
+# Checked by econ.decisions.validate (tests/test_decisions.py).
+#
+# Plymouth's first decision (Ludlow in for Londonderry) is kept as it was made, then undone by the
+# removal below it. It is kept on purpose: without it, Londonderry (the fourth-nearest town) would
+# come back into Plymouth's list, and the user said it stays out.
+schema_version: "1.0"
+decisions:
+  - case: town/plymouth
+    selection: user_override
+    entity: town/ludlow
+    replaces: town/londonderry
+    reason: >-
+      The user chose Ludlow in place of Londonderry to capture the ski-town boom. This is a
+      deliberate choice, not a best-match one: Ludlow was a reserve, and its
+      population is more than 3 times Plymouth's in 2000 and 2020, which the pool check keeps as a
+      warning.
+    decided_by: user
+    decided_on: "2026-12-05"
+  - case: town/plymouth
+    selection: user_removal
+    entity: town/ludlow
+    reason: >-
+      The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: "2026-12-05"
+  - case: town/granville
+    selection: user_removal
+    entity: town/bethel
+    reason: >-
+      The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: "2026-12-05"

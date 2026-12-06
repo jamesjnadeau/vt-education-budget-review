@@ -4,6 +4,7 @@ import PostHog from '../components/posthog.astro';
 import { getCollection } from 'astro:content';
 import { cfBeaconToken } from '../lib/analytics.ts';
 import { suggestEdit } from '../lib/suggest-edit.ts';
+import { economicsPublished } from '../lib/economics.ts';
 import { CONFIG } from '../../../tools/src/config.ts';
 
 interface Props {
@@ -86,6 +87,7 @@ const modelingNav = [
               {modelingNav.map(([href, label]) => <a href={`${base}${href}`}>{label}</a>)}
             </div>
           </details>
+          {economicsPublished && <a href={`${base}/economics/`}>Economics</a>}
           <a href={`${base}/explanations/`}>Explanations</a>
           <a href={`${base}/faq/`}>FAQ</a>
           <a href={`${base}/who-made-this/`}>Who made this</a>
@@ -129,6 +131,7 @@ const modelingNav = [
           <div class="footer-col">
             <h2>This project</h2>
             <ul>
+              {economicsPublished && <li><a href={`${base}/economics/`}>Economics</a></li>}
               <li><a href={`${base}/explanations/`}>Explanations</a></li>
               <li><a href={`${base}/faq/`}>FAQ</a></li>
               <li><a href={`${base}/changelog/`}>What changed</a></li>

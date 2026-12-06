@@ -1,0 +1,31 @@
+schema_version: "1.0"
+fiscal_year: 2010
+source: {tax_department: null, aoe_spending: null}
+statewide_base: {homestead_rate: 0.87, nonresidential_rate: 1.36, property_yield: null, source_page: 76, sentence: x, note: null}
+towns:
+  - entity: town/alpha
+    homestead_rate: 1.5082
+    nonresidential_rate: 1.3988
+    cla: 0.9198
+    equalized_grand_list: 2134900
+    effective_homestead_rate: 1.3872
+    effective_nonresidential_rate: 1.2866
+    active_tif: false
+    spending_per_equalized_pupil: 15247.83
+    statewide_base_rate: 0.87
+  - entity: town/beta
+    homestead_rate: 1.06
+    nonresidential_rate: 1.24
+    cla: 1.07
+    equalized_grand_list: 876100
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 0.87
+    read_by_eye: true
+not_published:
+  - field: spending_per_equalized_pupil
+    scope: towns
+    entities: [town/beta]
+    reason: The AOE workbook has no row for this town's district.

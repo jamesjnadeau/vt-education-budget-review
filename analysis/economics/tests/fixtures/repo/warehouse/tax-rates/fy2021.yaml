@@ -1,0 +1,7 @@
+fiscal_year: 2021
+source: intake/tax-rates/fy2021/x.xlsx
+sha256: 0000000000000000000000000000000000000000000000000000000000000000
+towns:
+  - {town: Alpha, school_code: "001", cla: 1.01, district_rate: null, homestead_rate: 1.7, nonhomestead_rate: 1.5}
+  - {town: Mount Holly, school_code: "002", cla: 0.9, district_rate: null, homestead_rate: 1.6, nonhomestead_rate: 1.4}
+  - {town: Warren Gore, school_code: "003", cla: 0.9, district_rate: null, homestead_rate: 1.6, nonhomestead_rate: 1.4}

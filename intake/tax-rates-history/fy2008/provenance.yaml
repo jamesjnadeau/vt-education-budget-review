@@ -1,0 +1,38 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2008
+artifacts:
+  - file: 2008_Annual_Report.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2008%20Annual%20Report.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 7bcf7f77e4f6d62520f567291c53e9cab99830ff16ba5a65e049172de2ebac03
+    bytes: 5903627
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2008 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2008 rates (the report file year is the fiscal year: it shows the 2007
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The PDF is page scans with no text layer; the tables are
+      read from rendered page images (see read-by-eye.yaml beside it).
+  - file: edu-data-cost-effectiveness-comparison-fy2008.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-data-cost-effectiveness-comparison-fy2008.xlsx
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: d09999f0a383a38f2a57390ac5da0719dd7eed78226ba7bd6f4997e22a6143e7
+    bytes: 92996
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: Vermont Agency of Education
+    title: "FY2008 Cost-Effectiveness Comparison (Fin Data sheet)"
+    document_page: https://education.vermont.gov/accountability-data/financial-reports/school-comparison-for-cost-effectiveness
+    note: >-
+      Agency of Education workbook; used ONLY for education spending per equalized pupil (the
+      Tax Department does not publish it). Its tax-rate and CLA columns are not read: the Tax
+      Department report beside it is the source for those.

@@ -1,0 +1,3 @@
+{"schema_version":"1.0","entity_type":"town","synced_from":"fixture","records":[
+ {"slug":"town/alpha","name":"ALPHA"},{"slug":"town/beta","name":"BETA"},{"slug":"town/mt-holly","name":"MT HOLLY"},
+ {"slug":"town/gamma","name":"GAMMA"},{"slug":"town/delta","name":"DELTA"}]}

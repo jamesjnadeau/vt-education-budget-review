@@ -1,0 +1,24 @@
+schema_version: "1.0"
+cases:
+  - town: town/alpha
+    school: Alpha School
+    closure_vote: {year: 2009, citation: {url: "https://example.org/a", title: t, page: "1", retrieved: "2026-12-05"}}
+    last_year_open: 2009-10
+    merger: {vote: {year: 2017, date: "2017-04-18", citation: {url: "https://example.org/m", title: t, page: "1", retrieved: "2026-12-05"}}, effective_fy: 2019, citation: {url: "https://example.org/m", title: t, page: "1", retrieved: "2026-12-05"}}
+    status: proposed
+    notes: n
+  - town: town/gamma
+    joined_with: [town/delta]
+    label: Gamma-Delta
+    school: Joint School
+    closure_vote: {year: 2010, citation: {url: "https://example.org/g", title: t, page: "1", retrieved: "2026-12-05"}}
+    last_year_open: 2008-09
+    merger: null
+    status: approved
+    notes: null
+recent_closures:
+  - town: town/beta
+    school: Beta School
+    year: 2024
+    citation: {url: "https://example.org/b", title: t, page: "1", retrieved: "2026-12-05"}
+    notes: n

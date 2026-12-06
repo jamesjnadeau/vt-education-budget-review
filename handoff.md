@@ -19,6 +19,14 @@ golden fixtures pass, and none is marked as a known disagreement.
 
 ## Done since the 2026-10-22 handoff
 
+- **Economics section built, on branch `feat/economics-section`** (2026-12-05). Numbers-only pages under
+  `/economics/` on three towns that closed their school: Plymouth, Morgan and Granville-Hancock (one
+  combined case), each beside four or five named comparison towns (Ludlow and Bethel were removed from two lists at the user's request, 2026-12-05, and not replaced). Pipeline: TypeScript importers (Census,
+  ZIP Code Business Patterns, Labor Department, Secretary of State, Tax Department history) write
+  `warehouse/`; Python in `analysis/economics/` writes `derived/economics/`; the site renders it.
+  The pages stay hidden unless three approved, complete cases exist. Start at
+  [docs/economics/series-method.md](docs/economics/series-method.md) and
+  [docs/economics/README.md](docs/economics/README.md). Open items are listed there.
 - **Act 127 transition committed** (`88c0748`). Parameters `tax.transition.phase_out_share`
   (0.8) and `tax.transition.rate_floor` (1.00) are in fy2025–fy2027 with citations, and the
   statute snapshots are in `model/statute/2026-10-22/`. Addison Central's `known_disagreement`

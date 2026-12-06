@@ -1,0 +1,1906 @@
+# Proposed comparison towns for each closure case (derived; do not hand-edit).
+#
+# Written by `uv run econ match` (analysis/economics/src/econ/match.py) from the 2000 decennial
+# census, registry/school-closures.yaml, the AOE enrollment file and the user's decisions (overrides
+# and removals) in analysis/economics/src/econ/data/town-decisions.yaml. Inputs and output are pinned
+# in provenance.yaml beside this file. The method is in `method` below; `pool_checks` shows which
+# towns are more than three times bigger or smaller than the case, user overrides included. `removed`
+# lists the towns the user took out of a case's comparisons; they are not replaced.
+schema_version: '1.0'
+method:
+  algorithm: economics/comparison-towns
+  algorithm_version: 1.2.0
+  feature_year: 2000
+  features:
+  - log_total
+  - under18_share
+  - age65plus_share
+  - log_median_hh_income
+  feature_notes:
+    log_total: natural log of the 2000 decennial population (SF1)
+    under18_share: (under 5 + 5 to 17) / total population, 2000 SF1
+    age65plus_share: 65 and over / total population, 2000 SF1
+    log_median_hh_income: natural log of 1999 median household income, 2000 SF3
+  standardization:
+    population: every Vermont town with all four features in the 2000 census, closure towns included
+    n: 250
+    ddof: 0
+    mean:
+      log_total: 7.170071007663795
+      under18_share: 0.24880254483851996
+      age65plus_share: 0.12849205636071542
+      log_median_hh_income: 10.57587475148213
+    std:
+      log_total: 1.1890515380801332
+      under18_share: 0.03312241488494987
+      age65plus_share: 0.04334962408250095
+      log_median_hh_income: 0.2257264629331423
+  distance: Euclidean distance between z-score vectors, equal weights
+  comparisons_per_case: 5
+  reserves_per_case: 5
+  k_min: 3
+  tie_break: entity slug, ascending
+  pool_rule: towns in the case's county or a county that borders it
+  pool_exclusions:
+  - every town in a closure case in registry/school-closures.yaml (any status, joined towns included)
+  - every town in recent_closures
+  - a town with no complete 2000 features
+  - a town with no elementary enrollment (kindergarten to grade 6) in some school year of the case window, from
+    the AOE October 1 count
+  window_rule: closure vote year to the year before the merger took effect, or to the latest year on file when there
+    is no merger; school years are keyed by the year they end in
+  school_evidence:
+    kind: aoe_enrollment_by_school
+    file: intake/aoe-enrollment/2026-dashboard/Vermont-Education-Dashboard-Enrollment-2004-2026.csv
+    sha256: 1fbb59f8446783455d3c138e4aad6c855592051d17238dff075493a587323904
+    collection: DC#06_FALL_ADM_Official
+    definition: 'kindergarten (full and part time) plus grades 1 to 6 headcount of the school(s) placed in the town,
+      every school year of the window. A school is placed by derived/school-municipality (a point in a town boundary)
+      or by a town plan listed in analysis/economics/src/econ/data/school-placements.yaml. A school with neither
+      is matched to a town by name only, which is not evidence: the town stays in the pool and school_evidence is
+      null.'
+  decisions:
+    file: analysis/economics/src/econ/data/town-decisions.yaml
+    sha256: 1089d3fcf5f40b7fc3709d315c11e3c07ac500a9d7d64401284b6bf6b9868bd8
+    applied: 3
+    rule: 'a user override brings one pool town in as a comparison and moves the town it replaces to the reserves;
+      the swapped-in town keeps its own distance rank and still gets its pool check. A user removal then takes one
+      comparison out: no town takes its place, it is not a reserve, and it is listed in the case''s `removed` with
+      its reason and the pool check it had. At least k_min comparisons must stay'
+  pool_check_factor: 3
+  county_adjacency:
+    file: analysis/economics/src/econ/data/vt-county-adjacency.yaml
+cases:
+- case_id: town/plymouth
+  label: Plymouth
+  towns:
+  - town/plymouth
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
+  window:
+    first_year: 2009
+    last_year: 2018
+  counties:
+  - Windsor
+  pool_counties:
+  - Addison
+  - Bennington
+  - Orange
+  - Rutland
+  - Windham
+  - Windsor
+  features:
+    total: 555
+    under18_share: 0.18018
+    age65plus_share: 0.196396
+    median_hh_income: 43438.0
+    z:
+      log_total: -0.715783
+      under18_share: -2.07178
+      age65plus_share: 1.566434
+      log_median_hh_income: 0.457258
+  income_method: census_2000_sf3_median
+  components:
+  - entity: town/plymouth
+    total: 555
+    under18: 100
+    age65plus: 109
+    households: 271
+    median_hh_income: 43438.0
+  pool_size: 98
+  pool_exclusions:
+  - entity: town/andover
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/athens
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/baltimore
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/bridgewater
+    reason: 'no elementary enrollment found in the town in 2016-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/brookline
+    reason: 'no elementary enrollment found in the town in 2011-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/corinth
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/danby
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/glastenbury
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/goshen
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/granville
+    reason: closure case (Granville-Hancock)
+  - entity: town/hancock
+    reason: closure case (Granville-Hancock)
+  - entity: town/hubbardton
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/ira
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/landgrove
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/leicester
+    reason: 'no elementary enrollment found in the town in 2018 (AOE October 1 count, kindergarten to grade 6: no
+      school placed in the town or named for it had pupils)'
+  - entity: town/mendon
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/mt-tabor
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/panton
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/peru
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/pittsfield
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/ripton
+    reason: recent closure (2019 or later, listed on the overview only)
+  - entity: town/rupert
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/sandgate
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/searsburg
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/somerset
+    reason: no complete 2000 census features (population, age bands, median income)
+  - entity: town/stratton
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/sudbury
+    reason: 'no elementary enrollment found in the town in 2018 (AOE October 1 count, kindergarten to grade 6: no
+      school placed in the town or named for it had pupils)'
+  - entity: town/vershire
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/waltham
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/west-haven
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/weston
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/whitingham
+    reason: 'no elementary enrollment found in the town in 2014-2016 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/winhall
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  comparisons:
+  - rank: 1
+    entity: town/grafton
+    distance: 0.382581
+    features:
+      total: 649
+      under18_share: 0.181818
+      age65plus_share: 0.181818
+      median_hh_income: 42313.0
+    z:
+      log_total: -0.584195
+      under18_share: -2.022327
+      age65plus_share: 1.23014
+      log_median_hh_income: 0.34101
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS120
+        school: school/grafton-elementary-school
+        name_as_published: Grafton Elementary School
+        building_municipality: town/grafton
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 78
+        2010: 76
+        2011: 72
+        2012: 84
+        2013: 83
+        2014: 84
+        2015: 89
+        2016: 91
+        2017: 91
+        2018: 77
+    school_evidence_note: null
+  - rank: 2
+    entity: town/windham
+    distance: 0.922748
+    features:
+      total: 328
+      under18_share: 0.192073
+      age65plus_share: 0.222561
+      median_hh_income: 39659.0
+    z:
+      log_total: -1.158114
+      under18_share: -1.712719
+      age65plus_share: 2.170005
+      log_median_hh_income: 0.054041
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS347
+        school: school/windham-elementary-school
+        name_as_published: WINDHAM ELEMENTARY SCHOOL
+        building_municipality: town/windham
+        placement_basis: town_plan
+        documents:
+        - title: Windham Town Plan (September 9, 2008), Chapter III, Community Facilities and Services
+          url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_MunicipalPlan_2008.pdf
+          page: '14'
+          statement: Lists Windham Elementary School as located on Windham Hill Road.
+          retrieved: '2026-12-05'
+          sha256: f25a51e6982d3ad635890516ba300a8ae50465e4ddcf707d5cf09feb1f2363a7
+        - title: Windham Town Plan (January 2015), Chapter III, Community Utilities, Facilities and Services
+          url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_Adopted_MunicipalPlan_January_2015.pdf
+          page: '21'
+          statement: Windham Elementary School is on Windham Hill Road and serves pre-kindergarten through grade
+            6.
+          retrieved: '2026-12-05'
+          sha256: 0bf6d12fdd2c39be6248e9b86667646aa662ecd0bf30d835b9318b9ede1796e3
+        - title: Windham Town Plan 2020 (adopted by the Selectboard 16 December 2019), Chapter III
+          url: https://outside.vermont.gov/agency/ACCD/bylaws/Bylaws%20and%20Plans%20Approved/Windham_Adopted_MunicipalPlan_January_2020.pdf
+          page: 19-20
+          statement: Windham Elementary School is on Windham Hill Road, pre-kindergarten through grade 6.
+          retrieved: '2026-12-05'
+          sha256: d8ac6f955e6763ee124098ab35710dbfae77ec4e3a5930e2f6faeab344e6ccc5
+      elementary_enrollment:
+        2009: 21
+        2010: 15
+        2011: 16
+        2012: 13
+        2013: 14
+        2014: 15
+        2015: 19
+        2016: 16
+        2017: 14
+        2018: 15
+    school_evidence_note: null
+  - rank: 3
+    entity: town/cavendish
+    distance: 1.569374
+    features:
+      total: 1470
+      under18_share: 0.206803
+      age65plus_share: 0.178912
+      median_hh_income: 34727.0
+    z:
+      log_total: 0.103399
+      under18_share: -1.268018
+      age65plus_share: 1.16309
+      log_median_hh_income: -0.534284
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS063
+        school: school/cavendish-town-elementary-school
+        name_as_published: Cavendish Town Elementary School
+        building_municipality: town/cavendish
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 110
+        2010: 115
+        2011: 109
+        2012: 103
+        2013: 97
+        2014: 93
+        2015: 99
+        2016: 99
+        2017: 100
+        2018: 90
+    school_evidence_note: null
+  - rank: 5
+    entity: town/rochester
+    distance: 1.681361
+    features:
+      total: 1171
+      under18_share: 0.221178
+      age65plus_share: 0.17848
+      median_hh_income: 35820.0
+    z:
+      log_total: -0.08785
+      under18_share: -0.833999
+      age65plus_share: 1.153133
+      log_median_hh_income: -0.396999
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS247
+        school: school/rochester-elementary-school
+        name_as_published: Rochester School
+        building_municipality: town/rochester
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 69
+        2010: 87
+        2011: 71
+        2012: 69
+        2013: 69
+        2014: 71
+        2015: 65
+        2016: 76
+        2017: 69
+        2018: 77
+    school_evidence_note: null
+  reserves:
+  - rank: 4
+    entity: town/londonderry
+    distance: 1.663805
+    features:
+      total: 1709
+      under18_share: 0.218841
+      age65plus_share: 0.165594
+      median_hh_income: 42669.0
+    z:
+      log_total: 0.230093
+      under18_share: -0.904557
+      age65plus_share: 0.855875
+      log_median_hh_income: 0.378127
+    selection: distance
+    displaced_by: town/ludlow
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS111
+        school: school/flood-brook-school
+        name_as_published: Flood Brook School
+        building_municipality: town/londonderry
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 216
+        2010: 204
+        2011: 193
+        2012: 199
+        2013: 201
+        2014: 214
+        2015: 209
+        2016: 210
+        2017: 224
+        2018: 228
+    school_evidence_note: null
+  - rank: 7
+    entity: town/sunderland
+    distance: 1.726703
+    features:
+      total: 850
+      under18_share: 0.234118
+      age65plus_share: 0.182353
+      median_hh_income: 40500.0
+    z:
+      log_total: -0.357289
+      under18_share: -0.443352
+      age65plus_share: 1.242476
+      log_median_hh_income: 0.147003
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS293
+        school: school/sunderland-elementary-school
+        name_as_published: Sunderland Elementary School
+        building_municipality: town/sunderland
+        placement_basis: town_plan
+        documents:
+        - title: Sunderland Town Plan (2015), Public Utilities, Facilities and Services, Schools
+          url: https://www.sunderlandvt.org/wp-content/uploads/2011/03/2015-Sunderland-Town-Plan-With-Maps.pdf
+          page: '32'
+          statement: The town opened its elementary school in 1969 and operates it for kindergarten through grade
+            6.
+          retrieved: '2026-12-05'
+          sha256: 5213c563d35f7de035c2ad4b64dfccc488ec3455c781cea43ca7e930698466e3
+        - title: Sunderland Municipal Plan (adopted by the Selectboard 20 August 2018), Schools
+          url: https://sunderlandvt.org/wp-content/uploads/2018/08/SUNDERLAND-TOWN-PLAN-Adopted-Aug-20-2018.pdf
+          page: '33'
+          statement: The town operates the elementary school for kindergarten through grade 6.
+          retrieved: '2026-12-05'
+          sha256: a159edb438a8eb30d7efa04dede82f8a628b98a7a17ef449b694ecb6cd6bb533
+      elementary_enrollment:
+        2009: 46
+        2010: 47
+        2011: 62
+        2012: 64
+        2013: 62
+        2014: 65
+        2015: 76
+        2016: 82
+        2017: 86
+        2018: 87
+    school_evidence_note: null
+  - rank: 8
+    entity: town/woodstock
+    distance: 1.732377
+    features:
+      total: 3232
+      under18_share: 0.206683
+      age65plus_share: 0.188428
+      median_hh_income: 47143.0
+    z:
+      log_total: 0.765976
+      under18_share: -1.271628
+      age65plus_share: 1.382622
+      log_median_hh_income: 0.819869
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS355
+        school: school/woodstock-elementary-school
+        name_as_published: Woodstock Elementary School
+        building_municipality: town/woodstock
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 198
+        2010: 196
+        2011: 180
+        2012: 178
+        2013: 177
+        2014: 171
+        2015: 175
+        2016: 168
+        2017: 156
+        2018: 158
+    school_evidence_note: null
+  - rank: 9
+    entity: town/weathersfield
+    distance: 1.742161
+    features:
+      total: 2788
+      under18_share: 0.205524
+      age65plus_share: 0.163199
+      median_hh_income: 42057.0
+    z:
+      log_total: 0.641695
+      under18_share: -1.306634
+      age65plus_share: 0.800638
+      log_median_hh_income: 0.314125
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS407
+        school: school/weathersfield-school
+        name_as_published: Weathersfield School
+        building_municipality: town/weathersfield
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 177
+        2010: 170
+        2011: 162
+        2012: 166
+        2013: 178
+        2014: 183
+        2015: 158
+        2016: 155
+        2017: 164
+        2018: 171
+    school_evidence_note: null
+  - rank: 10
+    entity: town/stockbridge
+    distance: 1.832867
+    features:
+      total: 674
+      under18_share: 0.227003
+      age65plus_share: 0.155786
+      median_hh_income: 37292.0
+    z:
+      log_total: -0.552407
+      under18_share: -0.658152
+      age65plus_share: 0.629632
+      log_median_hh_income: -0.218586
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS285
+        school: school/stockbridge-central-school
+        name_as_published: Stockbridge Central School
+        building_municipality: town/stockbridge
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 68
+        2010: 60
+        2011: 53
+        2012: 45
+        2013: 49
+        2014: 50
+        2015: 52
+        2016: 42
+        2017: 41
+        2018: 42
+    school_evidence_note: null
+  removed:
+  - rank: 6
+    entity: town/ludlow
+    distance: 1.709988
+    selection: user_removal
+    picked_by: user_override
+    replaces: town/londonderry
+    reason: The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: '2026-12-05'
+    pool_check:
+      warning: true
+      total_2000: 2449
+      ratio_2000: 4.412613
+      within_factor_3_2000: false
+      total_2020: 2172
+      ratio_2020: 3.388456
+      within_factor_3_2020: false
+  pool_checks:
+    factor: 3
+    case:
+      total_2000: 555
+      total_2020: 641
+    towns:
+    - entity: town/grafton
+      group: comparison
+      total_2000: 649
+      ratio_2000: 1.169369
+      within_factor_3_2000: true
+      total_2020: 645
+      ratio_2020: 1.00624
+      within_factor_3_2020: true
+    - entity: town/windham
+      group: comparison
+      total_2000: 328
+      ratio_2000: 0.590991
+      within_factor_3_2000: true
+      total_2020: 449
+      ratio_2020: 0.700468
+      within_factor_3_2020: true
+    - entity: town/cavendish
+      group: comparison
+      total_2000: 1470
+      ratio_2000: 2.648649
+      within_factor_3_2000: true
+      total_2020: 1392
+      ratio_2020: 2.171607
+      within_factor_3_2020: true
+    - entity: town/rochester
+      group: comparison
+      total_2000: 1171
+      ratio_2000: 2.10991
+      within_factor_3_2000: true
+      total_2020: 1099
+      ratio_2020: 1.714509
+      within_factor_3_2020: true
+    - entity: town/londonderry
+      group: reserve
+      total_2000: 1709
+      ratio_2000: 3.079279
+      within_factor_3_2000: false
+      total_2020: 1919
+      ratio_2020: 2.99376
+      within_factor_3_2020: true
+    - entity: town/sunderland
+      group: reserve
+      total_2000: 850
+      ratio_2000: 1.531532
+      within_factor_3_2000: true
+      total_2020: 1056
+      ratio_2020: 1.647426
+      within_factor_3_2020: true
+    - entity: town/woodstock
+      group: reserve
+      total_2000: 3232
+      ratio_2000: 5.823423
+      within_factor_3_2000: false
+      total_2020: 3005
+      ratio_2020: 4.687988
+      within_factor_3_2020: false
+    - entity: town/weathersfield
+      group: reserve
+      total_2000: 2788
+      ratio_2000: 5.023423
+      within_factor_3_2000: false
+      total_2020: 2842
+      ratio_2020: 4.433697
+      within_factor_3_2020: false
+    - entity: town/stockbridge
+      group: reserve
+      total_2000: 674
+      ratio_2000: 1.214414
+      within_factor_3_2000: true
+      total_2020: 718
+      ratio_2020: 1.120125
+      within_factor_3_2020: true
+    warnings:
+    - town/londonderry
+    - town/weathersfield
+    - town/woodstock
+- case_id: town/morgan
+  label: Morgan
+  towns:
+  - town/morgan
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
+  window:
+    first_year: 2012
+    last_year: 2026
+  counties:
+  - Orleans
+  pool_counties:
+  - Caledonia
+  - Essex
+  - Franklin
+  - Lamoille
+  - Orleans
+  features:
+    total: 669
+    under18_share: 0.294469
+    age65plus_share: 0.112108
+    median_hh_income: 37292.0
+    z:
+      log_total: -0.55867
+      under18_share: 1.378728
+      age65plus_share: -0.37796
+      log_median_hh_income: -0.218586
+  income_method: census_2000_sf3_median
+  components:
+  - entity: town/morgan
+    total: 669
+    under18: 197
+    age65plus: 75
+    households: 279
+    median_hh_income: 37292.0
+  pool_size: 53
+  pool_exclusions:
+  - entity: town/averill
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/averys-gore
+    reason: no complete 2000 census features (population, age bands, median income)
+  - entity: town/belvidere
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/bloomfield
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/brunswick
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/east-haven
+    reason: 'no elementary enrollment found in the town in 2013-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/fairfax
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/ferdinand
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/granby
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/groton
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/guildhall
+    reason: closure case (Guildhall, dropped from the study)
+  - entity: town/holland
+    reason: recent closure (2019 or later, listed on the overview only)
+  - entity: town/kirby
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/lemington
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/lewis
+    reason: no complete 2000 census features (population, age bands, median income)
+  - entity: town/maidstone
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/norton
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/ryegate
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/st-albans-town
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/stannard
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/victory
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/warners-grant
+    reason: no complete 2000 census features (population, age bands, median income)
+  - entity: town/westfield
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/westmore
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/wheelock
+    reason: 'no elementary enrollment found in the town in 2012-2026 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  comparisons:
+  - rank: 1
+    entity: town/sutton
+    distance: 0.369022
+    features:
+      total: 1001
+      under18_share: 0.297702
+      age65plus_share: 0.115884
+      median_hh_income: 36750.0
+    z:
+      log_total: -0.219769
+      under18_share: 1.476334
+      age65plus_share: -0.290843
+      log_median_hh_income: -0.283446
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS294
+        school: school/sutton-village-school
+        name_as_published: Sutton Village School
+        building_municipality: town/sutton
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 88
+        2013: 91
+        2014: 81
+        2015: 82
+        2016: 74
+        2017: 75
+        2018: 74
+        2019: 70
+        2020: 66
+        2021: 64
+        2022: 72
+        2023: 91
+        2024: 84
+        2025: 81
+        2026: 82
+    school_evidence_note: null
+  - rank: 2
+    entity: town/walden
+    distance: 0.442448
+    features:
+      total: 782
+      under18_share: 0.285166
+      age65plus_share: 0.098465
+      median_hh_income: 37500.0
+    z:
+      log_total: -0.427413
+      under18_share: 1.097858
+      age65plus_share: -0.692661
+      log_median_hh_income: -0.193945
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS316
+        school: school/walden-school
+        name_as_published: Walden School
+        building_municipality: town/walden
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 66
+        2013: 77
+        2014: 67
+        2015: 61
+        2016: 65
+        2017: 67
+        2018: 48
+        2019: 54
+        2020: 51
+        2021: 48
+        2022: 52
+        2023: 49
+        2024: 48
+        2025: 44
+        2026: 42
+    school_evidence_note: null
+  - rank: 3
+    entity: town/irasburg
+    distance: 0.54389
+    features:
+      total: 1077
+      under18_share: 0.283194
+      age65plus_share: 0.113278
+      median_hh_income: 36154.0
+    z:
+      log_total: -0.158224
+      under18_share: 1.038315
+      age65plus_share: -0.35097
+      log_median_hh_income: -0.355882
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS147
+        school: school/irasburg-village-school
+        name_as_published: Irasburg Village School
+        building_municipality: town/irasburg
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 104
+        2013: 98
+        2014: 103
+        2015: 96
+        2016: 106
+        2017: 92
+        2018: 92
+        2019: 95
+        2020: 106
+        2021: 86
+        2022: 92
+        2023: 86
+        2024: 69
+        2025: 73
+        2026: 97
+    school_evidence_note: null
+  - rank: 4
+    entity: town/waterville
+    distance: 0.562343
+    features:
+      total: 697
+      under18_share: 0.27977
+      age65plus_share: 0.101865
+      median_hh_income: 39453.0
+    z:
+      log_total: -0.524187
+      under18_share: 0.934953
+      age65plus_share: -0.614236
+      log_median_hh_income: 0.030969
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS325
+        school: school/waterville-elementary-school
+        name_as_published: Waterville Elementary School
+        building_municipality: town/waterville
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 77
+        2013: 78
+        2014: 81
+        2015: 76
+        2016: 77
+        2017: 77
+        2018: 81
+        2019: 78
+        2020: 75
+        2021: 62
+        2022: 67
+        2023: 70
+        2024: 67
+        2025: 71
+        2026: 63
+    school_evidence_note: null
+  - rank: 5
+    entity: town/franklin
+    distance: 0.618471
+    features:
+      total: 1268
+      under18_share: 0.295741
+      age65plus_share: 0.111199
+      median_hh_income: 39926.0
+    z:
+      log_total: -0.02092
+      under18_share: 1.41713
+      age65plus_share: -0.398927
+      log_median_hh_income: 0.083766
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS115
+        school: school/franklin-central-school
+        name_as_published: Franklin Central School
+        building_municipality: town/franklin
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 122
+        2013: 124
+        2014: 129
+        2015: 124
+        2016: 119
+        2017: 118
+        2018: 105
+        2019: 118
+        2020: 101
+        2021: 116
+        2022: 120
+        2023: 117
+        2024: 122
+        2025: 119
+        2026: 129
+    school_evidence_note: null
+  reserves:
+  - rank: 6
+    entity: town/berkshire
+    distance: 0.849811
+    features:
+      total: 1388
+      under18_share: 0.283862
+      age65plus_share: 0.090778
+      median_hh_income: 37059.0
+    z:
+      log_total: 0.055126
+      under18_share: 1.058471
+      age65plus_share: -0.869995
+      log_median_hh_income: -0.246352
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS032
+        school: school/berkshire-elementary-school
+        name_as_published: Berkshire Elementary School
+        building_municipality: town/berkshire
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 133
+        2013: 146
+        2014: 142
+        2015: 157
+        2016: 160
+        2017: 149
+        2018: 137
+        2019: 136
+        2020: 144
+        2021: 136
+        2022: 134
+        2023: 123
+        2024: 121
+        2025: 117
+        2026: 130
+    school_evidence_note: null
+  - rank: 7
+    entity: town/newark
+    distance: 0.916827
+    features:
+      total: 470
+      under18_share: 0.270213
+      age65plus_share: 0.114894
+      median_hh_income: 33611.0
+    z:
+      log_total: -0.855588
+      under18_share: 0.646397
+      age65plus_share: -0.313692
+      log_median_hh_income: -0.67899
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS201
+        school: school/newark-street-school
+        name_as_published: Newark School
+        building_municipality: town/newark
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 33
+        2013: 53
+        2014: 42
+        2015: 47
+        2016: 53
+        2017: 44
+        2018: 45
+        2019: 42
+        2020: 53
+        2021: 48
+        2022: 57
+        2023: 42
+        2024: 47
+        2025: 44
+        2026: 38
+    school_evidence_note: null
+  - rank: 8
+    entity: town/bakersfield
+    distance: 0.922479
+    features:
+      total: 1215
+      under18_share: 0.306996
+      age65plus_share: 0.087243
+      median_hh_income: 40417.0
+    z:
+      log_total: -0.056828
+      under18_share: 1.756917
+      age65plus_share: -0.951548
+      log_median_hh_income: 0.137915
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS015
+        school: school/bakersfield-school
+        name_as_published: Bakersfield School
+        building_municipality: town/bakersfield
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 117
+        2013: 111
+        2014: 109
+        2015: 99
+        2016: 97
+        2017: 95
+        2018: 89
+        2019: 98
+        2020: 97
+        2021: 99
+        2022: 99
+        2023: 94
+        2024: 97
+        2025: 96
+        2026: 85
+    school_evidence_note: null
+  - rank: 9
+    entity: town/coventry
+    distance: 1.066885
+    features:
+      total: 1014
+      under18_share: 0.268245
+      age65plus_share: 0.094675
+      median_hh_income: 33487.0
+    z:
+      log_total: -0.208917
+      under18_share: 0.586975
+      age65plus_share: -0.780111
+      log_median_hh_income: -0.695364
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS077
+        school: school/coventry-village-school
+        name_as_published: Coventry Village School
+        building_municipality: town/coventry
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 81
+        2013: 82
+        2014: 78
+        2015: 81
+        2016: 93
+        2017: 92
+        2018: 95
+        2019: 106
+        2020: 92
+        2021: 82
+        2022: 88
+        2023: 85
+        2024: 89
+        2025: 74
+        2026: 71
+    school_evidence_note: null
+  - rank: 10
+    entity: town/elmore
+    distance: 1.095661
+    features:
+      total: 849
+      under18_share: 0.297998
+      age65plus_share: 0.084806
+      median_hh_income: 45357.0
+    z:
+      log_total: -0.358279
+      under18_share: 1.485251
+      age65plus_share: -1.007769
+      log_median_hh_income: 0.648772
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2012
+        last_year: 2026
+      schools:
+      - ps_id: PS156
+        school: school/elmore-school
+        name_as_published: Elmore School
+        building_municipality: town/elmore
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2012: 22
+        2013: 18
+        2014: 20
+        2015: 20
+        2016: 22
+        2017: 17
+        2018: 14
+        2019: 13
+        2020: 17
+        2021: 15
+        2022: 18
+        2023: 17
+        2024: 12
+        2025: 15
+        2026: 14
+    school_evidence_note: null
+  removed: []
+  pool_checks:
+    factor: 3
+    case:
+      total_2000: 669
+      total_2020: 638
+    towns:
+    - entity: town/sutton
+      group: comparison
+      total_2000: 1001
+      ratio_2000: 1.496263
+      within_factor_3_2000: true
+      total_2020: 913
+      ratio_2020: 1.431034
+      within_factor_3_2020: true
+    - entity: town/walden
+      group: comparison
+      total_2000: 782
+      ratio_2000: 1.168909
+      within_factor_3_2000: true
+      total_2020: 956
+      ratio_2020: 1.498433
+      within_factor_3_2020: true
+    - entity: town/irasburg
+      group: comparison
+      total_2000: 1077
+      ratio_2000: 1.609865
+      within_factor_3_2000: true
+      total_2020: 1233
+      ratio_2020: 1.932602
+      within_factor_3_2020: true
+    - entity: town/waterville
+      group: comparison
+      total_2000: 697
+      ratio_2000: 1.041854
+      within_factor_3_2000: true
+      total_2020: 686
+      ratio_2020: 1.075235
+      within_factor_3_2020: true
+    - entity: town/franklin
+      group: comparison
+      total_2000: 1268
+      ratio_2000: 1.895366
+      within_factor_3_2000: true
+      total_2020: 1363
+      ratio_2020: 2.136364
+      within_factor_3_2020: true
+    - entity: town/berkshire
+      group: reserve
+      total_2000: 1388
+      ratio_2000: 2.074738
+      within_factor_3_2000: true
+      total_2020: 1547
+      ratio_2020: 2.424765
+      within_factor_3_2020: true
+    - entity: town/newark
+      group: reserve
+      total_2000: 470
+      ratio_2000: 0.702541
+      within_factor_3_2000: true
+      total_2020: 584
+      ratio_2020: 0.915361
+      within_factor_3_2020: true
+    - entity: town/bakersfield
+      group: reserve
+      total_2000: 1215
+      ratio_2000: 1.816143
+      within_factor_3_2000: true
+      total_2020: 1273
+      ratio_2020: 1.995298
+      within_factor_3_2020: true
+    - entity: town/coventry
+      group: reserve
+      total_2000: 1014
+      ratio_2000: 1.515695
+      within_factor_3_2000: true
+      total_2020: 1100
+      ratio_2020: 1.724138
+      within_factor_3_2020: true
+    - entity: town/elmore
+      group: reserve
+      total_2000: 849
+      ratio_2000: 1.269058
+      within_factor_3_2000: true
+      total_2020: 886
+      ratio_2020: 1.388715
+      within_factor_3_2020: true
+    warnings: []
+- case_id: town/granville
+  label: Granville-Hancock
+  towns:
+  - town/granville
+  - town/hancock
+  status: approved
+  approved_by: user
+  approved_on: '2026-12-05'
+  window:
+    first_year: 2009
+    last_year: 2018
+  counties:
+  - Addison
+  pool_counties:
+  - Addison
+  - Chittenden
+  - Orange
+  - Rutland
+  - Washington
+  - Windsor
+  features:
+    total: 685
+    under18_share: 0.224818
+    age65plus_share: 0.137226
+    median_hh_income: 30964.6
+    z:
+      log_total: -0.538793
+      under18_share: -0.724133
+      age65plus_share: 0.201483
+      log_median_hh_income: -1.0423
+  income_method: 'household-weighted mean of the towns'' 2000 SF3 median household incomes. An approximation: medians
+    cannot be summed. The combined median will come from the summed income brackets later. A town''s households
+    are taken as its 2000 housing units minus its seasonal-use vacant units.'
+  components:
+  - entity: town/granville
+    total: 303
+    under18: 74
+    age65plus: 35
+    households: 137
+    median_hh_income: 32679.0
+  - entity: town/hancock
+    total: 382
+    under18: 80
+    age65plus: 59
+    households: 170
+    median_hh_income: 29583.0
+  pool_size: 104
+  pool_exclusions:
+  - entity: town/andover
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/baltimore
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/bridgewater
+    reason: 'no elementary enrollment found in the town in 2016-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/buels-gore
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/corinth
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/danby
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/goshen
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/hubbardton
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/ira
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/leicester
+    reason: 'no elementary enrollment found in the town in 2018 (AOE October 1 count, kindergarten to grade 6: no
+      school placed in the town or named for it had pupils)'
+  - entity: town/mendon
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/mt-tabor
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/panton
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/pittsfield
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/plainfield
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/plymouth
+    reason: closure case (Plymouth)
+  - entity: town/ripton
+    reason: recent closure (2019 or later, listed on the overview only)
+  - entity: town/roxbury
+    reason: recent closure (2019 or later, listed on the overview only)
+  - entity: town/st-george
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/sudbury
+    reason: 'no elementary enrollment found in the town in 2018 (AOE October 1 count, kindergarten to grade 6: no
+      school placed in the town or named for it had pupils)'
+  - entity: town/vershire
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/waltham
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/west-haven
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  - entity: town/weston
+    reason: 'no elementary enrollment found in the town in 2009-2018 (AOE October 1 count, kindergarten to grade
+      6: no school placed in the town or named for it had pupils)'
+  comparisons:
+  - rank: 1
+    entity: town/tinmouth
+    distance: 0.344717
+    features:
+      total: 567
+      under18_share: 0.220459
+      age65plus_share: 0.130511
+      median_hh_income: 32604.0
+    z:
+      log_total: -0.697793
+      under18_share: -0.855734
+      age65plus_share: 0.046584
+      log_median_hh_income: -0.813748
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS300
+        school: school/tinmouth-elementary-school
+        name_as_published: Tinmouth Elementary School
+        building_municipality: town/tinmouth
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 51
+        2010: 46
+        2011: 45
+        2012: 44
+        2013: 48
+        2014: 45
+        2015: 33
+        2016: 32
+        2017: 40
+        2018: 41
+    school_evidence_note: null
+  - rank: 2
+    entity: town/whiting
+    distance: 0.666499
+    features:
+      total: 380
+      under18_share: 0.234211
+      age65plus_share: 0.123684
+      median_hh_income: 31985.0
+    z:
+      log_total: -1.034354
+      under18_share: -0.440548
+      age65plus_share: -0.110909
+      log_median_hh_income: -0.898665
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS340
+        school: null
+        name_as_published: WHITING VILLAGE SCHOOL
+        building_municipality: town/whiting
+        placement_basis: town_plan
+        documents:
+        - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and
+            Childcare
+          url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+          page: '63'
+          statement: Whiting Elementary School (the Whiting Village School) is just south of the village, now part
+            of the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018. The
+            November 2017 draft of the same plan says preschool through grade 6.
+          retrieved: '2026-12-05'
+          sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+      - ps_id: PS412
+        school: school/whiting-sudbury-learning-academy
+        name_as_published: WHITING SUDBURY LEARNING ACADEMY
+        building_municipality: town/whiting
+        placement_basis: user_statement
+        source: user statement 2026-12-05
+        verified: false
+        shared_with:
+        - town/leicester
+        - town/sudbury
+        note: 'Partly confirmed, partly not. Consistent with the documents: AOE''s 2018 row (PS412, 113 pupils)
+          is the school that became Otter Creek Academy at Leicester, Sudbury and Whiting (PS418, 2019 on): same
+          supervisory union, name carried over, PS412 ends 2018-06-30 in the registry. The 2021 district report
+          lists Whiting Elementary School (the old Whiting Village School building, 87 South Main Street, Whiting)
+          as part of Otter Creek Academy. Whiting''s own town plan, adopted March 2018, says the Whiting school
+          taught pre-kindergarten to grade 2 then, so Whiting did have a school with elementary grades in the last
+          year of the Granville-Hancock window. Not confirmed: the school is not a Whiting school alone. PS412 is
+          one count for a three-town cluster (Leicester, Sudbury and Whiting), so the 2018 headcount of 113 is not
+          Whiting''s pupils. From 2018-19 the Whiting campus is pre-kindergarten only (VTDigger, 31 July 2018, a
+          news lead not held here) and the OVUUSD 2021 report calls it a preschool and private childcare collaboration;
+          kindergarten to grade 6 is taught in Leicester (and in Sudbury for grades 5-6 until 2020). AOE''s own
+          school list puts PS412 and PS418 at 31 Schoolhouse Road, Sudbury; NCES puts PS418 at 87 South Main Street,
+          Whiting; the district puts it at 68 Schoolhouse Road, Leicester. No document places the building, as AOE
+          counts it, in Whiting alone. Whiting kept K-6 only through 2017 (PS340 above).'
+        documents:
+        - title: Whiting Town Plan 2018-2026 (adopted by the Selectboard 28 March 2018), Chapter 13, Education and
+            Childcare
+          url: https://acrpc.org/wp-content/uploads/2021/03/WhitingPlan_Adopted2018_FINAL.pdf
+          page: '63'
+          statement: Whiting Elementary School (the Whiting Village School) is just south of the village, part of
+            the Otter Valley Unified Union School District, and teaches preschool through grade 2 in 2018.
+          retrieved: '2026-12-05'
+          sha256: 7c764b6ab67193d8d51dc6921e454f6ecf2a0d1eb4c1c2a158c81e70f341e18c
+        - title: Otter Valley Unified Union School District, Annual Report (January 2021), Otter Creek Academy at
+            Leicester and Whiting
+          url: https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/1344557/FINAL__with_Zoom_Mtg._Info__-_OVUUSD_Annual_Report__Jan._2021_.pdf
+          page: '23'
+          statement: Otter Creek Academy is a preschool to grade 6 school at two campuses for Leicester, Sudbury
+            and Whiting. The Whiting school hosts a private childcare and preschool collaboration for children from
+            infancy through age 4 (24 preschoolers); the Leicester campus teaches kindergarten to grade 6. The Sudbury
+            Country School campus closed and its grades 5-6 moved to Leicester Central School. The report's contact
+            list gives Whiting Elementary School at 87 South Main Street, Whiting.
+          retrieved: '2026-12-05'
+          sha256: c9bcf67e9d71daa05d1baa7811b7be0119e99dcabc606328e7ebf94049c91b80
+        - title: AOE school location list (Organization (002).xlsx), school years 2001-2022
+          url: https://education.vermont.gov/sites/aoe/files/documents/Organization%20(002).xlsx
+          page: Sheet 1, rows for PS340 (2001-2017), PS412 (2018), PS418 (2019-2022)
+          statement: Whiting Village School (PS340) is at 87 South Main Street, Whiting, through 2017. PS412 (Whiting
+            Sudbury Learning Academy, 2018) and PS418 (Otter Creek Academy, 2019 on) are listed at 31 Schoolhouse
+            Road, Sudbury, not in Whiting.
+          retrieved: '2026-12-05'
+          sha256: 1e2b403c75e813f0550392a45a7d14630e3a8bcd4af89a1506e8cfc965f1967e
+      elementary_enrollment:
+        2009: 27
+        2010: 28
+        2011: 29
+        2012: 30
+        2013: 37
+        2014: 33
+        2015: 31
+        2016: 31
+        2017: 28
+        2018: 92
+    school_evidence_note: null
+  - rank: 3
+    entity: town/stockbridge
+    distance: 0.930782
+    features:
+      total: 674
+      under18_share: 0.227003
+      age65plus_share: 0.155786
+      median_hh_income: 37292.0
+    z:
+      log_total: -0.552407
+      under18_share: -0.658152
+      age65plus_share: 0.629632
+      log_median_hh_income: -0.218586
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS285
+        school: school/stockbridge-central-school
+        name_as_published: Stockbridge Central School
+        building_municipality: town/stockbridge
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 68
+        2010: 60
+        2011: 53
+        2012: 45
+        2013: 49
+        2014: 50
+        2015: 52
+        2016: 42
+        2017: 41
+        2018: 42
+    school_evidence_note: null
+  - rank: 4
+    entity: town/middletown-springs
+    distance: 1.011048
+    features:
+      total: 823
+      under18_share: 0.249089
+      age65plus_share: 0.122722
+      median_hh_income: 35385.0
+    z:
+      log_total: -0.384436
+      under18_share: 0.008639
+      age65plus_share: -0.133111
+      log_median_hh_income: -0.451128
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS182
+        school: school/middletown-springs-elementary-school
+        name_as_published: Middletown Springs Elementary School
+        building_municipality: town/middletown-springs
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 52
+        2010: 57
+        2011: 61
+        2012: 59
+        2013: 60
+        2014: 62
+        2015: 62
+        2016: 61
+        2017: 62
+        2018: 59
+    school_evidence_note: null
+  reserves:
+  - rank: 6
+    entity: town/wells
+    distance: 1.207884
+    features:
+      total: 1121
+      under18_share: 0.222123
+      age65plus_share: 0.185549
+      median_hh_income: 32361.0
+    z:
+      log_total: -0.124548
+      under18_share: -0.80548
+      age65plus_share: 1.316195
+      log_median_hh_income: -0.84689
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS328
+        school: school/wells-village-school
+        name_as_published: Wells Village School
+        building_municipality: town/wells
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 78
+        2010: 68
+        2011: 72
+        2012: 72
+        2013: 75
+        2014: 70
+        2015: 78
+        2016: 69
+        2017: 77
+        2018: 75
+    school_evidence_note: null
+  - rank: 7
+    entity: town/rochester
+    distance: 1.239948
+    features:
+      total: 1171
+      under18_share: 0.221178
+      age65plus_share: 0.17848
+      median_hh_income: 35820.0
+    z:
+      log_total: -0.08785
+      under18_share: -0.833999
+      age65plus_share: 1.153133
+      log_median_hh_income: -0.396999
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS247
+        school: school/rochester-elementary-school
+        name_as_published: Rochester School
+        building_municipality: town/rochester
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 69
+        2010: 87
+        2011: 71
+        2012: 69
+        2013: 69
+        2014: 71
+        2015: 65
+        2016: 76
+        2017: 69
+        2018: 77
+    school_evidence_note: null
+  - rank: 8
+    entity: town/pawlet
+    distance: 1.264811
+    features:
+      total: 1394
+      under18_share: 0.248207
+      age65plus_share: 0.157819
+      median_hh_income: 36429.0
+    z:
+      log_total: 0.058754
+      under18_share: -0.017992
+      age65plus_share: 0.676526
+      log_median_hh_income: -0.322312
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS392
+        school: school/mettawee-community-school
+        name_as_published: Mettawee Community School
+        building_municipality: town/pawlet
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 184
+        2010: 171
+        2011: 163
+        2012: 164
+        2013: 165
+        2014: 156
+        2015: 172
+        2016: 158
+        2017: 167
+        2018: 157
+    school_evidence_note: null
+  - rank: 9
+    entity: town/braintree
+    distance: 1.295065
+    features:
+      total: 1194
+      under18_share: 0.252931
+      age65plus_share: 0.125628
+      median_hh_income: 37232.0
+    z:
+      log_total: -0.071491
+      under18_share: 0.124652
+      age65plus_share: -0.066066
+      log_median_hh_income: -0.22572
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS038
+        school: school/braintree-school
+        name_as_published: Braintree School
+        building_municipality: town/braintree
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 94
+        2010: 86
+        2011: 78
+        2012: 79
+        2013: 72
+        2014: 85
+        2015: 74
+        2016: 78
+        2017: 78
+        2018: 79
+    school_evidence_note: null
+  - rank: 10
+    entity: town/royalton
+    distance: 1.307034
+    features:
+      total: 2603
+      under18_share: 0.22282
+      age65plus_share: 0.108337
+      median_hh_income: 30943.0
+    z:
+      log_total: 0.583952
+      under18_share: -0.784445
+      age65plus_share: -0.464953
+      log_median_hh_income: -1.045392
+    selection: distance
+    school_evidence:
+      kind: aoe_enrollment_by_school
+      window:
+        first_year: 2009
+        last_year: 2018
+      schools:
+      - ps_id: PS274
+        school: school/south-royalton-elementary-school
+        name_as_published: South Royalton Elementary School
+        building_municipality: town/royalton
+        placement_basis: derived/school-municipality
+      elementary_enrollment:
+        2009: 158
+        2010: 162
+        2011: 152
+        2012: 151
+        2013: 148
+        2014: 165
+        2015: 165
+        2016: 175
+        2017: 181
+        2018: 159
+    school_evidence_note: null
+  removed:
+  - rank: 5
+    entity: town/bethel
+    distance: 1.205253
+    selection: user_removal
+    picked_by: distance
+    reason: The user asked for this town to be removed because it skews the charts too much.
+    decided_by: user
+    decided_on: '2026-12-05'
+    pool_check:
+      warning: false
+      total_2000: 1968
+      ratio_2000: 2.872993
+      within_factor_3_2000: true
+      total_2020: 1942
+      ratio_2020: 2.942424
+      within_factor_3_2020: true
+  pool_checks:
+    factor: 3
+    case:
+      total_2000: 685
+      total_2020: 660
+    towns:
+    - entity: town/tinmouth
+      group: comparison
+      total_2000: 567
+      ratio_2000: 0.827737
+      within_factor_3_2000: true
+      total_2020: 553
+      ratio_2020: 0.837879
+      within_factor_3_2020: true
+    - entity: town/whiting
+      group: comparison
+      total_2000: 380
+      ratio_2000: 0.554745
+      within_factor_3_2000: true
+      total_2020: 405
+      ratio_2020: 0.613636
+      within_factor_3_2020: true
+    - entity: town/stockbridge
+      group: comparison
+      total_2000: 674
+      ratio_2000: 0.983942
+      within_factor_3_2000: true
+      total_2020: 718
+      ratio_2020: 1.087879
+      within_factor_3_2020: true
+    - entity: town/middletown-springs
+      group: comparison
+      total_2000: 823
+      ratio_2000: 1.20146
+      within_factor_3_2000: true
+      total_2020: 794
+      ratio_2020: 1.20303
+      within_factor_3_2020: true
+    - entity: town/wells
+      group: reserve
+      total_2000: 1121
+      ratio_2000: 1.636496
+      within_factor_3_2000: true
+      total_2020: 1214
+      ratio_2020: 1.839394
+      within_factor_3_2020: true
+    - entity: town/rochester
+      group: reserve
+      total_2000: 1171
+      ratio_2000: 1.709489
+      within_factor_3_2000: true
+      total_2020: 1099
+      ratio_2020: 1.665152
+      within_factor_3_2020: true
+    - entity: town/pawlet
+      group: reserve
+      total_2000: 1394
+      ratio_2000: 2.035036
+      within_factor_3_2000: true
+      total_2020: 1424
+      ratio_2020: 2.157576
+      within_factor_3_2020: true
+    - entity: town/braintree
+      group: reserve
+      total_2000: 1194
+      ratio_2000: 1.743066
+      within_factor_3_2000: true
+      total_2020: 1207
+      ratio_2020: 1.828788
+      within_factor_3_2020: true
+    - entity: town/royalton
+      group: reserve
+      total_2000: 2603
+      ratio_2000: 3.8
+      within_factor_3_2000: false
+      total_2020: 2750
+      ratio_2020: 4.166667
+      within_factor_3_2020: false
+    warnings:
+    - town/royalton
