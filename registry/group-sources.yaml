@@ -18,6 +18,14 @@ documents:
     published_date: 2026-12-06
     retrieved_date: 2026-12-06
     retrieved_by: automated by the weekly tracker job (Claude Haiku); not read by a person
+  - id: link-discovery-2026-12-06
+    publisher: Vermont School Budgets (research notes)
+    title: Deep pages found by following menu links and searching, 2026-12-06
+    url: https://github.com/jamesjnadeau/vt-education-budget-review/blob/main/docs/trackers-weekly-job.md
+    published_date: 2026-12-06
+    retrieved_date: 2026-12-06
+    retrieved_by: Claude, at James Nadeau's request, with `npm run trackers:weekly -- links` and web search; pages opened by tools, not confirmed by a person
+    note: Added after group 4's first full run missed SVSU's Merger Study Group page, which is two clicks down a menu. Each entry's note says what the page is.
 groups:
   - group: 1
     sites:
@@ -93,6 +101,13 @@ groups:
         listed_by: weekly-tracker-job
         verified: false
         note: Found on https://grcsu.org/act-170-school-transformation/ by the weekly tracker job, 2026-12-06.
+      - url: https://www.rutlandcitypublicschools.org/board-of-school-commissioners
+        owner: Rutland City School District
+        districts:
+          - Rutland City School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Board page; links the Act 170 Merger Committee agenda.
   - group: 3
     sites:
       - url: https://www.trsu.org/
@@ -151,6 +166,13 @@ groups:
         listed_by: weekly-tracker-job
         verified: false
         note: Found on https://www.wswsu49.org/Meeting-Calendar/vermont-act-170 by the weekly tracker job, 2026-12-06.
+      - url: https://www.svsu.org/apps/pages/index.jsp?uREC_ID=4454727&type=d&pREC_ID=2782859
+        owner: Southwest Vermont Supervisory Union
+        districts:
+          - Sandgate School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: '"Merger Study Group - Act 170": posts minutes and agendas for Groups 3 and 4.'
   - group: 4
     sites:
       - url: https://www.svsu.org/
@@ -168,6 +190,16 @@ groups:
           - Southwest Vermont Technical Center
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.svsu.org/apps/pages/index.jsp?uREC_ID=4454727&type=d&pREC_ID=2782859
+        owner: Southwest Vermont Supervisory Union
+        districts:
+          - Arlington School District
+          - 'Mount Anthony Union High School District #14'
+          - North Bennington Graded School District
+          - Southwest Vermont Union Elementary School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: '"Merger Study Group - Act 170": posts minutes and agendas for Groups 3 and 4 (found under the Education Transformation menu; the home page does not link it).'
   - group: 5
     sites:
       - url: https://www.wswsu49.org/Meeting-Calendar/vermont-act-170
@@ -243,6 +275,30 @@ groups:
           - Springfield School Distirct
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.wnesu.org/school-boards/act-170-group-7-merger-committee
+        owner: Windham Northeast Supervisory Union
+        districts:
+          - Athens Grafton School District
+          - Bellows Falls Union High School District
+          - Rockingham School District
+          - Westminster School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: 'Group 7 page: meeting notices, agendas and minutes. Refuses automated requests (403).'
+      - url: https://www.trsu.org/act-170-merger-committee-information
+        owner: Two Rivers Supervisory Union
+        districts:
+          - Green Mountain Unified School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Act 170 information page linked from the home page.
+      - url: https://rvtc.org/component/content/article/453-act-170?catid=37&Itemid=101
+        owner: River Valley Technical Center
+        districts:
+          - River Valley Technical Center
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: 'Act 170 page: notice, agenda and minutes PDFs for Group 7.'
   - group: 8
     sites:
       - url: https://hsdvt.com/act-170
@@ -298,6 +354,13 @@ groups:
           - Orange Southwest Unified Union School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.cvsu.org/school-boards/act-170-cesa
+        owner: Central Vermont Supervisory Union
+        districts:
+          - Echo Valley Community School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: '"Merger Study & CESA": Group 9 and Group 20 updates, Group 9 minutes.'
   - group: 10
     sites:
       - url: https://www.oesu.org/boards/orange-east-supervisory-union
@@ -350,6 +413,13 @@ groups:
           - Stannard Town School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.kingdomeast.org/vermont-act-170
+        owner: Kingdom East Unified Union School District
+        districts:
+          - Kingdom East Unified Union School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Act 170 page with weekly facilitation updates and committee meeting posts.
   - group: 12
     sites:
       - url: https://www.ncsuvt.org/
@@ -378,6 +448,34 @@ groups:
           - Lake Region Union High School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.ncsuvt.org/act-170-merger-study-committee
+        owner: North Country Supervisory Union
+        districts:
+          - Brighton School District
+          - Charleston School District
+          - Coventry School District
+          - Derby School District
+          - Holland School District
+          - Jay School District
+          - Lowell School District
+          - Morgan School District
+          - Newport City School District
+          - Newport Town School District
+          - North Country Union High School District
+          - North Country Union Junior High School Board
+          - Troy School District
+          - Westfield School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Act 170 Merger Study Committee page.
+      - url: https://www.ocsu.org/page/school-board-members
+        owner: Orleans Central Supervisory Union
+        districts:
+          - Lake Region Union Elementary-Middle SD
+          - Lake Region Union High School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: 'Board member tables with public emails (Lake Region and OCSU boards). Needs web_extract: plain requests get a JavaScript challenge.'
   - group: 13
     sites:
       - url: https://www.cvsdvt.org/act-170-district-consolidation/district-merger-study
@@ -398,6 +496,13 @@ groups:
           - Mount Mansfield Unified Union School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://huusd.org/blog/2026-11-30-vermont-merger-study-group-13
+        owner: Harwood Unified Union School District
+        districts:
+          - Harwood Unified Union School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Post with the agenda for the first Group 13 meeting.
   - group: 14
     sites:
       - url: https://www.ewsd.org/
@@ -406,6 +511,13 @@ groups:
           - Essex Westford Educational Community Unified Union School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.ewsd.org/page/board-meetings
+        owner: Essex Westford Educational Community Unified Union School District
+        districts:
+          - Essex Westford Educational Community Unified Union School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Board meetings page; lists the Essex Westford Merger Committee notice and agenda. Needs web_extract.
   - group: 15
     sites:
       - url: https://www.lnsd.org/community/act-170-vermonts-public-education-transformation
@@ -489,6 +601,27 @@ groups:
         listed_by: weekly-tracker-job
         verified: false
         note: Found on https://www.wsdvt.org/project/act170/ by the weekly tracker job, 2026-12-06.
+      - url: https://www.bsdvt.org/act-170-merger-committee/
+        owner: Burlington School District
+        districts:
+          - Burlington School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Burlington page for the merger committee.
+      - url: https://www.sbschools.net/o/sbsd/page/act-170-chittenden-central-merger-committee
+        owner: South Burlington School District
+        districts:
+          - South Burlington School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: South Burlington page for the merger committee.
+      - url: https://www.wsdvt.org/project/act170/
+        owner: Winooski ID
+        districts:
+          - Winooski ID
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Winooski page for the merger committee.
   - group: 19
     sites:
       - url: https://www.gisu.org/o/gisu/page/future-of-education
@@ -550,3 +683,17 @@ groups:
           - Washington Central Unified Union School District
         listed_by: vlc-directory-2026-10-09
         verified: false
+      - url: https://www.wcuusd.org/act-170
+        owner: Washington Central Unified Union School District
+        districts:
+          - Washington Central Unified Union School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: Act 170 page; notices and minutes for Group 20.
+      - url: https://www.cvsu.org/school-boards/act-170-cesa
+        owner: Central Vermont Supervisory Union
+        districts:
+          - Paine Mountain School District
+        listed_by: link-discovery-2026-12-06
+        verified: false
+        note: '"Merger Study & CESA": Group 20 updates for Paine Mountain.'
