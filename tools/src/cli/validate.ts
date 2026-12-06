@@ -22,6 +22,8 @@ import { parse as parseYaml } from 'yaml';
 
 import { parseParameterSet, unverifiedParameters } from '@vt-budget/model';
 import { aoeBandsFor } from '../adm-lookup.ts';
+import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
+import { checkGroupSources } from '../validate/group-sources.ts';
 import { buildAdmPublication } from '../aoe/adm/publish.ts';
 import { walkFiles } from '../fs-walk.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
@@ -147,6 +149,7 @@ function main(): number {
     collectors: 0,
     parameters: 0,
     groupings: 0,
+    groupSources: 0,
     derived: 0,
   };
 
@@ -177,6 +180,22 @@ function main(): number {
     counts.groupings++;
     findings.push(...schemaFindings('grouping', groupings, PATHS.groupings));
     findings.push(...checkRegistryRefs(groupings, PATHS.groupings, registry));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+
+  // --- group sources ------------------------------------------------------
+  try {
+    const sources = readData(PATHS.groupSources);
+    counts.groupSources++;
+    findings.push(...schemaFindings('group-sources', sources, PATHS.groupSources));
+    let committeeNumbers: number[] = [];
+    try {
+      committeeNumbers = operativeGroupings(readData(PATHS.groupings) as GroupingsDoc).map((g) => g.number);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    }
+    findings.push(...checkGroupSources(sources, PATHS.groupSources, committeeNumbers));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
@@ -379,7 +398,7 @@ function main(): number {
 
   // --- report -------------------------------------------------------------
   console.log(
-    `Checked ${counts.registry} registry file(s), ${counts.groupings} grouping file(s), ` +
+    `Checked ${counts.registry} registry file(s), ${counts.groupings} grouping file(s), ${counts.groupSources} group-sources file(s), ` +
       `${counts.parameters} parameter file(s), ${counts.collectors} collector config(s), ` +
       `${counts.provenance} provenance file(s), ` +
       `${counts.derived} derived file(s), ${counts.warehouse} warehouse record(s).`,

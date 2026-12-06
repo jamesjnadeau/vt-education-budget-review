@@ -1,0 +1,75 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:group-sources:1.0",
+  "title": "Where each merger study group's information is posted",
+  "description": "For each published merger study committee, the web pages where its agendas, minutes, members and meeting dates are posted. The Vermont Learning Collaborative does not host these; each member district or supervisory union does, and the VLC publishes a directory of the pages. This file stores the links and where we learned of them, not what is on the pages. Which districts are in a group is `registry/groupings.yaml`; `districts` here are names as a source writes them, for readers and for the job that keeps the tracker pages current.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "documents", "groups"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "documents": {
+      "type": "array",
+      "description": "The documents the links were taken from. Each site names one of these in `listed_by`.",
+      "items": { "$ref": "#/$defs/document" }
+    },
+    "groups": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/group" }
+    }
+  },
+  "$defs": {
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "publisher", "title", "url", "published_date", "retrieved_date", "retrieved_by"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+        "publisher": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+        "published_date": { "type": "string", "format": "date" },
+        "retrieved_date": { "type": "string", "format": "date" },
+        "retrieved_by": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      }
+    },
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["group", "sites"],
+      "properties": {
+        "group": { "type": "integer", "minimum": 1 },
+        "sites": { "type": "array", "items": { "$ref": "#/$defs/site" } }
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "owner", "districts", "listed_by", "verified"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://",
+          "description": "Exactly as the source writes it. Two URLs that differ only by a trailing slash are two entries."
+        },
+        "owner": { "type": "string", "minLength": 1, "description": "Whose site it is (a district or supervisory union), as the source writes it." },
+        "districts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "description": "The member districts the source lists against this URL, as it writes them. Not a membership list."
+        },
+        "listed_by": { "type": "string", "description": "An `id` in `documents`." },
+        "verified": { "type": "boolean", "description": "True only once a person has opened the page and confirmed it is where this group's meeting information is posted." },
+        "verified_date": { "type": "string", "format": "date" },
+        "verified_by": { "type": "string", "minLength": 1 },
+        "note": { "type": "string" }
+      },
+      "if": { "properties": { "verified": { "const": true } }, "required": ["verified"] },
+      "then": { "required": ["verified_date", "verified_by"] },
+      "else": { "not": { "anyOf": [{ "required": ["verified_date"] }, { "required": ["verified_by"] }] } }
+    }
+  }
+}
