@@ -1,0 +1,493 @@
+# Where each merger study group's agendas and minutes are posted. Schema: schemas/group-sources-1.0.schema.json.
+# Design: docs/superpowers/specs/2026-12-06-group-sources-design.md. Every entry is unchecked until a person
+# has opened the page and set `verified: true` with `verified_date` and `verified_by`.
+schema_version: "1.0"
+documents:
+  - id: vlc-directory-2026-10-09
+    publisher: Vermont Learning Collaborative
+    title: Merger Committee Directory - Committee Resources
+    url: https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/9696fc88-4842-4a1c-9160-d8d3687783ee/Merger%20Committee%20Directory%20-%20Committee%20Resourc.pdf?ver=1794837880463
+    published_date: 2026-10-09
+    retrieved_date: 2026-12-06
+    retrieved_by: automated fetch by Claude, at James Nadeau's request; not read by a person
+    note: Copy and checksum in intake/vlc-act170/. Listed as "Merger Committee Directory - Committee Resources Updated 10.9.2026" on https://vtlc.org/resources; its own heading adds "Websites to Access Agendas, Minutes, Recordings". Supplies links only; it differs from the 2026-11-12 list in places, and registry/groupings.yaml decides who is in a group.
+groups:
+  - group: 1
+    sites:
+      - url: https://www.acsdvt.org/district-link/act-170-education-transformation
+        owner: Addison Central School District
+        districts:
+          - Addison Central School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.anwsd.org/act-170-school-transformation/merger-study-committee
+        owner: Addison Northwest School District
+        districts:
+          - Addison Northwest School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.hannafordcareercenter.org/about-pahcc/school-board
+        owner: Hannaford Regional Technical Center
+        districts:
+          - Hannaford Regional Technical Center
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mausd.org/apps/pages/index.jsp?uREC_ID=1684642&type=d&pREC_ID=2773666
+        owner: Mount Abraham Unified School District
+        districts:
+          - Mount Abraham Unified School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 2
+    sites:
+      - url: https://www.rnesu.org/page/act170
+        owner: Rutland Northeast Supervisory Union
+        districts:
+          - Barstow Unified School District
+          - Otter Valley Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://grcsu.org/act-170-school-transformation/#
+        owner: Greater Rutland County Supervisory Union
+        districts:
+          - Ira School District
+          - Quarry Valley Unified Union School District
+          - Rutland Town School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mruusd.org/home
+        owner: Mill River Unified Union School District
+        districts:
+          - Mill River Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.rutlandcitypublicschools.org/
+        owner: Rutland City School District
+        districts:
+          - Rutland City School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.slatevalleyunified.org/page/act-170
+        owner: Slate Valley Unified Union School District
+        districts:
+          - Slate Valley Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 3
+    sites:
+      - url: https://www.trsu.org/
+        owner: Two Rivers Supervisory Union
+        districts:
+          - Ludlow-Mount Holly Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.brsu.org/events
+        owner: Bennington Rutland Supervisory Union
+        districts:
+          - Mettawee School District
+          - Taconic and Green Regional School District
+          - Winhall School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.wswsu49.org/Meeting-Calendar/vermont-act-170
+        owner: Windham Southwest Supervisory Union
+        districts:
+          - Readsboro School District
+          - Searsburg School District
+          - Somerset School District
+          - Stamford School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.windhamcentral.org/vermont-act-170
+        owner: Windham Central Supervisory Union
+        districts:
+          - River Valleys Unified School
+          - Stratton School District
+          - Windham School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.svsu.org/
+        owner: Southwest Vermont Supervisory Union
+        districts:
+          - Sandgate School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.swtech.org/
+        owner: Southwest Vermont Technical Center
+        districts:
+          - Southwest Vermont Technical Center
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://grcsu.org/act-170-school-transformation/#
+        owner: Greater Rutland County Supervisory Union
+        districts:
+          - Wells Spring Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 4
+    sites:
+      - url: https://www.svsu.org/
+        owner: Southwest Vermont Supervisory Union
+        districts:
+          - Arlington School District
+          - "Mount Anthony Union High School District #14"
+          - North Bennington Graded School District
+          - Southwest Vermont Union Elementary School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.swtech.org/
+        owner: Southwest Vermont Technical Center
+        districts:
+          - Southwest Vermont Technical Center
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 5
+    sites:
+      - url: https://www.wswsu49.org/Meeting-Calendar/vermont-act-170
+        owner: Windham Southwest Supervisory Union
+        districts:
+          - Halifax School District
+          - Twin Valley Unified School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.windhamcentral.org/vermont-act-170
+        owner: Windham Central Supervisory Union
+        districts:
+          - Marlboro School District
+          - West River Modified Union Education District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://wsesu.org/act-170-region-5-merger-committee/
+        owner: Windham Southeast Supervisory Union
+        districts:
+          - Vernon Town School District
+          - Windham Southeast School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 7
+    sites:
+      - url: https://www.wnesu.org/
+        owner: Windham Northeast Supervisory Union
+        districts:
+          - Athens Grafton School District
+          - Bellows Falls Union High School District
+          - Rockingham School District
+          - Westminster School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.trsu.org/
+        owner: Two Rivers Supervisory Union
+        districts:
+          - Green Mountain Unified School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.rvtc.org/
+        owner: River Valley Technical Center
+        districts:
+          - River Valley Technical Center
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ssdvt.org/apps/pages/index.jsp?uREC_ID=4484751&type=d&pREC_ID=2775645
+        owner: Springfield School District
+        districts:
+          - Springfield School Distirct
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 8
+    sites:
+      - url: https://hsdvt.com/act-170
+        owner: Hartford School District
+        districts:
+          - Hartford School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://act170.wsesu.net/
+        owner: Windsor Southeast Supervisory Union
+        districts:
+          - Hartland School District
+          - Mount Ascutney School District
+          - Weathersfield School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://mtnviews.org/vt-act-170-merger-committee-group-8?rq=act%20170
+        owner: Mountain Views Supervisory Union
+        districts:
+          - Mountain Views School District
+          - Pittsfield School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 9
+    sites:
+      - url: https://www.cvsu.org/
+        owner: Central Vermont Supervisory Union
+        districts:
+          - Echo Valley Community School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+        note: The directory lists Echo Valley Community School District here, with this site. The Vermont Learning Collaborative's list of November 12 moved that district to Group 20.
+      - url: https://wrvsu.org/en-US
+        owner: White River Valley Supervisory Union
+        districts:
+          - First Branch Unified School District
+          - Granville-Hancock Unified District
+          - Rochester-Stockbridge Unified District
+          - Sharon School District
+          - Strafford School District
+          - White River Unified District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://lincolnsd.org/act170
+        owner: Lincoln School District
+        districts:
+          - Lincoln School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.orangesouthwest.org/schoolboard/ossd-act-170-representative-letters
+        owner: Orange Southwest Unified Union School District
+        districts:
+          - Orange Southwest Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 10
+    sites:
+      - url: https://www.oesu.org/boards/orange-east-supervisory-union
+        owner: Orange East Supervisory Union
+        districts:
+          - Blue Mountain Union School District
+          - Oxbow Unified Union School District
+          - Thetford Town School District
+          - "Waits River Valley Union School District #36."
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ccsuvt.net/act-170-school-transformation
+        owner: Caledonia Central Supervisory Union
+        districts:
+          - Cabot School District
+          - Danville School District
+          - Peacham School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 11
+    sites:
+      - url: https://www.ccsuvt.net/act-170-school-transformation
+        owner: Caledonia Central Supervisory Union
+        districts:
+          - Caledonia Cooperative School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ensuvt.org/
+        owner: Essex North Supervisory Union
+        districts:
+          - Canaan School District
+          - NEK Choice School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.kingdomeast.org/
+        owner: Kingdom East Unified Union School District
+        districts:
+          - Kingdom East Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.stjsd.org/en-US/school-board/educationtransformation
+        owner: St. Johnsbury School District
+        districts:
+          - St. Johnsbury School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ossu.org/en-US/act-170-vermonts-education-transformation-law
+        owner: Orleans Southwest Supervisory Union
+        districts:
+          - Stannard Town School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 12
+    sites:
+      - url: https://www.ncsuvt.org/
+        owner: North Country Supervisory Union
+        districts:
+          - Brighton School District
+          - Charleston School District
+          - Coventry School District
+          - Derby School District
+          - Holland School District
+          - Jay School District
+          - Lowell School District
+          - Morgan School District
+          - Newport City School District
+          - Newport Town School District
+          - North Country Union High School District
+          - North Country Union Junior High School Board
+          - Troy School District
+          - Westfield School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ocsu.org/
+        owner: Orleans Central Supervisory Union
+        districts:
+          - Lake Region Union Elementary-Middle SD
+          - Lake Region Union High School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 13
+    sites:
+      - url: https://www.cvsdvt.org/act-170-district-consolidation/district-merger-study
+        owner: Champlain Valley School District
+        districts:
+          - Champlain Valley School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://huusd.org/
+        owner: Harwood Unified Union School District
+        districts:
+          - Harwood Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mmuusd.org/school_board/act_170_information
+        owner: Mount Mansfield Unified Union School District
+        districts:
+          - Mount Mansfield Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 14
+    sites:
+      - url: https://www.ewsd.org/
+        owner: Essex Westford Educational Community Unified Union School District
+        districts:
+          - Essex Westford Educational Community Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 15
+    sites:
+      - url: https://www.lnsd.org/community/act-170-vermonts-public-education-transformation
+        owner: Lamoille North Supervisory Union
+        districts:
+          - Cambridge School District
+          - Lamoille North MUSD & Lamoille USD
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.ossu.org/en-US/act-170-vermonts-education-transformation-law
+        owner: Orleans Southwest Supervisory Union
+        districts:
+          - Craftsbury School District
+          - Hazen Union School District
+          - Mountain View Union Elementary School District
+          - Wolcott School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.lamoillesouth.org/act170
+        owner: Lamoille South Supervisory Union
+        districts:
+          - Elmore-Morristown Unified Union School District
+          - Stowe School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 17
+    sites:
+      - url: https://www.fnesu.org/page/act-170-cesa-and-merger-study
+        owner: Franklin Northeast Supervisory Union
+        districts:
+          - Enosburgh-Richford Unified Union School District
+          - Northern Mountain Valley Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.fwsu.org/page/merger-study-committee
+        owner: Franklin West Supervisory Union
+        districts:
+          - Fairfax School District
+          - Fletcher School District
+          - Georgia School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.maplerun.org/page/30-day-calendar-view
+        owner: Maple Run Unified School District
+        districts:
+          - Maple Run Unified School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mvsdschools.org/apps/pages/index.jsp?uREC_ID=4483641&type=d&pREC_ID=2774220
+        owner: Misissquoi Valley School District
+        districts:
+          - Missisquoi Valley School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 18
+    sites:
+      - url: https://www.bsdvt.org/
+        owner: Burlington School District
+        districts:
+          - Burlington School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.sbschools.net/
+        owner: South Burlington School District
+        districts:
+          - South Burlington School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.wsdvt.org/project/educationtransformation/
+        owner: Winooski ID
+        districts:
+          - Winooski ID
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 19
+    sites:
+      - url: https://www.gisu.org/o/gisu/page/future-of-education
+        owner: Grand Isle Supervisory Union
+        districts:
+          - Alburgh School District
+          - Champlain Islands Unified Union School District
+          - South Hero School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.csdvt.org/district/schoolboard/meeting-info.php
+        owner: Colchester School District
+        districts:
+          - Colchester School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mtsd-vt.org/page/merger-study
+        owner: Milton Town School District
+        districts:
+          - Milton Town School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+  - group: 20
+    sites:
+      - url: https://www.buusd.org/district/act-170-district-consolidation/act-170-merger-study
+        owner: Barre Unified Union School District
+        districts:
+          - Barre Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.cvtcc.org/apps/events/?id=0
+        owner: Central Vermont Career Center
+        districts:
+          - Central Vermont Career Center
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.mrpsvt.org/act170
+        owner: Montpelier Roxbury School District
+        districts:
+          - Montpelier Roxbury School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.cvsu.org/
+        owner: Central Vermont Supervisory Union
+        districts:
+          - Paine Mountain School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+        note: The directory lists Echo Valley Community School District under Group 9, with this site. The November 12 list moved that district to this group, so this site may be its page too.
+      - url: https://www.ccsuvt.net/act-170-school-transformation
+        owner: Caledonia Central Supervisory Union
+        districts:
+          - Twinfield Unified School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
+      - url: https://www.wcuusd.org/
+        owner: Washington Central Unified Union School District
+        districts:
+          - Washington Central Unified Union School District
+        listed_by: vlc-directory-2026-10-09
+        verified: false
