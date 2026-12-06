@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACEHOLDER, TrackerError, checkTrackerSet, isPlainDate, parseTracker, splitFrontmatter } from './tracker.ts';
+import { PLACEHOLDER, TrackerError, checkTrackerFile, checkTrackerSet, isPlainDate, parseTracker, splitFrontmatter } from './tracker.ts';
 
 const PEOPLE = '## People\n- **Facilitator:** Jane Doe — jane@example.org\n- Sam Roe (Town SD) — sam@example.org';
 const SUMMARY = '## Summary\nThe group has met twice.';
@@ -282,5 +282,91 @@ describe('splitFrontmatter', () => {
 
   it('rejects a file with no frontmatter, at line 1', () => {
     expect(() => splitFrontmatter('## People\nText.\n')).toThrow(TrackerError);
+  });
+});
+
+describe('checkTrackerFile', () => {
+  const SECTIONS = '## People\nNot yet collected.\n\n## Summary\nNot yet collected.\n\n## Next Meeting\nNot yet collected.\n\n## Log\nNot yet collected.\n';
+  const file = (frontmatter: string, bodyText = SECTIONS) => `---\n${frontmatter}\n---\n${bodyText}`;
+  const GOOD = 'group: 7\nlast_updated: 2026-12-06';
+
+  it('accepts a valid file', () => {
+    const r = checkTrackerFile('7', file(GOOD));
+    expect(r.ok).toBe(true);
+    if (r.ok) {
+      expect(r.group).toBe(7);
+      expect(r.parsed.log).toEqual([]);
+    }
+  });
+
+  it('rejects a group that does not match the file name, naming both numbers', () => {
+    const r = checkTrackerFile('8', file(GOOD));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/7.*8|8.*7/);
+  });
+
+  it('rejects a frontmatter key other than group and last_updated, naming it', () => {
+    const r = checkTrackerFile('7', file(`${GOOD}\nkind: committee`));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain('kind');
+  });
+
+  it.each([
+    ['empty', 'group: 7\nlast_updated:'],
+    ['a timestamp', 'group: 7\nlast_updated: 2026-12-06T23:30:00-05:00'],
+    ['not a date', 'group: 7\nlast_updated: soon'],
+    ['missing', 'group: 7'],
+  ])('rejects last_updated that is %s', (_label, frontmatter) => {
+    const r = checkTrackerFile('7', file(frontmatter));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain('last_updated');
+  });
+
+  it('passes on the parser message with its file line for a body error', () => {
+    const r = checkTrackerFile('7', file(GOOD, SECTIONS.replace('## Next Meeting\nNot yet collected.\n\n', '')));
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toContain('Next Meeting');
+    const bad = checkTrackerFile('7', file(GOOD, SECTIONS.replace('## Log\nNot yet collected.', '## Log\n- 11/20/2026 — Met.')));
+    expect(bad.ok).toBe(false);
+    if (!bad.ok) expect(bad.error).toMatch(/line \d+/);
+  });
+
+  it('rejects a file with no frontmatter', () => {
+    const r = checkTrackerFile('7', SECTIONS);
+    expect(r.ok).toBe(false);
+  });
+});
+
+describe('parseTracker: every link form the page would turn into a link is checked', () => {
+  const withSummary = (text: string) =>
+    `## People\nNot yet collected.\n\n## Summary\n${text}\n\n## Next Meeting\nNot yet collected.\n\n## Log\nNot yet collected.\n`;
+  const rejects = (text: string, why: RegExp) => expect(() => parseTracker(withSummary(text))).toThrow(why);
+
+  it('rejects reference-style links and link definitions, which hide the target from the inline check', () => {
+    rejects('See [the page][1].\n\n[1]: javascript:alert(1)', /definition|reference/i);
+    rejects('[1]: https://example.org/x', /definition|reference/i);
+    rejects('See [the page][1] here.', /reference/i);
+  });
+  it('rejects an entity or a backslash in a link target', () => {
+    rejects('[x](&#106;avascript:alert(1))', /entit|backslash|link/i);
+    rejects('[x](&#104;ttps://example.org/e)', /entit|backslash|link/i);
+    rejects('[x](https://example.org/\\)a)', /entit|backslash|link/i);
+  });
+  it('rejects a protocol-relative link, an image, a bare www address and credentials in a link', () => {
+    rejects('[x](//example.org/p)', /protocol|http/i);
+    rejects('![x](https://example.org/a.png)', /image/i);
+    rejects('Go to www.example.org today.', /www|full/i);
+    rejects('[x](https://user:pass@example.org/a)', /credential|password/i);
+    rejects('Go to https://user@example.org/a today.', /credential|password/i);
+  });
+  it('rejects control, zero-width, bidirectional and replacement characters', () => {
+    rejects('Hello\u200bthere', /character/i);
+    rejects('Hello\u202eoops', /character/i);
+    rejects('Broken \ufffd text', /character/i);
+    rejects('Bell\u0007', /character/i);
+  });
+  it('still allows plain inline http, https, mailto and tel links and bare https addresses', () => {
+    expect(() => parseTracker(withSummary('[a](https://example.org/a) [b](mailto:a@b.org) [c](tel:+18025550100) and https://example.org/z.'))).not.toThrow();
+    expect(() => parseTracker(withSummary('[a](HTTPS://example.org/a)'))).not.toThrow();
   });
 });
