@@ -76,3 +76,12 @@ The parser is `site/src/lib/tracker.ts`; its tests show every rule above.
 Each tracker page has the site's "Suggest an edit to this page" link, and it opens GitHub's web
 editor on that group's file. (The `/groupings/<n>/` page itself is generated from data, so it
 keeps the issue link.)
+
+## Where this comes from
+
+Under each tracker's markdown, the page lists the web pages where that group's agendas and
+minutes are posted. That list is not in the tracker file. It is built from
+`registry/group-sources.yaml` (schema `schemas/group-sources-1.0.schema.json`), one entry per
+group and URL, each marked `verified: false` until a person has opened the page. Design:
+[docs/superpowers/specs/2026-12-06-group-sources-design.md](superpowers/specs/2026-12-06-group-sources-design.md).
+A group with no entry shows no list. Edit that file, not the tracker, to add or fix a link.

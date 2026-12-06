@@ -1,0 +1,41 @@
+---
+/**
+ * "Where this comes from" on a group's tracker page: the web pages where the group's meeting
+ * papers are posted. Built from registry/group-sources.yaml, so it sits under the tracker's
+ * markdown rather than inside it.
+ */
+import { longDate } from '../lib/groupings.ts';
+import { joinNames, type GroupSourceView } from '../lib/group-sources.ts';
+
+interface Props {
+  view: GroupSourceView;
+}
+
+const { view } = Astro.props;
+const anyUnchecked = view.sites.some((s) => !s.verified);
+const copiedFrom = joinNames(
+  view.documents.map((d) => `${d.publisher}'s "${d.title}" (${longDate(d.published_date)})`),
+);
+---
+
+<section class="group-sources">
+  <h2>Where this comes from</h2>
+  <p>
+    These are the web pages where this group's meeting papers are posted. We copied the list from
+    {copiedFrom}.
+  </p>
+  <ul>
+    {view.sites.map((s) => (
+      <li>
+        <a href={s.url}>{s.owner}</a>
+        <span> Covers {joinNames(s.districts)}.</span>
+        {!s.verified && <span class="tag unverified" style="margin-left:.5rem">not checked</span>}
+      </li>
+    ))}
+  </ul>
+  {anyUnchecked && (
+    <p style="font-size:.9rem;color:var(--text-muted)">
+      A person has not checked the links marked "not checked" yet.
+    </p>
+  )}
+</section>
