@@ -484,7 +484,9 @@ describe('finish: proposed links are screened', () => {
     expect(r.linksAdded).toBe(0);
     expect(git(h.remote, 'show', 'trackers/weekly-2026-12-13:registry/group-sources.yaml')).toBe(sources.trimEnd());
     const create = h.gh.find((c) => c.args[1] === 'create')!;
-    expect(readFileSync(create.args[create.args.indexOf('--body-file') + 1]!, 'utf8')).toContain('169.254.169.254');
+    const body = readFileSync(create.args[create.args.indexOf('--body-file') + 1]!, 'utf8');
+    expect(body).toContain('169.254.169.254');
+    expect(body).toContain('npm run validate -- --no-hashes: ok (file hashes were not checked)');
   });
 });
 
