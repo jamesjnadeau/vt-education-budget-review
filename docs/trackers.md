@@ -85,3 +85,10 @@ minutes are posted. That list is not in the tracker file. It is built from
 group and URL, each marked `verified: false` until a person has opened the page. Design:
 [docs/superpowers/specs/2026-12-06-group-sources-design.md](superpowers/specs/2026-12-06-group-sources-design.md).
 A group with no entry shows no list. Edit that file, not the tracker, to add or fix a link.
+
+## The weekly update
+
+A scheduled job reads the pages in `registry/group-sources.yaml` every Sunday and opens one pull request
+with updates to these files for a person to review. See [trackers-weekly-job.md](trackers-weekly-job.md).
+The job follows the rules above; it may overwrite text a person wrote when a page disagrees, so check the
+"replaces or removes existing text" list in each pull request.
