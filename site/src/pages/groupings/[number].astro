@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
 import groupingsDoc from '../../generated/groupings.json';
 import groupingBudgets from '../../generated/grouping-budgets.json';
 import { createContext, runScenario, defaultAssumptions, formatValue } from '@vt-budget/model';
@@ -63,6 +64,7 @@ export function getStaticPaths() {
 }
 
 const { grouping } = Astro.props as { grouping: Grouping };
+const trackerIds = new Set((await getCollection('trackers')).map((e) => e.id));
 const moved = doc.reassignment ?? null;
 const committees = publishedCommittees(moved);
 const committee: Committee | null = committees.find((c) => c.number === grouping.number) ?? null;
@@ -172,6 +174,12 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
         {committee.region && <span> Region: {committee.region}.</span>}
         {!committee.verified && <span class="tag unverified" style="margin-left:.5rem">list not checked</span>}
       </p>
+      {trackerIds.has(String(grouping.number)) && (
+        <p>
+          <a href={`${base}/groupings/${grouping.number}/tracker/`}>See how this group is doing</a>: who is on it,
+          when it meets next, and what it has done.
+        </p>
+      )}
       <p style="font-size:.9rem;color:var(--text-muted)">
         {moved?.status === 'final' ? (
           <span>
