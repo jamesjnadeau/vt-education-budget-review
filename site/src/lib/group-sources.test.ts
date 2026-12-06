@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { GroupSite, GroupSourceDocument, GroupSourcesDoc } from '../../../tools/src/group-sources.ts';
-import { joinNames, sourcesForGroup } from './group-sources.ts';
+import { endSentence, joinNames, sourcesForGroup } from './group-sources.ts';
 
 const document = (id: string): GroupSourceDocument => ({
   id,
@@ -56,5 +56,12 @@ describe('joinNames', () => {
     expect(joinNames(['A'])).toBe('A');
     expect(joinNames(['A', 'B'])).toBe('A and B');
     expect(joinNames(['A', 'B', 'C'])).toBe('A, B and C');
+  });
+});
+
+describe('endSentence', () => {
+  it('adds a period, but not a second one', () => {
+    expect(endSentence('Waits River Valley Union School District #36')).toBe('Waits River Valley Union School District #36.');
+    expect(endSentence('Waits River Valley Union School District #36.')).toBe('Waits River Valley Union School District #36.');
   });
 });

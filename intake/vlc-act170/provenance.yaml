@@ -71,3 +71,23 @@ artifacts:
       some areas as "Unassigned" (around Vershire / West Fairlee / Fairlee
       and Norwich) -- likely the interstate districts, not confirmed. Not
       transcribed; kept for reference.
+  - file: Merger-Committee-Directory-10.9.26.pdf
+    source_url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/9696fc88-4842-4a1c-9160-d8d3687783ee/Merger%20Committee%20Directory%20-%20Committee%20Resourc.pdf?ver=1794837880463"
+    retrieved_date: "2026-12-06"
+    retrieval_method: http-fetch
+    sha256: 05fff9c2f496829238b99e243e6d9508a3bc7dd9d0845c6b276e49035615342a
+    bytes: 109983
+    media_type: application/pdf
+    retrieved_by: "automated fetch by Claude, at James Nadeau's request; not read by a person"
+    document_type: other
+    note: >-
+      Vermont Learning Collaborative "Merger Committee Directory - Committee
+      Resources - Websites to Access Agendas, Minutes, Recordings", listed on
+      https://vtlc.org/resources as "Committee Resources Updated 10.9.2026".
+      Five pages. For each committee, each member district's supervisory union
+      and the web page where its Act 170 agendas, minutes and recordings are
+      posted. The VLC says these are posted on the districts' own sites and
+      that it keeps no statewide list of them. It supplies the links in
+      registry/group-sources.yaml; it does not decide who is in a group (it
+      differs from the 2026-11-12 list in places, for example it still lists
+      Echo Valley in Group Nine). Includes career and technical centers.

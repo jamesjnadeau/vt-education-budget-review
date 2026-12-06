@@ -13,6 +13,7 @@ now sorted into **18 committees**, after **13 districts** asked to be moved.
 | [`VTLC-Act-170-Sept-25-Press-Release.pdf`](VTLC-Act-170-Sept-25-Press-Release.pdf) | The VLC press release of 2026-09-25 declaring the groupings final, with the full list. Moves Ludlow-Mount Holly from Group Seven to Group Three and fixes Group One's printed total. |
 | [`11.12.26-Updated-Merger-Committee-Groups.pdf`](11.12.26-Updated-Merger-Committee-Groups.pdf) | The VLC's updated list of 2026-11-12. Moves Sandgate from Group Four to Group Three and Echo Valley from Group Nine to Group Twenty. **This is the edition transcribed.** |
 | [`Nov2026-Merger-Committee-Groupings-Map.pdf`](Nov2026-Merger-Committee-Groupings-Map.pdf) | A statewide map of the updated groupings, dated 2026-11-13 (VCGI ArcGIS). Image only; kept for reference. |
+| [`Merger-Committee-Directory-10.9.26.pdf`](Merger-Committee-Directory-10.9.26.pdf) | The VLC's Merger Committee Directory, updated 2026-10-09: for each committee, the web page each member district or supervisory union posts its Act 170 agendas, minutes and recordings on. The source of [`registry/group-sources.yaml`](../../registry/group-sources.yaml). It does not decide membership; it differs from the 2026-11-12 list in places. |
 
 The last three come from the VLC's own resources page, <https://vtlc.org/resources>. See
 [`provenance.yaml`](provenance.yaml) for URLs and checksums.

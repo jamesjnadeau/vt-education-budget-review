@@ -5,7 +5,7 @@
  * markdown rather than inside it.
  */
 import { longDate } from '../lib/groupings.ts';
-import { joinNames, type GroupSourceView } from '../lib/group-sources.ts';
+import { endSentence, joinNames, type GroupSourceView } from '../lib/group-sources.ts';
 
 interface Props {
   view: GroupSourceView;
@@ -21,14 +21,15 @@ const copiedFrom = joinNames(
 <section class="group-sources">
   <h2>Where this comes from</h2>
   <p>
-    These are the web pages where this group's meeting papers are posted. We copied the list from
-    {copiedFrom}.
+    These are the web pages where this group's meeting papers are posted.
+    We copied the list from {copiedFrom}.
   </p>
   <ul>
     {view.sites.map((s) => (
       <li>
         <a href={s.url}>{s.owner}</a>
-        <span> Covers {joinNames(s.districts)}.</span>
+        <span>: papers for {endSentence(joinNames(s.districts))}</span>
+        {s.note && <span> {s.note}</span>}
         {!s.verified && <span class="tag unverified" style="margin-left:.5rem">not checked</span>}
       </li>
     ))}
