@@ -39,8 +39,9 @@ Frontmatter has exactly two fields: `group` (must equal the file name) and `last
 
 ## Rules the build enforces
 
-A file that breaks one of these fails `astro build` and `npx vitest run`, naming the file and
-the problem. The old site stays live.
+A file that breaks one of these fails `astro build` and `npx vitest run`, naming the file, the
+line number in that file, and the problem. The old site stays live. (A missing section has no
+one line to point at, so that error names only the file.)
 
 1. The body has exactly four `##` sections, in this order: People, Summary, Next Meeting, Log.
    A `###` inside a section is fine. Nothing may come before the first `##`. No `#` headings, no
@@ -69,3 +70,9 @@ the problem. The old site stays live.
   say so or leave it as `Not yet collected.`
 
 The parser is `site/src/lib/tracker.ts`; its tests show every rule above.
+
+## On the site
+
+Each tracker page has the site's "Suggest an edit to this page" link, and it opens GitHub's web
+editor on that group's file. (The `/groupings/<n>/` page itself is generated from data, so it
+keeps the issue link.)

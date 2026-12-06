@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FALLBACK_REPO_URL, STATIC_PAGE_SOURCES, suggestEdit } from './suggest-edit.ts';
@@ -11,6 +11,7 @@ const base = {
   pageUrl: 'https://example.test/x/',
   repoUrl: REPO as string | null,
   explanationIds: ['vt-4-glossary'],
+  trackerIds: ['7'],
 };
 
 describe('suggestEdit', () => {
@@ -34,6 +35,30 @@ describe('suggestEdit', () => {
     expect(r.kind).toBe('edit');
     expect(r.href).toBe(`${REPO}/edit/main/site/src/content/explanations/vt-4-glossary.md`);
     expect(existsSync(resolve(repoRoot, 'site/src/content/explanations/vt-4-glossary.md'))).toBe(true);
+  });
+
+  it('a group with a tracker file maps to that markdown file', () => {
+    const r = suggestEdit({ ...base, pathname: '/groupings/7/tracker/' });
+    expect(r).toEqual({ kind: 'edit', generated: false, href: `${REPO}/edit/main/site/src/content/trackers/7.md` });
+  });
+
+  it('a tracker with no file falls back to an issue', () => {
+    const r = suggestEdit({ ...base, pathname: '/groupings/6/tracker/' });
+    expect(r.kind).toBe('issue');
+    expect(r.generated).toBe(true);
+  });
+
+  it('the grouping page itself is still generated, so it keeps the issue link', () => {
+    expect(suggestEdit({ ...base, pathname: '/groupings/7/' }).kind).toBe('issue');
+  });
+
+  it('every real tracker file is reachable from its page', () => {
+    for (const name of readdirSync(resolve(repoRoot, 'site/src/content/trackers'))) {
+      const id = name.replace(/\.md$/, '');
+      const r = suggestEdit({ ...base, trackerIds: [id], pathname: `/groupings/${id}/tracker/` });
+      expect(r.kind, id).toBe('edit');
+      expect(existsSync(resolve(repoRoot, r.href.split('/edit/main/')[1]!)), id).toBe(true);
+    }
   });
 
   it('unknown explanation falls back to issue', () => {

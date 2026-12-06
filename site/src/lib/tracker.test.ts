@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACEHOLDER, TrackerError, checkTrackerSet, isPlainDate, parseTracker } from './tracker.ts';
+import { PLACEHOLDER, TrackerError, checkTrackerSet, isPlainDate, parseTracker, splitFrontmatter } from './tracker.ts';
 
 const PEOPLE = '## People\n- **Facilitator:** Jane Doe — jane@example.org\n- Sam Roe (Town SD) — sam@example.org';
 const SUMMARY = '## Summary\nThe group has met twice.';
@@ -188,5 +188,99 @@ describe('isPlainDate', () => {
 
   it('rejects an invalid date', () => {
     expect(isPlainDate(new Date('nope'))).toBe(false);
+  });
+});
+
+describe('errors name the line', () => {
+  const FIRST = 10; // pretend the body starts on line 10 of the file, below the frontmatter
+  const lineOf = (b: string, needle: string) => b.split('\n').findIndex((l) => l.includes(needle)) + FIRST;
+  const failsAt = (b: string, line: number | null) => {
+    let error: TrackerError | undefined;
+    try {
+      parseTracker(b, FIRST);
+    } catch (e) {
+      error = e as TrackerError;
+    }
+    expect(error).toBeInstanceOf(TrackerError);
+    expect(error!.line).toBe(line);
+    if (line === null) expect(error!.message).not.toContain('line ');
+    else expect(error!.message).toContain(`line ${line}:`);
+  };
+
+  it('for a log line that is not an entry', () => {
+    const b = body({ log: log(['- 2026-12-04 — Ok.', 'Met again.']) });
+    failsAt(b, lineOf(b, 'Met again.'));
+  });
+
+  it('for a log entry that is out of order, and for a repeated date', () => {
+    const out = body({ log: log(['- 2026-11-20 — Old.', '- 2026-12-04 — New.']) });
+    failsAt(out, lineOf(out, '— New.'));
+    const same = body({ log: log(['- 2026-12-04 — One.', '- 2026-12-04 — Two.']) });
+    failsAt(same, lineOf(same, '— Two.'));
+  });
+
+  it('for a bad date and a bad minutes link', () => {
+    const date = body({ log: log(['- 2026-12-04 — Ok.', '- 2026-02-30 — Bad.']) });
+    failsAt(date, lineOf(date, '2026-02-30'));
+    const link = body({ log: log(['- [2026-12-04](/minutes/1) — Bad.']) });
+    failsAt(link, lineOf(link, '/minutes/1'));
+  });
+
+  it('for raw HTML, a bad link target and an underlined heading', () => {
+    const html = body({ summary: `${SUMMARY}\n\n<script>x</script>` });
+    failsAt(html, lineOf(html, '<script>'));
+    const link = body({ summary: `${SUMMARY}\n\n[x](javascript:alert(1))` });
+    failsAt(link, lineOf(link, 'javascript'));
+    const setext = body({ summary: `${SUMMARY}\n\nBonus\n-----` });
+    failsAt(setext, lineOf(setext, '-----'));
+  });
+
+  it('for a # heading', () => {
+    const b = body({ summary: `${SUMMARY}\n\n# Big` });
+    failsAt(b, lineOf(b, '# Big'));
+  });
+
+  it('for text before the first heading', () => {
+    const b = 'Some intro.\n\n' + body();
+    failsAt(b, FIRST);
+  });
+
+  it('for an unexpected section, at its heading', () => {
+    const b = body() + '\n## Extras\nmore\n';
+    failsAt(b, lineOf(b, '## Extras'));
+  });
+
+  it('for sections out of order, at the first heading that is out of place', () => {
+    const b = [SUMMARY, PEOPLE, NEXT, log(LOG_ENTRIES)].join('\n\n');
+    failsAt(b, lineOf(b, '## Summary'));
+  });
+
+  it('for an empty section, at its heading', () => {
+    const b = body({ summary: '## Summary\n\n' });
+    failsAt(b, lineOf(b, '## Summary'));
+  });
+
+  it('for a missing section, with no line because there is nothing to point at', () => {
+    failsAt([PEOPLE, SUMMARY, log(LOG_ENTRIES)].join('\n\n'), null);
+  });
+});
+
+describe('splitFrontmatter', () => {
+  const file = '---\ngroup: 7\nlast_updated: 2026-12-06\n---\n## People\nText.\n';
+
+  it('returns the frontmatter, the body, and the file line the body starts on', () => {
+    expect(splitFrontmatter(file)).toEqual({
+      frontmatter: 'group: 7\nlast_updated: 2026-12-06',
+      body: '## People\nText.\n',
+      bodyFirstLine: 5,
+    });
+  });
+
+  it('gives the same answer for CRLF', () => {
+    expect(splitFrontmatter(file.replace(/\n/g, '\r\n'))).toEqual(splitFrontmatter(file));
+  });
+
+  it('rejects a file with no frontmatter, at line 1', () => {
+    expect(() => splitFrontmatter('## People\nText.\n')).toThrow(TrackerError);
   });
 });

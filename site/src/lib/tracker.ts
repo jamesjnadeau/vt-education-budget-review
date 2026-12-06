@@ -23,7 +23,14 @@ export interface ParsedTracker {
   log: LogEntry[];
 }
 
-export class TrackerError extends Error {}
+/** A problem in a tracker file. `line` is the line of the file at fault, or null when no one line is. */
+export class TrackerError extends Error {
+  readonly line: number | null;
+  constructor(message: string, line: number | null = null) {
+    super(line === null ? message : `line ${line}: ${message}`);
+    this.line = line;
+  }
+}
 
 // CommonMark ATX heading: up to 3 spaces of indent, 1-6 hashes, then space/tab or end of line,
 // optional closing hashes. These are the same lines the page's markdown renderer treats as headings.
@@ -45,14 +52,15 @@ function isRealDate(iso: string): boolean {
   return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
 }
 
-function parseLog(text: string): LogEntry[] {
-  if (text === PLACEHOLDER) return [];
+function parseLog(sectionLines: string[], startLine: number): LogEntry[] {
+  if (sectionLines.join('\n').trim() === PLACEHOLDER) return [];
   const entries: LogEntry[] = [];
-  for (const raw of text.split('\n')) {
+  sectionLines.forEach((raw, i) => {
     const line = raw.trimEnd();
-    if (line.trim() === '') continue;
+    if (line.trim() === '') return;
+    const at = startLine + i;
     const bad = (why: string) =>
-      new TrackerError(`Log: ${why}: "${line}". Write entries as "- [YYYY-MM-DD](minutes link) — outcome", all on one line.`);
+      new TrackerError(`Log: ${why}: "${line}". Write entries as "- [YYYY-MM-DD](minutes link) — outcome", all on one line.`, at);
     const head = ENTRY_HEAD.exec(line);
     if (!head) throw bad('this line is not a log entry (each entry is one line that starts at the left edge, with no wrapped text or sub-items)');
     const date = (head[1] ?? head[3]) as string;
@@ -66,21 +74,21 @@ function parseLog(text: string): LogEntry[] {
     if (previous && date > previous.date)
       throw bad(`${date} comes after ${previous.date}, but the newest meeting goes first`);
     entries.push({ date, minutesUrl: url, outcome });
-  }
+  });
   return entries;
 }
 
 /** Things the page would render differently from how the file reads, or must not render at all. */
-function checkSafe(lines: string[]): void {
+function checkSafe(lines: string[], firstLine: number): void {
   lines.forEach((line, i) => {
-    const where = `line ${i + 1} of the body`;
-    if (RAW_HTML.test(line)) throw new TrackerError(`Raw HTML is not allowed (${where}): "${line.trim()}". Use plain markdown.`);
+    const at = firstLine + i;
+    if (RAW_HTML.test(line)) throw new TrackerError(`Raw HTML is not allowed: "${line.trim()}". Use plain markdown.`, at);
     if (SETEXT_UNDERLINE.test(line) && (lines[i - 1] ?? '').trim() !== '')
-      throw new TrackerError(`A line of only = or - turns the line above it into a heading (${where}): "${lines[i - 1]!.trim()}". Remove it.`);
+      throw new TrackerError(`A line of only = or - turns the line above it ("${lines[i - 1]!.trim()}") into a heading. Remove it.`, at);
     for (const m of line.matchAll(LINK_TARGET)) {
       const target = m[1] as string;
       if (ANY_SCHEME.test(target) && !SAFE_SCHEME.test(target))
-        throw new TrackerError(`A link may only go to http, https, mailto or tel (${where}): "${target}".`);
+        throw new TrackerError(`A link may only go to http, https, mailto or tel: "${target}".`, at);
     }
   });
 }
@@ -90,39 +98,67 @@ export function isPlainDate(d: Date): boolean {
   return !Number.isNaN(d.getTime()) && d.getTime() % 86_400_000 === 0;
 }
 
-/** Throws `TrackerError`, naming the section or line at fault, when the body is not a valid tracker. */
-export function parseTracker(body: string): ParsedTracker {
+/**
+ * Splits a tracker file into its frontmatter text and body. `bodyFirstLine` is the line of the file
+ * the body starts on, so errors from `parseTracker(body, bodyFirstLine)` match what an editor shows.
+ */
+export function splitFrontmatter(text: string): { frontmatter: string; body: string; bodyFirstLine: number } {
+  const normalized = text.replace(/\r\n?/g, '\n');
+  const m = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)([\s\S]*)$/.exec(normalized);
+  if (!m) throw new TrackerError('The file must start with a frontmatter block between two --- lines.', 1);
+  const body = m[2] as string;
+  return {
+    frontmatter: m[1] as string,
+    body,
+    bodyFirstLine: normalized.slice(0, normalized.length - body.length).split('\n').length,
+  };
+}
+
+/**
+ * Throws `TrackerError`, naming the line (counted from `firstLine`, the file line the body starts on)
+ * and the problem, when the body is not a valid tracker.
+ */
+export function parseTracker(body: string, firstLine = 1): ParsedTracker {
   const lines = body.replace(/\r\n?/g, '\n').split('\n');
-  checkSafe(lines);
-  const found: { name: string; lines: string[] }[] = [];
-  const preamble: string[] = [];
-  for (const line of lines) {
+  checkSafe(lines, firstLine);
+  const found: { name: string; heading: number; lines: string[] }[] = [];
+  let preambleAt: number | null = null;
+  lines.forEach((line, i) => {
+    const at = firstLine + i;
     const heading = ATX_HEADING.exec(line);
     if (heading && heading[1]!.length === 1)
-      throw new TrackerError(`Found a single-# heading "${line.trim()}". Use ## for the four sections and ### inside them.`);
-    if (heading && heading[1]!.length === 2) found.push({ name: heading[2] ?? '', lines: [] });
-    else (found.length > 0 ? found[found.length - 1]!.lines : preamble).push(line);
-  }
+      throw new TrackerError(`Found a single-# heading "${line.trim()}". Use ## for the four sections and ### inside them.`, at);
+    if (heading && heading[1]!.length === 2) found.push({ name: heading[2] ?? '', heading: at, lines: [] });
+    else if (found.length > 0) found[found.length - 1]!.lines.push(line);
+    else if (line.trim() !== '' && preambleAt === null) preambleAt = at;
+  });
 
-  if (preamble.some((l) => l.trim() !== '')) throw new TrackerError('There is text before the first ## heading.');
+  if (preambleAt !== null) throw new TrackerError('There is text before the first ## heading.', preambleAt);
 
   const known = new Set<string>(SECTION_NAMES);
   const seen = new Set<string>();
-  for (const { name } of found) {
-    if (!known.has(name) || seen.has(name)) throw new TrackerError(`Unexpected section "## ${name}". The sections are: ${SECTION_NAMES.join(', ')}.`);
+  for (const { name, heading } of found) {
+    if (!known.has(name) || seen.has(name))
+      throw new TrackerError(`Unexpected section "## ${name}". The sections are: ${SECTION_NAMES.join(', ')}.`, heading);
     seen.add(name);
   }
   for (const name of SECTION_NAMES) if (!seen.has(name)) throw new TrackerError(`Missing section "## ${name}".`);
-  if (found.some(({ name }, i) => name !== SECTION_NAMES[i]))
-    throw new TrackerError(`The sections must be in this order: ${SECTION_NAMES.join(', ')}. Found: ${found.map((f) => f.name).join(', ')}.`);
+  const misplaced = found.findIndex(({ name }, i) => name !== SECTION_NAMES[i]);
+  if (misplaced !== -1)
+    throw new TrackerError(
+      `The sections must be in this order: ${SECTION_NAMES.join(', ')}. Found: ${found.map((f) => f.name).join(', ')}.`,
+      found[misplaced]!.heading,
+    );
 
   const sections = {} as Record<SectionName, string>;
-  for (const { name, lines: sectionLines } of found) {
+  for (const { name, heading, lines: sectionLines } of found) {
     const text = sectionLines.join('\n').trim();
-    if (text === '') throw new TrackerError(`Section "## ${name}" is empty. Write "${PLACEHOLDER}" if nothing is known yet.`);
+    if (text === '')
+      throw new TrackerError(`Section "## ${name}" is empty. Write "${PLACEHOLDER}" if nothing is known yet.`, heading);
     sections[name as SectionName] = text;
   }
-  return { sections, log: parseLog(sections.Log) };
+  const logSection = found[SECTION_NAMES.indexOf('Log')]!;
+  return { sections, log: parseLog(logSection.lines, logSection.heading + 1) };
 }
 
 /**

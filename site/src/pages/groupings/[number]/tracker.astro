@@ -4,7 +4,9 @@ import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import groupingsDoc from '../../../generated/groupings.json';
 import { longDate, publishedCommittees, type Committee, type Reassignment } from '../../../lib/groupings.ts';
-import { checkTrackerSet, parseTracker } from '../../../lib/tracker.ts';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { checkTrackerSet, parseTracker, splitFrontmatter } from '../../../lib/tracker.ts';
 
 // One tracker per published committee, and only those. A bad file stops the build: the
 // checks here are the same ones the tests run (see docs/trackers.md).
@@ -17,11 +19,14 @@ export async function getStaticPaths() {
     entries.map((e) => ({ id: e.id, group: e.data.group })),
     committees.map((c) => c.number),
   );
+  // Read the file itself, not entry.body, so the line numbers are the ones an editor shows.
   for (const e of entries) {
+    const file = e.filePath ?? `site/src/content/trackers/${e.id}.md`;
     try {
-      parseTracker(e.body ?? '');
+      const { body, bodyFirstLine } = splitFrontmatter(readFileSync(resolve(process.cwd(), file), 'utf8'));
+      parseTracker(body, bodyFirstLine);
     } catch (err) {
-      problems.push(`${e.id}.md: ${(err as Error).message}`);
+      problems.push(`${file}: ${(err as Error).message}`);
     }
   }
   if (problems.length > 0) throw new Error(`Tracker files are not valid:\n${problems.join('\n')}`);

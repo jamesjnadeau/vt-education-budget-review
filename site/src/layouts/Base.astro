@@ -16,6 +16,7 @@ const { title, description, feedHref } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const beaconToken = cfBeaconToken(import.meta.env);
 const explanationIds = (await getCollection('explanations')).map((e) => e.id);
+const trackerIds = (await getCollection('trackers')).map((e) => e.id);
 const edit = suggestEdit({
   pathname: Astro.url.pathname,
   title,
@@ -23,6 +24,7 @@ const edit = suggestEdit({
   repoUrl: CONFIG.repositoryUrl,
   base,
   explanationIds,
+  trackerIds,
 });
 const modelingNav = [
   ['/model/', 'What-if tool'],

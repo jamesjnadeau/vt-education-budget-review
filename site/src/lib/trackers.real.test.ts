@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
-import { checkTrackerSet, parseTracker } from './tracker.ts';
+import { checkTrackerSet, parseTracker, splitFrontmatter } from './tracker.ts';
 import { publishedCommittees, type Reassignment } from './groupings.ts';
 
 // Reads the real tracker files, not fixtures. It never skips: with no files it fails, because
@@ -13,6 +13,7 @@ interface TrackerFile {
   id: string;
   frontmatter: Record<string, unknown>;
   body: string;
+  bodyFirstLine: number;
 }
 
 function readTrackers(): TrackerFile[] {
@@ -23,10 +24,8 @@ function readTrackers(): TrackerFile[] {
     names = [];
   }
   return names.map((name) => {
-    const text = readFileSync(new URL(name, dir), 'utf8').replace(/\r\n?/g, '\n');
-    const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(text);
-    if (!m) throw new Error(`${name}: no frontmatter`);
-    return { id: name.replace(/\.md$/, ''), frontmatter: parse(m[1] as string) as Record<string, unknown>, body: m[2] as string };
+    const { frontmatter, body, bodyFirstLine } = splitFrontmatter(readFileSync(new URL(name, dir), 'utf8'));
+    return { id: name.replace(/\.md$/, ''), frontmatter: parse(frontmatter) as Record<string, unknown>, body, bodyFirstLine };
   });
 }
 
@@ -39,7 +38,7 @@ describe('tracker files', () => {
   it('every tracker file parses', () => {
     for (const f of files) {
       try {
-        parseTracker(f.body);
+        parseTracker(f.body, f.bodyFirstLine);
       } catch (e) {
         throw new Error(`${f.id}.md: ${(e as Error).message}`);
       }
