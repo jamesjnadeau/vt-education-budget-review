@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeUrl, urlsAddedBy } from './urls.ts';
+import { isPrivateAddress, isPublicHostname, normalizeUrl, urlsAddedBy } from './urls.ts';
 
 describe('normalizeUrl', () => {
   it.each([
@@ -46,4 +46,17 @@ describe('urlsAddedBy: every address the page would link counts as added', () =>
   it('does not count an address that was already there', () => {
     expect(urlsAddedBy('https://a.example/x', '[x](https://a.example/x/)')).toEqual([]);
   });
+});
+
+describe('isPublicHostname', () => {
+  it.each(['localhost', 'a.localhost', 'printer.local', 'db.internal', 'intranet', '127.0.0.1', '10.1.2.3', '169.254.169.254', '172.20.0.1', '192.168.1.1', '100.64.0.1', '0.0.0.0', '[::1]', '::1'])(
+    'rejects %s',
+    (host) => expect(isPublicHostname(host)).toBe(false),
+  );
+  it.each(['example.org', 'www.ewsd.org', 'education.vermont.gov', '8.8.8.8'])('accepts %s', (host) => expect(isPublicHostname(host)).toBe(true));
+});
+
+describe('isPrivateAddress', () => {
+  it.each(['::1', '::', 'fe80::1', 'fd00::1', 'fc00::1', '::ffff:10.0.0.1', 'ff02::1', '10.0.0.1', 'not an address'])('%s is not public', (a) => expect(isPrivateAddress(a)).toBe(true));
+  it.each(['2606:4700:10::6814:1a88', '2a00:1450:4001::200e', '104.20.26.136'])('%s is public', (a) => expect(isPrivateAddress(a)).toBe(false));
 });

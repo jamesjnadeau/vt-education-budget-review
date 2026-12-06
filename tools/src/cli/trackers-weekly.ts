@@ -9,22 +9,13 @@
  * `prepare` and `finish` print JSON on stdout. A fatal problem prints a line starting `[CRON_FAILURE]`
  * and exits 1.
  */
-import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
+import { basename } from 'node:path';
 
+import { fetchOk } from '../trackers/fetch-ok.ts';
 import { REPO_ROOT } from '../paths.ts';
 import { check, finish, prepare, type Env } from '../trackers/weekly.ts';
-
-/** Any 2xx answer to a GET (some sites refuse HEAD), redirects followed, 20 seconds at most. */
-async function fetchOk(url: string): Promise<boolean> {
-  try {
-    const res = await fetch(url, { method: 'GET', redirect: 'follow', signal: AbortSignal.timeout(20_000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; vt-school-budgets-weekly-job)' } });
-    await res.body?.cancel();
-    return res.status >= 200 && res.status < 300;
-  } catch {
-    return false;
-  }
-}
 
 const env: Env = {
   root: REPO_ROOT,
@@ -51,6 +42,13 @@ function groupsFlag(argv: string[]): number[] | undefined {
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   try {
+    // `prepare` runs git reset --hard and git clean in the repository it is run from.
+    if ((command === 'prepare' || command === 'finish') && basename(REPO_ROOT) !== 'trackers-weekly' && process.env.TRACKERS_WEEKLY_CLONE !== '1') {
+      throw new Error(
+        `This command rewrites the repository it runs in (git reset --hard, git clean). ${REPO_ROOT} is not the job's own clone, ` +
+          'which is named trackers-weekly. To run it here on purpose, set TRACKERS_WEEKLY_CLONE=1.',
+      );
+    }
     if (command === 'prepare') {
       console.log(JSON.stringify(await prepare(env, { groups: groupsFlag(rest) }), null, 2));
       return 0;

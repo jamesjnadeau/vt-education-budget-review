@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { parse } from 'yaml';
 import { PATHS } from '../paths.ts';
 import { validateAgainst } from '../validate/schemas.ts';
-import { addLinks, type LinkProposal } from './links.ts';
+import { addLinks, screenProposals, type LinkProposal } from './links.ts';
 
 const real = readFileSync(PATHS.groupSources, 'utf8');
 const PUBLISHED = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20];
@@ -163,5 +163,32 @@ describe('addLinks on small documents', () => {
     const r = addLinks(SMALL, [proposal({ group: 1, url: 'https://example.org/x' }), proposal({ group: 1, url: 'https://example.org/x/' })], { ...ctx, publishedGroups: [1] });
     expect(r.added).toHaveLength(1);
     expect(r.alreadyListed).toHaveLength(1);
+  });
+});
+
+describe('screenProposals', () => {
+  const ok = { group: 10, url: 'https://example.org/a', owner: 'Owner', districts: ['District'], found_on: 'https://example.org/' };
+  it('accepts a normal proposal', () => expect(screenProposals([ok]).accepted).toEqual([ok]));
+  it.each([
+    ['a space in the address', { url: 'https://example.org/a b' }],
+    ['an upper-case scheme', { url: 'HTTPS://example.org/a' }],
+    ['credentials', { url: 'https://u:p@example.org/a' }],
+    ['localhost', { url: 'http://localhost:8080/admin' }],
+    ['the metadata address', { url: 'http://169.254.169.254/latest' }],
+    ['a javascript address', { url: 'javascript:alert(1)' }],
+    ['a line break in the owner', { owner: 'A\n  - evil: true' }],
+    ['a long owner', { owner: 'x'.repeat(201) }],
+    ['no districts', { districts: [] }],
+    ['a district with a line break', { districts: ['A\nB'] }],
+    ['an internal found_on', { found_on: 'http://10.0.0.5/' }],
+  ])('refuses %s', (_name, over) => {
+    const r = screenProposals([{ ...ok, ...over }]);
+    expect(r.accepted).toEqual([]);
+    expect(r.rejected).toHaveLength(1);
+  });
+  it('accepts at most 5 per group, and counts each group on its own', () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({ ...ok, url: `https://example.org/${i}` }));
+    expect(screenProposals(many).accepted).toHaveLength(5);
+    expect(screenProposals([...many.slice(0, 5), { ...ok, group: 12 }]).accepted).toHaveLength(6);
   });
 });

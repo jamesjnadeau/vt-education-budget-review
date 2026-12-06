@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
@@ -46,7 +46,8 @@ interface Harness {
   env: Env;
   gh: Call[];
   npm: Call[];
-  openPrs: { number: number; headRefName: string; updatedAt: string }[];
+  openPrs: { number: number; headRefName: string; updatedAt: string; isCrossRepository?: boolean; baseRefName?: string }[];
+  ghFail: string | null;
   prBody: string;
   failNpm: string | null;
   fetchOk: (url: string) => Promise<boolean>;
@@ -86,7 +87,7 @@ function setup(): Harness {
   git(root, 'push', '-u', 'origin', 'main');
 
   const harness: Harness = {
-    root, remote, gh: [], npm: [], openPrs: [], prBody: '', failNpm: null,
+    root, remote, gh: [], npm: [], openPrs: [], ghFail: null, prBody: '', failNpm: null,
     fetchOk: async () => true,
     env: undefined as unknown as Env,
   };
@@ -95,7 +96,11 @@ function setup(): Harness {
     run(cmd, args, opts) {
       if (cmd === 'gh') {
         harness.gh.push({ cmd, args });
-        if (args[0] === 'pr' && args[1] === 'list') return { code: 0, stdout: JSON.stringify(harness.openPrs), stderr: '' };
+        if (harness.ghFail !== null && args.join(' ').includes(harness.ghFail)) return { code: 1, stdout: '', stderr: 'gh: boom' };
+        if (args[0] === 'pr' && args[1] === 'list') {
+          const withDefaults = harness.openPrs.map((p) => ({ isCrossRepository: false, baseRefName: 'main', ...p }));
+          return { code: 0, stdout: JSON.stringify(withDefaults), stderr: '' };
+        }
         if (args[0] === 'pr' && args[1] === 'view') return { code: 0, stdout: harness.prBody, stderr: '' };
         if (args[0] === 'pr' && args[1] === 'create') return { code: 0, stdout: 'https://github.com/o/r/pull/42\n', stderr: '' };
         return { code: 0, stdout: '', stderr: '' };
@@ -145,7 +150,7 @@ describe('prepare', () => {
     expect(brief).toContain('https://example.org/site-10');
     expect(brief).toContain('run-1');
     expect(read(h.root, '.git/info/exclude')).toContain('.trackers-weekly/');
-    expect(h.npm.map((c) => c.args.join(' '))).toContain('ci');
+    expect(h.npm.map((c) => c.args.join(' '))).toContain('ci --no-audit --no-fund');
   });
 
   it('restricts to the groups it is given and rejects one that is not a published committee', async () => {
@@ -336,5 +341,161 @@ describe('finish', () => {
 
   it('needs prepare to have run', async () => {
     expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*prepare/);
+  });
+});
+
+describe('finish: a subagent that breaks the rules loses only its own group', () => {
+  const edit = (n: number) => {
+    write(h.root, trackerPath(n), tracker(n, { summary: `Group ${n} met.` }));
+    report(h.root, n, { changes: [summaryChange] });
+  };
+  const pushedMode = (n: number): string => git(h.remote, 'ls-tree', 'trackers/weekly-2026-12-13', trackerPath(n)).split(' ')[0]!;
+
+  it('a symlink at a tracker path is put back, and the other groups still go', async () => {
+    await prepare(h.env, {});
+    edit(12);
+    write(h.root, '.trackers-weekly/valid.md', tracker(10, { summary: 'From a link.' }));
+    rmSync(join(h.root, trackerPath(10)));
+    symlinkSync(join(h.root, '.trackers-weekly/valid.md'), join(h.root, trackerPath(10)));
+    report(h.root, 10, { changes: [summaryChange] });
+    const r = await finish(h.env, {});
+    expect(r.changed).toEqual([12]);
+    expect(r.restored.find((x) => x.group === 10)!.reasons.join(' ')).toMatch(/symbolic link/);
+    expect(pushedMode(10)).toBe('100644');
+    expect(git(h.remote, 'show', `trackers/weekly-2026-12-13:${trackerPath(10)}`)).toBe(tracker(10).trimEnd());
+  });
+  it('a deleted tracker file, a directory in its place, and a file with the execute bit are put back', async () => {
+    await prepare(h.env, {});
+    edit(14);
+    rmSync(join(h.root, trackerPath(10)));
+    report(h.root, 10, { changes: [summaryChange] });
+    rmSync(join(h.root, trackerPath(12)));
+    mkdirSync(join(h.root, trackerPath(12)));
+    write(h.root, `${trackerPath(12)}/x`, 'x');
+    const r = await finish(h.env, {});
+    expect(r.changed).toEqual([14]);
+    expect(r.restored.map((x) => x.group).sort()).toEqual([10, 12]);
+    expect(git(h.root, 'status', '--porcelain')).toBe('');
+  });
+  it('a tracker file that is not valid UTF-8 is put back', async () => {
+    await prepare(h.env, {});
+    edit(14);
+    writeFileSync(join(h.root, trackerPath(10)), Buffer.concat([Buffer.from(tracker(10, { summary: 'Bad ' })), Buffer.from([0xff, 0xfe]), Buffer.from(' bytes.\n')]));
+    report(h.root, 10, { changes: [summaryChange] });
+    const r = await finish(h.env, {});
+    expect(r.restored.map((x) => x.group)).toContain(10);
+    expect(r.changed).toEqual([14]);
+  });
+  it('a stray untracked file is deleted and does not stop the run; a changed tracked file elsewhere does', async () => {
+    await prepare(h.env, {});
+    edit(10);
+    write(h.root, 'curl-output.html', '<html>');
+    write(h.root, 'notes/scratch.txt', 'x');
+    const r = await finish(h.env, {});
+    expect(r.changed).toEqual([10]);
+    expect(r.strays.sort()).toEqual(['curl-output.html', 'notes/scratch.txt']);
+    expect(existsSync(join(h.root, 'curl-output.html'))).toBe(false);
+  });
+  it('a file staged or renamed with git is still seen as a change outside the run', async () => {
+    await prepare(h.env, { groups: [10] });
+    edit(10);
+    git(h.root, 'mv', 'README.md', 'README2.md');
+    expect(await message(finish(h.env, { groups: [10] }))).toMatch(/^\[CRON_FAILURE\].*README/);
+  });
+});
+
+describe('finish and prepare: what gh says', () => {
+  it('stops when gh cannot list pull requests, rather than starting a second branch', async () => {
+    h.ghFail = 'pr list';
+    expect(await message(prepare(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*pull request/i);
+  });
+  it('ignores a pull request from a fork or into another base', async () => {
+    h.openPrs = [
+      { number: 3, headRefName: 'trackers/weekly-evil', updatedAt: '2026-12-12T00:00:00Z', isCrossRepository: true },
+      { number: 4, headRefName: 'trackers/weekly-other', updatedAt: '2026-12-12T00:00:00Z', baseRefName: 'release' },
+    ];
+    expect(await prepare(h.env, {})).toMatchObject({ branch: 'trackers/weekly-2026-12-13', reusePr: null });
+  });
+  it('asks for enough pull requests to see them all', async () => {
+    await prepare(h.env, {});
+    const list = h.gh.find((c) => c.args[1] === 'list')!;
+    expect(list.args).toContain('--limit');
+  });
+  it('does not overwrite the body when it cannot read the existing one', async () => {
+    git(h.root, 'checkout', '-b', 'trackers/weekly-2026-12-06');
+    git(h.root, 'push', '-u', 'origin', 'trackers/weekly-2026-12-06');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 7, headRefName: 'trackers/weekly-2026-12-06', updatedAt: '2026-12-07T00:00:00Z' }];
+    await prepare(h.env, {});
+    write(h.root, trackerPath(14), tracker(14, { summary: 'Met.' }));
+    report(h.root, 14, { changes: [summaryChange] });
+    h.ghFail = 'pr view';
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*(body|view)/i);
+    expect(h.gh.some((c) => c.args[1] === 'edit')).toBe(false);
+  });
+  it('decides which pull request to edit from gh, not from the run file', async () => {
+    await prepare(h.env, {});
+    const runFile = join(h.root, '.git/trackers-weekly/run.json');
+    const run = JSON.parse(readFileSync(runFile, 'utf8'));
+    writeFileSync(runFile, JSON.stringify({ ...run, reusePr: 7 }));
+    write(h.root, trackerPath(14), tracker(14, { summary: 'Met.' }));
+    report(h.root, 14, { changes: [summaryChange] });
+    await finish(h.env, {});
+    expect(h.gh.some((c) => c.args[1] === 'edit' && c.args[2] === '7')).toBe(false);
+    expect(h.gh.some((c) => c.args[1] === 'create')).toBe(true);
+  });
+  it('catches up with commits a reviewer pushed to the pull request branch after prepare', async () => {
+    git(h.root, 'checkout', '-b', 'trackers/weekly-2026-12-06');
+    git(h.root, 'push', '-u', 'origin', 'trackers/weekly-2026-12-06');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 7, headRefName: 'trackers/weekly-2026-12-06', updatedAt: '2026-12-07T00:00:00Z' }];
+    h.prBody = '<!-- week 2026-12-06 -->\nold\n<!-- /week -->';
+    await prepare(h.env, {});
+    const other = join(base, 'reviewer');
+    execFileSync('git', ['clone', '-q', '-b', 'trackers/weekly-2026-12-06', h.remote, other]);
+    git(other, 'config', 'user.name', 'R');
+    git(other, 'config', 'user.email', 'r@example.org');
+    write(other, 'notes.md', 'reviewer fix\n');
+    git(other, 'add', '-A');
+    git(other, 'commit', '-m', 'reviewer');
+    git(other, 'push', 'origin', 'trackers/weekly-2026-12-06');
+    write(h.root, trackerPath(14), tracker(14, { summary: 'Met.' }));
+    report(h.root, 14, { changes: [summaryChange] });
+    const r = await finish(h.env, {});
+    expect(r.status).toBe('pushed');
+    expect(git(h.remote, 'show', 'trackers/weekly-2026-12-06:notes.md')).toBe('reviewer fix');
+    expect(git(h.remote, 'show', `trackers/weekly-2026-12-06:${trackerPath(14)}`)).toContain('Met.');
+  });
+});
+
+describe('finish: proposed links are screened', () => {
+  it('refuses a link to an internal address and one with a line break, and still pushes the tracker change', async () => {
+    await prepare(h.env, {});
+    write(h.root, trackerPath(10), tracker(10, { summary: 'Met.' }));
+    report(h.root, 10, {
+      changes: [summaryChange],
+      new_links: [
+        { url: 'http://169.254.169.254/x', owner: 'O', districts: ['D'], found_on: 'https://example.org/' },
+        { url: 'https://example.org/ok', owner: 'A\n  - evil: true', districts: ['D'], found_on: 'https://example.org/' },
+      ],
+    });
+    const r = await finish(h.env, {});
+    expect(r.status).toBe('pushed');
+    expect(r.linksAdded).toBe(0);
+    expect(git(h.remote, 'show', 'trackers/weekly-2026-12-13:registry/group-sources.yaml')).toBe(sources.trimEnd());
+    const create = h.gh.find((c) => c.args[1] === 'create')!;
+    expect(readFileSync(create.args[create.args.indexOf('--body-file') + 1]!, 'utf8')).toContain('169.254.169.254');
+  });
+});
+
+describe('prepare: dependencies', () => {
+  it('does not reinstall when node_modules already matches the lock file', async () => {
+    write(h.root, 'package-lock.json', JSON.stringify({ packages: { '': {}, 'node_modules/a': { version: '1.0.0' } } }));
+    write(h.root, 'node_modules/.package-lock.json', JSON.stringify({ packages: { 'node_modules/a': { version: '1.0.0' } } }));
+    git(h.root, 'add', 'package-lock.json');
+    git(h.root, 'commit', '-m', 'lock');
+    git(h.root, 'push', 'origin', 'main');
+    await prepare(h.env, {});
+    expect(h.npm.map((c) => c.args.join(' '))).not.toContain('ci --no-audit --no-fund');
   });
 });

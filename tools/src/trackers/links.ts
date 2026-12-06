@@ -1,6 +1,6 @@
 import { parseDocument, stringify, isSeq, type YAMLMap, type YAMLSeq, type Document } from 'yaml';
 
-import { normalizeUrl } from './urls.ts';
+import { isPublicHostname, normalizeUrl } from './urls.ts';
 
 export interface LinkProposal {
   group: number;
@@ -137,4 +137,54 @@ export function addLinks(yamlText: string, proposals: LinkProposal[], ctx: AddLi
 
   result.text = text;
   return result;
+}
+
+/** Most links one group may propose in a week. */
+export const MAX_LINKS_PER_GROUP = 5;
+
+const SINGLE_LINE = /^[^\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff\ufffd]*$/;
+
+function badAddress(value: string): string | null {
+  if (value.length > 500) return 'is too long';
+  if (!/^https?:\/\//.test(value)) return 'must start with http:// or https:// in lower case';
+  if (/[\s\u0000-\u001f\u007f]/.test(value)) return 'has a space or control character';
+  let u: URL;
+  try {
+    u = new URL(value);
+  } catch {
+    return 'is not a web address';
+  }
+  if (u.username || u.password) return 'carries a user name or password';
+  if (!isPublicHostname(u.hostname)) return 'is not a public web address';
+  return null;
+}
+
+/**
+ * Splits proposals into those safe to write into the registry and those refused, with the reason. A
+ * subagent chose these from a web page nobody has read, so every field is checked before it goes into
+ * a file that is validated, built and shown on the site.
+ */
+export function screenProposals(proposals: readonly LinkProposal[]): {
+  accepted: LinkProposal[];
+  rejected: { proposal: LinkProposal; reason: string }[];
+} {
+  const accepted: LinkProposal[] = [];
+  const rejected: { proposal: LinkProposal; reason: string }[] = [];
+  const perGroup = new Map<number, number>();
+  for (const proposal of proposals) {
+    const reject = (reason: string): void => void rejected.push({ proposal, reason });
+    const urlProblem = badAddress(proposal.url);
+    const foundProblem = badAddress(proposal.found_on);
+    if (urlProblem) reject(`the address ${urlProblem}`);
+    else if (foundProblem) reject(`found_on ${foundProblem}`);
+    else if (proposal.owner.length > 200 || !SINGLE_LINE.test(proposal.owner)) reject('the owner is too long or has a line break or hidden character');
+    else if (proposal.districts.length === 0 || proposal.districts.length > 10) reject('it needs between 1 and 10 districts');
+    else if (proposal.districts.some((d) => d.trim() === '' || d.length > 200 || !SINGLE_LINE.test(d))) reject('a district name is empty, too long, or has a line break or hidden character');
+    else if ((perGroup.get(proposal.group) ?? 0) >= MAX_LINKS_PER_GROUP) reject(`group ${proposal.group} already proposed ${MAX_LINKS_PER_GROUP} links this week`);
+    else {
+      perGroup.set(proposal.group, (perGroup.get(proposal.group) ?? 0) + 1);
+      accepted.push(proposal);
+    }
+  }
+  return { accepted, rejected };
 }
