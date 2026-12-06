@@ -46,6 +46,10 @@ delete pull requests; run `finish` twice in one run.
   starts `trackers/weekly-` is added to, with `main` merged in and no force-push; otherwise a new
   `trackers/weekly-YYYY-MM-DD` from `main`), and writes one brief per group to `.trackers-weekly/briefs/`.
 - `check <group>` runs every tracker check on one file. Subagents use it.
+- `links <site address> [--depth 2]` lists the links on a site that are about Act 170, merger groups, agendas and
+  minutes, following relevant same-site pages (menus included, which `web_extract` drops) up to 3 levels. Subagents
+  run it on each listed site before reading, because the real merger page is usually two clicks down. It only
+  lists links; it refuses non-public addresses, opens at most 12 pages, and does not open calendar events.
 - `finish` first deletes untracked files a subagent left lying around and stops if any tracked file other than
   the groups' trackers changed. A tracker file that was deleted, turned into a link or directory, made
   executable or is not valid UTF-8 is put back, for that group only. It then decides from the files, not from what a subagent says, whether each group changed and whether the

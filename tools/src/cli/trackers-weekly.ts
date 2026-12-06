@@ -5,6 +5,7 @@
  *   npm run trackers:weekly -- prepare [--groups 10,12,14]
  *   npm run trackers:weekly -- check <group>
  *   npm run trackers:weekly -- finish  [--groups 10,12,14]
+ *   npm run trackers:weekly -- links <site address> [--depth 2]
  *
  * `prepare` and `finish` print JSON on stdout. A fatal problem prints a line starting `[CRON_FAILURE]`
  * and exits 1.
@@ -13,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { basename } from 'node:path';
 
+import { discover } from '../trackers/discover.ts';
 import { fetchOk } from '../trackers/fetch-ok.ts';
 import { REPO_ROOT } from '../paths.ts';
 import { check, finish, prepare, type Env } from '../trackers/weekly.ts';
@@ -39,6 +41,16 @@ function groupsFlag(argv: string[]): number[] | undefined {
   return groups;
 }
 
+function printDiscovery(d: Awaited<ReturnType<typeof discover>>): string {
+  const lines: string[] = [];
+  if (d.links.length === 0) lines.push('No links about Act 170, merger groups, agendas or minutes were found in the pages fetched.');
+  for (const l of d.links) lines.push(`${'  '.repeat(l.depth - 1)}${l.document ? '[file] ' : ''}${l.text || '(no text)'} -> ${l.url}`);
+  lines.push('', `Pages fetched (${d.fetched.length}): ${d.fetched.join(' , ')}`);
+  for (const p of d.problems) lines.push(`PROBLEM: ${p}`);
+  lines.push('This lists links only. Read the pages that matter with web_extract, and files with curl then pdftotext.');
+  return lines.join('\n');
+}
+
 async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   try {
@@ -57,6 +69,16 @@ async function main(argv: string[]): Promise<number> {
       console.log(JSON.stringify(await finish(env, { groups: groupsFlag(rest) }), null, 2));
       return 0;
     }
+    if (command === 'links') {
+      // Read-only: it only fetches pages, so it runs in any clone.
+      const url = rest[0];
+      if (!url || !/^https?:\/\//i.test(url)) throw new Error('usage: npm run trackers:weekly -- links <https://site-address/> [--depth 1|2|3]');
+      const i = rest.indexOf('--depth');
+      const depth = i === -1 ? 2 : Number(rest[i + 1]);
+      if (!Number.isInteger(depth) || depth < 1 || depth > 3) throw new Error('--depth must be 1, 2 or 3');
+      console.log(printDiscovery(await discover(url, { depth })));
+      return 0;
+    }
     if (command === 'check') {
       const group = Number(rest[0]);
       if (!Number.isInteger(group)) throw new Error('usage: npm run trackers:weekly -- check <group>');
@@ -64,7 +86,7 @@ async function main(argv: string[]): Promise<number> {
       console.log(r.message);
       return r.ok ? 0 : 1;
     }
-    throw new Error('usage: npm run trackers:weekly -- prepare|check <group>|finish [--groups 10,12,14]');
+    throw new Error('usage: npm run trackers:weekly -- prepare|check <group>|finish [--groups 10,12,14]|links <site address> [--depth 2]');
   } catch (error) {
     const message = (error as Error).message;
     console.log(message.startsWith('[CRON_FAILURE]') ? message : `[CRON_FAILURE] ${message}`);

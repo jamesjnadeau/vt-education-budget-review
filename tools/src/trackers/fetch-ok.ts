@@ -11,7 +11,7 @@ const MAX_HOPS = 5;
 let fetches = 0;
 
 /** True when every address the host resolves to is public. */
-async function resolvesPublic(host: string, lookupImpl: typeof lookup): Promise<boolean> {
+export async function resolvesPublic(host: string, lookupImpl: typeof lookup): Promise<boolean> {
   // An address written out as numbers is judged as it is; it is never looked up.
   if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return !isPrivateAddress(host);
   if (!isPublicHostname(host)) return false;
