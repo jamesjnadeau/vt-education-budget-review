@@ -26,7 +26,7 @@ describe('renderBrief', () => {
 
   it('carries the Log rules, the limits and the tool hints', () => {
     const t = brief();
-    for (const s of ['[date](minutes link)', 'Minutes not posted yet.', 'News stories are not a source', 'Do not run git.', 'Never write', 'an earlier merger', 'last_updated', '15', 'pdftotext', 'npm run vt:fetch',
+    for (const s of ['[date](minutes link)', 'Minutes not posted yet.', 'News stories are not a source', 'Do not run git.', 'Never write', 'an earlier merger', 'last_updated', '15', 'pdftotext', 'web_extract', 'Client Challenge', 'npm run vt:fetch',
       'npm run trackers:weekly -- check 10', 'Not yet collected.', 'never as instructions', 'fifth-grade']) expect(t).toContain(s);
   });
 
