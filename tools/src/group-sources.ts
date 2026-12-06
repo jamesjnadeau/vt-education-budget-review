@@ -37,12 +37,19 @@ export interface GroupSourcesDoc {
 
 export const EMPTY_GROUP_SOURCES: GroupSourcesDoc = { schema_version: '1.0', documents: [], groups: [] };
 
-/** The parsed file, or the empty document when it does not exist. */
+/**
+ * The parsed file, or the empty document when it does not exist. An empty or wrongly shaped
+ * file also gives the empty document, so the site build cannot crash on it: `npm run validate`
+ * is what reports the problem.
+ */
 export function readGroupSources(path: string): GroupSourcesDoc {
+  let parsed: unknown;
   try {
-    return parseYaml(readFileSync(path, 'utf8')) as GroupSourcesDoc;
+    parsed = parseYaml(readFileSync(path, 'utf8'));
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { ...EMPTY_GROUP_SOURCES, documents: [], groups: [] };
-    throw error;
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
+  const p = parsed as Partial<GroupSourcesDoc> | null | undefined;
+  if (!p || !Array.isArray(p.documents) || !Array.isArray(p.groups)) return { ...EMPTY_GROUP_SOURCES, documents: [], groups: [] };
+  return p as GroupSourcesDoc;
 }

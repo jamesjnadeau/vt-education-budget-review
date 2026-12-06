@@ -12,31 +12,41 @@ interface Props {
 }
 
 const { view } = Astro.props;
-const anyUnchecked = view.sites.some((s) => !s.verified);
-const copiedFrom = joinNames(
-  view.documents.map((d) => `${d.publisher}'s "${d.title}" (${longDate(d.published_date)})`),
-);
+const unchecked = view.sites.filter((s) => !s.verified).length;
+const checkedLine =
+  unchecked === view.sites.length
+    ? 'We have not checked these links yet.'
+    : unchecked === 0
+      ? 'A person has checked each of these links.'
+      : 'We have not checked the links marked "not checked" yet.';
+const publisherList = [...new Set(view.documents.map((d) => d.publisher))];
+const publishers = `The ${joinNames(publisherList)}`;
+const lists = publisherList.length === 1 ? 'lists' : 'list';
 ---
 
 <section class="group-sources">
   <h2>Where this comes from</h2>
   <p>
-    These are the web pages where this group's meeting papers are posted.
-    We copied the list from {copiedFrom}.
+    {publishers} {lists} these web pages for this group. Agendas and minutes should be posted on them.
+    {checkedLine}
+  </p>
+  <p style="font-size:.9rem;color:var(--text-muted)">
+    The list is from{' '}
+    {view.documents.map((d, i) => (
+      <>
+        {i > 0 && (i === view.documents.length - 1 ? ' and ' : ', ')}
+        <a href={d.url}>{d.title}</a> ({longDate(d.published_date)})
+      </>
+    ))}.
   </p>
   <ul>
     {view.sites.map((s) => (
       <li>
         <a href={s.url}>{s.owner}</a>
-        <span>: papers for {endSentence(joinNames(s.districts))}</span>
+        <span>: listed for {endSentence(joinNames(s.districts))}</span>
         {s.note && <span> {s.note}</span>}
         {!s.verified && <span class="tag unverified" style="margin-left:.5rem">not checked</span>}
       </li>
     ))}
   </ul>
-  {anyUnchecked && (
-    <p style="font-size:.9rem;color:var(--text-muted)">
-      A person has not checked the links marked "not checked" yet.
-    </p>
-  )}
 </section>

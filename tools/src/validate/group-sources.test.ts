@@ -119,12 +119,41 @@ describe('checkGroupSources', () => {
   });
 });
 
+describe('checkGroupSources on data the schema has already rejected', () => {
+  it.each([
+    ['null', null],
+    ['an empty object', {}],
+    ['documents and groups that are not lists', { documents: {}, groups: {} }],
+    ['null entries', { documents: [null], groups: [null] }],
+    ['a group whose sites are not objects', { documents: [], groups: [{ group: 1, sites: [null] }] }],
+  ])('does not throw on %s', (_label, data) => {
+    expect(() => checkGroupSources(data, 'f.yaml', [1])).not.toThrow();
+  });
+});
+
+describe('checkGroupSources with no published committees', () => {
+  it('cannot judge which groups exist, so it skips the unknown-group and no-sites checks', () => {
+    expect(checkGroupSources(doc({ groups: [{ group: 6, sites: [site()] }] }), 'f.yaml', [])).toEqual([]);
+  });
+});
+
 describe('readGroupSources', () => {
   const dir = mkdtempSync(join(tmpdir(), 'group-sources-'));
 
   it('returns the empty document for a missing file', () => {
     expect(readGroupSources(join(dir, 'missing.yaml'))).toEqual(EMPTY_GROUP_SOURCES);
     expect(EMPTY_GROUP_SOURCES).toEqual({ schema_version: '1.0', documents: [], groups: [] });
+  });
+
+  it.each([
+    ['an empty file', ''],
+    ['a comment-only file', '# nothing yet\n'],
+    ['an empty mapping', '{}\n'],
+    ['lists that are not lists', 'documents: {}\ngroups: {}\n'],
+  ])('returns the empty document for %s, so the build cannot crash on it', (_label, text) => {
+    const path = join(dir, 'odd.yaml');
+    writeFileSync(path, text);
+    expect(readGroupSources(path)).toEqual(EMPTY_GROUP_SOURCES);
   });
 
   it('parses an existing file', () => {

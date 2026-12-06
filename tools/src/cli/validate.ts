@@ -22,7 +22,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { parseParameterSet, unverifiedParameters } from '@vt-budget/model';
 import { aoeBandsFor } from '../adm-lookup.ts';
-import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
+import type { GroupingsDoc } from '../committees.ts';
 import { checkGroupSources } from '../validate/group-sources.ts';
 import { buildAdmPublication } from '../aoe/adm/publish.ts';
 import { walkFiles } from '../fs-walk.ts';
@@ -188,14 +188,23 @@ function main(): number {
   try {
     const sources = readData(PATHS.groupSources);
     counts.groupSources++;
-    findings.push(...schemaFindings('group-sources', sources, PATHS.groupSources));
-    let committeeNumbers: number[] = [];
-    try {
-      committeeNumbers = operativeGroupings(readData(PATHS.groupings) as GroupingsDoc).map((g) => g.number);
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+    const schema = schemaFindings('group-sources', sources, PATHS.groupSources);
+    findings.push(...schema);
+    // The rules assume the shape the schema just checked, so they run only when it held.
+    if (schema.length === 0) {
+      // The published committees only, as the tracker pages use. With no published roster the
+      // list is empty and the checker skips the group checks (the act's own 20 groups are not
+      // what the pages are built from).
+      let committeeNumbers: number[] = [];
+      try {
+        const groupingsDoc = readData(PATHS.groupings) as GroupingsDoc;
+        const r = groupingsDoc.reassignment;
+        if (r?.roster_published) committeeNumbers = (r.committees ?? []).map((c) => c.number);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+      }
+      findings.push(...checkGroupSources(sources, PATHS.groupSources, committeeNumbers));
     }
-    findings.push(...checkGroupSources(sources, PATHS.groupSources, committeeNumbers));
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
   }
