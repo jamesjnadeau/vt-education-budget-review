@@ -1,0 +1,64 @@
+# Group tracker files
+
+Each merger-study group on the facilitators' published list has a public tracker page at
+`/groupings/<n>/tracker/`. The page is one markdown file. People edit it by hand today; a
+scheduled job and the ContentTools editor are meant to edit it later. Design:
+[docs/superpowers/specs/2026-12-06-group-tracker-pages-design.md](superpowers/specs/2026-12-06-group-tracker-pages-design.md).
+
+## Where
+
+`site/src/content/trackers/<n>.md`, where `<n>` is the group number. A group has a file if and
+only if it is a published committee (`publishedCommittees()` in `site/src/lib/groupings.ts`).
+Dissolved groups have none. If the facilitators' roster changes, add or delete files to match;
+the build tells you which.
+
+## Format
+
+```md
+---
+group: 7
+last_updated: 2026-12-04
+---
+## People
+- **Facilitator:** Name — email, phone
+- Member Name (District) — email, phone
+
+## Summary
+One short paragraph.
+
+## Next Meeting
+[Dec 18, 6pm — agenda](https://…) · place, how to attend
+
+## Log
+- [2026-12-04](https://…minutes) — One-sentence outcome.
+- 2026-11-20 — Outcome; no minutes posted.
+```
+
+Frontmatter has exactly two fields: `group` (must equal the file name) and `last_updated`
+(the date someone last changed the content; the page shows it).
+
+## Rules the build enforces
+
+A file that breaks one of these fails `astro build` and `npx vitest run`, naming the file and
+the line. The old site stays live.
+
+1. The body has exactly four `##` sections, in this order: People, Summary, Next Meeting, Log.
+   A `###` inside a section is fine. Nothing may come before the first `##`.
+2. No section is empty. If nothing is known, write `Not yet collected.`
+3. Each Log line is `- [YYYY-MM-DD](minutes link) — outcome` or `- YYYY-MM-DD — outcome`. The
+   dash may be `—`, `–` or `-`. The date must be a real date. A minutes link must start with
+   `http://` or `https://`. The outcome is one sentence.
+4. Log dates go newest first, with no date twice. The page shows the Log as written; it does
+   not re-sort it, so what an editor shows is what the page shows.
+5. A Log with no meetings yet is the single line `Not yet collected.`
+
+## Rules for whoever writes these
+
+- Plain GitHub-flavored markdown only: headings, lists, links, bold. No MDX, raw HTML or
+  components. This keeps the files editable in ContentTools, which writes markdown back.
+- Page text is read by the public, so write it at a 5th-grade reading level (AGENT.md).
+- Contact info is for public officials in a public role and is shown as they published it.
+- Link every Log entry to something a reader can check. Do not guess. If a fact is not known,
+  say so or leave it as `Not yet collected.`
+
+The parser is `site/src/lib/tracker.ts`; its tests show every rule above.
