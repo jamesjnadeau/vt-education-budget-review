@@ -68,7 +68,7 @@ describe('parseTracker', () => {
   });
 
   it('rejects a Log that is not newest first', () => {
-    fails(body({ log: log([LOG_ENTRIES[1], LOG_ENTRIES[0]]) }), '2026-11-20', '2026-12-04');
+    fails(body({ log: log([...LOG_ENTRIES].reverse()) }), '2026-11-20', '2026-12-04');
   });
 
   it('rejects two entries on the same date', () => {
