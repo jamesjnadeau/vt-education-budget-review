@@ -274,7 +274,7 @@ function runChecks(env: Env): string[] {
     const r = env.run('npm', args, { cwd: env.root });
     const name = `npm ${args.join(' ')}`;
     if (r.code !== 0) fail(`${name} failed: ${lastLines(r.stderr || r.stdout, 1)}. Nothing was pushed.`);
-    checks.push(args[2] === 'validate' ? `${name}: ok (file hashes were not checked)` : `${name}: ok`);
+    checks.push(args[1] === 'validate' ? `${name}: ok (file hashes were not checked)` : `${name}: ok`);
   }
   return checks;
 }

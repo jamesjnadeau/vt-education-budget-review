@@ -61,8 +61,12 @@ Links in the tracker file must be written inline as \`[text](https://…)\`. Ref
 
 ## What to write
 
-- **People:** the facilitator and the members, with the contact details the pages publish. Nothing else.
-- **Summary:** one short paragraph on where the group stands, from what the pages say.
+- **People:** the facilitator and the members, one per line: name, role or district, then any contact details the
+  pages publish. If a page publishes no contact details, write nothing for them. Never write "Not yet collected."
+  on a line. Nothing else.
+- **Summary:** one short paragraph on where the group stands, from what the pages say, about this group's Act 170
+  merger study (when it met, what it decided, what happens next). Pages about an earlier merger or the district's
+  history are not about the study: do not use them. If the pages say nothing about the study, leave it as it is.
 - **Next Meeting:** the next meeting that has not happened yet, with a link to its agenda or notice and where and
   how to attend. A meeting date in the past is replaced, or the section becomes "Not yet collected."
 - **Log:** newest first, one line per meeting whose date has passed. With minutes, or an official recap that states
