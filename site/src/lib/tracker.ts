@@ -25,8 +25,18 @@ export interface ParsedTracker {
 
 export class TrackerError extends Error {}
 
-const HEADING = /^## (\S.*?)\s*$/;
-const ENTRY_HEAD = /^- (?:\[(\d{4}-\d{2}-\d{2})\]\((\S+)\)|(\d{4}-\d{2}-\d{2})(?=\s))\s*(.*)$/;
+// CommonMark ATX heading: up to 3 spaces of indent, 1-6 hashes, then space/tab or end of line,
+// optional closing hashes. These are the same lines the page's markdown renderer treats as headings.
+const ATX_HEADING = /^ {0,3}(#{1,6})(?=[ \t]|$)(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+// A line of only === or --- under text makes that text a heading; the renderer would show a fifth section.
+const SETEXT_UNDERLINE = /^ {0,3}(?:=+|-{2,})[ \t]*$/;
+// Raw HTML, comments included. `<https://…>` and `<mailto:…>` autolinks are plain markdown and stay allowed.
+const RAW_HTML = /<(?!(?:https?:\/\/|mailto:)[^\s>]*>)\/?[A-Za-z!?]/;
+const LINK_TARGET = /\]\(\s*<?([^\s)>]+)/g;
+const SAFE_SCHEME = /^(?:https?|mailto|tel):/i;
+const ANY_SCHEME = /^[A-Za-z][A-Za-z0-9+.-]*:/;
+// Entries start at the left edge, so the page shows them as siblings, never nested.
+const ENTRY_HEAD = /^[-*+] (?:\[(\d{4}-\d{2}-\d{2})\]\((\S+)\)|(\d{4}-\d{2}-\d{2})(?=\s))\s*(.*)$/;
 const SEPARATED_OUTCOME = /^(?:—|–|-)\s+(\S.*)$/;
 
 function isRealDate(iso: string): boolean {
@@ -39,12 +49,12 @@ function parseLog(text: string): LogEntry[] {
   if (text === PLACEHOLDER) return [];
   const entries: LogEntry[] = [];
   for (const raw of text.split('\n')) {
-    const line = raw.trim();
-    if (line === '') continue;
+    const line = raw.trimEnd();
+    if (line.trim() === '') continue;
     const bad = (why: string) =>
-      new TrackerError(`Log: ${why}: "${line}". Write entries as "- [YYYY-MM-DD](minutes link) — one-sentence outcome".`);
+      new TrackerError(`Log: ${why}: "${line}". Write entries as "- [YYYY-MM-DD](minutes link) — outcome", all on one line.`);
     const head = ENTRY_HEAD.exec(line);
-    if (!head) throw bad('this line is not a log entry');
+    if (!head) throw bad('this line is not a log entry (each entry is one line that starts at the left edge, with no wrapped text or sub-items)');
     const date = (head[1] ?? head[3]) as string;
     const url = head[2] ?? null;
     const outcome = SEPARATED_OUTCOME.exec((head[4] ?? '').trim())?.[1];
@@ -60,14 +70,37 @@ function parseLog(text: string): LogEntry[] {
   return entries;
 }
 
+/** Things the page would render differently from how the file reads, or must not render at all. */
+function checkSafe(lines: string[]): void {
+  lines.forEach((line, i) => {
+    const where = `line ${i + 1} of the body`;
+    if (RAW_HTML.test(line)) throw new TrackerError(`Raw HTML is not allowed (${where}): "${line.trim()}". Use plain markdown.`);
+    if (SETEXT_UNDERLINE.test(line) && (lines[i - 1] ?? '').trim() !== '')
+      throw new TrackerError(`A line of only = or - turns the line above it into a heading (${where}): "${lines[i - 1]!.trim()}". Remove it.`);
+    for (const m of line.matchAll(LINK_TARGET)) {
+      const target = m[1] as string;
+      if (ANY_SCHEME.test(target) && !SAFE_SCHEME.test(target))
+        throw new TrackerError(`A link may only go to http, https, mailto or tel (${where}): "${target}".`);
+    }
+  });
+}
+
+/** True for a date with no time of day, which is what a bare `2026-12-06` in frontmatter parses to. */
+export function isPlainDate(d: Date): boolean {
+  return !Number.isNaN(d.getTime()) && d.getTime() % 86_400_000 === 0;
+}
+
 /** Throws `TrackerError`, naming the section or line at fault, when the body is not a valid tracker. */
 export function parseTracker(body: string): ParsedTracker {
   const lines = body.replace(/\r\n?/g, '\n').split('\n');
+  checkSafe(lines);
   const found: { name: string; lines: string[] }[] = [];
   const preamble: string[] = [];
   for (const line of lines) {
-    const heading = HEADING.exec(line);
-    if (heading) found.push({ name: heading[1] as string, lines: [] });
+    const heading = ATX_HEADING.exec(line);
+    if (heading && heading[1]!.length === 1)
+      throw new TrackerError(`Found a single-# heading "${line.trim()}". Use ## for the four sections and ### inside them.`);
+    if (heading && heading[1]!.length === 2) found.push({ name: heading[2] ?? '', lines: [] });
     else (found.length > 0 ? found[found.length - 1]!.lines : preamble).push(line);
   }
 

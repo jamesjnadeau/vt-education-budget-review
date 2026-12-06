@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLACEHOLDER, TrackerError, checkTrackerSet, parseTracker } from './tracker.ts';
+import { PLACEHOLDER, TrackerError, checkTrackerSet, isPlainDate, parseTracker } from './tracker.ts';
 
 const PEOPLE = '## People\n- **Facilitator:** Jane Doe — jane@example.org\n- Sam Roe (Town SD) — sam@example.org';
 const SUMMARY = '## Summary\nThe group has met twice.';
@@ -98,6 +98,59 @@ describe('parseTracker', () => {
   });
 });
 
+describe('parseTracker: what the page would show must be what was checked', () => {
+  it('rejects an indented Log entry, which the page would nest under the one above', () => {
+    fails(body({ log: log([LOG_ENTRIES[0]!, '  - 2026-11-20 — Nested.']) }), '2026-11-20', 'one line');
+  });
+
+  it('rejects a wrapped Log outcome and says why', () => {
+    fails(body({ log: log(['- 2026-12-04 — A long outcome', '  that wrapped.']) }), 'that wrapped.', 'one line');
+  });
+
+  it('accepts * and + as the Log bullet', () => {
+    const t = parseTracker(body({ log: log(['* [2026-12-04](https://example.org/m1) — Star.', '+ 2026-11-20 — Plus.']) }));
+    expect(t.log.map((e) => e.outcome)).toEqual(['Star.', 'Plus.']);
+  });
+
+  it.each([
+    ['closing hashes', '## Summary ##'],
+    ['indentation', '  ## Summary'],
+    ['a tab', '##\tSummary'],
+    ['two spaces', '##  Summary'],
+  ])('accepts a Summary heading written with %s', (_label, heading) => {
+    expect(parseTracker(body({ summary: `${heading}\nThe group has met twice.` })).sections.Summary).toBe('The group has met twice.');
+  });
+
+  it.each([
+    ['a # heading', '# Big\nText.'],
+    ['an indented ## heading', ' ## Bonus\nText.'],
+    ['an underlined (setext) heading', 'Bonus\n-----'],
+    ['a raw <h2>', '<h2>Bonus</h2>'],
+  ])('rejects %s inside a section', (_label, extra) => {
+    fails(body({ summary: `${SUMMARY}\n\n${extra}` }));
+  });
+
+  it('rejects raw HTML anywhere, including in a Log outcome', () => {
+    fails(body({ summary: `${SUMMARY}\n<script>alert(1)</script>` }), '<script');
+    fails(body({ log: log(['- 2026-12-04 — Done <b>twice</b>.']) }), '<b');
+    fails(body({ next: `${NEXT}\n<!-- todo -->` }), '<!--');
+  });
+
+  it('accepts an autolink in angle brackets', () => {
+    expect(() => parseTracker(body({ next: `${NEXT}\n<https://example.org/agenda>` }))).not.toThrow();
+  });
+
+  it('rejects a link with a scheme other than http, https, mailto or tel, in any section', () => {
+    fails(body({ summary: `${SUMMARY} See [this](javascript:alert(1)).` }), 'javascript');
+    fails(body({ log: log(['- 2026-12-04 — Read [x](data:text/html,hi).']) }), 'data:');
+  });
+
+  it('accepts mailto, tel, relative and parenthesised links', () => {
+    const people = `${PEOPLE}\n- [Email](mailto:a@example.org) · [Call](tel:+18025551234) · [Page](/groupings/3/) · [W](https://example.org/Foo_(bar))`;
+    expect(() => parseTracker(body({ people }))).not.toThrow();
+  });
+});
+
 describe('checkTrackerSet', () => {
   const entry = (id: string, group = Number(id)) => ({ id, group });
 
@@ -121,5 +174,19 @@ describe('checkTrackerSet', () => {
     const errors = checkTrackerSet([entry('7', 8)], [7]);
     expect(errors.join('\n')).toContain('7');
     expect(errors.join('\n')).toContain('8');
+  });
+});
+
+describe('isPlainDate', () => {
+  it('accepts a date with no time of day (what `last_updated: 2026-12-06` parses to)', () => {
+    expect(isPlainDate(new Date('2026-12-06'))).toBe(true);
+  });
+
+  it('rejects a timestamp, which the page would show as another day', () => {
+    expect(isPlainDate(new Date('2026-12-06T23:30:00-05:00'))).toBe(false);
+  });
+
+  it('rejects an invalid date', () => {
+    expect(isPlainDate(new Date('nope'))).toBe(false);
   });
 });

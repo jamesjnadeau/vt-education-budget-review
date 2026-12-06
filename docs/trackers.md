@@ -40,17 +40,24 @@ Frontmatter has exactly two fields: `group` (must equal the file name) and `last
 ## Rules the build enforces
 
 A file that breaks one of these fails `astro build` and `npx vitest run`, naming the file and
-the line. The old site stays live.
+the problem. The old site stays live.
 
 1. The body has exactly four `##` sections, in this order: People, Summary, Next Meeting, Log.
-   A `###` inside a section is fine. Nothing may come before the first `##`.
+   A `###` inside a section is fine. Nothing may come before the first `##`. No `#` headings, no
+   underlined headings (a line of only `=` or `-` under text), and no `##` inside a code block.
 2. No section is empty. If nothing is known, write `Not yet collected.`
 3. Each Log line is `- [YYYY-MM-DD](minutes link) — outcome` or `- YYYY-MM-DD — outcome`. The
-   dash may be `—`, `–` or `-`. The date must be a real date. A minutes link must start with
-   `http://` or `https://`. The outcome is one sentence.
+   bullet may be `-`, `*` or `+`; the dash may be `—`, `–` or `-`. The date must be a real
+   date. A minutes link must start with `http://` or `https://`. Each entry is one line at the
+   left edge: no wrapped text, no indented sub-items. Keep the outcome to one sentence (this is
+   not checked).
 4. Log dates go newest first, with no date twice. The page shows the Log as written; it does
    not re-sort it, so what an editor shows is what the page shows.
 5. A Log with no meetings yet is the single line `Not yet collected.`
+6. No raw HTML or comments anywhere (`<https://…>` links are fine). A link may go to `http`,
+   `https`, `mailto`, `tel`, or a page on this site; any other kind of link fails.
+7. `last_updated` is a plain date like `2026-12-06`, not empty and not a timestamp. The
+   frontmatter has no other fields.
 
 ## Rules for whoever writes these
 
