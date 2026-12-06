@@ -1,0 +1,70 @@
+---
+/**
+ * The "see how this group is doing" link on a group's page. It sits to the right of the group's
+ * heading and shares JourneyNext's look (solid accent card, gold edge, small lead-in over a larger
+ * label, arrow), but is smaller, because it sits beside a heading and is not the only way forward.
+ * On a narrow screen it drops below the heading.
+ */
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="tracker-link" {href}>
+  <span class="tracker-link-eyebrow">Group tracker</span>
+  <span class="tracker-link-dest">See how this group is doing</span>
+  <span class="tracker-link-hint">Who is on it, when it meets, and what it has done.</span>
+  <span class="tracker-link-arrow" aria-hidden="true">→</span>
+</a>
+
+<style>
+  .tracker-link {
+    display: block;
+    flex: 0 1 22rem;
+    background: var(--accent);
+    color: var(--accent-text);
+    text-decoration: none;
+    padding: 0.8rem 3rem 0.8rem 1.1rem;
+    border-left: 6px solid var(--gold);
+    position: relative;
+  }
+  .tracker-link:hover {
+    background: var(--accent-dark);
+  }
+  .tracker-link:hover .tracker-link-arrow {
+    transform: translateY(-50%) translateX(4px);
+  }
+  .tracker-link-eyebrow {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+    margin-bottom: 0.15rem;
+  }
+  .tracker-link-dest {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .tracker-link-hint {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .tracker-link-arrow {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    color: var(--gold);
+    transition: transform 0.15s ease;
+  }
+</style>

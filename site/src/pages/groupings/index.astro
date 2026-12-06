@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { getCollection } from 'astro:content';
 import groupings from '../../generated/groupings.json';
 import {
   committeeMoves,
@@ -12,6 +13,7 @@ import {
 } from '../../lib/groupings.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const trackerIds = new Set((await getCollection('trackers')).map((e) => e.id));
 
 interface Grouping {
   number: number;
@@ -114,6 +116,11 @@ const andList = (xs: string[]) =>
             {c.adm_total_as_published != null && <span> · {fmt(c.adm_total_as_published)} students</span>}
             {!c.verified && <span class="tag unverified" style="margin-left:.5rem">not checked</span>}
           </p>
+          {trackerIds.has(String(c.number)) && (
+            <p style="margin:.3rem 0 0;font-size:.9rem">
+              <a href={`${base}/groupings/${c.number}/tracker/`}>Tracker</a>
+            </p>
+          )}
         </li>
       ))}
     </ul>

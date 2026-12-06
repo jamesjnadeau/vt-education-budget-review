@@ -1,9 +1,9 @@
 /**
  * Where "Suggest an edit to this page" should send a visitor.
  *
- * Pages backed by one editable file go to GitHub's web editor. Pages generated from
- * data (su, town, groupings, my/...) and anything unmapped go to a pre-filled issue,
- * because the template is rarely where a wrong number lives.
+ * Pages backed by one editable file (static pages, explanations, group trackers) go to GitHub's
+ * web editor. Pages generated from data (su, town, groupings, my/...) and anything unmapped go to
+ * a pre-filled issue, because the template is rarely where a wrong number lives.
  */
 
 export const FALLBACK_REPO_URL = 'https://github.com/jamesjnadeau/vt-education-budget-review';
@@ -39,6 +39,8 @@ export interface SuggestEditInput {
   repoUrl: string | null;
   base?: string;
   explanationIds: readonly string[];
+  /** Group numbers that have a tracker file (site/src/content/trackers/<id>.md). */
+  trackerIds: readonly string[];
 }
 
 function normalize(pathname: string, base: string): string {
@@ -67,6 +69,12 @@ export function suggestEdit(input: SuggestEditInput): SuggestEdit {
   const id = m?.[1];
   if (id && input.explanationIds.includes(id)) {
     return edit(`site/src/content/explanations/${id}.md`);
+  }
+
+  const t = /^\/groupings\/([^/]+)\/tracker\/$/.exec(path);
+  const groupId = t?.[1];
+  if (groupId && input.trackerIds.includes(groupId)) {
+    return edit(`site/src/content/trackers/${groupId}.md`);
   }
 
   const params = new URLSearchParams({
