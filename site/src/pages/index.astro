@@ -13,22 +13,22 @@ const expected = coverage.cells.length;
   title="Vermont School Budgets: public, sorted, and yours to try out"
   description="Every Vermont supervisory union's budgets in one clear, sourced form, plus a tool to try out what merging or closing schools would do to your town's spending and home tax rate."
 >
-  <h1>Vermont school budgets, in the open</h1>
-
-  <p class="lede">
-    Every Vermont supervisory union has its budgets here, put in one clear form with every number tied back to where it came from.
-    There is also a tool that lets you try out what merging or closing schools would do to your town's school spending and home tax rate, with every step of the math shown and linked to the law.
-  </p>
-
   <section class="hero" aria-labelledby="hero-title">
     <p class="hero-eyebrow">What's this all about?</p>
-    <h2 id="hero-title">Start with the plain-language explanations</h2>
+    <p class="hero-title" id="hero-title">Start with the plain-language explanations</p>
     <p class="hero-text">
       Not sure how Vermont pays for schools, or what a tax rate is? You do not need to know
       anything first. These short pieces explain it one step at a time.
     </p>
     <a class="hero-button" href={`${base}/explanations/`}>Read the explanations <span aria-hidden="true">→</span></a>
   </section>
+
+  <h1>Vermont school budgets, in the open</h1>
+
+  <p class="lede">
+    Every Vermont supervisory union has its budgets here, put in one clear form with every number tied back to where it came from.
+    There is also a tool that lets you try out what merging or closing schools would do to your town's school spending and home tax rate, with every step of the math shown and linked to the law.
+  </p>
 
   <div class="notice blocking">
     <strong>What this site can and cannot tell you today</strong>
@@ -118,8 +118,9 @@ const expected = coverage.cells.length;
     color: var(--gold);
     font-weight: 700;
   }
-  .hero h2 {
+  .hero-title {
     margin: 0;
+    font-weight: 700;
     font-family: var(--serif);
     font-size: 1.7rem;
     line-height: 1.2;
@@ -149,7 +150,7 @@ const expected = coverage.cells.length;
     .hero {
       padding: 1.25rem 1rem;
     }
-    .hero h2 {
+    .hero-title {
       font-size: 1.4rem;
     }
     .hero-button {
