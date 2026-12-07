@@ -72,7 +72,7 @@ const preliminaryYears = shownYears.filter((y) => y.preliminary);
 const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
 ---
 
-<Base title={`${titleCase(town.name)} — Vermont School Budgets`}>
+<Base title={`${titleCase(town.name)} | Vermont School Budgets`}>
   <h1>{titleCase(town.name)}</h1>
 
   <dl class="facts">
@@ -206,9 +206,8 @@ const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
         verified against current statute.
       </p>
       <p>
-        That last step — dividing by the CLA — is usually the least-explained part of a Vermont tax
-        bill, and it is frequently the largest reason a bill moved when district spending did not.
-        The <a href={`${base}/model/`}>modeling tool</a> shows it as its own step with its own
+        The last step, dividing by the CLA, is usually the least explained on a Vermont tax bill.
+        It is often the biggest reason a bill moved when district spending did not. The <a href={`${base}/model/`}>modeling tool</a> shows it as its own step with its own
         explanation.
       </p>
     </details>
@@ -220,8 +219,8 @@ const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
         <h2>Other towns in the same district ({siblings.length})</h2>
         <p>
           These towns share a district budget with {titleCase(town.name)}, so a change to that
-          budget moves all of their rates together — though not by the same amount, because each
-          town has its own common level of appraisal.
+          budget moves all of their rates together, though not by the same amount. Each town has
+          its own common level of appraisal.
         </p>
         <ul class="grid">
           {siblings.map((t) => (

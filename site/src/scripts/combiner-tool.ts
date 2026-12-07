@@ -297,7 +297,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     if (!schoolIn) return;
     const keep = schoolIn.value;
     schoolIn.replaceChildren();
-    const none = el('option', undefined, '— pick a district —');
+    const none = el('option', undefined, 'Pick a district');
     none.value = '';
     schoolIn.append(none);
     for (const slug of picked) {

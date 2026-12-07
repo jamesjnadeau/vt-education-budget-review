@@ -533,14 +533,14 @@ export function subgroupEstimateText(e: SubgroupEstimate | null, kind: 'ell' | '
   const names = (list: string[]): string => list.join(', ');
   let head: string;
   if (e.withheld.length === 0 && e.missing.length === 0) {
-    head = `Estimate: ${e.sum}, the State’s published count of ${what} for the ${count} the picked districts cover (school year 2024–25).`;
+    head = `Estimate: ${e.sum}, the State’s published count of ${what} for the ${count} the picked districts cover (school year 2024-25).`;
   } else {
     const up = e.upperBound === null ? '' : `, up to ${e.upperBound}`;
     const parts: string[] = [];
     if (e.withheld.length > 0) parts.push(`the State withheld small counts for ${names(e.withheld)}`);
     if (e.missing.length > 0) parts.push(`${names(e.missing)} ${e.missing.length === 1 ? 'has' : 'have'} no count on file`);
     head =
-      `Lower limit estimate: at least ${e.sum}${up} ${what} in the ${count} the picked districts cover (school year 2024–25); ${parts.join(' and ')}.` +
+      `Lower limit estimate: at least ${e.sum}${up} ${what} in the ${count} the picked districts cover (school year 2024-25); ${parts.join(' and ')}.` +
       (e.upperBound === null ? ' No upper limit can be given.' : '');
   }
   const caveats =

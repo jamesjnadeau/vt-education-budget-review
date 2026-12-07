@@ -32,7 +32,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const residual = year === RESIDUAL_YEAR ? residualFor(`ud/${page.slug}`) : null;
 ---
 
-<Base title={`Your school district: ${page.name}, fiscal year ${year} — Vermont School Budgets`}>
+<Base title={`Your school district: ${page.name}, fiscal year ${year} | Vermont School Budgets`}>
   <JourneyTop steps={page.steps} current="district" year={year} kind="district" slug={page.slug} />
 
   <h1>Your school district: {page.name}</h1>

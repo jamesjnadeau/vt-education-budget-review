@@ -142,7 +142,7 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
     : 'partial';
 ---
 
-<Base title={`${title} — Vermont School Budgets`}>
+<Base title={`${title} | Vermont School Budgets`}>
   <p><a href={`${base}/groupings/`}>← All merger study groups</a></p>
   <div class="group-head">
     <h1>{title}</h1>
@@ -264,7 +264,7 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
   ) : (
     <p class="lede">
       The districts {doc.act?.name ?? 'Act 170'} groups together, run individually and combined.
-      A grouping is a what-if the Legislature already named — this page runs it.
+      A grouping is a what-if the Legislature already named. This page runs it.
       {!grouping.verified && <span class="tag unverified" style="margin-left:.5rem">membership not checked</span>}
     </p>
   )}
@@ -357,7 +357,7 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
         {result.assumptions.map((a) => (
           <>
             <dt>{a.label}</dt>
-            <dd>{a.value} — {a.rationale}</dd>
+            <dd>{a.value}. {a.rationale}</dd>
           </>
         ))}
       </dl>
@@ -393,9 +393,9 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
           <summary>show more information</summary>
           <p>A combined figure is only shown when every member has a published total, so one missing budget does not silently shrink the group. Missing or unmatched:</p>
           <ul>
-            {gaps.map((m) => <li>{m.name_as_written ?? m.slug} — {m.resolution === 'ambiguous' ? 'budget held only at the supervisory-union level, which serves more than one district' : 'no budget held'}</li>)}
+            {gaps.map((m) => <li>{m.name_as_written ?? m.slug}: {m.resolution === 'ambiguous' ? 'budget held only at the supervisory-union level, which serves more than one district' : 'no budget held'}</li>)}
           </ul>
-          <p>Have one of these budgets? <a href={`${base}/su/`}>Find the supervisory union</a> and send the document in through its issue form — a bot opens the pull request.</p>
+          <p>Have one of these budgets? <a href={`${base}/su/`}>Find the supervisory union</a> and send the document in through its issue form. A bot opens the pull request.</p>
         </details>
       </div>
     </>

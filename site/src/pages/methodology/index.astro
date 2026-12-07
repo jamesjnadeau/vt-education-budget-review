@@ -39,12 +39,11 @@ const sets = parameters as ParameterSet[];
 const counts = registry.counts as Record<string, number>;
 ---
 
-<Base title="How it works — Vermont School Budgets">
+<Base title="How it works | Vermont School Budgets">
   <h1>How it works</h1>
   <p class="lede">
     What this site holds, how it does the math, and what it refuses to do. We put this right up
-    front, same as any result, because a number you can't check the method for is not a number you
-    can trust.
+    front, same as any result, because you cannot trust a number if you cannot check its method.
   </p>
 
   <h2>The master list</h2>
@@ -58,13 +57,13 @@ const counts = registry.counts as Record<string, number>;
   <p>
     Each one gets a steady ID of our own, tied to the AOE's ID. AOE's IDs and names will change a
     lot as the 2029 reorganization moves ahead, and a link used in a committee packet still has to
-    work later. We never delete anything — it closes, with a date — so you can still compare things
+    work later. We never delete anything. It closes, with a date, so you can still compare things
     before and after a reorganization.
   </p>
   <p>
-    Two limits, said plainly. The data feed gives no opening dates, so a "first recorded" date is
-    just the day our sync first saw it, and we label it that way — not as a founding date. And the
-    feed shows no "this district replaced that one" links at all, so any claim that one district
+    The data feed has two limits. It gives no opening dates. So a "first recorded" date is just
+    the day our sync first saw it, and we label it that way, not as a founding date. The feed also
+    shows no "this district replaced that one" links at all. So any claim that one district
     followed another is typed in by hand from the law and carries a note saying so.
   </p>
 
@@ -76,21 +75,20 @@ const counts = registry.counts as Record<string, number>;
     level.
   </p>
   <p>
-    Each record shows <em>the same dollars</em> two ways. One way splits spending by job —
+    Each record shows <em>the same dollars</em> two ways. One way splits spending by job:
     teaching, special education, district office, school office, running the buildings, busing, and
-    paying off debt. The other splits it by type — pay, health insurance, other benefits, and how
+    paying off debt. The other splits it by type: pay, health insurance, other benefits, and how
     many full-time staff. Both describe one total, so you never add them together. Our checks reject
     any record where staff costs are more than total spending, because that can only mean one of the
     two was read wrong.
   </p>
   <p>
     We pull out health insurance on its own, because it is what most school board arguments are
-    really about, and because it keeps growing even when staff numbers do not.
+    about, and because it keeps growing even when staff numbers do not.
   </p>
   <p>
-    When a district prints a number that does not match the one we work out — spending per student,
-    most of all — we keep both and note that they disagree. We do not quietly smooth it over. The
-    gap is often the interesting part.
+    When a district prints a number that does not match the one we work out (spending per student,
+    most of all), we keep both and note that they disagree. We do not smooth it over.
   </p>
 
   <h3>What a blank means</h3>
@@ -105,15 +103,15 @@ const counts = registry.counts as Record<string, number>;
   <h2>The math engine</h2>
   <p>
     The math engine is a small, self-contained piece of code. It runs both when we build the site
-    and in your browser when you try a what-if. What it hands back is not just a number but a tree
+    and in your browser when you try a what-if. What it hands back is a tree
     of steps. Each step carries its inputs, what it did, the result, a plain-language note, and the
     source for every legal number it used. The walk-through you see in the what-if tool is that tree
-    shown directly — the words and the math are made together and can't drift apart.
+    shown directly. The words and the math are made together, so they can't drift apart.
   </p>
   <p>
-    Two things are built into how it works, not just good habits. A legal number that hasn't been
+    Two things are built into how it works. A legal number that hasn't been
     checked can't produce a result: the step returns nothing, gets marked unchecked, and that mark
-    spreads up to every step that depends on it — so an unchecked weight can't quietly become a
+    spreads up to every step that depends on it. So an unchecked weight can't become a
     published number four steps later. And "we haven't checked this against the law" is a different
     mark from "the district didn't publish this." The engine keeps the two apart all the way to the
     screen.
@@ -128,32 +126,32 @@ const counts = registry.counts as Record<string, number>;
   <dl>
     <dt><span class="tag unverified">unverified</span></dt>
     <dd>
-      A legal number has not been checked against the current law. <strong>Our work still to
-      do.</strong> The fix is that someone reads the law.
+      A legal number has not been checked against the current law. Our work still to
+      do. The fix is that someone reads the law.
     </dd>
     <dt><span class="tag missing-input">missing input</span></dt>
     <dd>
-      The source document does not include the number. <strong>A fact about the
-      document.</strong> No one here fixes it by working harder; we just record it, with who
+      The source document does not include the number. A fact about the
+      document. No one here fixes it by working harder; we just record it, with who
       confirmed it was missing and when.
     </dd>
     <dt><span class="tag undetermined">undetermined</span></dt>
     <dd>
-      The State has not made a decision that does not exist yet. <strong>Nobody's fault, for
-      now.</strong> The Agency of Education has made no small-or-sparse-by-necessity decisions
-      because the rules for them are not written yet — showing that as a missing document would
+      The State has not made a decision that does not exist yet. Nobody's fault, for
+      now. The Agency of Education has made no small-or-sparse-by-necessity decisions
+      because the rules for them are not written yet. Showing that as a missing document would
       suggest the Agency failed to publish something, which is not true.
     </dd>
     <dt><span class="tag not-computable">not computable</span></dt>
     <dd>
       The question can't be answered from public data at all: it needs an official sign-off, a
-      local study, or a population forecast. <strong>This will never change.</strong> It is a
+      local study, or a population forecast. This will never change. It is a
       correct final answer, not a task, and a coverage chart that marked it red would be getting
       "done" wrong.
     </dd>
   </dl>
   <p>
-    Apart from all four, a number can be <span class="tag contingent">contingent</span> — it rests
+    Apart from all four, a number can be <span class="tag contingent">contingent</span>: it rests
     on a law that has not passed yet. That is a warning label on a number, not a missing number,
     and a number can be both contingent and blank.
   </p>
@@ -164,8 +162,8 @@ const counts = registry.counts as Record<string, number>;
 
   <h2>Numbers from the law, and their sources</h2>
   <p>
-    Weights, yields, and cutoffs are data, not code. When the Legislature changes one — which it has
-    in most recent sessions — we edit a file like the one below, and every calculation, source, and
+    Weights, yields, and cutoffs are data, not code. When the Legislature changes one, which it has
+    in most recent sessions, we edit a file like the one below, and every calculation, source, and
     note updates with it.
   </p>
 
@@ -253,16 +251,15 @@ const counts = registry.counts as Record<string, number>;
   <h2>The new base-amount formula</h2>
   <p>
     Act 73 of 2025 points Vermont toward a new way of funding schools: a set base amount per
-    student and one statewide tax rate, set to start with the 2028–29 reorganization if it takes
+    student and one statewide tax rate, set to start with the 2028 to 2029 reorganization if it takes
     effect. The Legislature has not set the numbers yet. So those numbers are marked contingent and
-    hold no value at all — not a placeholder, not a guess. When there is a solid basis for a range,
+    hold no value at all, not even a placeholder or a guess. When there is a solid basis for a range,
     like published consultant advice, they will show a range with that basis attached instead of a
     single number, and everything figured from them will be labeled contingent all the way through.
   </p>
   <p>
-    One point matters more than any number here: with one statewide rate, a district's own budget
-    no longer decides its own tax rate. That is a different cause-and-effect than today's system, not
-    just different math, and the tool says so wherever it applies.
+    With one statewide rate, a district's own budget no longer decides its own tax rate. That is
+    a different cause-and-effect than today's system, and the tool says so wherever it applies.
   </p>
 
   <h2>Proof the math is right</h2>
@@ -271,13 +268,13 @@ const counts = registry.counts as Record<string, number>;
     counts and announced tax rates for a sample of districts, down to rounding. Those test cases
     live in the code and run automatically on every change. Matching the state's own published
     numbers, with the tests out in the open, is the strongest proof we can give that this site's
-    math is right — and we claim none of it until those tests exist and pass.
+    math is right. We claim none of it until those tests exist and pass.
   </p>
 
   <h2>What the tool will not do</h2>
   <p>
-    It does not score, rank, or recommend what-ifs, and there is no "savings" spin anywhere in it —
-    not on screen and not in the code, where the field is named so no one can quietly assume which
+    It does not score, rank, or recommend what-ifs, and there is no "savings" spin anywhere in it,
+    on screen or in the code, where the field is named so no one can assume which
     way the answer was hoped to go. Changes are shown both ways, with the guesses behind them
     visible and yours to change, and the list of guesses sits beside every result.
   </p>
@@ -285,7 +282,6 @@ const counts = registry.counts as Record<string, number>;
   <h2>Corrections</h2>
   <p>
     We fix mistakes in the open. Every change to data, formulas, or sources is saved as a commit,
-    and the <a href={`${base}/changelog/`}>list of changes</a> shows them. When this site is wrong,
-    the record of it being wrong and then fixed stays visible.
+    and the <a href={`${base}/changelog/`}>list of changes</a> shows them.
   </p>
 </Base>

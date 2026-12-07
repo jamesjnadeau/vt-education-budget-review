@@ -66,15 +66,14 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
 ---
 
 <Base
-  title="Small and sparse schools — Vermont School Budgets"
+  title="Small and sparse schools | Vermont School Budgets"
   description="The two tests for Vermont's small and sparse school grants, which schools pass the size test today, and why that still does not mean a school qualifies."
 >
   <h1>Small and sparse schools</h1>
   <p class="lede">
     Vermont's Act 170 of 2026 creates money grants for schools that are small or spread out
     (sparse) <em>by necessity</em>. This page shows how each school does on the two tests in the
-    law. It does not say who qualifies. The reason is right below, before the table instead of
-    after it.
+    law. It does not say who qualifies. The reason is right below.
   </p>
 
   <div class="notice blocking">
@@ -89,7 +88,7 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
         {data.why.map((reason) => <li>{reason}</li>)}
       </ul>
       <p>
-        The first two are on us. The third is the State's, and that is not a complaint: the Agency
+        The first two are on us. The third is the State's: the Agency
         of Education can't decide who qualifies under rules that do not exist yet.
       </p>
     </details>
@@ -108,14 +107,14 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
   </p>
   <p>
     Passing both tests does not make a school eligible. To qualify, someone must also decide the
-    school is small or sparse <em>by necessity</em> — because of where it is or how cut off it is,
+    school is small or sparse <em>by necessity</em>: because of where it is or how cut off it is,
     not because of a local choice. Nobody has made that decision for any school in Vermont, and
     the rules for making it are still just a proposal to the State Board, not law.
   </p>
   <p>
-    One of the proposed rules matters for how to read this page: a school is not ruled out just
+    Under one of the proposed rules, a school is not ruled out just
     for being <em>above</em> the student cutoff today, because the plan allows for places whose
-    numbers dip for a while. The student test narrows the list of maybes; it is not a locked gate.
+    numbers dip for a while. So the student test only narrows the list of maybes.
   </p>
 
   <h2>What is here, and what is not</h2>
@@ -131,7 +130,7 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
         <th scope="row">Matched to a town</th>
         <td>{data.counts['with_municipality']}</td>
         <td>
-          Worked out from the school's map location (from AOE) against Census town borders — not
+          Worked out from the school's map location (from AOE) against Census town borders, not
           from its mailing address. In Vermont, one post office name often covers parts of several
           towns.
         </td>
@@ -139,7 +138,7 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
       <tr>
         <th scope="row">With land size</th>
         <td>{data.counts['with_land_area']}</td>
-        <td>From the Census land-area file. Land only — using total area would make towns look
+        <td>From the Census land-area file. Land only. Using total area would make towns look
           less crowded than they are.</td>
       </tr>
       <tr>
@@ -175,7 +174,7 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
       {withoutTown} schools are not in the table because we can't yet say which town they sit in:
       AOE gives no map location for them, or their location falls in a place we track only through
       a school district. Both cases are listed in
-      <code>derived/school-municipality/</code> instead of being quietly dropped.
+      <code>derived/school-municipality/</code> instead of being dropped.
     </p>
   )}
 
@@ -183,13 +182,13 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
   <p class="note">
     The sparse test uses the Census 2020 count for the town. The law measures density as of July 1
     of the year of determination but does not name a Census count, so we chose the 2020 count and
-    also show the July 1, 2025 estimate beside it. We hold a 2019–2023 estimate too and compare all
+    also show the July 1, 2025 estimate beside it. We hold a 2019 to 2023 estimate too and compare all
     three below.
   </p>
   {data.series_sensitive_towns.length > 0 && (
     <p class="note">
       {data.series_sensitive_towns.length} towns with a school flip between sparse and not sparse
-      depending on which count is used (people per square mile: 2020 count, 2019–2023 estimate, July 1, 2025 estimate; the tests use the first):
+      depending on which count is used (people per square mile: 2020 count, 2019 to 2023 estimate, July 1, 2025 estimate; the tests use the first):
       {data.series_sensitive_towns.map((t, i) => (
         <>{i > 0 ? '; ' : ' '}{names.get(t.town) ?? t.town} {t.decennial_density}, {t.acs_density} and {t.pep_density}</>
       ))}.
@@ -245,20 +244,20 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
   </p>
   <ul>
     <li>
-      <span class="tag unverified">unverified</span> — a legal number has not been checked
-      against the current law yet. <strong>This one is on us.</strong>
+      <span class="tag unverified">unverified</span>: a legal number has not been checked
+      against the current law yet. This one is on us.
     </li>
     <li>
-      <span class="tag missing-input">missing input</span> — the source document does not
-      include it. <strong>A fact about the document.</strong>
+      <span class="tag missing-input">missing input</span>: the source document does not
+      include it. A fact about the document.
     </li>
     <li>
-      <span class="tag undetermined">undetermined</span> — the State has not made a decision
-      that does not exist yet. <strong>Nobody's fault, for now.</strong>
+      <span class="tag undetermined">undetermined</span>: the State has not made a decision
+      that does not exist yet. Nobody's fault, for now.
     </li>
     <li>
-      <span class="tag not-computable">not computable</span> — the question can't be answered
-      from public data at all. <strong>This will never change.</strong> Four of the five necessity
+      <span class="tag not-computable">not computable</span>: the question can't be answered
+      from public data at all. This will never change. Four of the five necessity
       rules sit here for good, and that is a correct answer, not a task still to do.
     </li>
   </ul>

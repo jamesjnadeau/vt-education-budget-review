@@ -50,7 +50,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const updated = longDate(entry.data.last_updated.toISOString().slice(0, 10));
 ---
 
-<Base title={`${committee.name} tracker — Vermont School Budgets`}>
+<Base title={`${committee.name} tracker | Vermont School Budgets`}>
   <p style="margin-bottom:.5rem">
     <a href={`${base}/groupings/${committee.number}/`}>← Back to {committee.name}</a>
   </p>

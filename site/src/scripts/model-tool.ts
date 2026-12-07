@@ -170,7 +170,7 @@ function liveLabel(set: RawParameterSet): string {
       : set.status === 'verified'
         ? 'verified'
         : 'draft';
-  return `Live — FY${set.fiscal_year} (${detail})`;
+  return `Live: FY${set.fiscal_year} (${detail})`;
 }
 
 export function toParameterSet(raw: RawParameterSet): ParameterSet {
@@ -184,7 +184,7 @@ export function toParameterSet(raw: RawParameterSet): ParameterSet {
 }
 
 const SYNTHETIC_CITATION = {
-  statute: 'SYNTHETIC TEST FIXTURE — not a statutory value and not Vermont law',
+  statute: 'SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law',
   session_law: null,
   source_url: null,
   quote: null,
@@ -370,7 +370,7 @@ export function renderWalkthrough(root: CalcNode, container: HTMLElement): void 
       cite.append(document.createTextNode('Parameter: '));
       const code = el('code', undefined, parameter.key);
       cite.append(code);
-      cite.append(document.createTextNode(` — ${parameter.citation.statute}`));
+      cite.append(document.createTextNode(`, ${parameter.citation.statute}`));
       if (!parameter.citation.verified) {
         cite.append(document.createTextNode(' '));
         cite.append(el('span', 'tag unverified', 'not verified'));
@@ -402,17 +402,17 @@ export function renderWalkthrough(root: CalcNode, container: HTMLElement): void 
 function blockerItem(b: Blocker, byKey: Map<string, Parameter>): HTMLElement {
   const li = el('li');
   li.append(el('code', 'blocker-name', b.ref));
-  li.append(document.createTextNode(` — ${b.detail}`));
+  li.append(document.createTextNode(`: ${b.detail}`));
 
   const param = byKey.get(b.ref);
   const band = param ? formatRange(param.range, param.unit as Unit) : null;
   const range = el('p', 'blocker-range');
   if (band && param?.range?.central !== null && param?.range?.central !== undefined) {
     range.textContent =
-      `A range has been supplied — ${band}, central ${formatValue(param.range.central, param.unit as Unit)} — and the engine uses that central value to carry this figure as an estimate until a number is published.`;
+      `A range has been supplied: ${band}, central ${formatValue(param.range.central, param.unit as Unit)}. The engine uses that central value to carry this figure as an estimate until a number is published.`;
   } else if (band) {
     range.textContent =
-      `A range has been supplied — ${band} — but it has no central value yet, so it cannot be estimated until one is set.`;
+      `A range has been supplied: ${band}. It has no central value yet, so it cannot be estimated until one is set.`;
   } else {
     range.textContent =
       'No range has been supplied; one is needed before this item can be estimated.';
@@ -447,7 +447,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
       el(
         'p',
         undefined,
-        `${estimated.length} figure(s) are carried as an estimate from a stated range because no number has been published. The scenario still produces a value; it is labeled an estimate rather than the settled figure.`,
+        `${estimated.length} figure(s) are carried as an estimate from a stated range because no number has been published. The scenario still produces a value, but it is labeled an estimate.`,
       ),
     );
     const ul = el('ul');
@@ -466,7 +466,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
     const ul = el('ul');
     for (const b of lowerLimits) {
       const li = el('li');
-      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(` — ${b.detail}`));
+      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(`: ${b.detail}`));
       ul.append(li);
     }
     box.append(ul);
@@ -483,7 +483,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
     const ul = el('ul');
     for (const b of suggested) {
       const li = el('li');
-      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(` — ${b.detail}`));
+      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(`: ${b.detail}`));
       ul.append(li);
     }
     box.append(ul);
@@ -531,7 +531,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
     const ul = el('ul');
     for (const b of emptyBoxes) {
       const li = el('li');
-      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(` — ${emptyBoxCopy(b.ref, districtPlans)}`));
+      li.append(el('code', 'blocker-name', b.ref), document.createTextNode(`: ${emptyBoxCopy(b.ref, districtPlans)}`));
       ul.append(li);
     }
     box.append(ul);
@@ -549,7 +549,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
       el(
         'p',
         undefined,
-        `${undetermined.length} item(s) wait on a decision the State has not made. Nobody has failed to publish these — there is nothing yet to publish.`,
+        `${undetermined.length} item(s) wait on a decision the State has not made. Nobody has failed to publish these. There is nothing yet to publish.`,
       ),
     );
     const ul = el('ul');
@@ -562,7 +562,7 @@ function renderBlockers(root: CalcNode, container: HTMLElement): void {
       el(
         'p',
         undefined,
-        `${terminal.length} item(s) cannot be answered from public data at all. These are final answers rather than outstanding work, and no amount of further effort here turns them into figures.`,
+        `${terminal.length} item(s) cannot be answered from public data at all. These are final answers, not outstanding work. No further effort here can turn them into figures.`,
       ),
     );
     const ul = el('ul');
