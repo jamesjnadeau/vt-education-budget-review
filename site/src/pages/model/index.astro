@@ -11,12 +11,12 @@ const combinerData = JSON.stringify(combiner);
 ---
 
 <Base
-  title="What-if tool — Vermont School Budgets"
+  title="What-if tool | Vermont School Budgets"
   description="Try out what merging or closing schools would do to school spending and home tax rates, with every step of the math shown and sourced."
 >
   <h1>What-if tool</h1>
   <p class="lede">
-    See every step of the math behind a district's student count and tax rate — with a source for
+    See every step of the math behind a district's student count and tax rate, with a source for
     each one. Change a number and watch every step change with it. To pool two or more districts
     and compare each town's rate, use <a href={`${base}/combiner/`}>Combine districts</a>.
   </p>
@@ -36,11 +36,11 @@ const combinerData = JSON.stringify(combiner);
     <div id="example-warning" class="notice" hidden>
       <strong>These are not Vermont's real pupil weights</strong>
       <p>
-        The numbers in this mode are made-up round numbers — like a high-school weight of exactly
-        2, or a low-income weight of exactly 0.5 — picked so you can check the math by hand. They
-        show how the math works, not what the real answer is. Every number below is labeled
-        "SYNTHETIC TEST FIXTURE — not a real law and not Vermont law," so if you copy a number out
-        of this mode, it says what it is.
+        The numbers in this mode are made-up round numbers, like a high-school weight of exactly 2
+        or a low-income weight of exactly 0.5. They are picked so you can check the math by hand.
+        They show how the math works, not what the real answer is. Every number below is labeled
+        "SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law." If you copy a number
+        out of this mode, the label says what it is.
       </p>
     </div>
 
@@ -166,8 +166,8 @@ const combinerData = JSON.stringify(combiner);
           <p class="field-help">
             The hold harmless floor (16 V.S.A. § 4010(e)) is in force this year, so this year's
             weighted membership cannot fall below 96.5% of last year's. Enter last year's figure so
-            the floor can be tested. Leave it blank if you don't have it — the result stays unknown
-            rather than skipping the floor.
+            the floor can be tested. Leave it blank if you don't have it. The result stays unknown, and the floor is not
+            skipped.
           </p>
         </div>
       </div>
@@ -223,7 +223,7 @@ const combinerData = JSON.stringify(combiner);
     <h2>Spending and the town</h2>
     <p>
       Before the spending below is turned into a tax rate, it is spread across the district's
-      students — first counted, then weighted. Here is that count, built live from the numbers above.
+      students, first counted and then weighted. Here is that count, built live from the numbers above.
     </p>
     <div id="student-summary"></div>
     <div class="controls">
@@ -281,7 +281,7 @@ const combinerData = JSON.stringify(combiner);
          the field. See transitionRate in model/src/tax.ts and
          docs/act-127-transition.md. -->
     <fieldset class="field-group">
-      <legend>Act 84 transition decrease (FY2025–FY2029)</legend>
+      <legend>Act 84 transition decrease (FY2025 to FY2029)</legend>
       <div class="controls">
         <div class="field">
           <label for="act84-decrease">The district's fiscal year 2025 Act 84 rate decrease ($ per $100)</label>
@@ -320,9 +320,9 @@ const combinerData = JSON.stringify(combiner);
           <p class="field-help">
             Under <strong>32 V.S.A. § 5401(12)</strong>, a district's per-pupil spending above 118%
             of this statewide average counts as <em>excess spending</em>, which raises the homestead
-            tax rate. The Secretary of Education determines the figure — the statewide average
-            district per-pupil education spending, increased by inflation — on or before November 15
-            each year, and it is published by the Vermont Agency of Education. Enter that published
+            tax rate. The Secretary of Education determines the figure (the statewide average
+            district per-pupil education spending, increased by inflation) on or before November 15
+            each year. The Vermont Agency of Education publishes it. Enter that published
             number here. When a fiscal year's figure has been recorded in the tool's parameters,
             selecting that year fills this in for you, and you can still override it.
           </p>
@@ -344,7 +344,7 @@ const combinerData = JSON.stringify(combiner);
   <h2>Show the work</h2>
   <p>
     Every step of the math, in order, with what it did and why. This is the tool's own work shown
-    directly — not a separate write-up that could drift away from the real math.
+    directly, so it cannot drift away from the real math.
   </p>
   <div id="walkthrough"></div>
 
@@ -354,8 +354,8 @@ const combinerData = JSON.stringify(combiner);
   <h2>What we assumed</h2>
   <p>
     The guesses this what-if starts with, and why each one starts where it does. You can change
-    every one. One thing to know: when schools combine, the tool assumes <em>no</em> cuts by
-    default. Any cut you see is one you chose and can see — not one the tool made for you.
+    every one. When schools combine, the tool assumes <em>no</em> cuts by default. Any cut you
+    see is one you chose.
   </p>
   <div id="assumptions"></div>
 
@@ -364,12 +364,12 @@ const combinerData = JSON.stringify(combiner);
     It does not rank what-ifs, score them, or call any result a "saving." Changes are shown as
     plus-or-minus numbers, both ways. You can set busing costs to go up as well as down, because
     combining schools often makes bus routes longer. A tool that only let that number go down
-    would be building in an answer instead of showing the real choices.
+    would build in an answer.
   </p>
   <p>
     Some things are left out on purpose and are not part of the math: one-time moving costs,
     building aid, old-debt perks, and exact bus-route planning. If a job is assumed to be combined
-    but no salary is given, the tool reports the effect as unknown — not as zero.
+    but no salary is given, the tool reports the effect as unknown. It does not report zero.
   </p>
 </Base>
 

@@ -22,8 +22,8 @@ describe('claSelectOptions', () => {
     const options = claSelectOptions(CVSD);
     expect(options[0]).toEqual({ value: '', text: 'Pick your town' });
     expect(options.slice(1)).toEqual([
-      { value: '1.148', text: 'Hinesburg — 1.148' },
-      { value: '0.624', text: 'Shelburne — 0.624' },
+      { value: '1.148', text: 'Hinesburg (1.148)' },
+      { value: '0.624', text: 'Shelburne (0.624)' },
     ]);
   });
   it('marks no option as chosen', () => {

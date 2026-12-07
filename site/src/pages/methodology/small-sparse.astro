@@ -34,12 +34,12 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
 ---
 
 <Base
-  title="Small and sparse schools — how it works"
+  title="Small and sparse schools: how it works"
   description="How the Act 73 small and sparse tests are worked out, what is only proposed, and why this part can't make the promise the rest of the site makes."
 >
-  <h1>Small and sparse schools — how it works</h1>
+  <h1>Small and sparse schools: how it works</h1>
   <p class="lede">
-    This part of the site is built differently from the rest, and the differences matter. Read this
+    This part of the site is built differently from the rest. Read this
     before you quote anything from
     <a href={`${base}/small-sparse/`}>the candidate page</a>.
   </p>
@@ -54,8 +54,7 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
         Agency of Education has made no small-or-sparse-by-necessity decisions, so no test in this
         part checks our math against the State's. The tests in
         <code>model/goldens/small-sparse/</code> are hand-worked edge cases against guessed
-        cutoffs, and a green run means the math is right given a guess. That is worth having. It is
-        not worth more than that.
+        cutoffs, and a green run means the math is right given a guess, and no more than that.
       </p>
     </details>
   </div>
@@ -64,15 +63,15 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   <p>
     Act 73 of 2025, Sec. 37 creates two grants. The tests are simple math: fewer students than a
     cutoff, and a town whose people-per-square-mile is below a cutoff, measured over
-    <strong>land</strong> only. Land versus total area is not nitpicking — some Vermont towns are
-    one-third water, and dividing by total area makes them look emptier than they are and sweeps
+    land only. Land versus total area matters. Some Vermont towns are
+    one-third water. Dividing by total area makes them look emptier than they are and sweeps
     them into grants they should not get. One of our tests fails on purpose if anyone swaps the
     measure.
   </p>
   <p>
     Qualifying is a different thing from passing the tests, and almost all the judgment lives in
     the gap between them. A school qualifies only if it is small or sparse
-    <em>by necessity</em> — because of where it is or how cut off it is, not because of a local
+    <em>by necessity</em>: because of where it is or how cut off it is, not because of a local
     choice. That decision belongs to the Agency of Education, each year, under rules
     folded into the Education Quality Standards. Those rules do not exist. Until they do,
     necessity is <span class="tag undetermined">undetermined</span> for every school in Vermont.
@@ -91,9 +90,9 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
     <li>
       <strong>The eligibility lock</strong>, which only this part has. Even with every number
       checked, no school qualifies until AOE says so. So a grant amount appears only when
-      someone states the basis for it — either a published agency decision, or a guess you state
-      yourself, which is carried word-for-word next to every number built from it and into any
-      link you share.
+      someone states the basis for it. The basis is either a published agency decision or a guess
+      you state yourself. A guess is carried word-for-word next to every number built from it and
+      into any link you share.
     </li>
   </ol>
   <p>
@@ -106,35 +105,34 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   <h2>What is law and what is a proposal</h2>
   <p>
     This part pulls from two sources with different checking rules, and mixing them up would turn
-    the site's own rule backwards — treating a proposal as if it were law.
+    the site's own rule backwards: it would treat a proposal as if it were law.
   </p>
   <p>
-    The <strong>{statutory.length} legal numbers</strong> come from Act 73 as amended.
+    The {statutory.length} legal numbers come from Act 73 as amended.
     Every one is blank and unchecked. We cite the act as passed rather than the tidied-up statute
     section, because these parts only take effect if certain conditions are met, and Vermont
     Statutes Online may not show them yet.
   </p>
   <p>
-    The <strong>{framework.length} framework numbers</strong> record what the State Board's
+    The {framework.length} framework numbers record what the State Board's
     special committee proposed on 17 December 2025. They are marked
     <span class="tag undetermined">proposed, not yet law</span> wherever they appear, and anything
     measured against them is labeled as measured against a proposed standard. They are also
     still unchecked, for a clear reason: the committee's slides are not yet saved as a
     fingerprinted file in <code>intake/</code>, because education.vermont.gov blocks automated
-    downloads and it needs a save by hand. Under our source-tracking rule, that difference is
-    the whole point.
+    downloads and it needs a save by hand.
   </p>
 
   <h2>The five necessity rules stand on their own and aren't scored</h2>
   <p>
     Each rule the committee proposed reads "a school qualifies if," so any one of them is enough
-    on its own — they are not a checklist. The committee proposed no scoring, weighting, or
-    ranking, and the engine adds none — a combined score would be an opinion dressed up as a
+    on its own. They are not a checklist. The committee proposed no scoring, weighting, or
+    ranking, and the engine adds none. A combined score would be an opinion dressed up as a
     calculation.
   </p>
   <p>
     One of the five can be partly worked out: the road distance to the nearest school with the
-    same grades, against a proposed 10-to-15-mile range whose basis is "terrain" — which the
+    same grades, against a proposed 10-to-15-mile range whose basis is "terrain," which the
     plan never defines. The engine reports against both ends of the range and returns
     "can't tell" in between, instead of splitting the difference at 12.5, because picking a
     middle point would invent the rule the committee chose not to write.
@@ -145,17 +143,17 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   </p>
   <ul>
     <li>
-      <strong>Safe transportation</strong> needs an official sign-off from the supervisory union
+      Safe transportation needs an official sign-off from the supervisory union
       or AOE. You might spot a one-road-in town from a road map, but spotting a maybe is not the
       same as certifying it.
     </li>
     <li>
-      <strong>Whether combining is workable</strong> and <strong>whether closing would cost
-      more</strong> both need a local study: building space and project cost estimates that are
+      Whether combining is workable and whether closing would cost
+      more both need a local study: building space and project cost estimates that are
       not published statewide.
     </li>
     <li>
-      <strong>Where the population is headed</strong> needs a forecast and a definition of
+      Where the population is headed needs a forecast and a definition of
       "a big-enough school," which the plan does not give.
     </li>
   </ul>
@@ -168,7 +166,7 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   <p>
     Two of the five rules turn on whether fixing up the school that takes in the students would
     cost more than closing saves. The plan does not say whether to count those costs before or
-    after school building aid — which Act 170 pays at up to 75 percent for merged districts,
+    after school building aid. Act 170 pays that aid at up to 75 percent for merged districts,
     against 30 percent otherwise.
   </p>
   <p>
@@ -182,25 +180,25 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   <h2>Where the map facts come from</h2>
   <ul>
     <li>
-      <strong>Which town a school sits in</strong> — found by checking the school's map point
+      A school's town is found by checking the school's map point
       against Census town borders, using the coordinates AOE publishes and pinned to the 2020
-      set so the answer can be reproduced. On purpose, <em>not</em> the AOE mailing city, which
-      is just a post-office name: in Vermont those often cover parts of several towns, and the
-      sparse test is about the town the building stands in. Saved under <code>derived/</code>
+      set so the answer can be reproduced. We do not use the AOE mailing city, which
+      is just a post-office name. In Vermont those often cover parts of several towns, and the
+      sparse test is about the town the building stands in. The answer is saved under <code>derived/</code>
       with a record naming the method, its version, the pinned inputs, and the run.
     </li>
     <li>
-      <strong>Land area</strong> — the Census land-area figure for each town, pinned to a set
+      Land area is the Census land-area figure for each town, pinned to a set
       year. Water area is kept alongside, and nothing ever divides by it.
     </li>
     <li>
-      <strong>Population</strong> — the Census data feed needs a key for town-level numbers.
+      For population, the Census data feed needs a key for town-level numbers.
       {data.counts['with_population'] === 0
-        ? 'This build had none, so no population was pulled, and the density test reports population as missing input rather than guessing at it.'
+        ? 'This build had none, so no population was pulled, and the density test reports population as missing input.'
         : 'Pulled for both the 10-year census and the ACS series, so the towns that shift between them can be shown.'}
     </li>
     <li>
-      <strong>Each school's own student count</strong> — not available. AOE reports student counts
+      Each school's own student count is not available. AOE reports student counts
       by home district, which is a town, not a single school. Using a town's count in place of a
       school's would be a made-up number dressed up as data.
     </li>

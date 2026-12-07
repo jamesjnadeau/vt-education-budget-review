@@ -107,7 +107,7 @@ const shareCards = [
 ].filter(Boolean) as { title: string; what: string; help: string | undefined; share: typeof page.shares.district & object }[];
 ---
 
-<Base title={`Your town: ${page.name}, fiscal year ${year} — Vermont School Budgets`}>
+<Base title={`Your town: ${page.name}, fiscal year ${year} | Vermont School Budgets`}>
   <JourneyTop steps={page.steps} current="town" year={year} kind="town" slug={page.slug} />
 
   <div class="journey-town-head">

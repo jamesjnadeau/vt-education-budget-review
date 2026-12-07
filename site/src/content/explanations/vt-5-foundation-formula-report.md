@@ -20,7 +20,7 @@ This piece covers what the report says. It does not say whether the formula is a
 
 - Vermont spends a lot on schools, and its student results are lower than that spending would predict.
 - AIR says the formula should send more money to schools with many students from low-income families, and to students who need special education.
-- AIR recommends a base of **$12,988** per student, in 2025 dollars. Then it adds extra money for different kinds of students and schools.
+- AIR recommends a base of $12,988 per student, in 2025 dollars. Then it adds extra money for different kinds of students and schools.
 - Total money would stay about the same. Who gets it would change.
 - AIR says small schools and small districts cost more to run. It says remote location, by itself, does not.
 - Merging districts could save money. AIR puts the savings at 1.2 to 3.5 percent of funding, or $25 million to $72 million.
@@ -40,29 +40,29 @@ The formula is not in effect yet. It needs a yes vote from the next Legislature,
 
 ## What AIR found
 
-**Vermont's results are below its own goals.** The state has goals for reading, math, and graduation. Most schools do not meet them. AIR says results have slipped over the past decade, compared with the nation and with nearby states.
+Vermont's results are below its own goals. The state has goals for reading, math, and graduation. Most schools do not meet them. AIR says results have slipped over the past decade, compared with the nation and with nearby states.
 
-**Vermont spends a lot, and results are lower than that spending would predict.** AIR says Vermont is among the "least efficient" states. That has a narrow meaning. AIR compared Vermont districts to similar districts in other states. Vermont's results were lower.
+Vermont spends a lot, and results are lower than that spending would predict. AIR says Vermont is among the "least efficient" states. That has a narrow meaning. AIR compared Vermont districts to similar districts in other states. Vermont's results were lower.
 
-AIR is careful about what this means. It says the finding does not show Vermont should simply spend less. It also says the gap comes more from lower results than from unusually high spending. And it does not say why results are lower.
+AIR says the finding does not show Vermont should simply spend less. It also says the gap comes more from lower results than from unusually high spending. And it does not say why results are lower.
 
-**Poverty matters most.** Schools with more students from low-income families tend to have lower results. AIR says the old system does not send those schools enough extra money.
+Poverty matters most. Schools with more students from low-income families tend to have lower results. AIR says the old system does not send those schools enough extra money.
 
-**Special education costs a lot, and costs vary.** Extra cost per student runs from about $8,500 to over $60,000 a year. The current special education grant gives money based on total enrollment, not on how many students need services. That grant covers about 46 percent of what districts spend on special education.
+Special education costs a lot, and costs vary. Extra cost per student runs from about $8,500 to over $60,000 a year. The current special education grant gives money based on total enrollment, not on how many students need services. That grant covers about 46 percent of what districts spend on special education.
 
-**Career and technical education costs more than regular high school.** Teaching a student in a full-time program costs $26,000 to $32,000 a year. Most students are in these programs for about half the day, so the funding a typical student brings in is about half those amounts.
+Career and technical education costs more than regular high school. Teaching a student in a full-time program costs $26,000 to $32,000 a year. Most students are in these programs for about half the day, so the funding a typical student brings in is about half those amounts.
 
-**Remote location does not clearly add cost.** Small size does. When AIR counted school size, remote location did not add much more. So AIR does not recommend a separate adjustment for it.
+Remote location does not clearly add cost. Small size does. When AIR counted school size, remote location did not add much more. So AIR does not recommend a separate adjustment for it.
 
-**Older students cost more.** That holds even when career programs are counted separately.
+Older students cost more. That holds even when career programs are counted separately.
 
-**Merging districts saves a modest amount.** Most of the savings come from joining the smallest districts. Merging districts that are already big saves little. AIR also says money is only one part of the merger decision. Travel, access, and what your community wants count too.
+Merging districts saves a modest amount. Most of the savings come from joining the smallest districts. Merging districts that are already big saves little. AIR also says money is only one part of the merger decision. Travel, access, and what your community wants count too.
 
 ---
 
 ## The formula AIR recommends
 
-Here is how it works. Every student brings the **base amount**: $12,988. Then some students and schools bring extra money. The extra is the base times a number called a **weight**.
+Every student brings the **base amount**: $12,988. Then some students and schools bring extra money. The extra is the base times a number called a **weight**.
 
 For example, a weight of 0.99 means 99 percent of the base. For each student in poverty, that is $12,858 extra.
 
@@ -84,19 +84,17 @@ For example, a weight of 0.99 means 99 percent of the base. For each student in 
 
 The dollar amounts are our math: the weight times $12,988.
 
-Three notes on the table.
+A school gets the extra size money for its first 50 students only. That works out to about $380,000 per school. A school with 500 students still gets about $380,000, so it is only about $760 per student. A supervisory union gets a similar flat amount, about $837,000. (A supervisory union is a group of districts that share one central office.) So size money matters a lot to small places and very little to big ones.
 
-**The size weights.** A school gets the extra money for its first 50 students only. That works out to about $380,000 per school. A school with 500 students still gets about $380,000, so it is only about $760 per student. A supervisory union gets a similar flat amount, about $837,000. (A supervisory union is a group of districts that share one central office.) So size money matters a lot to small places and very little to big ones.
+The prekindergarten weight is negative, and AIR did not study it. AIR kept the number from Act 73.
 
-**Prekindergarten.** The weight is negative, and AIR did not study it. AIR kept the number from Act 73.
-
-**Career and technical education.** The $26,000 to $32,000 above is the full cost. The weights cover only what it costs above regular high school.
+For career and technical education, the $26,000 to $32,000 above is the full cost. The weights cover only what it costs above regular high school.
 
 ---
 
 ## How it differs from Act 73
 
-AIR compared its numbers to Act 73. These are the main differences.
+AIR compared its numbers to Act 73.
 
 | | Act 73 (the numbers AIR used) | AIR recommends |
 |---|---|---|
@@ -120,8 +118,8 @@ On English learners, AIR says one weight gives nearly the same result as Act 73'
 
 AIR ran its formula on the 2025 numbers.
 
-- **64 of 119 districts** would get more than they actually got. On average, that is almost $2,300 more per student.
-- **55 districts** would get less. On average, that is about $2,200 less per student.
+- 64 of 119 districts would get more than they actually got. On average, that is almost $2,300 more per student.
+- 55 districts would get less. On average, that is about $2,200 less per student.
 - Districts that gain tend to have more students from low-income families, more students with disabilities, and fewer students overall.
 - On special education alone, almost 85 percent of supervisory unions and districts would get more than they do under the current grant.
 
@@ -133,15 +131,15 @@ AIR also says the state should keep paying for very costly cases. Those are the 
 
 ## What the report does not say
 
-**It does not say these numbers will happen.** The Legislature can change any of them. AIR itself says the sparsity finding would need a second look if the weights change.
+It does not say these numbers will happen. The Legislature can change any of them. AIR itself says the sparsity finding would need a second look if the weights change.
 
-**The numbers assume schools get better at using money.** AIR set its targets above where Vermont is now. It also assumed Vermont would use money more efficiently. If schools cannot do that, the formula may not pay for the results AIR aimed for. AIR says the state would need to look at how it teaches and spends. It also says the new formula might help by itself, because it limits how much a district can raise above the formula.
+The numbers assume schools get better at using money. AIR set its targets above where Vermont is now. It also assumed Vermont would use money more efficiently. If schools cannot do that, the formula may not pay for the results AIR aimed for. AIR says the state would need to look at how it teaches and spends. It also says the new formula might help by itself, because it limits how much a district can raise above the formula.
 
-**It leaves out some money.** Transportation is not in the formula. AIR assumes the state pays for it in a separate grant.
+It leaves out some money. Transportation is not in the formula. AIR assumes the state pays for it in a separate grant.
 
-**It does not predict your tax bill.** The formula decides how much money a district gets. The tax rate is a separate step.
+It does not predict your tax bill. The formula decides how much money a district gets. The tax rate is a separate step.
 
-**Special education weights have a catch.** Vermont does not collect data on how much help each student needs. Without that, AIR says the state cannot pay by need. For now the weights follow disability type.
+Special education weights have a catch. Vermont does not collect data on how much help each student needs. Without that, AIR says the state cannot pay by need. For now the weights follow disability type.
 
 ---
 

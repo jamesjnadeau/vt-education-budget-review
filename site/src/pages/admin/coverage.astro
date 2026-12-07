@@ -35,11 +35,10 @@ const LABEL: Record<Cell['state'], string> = {
 };
 ---
 
-<Base title="What we have — Vermont School Budgets">
+<Base title="What we have | Vermont School Budgets">
   <h1>What we have</h1>
   <p class="lede">
-    Which budget documents this site has, and which it does not. We show this in the open rather
-    than keeping it inside, because a site that shows what it is missing is easier to trust than
+    Which budget documents this site has, and which it does not. We show this in the open, because a site that shows what it is missing is easier to trust than
     one that only shows what it has.
   </p>
 
@@ -48,7 +47,7 @@ const LABEL: Record<Cell['state'], string> = {
     <p>
       <em>Confirmed not published</em> means someone checked and the district put out no budget
       document that year, with a record of who checked and when. <em>Missing</em> means we just
-      don't have it — maybe it exists and no one has collected it yet, or maybe no one has looked.
+      don't have it. Maybe it exists and no one has collected it yet, or maybe no one has looked.
       Treating the two as the same would make the top coverage number meaningless.
     </p>
   </div>
@@ -117,18 +116,19 @@ const LABEL: Record<Cell['state'], string> = {
   <p>
     There is no login, because there is no server. Every red box above opens a short form, already
     filled in with the supervisory union and year. Drag the PDF or spreadsheet in, say where it
-    came from, and send it — no checkout, no code tools, no account beyond a GitHub login.
+    came from, and send it. You do not need a checkout or code tools, and you do not need an
+    account beyond a GitHub login.
   </p>
   <p>
     A bot takes it from there. It checks the form, makes a fingerprint of the exact file you sent,
     and opens a request to add the file and a record of where it came from. The save is the bot's,
-    with you credited as a co-author — a little weaker than a save in your own name, and the fair
-    trade for a source record that is checked by machine instead of typed by hand. If something is
+    with you credited as a co-author. That is a little weaker than a save in your own name, and a
+    fair trade for a source record that is checked by machine instead of typed by hand. If something is
     wrong, the bot comments on your report to say what, and checks again when you fix it.
   </p>
   <p>
-    Two things matter most: <strong>send the document exactly as the district put it out</strong> —
-    do not crop, re-save, or change its format — and <strong>say where it came from</strong>.
+    Send the document exactly as the district put it out, without cropping, re-saving, or
+    changing its format, and say where it came from.
     If you would rather just point out a gap than send a file, the missing boxes also open a
     ready-made report for that.
   </p>
@@ -141,7 +141,7 @@ const LABEL: Record<Cell['state'], string> = {
           <summary>show more information</summary>
           <p>
             No budget documents have been collected yet. The system that would clean them up, check
-            them, and publish them is built and tested — what it lacks is documents. Each supervisory
+            them, and publish them is built and tested. What it lacks is documents. Each supervisory
             union has a collector setup that records where to start looking.
           </p>
         </details>
