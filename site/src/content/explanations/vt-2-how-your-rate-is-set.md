@@ -44,7 +44,7 @@ The **homestead rate** applies to the house you live in.
 
 The **non-homestead rate** applies to everything else. Second homes, rental buildings, businesses, camps, bare land.
 
-The state sets the non-homestead rate. One number, the whole state. In 2025 it was $1.391 per hundred dollars of value.
+The state sets the non-homestead rate. One number, the whole state. In fiscal year 2025 (July 2024 to June 2025) it was $1.391 per hundred dollars of value.
 
 The homestead rate is different. It changes town by town, and your district's spending drives it. That is Part 3.
 
@@ -60,7 +60,7 @@ Every year the Legislature picks a number called the **yield**.
 
 The yield is how much your district can spend per student at a tax rate of exactly one dollar.
 
-For 2025, the yield was $9,893. Call it ten thousand dollars to keep the math easy.
+For fiscal year 2025 (July 2024 to June 2025), the yield was **$9,893**. Call it ten thousand dollars to keep the math easy.
 
 So:
 
@@ -76,7 +76,7 @@ The Legislature sets the yield. Your district sets the spending. Your rate is wh
 
 This is exactly why the March budget vote matters. You are not voting on your tax rate directly. You are voting on the spending that sets your tax rate.
 
-There is a second yield too, an **income yield**, for people who pay based on income instead of property value. In 2025 that one was $10,110. Same idea, different base.
+There is a second yield too, an **income yield**, for people who pay based on income instead of property value. In fiscal year 2025 that one was $10,110. Same idea, different base.
 
 ---
 
@@ -162,7 +162,7 @@ Here are five questions. Any board or business manager should be able to answer 
 
 ## Where these numbers come from
 
-The 2025 property yield of $9,893, the income yield of $10,110, the non-homestead rate of $1.391, the 118 percent spending threshold, the 13 percent credit increase and its $20.6 million cost, the rooms tax split, and the new cloud software and short term rental revenue all come from the Joint Fiscal Office fiscal note on H.887, dated May 10, 2024:
+The fiscal year 2025 property yield of $9,893, the income yield of $10,110, the non-homestead rate of $1.391, the 118 percent spending threshold, the 13 percent credit increase and its $20.6 million cost, the rooms tax split, and the new cloud software and short term rental revenue all come from the Joint Fiscal Office fiscal note on H.887, dated May 10, 2024:
 <https://ljfo.vermont.gov/assets/Publications/2023-2024-As-Passed-the-General-Assembly/2288824ad5/GENERAL-376316-v4-Yield_Bill_FN_AsPassedGA.pdf>
 
 The yield, the non-homestead rate, and the spending threshold are reset by the Legislature every year. Check the current year's numbers before you rely on these.

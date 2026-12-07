@@ -178,8 +178,8 @@ do not back it out of the published rates.
 
 - `tax.statewide_adjustment` for FY2027 is null. The FY2027 rate page prints SA 70.33%.
   Fetch the FY2027 table (`https://tax.vermont.gov/ed-rates`, snapshot dated 2026-07-29) into
-  `intake/tax-rates/fy2027/` with provenance and enter 0.7033 cited to it. Same for the
-  FY2027 yields if the yield act has passed (the FAQ page prints a $9,401 homestead yield).
+  `intake/tax-rates/fy2027/` with provenance and enter 0.7033 cited to it. The FY2027 yields are done:
+  2026 Acts No. 169 Sec. 1 set them ($9,401 property, $12,960 income).
 - Countersigning stays human. Leave `status: draft` on every parameter file unless a person
   has read the snapshots against it.
 

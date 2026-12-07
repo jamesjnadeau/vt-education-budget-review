@@ -19,17 +19,17 @@ claim about the world, the same standard the parameter files hold themselves to.
 
 - [ ] **Countersign the FY2027 parameter file.** [`model/parameters/fy2027.yaml`](../model/parameters/fy2027.yaml)
   is `status: draft`. All 27 entries are verified against a snapshot in
-  `model/statute/` or a published table in `intake/`; some are countersigned by hand and
-  the rest read "awaiting human countersignature". A person must read the sources
-  against the file, then set `status: verified`. This is the one remaining hard blocker.
+  `model/statute/` or a published table in `intake/`; all 24 entries James Nadeau ticked were countersigned 2026-12-07; none read
+  "awaiting" now. The three unticked contingent/capital-reserve entries keep their 2026-08 signatures. `status: verified`
+  also needs FY2027 golden fixtures (none exist). This is the one remaining hard blocker.
 
-- [x] **`yield.property_dollar_equivalent`** — $9,401 from the FY2027 yield act, verified.
+- [x] **`yield.property_dollar_equivalent`** — $9,401, cited to 2026 Acts No. 169 Sec. 1(1); re-cited and countersigned 2026-12-07.
 
-- [x] **`yield.income_dollar_equivalent`** — $12,960 from the FY2027 yield act, verified.
+- [x] **`yield.income_dollar_equivalent`** — $12,960, cited to 2026 Acts No. 169 Sec. 1(2); re-cited and countersigned 2026-12-07.
 
 - [x] **`tax.statewide_adjustment`** — 0.7033, from the Department of Taxes' FY2027 rate
   table dated 2026-07-29, on file at `intake/tax-rates/fy2027/` (entered 2026-11-27,
-  awaiting countersignature).
+  countersigned 2026-12-07).
 
 - [ ] **`foundation.base_amount`** — contingent on Act 73. The $6,800.00 statutory base
   is fixed, but the FY2027 amount depends on a published price index not yet applied.
