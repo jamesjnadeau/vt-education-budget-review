@@ -13,6 +13,16 @@ const expected = coverage.cells.length;
   title="Vermont School Budgets: public, sorted, and yours to try out"
   description="Every Vermont supervisory union's budgets in one clear, sourced form, plus a tool to try out what merging or closing schools would do to your town's spending and home tax rate."
 >
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero-eyebrow">What's this all about?</p>
+    <p class="hero-title" id="hero-title">Start with the plain-language explanations</p>
+    <p class="hero-text">
+      Not sure how Vermont pays for schools, or what a tax rate is? You do not need to know
+      anything first. These short pieces explain it one step at a time.
+    </p>
+    <a class="hero-button" href={`${base}/explanations/`}>Read the explanations <span aria-hidden="true">→</span></a>
+  </section>
+
   <h1>Vermont school budgets, in the open</h1>
 
   <p class="lede">
@@ -91,3 +101,61 @@ const expected = coverage.cells.length;
     this site's business.
   </p>
 </Base>
+
+<style>
+  .hero {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-left: 6px solid var(--gold);
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0;
+  }
+  .hero-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .hero-title {
+    margin: 0;
+    font-weight: 700;
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    line-height: 1.2;
+    color: var(--accent-text);
+  }
+  .hero-text {
+    margin: 0.6rem 0 1.1rem;
+    max-width: 38rem;
+    color: rgba(255, 255, 255, 0.95);
+  }
+  .hero-button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.7rem 1.2rem;
+  }
+  .hero-button:hover {
+    background: var(--gold-dark);
+  }
+  .hero-button:focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  @media (max-width: 36rem) {
+    .hero {
+      padding: 1.25rem 1rem;
+    }
+    .hero-title {
+      font-size: 1.4rem;
+    }
+    .hero-button {
+      display: block;
+      text-align: center;
+    }
+  }
+</style>
