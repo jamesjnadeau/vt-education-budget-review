@@ -1,6 +1,6 @@
 # Yield act and fiscal-year labels: sign-off worksheet
 
-Prepared 2026-12-07 for James Nadeau. Nothing here is signed. A signature means you read the operative sentence yourself. Ticking a box below is a reading note; the record is `model/parameters/fy2027.yaml`. Tell me which boxes you stand behind and I will write `verified_by: James Nadeau` and the date on exactly those entries.
+Prepared 2026-12-07 for James Nadeau. **Update 2026-12-07: the two yield entries and `tax.nonhomestead_base_rate` were countersigned in `fy2027-signoff-worksheet.md` (commit `393a87b`); sections 3-5 below were not ticked and remain open.** A signature means you read the operative sentence yourself. Ticking a box below is a reading note; the record is `model/parameters/fy2027.yaml`. Tell me which boxes you stand behind and I will write `verified_by: James Nadeau` and the date on exactly those entries.
 
 **Source read:** `ACT169 As Enacted.pdf`, fetched again on 2026-12-07 with `npm run vt:fetch` (143,023 bytes, SHA-256 `883ac714e3716259fe5857871f1972c2ed445a1e616ca7ac6180012b3536e3b6`, identical to the hash in the header of `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt`). I rendered page 1 and checked that Sec. 1 is all underlined (new text), with nothing struck.
 

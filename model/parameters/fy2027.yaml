@@ -96,8 +96,8 @@ parameters:
         latter of which is the current school year, plus (B) full-time equivalent
         enrollment of State-placed students for the most recent of the two years.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4001.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   membership.hold_harmless_applies:
     value: false
@@ -113,8 +113,8 @@ parameters:
         from July 1, 2026 to June 30, 2027, which falls inside that window, so the
         hold harmless floor does not apply.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Grade level weights --------------------------------------------------
   # 16 V.S.A. § 4010(d)(1). These are ADDITIVE increments, not multipliers:
@@ -173,8 +173,8 @@ parameters:
         assigned no additional weight, so it carries zero and forms the baseline
         against which the other grade weights are increments.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.grade.6_through_8:
     value: 0.36
@@ -187,8 +187,8 @@ parameters:
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(B) grades six through eight—0.36"
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.grade.9_through_12:
     value: 0.39
@@ -201,8 +201,8 @@ parameters:
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(C) grades nine through 12—0.39."
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Category weights -----------------------------------------------------
 
@@ -221,8 +221,8 @@ parameters:
         family is at or below 185 percent of FPL shall receive an additional
         weighting amount of 1.03.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.english_learner:
     value: 2.49
@@ -238,8 +238,8 @@ parameters:
         included in long-term membership shall receive an additional weighting
         amount of 2.49.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Sparsity (low population density) ------------------------------------
   # Applies to EVERY pupil in a qualifying district, not to a subset.
@@ -255,8 +255,8 @@ parameters:
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(A) 0.15, where the number of persons per square mile is fewer than 36 persons;"
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.sparsity.density_36_to_55:
     value: 0.12
@@ -269,8 +269,8 @@ parameters:
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(B) 0.12, where the number of persons per square mile is 36 or more but fewer than 55 persons; or"
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.sparsity.density_55_to_100:
     value: 0.07
@@ -283,8 +283,8 @@ parameters:
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(C) 0.07, where the number of persons per square mile is 55 or more but fewer than 100."
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Small schools --------------------------------------------------------
   # Gated on district density: the small school weight applies only where the
@@ -305,8 +305,8 @@ parameters:
         determination is 55 or fewer, then, for each pupil listed under subdivision
         (b)(3)(C) of this section (pupils who attend small schools):
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.small_school.enrollment_under_100:
     value: 0.21
@@ -323,8 +323,8 @@ parameters:
         of 0.21 for each pupil included in the small school's average two-year
         enrollment; or
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   weights.small_school.enrollment_100_to_250:
     value: 0.07
@@ -340,8 +340,8 @@ parameters:
         school district shall receive an additional weighting amount of 0.07 for
         each pupil included in the small school's average two-year enrollment.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Property tax mechanics -----------------------------------------------
 
@@ -360,8 +360,8 @@ parameters:
         of equalized education property value as most recently determined under
         section 5405 of this title.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5402.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   tax.nonhomestead_base_rate:
     value: 1.643
@@ -383,8 +383,8 @@ parameters:
         Department's FY2027 rate table ("State Rate" column, 1.643 on every row)
         agrees.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5402.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   tax.spending_adjustment_floor:
     value: 1
@@ -401,8 +401,8 @@ parameters:
         spending plus excess spending for the school year, and the denominator is
         the property dollar equivalent yield for the school year.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5401.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   tax.excess_spending_threshold_ratio:
     value: 1.18
@@ -419,8 +419,8 @@ parameters:
         Education on or before November 15 of each year based on the passed budgets
         to date.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5401.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   tax.excess_spending_capital_reserve_multiplier:
     value: 1.5
@@ -460,8 +460,8 @@ parameters:
         spending that would result in a district having an income percentage in
         subdivision 6066(a)(2) of this title of 2.0 percent.
       verified: true
-      verified_date: "2026-07-29"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-07-29/32-vsa-5401.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Annually set amounts -------------------------------------------------
   # The DEFINITIONS are statutory; the VALUES are set each year by the yield
@@ -477,8 +477,8 @@ parameters:
       Re-cited 2026-12-07. The citation used to be the § 5401(15) definition with
       "not yet established for FY2027", signed by James Nadeau 2026-08-01. The value
       was already 9401; the source is the FY2027 yield act, Sec. 1(1). The old
-      signature is dropped because the quoted text changed, so this entry needs a
-      new read.
+      signature was dropped because the quoted text changed; James Nadeau re-read and
+      signed 2026-12-07.
     citation:
       statute: "32 V.S.A. § 5402b(b); definition at § 5401(15)"
       session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 1(1), eff. July 1, 2026 (Sec. 16(a))"
@@ -489,7 +489,7 @@ parameters:
         model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28-30.)
       verified: true
       verified_date: "2026-12-07"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt; awaiting human countersignature"
+      verified_by: James Nadeau
 
   yield.income_dollar_equivalent:
     value: 12960
@@ -500,8 +500,8 @@ parameters:
       Re-cited 2026-12-07. The citation used to be the § 5401(16) definition with
       "not yet established for FY2027", signed by James Nadeau 2026-08-01. The value
       was already 12960; the source is the FY2027 yield act, Sec. 1(2). The old
-      signature is dropped because the quoted text changed, so this entry needs a
-      new read.
+      signature was dropped because the quoted text changed; James Nadeau re-read and
+      signed 2026-12-07.
     citation:
       statute: "32 V.S.A. § 5402b(b); definition at § 5401(16)"
       session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 1(2), eff. July 1, 2026 (Sec. 16(a))"
@@ -512,7 +512,7 @@ parameters:
         model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28 and 31-32.)
       verified: true
       verified_date: "2026-12-07"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt; awaiting human countersignature"
+      verified_by: James Nadeau
 
   tax.statewide_adjustment:
     value: 0.7033
@@ -532,8 +532,8 @@ parameters:
         table is on file at intake/tax-rates/fy2027/FY27EdTaxRates_072926.xlsx. Its
         State Rate column, 1.643 on every row, matches tax.nonhomestead_base_rate.
       verified: true
-      verified_date: "2026-11-27"
-      verified_by: "automated retrieval from tax.vermont.gov; artifact in intake/tax-rates/fy2027/; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   # --- Act 127 tax rate transition (2024 Acts No. 84, Sec. 3) -----------------
   # Uncodified session law, so the citation is the act. The per-district FY2025
@@ -558,8 +558,8 @@ parameters:
         homestead property tax rate in fiscal year 2027 equal to 60 percent of the
         rate decrease it received under subsection (b) of this section.
       verified: true
-      verified_date: "2026-10-22"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshots in model/statute/2026-10-22/act-2024-084-secs-3-5.txt and act-2024-183-secs-16-17-25.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
   tax.transition.rate_floor:
     value: 1
@@ -577,8 +577,8 @@ parameters:
         homestead property tax rate of less than $1.00, the rate shall instead be
         $1.00.
       verified: true
-      verified_date: "2026-10-22"
-      verified_by: "automated retrieval from legislature.vermont.gov; snapshots in model/statute/2026-10-22/act-2024-084-secs-3-5.txt and act-2024-183-secs-16-17-25.txt; awaiting human countersignature"
+      verified_date: "2026-12-07"
+      verified_by: James Nadeau
 
 
   # --- Foundation formula (contingent on Act 73) ----------------------------
