@@ -6,7 +6,7 @@ pubDate: 2026-12-07
 order: 5
 ---
 
-On December 1, 2026, the Legislature's Joint Fiscal Office published a very long report.
+On December 1, 2026, the Legislature's Joint Fiscal Office published a [very long report](https://ljfo.vermont.gov/subjects/education/education-finance-in-vermont-refining-the-act-73-foundation-for).
 
 It has eight volumes. A group called the American Institutes for Research, or **AIR**, wrote it. The state hired AIR, under Act 73, to answer one question.
 
@@ -32,11 +32,9 @@ This piece covers what the report says. It does not say whether the formula is a
 
 Act 73, passed in 2025, set up a foundation formula. In a foundation formula, the state decides what it costs to teach one student for one year. Then it pays that amount, plus extra for students who cost more. Our glossary has the longer definition.
 
-Act 73 had its own numbers. But it also told the Joint Fiscal Office to hire an expert to check them and suggest changes. That expert is AIR. This is the report.
+Act 73 had its own numbers. But it also told the Joint Fiscal Office to hire an expert to check them and suggest changes.
 
-The formula is not in effect yet. According to Vermont Public, it needs a yes vote from the next Legislature, which meets in January 2027. The report is meant to help lawmakers decide what the numbers should be.
-
-One more thing. On the same day, the Tax Department said it expects property tax bills to rise nearly 8 percent next year. That is a different document with a different job. **The AIR report does not forecast anyone's tax bill.**
+The formula is not in effect yet. It needs a yes vote from the next Legislature, which meets in January 2027. The report is meant to help lawmakers decide what the numbers should be.
 
 ---
 
