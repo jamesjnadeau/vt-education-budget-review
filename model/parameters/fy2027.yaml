@@ -473,35 +473,46 @@ parameters:
     unit: usd_per_pupil
     description: property dollar equivalent yield -- per pupil education spending producing a $1.00 homestead rate
     applies_to: all homestead property
+    structural_note: >-
+      Re-cited 2026-12-07. The citation used to be the § 5401(15) definition with
+      "not yet established for FY2027", signed by James Nadeau 2026-08-01. The value
+      was already 9401; the source is the FY2027 yield act, Sec. 1(1). The old
+      signature is dropped because the quoted text changed, so this entry needs a
+      new read.
     citation:
-      statute: "32 V.S.A. § 5401(15)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      statute: "32 V.S.A. § 5402b(b); definition at § 5401(15)"
+      session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 1(1), eff. July 1, 2026 (Sec. 16(a))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf"
       quote: >-
-        "Property dollar equivalent yield" means the amount of per pupil education
-        spending that would result in a district having a homestead tax rate of
-        $1.00 per $100.00 of equalized education property value. The definition is
-        statutory; the annual amount is set by the yield act and is not yet
-        established for FY2027.
+        For fiscal year 2027 only: (1) Pursuant to 32 V.S.A. § 5402b(b), the
+        property dollar equivalent yield shall be $9,401.00. (Snapshot:
+        model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28-30.)
       verified: true
-      verified_date: "2026-08-01"
-      verified_by: James Nadeau
+      verified_date: "2026-12-07"
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt; awaiting human countersignature"
 
   yield.income_dollar_equivalent:
     value: 12960
     unit: usd_per_pupil
     description: income dollar equivalent yield -- per pupil education spending producing a 2.0 percent income percentage
     applies_to: homesteads claiming an income adjustment
+    structural_note: >-
+      Re-cited 2026-12-07. The citation used to be the § 5401(16) definition with
+      "not yet established for FY2027", signed by James Nadeau 2026-08-01. The value
+      was already 12960; the source is the FY2027 yield act, Sec. 1(2). The old
+      signature is dropped because the quoted text changed, so this entry needs a
+      new read.
     citation:
-      statute: "32 V.S.A. § 5401(16)"
-      session_law: null
-      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      statute: "32 V.S.A. § 5402b(b); definition at § 5401(16)"
+      session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 1(2), eff. July 1, 2026 (Sec. 16(a))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf"
       quote: >-
-        Definition at § 5401(16). The annual amount is set by the yield act and is
-        not yet established for FY2027.
+        For fiscal year 2027 only: (2) Pursuant to 32 V.S.A. § 5402b(b), the
+        income dollar equivalent yield shall be $12,960.00. (Snapshot:
+        model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28 and 31-32.)
       verified: true
-      verified_date: "2026-08-01"
-      verified_by: James Nadeau
+      verified_date: "2026-12-07"
+      verified_by: "automated retrieval from legislature.vermont.gov; snapshot in model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt; awaiting human countersignature"
 
   tax.statewide_adjustment:
     value: 0.7033
