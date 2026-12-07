@@ -15,7 +15,7 @@ Boxes below were ticked by James Nadeau while walking this worksheet. A ticked b
 ### What the second look found and what was done (agent work, not a sign-off)
 
 1. `tax.nonhomestead_base_rate` = 1.643: **fixed in the YAML, needs your re-read.** The old quote said $1.59, which is the codified § 5402(a)(1). The $1.643 comes from **2026 Acts and Resolves No. 169 (H.949), Sec. 1(3)**: "Notwithstanding 32 V.S.A. § 5402(a)(1) ... the nonhomestead property tax rate shall be $1.643 per $100.00 of equalized education property value", for FY2027 only, effective July 1, 2026 (Sec. 16(a)). The enacted Act was fetched with `npm run vt:fetch` and snapshotted at `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt` (lines 20-31 for Sec. 1). The entry's `statute`, `session_law`, `source_url` and `quote` now cite the Act; `verified_by` is untouched (still "awaiting human countersignature", and it still names the old 5402 snapshot, which your signature will replace). Because the quote changed under your earlier tick, the box is unticked: read Sec. 1(3), then tick and sign.
-2. `yield.property_dollar_equivalent` / `yield.income_dollar_equivalent`: the same Act, Sec. 1(1) and 1(2), gives $9,401.00 and $12,960.00, matching the YAML values. Both entries are already signed by you; they are cross-checked, nothing changed. Snapshot lines 24-27.
+2. `yield.property_dollar_equivalent` / `yield.income_dollar_equivalent`: the same Act, Sec. 1(1) and 1(2), gives $9,401.00 and $12,960.00, matching the YAML values. **Updated 2026-12-07:** the entries' citations were still the § 5401 definitions saying "not yet established for FY2027", so they were re-cited to the Act and the signatures dropped (see `docs/yield-year-signoff-worksheet.md`). Snapshot lines 28-32 (this log first said 24-27, which was wrong).
 3. `foundation.statewide_homestead_rate` = 1 and `foundation.base_amount` = null: **unticked, YAML unchanged.** Neither is a statutory value for FY2027 (rate placeholder at the midpoint of 0.9-1.1, "has not been set"; base amount contingent on Act 73 and a price index). Both carry your 2026-08-01 signature in the YAML; whether to withdraw it is your call. They are the two entries flagged `contingent`, which is why `npm run params` reports 27/27 verified with 2 contingent.
 4. `tax.excess_spending_capital_reserve_multiplier` = 1.5: **unticked, YAML unchanged** (it carries your 2026-08-02 signature, so I did not edit the text under it). The YAML cites an AOE summary; the statute that carries the 150 percent is **24 V.S.A. § 2804(b)**: "If the Agency of Education determines that any amount in the reserve fund has not been used for approved school capital construction within five years after deposit into the fund, then 150 percent of that amount shall be added to the district's education spending in the then-current year for purposes of calculating the excess spending penalty." Now snapshotted at `model/statute/2026-11-28/24-vsa-2804.txt` (lines 29-32). Suggested fix when you sign: cite § 2804(b) and quote that sentence. Act 169 does not change this for FY2027: its excess-spending amendments (Secs. 2, 6, 7) take effect July 1, 2027 and apply to FY2028 onward (Sec. 16(c),(d)), so the 118 percent threshold and the 1.5 multiplier still govern FY2027. Act 169 does change FY2028+ (threshold becomes 112.5 percent of an "excess spending base", phased in 115.5 percent in FY2028 down to 112.5 in FY2032), which matters when the FY2028 file is built.
 5. Fine on a hand read, resting on your judgment: `membership.hold_harmless_applies` (bracketed note verbatim at `16-vsa-4010.txt` line 104; "0/1 found" is the script, not the statute), `weights.small_school.density_ceiling` (statute line wraps, lines 91-95), `weights.grade.kindergarten_through_5` (our inference from § 4010(d)(1) listing three bands), `weights.grade.prekindergarten` (rests on your Act 73 contingency determination; re-read the Act text before relying on it).
@@ -412,25 +412,25 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 ## [ ] `yield.property_dollar_equivalent` = 9401 usd_per_pupil
 
-- Statute: 32 V.S.A. § 5401(15)
-- Status: signed: James Nadeau (2026-08-01)
+- Statute: 32 V.S.A. § 5402b(b); definition at § 5401(15) — 2026 Acts and Resolves No. 169 (H.949), Sec. 1(1), eff. July 1, 2026 (Sec. 16(a))
+- Status: AWAITING countersignature (2026-12-07). Re-cited and the 2026-08-01 signature dropped; read `docs/yield-year-signoff-worksheet.md`.
 
 **Quote in file:**
 
-> "Property dollar equivalent yield" means the amount of per pupil education spending that would result in a district having a homestead tax rate of $1.00 per $100.00 of equalized education property value. The definition is statutory; the annual amount is set by the yield act and is not yet established for FY2027.
+> For fiscal year 2027 only: (1) Pursuant to 32 V.S.A. § 5402b(b), the property dollar equivalent yield shall be $9,401.00. (Snapshot: model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28-30.)
 
-**Snapshot:** none cited (https://legislature.vermont.gov/statutes/section/32/135/05401). Check the source by hand.
+**Snapshot** `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt` lines 28-30 (read by hand; the quote wraps across lines, so a line-by-line script cannot match it).
 
 ## [ ] `yield.income_dollar_equivalent` = 12960 usd_per_pupil
 
-- Statute: 32 V.S.A. § 5401(16)
-- Status: signed: James Nadeau (2026-08-01)
+- Statute: 32 V.S.A. § 5402b(b); definition at § 5401(16) — 2026 Acts and Resolves No. 169 (H.949), Sec. 1(2), eff. July 1, 2026 (Sec. 16(a))
+- Status: AWAITING countersignature (2026-12-07). Re-cited and the 2026-08-01 signature dropped; read `docs/yield-year-signoff-worksheet.md`.
 
 **Quote in file:**
 
-> Definition at § 5401(16). The annual amount is set by the yield act and is not yet established for FY2027.
+> For fiscal year 2027 only: (2) Pursuant to 32 V.S.A. § 5402b(b), the income dollar equivalent yield shall be $12,960.00. (Snapshot: model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt, lines 28 and 31-32.)
 
-**Snapshot:** none cited (https://legislature.vermont.gov/statutes/section/32/135/05401). Check the source by hand.
+**Snapshot** `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt` lines 28 and 31-32 (read by hand).
 
 ## [ ] `tax.statewide_adjustment` = 0.7033 ratio
 

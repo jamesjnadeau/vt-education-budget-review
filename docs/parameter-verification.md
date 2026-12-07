@@ -26,14 +26,18 @@ file. The statute text, current as of the date you record.
 17 of 23 parameters carry values read from the statute text snapshotted verbatim in
 `model/statute/2026-07-29/`, with the operative sentence in each `citation.quote`.
 
+> **Stale (2026-12-07):** this section was written on 2026-07-29. The two yield rows below are
+> updated; other rows (statewide adjustment, the Act 73 contingency) have moved too. The
+> current state is in `docs/fy2027-readiness.md`.
+
 The remaining six are unverified, each for a reason that is a fact about the world
 rather than unfinished work:
 
 | Parameter | Why it has no value |
 |---|---|
 | `weights.grade.prekindergarten` | 16 V.S.A. § 4010(d)(1) has a version effective July 1, 2026 **if the Act 73 contingency is met**, in which prekindergarten is repealed. That date falls inside FY2027 and the contingency status is not determinable from the codified section. |
-| `yield.property_dollar_equivalent` | Set annually by the yield act. Not yet set for FY2027. |
-| `yield.income_dollar_equivalent` | Same. |
+| `yield.property_dollar_equivalent` | **Now set**: $9,401 by 2026 Acts No. 169 Sec. 1(1) (signed June 18, 2026, FY2027 only). See `docs/yield-year-signoff-worksheet.md`. |
+| `yield.income_dollar_equivalent` | **Now set**: $12,960 by 2026 Acts No. 169 Sec. 1(2). |
 | `tax.statewide_adjustment` | Published annually by the Department of Taxes. Not yet published for FY2027. |
 | `foundation.base_amount` | Contingent on Act 73. The $6,800.00 statutory base is fixed but the FY2027 amount depends on a price index not applied here. |
 | `foundation.statewide_homestead_rate` | Contingent, and to be adopted each year by act of the General Assembly. |

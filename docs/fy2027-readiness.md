@@ -23,9 +23,9 @@ claim about the world, the same standard the parameter files hold themselves to.
   the rest read "awaiting human countersignature". A person must read the sources
   against the file, then set `status: verified`. This is the one remaining hard blocker.
 
-- [x] **`yield.property_dollar_equivalent`** — $9,401 from the FY2027 yield act, verified.
+- [x] **`yield.property_dollar_equivalent`** — $9,401, cited to 2026 Acts No. 169 Sec. 1(1); re-cited 2026-12-07, awaiting countersignature.
 
-- [x] **`yield.income_dollar_equivalent`** — $12,960 from the FY2027 yield act, verified.
+- [x] **`yield.income_dollar_equivalent`** — $12,960, cited to 2026 Acts No. 169 Sec. 1(2); re-cited 2026-12-07, awaiting countersignature.
 
 - [x] **`tax.statewide_adjustment`** — 0.7033, from the Department of Taxes' FY2027 rate
   table dated 2026-07-29, on file at `intake/tax-rates/fy2027/` (entered 2026-11-27,
