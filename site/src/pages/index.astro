@@ -20,6 +20,16 @@ const expected = coverage.cells.length;
     There is also a tool that lets you try out what merging or closing schools would do to your town's school spending and home tax rate, with every step of the math shown and linked to the law.
   </p>
 
+  <section class="hero" aria-labelledby="hero-title">
+    <p class="hero-eyebrow">New here?</p>
+    <h2 id="hero-title">Start with the plain-language explanations</h2>
+    <p class="hero-text">
+      Not sure how Vermont pays for schools, or what a tax rate is? You do not need to know
+      anything first. These short pieces explain it one step at a time.
+    </p>
+    <a class="hero-button" href={`${base}/explanations/`}>Read the explanations <span aria-hidden="true">→</span></a>
+  </section>
+
   <div class="notice blocking">
     <strong>What this site can and cannot tell you today</strong>
     <p>
@@ -91,3 +101,60 @@ const expected = coverage.cells.length;
     this site's business.
   </p>
 </Base>
+
+<style>
+  .hero {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-left: 6px solid var(--gold);
+    padding: 1.5rem 1.75rem;
+    margin: 1.5rem 0;
+  }
+  .hero-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 700;
+  }
+  .hero h2 {
+    margin: 0;
+    font-family: var(--serif);
+    font-size: 1.7rem;
+    line-height: 1.2;
+    color: var(--accent-text);
+  }
+  .hero-text {
+    margin: 0.6rem 0 1.1rem;
+    max-width: 38rem;
+    color: rgba(255, 255, 255, 0.95);
+  }
+  .hero-button {
+    display: inline-block;
+    background: var(--gold);
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+    padding: 0.7rem 1.2rem;
+  }
+  .hero-button:hover {
+    background: var(--gold-dark);
+  }
+  .hero-button:focus-visible {
+    outline: 3px solid var(--accent-text);
+    outline-offset: 2px;
+  }
+  @media (max-width: 36rem) {
+    .hero {
+      padding: 1.25rem 1rem;
+    }
+    .hero h2 {
+      font-size: 1.4rem;
+    }
+    .hero-button {
+      display: block;
+      text-align: center;
+    }
+  }
+</style>
