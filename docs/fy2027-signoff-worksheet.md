@@ -328,7 +328,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
   20| or unified union school district shall be calculated as required under subsection
 ```
 
-## [ ] `tax.nonhomestead_base_rate` = 1.643 rate_per_100
+## [X] `tax.nonhomestead_base_rate` = 1.643 rate_per_100
 
 - Statute: 2026 Acts and Resolves No. 169 (H.949), Sec. 1(3), overriding 32 V.S.A. § 5402(a)(1) — 2026 Acts and Resolves No. 169, Sec. 1(3), eff. July 1, 2026 (Sec. 16(a))
 - Status: AWAITING countersignature (2026-07-29)
@@ -410,7 +410,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
  172| list of all municipalities to the aggregate value of the equalized education property
 ```
 
-## [ ] `yield.property_dollar_equivalent` = 9401 usd_per_pupil
+## [X] `yield.property_dollar_equivalent` = 9401 usd_per_pupil
 
 - Statute: 32 V.S.A. § 5402b(b); definition at § 5401(15) — 2026 Acts and Resolves No. 169 (H.949), Sec. 1(1), eff. July 1, 2026 (Sec. 16(a))
 - Status: AWAITING countersignature (2026-12-07). Re-cited and the 2026-08-01 signature dropped; read `docs/yield-year-signoff-worksheet.md`.
@@ -421,7 +421,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot** `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt` lines 28-30 (read by hand; the quote wraps across lines, so a line-by-line script cannot match it).
 
-## [ ] `yield.income_dollar_equivalent` = 12960 usd_per_pupil
+## [X] `yield.income_dollar_equivalent` = 12960 usd_per_pupil
 
 - Statute: 32 V.S.A. § 5402b(b); definition at § 5401(16) — 2026 Acts and Resolves No. 169 (H.949), Sec. 1(2), eff. July 1, 2026 (Sec. 16(a))
 - Status: AWAITING countersignature (2026-12-07). Re-cited and the 2026-08-01 signature dropped; read `docs/yield-year-signoff-worksheet.md`.
@@ -432,7 +432,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot** `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt` lines 28 and 31-32 (read by hand).
 
-## [ ] `tax.statewide_adjustment` = 0.7033 ratio
+## [X] `tax.statewide_adjustment` = 0.7033 ratio
 
 - Statute: 32 V.S.A. § 5401(17)
 - Status: AWAITING countersignature (2026-11-27)
@@ -443,7 +443,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
 
 **Snapshot:** none cited (https://tax.vermont.gov/document/fy2027-education-property-tax-rates). Check the source by hand.
 
-## [ ] `tax.transition.phase_out_share` = 0.6 ratio
+## [X] `tax.transition.phase_out_share` = 0.6 ratio
 
 - Statute: 2024 Acts and Resolves No. 84, Sec. 3(c) — 2024 Acts and Resolves No. 183, Sec. 16, eff. July 1, 2025 (Sec. 25(b))
 - Status: AWAITING countersignature (2026-10-22)
@@ -485,7 +485,7 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
  102| 
 ```
 
-## [ ] `tax.transition.rate_floor` = 1 rate_per_100
+## [X] `tax.transition.rate_floor` = 1 rate_per_100
 
 - Statute: 2024 Acts and Resolves No. 84, Sec. 3(d)
 - Status: AWAITING countersignature (2026-10-22)
