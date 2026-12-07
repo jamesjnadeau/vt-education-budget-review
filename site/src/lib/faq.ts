@@ -282,9 +282,9 @@ export const FAQ: FaqEntry[] = [
     short: 'They start a shift toward larger districts and a new statewide funding formula, and many of the decisions, including mergers, still depend on further laws, reports and local votes.',
     body: `<p><a href="${glossaryHref('act73')}">Act 73</a> of 2025 set Vermont on a path to larger school districts, a <a href="${glossaryHref('foundationFormula')}">foundation formula</a> that funds each student at a base amount plus extra for some students, and a statewide tax rate. <a href="${glossaryHref('act170')}">Act 170</a> of 2026 changed how that happens:</p>
 <ul>
-<li><strong>Mergers are district-led.</strong> Every district must join a merger committee. Committees meet from October 2026 and report by September 2027.</li>
-<li><strong>Voters decide.</strong> Proposed mergers go to voters in March 2028. Approved mergers take effect for the 2029-2030 school year.</li>
-<li><strong>The new formula waits.</strong> It is set for July 1, 2029, only if the Legislature first passes more laws, including on special education funding and geographic cost differences.</li>
+<li>Mergers are district-led. Every district must join a merger committee. Committees meet from October 2026 and report by September 2027.</li>
+<li>Voters decide. Proposed mergers go to voters in March 2028. Approved mergers take effect for the 2029-2030 school year.</li>
+<li>The new formula waits. It is set for July 1, 2029, only if the Legislature first passes more laws, including on special education funding and geographic cost differences.</li>
 </ul>
 <p>The laws also bring class size minimums. A district that has not merged by July 1, 2028 can still propose a merger, which the Legislature has the final say on. What happens to any one school is not settled yet.</p>`,
     readMore: { href: '/explanations/vt-3-what-happens-by-2028/', label: 'What happens between now and March 2028' },

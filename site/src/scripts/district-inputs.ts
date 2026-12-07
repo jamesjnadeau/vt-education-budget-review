@@ -117,7 +117,7 @@ export function claSelectOptions(plan: InputPlan): SelectOption[] {
   if (plan.kind !== 'choose') return [];
   return [
     { value: '', text: 'Pick your town' },
-    ...plan.choices.map((c) => ({ value: String(c.cla), text: `${c.label} — ${c.cla}` })),
+    ...plan.choices.map((c) => ({ value: String(c.cla), text: `${c.label} (${c.cla})` })),
   ];
 }
 

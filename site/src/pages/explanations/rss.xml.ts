@@ -8,7 +8,7 @@ export async function GET(context: APIContext) {
   const articles = sortExplanations(await getCollection('explanations'));
 
   return rss({
-    title: 'Vermont School Budgets — Explanations',
+    title: 'Vermont School Budgets | Explanations',
     description:
       'Plain-language explanations of how Vermont pays for schools, how your tax rate is set, and what changes by 2028.',
     site: context.site ?? 'https://example.invalid',

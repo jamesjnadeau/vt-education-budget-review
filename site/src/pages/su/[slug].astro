@@ -205,7 +205,7 @@ const homesteadRows = Object.entries(homesteadYears)
   .sort((a, b) => Number(b.year) - Number(a.year) || a.town.localeCompare(b.town));
 ---
 
-<Base title={`${titleCase(su.name)} — Vermont School Budgets`}>
+<Base title={`${titleCase(su.name)} | Vermont School Budgets`}>
   <h1>{titleCase(su.name)}</h1>
 
   <dl class="facts">
@@ -358,7 +358,7 @@ const homesteadRows = Object.entries(homesteadYears)
           </p>
           {cells[0]?.formUrl && (
             <p>
-              Have this document? <a href={cells[0].formUrl}>Send it to us</a> — no account needed.
+              Have this document? <a href={cells[0].formUrl}>Send it to us</a>. No account needed.
               {cells[0].intakeUrl && (
                 <>
                   {' '}(Or use the <a href={cells[0].intakeUrl}>GitHub form</a>.)
@@ -417,11 +417,11 @@ const homesteadRows = Object.entries(homesteadYears)
   <p>
     Three figures anchor everything else: weighted long-term membership, spending per weighted
     pupil, and each member town's homestead rate. None can be computed yet. The engine returns
-    nothing rather than a plausible number — so here is exactly what each one is still waiting on.
+    nothing rather than a plausible number. Below, each one says what it is still waiting on.
   </p>
 
   <div class="notice blocking">
-    <strong>Weighted long-term membership — missing inputs</strong>
+    <strong>Weighted long-term membership: missing inputs</strong>
     <details class="notice-more">
       <summary>show more information</summary>
       <p>Even where student counts are published, the count as it stands cannot be reduced to the figure the statute asks for:</p>
@@ -429,14 +429,14 @@ const homesteadRows = Object.entries(homesteadYears)
         {blockReasons.map((reason) => <li>{reason}</li>)}
       </ul>
       <p>
-        Concretely, these <span style="white-space:nowrap">16 V.S.A. § 4010</span> inputs are not yet
+        These <span style="white-space:nowrap">16 V.S.A. § 4010</span> inputs are not yet
         held for any district:
       </p>
       <ul>
         {missingMembershipInputs.map((e) => (
           <li>
             <code>{e.input}</code>{' '}
-            <span style="color:var(--text-muted);font-size:.9rem">— {e.statute}</span>
+            <span style="color:var(--text-muted);font-size:.9rem">({e.statute})</span>
           </li>
         ))}
       </ul>
@@ -444,7 +444,7 @@ const homesteadRows = Object.entries(homesteadYears)
   </div>
 
   <div class="notice blocking">
-    <strong>Spending per weighted pupil — needs education spending</strong>
+    <strong>Spending per weighted pupil: needs education spending</strong>
     <details class="notice-more">
       <summary>show more information</summary>
       <p>
@@ -459,7 +459,7 @@ const homesteadRows = Object.entries(homesteadYears)
   </div>
 
   <div class="notice blocking">
-    <strong>Member-town homestead rates — need the two figures above</strong>
+    <strong>Member-town homestead rates: need the two figures above</strong>
     <details class="notice-more">
       <summary>show more information</summary>
       <p>
@@ -468,8 +468,8 @@ const homesteadRows = Object.entries(homesteadYears)
         {unverifiedParams > 0 && (
           <>
             {' '}Of the legal numbers those calculations draw on, {unverifiedParams} of {totalParams}
-            {' '}are still unchecked against current statute — listed year by year, with sources, on
-            the <a href={`${base}/methodology/`}>methodology page</a>.
+            {' '}are still unchecked against current statute. The{' '}
+            <a href={`${base}/methodology/`}>methodology page</a> lists them year by year, with sources.
           </>
         )}
       </p>
@@ -477,8 +477,8 @@ const homesteadRows = Object.entries(homesteadYears)
   </div>
 
   <p>
-    You can see the shape of the whole calculation — every step and every citation — in the{' '}
-    <a href={`${base}/model/?su=${slugTail(su.slug)}`}>modeling tool</a>.
+    The <a href={`${base}/model/?su=${slugTail(su.slug)}`}>modeling tool</a> shows the whole
+    calculation, every step and every citation.
   </p>
 
   {homesteadRows.length > 0 && (
@@ -487,7 +487,7 @@ const homesteadRows = Object.entries(homesteadYears)
       <p>
         Each member town's homestead rate as printed in the budget, beside the rate the statutory
         formula produces from this SU's education spending and resolved membership. The calculated
-        column is blank while any statutory parameter it needs is still unverified — it shows what
+        column is blank while any statutory parameter it needs is still unverified. It shows what
         it is waiting on, and fills in once those are checked.
       </p>
       <div class="scroll-x">

@@ -1,14 +1,14 @@
 ---
 title: "Vermont School Funding: Words To Know"
 subtitle: A plain-language glossary
-description: A plain-language glossary companion to the three-part series, defining every term in ABC order with the laws listed as a story at the end.
+description: A plain-language glossary for the three-part series. The terms are in ABC order, and the laws are listed in date order at the end.
 pubDate: 2026-07-31
 order: 4
 ---
 
 Vermont school funding has its own language. Some of it is legal. Some of it is just habit. None of it is explained to you before someone starts using it at a meeting.
 
-Here are the words, in ABC order. The laws are listed separately at the end, in date order, because they only make sense as a story.
+Here are the words, in ABC order. The laws come last, in date order.
 
 ---
 
@@ -26,7 +26,7 @@ Here are the words, in ABC order. The laws are listed separately at the end, in 
 
 **Education Fund.** The one state pot that pays for all Vermont schools. Property taxes go in. So does some sales tax, some rooms tax, lottery money, and a few other taxes. Every district gets paid out of it.
 
-**Education spending.** The number that actually sets your tax rate. Start with everything a district plans to spend, then subtract the money that comes from somewhere other than the statewide school tax — federal grants, categorical state aid, and other non-tax revenue. What is left is education spending. It is smaller than the total budget, and it is the figure the **yield** and the **excess spending threshold** are measured against. "Total budget" and "education spending" are different numbers, and this is the one that lands on your bill.
+**Education spending.** The number that actually sets your tax rate. Start with everything a district plans to spend, then subtract the money that comes from somewhere other than the statewide school tax (federal grants, categorical state aid, and other non-tax revenue). What is left is education spending. It is smaller than the total budget, and it is the figure the **yield** and the **excess spending threshold** are measured against. "Total budget" and "education spending" are different numbers, and this is the one that lands on your bill.
 
 **Equalized pupil.** The old name for the weighted student count. You will still hear it. See **weighted student count**.
 
@@ -46,7 +46,7 @@ Here are the words, in ABC order. The laws are listed separately at the end, in 
 
 **Non-homestead.** Everything that is not the house you live in. Second homes, rental buildings, businesses, camps, bare land. The state sets one non-homestead rate for the whole state. It used to be called the non-residential rate.
 
-**Per pupil spending.** A district's spending divided by its student count. Watch out here. The number your district prints usually divides by the **weighted** student count, not by kids in seats. So it will not match the math you do on a napkin, and that is not a trick.
+**Per pupil spending.** A district's spending divided by its student count. The number your district prints usually divides by the weighted student count, not by kids in seats. So it will not match the math you do on a napkin.
 
 **Property tax credit.** The money income sensitivity takes off your school tax bill. You claim it on your Vermont tax return. About two thirds of Vermont homeowners get one.
 
