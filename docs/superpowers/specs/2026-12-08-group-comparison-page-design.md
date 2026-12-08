@@ -1,11 +1,9 @@
 # Design: side-by-side comparison page for each merger group
 
-Status: draft, awaiting owner approval. Revised 2026-12-08 after a builder check; owner decisions recorded below.
-Revised again 2026-12-08 after a review against the repo: roll-up by school year, shared supervisory
-unions, the pupil cross-check, cell states mapped to the four kinds of blank, and corrected facts.
-Three points needed the owner's confirmation; the owner settled withheld values (Decision 4)
-and the earlier year (Decision 5) on 2026-12-08, and one remains (see "Open for the owner").
-Date: 2026-12-08
+Status: draft, awaiting owner approval.
+Date: 2026-12-08, revised the same day after a builder check and two reviews against the repo.
+Owner decisions are in "Decisions the owner made". Points a reviewer proposed and the owner has
+not yet confirmed are in "Open for the owner".
 Branch: `site/group-compare`
 
 ## Why this exists
@@ -29,7 +27,7 @@ owner wants: **a better source of information and a better experience for merger
 and residents than anyone else could build.** What a state vendor is unlikely to give them:
 
 - **Independence.** We show the state's figures and say where our math differs.
-- **Shows its work.** Every number carries its source. A number with no verified source
+- **Shows its work.** Every number carries its source. A number with no source we can name
   stays blank. It is never guessed.
 - **Plain language.** AGENT.md requires a 5th-grade reading level for everything public.
 - **Local.** A group, its members and (later) a resident's own town, on one page.
@@ -67,7 +65,8 @@ The staff and attendance rows are illustrations. They ship in later stages (see 
 
 ## Goals
 
-1. Every group the group page shows gets a compare page. Members are columns, measures are
+1. Every one of the 18 committees gets a compare page. The two dissolved groups (6 and 16)
+   keep their group page and get no compare page. Members are columns, measures are
    rows, a group column is shown only where it can be computed honestly.
 2. Every cell traces to a named VED file and school year, or to an existing warehouse
    source. The source appears on the page.
@@ -156,7 +155,16 @@ The staff and attendance rows are illustrations. They ship in later stages (see 
   `Supervisory Union Identifier` and `School Year`. AOE's data dictionary is reported to name
   them `ORG_ID` and `SY` and to say it is still under construction; the dictionary is not
   captured in `intake/`. So each importer keeps its own header map and fails loudly on a
-  missing or unknown header. It never guesses.
+  missing or unknown header. It never guesses. The existing enrollment parser
+  (`parseFallEnrollment`) is more forgiving: it skips a row with a bad year or a bad count and
+  drops a school-year whose rows disagree, without saying so. Today's file has no such rows
+  (no blank or non-numeric count cells, no disagreeing duplicates). The compare importer may
+  reuse the parser, but it must count what the parser skipped or dropped and fail if that
+  count is not zero.
+- **Exact duplicate rows before 2018.** In file years 2004-2017 some schools have the same
+  fall row twice (for example 44 schools in 2016, 125 in 2007-2009). The counts in each pair
+  are identical. The existing parser keeps one. Any new code must do the same and must never
+  sum raw rows. File years 2018-2026 have no duplicates.
 - **Roll-up path, with limits.** Registry schools have `operated_by` and `supervisory_union`,
   but 12 of 307 have no `operated_by` and 10 have no supervisory union (8 of the 12 are
   closed; the 4 open ones are interstate schools PI001-PI003 and PI005). 21 schools are closed.
@@ -174,6 +182,38 @@ The staff and attendance rows are illustrations. They ship in later stages (see 
   and have no 2025-26 row. So whether a member "has a school of its own" is decided per school
   year from the VED rows, never from today's open schools (see "Roll-up rule"). The registry's
   `effective_from` is mostly a first-observed date, so it cannot say when a school opened.
+- **A school run jointly by two members.** Jay/Westfield Joint Elementary (PS374, 67 pupils in
+  2025-26) is operated by `sd/jay-westfield-joint-elementary`, which is on no roster. Jay and
+  Westfield are both members of group 12, and both are among the 18 lines with no open school
+  under a plain `operated_by` match. It is the only case in the 2026 file (see "Roll-up rule").
+- **Schools outside every committee.** Two operators with 2025-26 rows are on no roster, as
+  expected: `town/norwich` (289 pupils) and `ud/rivendell-interstate` (344). Their rows
+  belong to no page.
+- **Four closed schools with no district in the registry have fall 2019 counts.** All four
+  closed on 2020-06-30, have no `operated_by`, and together hold 613 pupils in file year 2020,
+  the comparison year. The owner stated on 2026-12-08 where each belonged (the source for
+  each statement is still to be recorded):
+
+  | School | Fall 2019 pupils | Owner says it was part of | Member column it would join |
+  |---|---|---|---|
+  | Stowe Middle/High (PS287) | 427 | Lamoille South Unified Union School District | Stowe School District, group 15 (proposed) |
+  | Black River (PS035) | 105 | Two Rivers Supervisory Union | Ludlow-Mount Holly, group 3 (proposed) |
+  | Addison Central School (PS002) | 61 | Addison Northwest School District | Addison Northwest, group 1 |
+  | Isle La Motte Elementary (PS148) | 20 | Grand Isle Supervisory Union | not settled, group 19 |
+
+  Notes on the last column. Lamoille South Unified Union is not in the registry today; Stowe
+  is now its own district (`town/stowe`) and runs the schools that replaced this one (PS419,
+  PS420), so Stowe is the proposed column. For Black River and Isle La Motte the owner named
+  the supervisory union, not the district. Two Rivers has members in two groups
+  (Ludlow-Mount Holly in group 3, Green Mountain in group 7), so the union alone does not
+  place Black River; Ludlow-Mount Holly is proposed because it is the district that holds
+  Ludlow. Grand Isle Supervisory Union has three members, all in group 19, and nothing here
+  says which one ran Isle La Motte. The "proposed" and "not settled" entries need the owner's
+  word before they are used (see "Open for the owner"). Until a school has a district it is
+  in no member column. It counts in a group's total only when every member of its supervisory
+  union (from the file's own row; the registry holds a union for only one of the four) is in
+  that one group. That holds for Stowe Middle/High, Addison Central School and Isle La Motte,
+  and not for Black River, which stays out of both groups' totals until it is settled.
 - **Shared supervisory unions.** In 14 of the 18 committees, two or more member lines share a
   supervisory union (committee 12 has 14 lines in North Country). Some unions span committees:
   Windham Southwest has members in groups 3 and 5. VED figures published only at the
@@ -225,6 +265,20 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   member "has no school of its own" in a year only when no row in that year attaches to it.
   A group total is the sum over the distinct schools (or, for union-level figures, the
   distinct supervisory unions) behind the group's columns, never the sum of the columns.
+  Three special cases:
+  - **A joint school.** When a school's operator is not a member but is a joint district of
+    two or more members of the same group, the school is shown once, in one cell spanning
+    those members' columns and labelled with the school's name ("shared school"). It counts
+    once in the group total. Those members do not say "no school of its own". The link from a
+    joint district to its member districts is written down in a small reviewed map, since the
+    registry does not carry it (`sd/jay-westfield-joint-elementary` has no `member_towns`).
+  - **A school with no operator.** It joins a member only through a registry correction
+    (`registry/corrections.yaml`, with evidence). Until then it is in no member column. It
+    counts in a group's total only when every member of its supervisory union is in that one
+    group; otherwise it is left out of the totals too. Either way, any cell and year it
+    could affect is marked "may leave out closed
+    schools". The same mark covers the 33 school IDs that are not in the registry at all.
+  - **A school whose operator is on no committee** goes in the coverage report and on no page.
 - **Cell states.** This work does not touch the engine (`model/src/types.ts` has no
   `suppressed` status and the 2026-08-20 design is still a draft). It adds a display-only set
   of cell states. Each one maps to the site's four kinds of blank, as the site already words
@@ -242,35 +296,63 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 
   "Not decided yet" (`undetermined`) has no use on this page today. A page that needs it
   later uses the existing wording.
+
+  The group column has its own states. Each one always carries its reason:
+
+  | Group cell (page wording) | Kind of blank | When |
+  |---|---|---|
+  | a total, or a range | not a blank | Counts exist for every part, or every withheld part has a range. |
+  | "not totaled" | cannot be told (`not_computable`) | The state publishes only a ratio or rate with no counts behind it, or a supervisory union in the row has schools outside this group. |
+  | "cannot be totaled" | cannot be told (`not_computable`) | A part is withheld and no range can be built for it. |
+  | hidden | not a blank | The group has one member (group 14). |
+
+  A note on a cell is not a state: "includes schools in group N", "shared school", "whole
+  union" and "may leave out closed schools" sit beside a value and do not replace it.
 - **Withheld values: show a range whenever one can be built (owner decision 4).** The
   2026-08-20 draft holds that a withheld small count is a value with a range, not a blank,
   and records AOE's rule from the header of `AAA FY27 LTWADM Public.xlsx`: suppressed when
   student data is 11 or fewer. This page follows that draft for display only. Every withheld
-  cell gets the narrowest range the published figures support, built from these, in order:
-  1. **A stated rule.** The rule counts as stated for a file when the file, its
-     data.vermont.gov metadata, its notes, or an AOE document that says it covers the
-     Dashboard (captured in `intake/`) states it. The lower end is 0, or 1 where the file
-     publishes true zeros as zeros. The LTWADM rule is not borrowed for a VED file that
-     states none.
+  cell gets the narrowest range the published figures support. How a range is built, and the
+  limits on it, are a reviewer's proposal for carrying out that decision (see "Open for the
+  owner"):
+  1. **A stated rule, and what it applies to.** The rule counts as stated for a file when the
+     file, its data.vermont.gov metadata, its notes, or an AOE document that says it covers
+     the Dashboard (captured in `intake/`) states it. The LTWADM rule is not borrowed for a
+     VED file that states none. The record for each file says, in the source's own words,
+     which of these the rule hides:
+     - **the count itself** when it is small (the number of pupils with the thing measured).
+       Then the withheld count runs from 0 (or 1 where the file publishes true zeros as
+       zeros) up to the rule's cap.
+     - **any figure for a small group** (the rule is about how many pupils are in the group,
+       the denominator). Then a withheld rate could be anything, so no range is built from
+       the rule. What the page can say is the group's size: "fewer than 12 students in this
+       group".
+     - **a second, larger number, hidden so the small one cannot be worked out.** If the
+       file's notes say it does this, or two or more cells are withheld inside one published
+       total, the cap does not apply to those cells and no range is built from the rule.
+
+     If the source does not say which, no range is built from the rule.
   2. **A published total that contains it.** A withheld count can be no larger than the
      published count it is part of (a subgroup within a school's published enrollment, a
-     grade within a school total). The upper end is the smaller of the rule's cap and that
-     total. With no stated rule, the range is 0 to that total.
-  3. **Counts to percentages and ratios.** A withheld percentage or ratio gets a range from
-     the ranges of its count and its denominator, taking the lowest and highest the corners
-     allow (never a midpoint). With a rule of 11 or fewer and 60 pupils, a withheld rate shows
-     as "0% to 18%".
+     grade within a school total). Where a rule gives a cap, the upper end is the smaller of
+     the cap and that total. On its own, "between 0 and the whole total" says nothing and is
+     not shown (see the second limit).
+  3. **Counts to percentages and ratios.** Only when the rule caps the count: a withheld
+     percentage or ratio gets a range from the ranges of its count and its denominator,
+     taking the lowest and highest the corners allow (never a midpoint). With a cap of 11 on
+     the count and 60 pupils, a withheld rate shows as "0% to 18%".
 
   Two limits keep this honest and keep AOE's protection in place:
   - **No undoing the protection.** A range never uses a lower bound worked out by taking the
     other published parts away from a total. That would rebuild a number AOE withheld on
     purpose to protect students. Lower ends come only from a stated rule.
-  - **No empty range.** A range that says nothing (0% to 100%) is not shown; the cell says
-    "withheld to protect students" and why there is no range.
+  - **No range that says nothing.** A range that spans everything possible (0% to 100%, or 0
+    to the whole of the total that contains it) is not shown, for counts and rates alike. The
+    cell says "withheld to protect students" and why there is no range.
 
   Each range shows its reason in plain words, for example "withheld to protect students:
-  between 0 and 11 (the state hides counts of 11 or fewer)" or "between 0 and 40 (cannot be
-  more than the school's 40 pupils)". The page shows the two ends only; it never shows a
+  between 0 and 11 (the state hides counts of 11 or fewer)" or "between 0 and 8 (cannot be
+  more than the 8 pupils in this grade)". The page shows the two ends only; it never shows a
   middle value or "about". A group total that includes withheld parts adds the low ends and
   the high ends ("between 1,389 and 1,422"), and the group cell names how many parts are
   withheld. A total says "cannot be totaled" only when some part has no range at all. Engine-
@@ -297,11 +379,13 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   Next year's update needs no page code.
 - **Years.** All years are imported. The 33 unmatched old
   school IDs go in the coverage report (better, a person confirms each one's district and
-  they are added as closed records through the registry corrections process). A year whose
-  rows include an unmatched school in that supervisory union is marked "may leave out closed
-  schools".
-- **The earlier year (owner decision 5).** The earlier-year row compares with the last
-  year before the pandemic, and never with 2020-21:
+  they are added as closed records through the registry corrections process). A member cell
+  and year that an unmatched school, or a school with no operator, could affect is marked
+  "may leave out closed schools". In the comparison year (file year 2020) every school ID is
+  in the registry; the four schools with no operator are the ones that matter there.
+- **The earlier year (owner decision 5: use fall 2019 when possible, avoid fall 2020).** The
+  owner's decision covers the fall count. The rest of this bullet is a reviewer's proposal
+  for other measures and for missing years (see "Open for the owner"):
   - **Counts taken in the fall** (enrollment): fall 2019, file year 2020, school year
     2019-20. The enrollment file has it (292 schools in the fall count).
   - **Measures counted over the whole school year or in the spring** (attendance, chronic
@@ -311,19 +395,27 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
     2019-20 (some may have no spring 2020 data at all) and records it in the row definition.
   - **If that year is missing** for a measure, use the nearest earlier year the file has, as
     long as it is within three years of the anchor. If none, use the nearest year from
-    2021-22 on and say in the label that it is after the pandemic. If none of these exist,
-    the row has no earlier year and says so.
-  - **2020-21 is never the comparison year**, for any measure. It stays in the full series
-    (CSV and expandable trend) with a note that it was a pandemic year.
+    2021-22 on and say in the label that it is after the pandemic.
+  - **2020-21 is the last resort.** It is the comparison year only when a measure has no
+    other earlier year, and then the label says it was a pandemic year. If there is no
+    earlier year at all, the row says so. In every other case 2020-21 stays in the full
+    series (CSV and expandable trend) with the same note.
 
   The label always names the year, for example "Same count, fall 2019 (before the pandemic)".
-  The full series from file year 2016 is in the CSV and in an expandable trend under the row.
+  The full series the file holds (file years 2004-2026 for enrollment) is in the CSV and in
+  an expandable trend under the row.
 - Money rows: spending from the same FY2026 figure as the group page, with its source line.
   Tax: the lowest-to-highest FY2026 homestead rate across the member's towns, from the
   published rate table (`warehouse/tax-rates/fy2026.yaml`), labelled "varies by town". Never
   the engine's computed rate. The FY2027 table is already in the warehouse; FY2027 rates are
   shown when FY2027 spending is, so the two rows always share a year, and the year is shown.
-- CSV: one long-format file per group, built at build time into
+  A member's towns come from the registry: the town itself for a `town/...` member, and
+  `member_towns` for a `ud/...` member. Four `ud/...` members have an empty `member_towns`
+  today (West River A, Lamoille North A, Hazen Union, North Country Union Junior High). The
+  builder fills these through the registry, not by guessing; until then the tax cell for
+  that member says "not loaded yet".
+- CSV (the RFP stresses exportable reports; committees work in spreadsheets): one
+  long-format file per group, built at build time into
   `site/public/data/groupings/<n>-compare.csv`. Columns: measure, member, value, value low,
   value high, range reason, cell state, school year, source file, file sha256, note. A value
   fills `value` only; a range leaves `value` empty and fills the low, high and reason
@@ -332,8 +424,6 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 - Glossary: `supervisoryUnion` and `adm` already exist in `site/src/lib/glossary.ts`; link
   them on first use. Add chronic absence (missing 10% or more of school days) and any other
   term a new row needs.
-- A CSV of the table is offered (the RFP stresses exportable reports; committees work in
-  spreadsheets). The CSV carries the source and school year on every row.
 - Each page states what it is not (not the state's tool, not a recommendation) and links to
   the group page and to the AOE Dashboard.
 
@@ -355,10 +445,16 @@ to be read aloud before merging:
 Row wording follows the same rule, for example "Sent home or out of class for discipline"
 (state's term: exclusionary discipline), "Missed 10% or more of school days" (chronic absence).
 
-## Decisions the owner made (2026-12-08, "defaults")
+## Decisions the owner made (2026-12-08)
 
-1. **The pupils row has two parts.** "Pupils who live here" (AOE's count, already held) and
-   "pupils in its own schools" (VED enrollment). A district with no school of its own in that
+Decisions 1 to 3 are the owner accepting the design's defaults. Decisions 4 to 6 are the
+owner's own statements. Where a reviewer added detail the owner has not confirmed, the text says so.
+
+1. **The pupils row has two parts.** "Pupils who live here" and
+   "pupils in its own schools" (VED enrollment). "Pupils who live here" is the figure printed
+   beside each district on the facilitators' committee list (`adm_as_published`), the same
+   number the group page shows, and its source line names that list and its date. It is not
+   taken from AOE's files here. A district with no school of its own in that
    year gets "no school of its own that year, so there is nothing to count here", never a
    blank or zero. The group page's weighted-ADM figure keeps the name it has there. The two
    counts measure different things and are never checked against each other.
@@ -379,15 +475,30 @@ Row wording follows the same rule, for example "Sent home or out of class for di
    year is known. Rows not yet loaded say "not loaded yet". "Done" means the real files for the
    stage being released, not all nine datasets at once. Pupils per teacher comes from Staff
    Information, one of the four files not on data.vermont.gov, so it is not in Stage 1.
-4. **Withheld values get a range whenever one can be built** (owner, 2026-12-08: "try to show
-   a range whenever possible"). See "Withheld values" for how a range is built and its two
-   limits. "Cannot be totaled" is the last resort, used only when some part has no range.
-5. **Compare with fall 2019 when possible, and never with fall 2020** (owner, 2026-12-08).
-   See "The earlier year" for full-year measures and the fallback order.
+4. **Withheld values get a range whenever possible** (owner: "try to show a range whenever
+   possible"). "Cannot be totaled" is the last resort, used only when some part has no range.
+5. **The earlier year** (owner: "use the fall 2019 comparison when possible and avoid fall
+   2020").
+6. **Where four closed schools belonged** (owner): Stowe Middle/High was part of Lamoille South
+   Unified Union School District; Black River was part of Two Rivers Supervisory Union;
+   Addison Central School was part of Addison Northwest School District; Isle La Motte was
+   part of Grand Isle Supervisory Union. The source for each is still to be recorded.
 
 ## Open for the owner
 
+Each of these is a reviewer's proposal written into the design. None is the owner's decision
+yet.
+
 1. Decision 2 as clarified: one spanning cell per shared supervisory union.
+2. A school run jointly by two members (Jay/Westfield) is shown the same way: one spanning
+   cell, counted once.
+3. How a range is built under Decision 4: the three steps, recording what a file's rule
+   applies to, never working a withheld number back out, and not showing a range that spans
+   everything possible.
+4. Under Decision 5: 2018-19 as the comparison year for whole-year and spring measures, the
+   fallback order, and 2020-21 only as a labelled last resort.
+5. Under Decision 6, the member column for three schools: Stowe Middle/High under Stowe,
+   Black River under Ludlow-Mount Holly, and which Grand Isle district ran Isle La Motte.
 
 ## What is left to the builder
 
@@ -403,7 +514,9 @@ Row wording follows the same rule, for example "Sent home or out of class for di
 - A coverage report published beside `site/src/pages/admin/coverage.astro`: VED rows with no
   registry match; registry open schools with no VED row (today 8 have no 2026 enrollment row:
   PI001-PI003, PI005, PS422-PS425; PS425 is in Fairfax); closed schools that still have rows
-  in the latest year (today 7); and collection names the importer has not seen before. The
+  in the latest year (today 7); schools with rows but no operator (4 in file year 2020); rows
+  whose operator is on no committee (today Norwich and Rivendell, both expected); rows the
+  parser skipped or dropped; and collection names the importer has not seen before. The
   coverage dashboard tracks budgets only, and `npm run coverage` points at
   `tools/src/cli/coverage.ts`, which does not exist, so do not rely on it.
 - Tests, including a golden check that a group total equals the sum over its distinct schools
@@ -412,12 +525,21 @@ Row wording follows the same rule, for example "Sent home or out of class for di
   group range is the sum of its parts' low ends and high ends; a percentage range comes from
   the corners of its count and denominator; a fixture where taking the published parts away
   from a total would reveal a withheld count still shows only the rule's range; a 0%-to-100%
-  range is not shown. Year tests: no row ever picks 2020-21 as its earlier year; a fall count
-  picks fall 2019; a full-year measure picks 2018-19; a measure missing its anchor year falls
-  back in the stated order and its label says which year it used.
-- For each VED file, record in `intake/` whether it states a suppression rule and where (file,
-  metadata, notes, or an AOE document that says it covers the Dashboard), so the importer reads
-  the rule from the record and never assumes one.
+  range and a 0-to-whole-total range are not shown; a rule recorded as applying to group size,
+  or with no stated target, builds no range. Year tests: a row picks 2020-21 only when it has
+  no other earlier year; a fall count picks fall 2019; a full-year measure picks 2018-19; a
+  measure missing its anchor year falls back in the stated order and its label says which
+  year it used. Roll-up tests: Jay/Westfield's school shows once across both columns and
+  counts once in group 12; a school with no operator is in no member column, counts in a
+  group total only when its whole supervisory union is in that group, and the mark appears;
+  a year with duplicate rows (2016) gives the same
+  total as its distinct rows.
+- Record the four closed schools' districts through `registry/corrections.yaml` with evidence,
+  once the owner settles the open ones, and write the joint-district map.
+- For each VED file, record in `intake/` whether it states a suppression rule, where (file,
+  metadata, notes, or an AOE document that says it covers the Dashboard), its exact words, and
+  what it applies to (the count, the group's size, or a second hidden number), so the importer
+  reads the rule from the record and never assumes one.
 
 ## Done means
 
@@ -433,9 +555,11 @@ Row wording follows the same rule, for example "Sent home or out of class for di
 
 - VED ratios may not carry the counts behind them, so some group cells will say "not
   totaled". That is acceptable and honest, but it may disappoint.
-- Some ranges will be wide (a withheld count with no stated rule runs from 0 to the school's
-  whole enrollment). They are still shown, with their reason, so a reader can see how little
-  the state's files allow us to say.
+- Ranges may be rarer than hoped. A file that states no rule, or a rule about group size,
+  gives no range, and those cells say only "withheld to protect students". Some ranges that
+  are shown will be wide.
+- The fall 2019 row is only as good as the registry's record of schools closed since. Four
+  such schools (613 pupils) have no district today.
 - Supervisory-union-level figures cannot be split between members. Where most members share
   one union (committee 12), the page may show few member-level differences for those rows.
 - School-to-member mapping for `town/...` members may need registry corrections. Older closed
