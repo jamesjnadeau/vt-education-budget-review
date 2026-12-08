@@ -1,6 +1,6 @@
 # Design: side-by-side comparison page for each merger group
 
-Status: draft, pending approval. Three owner questions are open (see "Open questions"). Revised 2026-12-08 after a builder check.
+Status: draft, awaiting owner approval. Revised 2026-12-08 after a builder check; owner decisions recorded below.
 Date: 2026-12-08
 Branch: `site/group-compare`
 
@@ -199,20 +199,20 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 - Each page states what it is not (not the state's tool, not a recommendation) and links to
   the group page and to the AOE Dashboard.
 
-## Open questions for the owner (unanswered; defaults shown)
+## Decisions the owner made (2026-12-08, "defaults")
 
-1. **What does the pupils row mean?** The group page shows AOE's pupil count by where
-   students *live*. The VED counts pupils in a district's *own schools*. They differ, and 18
-   district lines have no school. Default: two rows, "pupils who live here" (held) and
-   "pupils in its own schools" (VED), and "no school of its own" for the 18.
-2. **A district inside a larger union.** The VED publishes ratios and percentages by school
-   and by union, not by district. 46 of 53 unions hold more than one district. Default: show
-   the union's figure clearly labelled as the whole union's, plus an expandable list of its
-   schools. A member figure is built only from counts, never by averaging schools' ratios.
-3. **How the first release is staged.** Only enrollment is on disk. Default: Stage 1 is
-   enrollment plus spending, pupils and tax rates already held. Each later VED dataset is
-   added when its file is fetched and its latest year is known. Rows not yet loaded say so.
-   "Done" then means the stage's real files, not all nine datasets.
+1. **The pupils row has two parts.** "Pupils who live here" (AOE's count, already held) and
+   "pupils in its own schools" (VED enrollment). A district with no school of its own gets
+   "no school of its own, so there is nothing to count here", never a blank or zero. The
+   group page's weighted-ADM figure keeps the name it has there.
+2. **A district inside a larger union** shows the union's figure, clearly labelled as the whole
+   union's, plus an expandable list of its schools. A member figure is built only from counts
+   (numerator and denominator), never by averaging schools' ratios. Where the member is the
+   whole union, the union figure is the member figure and says so.
+3. **The release is staged.** Stage 1: VED enrollment plus the spending, pupil and tax data
+   already held. Each later VED dataset is added when its file is fetched and its latest school
+   year is known. Rows not yet loaded say "not loaded yet". "Done" means the real files for the
+   stage being released, not all nine datasets at once.
 
 ## What is left to the builder
 
