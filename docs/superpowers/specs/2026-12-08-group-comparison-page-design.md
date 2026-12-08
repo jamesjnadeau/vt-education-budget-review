@@ -191,8 +191,11 @@ The staff and attendance rows are illustrations. They ship in later stages (see 
   belong to no page.
 - **Four closed schools with no district in the registry have fall 2019 counts.** All four
   closed on 2020-06-30, have no `operated_by`, and together hold 613 pupils in file year 2020,
-  the comparison year. The owner stated on 2026-12-08 where each belonged (the source for
-  each statement is still to be recorded):
+  the comparison year. The owner stated on 2026-12-08 where each belonged, from first-hand
+  knowledge ("I can vouch for those school changes, I watched them happen"). That is the
+  basis for the design. The registry's corrections file accepts only a retrieved URL, a cited
+  document or a derived artifact as evidence, so the builder still finds a public document
+  for each before writing a correction:
 
   | School | Fall 2019 pupils | Owner says it was part of | Member column it would join |
   |---|---|---|---|
@@ -482,7 +485,8 @@ owner's own statements. Where a reviewer added detail the owner has not confirme
 6. **Where four closed schools belonged** (owner): Stowe Middle/High was part of Lamoille South
    Unified Union School District; Black River was part of Two Rivers Supervisory Union;
    Addison Central School was part of Addison Northwest School District; Isle La Motte was
-   part of Grand Isle Supervisory Union. The source for each is still to be recorded.
+   part of Grand Isle Supervisory Union. The owner vouches for these from first-hand
+   knowledge (2026-12-08). A public document for each is still needed for the registry.
 
 ## Open for the owner
 
