@@ -197,26 +197,27 @@ The staff and attendance rows are illustrations. They ship in later stages (see 
   document or a derived artifact as evidence, so the builder still finds a public document
   for each before writing a correction:
 
-  | School | Fall 2019 pupils | Owner says it was part of | Member column it would join |
+  | School | Fall 2019 pupils | Owner says it was part of | Member column it joins |
   |---|---|---|---|
-  | Stowe Middle/High (PS287) | 427 | Lamoille South Unified Union School District | Stowe School District, group 15 (proposed) |
-  | Black River (PS035) | 105 | Two Rivers Supervisory Union | Ludlow-Mount Holly, group 3 (proposed) |
+  | Stowe Middle/High (PS287) | 427 | Lamoille South Unified Union School District | Stowe School District, group 15 (owner confirmed) |
+  | Black River (PS035) | 105 | Two Rivers Supervisory Union | Ludlow-Mount Holly, group 3 (owner confirmed) |
   | Addison Central School (PS002) | 61 | Addison Northwest School District | Addison Northwest, group 1 |
   | Isle La Motte Elementary (PS148) | 20 | Grand Isle Supervisory Union | not settled, group 19 |
 
   Notes on the last column. Lamoille South Unified Union is not in the registry today; Stowe
   is now its own district (`town/stowe`) and runs the schools that replaced this one (PS419,
-  PS420), so Stowe is the proposed column. For Black River and Isle La Motte the owner named
+  PS420), so Stowe is the column. For Black River and Isle La Motte the owner named
   the supervisory union, not the district. Two Rivers has members in two groups
   (Ludlow-Mount Holly in group 3, Green Mountain in group 7), so the union alone does not
-  place Black River; Ludlow-Mount Holly is proposed because it is the district that holds
-  Ludlow. Grand Isle Supervisory Union has three members, all in group 19, and nothing here
-  says which one ran Isle La Motte. The "proposed" and "not settled" entries need the owner's
-  word before they are used (see "Open for the owner"). Until a school has a district it is
+  place Black River; Ludlow-Mount Holly is the column because it is the district that holds
+  Ludlow. The owner confirmed both columns on 2026-12-08. Grand Isle Supervisory Union has
+  three members, all in group 19 (Alburgh, Champlain Islands, South Hero), and nothing here
+  says which one ran Isle La Motte; that needs the owner's
+  word before it is used (see "Open for the owner"). Until a school has a district it is
   in no member column. It counts in a group's total only when every member of its supervisory
   union (from the file's own row; the registry holds a union for only one of the four) is in
-  that one group. That holds for Stowe Middle/High, Addison Central School and Isle La Motte,
-  and not for Black River, which stays out of both groups' totals until it is settled.
+  that one group. That holds for Isle La Motte, so its 20 pupils count in group 19's fall 2019
+  total and in no member column until its district is settled.
 - **Shared supervisory unions.** In 14 of the 18 committees, two or more member lines share a
   supervisory union (committee 12 has 14 lines in North Country). Some unions span committees:
   Windham Southwest has members in groups 3 and 5. VED figures published only at the
@@ -487,6 +488,9 @@ owner's own statements. Where a reviewer added detail the owner has not confirme
    Addison Central School was part of Addison Northwest School District; Isle La Motte was
    part of Grand Isle Supervisory Union. The owner vouches for these from first-hand
    knowledge (2026-12-08). A public document for each is still needed for the registry.
+   The owner also confirmed the member columns for two of them: Stowe Middle/High's pupils go
+   under Stowe School District (group 15) and Black River's under Ludlow-Mount Holly (group 3).
+   Addison Central School goes under Addison Northwest (group 1).
 
 ## Open for the owner
 
@@ -501,8 +505,8 @@ yet.
    everything possible.
 4. Under Decision 5: 2018-19 as the comparison year for whole-year and spring measures, the
    fallback order, and 2020-21 only as a labelled last resort.
-5. Under Decision 6, the member column for three schools: Stowe Middle/High under Stowe,
-   Black River under Ludlow-Mount Holly, and which Grand Isle district ran Isle La Motte.
+5. Under Decision 6, which Grand Isle district ran Isle La Motte: Alburgh, Champlain Islands
+   or South Hero.
 
 ## What is left to the builder
 
@@ -538,8 +542,8 @@ yet.
   group total only when its whole supervisory union is in that group, and the mark appears;
   a year with duplicate rows (2016) gives the same
   total as its distinct rows.
-- Record the four closed schools' districts through `registry/corrections.yaml` with evidence,
-  once the owner settles the open ones, and write the joint-district map.
+- Record the four closed schools' districts through `registry/corrections.yaml` with evidence
+  (three are settled; Isle La Motte waits on the owner), and write the joint-district map.
 - For each VED file, record in `intake/` whether it states a suppression rule, where (file,
   metadata, notes, or an AOE document that says it covers the Dashboard), its exact words, and
   what it applies to (the count, the group's size, or a second hidden number), so the importer
