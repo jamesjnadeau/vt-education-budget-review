@@ -1,6 +1,6 @@
 # Design: side-by-side comparison page for each merger group
 
-Status: draft, pending approval
+Status: draft, pending approval. Three owner questions are open (see "Open questions"). Revised 2026-12-08 after a builder check.
 Date: 2026-12-08
 Branch: `site/group-compare`
 
@@ -94,8 +94,12 @@ Source line under every row (file, year) · "Not published by the state" rows ma
 - AGENT.md: anything from `*.vermont.gov`, which includes `education.vermont.gov` and
   `datacollection.education.vermont.gov`, is fetched with `npm run vt:fetch`, not a browser
   or a general fetch tool. **Gap:** `vt:fetch` saves HTML as text and drops link targets, so
-  it cannot yet show the VED "full dataset" download URLs. Per AGENT.md the fix is to improve
-  the tool (for example a `--links` option), not to fall back to a browser.
+  it cannot show the "Download the full dataset" links on the eight other VED dashboard pages
+  (each dashboard has its own page, for example `.../vermont-education-dashboard/ved-staff-information`).
+  Per AGENT.md the fix is to improve the tool (for example a `--links` option), not to fall
+  back to a browser. The staff file seen in search results is dated 2022 (`ved-staff-information-dataset-05-02-22`),
+  so **how current each file is is unknown until fetched**; the builder reports each file's
+  latest school year before building on it.
 - Pipeline pattern: raw files into `intake/` (LFS-tracked spreadsheets), importers in
   `tools/` write `warehouse/`, `npm run build:data` writes `site/src/generated/`, pages read
   that. Follow it.
@@ -105,18 +109,31 @@ Source line under every row (file, year) · "Not published by the state" rows ma
 
 ## What the repo and the VED give us
 
-- **Same IDs (confirmed by the project owner).** The registry's `aoe_org_id` (school
-  `PS001`, and so on) is the key the VED uses (`ORG_ID`, `OrganizationIdentifier`,
-  `StateOrganizationID`). The builder verifies this on the real files and reports unmatched
-  rows both ways, the same way the coverage dashboard does for budgets. AGENT.md quirk 1 shows
-  AOE spells keys differently from endpoint to endpoint, so expect three spellings.
-- **Roll-up path.** Each registry school has `operated_by` (its district) and
-  `supervisory_union`. VED values come at school, SU/SD and state level. Committee members
-  are `ud/...` districts, `town/...` districts and career-technical centers
-  (`techcenter/...`). In the current committee list: 18 committees, 116 district lines,
-  5 technical centers. The builder confirms how `town/...` members resolve to schools.
-- **Technical centers** have no resident pupils. They get a labelled column or a note, not a
-  column of empty cells.
+- **Same IDs (the project owner says so; the one file on disk agrees).** The registry's
+  `aoe_org_id` (`PS001`, interstate schools `PI001`-`PI005`) matches the enrollment file:
+  all 285 school IDs in 2026 are in the registry, and each row's union ID agrees. 33 older
+  school IDs in earlier years are not in the registry. The other eight datasets are unchecked.
+  The enrollment file's headers are `School Identifier`, `Supervisory Union Identifier` and
+  `School Year`, not the data dictionary's `ORG_ID` and `SY` (the dictionary says it is still
+  under construction). So each importer keeps its own header map and fails loudly on an unknown
+  header. It never guesses.
+- **Roll-up path, with limits.** Registry schools have `operated_by` and `supervisory_union`,
+  but 12 of 307 have no `operated_by` and 10 have no union (8 of the 12 are closed schools),
+  and 21 schools are closed. Committee members are `ud/...` districts, `town/...` districts
+  and career-technical centers. Of the 116 district lines, **18 have no open school at all**
+  (for example Ira, Stratton, Winhall, Jay, Morgan, Holland, Granville-Hancock, NEK Choice;
+  group 3 has 7 of 13 like this). A member is one column per roster line; two lines map to
+  two registry records and are summed (West River, group 5; the two Lamoille North lines,
+  group 15).
+- **Technical centers**: 5 roster lines, 4 distinct centers (Southwest Vermont is on groups 3
+  and 4). They have no resident pupils and no schools in the registry. They are not columns.
+  A note under the table says so, on each page where one is a member.
+- **Data on hand today:** `intake/aoe-enrollment/2026-dashboard/` holds the VED enrollment
+  file for 2004-2026 (data.vermont.gov dataset 3y6q-qqc7), hashed, with an importer in
+  `tools/src/small-sparse/enrollment.ts`. Use the `DC#06_FALL_ADM_Official` rows, the
+  October 1 headcount (confirmed by James Nadeau, 2026-11-22). Count full-time and part-time
+  kindergarten and grades 1-12. Leave out preschool, the adult columns and the file's
+  "Non Preschool Total". File year N is school year N-1 to N.
 - **VED datasets** (from AOE's data dictionary): Organizations, Staff Information (student
   to teacher ratio, teacher to administrator ratio, average teacher salary, emergency-license
   teachers), Enrollment by grade, Student Information (attendance, graduation, promotion,
@@ -143,13 +160,59 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 - Show the latest school year and a trend where the VED has several years.
 - Group column only where the underlying counts exist. If the VED publishes only a ratio,
   the row shows members and the state figure, and the group cell says why it is not totaled.
-- Suppressed (small-count) values reuse the suppressed-value representation, shown in plain
-  words ("withheld to protect students"), never as zero or blank. A group total that depends
-  on a withheld part is a range or "cannot be totaled", never a number from a made-up centre.
+- Suppressed (small-count) values: the 2026-08-20 suppressed-value design is still a draft and
+  nothing implements it (no `suppressed` status in `model/src/types.ts`, no schema field). This
+  work does **not** touch the engine. It adds a display-only cell state set: a value;
+  "withheld to protect students"; "the state does not publish this"; "no school here"; "not
+  loaded yet". A group total that depends on a withheld part says "cannot be totaled", because
+  the VED states no bound. A range appears only if AOE's notes state a rule. Engine-level band
+  propagation is a separate, larger plan.
+- "Verified" for VED figures means: it comes from an official file hashed in `intake/`
+  through a tested importer, shown with its source and year, and cross-checked against figures
+  we already hold where one exists (for example VED enrollment against the committees'
+  published pupil totals). A named person signs off each measure's plain-words definition and
+  roll-up rule only if the owner asks for that. It would slow the release.
+- Number of pages: one per committee, 18. Dissolved groups (6 and 16) get none. The link from
+  the group page appears only when a committee exists. Group 14 has one district, so its
+  group column is hidden and the page says so.
+- Row definitions live in one data file: heading, plain-words label, source dataset, roll-up
+  rule, allowed cell states. "State does not publish this" rows are entries with no source.
+  Next year's update needs no page code.
+- Years: all years are imported. A school attaches to a member only by the registry's current
+  district link. The 33 unmatched old school IDs go in the coverage report (better, a person
+  confirms each one's district and they are added as closed records through the registry
+  corrections process). A year whose rows include an unmatched school in that union is marked
+  "may leave out closed schools". "Five years ago" is 2020-21 (file year 2021), shown in the
+  label.
+- Money rows: spending from the same FY2026 figure as the group page, with its source line.
+  Tax: the lowest-to-highest homestead rate across the member's towns, from the published rate
+  table, labelled "varies by town". Never the engine's computed rate. FY2027 comes later,
+  with the year shown. (`warehouse/tax-rates/` is per town and `district_rate` is mostly null.)
+- CSV: one long-format file per group, built at build time into
+  `site/public/data/groupings/<n>-compare.csv`. Columns: measure, member, value, cell state,
+  school year, source file, file sha256, note. A print stylesheet scoped to this page prints
+  the "what this is not" text and the source lines, one table per heading.
+- Glossary: add any missing terms (supervisory union, ADM, chronic absence = missing 10% or
+  more of school days) through `site/src/lib/glossary.ts`, glossed on first use.
 - A CSV of the table is offered (the RFP stresses exportable reports; committees work in
   spreadsheets). The CSV carries the source and school year on every row.
 - Each page states what it is not (not the state's tool, not a recommendation) and links to
   the group page and to the AOE Dashboard.
+
+## Open questions for the owner (unanswered; defaults shown)
+
+1. **What does the pupils row mean?** The group page shows AOE's pupil count by where
+   students *live*. The VED counts pupils in a district's *own schools*. They differ, and 18
+   district lines have no school. Default: two rows, "pupils who live here" (held) and
+   "pupils in its own schools" (VED), and "no school of its own" for the 18.
+2. **A district inside a larger union.** The VED publishes ratios and percentages by school
+   and by union, not by district. 46 of 53 unions hold more than one district. Default: show
+   the union's figure clearly labelled as the whole union's, plus an expandable list of its
+   schools. A member figure is built only from counts, never by averaging schools' ratios.
+3. **How the first release is staged.** Only enrollment is on disk. Default: Stage 1 is
+   enrollment plus spending, pupils and tax rates already held. Each later VED dataset is
+   added when its file is fetched and its latest year is known. Rows not yet loaded say so.
+   "Done" then means the stage's real files, not all nine datasets.
 
 ## What is left to the builder
 
@@ -158,13 +221,16 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 - Importers, file layouts, and the exact school-to-member roll-up rules.
 - Which years to show per measure, from what the files hold.
 - The plain-language wording of each row, the page layout, and mobile and print styling.
-- A coverage report (VED rows with no registry match, and registry schools with no VED row)
-  kept beside the existing coverage dashboard.
+- A coverage report (VED rows with no registry match, and registry open schools with no VED
+  row; today 8 open schools have no 2026 enrollment row: PI001-PI003, PI005, PS422-PS425)
+  published beside `site/src/pages/admin/coverage.astro`. That dashboard tracks budgets only,
+  and `npm run coverage` points at a script that does not exist, so do not rely on it.
 - Tests, including a golden check that a group total equals the sum of its members' counts.
 
 ## Done means
 
-- A compare page exists for every committee the group page lists, built from real VED files.
+- A compare page exists for every committee (18), built from real VED files for the stage
+  being released.
 - Every number on the page links to its source and year. No unverified figure appears.
 - The ID-match coverage report is published and any unmatched records are explained.
 - `npm run typecheck`, `npx vitest run`, and `cd site && npm run build && npm run check`
