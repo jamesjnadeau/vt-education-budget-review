@@ -3,7 +3,8 @@
 Status: draft, awaiting owner approval. Revised 2026-12-08 after a builder check; owner decisions recorded below.
 Revised again 2026-12-08 after a review against the repo: roll-up by school year, shared supervisory
 unions, the pupil cross-check, cell states mapped to the four kinds of blank, and corrected facts.
-Three points need the owner's confirmation (see "Open for the owner").
+Three points needed the owner's confirmation; the owner settled withheld values on 2026-12-08
+(Decision 4) and two remain (see "Open for the owner").
 Date: 2026-12-08
 Branch: `site/group-compare`
 
@@ -56,7 +57,8 @@ Who goes here
 Staff                             (shared: Member B and C are in one supervisory union)
   Pupils per teacher            11.2       ⟵ 8.9, whole union ⟶     not totaled (why)
 How students are doing
-  Missed 10%+ of school days     18%         22%      withheld     ...
+  Missed 10%+ of school days     18%         22%     withheld:     between 17.6%
+                                                     0% to 8.3%    and 18.4%
 Source line under every row (file, year) · "Not published by the state" rows marked
 ```
 
@@ -235,20 +237,43 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   | "the state does not publish this" | cannot be told (`not_computable`) | The measure does not exist in public data for anyone. Nobody failed to publish it. |
   | "not published for this school" | not published (`missing_input`) | The dataset exists but has no row or a blank for this school or year. |
   | "not loaded yet" | not checked yet (`unverified`) | Our outstanding work: the file is not fetched or not imported. |
-  | "withheld to protect students" | not a blank (a bounded value) | See "Withheld values". |
+  | "withheld to protect students: between 0 and 11" | not a blank (a bounded value) | See "Withheld values". The range is dropped only when none can be built. |
 
   "Not decided yet" (`undetermined`) has no use on this page today. A page that needs it
   later uses the existing wording.
-- **Withheld values (owner to confirm).** The 2026-08-20 draft holds that a withheld small
-  count is a value with a range, not a blank, and records AOE's rule from the header of
-  `AAA FY27 LTWADM Public.xlsx`: suppressed when student data is 11 or fewer. This page follows
-  that draft for display only. When a VED file states its suppression rule (in the file, its
-  metadata or its notes), a withheld count shows as "withheld to protect students (11 or
-  fewer)" and a group total that includes it shows as a range ("between 1,389 and 1,422").
-  When a file states no rule, the page does not borrow the LTWADM rule: the cell says
-  "withheld to protect students" and a total that depends on it says "cannot be totaled". The
-  bound is on counts; a withheld percentage gets a range only if its count and denominator
-  allow one. Engine-level band propagation is a separate, larger plan.
+- **Withheld values: show a range whenever one can be built (owner decision 4).** The
+  2026-08-20 draft holds that a withheld small count is a value with a range, not a blank,
+  and records AOE's rule from the header of `AAA FY27 LTWADM Public.xlsx`: suppressed when
+  student data is 11 or fewer. This page follows that draft for display only. Every withheld
+  cell gets the narrowest range the published figures support, built from these, in order:
+  1. **A stated rule.** The rule counts as stated for a file when the file, its
+     data.vermont.gov metadata, its notes, or an AOE document that says it covers the
+     Dashboard (captured in `intake/`) states it. The lower end is 0, or 1 where the file
+     publishes true zeros as zeros. The LTWADM rule is not borrowed for a VED file that
+     states none.
+  2. **A published total that contains it.** A withheld count can be no larger than the
+     published count it is part of (a subgroup within a school's published enrollment, a
+     grade within a school total). The upper end is the smaller of the rule's cap and that
+     total. With no stated rule, the range is 0 to that total.
+  3. **Counts to percentages and ratios.** A withheld percentage or ratio gets a range from
+     the ranges of its count and its denominator, taking the lowest and highest the corners
+     allow (never a midpoint). With a rule of 11 or fewer and 60 pupils, a withheld rate shows
+     as "0% to 18%".
+
+  Two limits keep this honest and keep AOE's protection in place:
+  - **No undoing the protection.** A range never uses a lower bound worked out by taking the
+    other published parts away from a total. That would rebuild a number AOE withheld on
+    purpose to protect students. Lower ends come only from a stated rule.
+  - **No empty range.** A range that says nothing (0% to 100%) is not shown; the cell says
+    "withheld to protect students" and why there is no range.
+
+  Each range shows its reason in plain words, for example "withheld to protect students:
+  between 0 and 11 (the state hides counts of 11 or fewer)" or "between 0 and 40 (cannot be
+  more than the school's 40 pupils)". The page shows the two ends only; it never shows a
+  middle value or "about". A group total that includes withheld parts adds the low ends and
+  the high ends ("between 1,389 and 1,422"), and the group cell names how many parts are
+  withheld. A total says "cannot be totaled" only when some part has no range at all. Engine-
+  level band propagation is a separate, larger plan.
 - **"Sourced" (not "verified").** On this site "verified" means a named person checked a
   figure against its source and signed it. VED figures on this page are **sourced** instead:
   each comes from an official file hashed in `intake/` through a tested importer, shown with
@@ -283,8 +308,10 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   the engine's computed rate. The FY2027 table is already in the warehouse; FY2027 rates are
   shown when FY2027 spending is, so the two rows always share a year, and the year is shown.
 - CSV: one long-format file per group, built at build time into
-  `site/public/data/groupings/<n>-compare.csv`. Columns: measure, member, value, cell state,
-  school year, source file, file sha256, note. A print stylesheet scoped to this page prints
+  `site/public/data/groupings/<n>-compare.csv`. Columns: measure, member, value, value low,
+  value high, range reason, cell state, school year, source file, file sha256, note. A value
+  fills `value` only; a range leaves `value` empty and fills the low, high and reason
+  columns. A print stylesheet scoped to this page prints
   the "what this is not" text and the source lines, one table per heading.
 - Glossary: `supervisoryUnion` and `adm` already exist in `site/src/lib/glossary.ts`; link
   them on first use. Add chronic absence (missing 10% or more of school days) and any other
@@ -336,13 +363,14 @@ Row wording follows the same rule, for example "Sent home or out of class for di
    year is known. Rows not yet loaded say "not loaded yet". "Done" means the real files for the
    stage being released, not all nine datasets at once. Pupils per teacher comes from Staff
    Information, one of the four files not on data.vermont.gov, so it is not in Stage 1.
+4. **Withheld values get a range whenever one can be built** (owner, 2026-12-08: "try to show
+   a range whenever possible"). See "Withheld values" for how a range is built and its two
+   limits. "Cannot be totaled" is the last resort, used only when some part has no range.
 
 ## Open for the owner
 
-1. Withheld values: show a range when a file states its rule (see "Withheld values"), or keep
-   every withheld total as "cannot be totaled".
-2. The earlier-year anchor: fall 2019 (pre-pandemic) rather than fall 2020 (five years back).
-3. Decision 2 as clarified: one spanning cell per shared supervisory union.
+1. The earlier-year anchor: fall 2019 (pre-pandemic) rather than fall 2020 (five years back).
+2. Decision 2 as clarified: one spanning cell per shared supervisory union.
 
 ## What is left to the builder
 
@@ -363,7 +391,14 @@ Row wording follows the same rule, for example "Sent home or out of class for di
   `tools/src/cli/coverage.ts`, which does not exist, so do not rely on it.
 - Tests, including a golden check that a group total equals the sum over its distinct schools
   (not the sum of its columns), a test that a shared supervisory union is counted once, and a
-  test that a school closed after the latest year still counts in that year.
+  test that a school closed after the latest year still counts in that year. Range tests: a
+  group range is the sum of its parts' low ends and high ends; a percentage range comes from
+  the corners of its count and denominator; a fixture where taking the published parts away
+  from a total would reveal a withheld count still shows only the rule's range; a 0%-to-100%
+  range is not shown.
+- For each VED file, record in `intake/` whether it states a suppression rule and where (file,
+  metadata, notes, or an AOE document that says it covers the Dashboard), so the importer reads
+  the rule from the record and never assumes one.
 
 ## Done means
 
@@ -379,6 +414,9 @@ Row wording follows the same rule, for example "Sent home or out of class for di
 
 - VED ratios may not carry the counts behind them, so some group cells will say "not
   totaled". That is acceptable and honest, but it may disappoint.
+- Some ranges will be wide (a withheld count with no stated rule runs from 0 to the school's
+  whole enrollment). They are still shown, with their reason, so a reader can see how little
+  the state's files allow us to say.
 - Supervisory-union-level figures cannot be split between members. Where most members share
   one union (committee 12), the page may show few member-level differences for those rows.
 - School-to-member mapping for `town/...` members may need registry corrections. Older closed
