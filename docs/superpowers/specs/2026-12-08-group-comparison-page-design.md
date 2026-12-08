@@ -3,8 +3,8 @@
 Status: draft, awaiting owner approval. Revised 2026-12-08 after a builder check; owner decisions recorded below.
 Revised again 2026-12-08 after a review against the repo: roll-up by school year, shared supervisory
 unions, the pupil cross-check, cell states mapped to the four kinds of blank, and corrected facts.
-Three points needed the owner's confirmation; the owner settled withheld values on 2026-12-08
-(Decision 4) and two remain (see "Open for the owner").
+Three points needed the owner's confirmation; the owner settled withheld values (Decision 4)
+and the earlier year (Decision 5) on 2026-12-08, and one remains (see "Open for the owner").
 Date: 2026-12-08
 Branch: `site/group-compare`
 
@@ -54,6 +54,7 @@ Who goes here
   Pupils in its own schools      812         455         133        1,400
     (count on Oct. 1, 2025)
   Same count, fall 2019          901         470         160        1,531
+    (before the pandemic)
 Staff                             (shared: Member B and C are in one supervisory union)
   Pupils per teacher            11.2       ⟵ 8.9, whole union ⟶     not totaled (why)
 How students are doing
@@ -294,14 +295,29 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
 - Row definitions live in one data file: heading, plain-words label, source dataset, roll-up
   rule, allowed cell states. "State does not publish this" rows are entries with no source.
   Next year's update needs no page code.
-- **Years (owner to confirm the earlier year).** All years are imported. The 33 unmatched old
+- **Years.** All years are imported. The 33 unmatched old
   school IDs go in the coverage report (better, a person confirms each one's district and
   they are added as closed records through the registry corrections process). A year whose
   rows include an unmatched school in that supervisory union is marked "may leave out closed
-  schools". The earlier-year row compares with **fall 2019 (file year 2020)**, the last count
-  before the pandemic, and its label says so. Fall 2020 (file year 2021) is not the anchor
-  because pandemic-year enrollment was unusual. The full series from file year 2016 is in the
-  CSV and in an expandable trend under the row.
+  schools".
+- **The earlier year (owner decision 5).** The earlier-year row compares with the last
+  year before the pandemic, and never with 2020-21:
+  - **Counts taken in the fall** (enrollment): fall 2019, file year 2020, school year
+    2019-20. The enrollment file has it (292 schools in the fall count).
+  - **Measures counted over the whole school year or in the spring** (attendance, chronic
+    absence, assessments, discipline, graduation): school year 2018-19. Schools closed their
+    buildings in March 2020, so 2019-20 full-year and spring figures are pandemic-affected
+    even though the fall 2019 count is not. The builder confirms what each file holds for
+    2019-20 (some may have no spring 2020 data at all) and records it in the row definition.
+  - **If that year is missing** for a measure, use the nearest earlier year the file has, as
+    long as it is within three years of the anchor. If none, use the nearest year from
+    2021-22 on and say in the label that it is after the pandemic. If none of these exist,
+    the row has no earlier year and says so.
+  - **2020-21 is never the comparison year**, for any measure. It stays in the full series
+    (CSV and expandable trend) with a note that it was a pandemic year.
+
+  The label always names the year, for example "Same count, fall 2019 (before the pandemic)".
+  The full series from file year 2016 is in the CSV and in an expandable trend under the row.
 - Money rows: spending from the same FY2026 figure as the group page, with its source line.
   Tax: the lowest-to-highest FY2026 homestead rate across the member's towns, from the
   published rate table (`warehouse/tax-rates/fy2026.yaml`), labelled "varies by town". Never
@@ -366,11 +382,12 @@ Row wording follows the same rule, for example "Sent home or out of class for di
 4. **Withheld values get a range whenever one can be built** (owner, 2026-12-08: "try to show
    a range whenever possible"). See "Withheld values" for how a range is built and its two
    limits. "Cannot be totaled" is the last resort, used only when some part has no range.
+5. **Compare with fall 2019 when possible, and never with fall 2020** (owner, 2026-12-08).
+   See "The earlier year" for full-year measures and the fallback order.
 
 ## Open for the owner
 
-1. The earlier-year anchor: fall 2019 (pre-pandemic) rather than fall 2020 (five years back).
-2. Decision 2 as clarified: one spanning cell per shared supervisory union.
+1. Decision 2 as clarified: one spanning cell per shared supervisory union.
 
 ## What is left to the builder
 
@@ -395,7 +412,9 @@ Row wording follows the same rule, for example "Sent home or out of class for di
   group range is the sum of its parts' low ends and high ends; a percentage range comes from
   the corners of its count and denominator; a fixture where taking the published parts away
   from a total would reveal a withheld count still shows only the rule's range; a 0%-to-100%
-  range is not shown.
+  range is not shown. Year tests: no row ever picks 2020-21 as its earlier year; a fall count
+  picks fall 2019; a full-year measure picks 2018-19; a measure missing its anchor year falls
+  back in the stated order and its label says which year it used.
 - For each VED file, record in `intake/` whether it states a suppression rule and where (file,
   metadata, notes, or an AOE document that says it covers the Dashboard), so the importer reads
   the rule from the record and never assumes one.
