@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import coverageDoc from '../../generated/group-compare-coverage.json';
+import registry from '../../generated/registry.json';
+import type { CompareCoverage } from '../../../../tools/src/compare/types.ts';
+import { COVERAGE_WORDS, countsLine, coverageReport, latestYearSentence } from '../../lib/compare-coverage.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const coverage = coverageDoc as unknown as CompareCoverage;
+const districtNames = new Map(
+  (registry.entities as Array<{ slug: string; name: string }>).map((e) => [e.slug, e.name] as [string, string]),
+);
+const { sections, nothing } = coverageReport(coverage, districtNames);
+const latestYear = latestYearSentence(coverage.latest_file_year);
+---
+
+<Base title={`${COVERAGE_WORDS.title} | Vermont School Budgets`}>
+  <h1>{COVERAGE_WORDS.title}</h1>
+  <p class="lede">{COVERAGE_WORDS.lede}</p>
+  <p>
+    {latestYear && <>{latestYear} </>}{COVERAGE_WORDS.yearsNote}
+  </p>
+  <p><a href={`${base}/admin/coverage/`}>{COVERAGE_WORDS.backToCoverage}</a></p>
+
+  {nothing && <p>{nothing}</p>}
+
+  {
+    sections.map((section) => (
+      <section>
+        <h2>{section.heading}</h2>
+        {section.intro && <p>{section.intro}</p>}
+        {section.rows.length === 0 ? (
+          <p>{COVERAGE_WORDS.nothing}</p>
+        ) : (
+          <div class="scroll-x">
+            <table>
+              <caption class="visually-hidden">{section.heading}</caption>
+              <thead>
+                <tr>
+                  {section.columns.map((column) => (
+                    <th scope="col">{column}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {section.rows.map((row) => (
+                  <tr>
+                    {row.map((value, i) => (i === 0 ? <th scope="row">{value}</th> : <td>{value}</td>))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+    ))
+  }
+
+  <p>{countsLine(coverage)}</p>
+</Base>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+</style>
