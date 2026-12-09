@@ -13,6 +13,8 @@ export const PATHS = {
   groupings: join(REPO_ROOT, 'registry', 'groupings.yaml'),
   corrections: join(REPO_ROOT, 'registry', 'corrections.yaml'),
   groupSources: join(REPO_ROOT, 'registry', 'group-sources.yaml'),
+  compareRows: join(REPO_ROOT, 'registry', 'compare-rows.yaml'),
+  jointDistricts: join(REPO_ROOT, 'registry', 'joint-districts.yaml'),
   intake: join(REPO_ROOT, 'intake'),
   warehouse: join(REPO_ROOT, 'warehouse'),
   /** Committed derived products: computed here, never retrieved. */
