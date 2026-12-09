@@ -1069,7 +1069,7 @@ describe('stage 3 wording (the Task 5 table, word for word)', () => {
     [
       'rounded_in_source note',
       () => noteText('rounded_in_source'),
-      "The state's file for that year rounds its numbers, so we show the lowest and highest they could be",
+      "The state's file for that year gives percents to only two decimal places, like 0.43 for 43%, so we show the lowest and highest they could be",
     ],
     [
       'not_published, union_values_disagree',

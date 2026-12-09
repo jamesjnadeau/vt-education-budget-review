@@ -102,7 +102,10 @@ export type CellNote =
   | 'includes_school_without_district'
   | 'whole_union'
   | 'union_in_other_groups'
-  /** The state publishes this percent rounded to a whole number. */
+  /**
+   * The state's file gives this percent to two decimal places as a fraction (0.43 for 43%), so the
+   * count behind it is known only as a low and a high (a count that cuts off or rounds to it).
+   */
   | 'rounded_in_source';
 
 export type ReasonCode =

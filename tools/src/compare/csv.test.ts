@@ -221,17 +221,17 @@ describe('compareCsv', () => {
     expect(line[8]).toBe('intake/x.csv');
   });
 
-  it("a range with note rounded_in_source says \"rounded in the state's file\" in range_reason, and the note in words", () => {
+  it("a range with note rounded_in_source says \"two decimal places in the state's file\" in range_reason, and the note in words", () => {
     const range = cell({ state: 'range', value: null, low: 0.39, high: 0.41, notes: ['whole_union', 'rounded_in_source'], year: '2023-24' });
     const g = groupOf([rowOf({ unit: 'percent', cells: { 'town/a': cell() }, group: range })]);
     const line = lines(compareCsv(g))[2]!;
-    expect(line.slice(2, 8)).toEqual(['', '0.39', '0.41', "rounded in the state's file", 'range', '2023-24']);
-    expect(line[10]).toBe("whole supervisory union; the state's file gives this percent to two decimal places");
+    expect(line.slice(2, 8)).toEqual(['', '0.39', '0.41', "two decimal places in the state's file", 'range', '2023-24']);
+    expect(line[10]).toBe("whole supervisory union; the state's file gives percents to two decimal places (like 0.43 for 43%)");
   });
 
   it('rounded_in_source in words on a value line too; the tax range keeps "varies by town"', () => {
     const v = cell({ notes: ['rounded_in_source'] });
-    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': v } })])))[1]![10]).toBe("the state's file gives this percent to two decimal places");
+    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': v } })])))[1]![10]).toBe("the state's file gives percents to two decimal places (like 0.43 for 43%)");
     const tax = cell({ state: 'range', value: null, low: 1.2, high: 1.5, notes: ['varies_by_town'], year: 'FY2026' });
     expect(lines(compareCsv(groupOf([rowOf({ group: tax })])))[2]![5]).toBe('varies by town');
   });
@@ -422,9 +422,9 @@ describe('compareCsv on the committed data', () => {
         if (l[6] === 'value') expect(l[2]).not.toBe('');
         if (l[6] === 'range') {
           expect(l[2]).toBe('');
-          // A state test range comes from the file's rounding; a tax range from the towns.
-          const rounded = l[10]!.includes("the state's file gives this percent to two decimal places");
-          expect(l[5]).toBe(rounded ? "rounded in the state's file" : 'varies by town');
+          // A state test range comes from the file's two decimal places; a tax range from the towns.
+          const rounded = l[10]!.includes("the state's file gives percents to two decimal places (like 0.43 for 43%)");
+          expect(l[5]).toBe(rounded ? "two decimal places in the state's file" : 'varies by town');
           if (rounded) ranges++;
         }
       }
