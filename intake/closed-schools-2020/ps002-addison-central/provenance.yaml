@@ -1,0 +1,144 @@
+schema_version: "1.0"
+entity: school/addison-central-school
+fiscal_year: 2020
+artifacts:
+  - file: addisonindependent-2019-12-26-2019-year-in-review.html
+    source_url: https://www.addisonindependent.com/2019/12/26/2019-a-year-in-review/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: dba3cb8795934e2cb9f2d5290a60d9da9ee740143dc70c4f9ebb9c60b81e0851
+    bytes: 284515
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      Addison Independent, "2019: A year in review", 2019-12-26. Names the district: "the Addison
+      Northwest School District ... close two of the district’s three elementary schools — Addison
+      Central School and Ferrisburgh Central School". BEST citation (explicit district-school link).
+      Entity named: Addison Northwest School District (town of Addison, ANWSD), NOT the Middlebury-
+      area Addison Central School District.
+  - file: vtdigger-2019-11-06-ferrisburgh-addison-voters.html
+    source_url: https://vtdigger.org/2019/11/06/ferrisburgh-and-addison-voters-firmly-say-no-to-closing-schools/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 07b846b7dddf31caae99a2a02544f9d29c16e7e666564aad4337b105d91f8626
+    bytes: 271352
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      VTDigger, "Ferrisburgh and Addison voters firmly say no to closing schools", 2019-11-06. Says
+      the school board in the Addison Northwest Supervisory District brought the question to voters,
+      and gives the 373-123 vote on closing the Addison Central School. Names Addison Northwest (calls
+      it a Supervisory District); supports the claim but loosely worded.
+  - file: wcax-2019-11-05-voters-reject.html
+    source_url: https://www.wcax.com/content/news/Addison-County-voters-vote-not-to-close-two-schools-564552991.html
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 87fd929c5b48ad9307907b4ca150428149ea00b0ae96c70fcc05c79a02683b1c
+    bytes: 160581
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      WCAX, voters reject closing Addison Central School and Ferrisburgh Central School, page metadata
+      2019-11-06. States: The Addison Northwest School District operates four town elementary schools
+      and Vergennes Union High School. Supports the claim indirectly (the school is named in the
+      preceding sentence).
+  - file: addisonindependent-2020-02-24-soule.html
+    source_url: https://www.addisonindependent.com/2020/02/24/soule-changes-her-mind-stays-on-as-anwsd-leader/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 7a0be941ebd716373ae1a6278e11b597419a0bccfb8f7a4dd40b5a1d5938462d
+    bytes: 228440
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      Addison Independent, 2020-02-24. ANWSD superintendent story; the ANWSD board approved a FY2021
+      plan to close Addison Central School as an elementary school and use it for alternative
+      education. Supports the claim.
+  - file: addisonindependent-2019-12-12-anwsd-eyes-reconfiguration.html
+    source_url: https://www.addisonindependent.com/2019/12/12/anwsd-eyes-reconfiguration-of-addison-central-school/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 6cdd6b2fa3e7abf410d390f6841f624ee6787152216154bc98d1dceada3441af
+    bytes: 230495
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      Addison Independent, 2019-12-12, ANWSD eyes reconfiguration of Addison Central School. The
+      Addison Northwest School District board discusses repurposing Addison Central School. Supports
+      the claim.
+  - file: addisonindependent-2022-05-19-merger-blueprint.html
+    source_url: https://www.addisonindependent.com/2022/05/19/anwsd-mausd-merger-blueprint-considers-school-closure/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: f4fee08443416e3940f835d57bb8591391ad80e73691d18fed71f7c947d51f34
+    bytes: 229362
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      Addison Independent, 2022-05-19. In July 2020 the ANWSD board terminated the elementary program
+      at Addison Central School despite overwhelming voter opposition in that town. NOTE: the
+      elementary program was ended and the building repurposed as an alternative-education site; the
+      district kept the building. Supports operator claim; complicates the word closed.
+  - file: addisonindependent-2022-05-19-anwsd-mulls-return.html
+    source_url: https://www.addisonindependent.com/2022/05/19/anwsd-mulls-return-of-addisons-elementary-school-to-the-town/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: cef7801b0e47be9b6b151388ca25b68198883f7c13f64dd22d3a042a48e35a95
+    bytes: 227942
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      Addison Independent, 2022-05-19, ANWSD mulls return of Addison's elementary school to the town.
+      The former Addison Central School building was still held by ANWSD in 2022. Context only.
+  - file: edu-state-board-item-n-2-06_15_22.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-n-2-06_15_22.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (npm run vt:fetch)
+    sha256: 9f2c6f3742ea9ecc1d5e4dbf54bda8af708a5b7f63148666f48cc2a96576f5c4
+    bytes: 212855
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: public-comment-to-state-board
+    note: >-
+      Statement to the Vermont State Board of Education, 2022-06-15, by Sheila Soule (Superintendent)
+      and John Stroup (Chair) of the Addison Northwest School District, posted on
+      education.vermont.gov. Page 1: consolidating the Addison Central School K-6 students into the
+      Vergennes Union Elementary School; repurposing the ACS building as an alternative education site
+      for the county. Written by ANWSD about its own district; supports the claim but does not itself
+      use the word operated.
+  - file: edu-state-board-agenda-item-011916-j1.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-agenda-item-011916-j1.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (npm run vt:fetch)
+    sha256: 5f996152c661ac4584dcf8f8a1f0dd84f4b4cf21e9b073eecdb322557db989c8
+    bytes: 2697600
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: state-board-agenda-item
+    note: >-
+      State Board of Education 2016-01-19 Item J1 (51 pp), Addison Northwest Supervisory Union Act 46
+      report. New unified district Addison Northwest School District to operate three elementary
+      schools from 2017-07-01; before that each of four town districts operated one school. Does NOT
+      name Addison Central School; context for the pre-2017 operator only. Not usable as the
+      cited_document quote.
+  - file: waltham-2020-town-report.pdf
+    source_url: https://static1.squarespace.com/static/633dd38581d8666c61ede093/t/636a718e52881f3cb42559f3/1667920271769/2020+WALTHAM+ANNUAL+REPORT.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 9fcad0700d991b113b5b9b49f532317ea8209d6d629cff8c18011fa8cfc40da0
+    bytes: 1510587
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (research task), for James Nadeau"
+    document_type: other  # recorded as: town-report
+    note: >-
+      Town of Waltham 2020 Town Report, PDF p.23 (printed page 21), section 2020 ADDISON NORTHWEST
+      SCHOOL DISTRICT REPORT, written by the district: at the end of last school year, the students in
+      Addison Central School joined those of Vergennes Union Elementary School, and we repurposed the
+      school to be an alternative program. District's own words (our district); supports the claim.

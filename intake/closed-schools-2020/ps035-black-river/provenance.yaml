@@ -1,0 +1,121 @@
+schema_version: "1.0"
+entity: school/black-river-high-school
+fiscal_year: 2020
+artifacts:
+  - file: edu-state-board-item-101817-p2.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-101817-p2.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch
+    sha256: e88b0ad12ce9d1509ab99eee1a64ff35a4bdee6e55622f6fafcc3aa8585fdc71
+    bytes: 2462518
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: pdf
+    note: >-
+      Vermont State Board of Education, Oct 18, 2017, Item P-2 (Two Rivers SU): Ludlow-Mount Holly Act
+      46 merger study report and Articles of Agreement (35-page PDF). Names Union School District #39
+      (Black River Union High School District) as a merging district (p.2) and says the new Ludlow-
+      Mount Holly Unified Union School District will operate Black River Union High School until no
+      later than June 30, 2020 (PDF p.26, Article 3, footer 'Page 14 of 19'). Forward-looking plan,
+      not proof of actual operation.
+  - file: LMHUUSD-Articles-of-Agreement.pdf
+    source_url: https://www.chestertelegraph.org/wp-content/uploads/2017/10/LMHUUSD-Articles-of-Agreement.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: db8cc9948cd60d73d9620900ebf990b1f7006ba4ef23869ea3aeeef9b8da2d20
+    bytes: 1063339
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: pdf
+    note: >-
+      Copy of the same Merger Study Report and Articles of Agreement (Oct 9, 2017), as posted by The
+      Chester Telegraph. Same Article 3 sentence naming the new unified union district as operator of
+      Black River Union High School until no later than June 30, 2020.
+  - file: trsu-home-blog-page2.html
+    source_url: https://trsu.home.blog/page/2/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 35048870934cd700a9676dcef9a4727e272b08ae7999814be9747dada677a52d
+    bytes: 296702
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: web-page
+    note: >-
+      Two Rivers Supervisory Union blog, page 2, post 'Black River Transition' dated October 24, 2019:
+      after the votes, TRSU went from ten districts to two, GMUSD and LMHUUSD; 'LMHUUSD has the Black
+      River, Ludlow Elementary and Mount Holly schools'; Black River will close June 2020. Blog host
+      trsu.home.blog; confirm it is the SU's own site before leaning on it.
+  - file: 2020-01-22-two-rivers-school-districts-admin-budgets-okd.html
+    source_url: https://www.chestertelegraph.org/2020/01/22/two-rivers-school-districts-admin-budgets-okd/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 4a82a27fffeecc3290d5316214e61681817f8b383e4f5c3c0ca01e1f7f210692
+    bytes: 103270
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      The Chester Telegraph, Jan 22, 2020, 'Two Rivers school districts, admin budgets OK'd': 'The
+      Ludlow-Mt. Holly district is made up of Ludlow and Mt. Holly elementary schools and, through the
+      spring, Black River High, which is set to close.'
+  - file: 2017-11-28-last-chance-merger-passes-in-ludlow-mt-holly-brhs-to-close-by-june-2020.html
+    source_url: https://www.chestertelegraph.org/2017/11/28/last-chance-merger-passes-in-ludlow-mt-holly-brhs-to-close-by-june-2020/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: f5c051682da2d67b0755ec906993e91d4ffd67dcc103a94546eb64ada22d99b0
+    bytes: 91814
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      The Chester Telegraph, Nov 28, 2017: merger vote passes; the Mt. Holly, Ludlow and Black River
+      (U-39) boards go out of existence on July 1, 2018 (predecessor districts).
+  - file: 2018-02-06-ludlow-re-vote-fails-merger-will-go-forward-brhs-to-close-by-mid-2020.html
+    source_url: https://www.chestertelegraph.org/2018/02/06/ludlow-re-vote-fails-merger-will-go-forward-brhs-to-close-by-mid-2020/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 23d31689b25c5718d6280b0828b35fdf5bbaac74ff57fd37a52a29e93a49537b
+    bytes: 93909
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      The Chester Telegraph, Feb 6, 2018: Ludlow re-vote fails; the merged district was created to run
+      the two towns' elementary schools and close Black River High School no later than June 30, 2020.
+  - file: 2018-08-14-ludlow-mt-holly-board-rejects-powden-spending.html
+    source_url: https://www.chestertelegraph.org/2018/08/14/ludlow-mt-holly-board-rejects-powden-spending/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 92f7fe9b7e6c5c0b6f85365d601c2533797a98a818b999fb0330b4371a9bbe8b
+    bytes: 93024
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      The Chester Telegraph, Aug 14, 2018: the LMH board voted to keep the 2020 closing date for Black
+      River High School.
+  - file: 2017-10-25-state-oks-mt-holly-ludlow-merger-moves-toward-nov-vote.html
+    source_url: https://www.chestertelegraph.org/2017/10/25/state-oks-mt-holly-ludlow-merger-moves-toward-nov-vote/
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 423017c6ba1fa323ede0da8a71e6925ac3d6e5d2b3479e9b305ea269ff8c4af4
+    bytes: 87268
+    media_type: text/html
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: news-article
+    note: >-
+      The Chester Telegraph, Oct 25, 2017: State Board approved the merger on Oct 18, 2017; new
+      district combines 'the three districts that operate the schools in those towns now'.
+  - file: vermont-journal-2020-05-20.pdf
+    source_url: https://vermontjournal.com/wp-content/uploads/2020/05/The-Vermont-Journal-05-20-20.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: http-fetch (curl)
+    sha256: 7ff940d12c1b54fbdcff4d999b12744a982fe4cd15ddf2b5936c8af8a93f44b3
+    bytes: 4155101
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent (vt:fetch for vermont.gov; curl otherwise), for James Nadeau"
+    document_type: other  # recorded as: newspaper-issue
+    note: >-
+      The Vermont Journal, May 20, 2020, p.2A: Ludlow-Mount Holly Unified Union School District
+      meeting May 13 about vacating the Black River High School building as the school closes June
+      2020.
