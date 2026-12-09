@@ -107,6 +107,47 @@ golden fixtures pass, and none is marked as a known disagreement.
   binary in `~/.local/bin` works, and without it a new intake spreadsheet would be committed
   as a plain blob.
 
+## Group compare pages, stage 1 (2026-12-09, branch `site/group-compare`, not pushed)
+
+**Shipped.** A compare page for each of the 18 committees (`/groupings/<n>/compare/`; groups 6
+and 16 have no committee, so no page), one CSV each (`site/public/data/groupings/<n>-compare.csv`),
+and a coverage report at `/admin/compare-coverage/`. Code: `tools/src/compare/*`,
+`registry/compare-rows.yaml`, `registry/joint-districts.yaml`, `site/src/lib/compare.ts`, and
+the pages `site/src/pages/groupings/[number]/compare.astro`, `admin/compare-coverage.astro`.
+Rebuild: `npm run build:data`, then `cd site && npm run build && npm run check`.
+
+**Stage 2 needs.** Seven rows are `not_loaded`; no VED file is read for them yet: Course
+Enrollment, Chronic Absenteeism, Student Information (graduation), Exclusionary Discipline,
+Student Characteristics, Staff Information (pupils per teacher), Assessment (the spec moves it
+to stage 3). The spec's "Stage 2 findings" says how to show them. The stage 2 plan it names is
+is not committed yet.
+
+**Open for the owner.**
+- (a) Isle La Motte Elementary (PS148) has no district. It counts in the group 19 total only.
+- (b) Stowe Middle/High (PS287) has no district. The SBE final report (2018-11-28) and the
+  Lamoille South UUSD Articles say the forming districts "shall cease all educational
+  operations on July 1, 2019". So Lamoille South UUSD ran it in 2019-20, not the Stowe School
+  District. No correction written; the registry has no Lamoille South UUSD district.
+  Evidence: `intake/closed-schools-2020/ps287-stowe-middle-high/`.
+- (c) Fixed with cited documents: PS035 Black River to Ludlow-Mount Holly UUSD (a 2017 State
+  Board item plus a 2020 news article) and PS002 Addison Central to Addison Northwest UUSD
+  (one newspaper sentence). Both are thin; a town report or minutes would be stronger.
+- (d) Eight tax cells are blank: four members with no town list, four with a town the tax
+  table lists under another name. `TAX_NAME_ALIASES` (`tools/src/combiner-data.ts`) would fill
+  three: Bennington ID (group 4), Bradford ID (group 10), Barton ID (group 12). Mount Mansfield
+  (group 13, "Underhill Town") would stay blank. You said no aliases, so none were added.
+- (e) Tax rows are FY2026; spending is FY2025 to FY2027 per member. The spec said show FY2027
+  rates beside FY2027 spending. The plan kept FY2026 (`warehouse/tax-rates/fy2027.yaml` exists).
+- (f) The spec disagrees with itself: its group-cell table says a rate with no counts is "not
+  totaled"; its brief and line ~412 say a low-to-high range. The page shows the range.
+- (g) FY2027 spending may be a proposed or warned budget. The page shows the year, not the status.
+- (h) With no usable earlier year, the "same count" row has no reason code. Not reached today.
+
+**Departures from the plan** (all in the ledger): spending cells carry their own source; the
+CSV `note` carries the reason in words; a group cell can say "includes a school with no
+district yet"; each page links the AOE dashboard; `site/tsconfig.json` `include` was edited;
+Task 8 fixed two schools, not three.
+
 ## How to check this handoff's claims
 
 Results as of 2026-11-27 on `fix/typecheck-test-files`, without `git lfs pull`:
