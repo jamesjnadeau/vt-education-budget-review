@@ -195,7 +195,7 @@ export function readAssessmentExtract(csvText: string): AssessmentRead;
 
 Rules.
 - The mode belongs to the whole file, not to one figure (an exact file writes one half as `0.5`, and a two-place file can land on a whole number by chance). A file is `exact` when, for every published school and union figure, percent × tested is within 0.01 of a whole number; otherwise it is `two_places`. `AssessmentRead.exact` reports which.
-- `countBounds` in `exact` mode: `k = Math.round(percent × tested)`, or `null` if the product is more than 0.01 from a whole number. In `two_places` mode: the whole numbers `k` from 0 to `tested` for which `k / tested`, cut off **or** rounded to two decimal places, equals `percent`; it returns the smallest and largest, or `null` when there is none.
+- `countBounds` in `exact` mode: `k = Math.round(percent × tested)`, or `null` if the product is more than 0.01 from a whole number. In `two_places` mode: the whole numbers `k` from 0 to `tested` for which `k / tested`, cut off **or** rounded (halves up) to two decimal places, equals `percent`; it returns the smallest and largest, or `null` when there is none.
 - A grade is withheld (`low`, `high`, `tested` all `null`) when either the percent or the number tested is `***`. Any other non-numeric text throws.
 - A **union** figure with no matching count throws, naming the school, test and values. A **school** figure with no matching count sets `school_figures_usable` to `false` and leaves that grade's `low`/`high` `null` with `tested` kept; it does not throw.
 - `subject` is `ela` for tests starting `English Language Arts `, `math` for `Math `.
@@ -212,7 +212,7 @@ it('countBounds, exact mode', () => {
 it('countBounds, two_places mode: every count that cuts off or rounds to the percent', () => {
   expect(countBounds('0.37', 29, 'two_places')).toEqual({ low: 11, high: 11 });      // 11/29 = 0.3793 cuts off to 0.37
   expect(countBounds('0.4', 1235, 'two_places')).toEqual({ low: 488, high: 506 });   // rounds from 0.395, cuts off below 0.41
-  expect(countBounds('0.37', 200, 'two_places')).toEqual({ low: 73, high: 75 });     // not 74 alone
+  expect(countBounds('0.37', 200, 'two_places')).toEqual({ low: 73, high: 75 });     // 73/200 = 0.365 rounds up; not 74 alone
 });
 it('a grade with a hidden percent or a hidden number tested is withheld on all three fields');   // Review Focus 3
 it('a union figure that matches no whole count stops the read, naming the school and test');     // Review Focus 2
