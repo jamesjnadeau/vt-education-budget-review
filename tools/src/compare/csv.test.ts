@@ -282,7 +282,12 @@ describe('compareCsv on the committed data', () => {
     committees: committeesForCompare(groupings, registry),
     rosterSource: { file: rel(PATHS.groupings), sha256: null, label: 'Merger study committee list' },
     registry,
-    defs: readCompareRows(PATHS.compareRows),
+    // Task 6 removes this filter: until then the three stage 2 sources are not built.
+    defs: (() => {
+      const d = readCompareRows(PATHS.compareRows);
+      const built = (r: { source: string }) => !['chronic_absence', 'chronic_absence_union', 'union_rate'].includes(r.source);
+      return { ...d, rows: d.rows.filter(built) };
+    })(),
     enrollment: readFallEnrollment(csvText),
     enrollmentSource: { file: rel(csvPath), sha256: sha(csvText), label: 'AOE enrollment file' },
     joint: readJointDistricts(PATHS.jointDistricts),
@@ -293,7 +298,7 @@ describe('compareCsv on the committed data', () => {
   }));
   });
 
-  // stage 2, Task 6
+  // stage 2, Task 6: the row count is 21 once the stage 2 rows are built
   it.todo('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
     expect(doc.groups).toHaveLength(18);
     const seen: Record<string, number> = {};
