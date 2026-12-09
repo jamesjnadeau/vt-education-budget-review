@@ -36,6 +36,6 @@ npm run compare:assessment-extract -- --year <fileYear> --file <path> --url <sou
 ```
 
 The exact commands used are in the stage 3 plan, Task 1. Reading the 2024 spreadsheet takes
-about 25 seconds and 1.4 GB, so it is only ever done by this command, never by `build:data` or a test.
+about 22 seconds and 1.4 GB, so it is only ever done by this command, never by `build:data` or a test.
 Run it again on the same download and `git diff` shows nothing. Check an extract with
 `npx vitest run tools/src/compare/assessment-extract.test.ts`.
