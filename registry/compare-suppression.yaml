@@ -1,0 +1,28 @@
+# What each dashboard file states, and shows, about withheld values. The compare importers read
+# this file. A rule is "stated" only when the state's own words give it. "observed" is what we
+# saw in the hashed file, and is used only to detect that a file has changed its pattern.
+schema_version: "1.0"
+files:
+  - dataset: "Chronic Absenteeism Download"
+    intake: intake/aoe-ved/2026-chronic-absenteeism/rows.csv
+    stated_rule: null
+    stated_words: "Please note, the data in this file is heavily suppressed, as required by FERPA to protect student privacy."
+    stated_where: "data.vermont.gov dataset description, u4te-7p3s"
+    marker: "***"
+    observed:
+      published_counts: "0, or 12 and up; never 1 to 11"
+      supports_a_range: false
+      why: >-
+        A hidden school row does not mean a count of 1 to 11. In 123 union-years with one
+        hidden school and a published union total, the gap between the union total and its
+        published schools was 12 or more in 74.
+  - dataset: "Vermont Education Dashboard: Student Information"
+    intake: intake/aoe-ved/2026-student-information/rows.csv
+    stated_rule: null
+    stated_words: null
+    stated_where: null
+    marker: "***"
+    observed:
+      published_counts: "percents only; no counts in the file"
+      supports_a_range: false
+      why: "No counts, so nothing to bound."
