@@ -1,9 +1,10 @@
 ---
 import Base from '../../layouts/Base.astro';
 import coverageDoc from '../../generated/group-compare-coverage.json';
+import compareDoc from '../../generated/group-compare.json';
 import registry from '../../generated/registry.json';
 import type { CompareCoverage } from '../../../../tools/src/compare/types.ts';
-import { COVERAGE_WORDS, countsLine, coverageReport, latestYearSentence } from '../../lib/compare-coverage.ts';
+import { COVERAGE_WORDS, comparisonFileYears, countsLine, coverageReport, latestYearSentence } from '../../lib/compare-coverage.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -11,7 +12,11 @@ const coverage = coverageDoc as unknown as CompareCoverage;
 const districtNames = new Map(
   (registry.entities as Array<{ slug: string; name: string }>).map((e) => [e.slug, e.name] as [string, string]),
 );
-const { sections, nothing } = coverageReport(coverage, districtNames);
+const { sections, nothing } = coverageReport(
+  coverage,
+  districtNames,
+  comparisonFileYears((compareDoc as unknown as { groups: { rows: { fall_year: number | null }[] }[] }).groups),
+);
 const latestYear = latestYearSentence(coverage.latest_file_year);
 ---
 
@@ -28,14 +33,13 @@ const latestYear = latestYearSentence(coverage.latest_file_year);
   {
     sections.map((section) => (
       <section>
-        <h2>{section.heading}</h2>
+        <h2 id={section.headingId}>{section.heading}</h2>
         {section.intro && <p>{section.intro}</p>}
         {section.rows.length === 0 ? (
           <p>{COVERAGE_WORDS.nothing}</p>
         ) : (
           <div class="scroll-x">
-            <table>
-              <caption class="visually-hidden">{section.heading}</caption>
+            <table aria-labelledby={section.headingId}>
               <thead>
                 <tr>
                   {section.columns.map((column) => (
@@ -60,13 +64,3 @@ const latestYear = latestYearSentence(coverage.latest_file_year);
   <p>{countsLine(coverage)}</p>
 </Base>
 
-<style>
-  .visually-hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-</style>

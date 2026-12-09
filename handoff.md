@@ -120,7 +120,7 @@ Rebuild: `npm run build:data`, then `cd site && npm run build && npm run check`.
 Enrollment, Chronic Absenteeism, Student Information (graduation), Exclusionary Discipline,
 Student Characteristics, Staff Information (pupils per teacher), Assessment (the spec moves it
 to stage 3). The spec's "Stage 2 findings" says how to show them. The stage 2 plan it names is
-is not committed yet.
+committed (`docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md`).
 
 **Open for the owner.**
 - (a) Isle La Motte Elementary (PS148) has no district. It counts in the group 19 total only.
@@ -140,8 +140,21 @@ is not committed yet.
   rates beside FY2027 spending. The plan kept FY2026 (`warehouse/tax-rates/fy2027.yaml` exists).
 - (f) The spec disagrees with itself: its group-cell table says a rate with no counts is "not
   totaled"; its brief and line ~412 say a low-to-high range. The page shows the range.
-- (g) FY2027 spending may be a proposed or warned budget. The page shows the year, not the status.
+- (g) FY2027 spending may be a warned budget. Done in fix round F1: the spending source label now says
+  the budget's status in plain words (see (k) below).
 - (h) With no usable earlier year, the "same count" row has no reason code. Not reached today.
+- (i) The page shows a source label and a year under each figure, but not the file path or a link
+  per figure. The spec's Done list says "links to its source and year". The file path and sha256 are
+  in the CSV only. Decide if the page should show them.
+- (j) The spec's "full series ... in an expandable trend under the row" is not shipped. The CSV
+  has only 2025-26 and the comparison year.
+- (k) The budget status now appears in the spending source label: approved, warned ("the budget
+  voters were asked to vote on; we have not checked the result"), proposed, or year-end spending.
+  State-stated (AOE) figures keep their label. 18 cells are warned, 1 approved, 97 are AOE-stated.
+- (l) 10 of 17 groups show "not totaled" for spending because their members' figures are for
+  different fiscal years.
+- (m) Only groups 12 and 14 were read aloud by a person. The other 16 pages use the same strings.
+  The 390px and print layouts were not checked by anyone independently.
 
 **Departures from the plan** (all in the ledger): spending cells carry their own source; the
 CSV `note` carries the reason in words; a group cell can say "includes a school with no

@@ -10,6 +10,7 @@ import {
   schoolYearLabel,
   schoolYearsText,
   coverageReport,
+  comparisonFileYears,
 } from './compare-coverage.ts';
 
 const empty: CompareCoverage = {
@@ -104,20 +105,70 @@ describe('coverageReport', () => {
     ]);
   });
 
-  it('carries the explanatory text the brief gives', () => {
-    const r = coverageReport(sample, names);
+  it('carries the explanatory text, one plain sentence for every list', () => {
+    const r = coverageReport(sample, names, [2020, 2026]);
     const text = (k: string) => r.sections.find((s) => s.key === k)!.intro;
     expect(text('not_in_registry')).toBe(
-      'These are older schools. Their pupils are left out of the years shown, and the districts near them are marked "may leave out closed schools".',
+      'None of these schools has a count in the years shown, so they change no number on the compare pages.',
     );
-    expect(text('open_without_latest_row')).toBeNull();
+    expect(text('open_without_latest_row')).toBe(
+      "These schools are open now, but the state's file has no count for them in 2025-26.",
+    );
     expect(text('closed_with_latest_row')).toBe(
       'These schools closed after the count was taken. Their pupils still count for that year.',
     );
-    expect(text('no_operator')).toBeNull();
+    expect(text('no_operator')).toBe(
+      "We do not have a district for these schools yet, so they sit in no district's column. A school like this is added to a group total only when every district of its supervisory union that is on a committee list is in that one group.",
+    );
     expect(text('outside_committees')).toBe(
       'These districts are not on any committee list, so their schools are on no compare page.',
     );
+  });
+
+  it('drops the year from the open-schools sentence when the latest year is not known', () => {
+    const r = coverageReport({ ...sample, latest_file_year: 0 }, names, []);
+    expect(r.sections.find((s) => s.key === 'open_without_latest_row')!.intro).toBe(
+      "These schools are open now, but the state's file has no count for them.",
+    );
+  });
+
+  describe('the "not on our list" sentence stays true', () => {
+    const old =
+      'These are older schools. Their pupils are left out of the years shown, and the districts near them are marked "may leave out closed schools".';
+    const none =
+      'None of these schools has a count in the years shown, so they change no number on the compare pages.';
+    const intro = (cov: CompareCoverage, years: readonly number[]) =>
+      coverageReport(cov, names, years).sections.find((s) => s.key === 'not_in_registry')!.intro;
+
+    it('says none have a count when no school has a year among the comparison years', () => {
+      expect(intro(sample, [2020, 2026])).toBe(none);
+    });
+    it('falls back to the marks sentence when one school has a comparison year', () => {
+      const withYear = { ...sample, not_in_registry: [...sample.not_in_registry, { id: 'PS999', name: 'X', years: [2019, 2020] }] };
+      expect(intro(withYear, [2020, 2026])).toBe(old);
+    });
+    it('falls back when the latest year is one of its years', () => {
+      const withLatest = { ...sample, not_in_registry: [{ id: 'PS999', name: 'X', years: [2026] }] };
+      expect(intro(withLatest, [2020])).toBe(old);
+    });
+    it('falls back when the comparison years are not known (cannot claim it)', () => {
+      expect(intro(sample, [])).toBe(old);
+    });
+    it('says none have a count when the list is empty only if the years are known', () => {
+      expect(intro({ ...sample, not_in_registry: [] }, [2020, 2026])).toBe(none);
+    });
+  });
+
+  it('gives each section a heading id for its table to point at', () => {
+    const r = coverageReport(sample, names, [2020, 2026]);
+    expect(r.sections.map((s) => s.headingId)).toEqual([
+      'coverage-not_in_registry',
+      'coverage-open_without_latest_row',
+      'coverage-closed_with_latest_row',
+      'coverage-no_operator',
+      'coverage-outside_committees',
+    ]);
+    expect(new Set(r.sections.map((s) => s.headingId)).size).toBe(5);
   });
 
   it('builds table rows exactly from the data, names untouched', () => {
@@ -159,11 +210,25 @@ describe('coverageReport', () => {
   });
 });
 
+describe('comparisonFileYears', () => {
+  it('turns the fall years of the rows into the file years the pages show, with no repeats', () => {
+    const groups = [
+      { rows: [{ fall_year: null }, { fall_year: 2025 }, { fall_year: 2019 }] },
+      { rows: [{ fall_year: 2025 }, { fall_year: 2019 }] },
+    ];
+    expect(comparisonFileYears(groups)).toEqual([2020, 2026]);
+  });
+  it('is empty when no row has a year', () => {
+    expect(comparisonFileYears([{ rows: [{ fall_year: null }] }])).toEqual([]);
+    expect(comparisonFileYears([])).toEqual([]);
+  });
+});
+
 describe('wording', () => {
   it('never uses a banned claim word', () => {
     const all = [
       ...Object.values(COVERAGE_WORDS).flatMap((v) => (typeof v === 'string' ? [v] : [])),
-      ...coverageReport(sample, names).sections.flatMap((s) => [s.heading, s.intro ?? '', ...s.columns]),
+      ...coverageReport(sample, names, [2020, 2026]).sections.flatMap((s) => [s.heading, s.intro ?? '', ...s.columns]),
       countsLine(sample),
       latestYearSentence(2026) ?? '',
     ];
@@ -187,5 +252,18 @@ describe('real data', () => {
       outside_committees: real.outside_committees.length,
     });
     for (const s of r.sections) expect(s.heading).toMatch(new RegExp(`\\(${s.rows.length}\\)$`));
+  });
+
+  it('the "none of these has a count" sentence is used only when it is true for the real data', () => {
+    const doc = JSON.parse(readFileSync(new URL('../generated/group-compare.json', import.meta.url), 'utf8')) as {
+      groups: { rows: { fall_year: number | null }[] }[];
+    };
+    const years = comparisonFileYears(doc.groups);
+    expect(years.length).toBeGreaterThan(0);
+    const shown = new Set([...years, real.latest_file_year]);
+    const anyShown = real.not_in_registry.some((s) => s.years.some((y) => shown.has(y)));
+    const intro = coverageReport(real, new Map(), years).sections.find((s) => s.key === 'not_in_registry')!.intro!;
+    expect(intro.startsWith('None of these schools has a count')).toBe(!anyShown);
+    expect(real.not_in_registry.length).toBe(33);
   });
 });
