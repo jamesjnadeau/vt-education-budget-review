@@ -1,9 +1,9 @@
 # Design: side-by-side comparison page for each merger group
 
-Status: draft, awaiting owner approval.
+Status: approved by the owner on 2026-12-08 ("I approve of the spec"). One question is still
+open (see "Open for the owner").
 Date: 2026-12-08, revised the same day after a builder check and two reviews against the repo.
-Owner decisions are in "Decisions the owner made". Points a reviewer proposed and the owner has
-not yet confirmed are in "Open for the owner".
+Plan for stage 1: `docs/superpowers/plans/2026-12-08-group-comparison-page.md`.
 Branch: `site/group-compare`
 
 ## Why this exists
@@ -317,8 +317,8 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   and records AOE's rule from the header of `AAA FY27 LTWADM Public.xlsx`: suppressed when
   student data is 11 or fewer. This page follows that draft for display only. Every withheld
   cell gets the narrowest range the published figures support. How a range is built, and the
-  limits on it, are a reviewer's proposal for carrying out that decision (see "Open for the
-  owner"):
+  limits on it, were a reviewer's proposal for carrying out that decision, accepted when
+  the owner approved this document:
   1. **A stated rule, and what it applies to.** The rule counts as stated for a file when the
      file, its data.vermont.gov metadata, its notes, or an AOE document that says it covers
      the Dashboard (captured in `intake/`) states it. The LTWADM rule is not borrowed for a
@@ -389,7 +389,7 @@ Chosen by the project owner on 2026-12-08, with the order A then C then B.
   in the registry; the four schools with no operator are the ones that matter there.
 - **The earlier year (owner decision 5: use fall 2019 when possible, avoid fall 2020).** The
   owner's decision covers the fall count. The rest of this bullet is a reviewer's proposal
-  for other measures and for missing years (see "Open for the owner"):
+  for other measures and for missing years, accepted when the owner approved this document:
   - **Counts taken in the fall** (enrollment): fall 2019, file year 2020, school year
     2019-20. The enrollment file has it (292 schools in the fall count).
   - **Measures counted over the whole school year or in the spring** (attendance, chronic
@@ -466,7 +466,7 @@ owner's own statements. Where a reviewer added detail the owner has not confirme
    union's, plus an expandable list of its schools. A member figure is built only from counts
    (numerator and denominator), never by averaging schools' ratios. Where the member is the
    whole union, the union figure is the member figure and says so.
-   *Clarified after review (owner to confirm):* "union" here means the **supervisory union**,
+   *Clarified after review (accepted when the owner approved this document):* "union" here means the **supervisory union**,
    for measures the VED publishes only at that level. Where several members share a
    supervisory union, the figure is shown **once**, in one cell spanning those members'
    columns and labelled with the union's name, not repeated in each column. A union with
@@ -494,19 +494,23 @@ owner's own statements. Where a reviewer added detail the owner has not confirme
 
 ## Open for the owner
 
-Each of these is a reviewer's proposal written into the design. None is the owner's decision
-yet.
+Still open:
 
-1. Decision 2 as clarified: one spanning cell per shared supervisory union.
-2. A school run jointly by two members (Jay/Westfield) is shown the same way: one spanning
-   cell, counted once.
-3. How a range is built under Decision 4: the three steps, recording what a file's rule
-   applies to, never working a withheld number back out, and not showing a range that spans
-   everything possible.
-4. Under Decision 5: 2018-19 as the comparison year for whole-year and spring measures, the
-   fallback order, and 2020-21 only as a labelled last resort.
-5. Under Decision 6, which Grand Isle district ran Isle La Motte: Alburgh, Champlain Islands
+1. Under Decision 6, which Grand Isle district ran Isle La Motte: Alburgh, Champlain Islands
    or South Hero.
+
+Accepted when the owner approved this document on 2026-12-08. Each was a reviewer's proposal
+written into the design, and the owner approved the design as written without answering them
+one by one:
+
+- Decision 2 as clarified: one spanning cell per shared supervisory union.
+- A school run jointly by two members (Jay/Westfield) is shown the same way: one spanning
+  cell, counted once.
+- How a range is built under Decision 4: the three steps, recording what a file's rule
+  applies to, never working a withheld number back out, and not showing a range that spans
+  everything possible.
+- Under Decision 5: 2018-19 as the comparison year for whole-year and spring measures, the
+  fallback order, and 2020-21 only as a labelled last resort.
 
 ## What is left to the builder
 
