@@ -517,6 +517,29 @@ assessment 2026, organizations). What they changed:
 
 Plan for stage 2: `docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md`.
 
+## Stage 3 decisions: state test results (2026-12-09)
+
+12. **What is shown** (owner). Pupils at or above the state's "proficient" line, all students,
+    in English language arts and in math, with grades 3 to 9 added together from counts.
+    Science, the other score bands and the 25 student groups are left out.
+13. **The comparison year is 2023-24** (owner). The state changed tests in 2023, from Smarter
+    Balanced to the Vermont Comprehensive Assessment Program, and its FAQ says "The proficiency
+    rates in 2022 and 2023 are not directly comparable", so 2018-19 cannot be used. 2022-23,
+    the new test's first year, is almost all withheld (5 of 52 unions usable). 2023-24 is the
+    earliest year with usable figures (41 of 52).
+14. **The full files are not kept** (owner). They are 20 MB to 98 MB each. For each one the
+    repo records the address, size and sha256 of the download and keeps a small extract (all
+    students, English and math, percent proficient and number tested). A command rebuilds the
+    extract from a fresh download and checks the hash. This is the one dataset whose raw file
+    is not in `intake/`.
+15. **2023-24 is shown as a narrow range, and only by supervisory union.** The 2024 file gives
+    percents to two decimal places, so the count behind each one is known only to within a few
+    pupils. The page shows the lowest and highest the rate could be (for example 39.8% to
+    40.6%) and says why. This is a range from rounding, not from a withheld value. School
+    figures for 2023-24 are not used: 26 of 1,300 do not match any whole count.
+
+Plan for stage 3: `docs/superpowers/plans/2026-12-09-group-comparison-stage-3.md`.
+
 ## Open for the owner
 
 Still open:
