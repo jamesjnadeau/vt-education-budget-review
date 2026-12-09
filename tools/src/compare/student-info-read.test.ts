@@ -99,6 +99,22 @@ describe('readStudentInfo', () => {
     expect(r.schools.get('attendance|PI004|2006')).toMatchObject({ state: 'value', value: 0.95 });
   });
 
+  it('stops when a row from 2007 or later has a union percent but no union id', () => {
+    for (const year of [2007, 2019, 2026]) {
+      expect(() =>
+        readStudentInfo(csv(`${year},null,null,PS001,School PS001,Student Information,Attendance Rate,0.95,0.956,0.954`)),
+      ).toThrow(/no union id/);
+    }
+    // the same row with no union percent is fine in any year
+    expect(() =>
+      readStudentInfo(csv('2026,null,null,PS001,School PS001,Student Information,Attendance Rate,0.95,,0.954')),
+    ).not.toThrow();
+    // 2006 is still the last year allowed to lack a union id
+    expect(() =>
+      readStudentInfo(csv('2006,null,null,PS001,School PS001,Student Information,Attendance Rate,0.95,0.956,0.954')),
+    ).not.toThrow();
+  });
+
   it('stops on any other non-numeric text', () => {
     expect(() => readStudentInfo(csv(att('PS001', 'n/a')))).toThrow(/n\/a/);
     expect(() => readStudentInfo(csv(att('PS001', '***', '***')))).toThrow(/SupervisoryUnionPercentage/);
@@ -126,5 +142,6 @@ describe('readStudentInfo', () => {
       [...r.schools].filter(([k, v]) => k.startsWith('graduation|') && k.endsWith('|2026') && v.state === 'withheld'),
     ).toHaveLength(2);
     expect(r.years.graduation).toContain(2019);
+    for (const y of [2004, 2005, 2006]) expect(r.years.attendance).not.toContain(y);
   });
 });

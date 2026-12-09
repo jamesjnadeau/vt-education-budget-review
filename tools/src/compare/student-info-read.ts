@@ -37,6 +37,8 @@ const COLUMNS = [
 
 const OLD_GRAD = 'Four-year';
 const NEW_GRAD = '4-year Graduation Rate';
+const FIRST_YEAR_WITHOUT_UNION_ID = 2004;
+const LAST_YEAR_WITHOUT_UNION_ID = 2006;
 const NUMBER = /^\d+(\.\d+)?$/;
 
 function measureOf(group: string, label: string): { measure: UnionMeasure; label: string } | null {
@@ -127,9 +129,17 @@ export function readStudentInfo(csvText: string): StudentInfoRead {
     schools.set(key, { ...school, su, name });
     schoolUnionPct.set(key, unionValue);
 
-    // Rows from 2004-2006 carry no union id. The union percent cannot be tied to a union
-    // (and is never matched by name), so it is left out; the school row is still kept.
-    if (unionValue !== null && su !== '' && su !== 'null') {
+    // Rows for school years 2004-2006 (end years, as the file labels them) carry no union id.
+    // Their union percent cannot be tied to a union (and is never matched by name), so it is
+    // left out; the school row is still kept. In any later year a missing id means the file's
+    // pattern has changed, so the read stops.
+    const noUnionId = su === '' || su === 'null';
+    if (unionValue !== null && noUnionId && year > LAST_YEAR_WITHOUT_UNION_ID) {
+      throw new Error(
+        `student information file: ${ctx}: a union percent but no union id in ${year}. Only ${FIRST_YEAR_WITHOUT_UNION_ID}-${LAST_YEAR_WITHOUT_UNION_ID} rows lack one, so the file's pattern has changed.`,
+      );
+    }
+    if (unionValue !== null && !noUnionId) {
       const uk = `${m.measure}|${su}|${year}`;
       const existing = unions.get(uk);
       if (existing && existing.value !== unionValue) {
