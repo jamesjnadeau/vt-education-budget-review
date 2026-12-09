@@ -116,7 +116,7 @@ and a coverage report at `/admin/compare-coverage/`. Code: `tools/src/compare/*`
 the pages `site/src/pages/groupings/[number]/compare.astro`, `admin/compare-coverage.astro`.
 Rebuild: `npm run build:data`, then `cd site && npm run build && npm run check`.
 
-**Stage 2 needs (done; see the stage 2 section below).** Seven rows were `not_loaded`; no VED file is read for them yet: Course
+**Stage 2 needs (see the stage 2 section below for what is loaded).** Seven rows were `not_loaded` when stage 1 shipped: Course
 Enrollment, Chronic Absenteeism, Student Information (graduation), Exclusionary Discipline,
 Student Characteristics, Staff Information (pupils per teacher), Assessment (the spec moves it
 to stage 3). The spec's "Stage 2 findings" says how to show them. The stage 2 plan it names is
@@ -225,7 +225,7 @@ and a year (126 rows checked, 0 failures). Not done: a read-aloud of the new wor
   "not published"); it was in SU001. The code does what the brief says. A reader may take the
   union percent to include those schools.
 - **I2. Some 2018-19 attendance figures are hard to believe.** Mount Mansfield (SU012, group 13)
-  is 100% for the union and for all nine of its schools; its 2019-20 figures are 0.93 to 0.97.
+  is 100% for the union and for all nine of its schools; its 2019-20 school figures are about 0.94 to 0.98 (the union is 0.958).
   Montpelier Roxbury (group 20) is 63%, with schools at 40% and 45%. Eleven school rates are
   exactly 100% (Cabot and Twinfield among them). They are shown as the file gives them. Decide
   whether to show them, add a note, or hide them.
@@ -235,7 +235,7 @@ and a year (126 rows checked, 0 failures). Not done: a read-aloud of the new wor
   (group 19); those cells do not say anything false.
 - **Departures from the plan.**
   - Task 4 reader: the real file's 2004-2006 rows have a null `SupervisoryUnionIdentifier` and a
-    union percent (310 PS and 1 PI rows per measure-year). The plan's rule would throw on them.
+    union percent (309 PS and 1 PI rows in 2004, 310 PS and 1 PI in 2005 and 2006; the same for attendance and for four-year graduation). The plan's rule would throw on them.
     The reader keeps them as school rows with no union value; a null id after 2006 still throws.
     So 2004-06 never appear in the years list.
   - Task 6, a school with 0 absent and 0 not absent (0/0): it has no rate and is `not_published`.

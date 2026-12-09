@@ -1,5 +1,6 @@
-# What each dashboard file states, and shows, about withheld values. The compare importers read
-# this file. A rule is "stated" only when the state's own words give it. "observed" is what we
+# What each dashboard file states, and shows, about withheld values. This file is a record only: no
+# code reads it. The readers (tools/src/compare/chronic-read.ts and student-info-read.ts) have these
+# rules written into them, and they follow what is recorded here. A rule is "stated" only when the state's own words give it. "observed" is what we
 # saw in the hashed file, and is used only to detect that a file has changed its pattern.
 schema_version: "1.0"
 files:

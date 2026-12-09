@@ -442,4 +442,29 @@ describe('compareCsv on the committed data', () => {
     expect(seen['not_published/town_without_rate']).toBe(4);
     console.log('reasoned blanks:', JSON.stringify(seen));
   });
+
+  it('on every group CSV, no two lines for the same member share a measure and a school year, and no measure is just "Same measure"', () => {
+    let lines = 0;
+    for (const g of doc.groups) {
+      const seen = new Set<string>();
+      for (const l of parseCsv(compareCsv(g)).slice(1)) {
+        // A district that is its whole union has two lines on a union row: its own (shown_in_union)
+        // and the union's figure. They differ in cell state, so the state is part of the key.
+        const key = [l[0], l[1], l[7], l[6]].join('|');
+        expect(seen.has(key), `group ${g.number}: ${key}`).toBe(false);
+        seen.add(key);
+        expect(l[0], `group ${g.number}`).not.toMatch(/^Same measure/);
+        lines++;
+      }
+    }
+    expect(lines).toBeGreaterThan(1000);
+  });
+
+  it('the three 2018-19 lines say which measure and which year they are', () => {
+    const g = doc.groups.find((x) => x.number === 14)!;
+    const measures = new Set(parseCsv(compareCsv(g)).slice(1).map((l) => l[0]));
+    expect(measures).toContain('Missed 10% or more of school days, 2018-19');
+    expect(measures).toContain('Share of school days pupils were in school, 2018-19');
+    expect(measures).toContain('Finished high school in four years, 2018-19');
+  });
 });

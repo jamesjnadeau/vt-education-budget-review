@@ -65,7 +65,19 @@ function field(text: string): string {
 
 const num = (n: number | null): string => (n === null ? '' : String(n));
 
-function line(row: CompareRow, member: string, cell: CompareCell, sharing: readonly string[] = []): string {
+/**
+ * The measure column. A stage 2 "Same measure" row is labelled for the page by where it sits under
+ * the row above it; a CSV line has no such neighbour, so it says the measure and the year itself:
+ * the label of its latest-year row (`<id>_earlier` -> `<id>`), a comma, and its school year.
+ */
+function measureName(row: CompareRow, rows: readonly CompareRow[]): string {
+  if (row.year !== 'earlier' || row.school_year === null || !row.id.endsWith('_earlier')) return row.label;
+  const latest = rows.find((r) => r.id === row.id.slice(0, -'_earlier'.length));
+  if (!latest) throw new Error(`compare CSV: row "${row.id}" has no latest-year row to take its name from`);
+  return `${latest.label}, ${row.school_year}`;
+}
+
+function line(row: CompareRow, measure: string, member: string, cell: CompareCell, sharing: readonly string[] = []): string {
   const source = cell.source ?? row.source;
   const isRange = cell.state === 'range';
   const words = cell.notes.map((n) => noteWords(n, cell)).filter((w): w is string => w !== undefined);
@@ -75,7 +87,7 @@ function line(row: CompareRow, member: string, cell: CompareCell, sharing: reado
   words.push(...sharing);
   const note = words.join('; ');
   return [
-    row.label,
+    measure,
     member,
     cell.state === 'value' ? num(cell.value) : '',
     isRange ? num(cell.low) : '',
@@ -96,6 +108,7 @@ export function compareCsv(group: GroupCompare): string {
   const nameOf = (key: string): string => names.get(key) ?? key;
   const out: string[] = [COMPARE_CSV_HEADER.join(',')];
   for (const row of group.rows) {
+    const measure = measureName(row, group.rows);
     // Member order is the page's column order; cells are keyed by member key.
     for (const m of group.members) {
       const cell = row.cells[m.key];
@@ -107,10 +120,10 @@ export function compareCsv(group: GroupCompare): string {
           : row.shared
               .filter((s) => s.members.includes(m.key))
               .map((s) => `shares a school with ${s.members.filter((k) => k !== m.key).map(nameOf).join(' + ')}; see the combined line`);
-      out.push(line(row, m.name, cell, sharing));
+      out.push(line(row, measure, m.name, cell, sharing));
     }
-    for (const s of row.shared) out.push(line(row, s.members.map(nameOf).join(' + '), s.cell));
-    out.push(line(row, 'Whole group', row.group));
+    for (const s of row.shared) out.push(line(row, measure, s.members.map(nameOf).join(' + '), s.cell));
+    out.push(line(row, measure, 'Whole group', row.group));
   }
   return out.join('\n') + '\n';
 }
