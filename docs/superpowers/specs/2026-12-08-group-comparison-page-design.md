@@ -492,6 +492,31 @@ owner's own statements. Where a reviewer added detail the owner has not confirme
    under Stowe School District (group 15) and Black River's under Ludlow-Mount Holly (group 3).
    Addison Central School goes under Addison Northwest (group 1).
 
+## Stage 2 findings and decisions (2026-12-09)
+
+Four dashboard files were fetched and read on 2026-12-09 (chronic absence, student information,
+assessment 2026, organizations). What they changed:
+
+7. **Assessment waits for stage 3** (owner). It has one year per file, no 2018-19 file was
+   found, and the 2026 file is 98 MB.
+8. **No ranges for chronic absence.** The owner said yes to building ranges from the pattern
+   seen in a file when the state states no rule. The chronic absence file states no rule, and
+   its pattern does not support a range. Published counts are 0 or 12 and up, but a hidden
+   school row does not mean a count of 1 to 11: in 123 union-years with one hidden school and
+   a published union total, the gap between the union total and its published schools was 12
+   or more in 74. So a hidden figure here says "withheld to protect students" and no more.
+   A range is still built whenever a later file supports one.
+9. **Chronic absence is shown twice.** By district, built from each school's counts, and
+   withheld when any of the district's schools is hidden (47 of the 100 districts with a
+   school in 2025-26). And by supervisory union, from the state's own union rows (43 of 50
+   published), in one cell across the districts that share the union (Decision 2).
+10. **Attendance and graduation are shown by supervisory union.** The file gives percents
+    only, with a union percent on every school row. Each school's own percent is listed under
+    the union's. Group cells say "not totaled", because percents cannot be added up.
+11. **Truancy and promotion are left out.** They are mostly withheld or empty.
+
+Plan for stage 2: `docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md`.
+
 ## Open for the owner
 
 Still open:
