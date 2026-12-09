@@ -539,8 +539,9 @@ Plan for stage 2: `docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md
     figures for 2023-24 are not used in stage 3: a district built from several schools would be
     a wider range than a union's. (Correction 2026-12-09: this decision first said 26 of 1,300
     school percents match no whole count. Checked against the committed extract, all 1,300 match
-    at least one whole count, as do all 1,876 union percents. The 2024 percents are cut off, not
-    rounded.)
+    at least one whole count, as do all 1,876 union percents. Every 2024 percent fits a
+    cut-off count; the reader still allows a count that cuts off or rounds to the percent, so a
+    range can be a few pupils wider than cut-off alone would give. Owner to confirm which rule.)
 
 Plan for stage 3: `docs/superpowers/plans/2026-12-09-group-comparison-stage-3.md`.
 
