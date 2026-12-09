@@ -731,19 +731,36 @@ describe('real data', () => {
     expect(stowe.notes).toContain('may_leave_out_closed_schools');
   });
 
-  it('fall 2019: groups 1, 15 and 19 show a total above their columns, and the note names the school that explains it', () => {
+  it('fall 2019: groups 15 and 19 show a total above their columns, and the note names the school that explains it', () => {
     const gap = (n: number) => {
       const r = rowOf(doc, n, 'enrollment_earlier');
       const members = Object.values(r.cells).reduce((t, c) => t + (c.value ?? 0), 0);
       const shared = r.shared.reduce((t, s) => t + (s.cell.value ?? 0), 0);
       return { r, gap: r.group.value! - members - shared };
     };
-    for (const [n, id, count] of [[1, 'PS002', 61], [15, 'PS287', 427], [19, 'PS148', 20]] as const) {
+    // PS035 and PS002 now have a district (Task 8), so only Stowe Middle/High and Isle La Motte are left.
+    for (const [n, id, count] of [[15, 'PS287', 427], [19, 'PS148', 20]] as const) {
       const { r, gap: g } = gap(n);
       expect(r.group.notes, `group ${n}`).toContain('includes_school_without_district');
       expect(r.group.schools.map((s) => [s.id, s.count]), `group ${n}`).toEqual([[id, count]]);
       expect(g, `group ${n}`).toBe(count);
     }
+  });
+
+  it('fall 2019: Addison Central (group 1) and Black River (group 3) sit in their districts, with no note', () => {
+    const one = rowOf(doc, 1, 'enrollment_earlier');
+    expect(one.group).toMatchObject({ state: 'value', value: 3700, year: '2019-20', schools: [] });
+    expect(one.group.notes).not.toContain('includes_school_without_district');
+    expect(one.cells['ud/addison-northwest-54']).toMatchObject({ state: 'value', value: 861 }); // 800 + 61
+    expect(one.cells['ud/addison-northwest-54']!.schools.map((s) => s.id)).toContain('PS002');
+    expect(Object.values(one.cells).reduce((t, c) => t + (c.value ?? 0), 0)).toBe(3700);
+
+    const three = rowOf(doc, 3, 'enrollment_earlier');
+    expect(three.group).toMatchObject({ state: 'value', value: 1753, year: '2019-20', notes: [] });
+    expect(three.cells['ud/ludlow-mt-holly-83']).toMatchObject({ state: 'value', value: 283, notes: [] }); // 178 + 105
+    expect(three.cells['ud/ludlow-mt-holly-83']!.schools.map((s) => s.id)).toContain('PS035');
+    expect(rowOf(doc, 7, 'enrollment_earlier').group).toMatchObject({ state: 'value', value: 2784, notes: [] });
+    for (const g of doc.groups) expect(rowOf(doc, g.number, 'enrollment_earlier').group.notes, `group ${g.number}`).not.toContain('may_leave_out_closed_schools');
   });
 
   it('every group, both enrollment rows: the total is the member cells, plus each shared school once, plus the listed schools with no district', () => {
@@ -849,12 +866,12 @@ describe('real data', () => {
     expect(cellOf(doc, 3, 'homestead_rate', 'town/winhall').year).toBe('FY2026');
   });
 
-  it('coverage: 33 not_in_registry, 8 open_without_latest_row, 7 closed_with_latest_row, 4 no_operator rows for file year 2020, 4 outside_committees, 0 skipped, 0 conflicts, no unknown collections', () => {
+  it('coverage: 33 not_in_registry, 8 open_without_latest_row, 7 closed_with_latest_row, 2 no_operator rows for file year 2020 (PS148, PS287), 4 outside_committees, 0 skipped, 0 conflicts, no unknown collections', () => {
     expect(coverage.latest_file_year).toBe(2026);
     expect(coverage.not_in_registry).toHaveLength(33);
     expect(coverage.open_without_latest_row).toHaveLength(8);
     expect(coverage.closed_with_latest_row).toHaveLength(7);
-    expect(coverage.no_operator).toHaveLength(4);
+    expect(coverage.no_operator.map((n) => n.id).sort()).toEqual(['PS148', 'PS287']);
     expect(coverage.no_operator.every((n) => n.file_year === 2020)).toBe(true);
     expect(coverage.outside_committees).toHaveLength(4);
     expect(coverage.skipped_rows).toBe(0);

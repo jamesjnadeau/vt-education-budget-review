@@ -496,9 +496,11 @@ describe('real data', () => {
 
   const y20 = rollupYear(2020, read, registry, committees, joint);
 
-  it('fall 2019: three closed schools count in their group only', () => {
+  // Task 8: two of the three schools got a district from a cited document (registry/corrections.yaml):
+  // PS035 Black River -> ud/ludlow-mt-holly-83 and PS002 Addison Central -> ud/addison-northwest-54.
+  // PS287 Stowe Middle/High stays without an operator, so it still counts in its group only.
+  it('fall 2019: two closed schools count in their group only (Stowe and Isle La Motte)', () => {
     expect(y20.groupOnly.map((g) => [g.school.id, g.group, g.school.count]).sort()).toEqual([
-      ['PS002', 1, 61],
       ['PS148', 19, 20],
       ['PS287', 15, 427],
     ]);
@@ -507,9 +509,16 @@ describe('real data', () => {
     expect(y20.marked.has('town/stowe')).toBe(true);
   });
 
-  it('fall 2019: Black River is unplaced and marks groups 3 and 7', () => {
-    expect(y20.unplaced.map((u) => [u.school.id, u.school.count, u.why])).toEqual([['PS035', 105, 'no_operator']]);
-    expect([...y20.markedGroups].sort((a, b) => a - b)).toEqual([3, 7]);
-    expect(groupTotal(y20, 3, c(3))).toBe(1648);
+  it('fall 2019: Addison Central and Black River sit inside their districts, so nothing is unplaced and no group is marked', () => {
+    expect(ids(y20.byMember.get('ud/addison-northwest-54'))).toContain('PS002');
+    expect(sum(y20.byMember.get('ud/addison-northwest-54'))).toBe(861); // 800 + 61
+    expect(ids(y20.byMember.get('ud/ludlow-mt-holly-83'))).toContain('PS035');
+    expect(sum(y20.byMember.get('ud/ludlow-mt-holly-83'))).toBe(283); // 178 + 105
+    expect(y20.unplaced).toEqual([]);
+    expect([...y20.markedGroups]).toEqual([]);
+    expect(y20.marked.has('ud/ludlow-mt-holly-83')).toBe(false);
+    expect(groupTotal(y20, 1, c(1))).toBe(3700);
+    expect(groupTotal(y20, 3, c(3))).toBe(1753); // 1648 + 105
+    expect(groupTotal(y20, 7, c(7))).toBe(2784); // unchanged
   });
 });

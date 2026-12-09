@@ -32,3 +32,63 @@ corrections:
     status: open
     sent_date: null
     note: null
+  - slug: school/black-river-high-school
+    field: operated_by
+    aoe_value: null
+    aoe_value_observed: "2026-11-01"
+    our_value: "ud/ludlow-mt-holly-83"
+    evidence:
+      class: cited_document
+      document: >-
+        Vermont State Board of Education, meeting of October 18, 2017, Item P-2
+        (Two Rivers Supervisory Union): Ludlow-Mount Holly merger study report
+        and Articles of Agreement, Article 3 (PDF page 26 of 35)
+      document_url: "https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-101817-p2.pdf"
+      document_path: "intake/closed-schools-2020/ps035-black-river/edu-state-board-item-101817-p2.pdf"
+      retrieved: "2026-12-09"
+      quote: >-
+        The New Unified Union District will also operate Black River Union High
+        School until no later than June 30, 2020.
+    submitted_by: "James Nadeau"
+    submitted_date: "2026-12-09"
+    status: open
+    sent_date: null
+    recipient: null
+    note: >-
+      Same page defines "New Unified Union District" as the Ludlow-Mount Holly
+      Unified Union School District. The State Board item is an approved plan from
+      2017, not a record of 2019-20 operation. The Chester Telegraph of 2020-01-22
+      (intake/closed-schools-2020/ps035-black-river/) corroborates that the school
+      was still running that year: "The Ludlow-Mt. Holly district is made up of
+      Ludlow and Mt. Holly elementary schools and, through the spring, Black River
+      High, which is set to close." AOE publishes no operator for this school.
+  - slug: school/addison-central-school
+    field: operated_by
+    aoe_value: null
+    aoe_value_observed: "2026-11-01"
+    our_value: "ud/addison-northwest-54"
+    evidence:
+      class: cited_document
+      document: >-
+        Addison Independent, "2019: A year in review", December 26, 2019
+      document_url: "https://www.addisonindependent.com/2019/12/26/2019-a-year-in-review/"
+      document_path: "intake/closed-schools-2020/ps002-addison-central/addisonindependent-2019-12-26-2019-year-in-review.html"
+      retrieved: "2026-12-09"
+      quote: >-
+        School news of a different sort emerged in the Addison Northwest School
+        District, where the board of directors, anticipating the need for nearly $1
+        million in cost-cutting for the coming year, announced a proposal to close
+        two of the district’s three elementary schools — Addison Central School and
+        Ferrisburgh Central School.
+    submitted_by: "James Nadeau"
+    submitted_date: "2026-12-09"
+    status: open
+    sent_date: null
+    recipient: null
+    note: >-
+      Newspaper evidence. No AOE or State Board closed-schools list naming this
+      school's district was found. The Waltham 2020 Town Report (Addison Northwest
+      School District report, intake/closed-schools-2020/ps002-addison-central/)
+      corroborates that Addison Central School was part of the district's
+      reconfiguration. The district repurposed the building rather than formally
+      closing the school. AOE publishes no operator for this school.
