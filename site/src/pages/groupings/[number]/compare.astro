@@ -6,13 +6,13 @@ import type { GroupCompare, GroupCompareDoc } from '../../../../../tools/src/com
 import { CONFIG } from '../../../../../tools/src/config.ts';
 import {
   PAGE_WORDS,
-  cellText,
   cellYear,
   figuresWithoutSource,
   noteText,
   orderColumns,
   rowCells,
   rowLabel,
+  rowCellText,
   rowNote,
   rowSourceParts,
   schoolLine,
@@ -152,7 +152,7 @@ const description = `Numbers for the districts in ${group.name}, side by side. E
                         <td colspan={c.span} class:list={[{ muted: !isFigure(c.cell.state), shared: c.kind === 'shared' }]}>
                           <div class:list={[{ 'cell-hold': c.span > 1 }]}>
                           {c.kind === 'shared' && !isUnion(c.cell.notes) && <span class="school-name">{c.label}</span>}
-                          <span class="figure">{cellText(c.cell, r.row.unit, r.row.dataset)}</span>
+                          <span class="figure">{rowCellText(r.row, c.cell)}</span>
                           {cellYear(c.cell, r.row) && <small class="cell-year">{cellYear(c.cell, r.row)}</small>}
                           {c.cell.notes.map((n) => <small class="cell-note">{noteText(n, unionNoteContext(c))}</small>)}
                           {c.cell.schools.length > 0 && showsSchools(c.cell.notes) && (
@@ -168,7 +168,7 @@ const description = `Numbers for the districts in ${group.name}, side by side. E
                       ))}
                       {!groupHidden && (
                         <td class:list={['group-col', { muted: !isFigure(r.row.group.state) }]}>
-                          <span class="figure">{cellText(r.row.group, r.row.unit, r.row.dataset)}</span>
+                          <span class="figure">{rowCellText(r.row, r.row.group)}</span>
                           {cellYear(r.row.group, r.row) && <small class="cell-year">{cellYear(r.row.group, r.row)}</small>}
                           {r.row.group.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
                           {r.row.group.schools.length > 0 && (

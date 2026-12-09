@@ -1197,10 +1197,10 @@ describe('real data', () => {
     }
     const s26 = rowOf(doc, 1, 'ela_goal').source!;
     expect(s26.sha256).toBe('263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c');
-    expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, sha256 263406663117…');
+    expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, file fingerprint (sha256) 263406663117…');
     const s24 = rowOf(doc, 1, 'ela_goal_union_earlier').source!;
     expect(s24.sha256).toBe('57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da');
-    expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2024 (Agency of Education); full file Assessment_2024.zip, sha256 57ba53f7d7b8…');
+    expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2024 (Agency of Education); full file Assessment_2024.zip, file fingerprint (sha256) 57ba53f7d7b8…');
   });
 
   it('ela_goal 2025-26: 58 member cells are value, 42 withheld, 16 no_school; group cells: 2 value, 15 cannot_be_totaled, 1 hidden', () => {

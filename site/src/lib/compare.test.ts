@@ -12,6 +12,7 @@ import {
   BANNED_CLAIM_WORDS,
   PAGE_WORDS,
   cellText,
+  rowCellText,
   cellYear,
   figuresWithoutSource,
   noteText,
@@ -1068,7 +1069,7 @@ describe('stage 3 wording (the Task 5 table, word for word)', () => {
     [
       'rounded_in_source note',
       () => noteText('rounded_in_source'),
-      "The state's file rounds this year's numbers, so we show the lowest and highest it could be",
+      "The state's file for that year rounds its numbers, so we show the lowest and highest they could be",
     ],
     [
       'not_published, union_values_disagree',
@@ -1150,12 +1151,12 @@ describe('stage 3 wording (the Task 5 table, word for word)', () => {
 
   it('chronic absence keeps its own wording ("hides the count for")', () => {
     const w = cell({ state: 'withheld', schools: schoolsOf(8, 3), withheld_schools: 3 });
-    expect(cellText(w, 'percent', 'Chronic Absence')).toBe(
+    expect(cellText(w, 'percent', 'Chronic Absenteeism')).toBe(
       'Withheld to protect students. The state hides the count for 3 of its 8 schools.',
     );
     expect(cellText(w, 'percent')).toBe(cellText(w, 'percent', null));
     const t = cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(17, 6), withheld_schools: 6 });
-    expect(cellText(t, 'percent', 'Chronic Absence')).toBe(
+    expect(cellText(t, 'percent', 'Chronic Absenteeism')).toBe(
       'Cannot be totaled. The state hides the count for 6 of the 17 schools in this group.',
     );
   });
@@ -1178,10 +1179,10 @@ describe('the six test rows on the real pages (when the data has been built)', (
       expect(rows.map((r) => r.id).sort()).toEqual([...SIX].sort());
       for (const r of rows) {
         expect(rowNote(r)).toMatch(/^Grades 3 to 9/);
-        expect(rowSourceLine(r)).toMatch(/full file .+, sha256 [0-9a-f]{12}….*\.$/);
+        expect(rowSourceLine(r)).toMatch(/full file .+, file fingerprint \(sha256\) [0-9a-f]{12}….*\.$/);
         const out: string[] = [rowLabel(r), rowNote(r)!];
         for (const rc of [...rowCells(ordered, r), { cell: r.group }]) {
-          const text = cellText(rc.cell, r.unit, r.dataset);
+          const text = rowCellText(r, rc.cell);
           out.push(text);
           if (rc.cell.state === 'value') expect(text).toMatch(/^\d{1,3}\.\d%$/);
           if (rc.cell.state === 'range') expect(text).toMatch(/^\d{1,3}\.\d% to \d{1,3}\.\d%$/);
@@ -1192,5 +1193,39 @@ describe('the six test rows on the real pages (when the data has been built)', (
         expect(out.join('\n')).not.toMatch(/undefined|null|NaN|\[object/);
       }
     }
+  });
+});
+
+describe('the dataset picks the wording on the real pages (all groups, through rowCellText)', () => {
+  const file = new URL('../generated/group-compare.json', import.meta.url).pathname;
+  const load = () => JSON.parse(readFileSync(file, 'utf8')) as GroupCompareDoc;
+
+  it.skipIf(!existsSync(file))('test rows say "a result" and never "the count"; chronic absence rows say "the count" and never "a result"', () => {
+    let testSeen = 0;
+    let absenceSeen = 0;
+    for (const g of load().groups) {
+      const ordered = orderColumns(g.members, g.rows);
+      for (const r of g.rows) {
+        if (r.dataset !== 'Assessment' && r.dataset !== 'Chronic Absenteeism') continue;
+        for (const c of [...rowCells(ordered, r).map((rc) => rc.cell), r.group]) {
+          const text = rowCellText(r, c);
+          if (r.dataset === 'Assessment') {
+            expect(text).not.toMatch(/hides the count/);
+            if (/The state hides (a result|the count)/.test(text)) {
+              expect(text).toMatch(/hides a result for/);
+              testSeen += 1;
+            }
+          } else {
+            expect(text).not.toMatch(/hides a result/);
+            if (/The state hides (a result|the count)/.test(text)) {
+              expect(text).toMatch(/hides the count for/);
+              absenceSeen += 1;
+            }
+          }
+        }
+      }
+    }
+    expect(testSeen).toBeGreaterThan(50);
+    expect(absenceSeen).toBeGreaterThan(50);
   });
 });

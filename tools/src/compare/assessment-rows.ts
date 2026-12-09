@@ -59,7 +59,7 @@ export function assessmentSource(entry: AssessmentSource, file: string): SourceR
   return {
     file,
     sha256: sha,
-    label: `Vermont Education Dashboard: Assessment ${entry.file_year} (Agency of Education); full file ${entry.download.name}, sha256 ${sha.slice(0, 12)}…`,
+    label: `Vermont Education Dashboard: Assessment ${entry.file_year} (Agency of Education); full file ${entry.download.name}, file fingerprint (sha256) ${sha.slice(0, 12)}…`,
   };
 }
 

@@ -242,7 +242,7 @@ describe('assessment rows: year and source', () => {
     expect(assessmentSource(entry, 'warehouse/aoe-assessment/2026-all-students-ela-math.csv')).toEqual({
       file: 'warehouse/aoe-assessment/2026-all-students-ela-math.csv',
       sha256: '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c',
-      label: 'Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, sha256 263406663117…',
+      label: 'Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, file fingerprint (sha256) 263406663117…',
     });
   });
 

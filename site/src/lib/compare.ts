@@ -84,7 +84,7 @@ const NOTE_WORDS: Readonly<Record<Exclude<CellNote, 'whole_union' | 'union_in_ot
   shared_school: 'Shared school, counted once',
   varies_by_town: 'Varies by town',
   includes_school_without_district: 'Includes a school with no district yet',
-  rounded_in_source: "The state's file rounds this year's numbers, so we show the lowest and highest it could be",
+  rounded_in_source: "The state's file for that year rounds its numbers, so we show the lowest and highest they could be",
 };
 
 /** What the two supervisory-union notes need to know about the cell they sit in. */
@@ -286,6 +286,11 @@ export function cellText(cell: CompareCell, unit: Unit, dataset: string | null =
       // rowCells never draws this cell: its figure is in its supervisory union's shared cell.
       return 'See its supervisory union';
   }
+}
+
+/** The words for a cell of `row`. The page and its tests both call this, so the row's dataset picks the wording in one place. */
+export function rowCellText(row: CompareRow, cell: CompareCell): string {
+  return cellText(cell, row.unit, row.dataset);
 }
 
 const hasFigure = (c: CompareCell): boolean => c.state === 'value' || c.state === 'range';
