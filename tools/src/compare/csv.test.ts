@@ -14,11 +14,11 @@ import { readRegistry } from '../registry/store.ts';
 import { parseCsv } from '../small-sparse/enrollment.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
 import { buildGroupCompare } from './build.ts';
-import { compareCsv } from './csv.ts';
+import { compareCsv, REASON_WORDS } from './csv.ts';
 import { readFallEnrollment } from './enrollment-read.ts';
 import { readCompareRows } from './rows.ts';
 import { committeesForCompare, readJointDistricts } from './rollup.ts';
-import type { CompareCell, CompareInputs, CompareRow, GroupCompare, SourceRef } from './types.ts';
+import type { CompareCell, CompareInputs, CompareRow, GroupCompare, ReasonCode, SourceRef } from './types.ts';
 
 const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note';
 
@@ -116,13 +116,69 @@ describe('compareCsv', () => {
     expect(line.slice(2, 8)).toEqual(['', '', '', '', 'no_school', '']);
   });
 
-  it('a not_loaded cell keeps its state, leaves value empty and adds no reason code to note', () => {
-    const c = cell({ state: 'not_loaded', value: null, reason: 'no_town_list', year: null });
+  it('a not_loaded cell with no reason keeps its state, leaves value empty and has an empty note', () => {
+    const c = cell({ state: 'not_loaded', value: null, reason: null, year: null });
     const line = lines(compareCsv(groupOf([rowOf({ source: null, cells: { 'town/a': c } })])))[1]!;
     expect(line[2]).toBe('');
     expect(line[6]).toBe('not_loaded');
     expect(line[8]).toBe('');
     expect(line[10]).toBe('');
+  });
+
+  it('a blank cell with no reason adds nothing to note', () => {
+    const c = cell({ state: 'state_does_not_publish', value: null, reason: null, year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]!;
+    expect(line[10]).toBe('');
+  });
+
+  it('a not_totaled spending group cell says why in note', () => {
+    const c = cell({ state: 'not_totaled', value: null, reason: 'mixed_years', year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ group: c })])))[2]!;
+    expect(line[6]).toBe('not_totaled');
+    expect(line[10]).toBe('the parts are from different years');
+  });
+
+  it('a hidden one-district group cell says why in note', () => {
+    const c = cell({ state: 'hidden', value: null, reason: 'one_member', year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ group: c })])))[2]!;
+    expect(line[10]).toBe('this group has only one district');
+  });
+
+  it('a tax cell with a town the state does not list says why in note', () => {
+    const c = cell({ state: 'not_published', value: null, reason: 'town_without_rate', year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]!;
+    expect(line[10]).toBe('the state does not list a rate for one of its towns');
+  });
+
+  it('a not_loaded tax cell with no town list says why in note', () => {
+    const c = cell({ state: 'not_loaded', value: null, reason: 'no_town_list', year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]!;
+    expect(line[10]).toBe('we do not have a list of towns for this district yet');
+  });
+
+  it('reason words follow the other notes, joined with "; "', () => {
+    const c = cell({ state: 'not_totaled', value: null, reason: 'part_missing', notes: ['may_leave_out_closed_schools'], year: null });
+    const line = lines(compareCsv(groupOf([rowOf({ group: c })])))[2]!;
+    expect(line[10]).toBe('may leave out closed schools; one or more parts have no figure');
+  });
+
+  it('a value or range cell never gets reason words, even if it carries a reason', () => {
+    const c = cell({ reason: 'two_records_one_figure' });
+    const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]!;
+    expect(line[10]).toBe('');
+  });
+
+  it('REASON_WORDS has a plain phrase for every reason code', () => {
+    const codes: NonNullable<ReasonCode>[] = [
+      'one_member',
+      'part_missing',
+      'mixed_years',
+      'no_town_list',
+      'town_without_rate',
+      'two_records_one_figure',
+    ];
+    expect(Object.keys(REASON_WORDS).sort()).toEqual([...codes].sort());
+    for (const c of codes) expect(REASON_WORDS[c].length).toBeGreaterThan(10);
   });
 
   it('joins notes with "; " in words', () => {
@@ -184,6 +240,7 @@ describe('compareCsv on the committed data', () => {
 
   it('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
     expect(doc.groups).toHaveLength(18);
+    const seen: Record<string, number> = {};
     for (const g of doc.groups) {
       const csv = compareCsv(g);
       expect(csv.split('\n')[0]).toBe(HEADER);
@@ -191,6 +248,19 @@ describe('compareCsv on the committed data', () => {
       const cells = g.rows.reduce((n, r) => n + Object.keys(r.cells).length + r.shared.length + 1, 0);
       expect(rows, `group ${g.number}`).toHaveLength(1 + cells);
       rows.forEach((l, i) => expect(l, `group ${g.number} line ${i}`).toHaveLength(11));
+      // The same order compareCsv writes: member cells, shared cells, then the group cell.
+      const cellsInOrder = g.rows.flatMap((r) => [
+        ...g.members.flatMap((m) => (r.cells[m.key] ? [r.cells[m.key]!] : [])),
+        ...r.shared.map((s) => s.cell),
+        r.group,
+      ]);
+      cellsInOrder.forEach((c, i) => {
+        const l = rows[i + 1]!;
+        if (c.state !== 'value' && c.state !== 'range' && (c.reason !== null || c.state === 'not_totaled' || c.state === 'hidden')) {
+          expect(l[10], `group ${g.number} line ${i + 1} (${c.state}/${c.reason})`).not.toBe('');
+          seen[`${c.state}/${c.reason}`] = (seen[`${c.state}/${c.reason}`] ?? 0) + 1;
+        }
+      });
       for (const l of rows.slice(1)) {
         if (l[6] === 'value' || l[6] === 'range') {
           expect(l[8], `group ${g.number} ${l[0]} ${l[1]}`).not.toBe('');
@@ -203,5 +273,12 @@ describe('compareCsv on the committed data', () => {
         }
       }
     }
+    // Counted from the committed data: these are the blanks that lose their reason without the note.
+    expect(seen['not_totaled/mixed_years']).toBe(10);
+    expect(seen['not_totaled/part_missing']).toBe(6);
+    expect(seen['hidden/one_member']).toBe(16);
+    expect(seen['not_loaded/no_town_list']).toBe(4);
+    expect(seen['not_published/town_without_rate']).toBe(4);
+    console.log('reasoned blanks:', JSON.stringify(seen));
   });
 });

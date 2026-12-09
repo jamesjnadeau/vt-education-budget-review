@@ -4,11 +4,11 @@
  *
  * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
  * marker such as '(sum of the districts shown)' is written as it is. The note column
- * carries the cell's note words only; reason codes stay out of it. A range's
+ * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
  * `varies_by_town` note is not repeated there: the range_reason column says it.
  */
 
-import type { CellNote, CompareCell, CompareRow, GroupCompare } from './types.ts';
+import type { CellNote, CompareCell, CompareRow, GroupCompare, ReasonCode } from './types.ts';
 
 export const COMPARE_CSV_HEADER = [
   'measure',
@@ -29,6 +29,19 @@ const NOTE_WORDS: Partial<Record<CellNote, string>> = {
   shared_school: 'shared school',
 };
 
+/**
+ * Plain words for why a cell has no figure ("no blank without a reason"). One entry for every
+ * ReasonCode: the Record type makes the compiler name any code added without one.
+ */
+export const REASON_WORDS: Record<NonNullable<ReasonCode>, string> = {
+  part_missing: 'one or more parts have no figure',
+  mixed_years: 'the parts are from different years',
+  no_town_list: 'we do not have a list of towns for this district yet',
+  town_without_rate: 'the state does not list a rate for one of its towns',
+  one_member: 'this group has only one district',
+  two_records_one_figure: 'this district has two records and only one has a figure',
+};
+
 /** Quote a field that holds a comma, a quote, a newline or a carriage return; double its quotes. */
 function field(text: string): string {
   return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
@@ -39,10 +52,10 @@ const num = (n: number | null): string => (n === null ? '' : String(n));
 function line(row: CompareRow, member: string, cell: CompareCell): string {
   const source = cell.source ?? row.source;
   const isRange = cell.state === 'range';
-  const note = cell.notes
-    .map((n) => NOTE_WORDS[n])
-    .filter((w): w is string => w !== undefined)
-    .join('; ');
+  const words = cell.notes.map((n) => NOTE_WORDS[n]).filter((w): w is string => w !== undefined);
+  // A cell with no figure says why, after any other notes. A figure or range needs no reason.
+  if (!isRange && cell.state !== 'value' && cell.reason !== null) words.push(REASON_WORDS[cell.reason]);
+  const note = words.join('; ');
   return [
     row.label,
     member,
