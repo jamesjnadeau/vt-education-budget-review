@@ -159,3 +159,32 @@ export function coverageReport(
   if (withIds.every((s) => s.rows.length === 0)) return { sections: [], nothing: COVERAGE_WORDS.nothing };
   return { sections: withIds.filter((s, i) => i === 0 || s.rows.length > 0), nothing: null };
 }
+
+/** One section per stage 2 file: its name, one sentence of counts, then its schools not on our list. */
+export interface DatasetSection {
+  /** The dataset's name, as the row definitions give it. */
+  readonly heading: string;
+  readonly headingId: string;
+  readonly text: string;
+  /** Names the table, for a reader that lists tables. */
+  readonly tableTitle: string;
+  readonly columns: readonly string[];
+  /** Empty when every school in the file is on our list: the page then draws no table. */
+  readonly rows: readonly (readonly string[])[];
+}
+
+/** Some old rows in the state's files have the word "null" where the school's name goes. */
+function schoolNameText(name: string): string {
+  return name.trim() === '' || name.trim().toLowerCase() === 'null' ? 'No name in the file' : name;
+}
+
+export function datasetSections(cov: CompareCoverage): DatasetSection[] {
+  return cov.datasets.map((d, i) => ({
+    heading: d.dataset,
+    headingId: `coverage-dataset-${i + 1}`,
+    text: `Latest year: ${schoolYearLabel(d.latest_file_year)}. Schools: ${d.schools_latest}. Schools with a hidden figure: ${d.withheld_latest}.`,
+    tableTitle: `Schools in this file that are not on our list (${d.not_in_registry.length})`,
+    columns: ['School ID', 'School', 'School years in the state file'],
+    rows: d.not_in_registry.map((s) => [s.id, schoolNameText(s.name), schoolYearsText(s.years)]),
+  }));
+}

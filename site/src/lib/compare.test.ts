@@ -20,10 +20,16 @@ import {
   rowLabel,
   rowNote,
   rowSourceLine,
+  rowSourceParts,
+  schoolLine,
   schoolsTitle,
   sourceList,
+  splitTerm,
+  unionNoteContext,
 } from './compare.ts';
+import { compareCsv } from '../../../tools/src/compare/csv.ts';
 import type { GroupCompareDoc } from '../../../tools/src/compare/types.ts';
+import type { SchoolRef } from '../../../tools/src/compare/rollup.ts';
 
 // ------------------------------------------------------------ fixtures
 
@@ -200,6 +206,7 @@ describe('cellText (every row of the wording table)', () => {
       'not_totaled',
       'cannot_be_totaled',
       'hidden',
+      'shown_in_union',
     ];
     const reasons: ReasonCode[] = [
       null,
@@ -209,10 +216,13 @@ describe('cellText (every row of the wording table)', () => {
       'no_town_list',
       'town_without_rate',
       'two_records_one_figure',
+      'part_withheld',
+      'rate_only',
+      'union_outside_group',
     ];
     for (const state of states)
       for (const reason of reasons)
-        for (const unit of ['count', 'dollars', 'rate'] as const) {
+        for (const unit of ['count', 'dollars', 'rate', 'percent'] as const) {
           const text = cellText(cell({ state, reason, value: 5, low: 1, high: 2 }), unit);
           expect(text).not.toMatch(/undefined|null|NaN|\[object/);
           if (state !== 'hidden') expect(text.length).toBeGreaterThan(0);
@@ -222,12 +232,15 @@ describe('cellText (every row of the wording table)', () => {
   it('never uses a banned claim word in any cell text, for any state, reason and unit', () => {
     const states: CompareCell['state'][] = [
       'value', 'range', 'no_school', 'state_does_not_publish', 'not_published',
-      'not_loaded', 'withheld', 'not_totaled', 'cannot_be_totaled', 'hidden',
+      'not_loaded', 'withheld', 'not_totaled', 'cannot_be_totaled', 'hidden', 'shown_in_union',
     ];
-    const reasons: ReasonCode[] = [null, 'one_member', 'part_missing', 'mixed_years', 'no_town_list', 'town_without_rate', 'two_records_one_figure'];
+    const reasons: ReasonCode[] = [
+      null, 'one_member', 'part_missing', 'mixed_years', 'no_town_list', 'town_without_rate', 'two_records_one_figure',
+      'part_withheld', 'rate_only', 'union_outside_group',
+    ];
     for (const state of states)
       for (const reason of reasons)
-        for (const unit of ['count', 'dollars', 'rate'] as const) {
+        for (const unit of ['count', 'dollars', 'rate', 'percent'] as const) {
           expect(cellText(cell({ state, reason, value: 5, low: 1, high: 2 }), unit)).not.toMatch(BANNED_CLAIM_WORDS);
         }
   });
@@ -298,9 +311,13 @@ describe('orderColumns', () => {
     expect(ordered.map((m) => m.key)).toEqual(['A', 'Jay', 'Westfield', 'B', 'C']);
     const keys = ['A', 'Jay', 'B', 'Westfield', 'C'];
     const jointRow = row({ cells: Object.fromEntries(keys.map((k) => [k, cell({ state: 'no_school' })])), shared: [joint] });
-    const unionRow = row({ cells: Object.fromEntries(keys.map((k) => [k, cell({ state: 'shown_in_union' })])), shared: [union] });
+    const unionV = { members: ['C'], label: 'V', cell: cell({ value: 0.8 }) };
+    const unionRow = row({ cells: Object.fromEntries(keys.map((k) => [k, cell({ state: 'shown_in_union' })])), shared: [union, unionV] });
     expect(rowCells(ordered, jointRow).map((c) => c.span)).toEqual([1, 2, 1, 1]);
-    expect(rowCells(ordered, unionRow)[0]).toMatchObject({ kind: 'shared', span: 4 });
+    expect(rowCells(ordered, unionRow).map((c) => [c.kind, c.span])).toEqual([
+      ['shared', 4],
+      ['shared', 1],
+    ]);
   });
 
   it('ignores a shared member that is not a column', () => {
@@ -655,13 +672,368 @@ describe('every word the real pages print (when the data has been built)', () =>
       const ordered = orderColumns(g.members, g.rows);
       for (const r of g.rows) {
         out.push(rowLabel(r), rowNote(r) ?? '', rowSourceLine(r) ?? '', ...(sourceList(ordered, r) ?? []));
-        for (const c of [...Object.values(r.cells), ...r.shared.map((s) => s.cell), r.group]) {
-          out.push(cellText(c, r.unit), ...c.notes.map(noteText), schoolsTitle(c));
+        // What the page draws: each drawn cell, its notes and its school list, then the group cell.
+        for (const rc of rowCells(ordered, r)) {
+          const ctx = unionNoteContext(rc);
+          out.push(cellText(rc.cell, r.unit), ...rc.cell.notes.map((n) => noteText(n, ctx)), schoolsTitle(rc.cell));
+          out.push(...rc.cell.schools.map((s) => schoolLine(s, rc.cell)));
         }
+        out.push(cellText(r.group, r.unit), ...r.group.notes.map((n) => noteText(n)), schoolsTitle(r.group));
+        out.push(...r.group.schools.map((s) => schoolLine(s, r.group)));
       }
     }
     expect(out.length).toBeGreaterThan(1000);
     expect(out.join('\n')).not.toMatch(BANNED_CLAIM_WORDS);
     expect(out.join('\n')).not.toMatch(/undefined|null|NaN|\[object/);
+  });
+});
+
+// ------------------------------------------------------------ stage 2: the seven new rows
+
+const SCHOOL = (name: string, over: Partial<SchoolRef> = {}): SchoolRef => ({ id: name, name, count: 0, ...over });
+const schoolsOf = (n: number, hidden: number): SchoolRef[] =>
+  Array.from({ length: n }, (_, i) =>
+    SCHOOL(`S${i}`, i < hidden ? { rate: null, rate_state: 'withheld' } : { count: 10, rate: 0.1, rate_state: 'value' }),
+  );
+const UNION_NOTE: CellNote[] = ['whole_union'];
+
+describe('stage 2 wording (the Task 7 table, word for word)', () => {
+  it.each([
+    ['value, unit percent, 0.10996', () => cellText(cell({ value: 0.10996 }), 'percent'), '11.0%'],
+    [
+      'rowLabel, year latest, 2025-26',
+      () => rowLabel(row({ id: 'chronic_absence', label: 'Missed 10% or more of school days', year: 'latest', school_year: '2025-26' })),
+      'Missed 10% or more of school days (2025-26)',
+    ],
+    [
+      'rowLabel, year earlier, 2018-19, anchor',
+      () => rowLabel(row({ label: 'Same measure', year: 'earlier', school_year: '2018-19', earlier_basis: 'anchor' })),
+      'Same measure, 2018-19 (before the pandemic)',
+    ],
+    [
+      'rowLabel, year earlier, 2018-19, earlier',
+      () => rowLabel(row({ label: 'Same measure', year: 'earlier', school_year: '2018-19', earlier_basis: 'earlier' })),
+      'Same measure, 2018-19 (before the pandemic)',
+    ],
+    [
+      'rowLabel, year earlier, after_pandemic',
+      () => rowLabel(row({ label: 'Same measure', year: 'earlier', school_year: '2021-22', earlier_basis: 'after_pandemic' })),
+      'Same measure, 2021-22 (after the pandemic)',
+    ],
+    [
+      'rowLabel, year earlier, pandemic_year',
+      () => rowLabel(row({ label: 'Same measure', year: 'earlier', school_year: '2019-20', earlier_basis: 'pandemic_year' })),
+      'Same measure, 2019-20 (a pandemic year)',
+    ],
+    [
+      'withheld, 4 of 8 schools',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(8, 4), withheld_schools: 4 }), 'percent'),
+      'Withheld to protect students. The state hides the count for 4 of its 8 schools.',
+    ],
+    [
+      'withheld, all of several schools',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(3, 3), withheld_schools: 3 }), 'percent'),
+      'Withheld to protect students. The state hides the count for all of its schools.',
+    ],
+    [
+      'withheld, a member with one school',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(1, 1), withheld_schools: 1 }), 'percent'),
+      'Withheld to protect students. The state hides the count for its school.',
+    ],
+    [
+      'withheld, a union cell',
+      () => cellText(cell({ state: 'withheld', notes: UNION_NOTE, schools: schoolsOf(3, 0) }), 'percent'),
+      'Withheld to protect students',
+    ],
+    [
+      'cannot_be_totaled, part_withheld, 5 of 17',
+      () =>
+        cellText(cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(17, 5), withheld_schools: 5 }), 'percent'),
+      'Cannot be totaled. The state hides the count for 5 of the 17 schools in this group.',
+    ],
+    [
+      'cannot_be_totaled, part_withheld, union row',
+      () => cellText(cell({ state: 'cannot_be_totaled', reason: 'part_withheld' }), 'percent'),
+      'Cannot be totaled. The state hides the figure for one or more supervisory unions.',
+    ],
+    [
+      'not_totaled, rate_only',
+      () => cellText(cell({ state: 'not_totaled', reason: 'rate_only' }), 'percent'),
+      'Not totaled. The state gives a percent here, not counts, so the parts cannot be added up.',
+    ],
+    [
+      'not_totaled, union_outside_group',
+      () => cellText(cell({ state: 'not_totaled', reason: 'union_outside_group' }), 'percent'),
+      'Not totaled. A supervisory union here also has districts in another group.',
+    ],
+    [
+      'note whole_union, one member, no other groups',
+      () => noteText('whole_union', { label: 'Essex-Westford Supervisory District', span: 1, other_groups: [] }),
+      'This district is its whole supervisory union',
+    ],
+    [
+      'note whole_union, several members',
+      () => noteText('whole_union', { label: 'North Country Supervisory Union', span: 14, other_groups: [] }),
+      'Whole supervisory union: North Country Supervisory Union',
+    ],
+    [
+      'note whole_union, one member, other groups',
+      () => noteText('whole_union', { label: 'Two Rivers Supervisory Union', span: 1, other_groups: [3] }),
+      'Whole supervisory union: Two Rivers Supervisory Union',
+    ],
+    [
+      'note union_in_other_groups, [7]',
+      () => noteText('union_in_other_groups', { label: 'U', span: 1, other_groups: [7] }),
+      'Also has districts in group 7',
+    ],
+    [
+      'note union_in_other_groups, [11, 20]',
+      () => noteText('union_in_other_groups', { label: 'U', span: 2, other_groups: [11, 20] }),
+      'Also has districts in groups 11 and 20',
+    ],
+    [
+      'a school in a list, withheld',
+      () => schoolLine(SCHOOL('CABOT SCHOOL', { rate: null, rate_state: 'withheld' }), cell({ state: 'value', notes: UNION_NOTE })),
+      'CABOT SCHOOL: withheld',
+    ],
+    [
+      'a school in a list, not_published',
+      () => schoolLine(SCHOOL('A SCHOOL', { rate: null, rate_state: 'not_published' }), cell({ state: 'value', notes: UNION_NOTE })),
+      'A SCHOOL: not published',
+    ],
+    [
+      'a school in a list, value 0.25',
+      () => schoolLine(SCHOOL('JAY/WESTFIELD JOINT SCHOOL', { count: 68, rate: 0.25, rate_state: 'value' }), cell({ value: 0.25 })),
+      'JAY/WESTFIELD JOINT SCHOOL: 25.0%',
+    ],
+    [
+      'rowNote, a union row, year earlier',
+      () =>
+        rowNote(
+          row({ id: 'attendance_earlier', year: 'earlier', school_year: '2018-19', cells: { A: cell({ state: 'shown_in_union' }) } }),
+        ),
+      'A supervisory union may have had different schools then.',
+    ],
+  ] as [string, () => string | null, string][])('%s', (_name, text, expected) => {
+    expect(text()).toBe(expected);
+  });
+});
+
+describe('stage 2 wording the table does not list', () => {
+  it('a shown_in_union member, if it were ever drawn alone, points to its supervisory union', () => {
+    expect(cellText(cell({ state: 'shown_in_union' }), 'percent')).toBe('See its supervisory union');
+  });
+
+  it('a school shared by two districts says "this school", not "its school"', () => {
+    const c = cell({ state: 'withheld', notes: ['shared_school'], schools: schoolsOf(1, 1), withheld_schools: 1 });
+    expect(cellText(c, 'percent')).toBe('Withheld to protect students. The state hides the count for this school.');
+  });
+
+  it('a group whose schools are all hidden says "all of the schools"', () => {
+    const c = cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(3, 3), withheld_schools: 3 });
+    expect(cellText(c, 'percent')).toBe('Cannot be totaled. The state hides the count for all of the schools in this group.');
+  });
+
+  describe('a school the file counts as 0 pupils (0 of 0: groups 10 and 15, 2018-19)', () => {
+    const zero = SCHOOL('CAMBRIDGE ELEMENTARY SCHOOL', { rate: null, rate_state: 'not_published' });
+    it('its district says what the file shows, not just "not published"', () => {
+      expect(cellText(cell({ state: 'not_published', schools: [zero] }), 'percent')).toBe(
+        "No figure. The state's file counts 0 pupils at its school that year.",
+      );
+      const two = [zero, SCHOOL('B', { count: 50, rate: 0.2, rate_state: 'value' })];
+      expect(cellText(cell({ state: 'not_published', schools: two }), 'percent')).toBe(
+        "No figure. The state's file counts 0 pupils at 1 of its 2 schools that year.",
+      );
+      const both = [zero, SCHOOL('B', { rate: null, rate_state: 'not_published' })];
+      expect(cellText(cell({ state: 'not_published', schools: both }), 'percent')).toBe(
+        "No figure. The state's file counts 0 pupils at all of its schools that year.",
+      );
+    });
+    it('its line in a school list says the same', () => {
+      expect(schoolLine(zero, cell({ state: 'not_published', schools: [zero] }))).toBe(
+        "CAMBRIDGE ELEMENTARY SCHOOL: no figure (the state's file counts 0 pupils)",
+      );
+    });
+    it('a union with no row is still just "Not published"', () => {
+      expect(cellText(cell({ state: 'not_published', notes: UNION_NOTE, schools: schoolsOf(2, 0) }), 'percent')).toBe('Not published');
+      expect(cellText(cell({ state: 'not_published', notes: UNION_NOTE }), 'percent')).toBe('Not published');
+    });
+  });
+
+  it('an enrollment school line is still its count', () => {
+    expect(schoolLine(SCHOOL('A', { count: 1400 }), cell({ value: 1400 }))).toBe('A: 1,400');
+  });
+
+  it('a percent range is low to high', () => {
+    expect(cellText(cell({ state: 'range', low: 0.398, high: 0.406 }), 'percent')).toBe('39.8% to 40.6%');
+  });
+
+  it('a percent of 0 is 0.0%, not a blank', () => {
+    expect(cellText(cell({ value: 0 }), 'percent')).toBe('0.0%');
+  });
+
+  it('a stage 1 row label does not change (year is null)', () => {
+    expect(rowLabel(row({ id: 'homestead_rate', label: 'Homestead school tax rate', school_year: null }))).toBe(
+      'Homestead school tax rate',
+    );
+  });
+
+  it('a district row from 2018-19 gets no union note; a latest union row gets none either', () => {
+    expect(rowNote(row({ id: 'chronic_absence_earlier', year: 'earlier', cells: { A: cell({ value: 0.1 }) } }))).toBeNull();
+    expect(rowNote(row({ id: 'attendance', year: 'latest', cells: { A: cell({ state: 'shown_in_union' }) } }))).toBeNull();
+  });
+
+  it('the two union notes stop when the page gives no cell to name', () => {
+    expect(() => noteText('whole_union')).toThrow(/supervisory union/);
+    expect(() => noteText('union_in_other_groups', { label: 'U', span: 1, other_groups: [] })).toThrow(/other group/);
+  });
+
+  it('the "why withheld" paragraph is the brief\'s, word for word', () => {
+    expect(PAGE_WORDS.whyWithheld.heading).toBe('Why some numbers are withheld');
+    expect(PAGE_WORDS.whyWithheld.text).toBe(
+      "The state hides some numbers to protect students' privacy. Its files do not say what rule it uses. So we do not guess at a hidden number, and we do not try to work it out.",
+    );
+  });
+
+  it('every new sentence is free of banned claim words', () => {
+    const texts = [
+      PAGE_WORDS.whyWithheld.heading,
+      PAGE_WORDS.whyWithheld.text,
+      cellText(cell({ state: 'shown_in_union' }), 'percent'),
+      cellText(cell({ state: 'withheld', schools: schoolsOf(8, 4), withheld_schools: 4 }), 'percent'),
+      cellText(cell({ state: 'cannot_be_totaled', reason: 'part_withheld' }), 'percent'),
+      cellText(cell({ state: 'not_totaled', reason: 'rate_only' }), 'percent'),
+      cellText(cell({ state: 'not_totaled', reason: 'union_outside_group' }), 'percent'),
+      cellText(cell({ state: 'not_published', schools: [SCHOOL('Z', { rate_state: 'not_published' })] }), 'percent'),
+      noteText('whole_union', { label: 'U', span: 1, other_groups: [] }),
+      noteText('whole_union', { label: 'U', span: 2, other_groups: [] }),
+      noteText('union_in_other_groups', { label: 'U', span: 2, other_groups: [11, 20] }),
+      rowNote(row({ year: 'earlier', cells: { A: cell({ state: 'shown_in_union' }) } })) ?? '',
+    ];
+    for (const t of texts) expect(t).not.toMatch(BANNED_CLAIM_WORDS);
+  });
+});
+
+describe('rowCells and a shown_in_union member', () => {
+  const A = member('A');
+  const B = member('B');
+  const C = member('C');
+  const union = { members: ['A', 'B'], label: 'U', cell: cell({ value: 0.9, notes: UNION_NOTE }) };
+  const inUnion = cell({ state: 'shown_in_union' });
+
+  it('draws the member only through its shared cell', () => {
+    const out = rowCells([A, B, C], row({ cells: { A: inUnion, B: inUnion, C: inUnion }, shared: [union, { ...union, members: ['C'], label: 'V' }] }));
+    expect(out.map((c) => c.kind)).toEqual(['shared', 'shared']);
+    expect(out.some((c) => c.kind === 'member')).toBe(false);
+  });
+
+  it('stops rather than draw a member whose figure is in a union cell that is not on the row', () => {
+    expect(() => rowCells([A, B, C], row({ cells: { A: inUnion, B: inUnion, C: inUnion }, shared: [union] }))).toThrow(
+      /C.*supervisory union/,
+    );
+  });
+
+  it('gives the union notes the cell they need', () => {
+    const [u] = rowCells([A, B], row({ cells: { A: inUnion, B: inUnion }, shared: [{ ...union, cell: cell({ value: 0.9, notes: ['whole_union', 'union_in_other_groups'], other_groups: [11, 20] }) }] }));
+    expect(unionNoteContext(u!)).toEqual({ label: 'U', span: 2, other_groups: [11, 20] });
+  });
+});
+
+describe('the source line names its file and year', () => {
+  it('links the label to the file in the repository and keeps the year', () => {
+    const r = row({ cells: { A: cell({ value: 0.1, year: '2018-19' }) } });
+    const p = rowSourceParts(r)!;
+    expect(p.before + p.link + p.after).toBe(rowSourceLine(r));
+    expect(p.link).toBe(FILE.label);
+    expect(p.after).toBe(', 2018-19.');
+    expect(p.href).toMatch(/\/blob\/main\/intake\/x\.csv$/);
+  });
+  it('is null when the row has no source of its own', () => {
+    expect(rowSourceParts(row({ source: null }))).toBeNull();
+  });
+  it('does not link a marker that is not a file', () => {
+    const r = row({ source: { file: '(sum of the districts shown)', sha256: null, label: 'Sum' } });
+    expect(rowSourceParts(r)!.href).toBeNull();
+  });
+});
+
+describe('splitTerm (the glossary link on "supervisory union")', () => {
+  it('splits a label around its first use of the term, keeping the case', () => {
+    expect(splitTerm('Missed 10% or more of school days, by supervisory union', 'supervisory union')).toEqual([
+      'Missed 10% or more of school days, by ',
+      'supervisory union',
+      '',
+    ]);
+  });
+  it('is null when the term is not there', () => {
+    expect(splitTerm('Same measure', 'supervisory union')).toBeNull();
+  });
+});
+
+describe('the seven rows on the real pages (when the data has been built)', () => {
+  const file = new URL('../generated/group-compare.json', import.meta.url).pathname;
+  const load = () => JSON.parse(readFileSync(file, 'utf8')) as GroupCompareDoc;
+  const SEVEN = [
+    'chronic_absence',
+    'chronic_absence_earlier',
+    'chronic_absence_union',
+    'attendance',
+    'attendance_earlier',
+    'graduation',
+    'graduation_earlier',
+  ];
+
+  it.skipIf(!existsSync(file))("group 12: every union's members sit side by side, and Jay sits next to Westfield", () => {
+    const g = load().groups.find((x) => x.number === 12)!;
+    const ordered = orderColumns(g.members, g.rows);
+    const pos = new Map(ordered.map((m, i) => [m.key, i]));
+    expect(Math.abs(pos.get('town/jay')! - pos.get('town/westfield')!)).toBe(1);
+    let unions = 0;
+    for (const r of g.rows) {
+      for (const s of r.shared) {
+        const at = s.members.map((k) => pos.get(k)!).sort((a, b) => a - b);
+        expect(at[at.length - 1]! - at[0]!).toBe(at.length - 1);
+        if (s.cell.notes.includes('whole_union')) unions += 1;
+      }
+      expect(() => rowCells(ordered, r)).not.toThrow();
+    }
+    expect(unions).toBeGreaterThan(0);
+  });
+
+  it.skipIf(!existsSync(file))('no figure is a raw fraction, no school line says ": 0" for a hidden school, and every figure has a file and a year', () => {
+    for (const g of load().groups) {
+      const ordered = orderColumns(g.members, g.rows);
+      for (const r of g.rows.filter((x) => SEVEN.includes(x.id))) {
+        const src = rowSourceParts(r)!;
+        expect(src.href).toMatch(/\/blob\/main\/intake\/aoe-ved\//);
+        expect(src.after).toMatch(/^, \d{4}-\d{2}\.$/);
+        for (const rc of [...rowCells(ordered, r), { cell: r.group }]) {
+          const text = cellText(rc.cell, r.unit);
+          if (rc.cell.state === 'value') expect(text).toMatch(/^\d{1,3}\.\d%$/);
+          if (rc.cell.state !== 'hidden') expect(text.length).toBeGreaterThan(0);
+          for (const s of rc.cell.schools) {
+            const line = schoolLine(s, rc.cell);
+            expect(line).not.toMatch(/: 0$/);
+            expect(line).toMatch(/: (\d{1,3}\.\d%|withheld|not published|no figure \(the state's file counts 0 pupils\))$/);
+          }
+        }
+      }
+    }
+  });
+
+  it.skipIf(!existsSync(file))('the page and the CSV name the same other groups', () => {
+    let seen = 0;
+    for (const g of load().groups) {
+      const csv = compareCsv(g);
+      for (const r of g.rows) {
+        for (const s of r.shared) {
+          if (!s.cell.notes.includes('union_in_other_groups')) continue;
+          const page = noteText('union_in_other_groups', { label: s.label, span: s.members.length, other_groups: s.cell.other_groups ?? [] });
+          expect(csv).toContain(page.charAt(0).toLowerCase() + page.slice(1));
+          seen += 1;
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

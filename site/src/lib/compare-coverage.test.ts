@@ -11,6 +11,7 @@ import {
   schoolYearsText,
   coverageReport,
   comparisonFileYears,
+  datasetSections,
 } from './compare-coverage.ts';
 
 const empty: CompareCoverage = {
@@ -267,5 +268,59 @@ describe('real data', () => {
     const intro = coverageReport(real, new Map(), years).sections.find((s) => s.key === 'not_in_registry')!.intro!;
     expect(intro.startsWith('None of these schools has a count')).toBe(!anyShown);
     expect(real.not_in_registry.length).toBe(33);
+  });
+});
+
+describe('datasetSections (one section per stage 2 file)', () => {
+  const withSets: CompareCoverage = {
+    ...sample,
+    datasets: [
+      {
+        dataset: 'Chronic Absenteeism',
+        latest_file_year: 2026,
+        earlier_file_year: 2019,
+        schools_latest: 283,
+        withheld_latest: 68,
+        not_in_registry: [{ id: 'PS393', name: 'HARWOOD UNION MIDDLE UHS', years: [2018, 2019] }],
+      },
+      {
+        dataset: 'Student Information',
+        latest_file_year: 2026,
+        earlier_file_year: 2019,
+        schools_latest: 282,
+        withheld_latest: 2,
+        not_in_registry: [],
+      },
+    ],
+  };
+
+  it('heads each section with the dataset and gives the brief\'s sentence', () => {
+    const out = datasetSections(withSets);
+    expect(out.map((s) => s.heading)).toEqual(['Chronic Absenteeism', 'Student Information']);
+    expect(out[0]!.text).toBe('Latest year: 2025-26. Schools: 283. Schools with a hidden figure: 68.');
+    expect(out[1]!.text).toBe('Latest year: 2025-26. Schools: 282. Schools with a hidden figure: 2.');
+  });
+
+  it('carries the not-on-our-list table only when it has rows', () => {
+    const out = datasetSections(withSets);
+    expect(out[0]!.rows).toEqual([['PS393', 'HARWOOD UNION MIDDLE UHS', '2017-18, 2018-19']]);
+    expect(out[0]!.columns).toEqual(['School ID', 'School', 'School years in the state file']);
+    expect(out[1]!.rows).toEqual([]);
+    expect(new Set(out.map((s) => s.headingId)).size).toBe(2);
+  });
+
+  it('says so when the file gives a school no name, rather than printing "null"', () => {
+    const cov = { ...withSets, datasets: [{ ...withSets.datasets[0]!, not_in_registry: [{ id: 'PS028', name: 'null', years: [2004] }] }] };
+    expect(datasetSections(cov)[0]!.rows[0]![1]).toBe('No name in the file');
+  });
+
+  it('is empty when there are no stage 2 files', () => {
+    expect(datasetSections(empty)).toEqual([]);
+  });
+
+  it('never uses a banned claim word', () => {
+    for (const s of datasetSections(withSets)) {
+      for (const t of [s.heading, s.text, s.tableTitle, ...s.columns]) expect(t).not.toMatch(BANNED_CLAIM_WORDS);
+    }
   });
 });
