@@ -32,3 +32,24 @@ export interface Heading {
 }
 
 export type EarlierBasis = 'anchor' | 'earlier' | 'after_pandemic' | 'pandemic_year';
+
+/** One column of a group's comparison table: one roster line. `key` is `slugs[0]`. */
+export interface CompareMember {
+  readonly key: string;
+  readonly name: string;
+  readonly slugs: readonly string[];
+}
+
+export interface CommitteeForCompare {
+  readonly number: number;
+  readonly name: string;
+  readonly members: readonly (CompareMember & { readonly adm_as_published: number | null })[];
+  readonly tech_centers: readonly string[]; // names as written
+}
+
+/** A district run jointly by two or more roster members; it is on no roster itself. */
+export interface JointDistrict {
+  readonly operator: string;
+  readonly members: readonly string[];
+  readonly note: string;
+}
