@@ -1,0 +1,72 @@
+schema_version: "1.0"
+entity: school/stowe-middle-high-school
+fiscal_year: 2020
+# Research note (moved from a top-level `note`, which the schema does not allow):
+# Research folder for whether Stowe Middle/High School (AOE PS287, in the AOE Fall enrollment file
+# through file year 2020) was operated by the Stowe School District. Report-only; no registry change made.
+# Finding: Stowe School District operated it through June 30, 2019 (2017 Section 9 proposal), then ceased
+# all educational operations on July 1, 2019, when Lamoille South Unified Union School District became
+# operational (SBE Final Report and Articles of Agreement, Nov 2018). In school year 2019-20 (the last
+# year of PS287) the operator was therefore Lamoille South UUSD, not Stowe School District.
+# None of these documents contains the exact name "Stowe Middle/High School" next to an operator
+# sentence; the 2017 proposal names the school only in an enrollment table.
+artifacts:
+  - file: edu-EMUU-Stowe-Alternative-Structure-Proposal.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-EMUU-Stowe-Alternative-Structure-Proposal.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: vt:fetch (npm run vt:fetch)
+    sha256: 5bb4184f9380b004d313f8d752458584724a4ca5342512337da85722ab51f9c4
+    bytes: 5487486
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent session (npm run vt:fetch), for James Nadeau"
+    document_type: other  # recorded as: local-government-report
+    note: >-
+      "Lamoille South Supervisory Union Proposal for an Alternative Governance Structure", submitted by
+      Elmore-Morristown Unified Union School District and Stowe School District, dated November 30, 2017
+      (138 pp.). PDF page 20, Section 1 "Operating/Tuitioning Structures": "The Stowe School District (SSD)
+      operates three schools; Stowe Elementary School, Stowe Middle School, and Stowe High School."
+      PDF page 24 enrollment table lists "Stowe Middle/High School" under the same district.
+  - file: sbe-final-report-and-order-default-articles-lamoille-south.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/sbe-final-report-and-order-default-articles-lamoille-south.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: vt:fetch (npm run vt:fetch)
+    sha256: f641207e77f3bc083361d2db4db287dd1f5144eb2b7c9356e1758590699c0efb
+    bytes: 700760
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent session (npm run vt:fetch), for James Nadeau"
+    document_type: other  # recorded as: state-board-order
+    note: >-
+      Vermont State Board of Education, "The Lamoille South Unified Union School District Articles of
+      Agreement", issued November 30, 2018. Article 13.A (PDF page 10 of 12): "shall cease all educational
+      operations on July 1, 2019 and shall remain in existence after that date for no more than six months"
+      (the Forming Districts = Elmore-Morristown UUSD and Stowe School District). CONTRADICTS the claim for
+      school year 2019-20.
+  - file: sbe-act46-final-report-order-statewide-school-district-merger-decisions.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/sbe-act46-final-report-order-statewide-school-district-merger-decisions.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: vt:fetch (npm run vt:fetch)
+    sha256: 8c9822dc75aa65f77ff18761dc768f21a7b80909c3d810dd6fee6ae3bcad2c9e
+    bytes: 1146595
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent session (npm run vt:fetch), for James Nadeau"
+    document_type: other  # recorded as: state-board-order
+    note: >-
+      SBE Final Report of Decisions and Order on Statewide School District Merger Decisions (Act 46 Secs.
+      8(b) and 10), dated November 28, 2018, issued November 30, 2018. Order item 6 (page 31-32 of 38)
+      designates the Lamoille South UUSD, "Is designated as a supervisory district pursuant to 16 V.S.A.
+      § 261(c), effective July 1, 2019" and "Shall supplant the Elmore-Morristown Unified Union School
+      District and the Stowe School District".
+  - file: Report_to_SBE_from_Lamoille_South_Unified_Union_School_District_and_Stowe_School_District_on_proposed_Organizational_Structure.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/Report%20to%20SBE%20from%20Lamoille%20South%20Unified%20Union%20School%20District%20and%20Stowe%20School%20District%20on%20proposed%20Organizational%20Structure.pdf
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch  # recorded as: vt:fetch (npm run vt:fetch)
+    sha256: aa06c080313f3679f3d9b1211c42557dd34a45d809f60144a2e0bfa3d27738f0
+    bytes: 293670
+    media_type: application/pdf
+    retrieved_by: "Claude Code subagent session (npm run vt:fetch), for James Nadeau"
+    document_type: other  # recorded as: local-government-report
+    note: >-
+      "Proposed Organizational Structure" report to the State Board from Lamoille South UUSD and Stowe
+      School District, for the SBE meeting of July 20, 2022. States the (future, post-2023) Stowe School
+      District "will oversee operations of Stowe Elementary, Stowe Middle, and Stowe High School." Does not
+      speak to 2019-20; shows the Stowe district re-forms only on July 1, 2023. Context only.

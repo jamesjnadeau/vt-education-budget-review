@@ -1,0 +1,7 @@
+# A joint district is on no committee list, but the districts that share it are.
+# Its school is shown once across those members' columns and counted once.
+schema_version: "1.0"
+joint_districts:
+  - operator: sd/jay-westfield-joint-elementary
+    members: [town/jay, town/westfield]
+    note: "Jay/Westfield Joint Elementary School. Both districts are on committee 12."

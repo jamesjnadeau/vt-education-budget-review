@@ -67,7 +67,7 @@
       "successor": null,
       "successor_basis": null,
       "supervisory_union": null,
-      "operated_by": null,
+      "operated_by": "ud/addison-northwest-54",
       "reporting_only": false,
       "member_towns": [],
       "grades": [
@@ -93,7 +93,17 @@
       "municipality_basis": "unknown",
       "geocode_precision": "unknown",
       "school_type": "public",
-      "manual_overrides": [],
+      "aoe_published": {
+        "operated_by": null
+      },
+      "manual_overrides": [
+        {
+          "field": "operated_by",
+          "reason": "Corrected against AOE's published value. Addison Independent, \"2019: A year in review\", December 26, 2019 (https://www.addisonindependent.com/2019/12/26/2019-a-year-in-review/), retrieved 2026-12-09: \"School news of a different sort emerged in the Addison Northwest School District, where the board of directors, anticipating the need for nearly $1 million in cost-cutting for the coming year, announced a proposal to close two of the district’s three elementary schools — Addison Central School and Ferrisburgh Central School.\"",
+          "set_by": "James Nadeau",
+          "set_date": "2026-12-09"
+        }
+      ],
       "notes": null
     },
     {
@@ -1251,7 +1261,7 @@
       "successor": null,
       "successor_basis": null,
       "supervisory_union": null,
-      "operated_by": null,
+      "operated_by": "ud/ludlow-mt-holly-83",
       "reporting_only": false,
       "member_towns": [],
       "grades": [
@@ -1276,7 +1286,17 @@
       "municipality_basis": "unknown",
       "geocode_precision": "unknown",
       "school_type": "public",
-      "manual_overrides": [],
+      "aoe_published": {
+        "operated_by": null
+      },
+      "manual_overrides": [
+        {
+          "field": "operated_by",
+          "reason": "Corrected against AOE's published value. Vermont State Board of Education, meeting of October 18, 2017, Item P-2 (Two Rivers Supervisory Union): Ludlow-Mount Holly merger study report and Articles of Agreement, Article 3 (PDF page 26 of 35) (https://education.vermont.gov/sites/aoe/files/documents/edu-state-board-item-101817-p2.pdf), retrieved 2026-12-09: \"The New Unified Union District will also operate Black River Union High School until no later than June 30, 2020.\"",
+          "set_by": "James Nadeau",
+          "set_date": "2026-12-09"
+        }
+      ],
       "notes": null
     },
     {

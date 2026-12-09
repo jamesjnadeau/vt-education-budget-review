@@ -1,0 +1,373 @@
+---
+import Base from '../../../layouts/Base.astro';
+import GlossaryLink from '../../../components/GlossaryLink.astro';
+import compareDoc from '../../../generated/group-compare.json';
+import type { GroupCompare, GroupCompareDoc } from '../../../../../tools/src/compare/types.ts';
+import {
+  PAGE_WORDS,
+  cellText,
+  cellYear,
+  figuresWithoutSource,
+  noteText,
+  orderColumns,
+  rowCells,
+  rowLabel,
+  rowNote,
+  rowSourceLine,
+  schoolsTitle,
+  sourceList,
+} from '../../../lib/compare.ts';
+
+// One page per group in group-compare.json (the merger committees), and only those.
+export function getStaticPaths() {
+  const doc = compareDoc as unknown as GroupCompareDoc;
+  return doc.groups.map((group) => ({ params: { number: String(group.number) }, props: { group } }));
+}
+
+const { group } = Astro.props as { group: GroupCompare };
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const ordered = orderColumns(group.members, group.rows);
+
+// The group column is drawn for every row or for none. A group with one district has no total.
+const hiddenRows = group.rows.filter((r) => r.group.state === 'hidden').length;
+if (hiddenRows !== 0 && hiddenRows !== group.rows.length) {
+  throw new Error(`compare page for group ${group.number}: the group total is hidden on some rows but not all`);
+}
+const groupHidden = hiddenRows === group.rows.length;
+const columnCount = 1 + ordered.length + (groupHidden ? 0 : 1);
+
+// A figure with no source stops the build. The page never shows a number it cannot name a source for.
+const unsourced = group.rows.flatMap((r) => figuresWithoutSource(ordered, r));
+if (unsourced.length > 0) {
+  throw new Error(`compare page for group ${group.number}: figures with no source: ${unsourced.join('; ')}`);
+}
+
+const isFigure = (state: string) => state === 'value' || state === 'range';
+
+const tables = group.headings
+  .map((heading) => ({
+    heading,
+    rows: group.rows
+      .filter((r) => r.heading === heading.id)
+      .map((row) => ({
+        row,
+        label: rowLabel(row),
+        note: rowNote(row),
+        cells: rowCells(ordered, row),
+        sourceLine: rowSourceLine(row),
+        sources: sourceList(ordered, row),
+      })),
+  }))
+  .filter((t) => t.rows.length > 0);
+
+const title = `${group.name}: compare districts | Vermont School Budgets`;
+const description = `Numbers for the districts in ${group.name}, side by side. Every number says where it comes from.`;
+const fmt = (n: number) => n.toLocaleString('en-US');
+---
+
+<Base title={title} description={description}>
+  <div class="compare-page">
+    <p class="compare-back" style="margin-bottom:.5rem">
+      <a href={`${base}/groupings/${group.number}/`}>← Back to {group.name}</a>
+    </p>
+    <h1>{group.name}: compare its districts</h1>
+    <p class="lede">{PAGE_WORDS.lede}</p>
+
+    <div class="compare-not">
+      <h2>{PAGE_WORDS.notBox.heading}</h2>
+      <p>{PAGE_WORDS.notBox.text}</p>
+    </div>
+
+    <p class="compare-small">
+      {PAGE_WORDS.stateNumbers.before}<a href={PAGE_WORDS.stateNumbers.href}>{PAGE_WORDS.stateNumbers.link}</a>{PAGE_WORDS.stateNumbers.after}
+    </p>
+
+    <p class="compare-actions">
+      <button type="button" id="compare-print">{PAGE_WORDS.print}</button>
+      <a class="compare-csv" href={`${base}/data/groupings/${group.number}-compare.csv`} download>{PAGE_WORDS.download}</a>
+    </p>
+
+    {
+      tables.map((t, tableIndex) => (
+        <>
+          <div class="compare-scroll" style="overflow-x:auto">
+            <table class="compare-table">
+              <caption>
+                <span class="cap-inner">
+                  <span class="cap-main">{t.heading.label}</span>
+                  {t.heading.state_term && (
+                    <small class="cap-term">{PAGE_WORDS.stateTerm(t.heading.state_term)}</small>
+                  )}
+                </span>
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col" class="first-col">{PAGE_WORDS.firstColumn}</th>
+                  {ordered.map((m) => <th scope="col" class="member-col">{m.name}</th>)}
+                  {!groupHidden && <th scope="col" class="member-col group-col">{PAGE_WORDS.wholeGroup}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {t.rows.map((r) => (
+                  <>
+                    <tr>
+                      <th scope="row" class="first-col">
+                        <span class="row-label">{r.label}</span>
+                        {r.note && <small class="row-note">{r.note}</small>}
+                      </th>
+                      {r.cells.map((c) => (
+                        <td colspan={c.span} class:list={[{ muted: !isFigure(c.cell.state), shared: c.kind === 'shared' }]}>
+                          {c.kind === 'shared' && <span class="school-name">{c.label}</span>}
+                          <span class="figure">{cellText(c.cell, r.row.unit)}</span>
+                          {cellYear(c.cell, r.row) && <small class="cell-year">{cellYear(c.cell, r.row)}</small>}
+                          {c.cell.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
+                          {c.kind === 'member' && c.cell.schools.length > 0 && (
+                            <details class="schools">
+                              <summary>{schoolsTitle(c.cell)}</summary>
+                              <ul>
+                                {c.cell.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
+                              </ul>
+                            </details>
+                          )}
+                        </td>
+                      ))}
+                      {!groupHidden && (
+                        <td class:list={['group-col', { muted: !isFigure(r.row.group.state) }]}>
+                          <span class="figure">{cellText(r.row.group, r.row.unit)}</span>
+                          {cellYear(r.row.group, r.row) && <small class="cell-year">{cellYear(r.row.group, r.row)}</small>}
+                          {r.row.group.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
+                          {r.row.group.schools.length > 0 && (
+                            <details class="schools">
+                              <summary>{schoolsTitle(r.row.group)}</summary>
+                              <ul>
+                                {r.row.group.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
+                              </ul>
+                            </details>
+                          )}
+                        </td>
+                      )}
+                    </tr>
+                    {(r.sourceLine || (r.sources && r.sources.length > 0)) && (
+                      <tr class="source-row">
+                        <td colspan={columnCount}>
+                          <div class="source-hold">
+                            {r.sourceLine && <p class="source-line">{r.sourceLine}</p>}
+                            {r.sources && r.sources.length > 0 && (
+                              <details class="source-list">
+                                <summary>{PAGE_WORDS.sourceListTitle}</summary>
+                                <ul>{r.sources.map((line) => <li>{line}</li>)}</ul>
+                              </details>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {tableIndex === 0 && (
+            <p class="compare-small">
+              {PAGE_WORDS.pupilsLiveHere.before}<GlossaryLink term="adm">{PAGE_WORDS.pupilsLiveHere.link}</GlossaryLink>{PAGE_WORDS.pupilsLiveHere.after}
+            </p>
+          )}
+        </>
+      ))
+    }
+
+    {groupHidden && <p class="compare-small">{PAGE_WORDS.oneDistrict}</p>}
+    {group.tech_centers.length > 0 && <p class="compare-small">{PAGE_WORDS.techCenter(group.tech_centers)}</p>}
+  </div>
+</Base>
+
+<script>
+  // Print button. Open every "details" first so a printed page shows what a reader can click open.
+  const opened: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    document.querySelectorAll<HTMLDetailsElement>('.compare-page details').forEach((d) => {
+      if (!d.open) {
+        d.open = true;
+        opened.push(d);
+      }
+    });
+  });
+  window.addEventListener('afterprint', () => {
+    while (opened.length > 0) opened.pop()!.open = false;
+  });
+  document.getElementById('compare-print')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .compare-not {
+    border-left: 6px solid var(--gold);
+    background: var(--gold-soft);
+    padding: 0.8rem 1.1rem;
+    margin: 1rem 0;
+    max-width: var(--measure);
+  }
+  .compare-not h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.05rem;
+  }
+  .compare-not p {
+    margin: 0;
+  }
+  .compare-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 1rem 0 1.5rem;
+  }
+  .compare-scroll {
+    margin: 0 0 0.5rem;
+    max-width: 100%;
+  }
+  .compare-table {
+    width: max-content;
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .compare-table caption {
+    text-align: left;
+    caption-side: top;
+    padding: 1rem 0 0.5rem;
+  }
+  .cap-inner {
+    position: sticky;
+    left: 0;
+    display: inline-block;
+    max-width: calc(100vw - 2.5rem);
+  }
+  .cap-main {
+    display: block;
+    font-family: var(--serif);
+    font-size: 1.3rem;
+    font-weight: 700;
+  }
+  .cap-term,
+  .row-note,
+  .cell-year,
+  .cell-note {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .cap-term {
+    margin-top: 0.15rem;
+  }
+  .first-col {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background: var(--bg);
+    width: 9.5rem;
+    min-width: 9.5rem;
+    max-width: 9.5rem;
+    border-right: 1px solid var(--border);
+  }
+  .member-col {
+    min-width: 8.5rem;
+    max-width: 14rem;
+  }
+  .group-col {
+    background: var(--accent-soft);
+    border-left: 1px solid var(--accent-soft-border);
+  }
+  .row-label {
+    display: block;
+    font-weight: 600;
+  }
+  .figure {
+    display: block;
+    font-variant-numeric: tabular-nums;
+  }
+  .muted .figure {
+    color: var(--text-muted);
+    font-size: 0.88rem;
+  }
+  .school-name {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+  }
+  td.shared {
+    background: var(--surface-tint);
+  }
+  .schools {
+    margin-top: 0.3rem;
+    font-size: 0.85rem;
+  }
+  .schools ul,
+  .source-list ul {
+    margin: 0.3rem 0 0;
+    padding-left: 1.1rem;
+  }
+  .source-row td {
+    padding-top: 0;
+  }
+  .source-hold {
+    position: sticky;
+    left: 0;
+    max-width: min(46rem, calc(100vw - 2.5rem));
+  }
+  .source-line {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0.2rem 0 0.4rem;
+  }
+  .source-list {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin: 0.2rem 0 0.4rem;
+  }
+  .compare-small {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    max-width: var(--measure);
+  }
+
+  @media print {
+    :global(.site-header),
+    :global(.site-nav),
+    :global(.skip-link),
+    :global(.suggest-edit),
+    .compare-back,
+    .compare-actions {
+      display: none !important;
+    }
+    .compare-scroll {
+      overflow: visible !important;
+    }
+    .compare-table {
+      width: 100%;
+      min-width: 0;
+      font-size: 0.8rem;
+      break-inside: avoid;
+    }
+    .compare-scroll {
+      break-inside: avoid;
+    }
+    .first-col,
+    .cap-inner,
+    .source-hold {
+      position: static;
+    }
+    .member-col {
+      min-width: 0;
+      max-width: none;
+    }
+    .compare-page details > :not(summary) {
+      display: block;
+    }
+    .compare-not {
+      break-inside: avoid;
+      border: 2px solid #000;
+      background: #fff;
+    }
+  }
+</style>

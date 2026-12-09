@@ -1,0 +1,97 @@
+/**
+ * One long-format CSV per group: a line for every member cell, every shared cell
+ * and every group cell. Design: docs/superpowers/specs/2026-12-08-group-comparison-page-design.md.
+ *
+ * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
+ * marker such as '(sum of the districts shown)' is written as it is. The note column
+ * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
+ * `varies_by_town` note is not repeated there: the range_reason column says it.
+ */
+
+import type { CellNote, CompareCell, CompareRow, GroupCompare, ReasonCode } from './types.ts';
+
+export const COMPARE_CSV_HEADER = [
+  'measure',
+  'member',
+  'value',
+  'value_low',
+  'value_high',
+  'range_reason',
+  'cell_state',
+  'school_year',
+  'source_file',
+  'file_sha256',
+  'note',
+] as const;
+
+const NOTE_WORDS: Partial<Record<CellNote, string>> = {
+  may_leave_out_closed_schools: 'may leave out closed schools',
+  shared_school: 'shared school',
+  includes_school_without_district: 'includes a school with no district yet',
+};
+
+/**
+ * Plain words for why a cell has no figure ("no blank without a reason"). One entry for every
+ * ReasonCode: the Record type makes the compiler name any code added without one.
+ */
+export const REASON_WORDS: Record<NonNullable<ReasonCode>, string> = {
+  part_missing: 'one or more parts have no figure',
+  mixed_years: 'the parts are from different years',
+  no_town_list: 'we do not have a list of towns for this district yet',
+  town_without_rate: "we could not match every town here to the state's table",
+  one_member: 'this group has only one district',
+  two_records_one_figure: 'this district has two records and only one has a figure',
+};
+
+/** Quote a field that holds a comma, a quote, a newline or a carriage return; double its quotes. */
+function field(text: string): string {
+  return /[",\n\r]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+}
+
+const num = (n: number | null): string => (n === null ? '' : String(n));
+
+function line(row: CompareRow, member: string, cell: CompareCell, sharing: readonly string[] = []): string {
+  const source = cell.source ?? row.source;
+  const isRange = cell.state === 'range';
+  const words = cell.notes.map((n) => NOTE_WORDS[n]).filter((w): w is string => w !== undefined);
+  // A cell with no figure says why, after any other notes. A figure or range needs no reason.
+  if (!isRange && cell.state !== 'value' && cell.reason !== null) words.push(REASON_WORDS[cell.reason]);
+  // A member under a shared cell has no school of its own on this line: the school is on the combined line.
+  words.push(...sharing);
+  const note = words.join('; ');
+  return [
+    row.label,
+    member,
+    cell.state === 'value' ? num(cell.value) : '',
+    isRange ? num(cell.low) : '',
+    isRange ? num(cell.high) : '',
+    isRange ? 'varies by town' : '',
+    cell.state,
+    cell.year ?? '',
+    source?.file ?? '',
+    source?.sha256 ?? '',
+    note,
+  ]
+    .map(field)
+    .join(',');
+}
+
+export function compareCsv(group: GroupCompare): string {
+  const names = new Map(group.members.map((m) => [m.key, m.name]));
+  const nameOf = (key: string): string => names.get(key) ?? key;
+  const out: string[] = [COMPARE_CSV_HEADER.join(',')];
+  for (const row of group.rows) {
+    // Member order is the page's column order; cells are keyed by member key.
+    for (const m of group.members) {
+      const cell = row.cells[m.key];
+      if (!cell) throw new Error(`compare CSV: group ${group.number}, measure "${row.label}": ${m.name} has no cell`);
+      const sharing = row.shared
+        .filter((s) => s.members.includes(m.key))
+        .map((s) => `shares a school with ${s.members.filter((k) => k !== m.key).map(nameOf).join(' + ')}; see the combined line`);
+      out.push(line(row, m.name, cell, sharing));
+    }
+    for (const s of row.shared) out.push(line(row, s.members.map(nameOf).join(' + '), s.cell));
+    out.push(line(row, 'Whole group', row.group));
+  }
+  return out.join('\n') + '\n';
+}
