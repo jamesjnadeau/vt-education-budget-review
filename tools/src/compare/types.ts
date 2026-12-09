@@ -101,6 +101,11 @@ export interface CompareCell {
   readonly year: string | null;
   /** For enrollment cells; [] otherwise. */
   readonly schools: readonly SchoolRef[];
+  /**
+   * The source of this one figure. When set it overrides the row's `source`; read
+   * `cell.source ?? row.source`. Spending cells set it (each member's figure comes from its own file).
+   */
+  readonly source?: SourceRef | null;
 }
 
 export interface CompareRow {

@@ -10,7 +10,9 @@
  *  - A member with two registry records (West River, Lamoille North) gets a spending figure
  *    only when both records have one, in the same fiscal year. Otherwise the cell is
  *    `not_loaded` / `two_records_one_figure`: never half a total.
+ *    Two figures from different fiscal years are `not_totaled` / `mixed_years`.
  *  - A group's spending is a sum only when every member has a figure in one fiscal year.
+ *  - Each spending figure carries its own source file (`cell.source`); the row has none.
  *  - A member's tax cell is a range over its towns, matched to the tax table with
  *    `normalizeTown` alone (no alias table). One town with no rate makes the whole cell
  *    `not_published`, so a low-to-high is never built from the towns that do have one.
@@ -132,27 +134,76 @@ function enrollmentRow(
 
 // ------------------------------------------------------------ money rows
 
+const SUM_SOURCE: SourceRef = {
+  file: '(sum of the districts shown)',
+  sha256: null,
+  label: 'Sum of the district figures shown above',
+};
+
+interface SpendingFigure {
+  readonly value: number;
+  readonly fy: number;
+  readonly basis: 'budget' | 'aoe_edspend';
+  readonly file: string;
+}
+
+/**
+ * Where one spending figure came from. An AOE-stated figure is in the AOE file for its
+ * fiscal year; a budget figure is in the budget record the figure was read from. Neither
+ * file's own hash is recorded in the repo (the hashes are of the PDF or workbook behind it),
+ * so `sha256` is null. A budget figure with no file path stops the build: no figure
+ * without its source.
+ */
+function figureOf(member: CompareMember, slug: string, b: GroupingBudgets['members'][number] | undefined): SpendingFigure | null {
+  const budget = b?.budget ?? null;
+  if (!budget || budget.education_spending === null) return null;
+  const fy = budget.fiscal_year;
+  if (b!.spending_basis === 'aoe_edspend') {
+    return { value: budget.education_spending, fy, basis: 'aoe_edspend', file: `warehouse/aoe-edspend/fy${fy}.yaml` };
+  }
+  if (!budget.file) {
+    throw new Error(`compare: ${member.name} (${slug}) has an education spending figure for FY${fy} but no budget file path to cite`);
+  }
+  return { value: budget.education_spending, fy, basis: 'budget', file: budget.file };
+}
+
+function spendingSource(member: CompareMember, figures: readonly SpendingFigure[]): SourceRef {
+  const first = figures[0]!;
+  const fy = first.fy;
+  const two = figures.length > 1;
+  const bases = new Set(figures.map((f) => f.basis));
+  let label: string;
+  if (bases.size > 1) label = `${member.name} budget and state figures, FY${fy} (two records added)`;
+  else if (first.basis === 'aoe_edspend')
+    label = `State education spending figures, FY${fy} (Agency of Education${two ? '; two records added' : ''})`;
+  else label = two ? `${member.name} budgets, FY${fy} (two records added)` : `${member.name} budget, FY${fy}`;
+  return { file: first.file, sha256: null, label };
+}
+
 /** A member's spending: the sum over its records, only when every record has a figure in one fiscal year. */
 function spendingCell(member: CompareMember, budgets: GroupingBudgets | undefined): CompareCell {
-  const figures = member.slugs.map((slug) => {
-    const b = budgets?.members.find((m) => m.slug === slug)?.budget ?? null;
-    return b && b.education_spending !== null ? { value: b.education_spending, fy: b.fiscal_year } : null;
-  });
-  const have = figures.filter((f): f is { value: number; fy: number } => f !== null);
+  const all = member.slugs.map((slug) =>
+    figureOf(member, slug, budgets?.members.find((m) => m.slug === slug)),
+  );
+  const have = all.filter((f): f is SpendingFigure => f !== null);
   if (have.length === 0) return cell('not_loaded');
-  const sameYear = have.every((f) => f.fy === have[0]!.fy);
-  if (have.length < figures.length || !sameYear) {
-    // A two-record member with one figure, or two figures from different years: never a half sum.
-    return cell('not_loaded', { reason: 'two_records_one_figure' });
-  }
-  return cell('value', { value: sum(have.map((f) => f.value)), year: `FY${have[0]!.fy}` });
+  // A two-record member with a figure missing: never a half sum.
+  if (have.length < all.length) return cell('not_loaded', { reason: 'two_records_one_figure' });
+  // Both records have a figure, but not for the same year: no honest sum either.
+  if (!have.every((f) => f.fy === have[0]!.fy)) return cell('not_totaled', { reason: 'mixed_years' });
+  return cell('value', {
+    value: sum(have.map((f) => f.value)),
+    year: `FY${have[0]!.fy}`,
+    source: spendingSource(member, have),
+  });
 }
 
 function spendingGroup(cells: readonly CompareCell[]): CompareCell {
   if (cells.some((c) => c.state !== 'value')) return notTotaled('part_missing', null);
   const years = new Set(cells.map((c) => c.year));
   if (years.size > 1) return notTotaled('mixed_years', null);
-  return cell('value', { value: sum(cells.map((c) => c.value!)), year: cells[0]!.year });
+  // A total is worked out from the member figures above, so its source says so.
+  return cell('value', { value: sum(cells.map((c) => c.value!)), year: cells[0]!.year, source: SUM_SOURCE });
 }
 
 /** A member's town names: the town itself, or the towns of a district. Null when there is no list. */
@@ -230,12 +281,6 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
     sha256: inputs.taxRates.sha256,
     label: `Vermont Tax Department education tax rates table, FY${inputs.taxRates.fiscal_year}`,
   };
-  const spendingSource: SourceRef = {
-    file: 'warehouse/',
-    sha256: null,
-    label: 'District budget records, or the education spending AOE states for the district (Data Request #853). Each figure shows its own year.',
-  };
-
   const earlier = (def: CompareRowDef) => pickEarlierYear(enrollment.years, def.timing!, latest);
 
   const groups: GroupCompare[] = committees.map((committee) => {
@@ -286,7 +331,8 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
           const cells: Record<string, CompareCell> = {};
           for (const m of committee.members) cells[m.key] = spendingCell(m, budgets);
           const group = hidden ? hiddenCell() : spendingGroup(Object.values(cells));
-          return { ...base, source: spendingSource, cells, group };
+          // Each member figure (and the sum) carries its own source, so the row has none.
+          return { ...base, source: null, cells, group };
         }
 
         case 'homestead_rate': {

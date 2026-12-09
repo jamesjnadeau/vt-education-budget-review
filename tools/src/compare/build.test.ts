@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
@@ -14,7 +14,7 @@ import {
   type GroupingBudgetMember,
   type GroupingBudgets,
 } from '../grouping-budgets.ts';
-import { PATHS, rel } from '../paths.ts';
+import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import type { Registry, RegistryEntity } from '../registry/types.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
@@ -182,15 +182,26 @@ const defs: { headings: Heading[]; rows: CompareRowDef[] } = {
 };
 
 // Spending: slug -> [fiscal year, figure]. A slug left out has no budget at all.
-type Fig = readonly [number, number | null];
+// A third element 'aoe' means the figure is the one AOE states (no budget file); 'nofile' is a
+// budget figure whose record has no file path (an old input).
+type Fig = readonly [number, number | null, ('aoe' | 'nofile')?];
+const budgetFile = (slug: string, fy: number): string => `warehouse/${slug.replace('/', '-')}/fy${fy}-approved.yaml`;
 const budgetMember = (slug: string, fig: Fig | undefined): GroupingBudgetMember => ({
   slug,
   name_as_written: null,
-  budget: fig ? { entity: slug, fiscal_year: fig[0], education_spending: fig[1], source: 'test' } : null,
+  budget: fig
+    ? {
+        entity: slug,
+        fiscal_year: fig[0],
+        education_spending: fig[1],
+        source: 'test',
+        ...(fig[2] === undefined ? { file: budgetFile(slug, fig[0]) } : {}),
+      }
+    : null,
   resolution: fig ? 'direct' : 'missing',
   fiscal_year: fig ? fig[0] : null,
   status: fig ? 'approved' : null,
-  spending_basis: fig && fig[1] !== null ? 'budget' : null,
+  spending_basis: fig && fig[1] !== null ? (fig[2] === 'aoe' ? 'aoe_edspend' : 'budget') : null,
   pupils: null,
 });
 const budgetsOf = (figs: Record<string, Fig | undefined>): GroupingBudgets[] =>
@@ -400,7 +411,7 @@ describe('buildGroupCompare', () => {
 
   it('education_spending: the member figure and its own year, "FY2026" or "FY2027"; null spending is not_loaded', () => {
     const r = rowOf(doc, 1, 'education_spending');
-    expect(r.source).not.toBeNull();
+    expect(r.source).toBeNull(); // each figure carries its own source
     expect(r.cells['town/x']).toMatchObject({ state: 'value', value: 1000, year: 'FY2026', schools: [] });
     expect(cellOf(doc, 2, 'education_spending', 'town/v')).toMatchObject({ state: 'value', value: 500, year: 'FY2027' });
 
@@ -414,7 +425,7 @@ describe('buildGroupCompare', () => {
     expect(cellOf(missingGroup, 1, 'education_spending', 'town/x').state).toBe('not_loaded');
   });
 
-  it('education_spending: a two-record member with one figure missing is not_loaded with reason two_records_one_figure, never a half sum', () => {
+  it('education_spending: a two-record member with one figure missing is not_loaded with reason two_records_one_figure, never a half sum; two figures from different years are not_totaled with reason mixed_years', () => {
     const p = cellOf(doc, 1, 'education_spending', 'ud/p-a'); // p-a has 300, p-b has none
     expect(p).toMatchObject({ state: 'not_loaded', value: null, low: null, high: null, reason: 'two_records_one_figure' });
     // The other way round, too.
@@ -423,12 +434,56 @@ describe('buildGroupCompare', () => {
     // Both figures, same year: the sum.
     const both = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-b': [2026, 400] }) }).doc;
     expect(cellOf(both, 1, 'education_spending', 'ud/p-a')).toMatchObject({ state: 'value', value: 700, year: 'FY2026', reason: null });
-    // Both figures, different fiscal years: no honest sum, so the same answer.
+    // Both figures, different fiscal years: no honest sum. Both figures exist, so it is not a missing figure.
     const diff = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-b': [2027, 400] }) }).doc;
-    expect(cellOf(diff, 1, 'education_spending', 'ud/p-a')).toMatchObject({ state: 'not_loaded', value: null, reason: 'two_records_one_figure' });
+    expect(cellOf(diff, 1, 'education_spending', 'ud/p-a')).toMatchObject({
+      state: 'not_totaled',
+      value: null,
+      low: null,
+      high: null,
+      reason: 'mixed_years',
+    });
+    expect(cellOf(diff, 1, 'education_spending', 'ud/p-a').source ?? null).toBeNull();
     // Neither has a figure: not_loaded, and no reason to give.
     const neither = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-a': [2026, null] }) }).doc;
     expect(cellOf(neither, 1, 'education_spending', 'ud/p-a')).toMatchObject({ state: 'not_loaded', reason: null });
+  });
+
+  it('education_spending: each member figure carries the file it came from, with a plain label', () => {
+    const x = cellOf(doc, 1, 'education_spending', 'town/x');
+    expect(x.source).toEqual({ file: 'warehouse/town-x/fy2026-approved.yaml', sha256: null, label: 'X District budget, FY2026' });
+    // An AOE-stated figure names the AOE file for its own fiscal year.
+    const aoe = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'town/y': [2026, 2000, 'aoe'] }) }).doc;
+    expect(cellOf(aoe, 1, 'education_spending', 'town/y').source).toEqual({
+      file: 'warehouse/aoe-edspend/fy2026.yaml',
+      sha256: null,
+      label: 'State education spending figures, FY2026 (Agency of Education)',
+    });
+    // No label uses the request number.
+    expect(JSON.stringify(aoe)).not.toMatch(/Data Request|#853/);
+    // A two-record member adds two records: it names the first file and says so.
+    const two = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-b': [2026, 400] }) }).doc;
+    expect(cellOf(two, 1, 'education_spending', 'ud/p-a')).toMatchObject({
+      value: 700,
+      source: { file: 'warehouse/ud-p-a/fy2026-approved.yaml', sha256: null, label: 'P District budgets, FY2026 (two records added)' },
+    });
+    // Cells with no figure carry no source.
+    expect(cellOf(doc, 1, 'education_spending', 'ud/p-a').source ?? null).toBeNull();
+    expect(cellOf(doc, 1, 'pupils_live_here', 'town/x').source ?? null).toBeNull();
+  });
+
+  it('education_spending: a figure whose budget has no file path stops the build, naming the member', () => {
+    expect(() => compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'town/x': [2026, 1000, 'nofile'] }) })).toThrow(/town\/x/);
+  });
+
+  it('education_spending: the group total says it is a sum of the members shown; the row has no single source', () => {
+    const same = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-b': [2026, 400] }) }).doc;
+    const g = rowOf(same, 1, 'education_spending').group;
+    expect(g).toMatchObject({ state: 'value', value: 3700 });
+    expect(g.source).toEqual({ file: '(sum of the districts shown)', sha256: null, label: 'Sum of the district figures shown above' });
+    expect(rowOf(same, 1, 'education_spending').source).toBeNull();
+    // A group that is not totaled has no source.
+    expect(rowOf(doc, 1, 'education_spending').group.source ?? null).toBeNull();
   });
 
   it('education_spending: group is the sum when every member has a figure for the same fiscal year; otherwise not_totaled with part_missing or mixed_years', () => {
@@ -543,7 +598,7 @@ describe('buildGroupCompare', () => {
     for (const r of groupOf(doc, 1).rows) expect(r.group.state).not.toBe('hidden');
   });
 
-  it('every value or range cell has a non-null row.source and year', () => {
+  it('every value or range cell has a non-null source (its own, else the row\'s) and year', () => {
     let seen = 0;
     for (const g of doc.groups)
       for (const r of g.rows) {
@@ -551,7 +606,7 @@ describe('buildGroupCompare', () => {
         for (const c of cells)
           if (c.state === 'value' || c.state === 'range') {
             seen++;
-            expect(r.source, `${g.number}/${r.id} source`).not.toBeNull();
+            expect(c.source ?? r.source, `${g.number}/${r.id} source`).not.toBeNull();
             expect(c.year, `${g.number}/${r.id} year`).not.toBeNull();
           }
       }
@@ -614,7 +669,8 @@ describe('real data', () => {
     .filter((file) => isBudgetRecordPath(rel(file)))
     .map((file) => {
       const text = readFileSync(file, 'utf8');
-      return (file.endsWith('.json') ? JSON.parse(text) : parseYaml(text)) as BudgetInput;
+      // build-data.ts adds `_file` the same way.
+      return { ...(file.endsWith('.json') ? JSON.parse(text) : parseYaml(text)), _file: rel(file) } as BudgetInput;
     });
   const edspend = walkFiles(join(PATHS.warehouse, 'aoe-edspend'), (n) => /^fy\d{4}\.yaml$/.test(n)).map(
     (file) => parseYaml(readFileSync(file, 'utf8')) as EdspendRecord,
@@ -668,27 +724,50 @@ describe('real data', () => {
     expect(r.group.value).toBe(3124);
   });
 
-  it('every value or range cell has a row source and a year', () => {
+  it('every value or range cell has a source (its own, else the row\'s) and a year', () => {
     for (const g of doc.groups)
       for (const r of g.rows)
         for (const c of [...Object.values(r.cells), r.group, ...r.shared.map((s) => s.cell)])
           if (c.state === 'value' || c.state === 'range') {
-            expect(r.source, `${g.number}/${r.id}`).not.toBeNull();
+            expect(c.source ?? r.source, `${g.number}/${r.id}`).not.toBeNull();
             expect(c.year, `${g.number}/${r.id}`).not.toBeNull();
           }
   });
 
-  it('spending: every figure carries its own fiscal year; mixed-year groups are not totaled', () => {
+  it('spending: every member figure names a real file on disk, never a directory', () => {
+    let n = 0;
+    for (const g of doc.groups)
+      for (const [key, c] of Object.entries(rowOf(doc, g.number, 'education_spending').cells)) {
+        if (c.state !== 'value') continue;
+        n++;
+        const src = c.source ?? rowOf(doc, g.number, 'education_spending').source;
+        expect(src, `${g.number}/${key}`).not.toBeNull();
+        const path = join(REPO_ROOT, src!.file);
+        expect(src!.file.endsWith('/'), src!.file).toBe(false);
+        expect(existsSync(path) && statSync(path).isFile(), src!.file).toBe(true);
+        expect(src!.label).not.toMatch(/Data Request|#853/);
+        expect(src!.label).toContain(c.year!);
+      }
+    expect(n).toBeGreaterThan(80);
+  });
+
+  it('spending: figures are a mix of FY2025, FY2026 and FY2027, each with its own year; mixed-year groups are not totaled', () => {
     const years = new Set<string>();
     for (const g of doc.groups)
       for (const c of Object.values(rowOf(doc, g.number, 'education_spending').cells)) if (c.state === 'value') years.add(c.year!);
-    expect([...years].sort()).toEqual(expect.arrayContaining(['FY2026']));
-    for (const y of years) expect(y).toMatch(/^FY20\d\d$/);
+    expect([...years].sort()).toEqual(['FY2025', 'FY2026', 'FY2027']);
+
+    const mixed = doc.groups.filter((g) => rowOf(doc, g.number, 'education_spending').group.reason === 'mixed_years');
+    expect(mixed.length).toBeGreaterThan(0);
+    for (const g of mixed) expect(rowOf(doc, g.number, 'education_spending').group).toMatchObject({ state: 'not_totaled', value: null });
+
     for (const g of doc.groups) {
       const r = rowOf(doc, g.number, 'education_spending');
       if (r.group.state === 'value') {
         const cells = Object.values(r.cells);
+        expect(cells.every((c) => c.state === 'value'), `group ${g.number}`).toBe(true);
         expect(new Set(cells.map((c) => c.year)).size).toBe(1);
+        expect(r.group.year).toBe(cells[0]!.year);
         expect(r.group.value).toBe(cells.reduce((t, c) => t + (c.value ?? 0), 0));
       }
     }

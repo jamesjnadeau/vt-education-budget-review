@@ -27,6 +27,13 @@ export interface BudgetInput {
   readonly status: string;
   readonly source?: string;
   readonly education_spending?: number | null;
+  /** Repo-relative path of the warehouse file, when the reader recorded it (build-data's `_file`). */
+  readonly _file?: string;
+}
+
+/** A member's budget as the model's `DistrictBudget`, plus the warehouse file it came from when known. */
+export interface GroupingBudget extends DistrictBudget {
+  readonly file?: string;
 }
 
 export type Resolution = 'direct' | 'via_su' | 'missing' | 'ambiguous';
@@ -58,7 +65,7 @@ export interface MemberPupils {
 export interface GroupingBudgetMember {
   readonly slug: string;
   readonly name_as_written: string | null;
-  readonly budget: DistrictBudget | null;
+  readonly budget: GroupingBudget | null;
   readonly resolution: Resolution;
   readonly fiscal_year: number | null;
   readonly status: string | null;
@@ -104,12 +111,13 @@ function pickBudget(candidates: readonly BudgetInput[]): BudgetInput | null {
   })[0]!;
 }
 
-function adapt(record: BudgetInput): DistrictBudget {
+function adapt(record: BudgetInput): GroupingBudget {
   return {
     entity: record.entity,
     fiscal_year: record.fiscal_year,
     education_spending: record.education_spending ?? null,
     source: record.source ?? '',
+    ...(record._file ? { file: record._file } : {}),
   };
 }
 
