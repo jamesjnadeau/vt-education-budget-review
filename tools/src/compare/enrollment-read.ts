@@ -74,9 +74,8 @@ export function readFallEnrollment(csvText: string): EnrollmentRead {
   // Throws on an empty file or a missing count/id/year/collection column.
   const counts = parseFallEnrollment(csvText);
 
-  const [header, ...body] = parseCsv(csvText);
-  /* c8 ignore next */
-  if (!header) throw new Error('enrollment CSV is empty');
+  // parseFallEnrollment has thrown on an empty file, so there is a header row.
+  const [header = [], ...body] = parseCsv(csvText);
   const col = (name: string): number => {
     const i = header.indexOf(name);
     if (i < 0) throw new Error(`enrollment CSV has no "${name}" column`);

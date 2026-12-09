@@ -82,6 +82,46 @@ describe('compareCsv', () => {
     expect(rows[3]![2]).toBe('3');
   });
 
+  describe('a school shared by two members', () => {
+    const shared = (members: string[]) => ({ members, label: 'Jay/Westfield School', cell: cell({ value: 67, notes: ['shared_school' as const] }) });
+    const noSchool = cell({ state: 'no_school', value: null });
+
+    it('says on each member line that the school is on the combined line', () => {
+      const g = groupOf(
+        [rowOf({ cells: { 'town/a': noSchool, 'town/b': noSchool, 'town/c': cell({ value: 4 }) }, shared: [shared(['town/a', 'town/b'])] })],
+        { 'town/a': 'Jay', 'town/b': 'Westfield', 'town/c': 'Other' },
+      );
+      const rows = lines(compareCsv(g));
+      expect(rows[1]![1]).toBe('Jay');
+      expect(rows[1]![6]).toBe('no_school');
+      expect(rows[1]![10]).toBe('shares a school with Westfield; see the combined line');
+      expect(rows[2]![10]).toBe('shares a school with Jay; see the combined line');
+      expect(rows[3]![10]).toBe(''); // Other is not in the shared cell
+      expect(rows[4]![1]).toBe('Jay + Westfield');
+    });
+
+    it('names every other member of a school shared by three', () => {
+      const g = groupOf(
+        [rowOf({ cells: { 'town/a': noSchool, 'town/b': noSchool, 'town/c': noSchool }, shared: [shared(['town/a', 'town/b', 'town/c'])] })],
+        { 'town/a': 'A', 'town/b': 'B', 'town/c': 'C' },
+      );
+      expect(lines(compareCsv(g))[1]![10]).toBe('shares a school with B + C; see the combined line');
+    });
+
+    it('puts the sharing words after any other note on the line', () => {
+      const g = groupOf(
+        [rowOf({ cells: { 'town/a': cell({ state: 'no_school', value: null, notes: ['may_leave_out_closed_schools'] }), 'town/b': noSchool }, shared: [shared(['town/a', 'town/b'])] })],
+        { 'town/a': 'A', 'town/b': 'B' },
+      );
+      expect(lines(compareCsv(g))[1]![10]).toBe('may leave out closed schools; shares a school with B; see the combined line');
+    });
+  });
+
+  it('stops, naming the group and the measure, when a member has no cell', () => {
+    const g = groupOf([rowOf({ cells: {} })]);
+    expect(() => compareCsv(g)).toThrow(/group 1.*Pupils.*A/s);
+  });
+
   it('quotes a member name with a comma, a quote or an ampersand so the row still has 11 fields', () => {
     const name = 'Lamoille North MUSD & Lamoille USD, "A"';
     const csv = compareCsv(groupOf([rowOf()], { 'town/a': name }));
@@ -144,10 +184,10 @@ describe('compareCsv', () => {
     expect(line[10]).toBe('this group has only one district');
   });
 
-  it('a tax cell with a town the state does not list says why in note', () => {
+  it('a tax cell with a town we could not match says why in note', () => {
     const c = cell({ state: 'not_published', value: null, reason: 'town_without_rate', year: null });
     const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]!;
-    expect(line[10]).toBe('the state does not list a rate for one of its towns');
+    expect(line[10]).toBe("we could not match every town here to the state's table");
   });
 
   it('a not_loaded tax cell with no town list says why in note', () => {
@@ -279,6 +319,24 @@ describe('compareCsv on the committed data', () => {
         }
       }
     }
+    // A member under a shared cell says so; no other no_school line in any of the 18 files has a shared cell.
+    let sharedLines = 0;
+    for (const g of doc.groups) {
+      const rows = parseCsv(compareCsv(g));
+      const keyOf = new Map(g.members.map((m) => [m.name, m.key]));
+      for (const l of rows.slice(1)) {
+        if (l[6] !== 'no_school' || l[1] === 'Whole group' || l[1]!.includes(' + ')) continue;
+        const key = keyOf.get(l[1]!)!;
+        const shared = g.rows.some((r) => r.label === l[0] && r.shared.some((s) => s.members.includes(key)));
+        expect(l[10]!.includes('shares a school with'), `group ${g.number} ${l[0]} ${l[1]}`).toBe(shared);
+        if (shared) sharedLines++;
+      }
+    }
+    // Group 12: Jay and Westfield, on the two enrollment rows.
+    expect(sharedLines).toBe(4);
+    const g12 = parseCsv(compareCsv(doc.groups.find((g) => g.number === 12)!));
+    const jay = g12.find((l) => l[1] === 'Jay School District' && l[0]!.startsWith('Pupils in its own'))!;
+    expect(jay[10]).toBe('shares a school with Westfield School District; see the combined line');
     // Counted from the committed data: these are the blanks that lose their reason without the note.
     expect(seen['not_totaled/mixed_years']).toBe(10);
     expect(seen['not_totaled/part_missing']).toBe(6);

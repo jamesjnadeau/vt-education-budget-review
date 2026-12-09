@@ -125,7 +125,7 @@ export function cellText(cell: CompareCell, unit: Unit): string {
     case 'state_does_not_publish':
       return 'The state does not publish this';
     case 'not_published':
-      return cell.reason === 'town_without_rate' ? 'Not published for every town here' : 'Not published';
+      return cell.reason === 'town_without_rate' ? "We could not match every town here to the state's table." : 'Not published';
     case 'not_loaded':
       if (cell.reason === 'no_town_list') return "Not loaded yet. We do not have this district's list of towns.";
       if (cell.reason === 'two_records_one_figure') {

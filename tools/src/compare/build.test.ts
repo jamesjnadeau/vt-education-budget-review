@@ -186,7 +186,7 @@ const defs: { headings: Heading[]; rows: CompareRowDef[] } = {
 // budget figure whose record has no file path (an old input).
 type Fig = readonly [number, number | null, ('aoe' | 'nofile')?];
 const budgetFile = (slug: string, fy: number): string => `warehouse/${slug.replace('/', '-')}/fy${fy}-approved.yaml`;
-const budgetMember = (slug: string, fig: Fig | undefined): GroupingBudgetMember => ({
+const budgetMember = (slug: string, fig: Fig | undefined, status: string | null | undefined = undefined): GroupingBudgetMember => ({
   slug,
   name_as_written: null,
   budget: fig
@@ -200,11 +200,11 @@ const budgetMember = (slug: string, fig: Fig | undefined): GroupingBudgetMember 
     : null,
   resolution: fig ? 'direct' : 'missing',
   fiscal_year: fig ? fig[0] : null,
-  status: fig ? 'approved' : null,
+  status: status !== undefined ? status : fig ? 'approved' : null,
   spending_basis: fig && fig[1] !== null ? (fig[2] === 'aoe' ? 'aoe_edspend' : 'budget') : null,
   pupils: null,
 });
-const budgetsOf = (figs: Record<string, Fig | undefined>): GroupingBudgets[] =>
+const budgetsOf = (figs: Record<string, Fig | undefined>, statuses: Record<string, string | null> = {}): GroupingBudgets[] =>
   [
     { number: 1, slugs: ['town/x', 'town/y', 'ud/p-a', 'ud/p-b'] },
     { number: 2, slugs: ['town/v'] },
@@ -212,7 +212,7 @@ const budgetsOf = (figs: Record<string, Fig | undefined>): GroupingBudgets[] =>
     number,
     slug: `committee-${number}`,
     name: `Group ${number}`,
-    members: slugs.map((s) => budgetMember(s, figs[s])),
+    members: slugs.map((s) => budgetMember(s, figs[s], statuses[s])),
     resolved_count: 0,
     member_count: slugs.length,
     fiscal_years_present: [],
@@ -468,7 +468,7 @@ describe('buildGroupCompare', () => {
 
   it('education_spending: each member figure carries the file it came from, with a plain label', () => {
     const x = cellOf(doc, 1, 'education_spending', 'town/x');
-    expect(x.source).toEqual({ file: 'warehouse/town-x/fy2026-approved.yaml', sha256: null, label: 'X District budget, FY2026' });
+    expect(x.source).toEqual({ file: 'warehouse/town-x/fy2026-approved.yaml', sha256: null, label: 'X District budget, FY2026 (approved)' });
     // An AOE-stated figure names the AOE file for its own fiscal year.
     const aoe = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'town/y': [2026, 2000, 'aoe'] }) }).doc;
     expect(cellOf(aoe, 1, 'education_spending', 'town/y').source).toEqual({
@@ -482,11 +482,56 @@ describe('buildGroupCompare', () => {
     const two = compile({ groupingBudgets: budgetsOf({ ...baseFigs, 'ud/p-b': [2026, 400] }) }).doc;
     expect(cellOf(two, 1, 'education_spending', 'ud/p-a')).toMatchObject({
       value: 700,
-      source: { file: 'warehouse/ud-p-a/fy2026-approved.yaml', sha256: null, label: 'P District budgets, FY2026 (two records added)' },
+      source: { file: 'warehouse/ud-p-a/fy2026-approved.yaml', sha256: null, label: 'P District budgets, FY2026 (two records added; approved)' },
     });
     // Cells with no figure carry no source.
     expect(cellOf(doc, 1, 'education_spending', 'ud/p-a').source ?? null).toBeNull();
     expect(cellOf(doc, 1, 'pupils_live_here', 'town/x').source ?? null).toBeNull();
+  });
+
+  describe('education_spending: the label says what stage the budget was at', () => {
+    const labelOf = (statuses: Record<string, string | null>, figs: Record<string, Fig | undefined> = baseFigs, key = 'town/x') => {
+      const d = compile({ groupingBudgets: budgetsOf(figs, statuses) }).doc;
+      return cellOf(d, 1, 'education_spending', key).source!.label;
+    };
+
+    it.each([
+      ['approved', 'X District budget, FY2026 (approved)'],
+      ['warned', 'X District budget, FY2026 (the budget voters were asked to vote on; we have not checked the result)'],
+      ['proposed', 'X District budget, FY2026 (a proposed budget; we have not checked the vote)'],
+      ['actual', 'X District budget, FY2026 (what was spent by the end of the year)'],
+    ])('%s', (status, label) => {
+      expect(labelOf({ 'town/x': status })).toBe(label);
+    });
+
+    it('an AOE-stated figure keeps its label and gets no budget stage', () => {
+      expect(labelOf({}, { ...baseFigs, 'town/x': [2026, 1000, 'aoe'] })).toBe('State education spending figures, FY2026 (Agency of Education)');
+      expect(labelOf({ 'town/x': 'aoe_stated' }, { ...baseFigs, 'town/x': [2026, 1000, 'aoe'] })).toBe(
+        'State education spending figures, FY2026 (Agency of Education)',
+      );
+    });
+
+    it('two records at the same stage name it once; at different stages say so', () => {
+      const both = { ...baseFigs, 'ud/p-b': [2026, 400] as Fig };
+      expect(labelOf({ 'ud/p-a': 'warned', 'ud/p-b': 'warned' }, both, 'ud/p-a')).toBe(
+        'P District budgets, FY2026 (two records added; the budget voters were asked to vote on; we have not checked the result)',
+      );
+      expect(labelOf({ 'ud/p-a': 'approved', 'ud/p-b': 'warned' }, both, 'ud/p-a')).toBe(
+        'P District budgets, FY2026 (two records added; the two records are at different stages)',
+      );
+    });
+
+    it('a budget and a state figure added together name the stage of the budget part', () => {
+      const mixed = { ...baseFigs, 'ud/p-b': [2026, 400, 'aoe'] as Fig };
+      expect(labelOf({ 'ud/p-a': 'approved' }, mixed, 'ud/p-a')).toBe(
+        'P District budget and state figures, FY2026 (two records added; the budget part is approved)',
+      );
+    });
+
+    it('stops, naming the member, when a budget figure has no stage or one we do not know', () => {
+      expect(() => compile({ groupingBudgets: budgetsOf(baseFigs, { 'town/x': null }) })).toThrow(/town\/x.*stage/);
+      expect(() => compile({ groupingBudgets: budgetsOf(baseFigs, { 'town/x': 'adopted' }) })).toThrow(/town\/x.*adopted/);
+    });
   });
 
   it('education_spending: a figure whose budget has no file path stops the build, naming the member', () => {
@@ -814,6 +859,26 @@ describe('real data', () => {
         expect(src!.label).toContain(c.year!);
       }
     expect(n).toBeGreaterThan(80);
+  });
+
+  it('spending: every budget-based figure says what stage its budget was at; the state-stated ones say nothing of the kind', () => {
+    const count: Record<string, number> = {};
+    for (const g of doc.groups)
+      for (const [key, c] of Object.entries(rowOf(doc, g.number, 'education_spending').cells)) {
+        if (c.state !== 'value') continue;
+        const label = c.source!.label;
+        if (c.source!.file.startsWith('warehouse/aoe-edspend/')) {
+          expect(label, `${g.number}/${key}`).not.toMatch(/approved|voters|proposed|spent/);
+          count['state'] = (count['state'] ?? 0) + 1;
+          continue;
+        }
+        const stage = /\((?:two records added; )?(approved|the budget voters were asked to vote on[^)]*|a proposed budget[^)]*|what was spent[^)]*)\)$/.exec(label)?.[1];
+        expect(stage, `${g.number}/${key}: ${label}`).toBeDefined();
+        const word = stage!.startsWith('approved') ? 'approved' : stage!.startsWith('the budget voters') ? 'warned' : stage!.startsWith('a proposed') ? 'proposed' : 'actual';
+        count[word] = (count[word] ?? 0) + 1;
+      }
+    console.log('spending cells by stage:', JSON.stringify(count));
+    expect(count).toEqual({ state: 97, approved: 1, warned: 18 });
   });
 
   it('spending: figures are a mix of FY2025, FY2026 and FY2027, each with its own year; mixed-year groups are not totaled', () => {

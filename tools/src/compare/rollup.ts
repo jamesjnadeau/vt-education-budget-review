@@ -265,7 +265,7 @@ export function rollupYear(
     const op = entity.operated_by;
     if (!op) {
       const u = su ? unionMembers.get(su) : undefined;
-      if (!su || !u || u.groups.size === 0) {
+      if (!su || !u) {
         unplaced.push({ school, su, why: 'no_operator' });
       } else if (u.groups.size === 1) {
         groupOnly.push({ group: [...u.groups][0]!, school, su });

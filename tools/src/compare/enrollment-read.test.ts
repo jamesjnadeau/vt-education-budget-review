@@ -120,4 +120,8 @@ describe('readFallEnrollment', () => {
     expect([...r.counts.values()].filter((y) => y.has(2020))).toHaveLength(292);
     expect([...r.counts.values()].reduce((t, y) => t + (y.get(2026) ?? 0), 0)).toBe(68199);
   });
+
+  it('stops on an empty file (the parser it calls says so)', () => {
+    expect(() => readFallEnrollment('')).toThrow(/empty/);
+  });
 });

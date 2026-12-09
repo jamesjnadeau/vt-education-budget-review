@@ -155,7 +155,19 @@ interface SpendingFigure {
   readonly fy: number;
   readonly basis: 'budget' | 'aoe_edspend';
   readonly file: string;
+  /** The budget record's own status (budget figures only; an AOE-stated figure has none). */
+  readonly status: BudgetStatus | null;
 }
+
+/** The warehouse budget `status` words (schemas/budget-1.0.schema.json), in the plain words a label uses. */
+const BUDGET_STATUS_WORDS = {
+  approved: 'approved',
+  warned: 'the budget voters were asked to vote on; we have not checked the result',
+  proposed: 'a proposed budget; we have not checked the vote',
+  actual: 'what was spent by the end of the year',
+} as const;
+type BudgetStatus = keyof typeof BUDGET_STATUS_WORDS;
+const isBudgetStatus = (s: string): s is BudgetStatus => Object.hasOwn(BUDGET_STATUS_WORDS, s);
 
 /**
  * Where one spending figure came from. An AOE-stated figure is in the AOE file for its
@@ -169,12 +181,16 @@ function figureOf(member: CompareMember, slug: string, b: GroupingBudgets['membe
   if (!budget || budget.education_spending === null) return null;
   const fy = budget.fiscal_year;
   if (b!.spending_basis === 'aoe_edspend') {
-    return { value: budget.education_spending, fy, basis: 'aoe_edspend', file: `warehouse/aoe-edspend/fy${fy}.yaml` };
+    return { value: budget.education_spending, fy, basis: 'aoe_edspend', file: `warehouse/aoe-edspend/fy${fy}.yaml`, status: null };
   }
   if (!budget.file) {
     throw new Error(`compare: ${member.name} (${slug}) has an education spending figure for FY${fy} but no budget file path to cite`);
   }
-  return { value: budget.education_spending, fy, basis: 'budget', file: budget.file };
+  // No figure without its stage: an approved budget and one voters have not decided are not the same figure.
+  const status = b!.status;
+  if (status === null) throw new Error(`compare: ${member.name} (${slug}) has a budget figure for FY${fy} but no budget stage (approved, warned, proposed or actual)`);
+  if (!isBudgetStatus(status)) throw new Error(`compare: ${member.name} (${slug}) has a budget figure for FY${fy} with a stage we do not know: ${status}`);
+  return { value: budget.education_spending, fy, basis: 'budget', file: budget.file, status };
 }
 
 function spendingSource(member: CompareMember, figures: readonly SpendingFigure[]): SourceRef {
@@ -182,11 +198,19 @@ function spendingSource(member: CompareMember, figures: readonly SpendingFigure[
   const fy = first.fy;
   const two = figures.length > 1;
   const bases = new Set(figures.map((f) => f.basis));
+  // The stage of the budget records only: an AOE-stated figure has no stage.
+  const stages = new Set(figures.flatMap((f) => (f.status === null ? [] : [f.status])));
+  const stage = stages.size === 1 ? BUDGET_STATUS_WORDS[[...stages][0]!] : null;
   let label: string;
-  if (bases.size > 1) label = `${member.name} budget and state figures, FY${fy} (two records added)`;
-  else if (first.basis === 'aoe_edspend')
+  if (bases.size > 1) {
+    label = `${member.name} budget and state figures, FY${fy} (two records added; the budget part is ${stage ?? 'at different stages'})`;
+  } else if (first.basis === 'aoe_edspend') {
     label = `State education spending figures, FY${fy} (Agency of Education${two ? '; two records added' : ''})`;
-  else label = two ? `${member.name} budgets, FY${fy} (two records added)` : `${member.name} budget, FY${fy}`;
+  } else if (two) {
+    label = `${member.name} budgets, FY${fy} (two records added; ${stage ?? 'the two records are at different stages'})`;
+  } else {
+    label = `${member.name} budget, FY${fy} (${stage})`;
+  }
   return { file: first.file, sha256: null, label };
 }
 
