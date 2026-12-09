@@ -1166,6 +1166,18 @@ describe('stage 3 wording (the Task 5 table, word for word)', () => {
     );
   });
 
+  it('the page says, in one sentence, why a district and its supervisory union can differ on test results', () => {
+    const text = PAGE_WORDS.testUnionNote;
+    expect(text).toBe(
+      "The state's figure for a supervisory union counts some pupils who are not listed under any of the union's schools, so a district and its union can show different test results.",
+    );
+    expect(text.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(text).not.toMatch(BANNED_CLAIM_WORDS);
+    // It sits right under the test-result note on the page.
+    const page = readFileSync(new URL('../pages/groupings/[number]/compare.astro', import.meta.url), 'utf8');
+    expect(page).toMatch(/<p>\{PAGE_WORDS\.testNote\}<\/p>\s*<p>\{PAGE_WORDS\.testUnionNote\}<\/p>/);
+  });
+
   it('chronic absence keeps its own wording ("hides the count for")', () => {
     const w = cell({ state: 'withheld', schools: schoolsOf(8, 3), withheld_schools: 3 });
     expect(cellText(w, 'percent', 'Chronic Absenteeism')).toBe(

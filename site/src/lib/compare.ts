@@ -69,6 +69,14 @@ export const PAGE_WORDS = {
   /** Under the "Why some numbers are withheld" paragraph. */
   testNote:
     'A note on test results: Vermont began a new state test in 2023. Results from before then cannot be set beside these, so the earlier year here is 2023-24.',
+  /**
+   * Under the test-result note. Why a district row and its union row differ: in the 2025-26 file a
+   * union's own "Number of Students Tested" is never below the sum over its schools' rows and is
+   * above it for 217 of 476 (union, test) pairs with no hidden school; the extra pupils are on no
+   * school row (handoff.md, stage 3 section).
+   */
+  testUnionNote:
+    "The state's figure for a supervisory union counts some pupils who are not listed under any of the union's schools, so a district and its union can show different test results.",
   stateTerm: (term: string): string => `The state calls this: ${term}`,
   techCenter: (names: readonly string[]): string => {
     const many = names.length > 1;
