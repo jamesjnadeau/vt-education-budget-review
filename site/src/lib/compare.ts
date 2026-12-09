@@ -401,6 +401,8 @@ function rowYears(row: CompareRow): string[] {
  * The source line in three parts, so the page can link the label to the file it names:
  * `before + link + after` is `rowSourceLine(row)`. `href` is the file in the repository, or
  * null for a marker that is not a file. Null for a row whose cells carry their own sources.
+ * A source with an `extract_sha256` (the state test rows) prints its label as text and links
+ * "the part we use" to the extract, with the extract's own fingerprint after it.
  */
 export function rowSourceParts(
   row: CompareRow,
@@ -409,11 +411,23 @@ export function rowSourceParts(
   if (row.source === null) return null;
   const years = rowYears(row).filter((y) => !row.source!.label.includes(y));
   const isFile = !row.source.file.startsWith('(') && row.source.file.length > 0;
+  const end = years.length === 0 ? '.' : `, ${joinNames(years)}.`;
+  const extract = row.source.extract_sha256;
+  if (extract !== undefined) {
+    // The file is our extract of the state's full file: the label names the full file and its
+    // fingerprint; the link goes to the extract, with its own fingerprint.
+    return {
+      before: `Source: ${row.source.label}; `,
+      link: 'the part we use',
+      href: isFile ? githubFileUrl(row.source.file, repoUrl) : null,
+      after: `, file fingerprint (sha256) ${extract.slice(0, 12)}…${end}`,
+    };
+  }
   return {
     before: 'Source: ',
     link: row.source.label,
     href: isFile ? githubFileUrl(row.source.file, repoUrl) : null,
-    after: years.length === 0 ? '.' : `, ${joinNames(years)}.`,
+    after: end,
   };
 }
 

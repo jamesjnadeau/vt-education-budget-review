@@ -1197,9 +1197,20 @@ describe('real data', () => {
     }
     const s26 = rowOf(doc, 1, 'ela_goal').source!;
     expect(s26.sha256).toBe('263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c');
+    expect(s26.extract_sha256).toBe('275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2');
     expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, file fingerprint (sha256) 263406663117…');
     const s24 = rowOf(doc, 1, 'ela_goal_union_earlier').source!;
     expect(s24.sha256).toBe('57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da');
+    expect(s24.extract_sha256).toBe('94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e');
+    // Only the state test rows link to an extract: every other row's source has no extract hash.
+    for (const g of doc.groups) {
+      for (const r of g.rows) {
+        if (STAGE_3_ROWS.includes(r.id)) continue;
+        for (const src of [r.source, ...Object.values(r.cells).map((c) => c.source), ...r.shared.map((s) => s.cell.source), r.group.source]) {
+          if (src) expect(src, `group ${g.number} ${r.id}`).not.toHaveProperty('extract_sha256');
+        }
+      }
+    }
     expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2024 (Agency of Education); full file Assessment_2024.zip, file fingerprint (sha256) 57ba53f7d7b8…');
   });
 

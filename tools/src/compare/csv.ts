@@ -3,7 +3,9 @@
  * and every group cell. Design: docs/superpowers/specs/2026-12-08-group-comparison-page-design.md.
  *
  * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
- * marker such as '(sum of the districts shown)' is written as it is. The note column
+ * marker such as '(sum of the districts shown)' is written as it is. When source_file is our
+ * extract of a larger state file, file_sha256 is the full download's hash and extract_sha256 the
+ * extract's own; extract_sha256 is empty on every other line. The note column
  * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
  * `varies_by_town` note is not repeated there: the range_reason column says it. A state test range
  * (`rounded_in_source`) says "two decimal places in the state's file" in range_reason and its note in words. A member whose
@@ -24,6 +26,8 @@ export const COMPARE_CSV_HEADER = [
   'source_file',
   'file_sha256',
   'note',
+  /** Only for a source_file that is our extract of a larger state file: the extract's own hash (file_sha256 is then the full download's). */
+  'extract_sha256',
 ] as const;
 
 const NOTE_WORDS: Partial<Record<CellNote, string>> = {
@@ -105,6 +109,7 @@ function line(row: CompareRow, measure: string, member: string, cell: CompareCel
     source?.file ?? '',
     source?.sha256 ?? '',
     note,
+    source?.extract_sha256 ?? '',
   ]
     .map(field)
     .join(',');

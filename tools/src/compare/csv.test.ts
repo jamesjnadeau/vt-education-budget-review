@@ -23,7 +23,7 @@ import { committeesForCompare, readJointDistricts } from './rollup.ts';
 import { readStudentInfo } from './student-info-read.ts';
 import type { CompareCell, CompareInputs, CompareRow, GroupCompare, GroupCompareDoc, ReasonCode, SourceRef } from './types.ts';
 
-const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note';
+const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note,extract_sha256';
 
 const cell = (over: Partial<CompareCell> = {}): CompareCell => ({
   state: 'value',
@@ -37,6 +37,10 @@ const cell = (over: Partial<CompareCell> = {}): CompareCell => ({
   ...over,
 });
 const SRC: SourceRef = { file: 'intake/x.csv', sha256: 'abc123', label: 'X' };
+const X26 = '275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2';
+const X24 = '94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e';
+const FULL26 = '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c';
+const FULL24 = '57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da';
 
 const rowOf = (over: Partial<CompareRow> = {}): CompareRow => ({
   id: 'r1',
@@ -193,24 +197,24 @@ describe('compareCsv', () => {
     expect(() => compareCsv(g)).toThrow(/group 1.*Pupils.*A/s);
   });
 
-  it('quotes a member name with a comma, a quote or an ampersand so the row still has 11 fields', () => {
+  it('quotes a member name with a comma, a quote or an ampersand so the row still has 12 fields', () => {
     const name = 'Lamoille North MUSD & Lamoille USD, "A"';
     const csv = compareCsv(groupOf([rowOf()], { 'town/a': name }));
     const line = lines(csv)[1]!;
-    expect(line).toHaveLength(11);
+    expect(line).toHaveLength(12);
     expect(line[1]).toBe(name);
     expect(csv).toContain('"Lamoille North MUSD & Lamoille USD, ""A"""');
   });
 
-  it('quotes a measure with a newline and keeps 11 fields', () => {
+  it('quotes a measure with a newline and keeps 12 fields', () => {
     const csv = compareCsv(groupOf([rowOf({ label: 'Two\nlines' })]));
-    for (const l of lines(csv)) expect(l).toHaveLength(11);
+    for (const l of lines(csv)) expect(l).toHaveLength(12);
     expect(lines(csv)[1]![0]).toBe('Two\nlines');
   });
 
   it('a value fills value only; low, high and reason stay empty', () => {
     const line = lines(compareCsv(groupOf([rowOf()])))[1]!;
-    expect(line).toEqual(['Pupils', 'A', '10', '', '', '', 'value', '2025-26', 'intake/x.csv', 'abc123', '']);
+    expect(line).toEqual(['Pupils', 'A', '10', '', '', '', 'value', '2025-26', 'intake/x.csv', 'abc123', '', '']);
   });
 
   it('a range leaves value empty and fills low, high and "varies by town"', () => {
@@ -234,6 +238,15 @@ describe('compareCsv', () => {
     expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': v } })])))[1]![10]).toBe("the state's file gives percents to two decimal places (like 0.43 for 43%)");
     const tax = cell({ state: 'range', value: null, low: 1.2, high: 1.5, notes: ['varies_by_town'], year: 'FY2026' });
     expect(lines(compareCsv(groupOf([rowOf({ group: tax })])))[2]![5]).toBe('varies by town');
+  });
+
+  it("a source that links to an extract gives the full download's hash in file_sha256 and the extract's own in extract_sha256; any other source leaves extract_sha256 empty", () => {
+    const extract: SourceRef = { file: 'warehouse/aoe-assessment/2026-all-students-ela-math.csv', sha256: 'full1', extract_sha256: 'part1', label: 'A' };
+    const [header, a] = lines(compareCsv(groupOf([rowOf({ source: extract })])));
+    expect(header!.slice(8)).toEqual(['source_file', 'file_sha256', 'note', 'extract_sha256']);
+    expect(a!.slice(8)).toEqual(['warehouse/aoe-assessment/2026-all-students-ela-math.csv', 'full1', '', 'part1']);
+    const [, b] = lines(compareCsv(groupOf([rowOf()])));
+    expect(b!.slice(8)).toEqual(['intake/x.csv', 'abc123', '', '']);
   });
 
   it('union_values_disagree says why in note', () => {
@@ -390,7 +403,7 @@ describe('compareCsv on the committed data', () => {
   }));
   });
 
-  it('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
+  it('every group file has 12 fields on every line, one line per cell, and a source and year on every figure', () => {
     expect(doc.groups).toHaveLength(18);
     const seen: Record<string, number> = {};
     let ranges = 0;
@@ -400,7 +413,17 @@ describe('compareCsv on the committed data', () => {
       const rows = parseCsv(csv);
       const cells = g.rows.reduce((n, r) => n + Object.keys(r.cells).length + r.shared.length + 1, 0);
       expect(rows, `group ${g.number}`).toHaveLength(1 + cells);
-      rows.forEach((l, i) => expect(l, `group ${g.number} line ${i}`).toHaveLength(11));
+      rows.forEach((l, i) => expect(l, `group ${g.number} line ${i}`).toHaveLength(12));
+      // Only a state test line links to an extract: it gives the extract's own hash as well as the full download's.
+      for (const l of rows.slice(1)) {
+        const extract = l[8]!.startsWith('warehouse/aoe-assessment/');
+        if (extract) {
+          expect(l[11], `group ${g.number} ${l[0]} ${l[1]}`).toBe(l[8]!.includes('/2026-') ? X26 : X24);
+          expect(l[9], `group ${g.number} ${l[0]} ${l[1]}`).toBe(l[8]!.includes('/2026-') ? FULL26 : FULL24);
+        } else {
+          expect(l[11], `group ${g.number} ${l[0]} ${l[1]}`).toBe('');
+        }
+      }
       // The same order compareCsv writes: member cells, shared cells, then the group cell.
       const cellsInOrder = g.rows.flatMap((r) => [
         ...g.members.flatMap((m) => (r.cells[m.key] ? [r.cells[m.key]!] : [])),

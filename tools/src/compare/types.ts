@@ -125,6 +125,11 @@ export interface SourceRef {
   readonly file: string;
   readonly sha256: string | null;
   readonly label: string;
+  /**
+   * Set only when `file` is our committed extract of a larger state file (the state test rows):
+   * the extract's own sha256. `sha256` is then the full download's hash, which the label names.
+   */
+  readonly extract_sha256?: string;
 }
 
 export interface CompareCell {

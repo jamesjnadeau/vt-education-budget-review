@@ -53,12 +53,13 @@ type Reads = CompareInputs['assessments'];
 
 // ------------------------------------------------------------ reading the files
 
-/** The row source for one year's extract: the extract itself, with the full download's hash. */
+/** The row source for one year's extract: the extract itself, with the full download's hash and the extract's own. */
 export function assessmentSource(entry: AssessmentSource, file: string): SourceRef {
   const sha = entry.download.sha256;
   return {
     file,
     sha256: sha,
+    extract_sha256: entry.extract.sha256,
     label: `Vermont Education Dashboard: Assessment ${entry.file_year} (Agency of Education); full file ${entry.download.name}, file fingerprint (sha256) ${sha.slice(0, 12)}…`,
   };
 }

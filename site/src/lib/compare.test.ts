@@ -956,6 +956,23 @@ describe('the source line names its file and year', () => {
     const r = row({ source: { file: '(sum of the districts shown)', sha256: null, label: 'Sum' } });
     expect(rowSourceParts(r)!.href).toBeNull();
   });
+  it("for a source with an extract: the label (with the full file's fingerprint), then a link to the part we use and its own fingerprint", () => {
+    const r = row({
+      cells: { A: cell({ value: 0.1, year: '2025-26' }) },
+      source: {
+        file: 'warehouse/aoe-assessment/2026-all-students-ela-math.csv',
+        sha256: '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c',
+        extract_sha256: '275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2',
+        label: 'State file; full file rows.csv, file fingerprint (sha256) 263406663117…',
+      },
+    });
+    const p = rowSourceParts(r)!;
+    expect(p.before).toBe('Source: State file; full file rows.csv, file fingerprint (sha256) 263406663117…; ');
+    expect(p.link).toBe('the part we use');
+    expect(p.href).toMatch(/\/blob\/main\/warehouse\/aoe-assessment\/2026-all-students-ela-math\.csv$/);
+    expect(p.after).toBe(', file fingerprint (sha256) 275dde18e17f…, 2025-26.');
+    expect(rowSourceLine(r)).toBe(p.before + p.link + p.after);
+  });
 });
 
 describe('splitTerm (the glossary link on "supervisory union")', () => {
@@ -1179,7 +1196,9 @@ describe('the six test rows on the real pages (when the data has been built)', (
       expect(rows.map((r) => r.id).sort()).toEqual([...SIX].sort());
       for (const r of rows) {
         expect(rowNote(r)).toMatch(/^Grades 3 to 9/);
-        expect(rowSourceLine(r)).toMatch(/full file .+, file fingerprint \(sha256\) [0-9a-f]{12}….*\.$/);
+        expect(rowSourceLine(r)).toMatch(/full file .+, file fingerprint \(sha256\) [0-9a-f]{12}…; the part we use, file fingerprint \(sha256\) [0-9a-f]{12}….*\.$/);
+        expect(rowSourceParts(r)!.link).toBe('the part we use');
+        expect(rowSourceParts(r)!.href).toMatch(/\/blob\/main\/warehouse\/aoe-assessment\/20(24|26)-all-students-ela-math\.csv$/);
         const out: string[] = [rowLabel(r), rowNote(r)!];
         for (const rc of [...rowCells(ordered, r), { cell: r.group }]) {
           const text = rowCellText(r, rc.cell);
