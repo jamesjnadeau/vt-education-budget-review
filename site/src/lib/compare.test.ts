@@ -51,6 +51,8 @@ const row = (over: Partial<CompareRow> = {}): CompareRow => ({
   label: 'A row label',
   unit: 'count',
   dataset: null,
+  school_year: null,
+  year: null,
   fall_year: null,
   earlier_basis: null,
   source: FILE,

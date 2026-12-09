@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 import { parse as parseYaml } from 'yaml';
 
-import type { CompareRowDef, Heading, HeadingId, RowSource, Timing } from './types.ts';
+import type { CompareRowDef, Heading, HeadingId, RowSource, Timing, UnionMeasure } from './types.ts';
 
 const HEADING_IDS: readonly HeadingId[] = ['who', 'chances', 'doing', 'help', 'staff', 'money'];
 const SOURCES: readonly RowSource[] = [
@@ -17,10 +17,16 @@ const SOURCES: readonly RowSource[] = [
   'homestead_rate',
   'not_loaded',
   'state_does_not_publish',
+  'chronic_absence',
+  'chronic_absence_union',
+  'union_rate',
 ];
+const STAGE_2_SOURCES: readonly RowSource[] = ['chronic_absence', 'chronic_absence_union', 'union_rate'];
+const MEASURES: readonly UnionMeasure[] = ['attendance', 'graduation'];
+const YEARS = ['latest', 'earlier'] as const;
 const TIMINGS: readonly Timing[] = ['fall', 'full_year'];
-const UNITS = ['count', 'dollars', 'rate'] as const;
-const ROW_KEYS = new Set(['id', 'heading', 'label', 'source', 'dataset', 'timing', 'unit']);
+const UNITS = ['count', 'dollars', 'rate', 'percent'] as const;
+const ROW_KEYS = new Set(['id', 'heading', 'label', 'source', 'dataset', 'timing', 'unit', 'measure', 'year']);
 const HEADING_KEYS = new Set(['id', 'label', 'state_term']);
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -83,6 +89,26 @@ export function parseCompareRows(doc: unknown): { headings: Heading[]; rows: Com
       throw new Error(`compare-rows: enrollment row "${id}" needs a timing (fall or full_year)`);
     }
 
+    const measure = r.measure ?? null;
+    const year = r.year ?? null;
+    const stage2 = (STAGE_2_SOURCES as readonly string[]).includes(source);
+    if (!stage2 && (measure !== null || year !== null)) {
+      throw new Error(`compare-rows: row "${id}" has a measure or year, which only chronic_absence, chronic_absence_union and union_rate rows take`);
+    }
+    if (stage2) {
+      if (year === null || !(YEARS as readonly unknown[]).includes(year)) {
+        throw new Error(`compare-rows: row "${id}" needs a year (latest or earlier)`);
+      }
+      if (timing === null) throw new Error(`compare-rows: row "${id}" needs a timing (fall or full_year)`);
+      if (source === 'union_rate') {
+        if (measure === null || !(MEASURES as readonly unknown[]).includes(measure)) {
+          throw new Error(`compare-rows: union_rate row "${id}" needs a measure (attendance or graduation)`);
+        }
+      } else if (measure !== null) {
+        throw new Error(`compare-rows: row "${id}" has a measure, which only union_rate rows take`);
+      }
+    }
+
     const dataset = r.dataset ?? null;
     if (dataset !== null && (typeof dataset !== 'string' || dataset.trim() === '')) {
       throw new Error(`compare-rows: row "${id}" dataset must be text`);
@@ -99,6 +125,8 @@ export function parseCompareRows(doc: unknown): { headings: Heading[]; rows: Com
       dataset,
       timing: timing as Timing | null,
       unit: unit as CompareRowDef['unit'],
+      measure: measure as UnionMeasure | null,
+      year: year as CompareRowDef['year'],
     });
   }
 

@@ -145,6 +145,9 @@ export interface SchoolRef {
   readonly id: string;
   readonly name: string;
   readonly count: number;
+  /** The school's own figure, 0..1; null when it has none. */
+  readonly rate?: number | null;
+  readonly rate_state?: 'value' | 'withheld' | 'not_published';
 }
 
 export interface YearRollup {

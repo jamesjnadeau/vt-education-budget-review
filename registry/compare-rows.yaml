@@ -13,9 +13,14 @@ rows:
   - { id: advanced_courses,   heading: chances, label: "Pupils in advanced classes", source: not_loaded, dataset: "Course Enrollment", unit: rate }
   - { id: work_based,         heading: chances, label: "Learning on the job", source: state_does_not_publish, unit: rate }
   - { id: extracurricular,    heading: chances, label: "Clubs, sports and other activities", source: state_does_not_publish, unit: rate }
-  - { id: chronic_absence,    heading: doing, label: "Missed 10% or more of school days", source: not_loaded, dataset: "Chronic Absenteeism", unit: rate }
+  - { id: chronic_absence,         heading: doing, label: "Missed 10% or more of school days", source: chronic_absence, year: latest, timing: full_year, unit: percent, dataset: "Chronic Absenteeism" }
+  - { id: chronic_absence_earlier, heading: doing, label: "Same measure", source: chronic_absence, year: earlier, timing: full_year, unit: percent, dataset: "Chronic Absenteeism" }
+  - { id: chronic_absence_union,   heading: doing, label: "Missed 10% or more of school days, by supervisory union", source: chronic_absence_union, year: latest, timing: full_year, unit: percent, dataset: "Chronic Absenteeism" }
+  - { id: attendance,              heading: doing, label: "Share of school days pupils were in school", source: union_rate, measure: attendance, year: latest, timing: full_year, unit: percent, dataset: "Student Information" }
+  - { id: attendance_earlier,      heading: doing, label: "Same measure", source: union_rate, measure: attendance, year: earlier, timing: full_year, unit: percent, dataset: "Student Information" }
+  - { id: graduation,              heading: doing, label: "Finished high school in four years", source: union_rate, measure: graduation, year: latest, timing: full_year, unit: percent, dataset: "Student Information" }
+  - { id: graduation_earlier,      heading: doing, label: "Same measure", source: union_rate, measure: graduation, year: earlier, timing: full_year, unit: percent, dataset: "Student Information" }
   - { id: assessment,         heading: doing, label: "State test results", source: not_loaded, dataset: "Assessment", unit: rate }
-  - { id: graduation,         heading: doing, label: "Finished high school on time", source: not_loaded, dataset: "Student Information", unit: rate }
   - { id: discipline,         heading: doing, label: "Sent home or out of class for discipline", source: not_loaded, dataset: "Exclusionary Discipline", unit: rate }
   - { id: student_supports,   heading: help, label: "Pupils who get extra help", source: not_loaded, dataset: "Student Characteristics", unit: rate }
   - { id: mental_health,      heading: help, label: "Help with mental health", source: state_does_not_publish, unit: rate }

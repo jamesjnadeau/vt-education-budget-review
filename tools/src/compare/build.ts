@@ -78,6 +78,8 @@ function enrollmentRow(
     label: def.label,
     unit: def.unit,
     dataset: def.dataset,
+    school_year: null,
+    year: null,
     earlier_basis: basis,
     source,
   };
@@ -328,6 +330,8 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
         label: def.label,
         unit: def.unit,
         dataset: def.dataset,
+        school_year: null,
+        year: null,
         fall_year: null,
         earlier_basis: null,
         shared: [],
@@ -375,6 +379,11 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
           const group = hidden ? hiddenCell() : taxGroup(Object.values(cells), taxYear);
           return { ...base, source: taxSource, cells, group };
         }
+
+        case 'chronic_absence':
+        case 'chronic_absence_union':
+        case 'union_rate':
+          throw new Error(`not built yet: ${def.source}`); // stage 2, Task 6
 
         case 'not_loaded':
         case 'state_does_not_publish': {

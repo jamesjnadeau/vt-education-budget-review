@@ -74,6 +74,8 @@ const NOTE_WORDS: Readonly<Record<CellNote, string>> = {
   shared_school: 'Shared school, counted once',
   varies_by_town: 'Varies by town',
   includes_school_without_district: 'Includes a school with no district yet',
+  whole_union: 'Whole supervisory union',
+  union_in_other_groups: 'Also has districts in another group',
 };
 
 export function noteText(note: CellNote): string {
@@ -143,6 +145,9 @@ export function cellText(cell: CompareCell, unit: Unit): string {
       // Not in the brief's table: the spec's "a part is withheld and has no range".
       return 'Cannot be totaled. A part of it is hidden, so we cannot add it up.';
     case 'hidden':
+      return '';
+    case 'shown_in_union':
+      // Stage 2, Task 7 gives this its final wording; rowCells draws the figure through the shared cell.
       return '';
   }
 }

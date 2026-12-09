@@ -41,6 +41,9 @@ export const REASON_WORDS: Record<NonNullable<ReasonCode>, string> = {
   town_without_rate: "we could not match every town here to the state's table",
   one_member: 'this group has only one district',
   two_records_one_figure: 'this district has two records and only one has a figure',
+  part_withheld: 'the state hides the count for one or more schools',
+  rate_only: 'the state gives a percent, not counts, so the parts cannot be added up',
+  union_outside_group: 'a supervisory union here also has districts in another group',
 };
 
 /** Quote a field that holds a comma, a quote, a newline or a carriage return; double its quotes. */
