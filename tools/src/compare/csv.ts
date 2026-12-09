@@ -5,7 +5,8 @@
  * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
  * marker such as '(sum of the districts shown)' is written as it is. The note column
  * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
- * `varies_by_town` note is not repeated there: the range_reason column says it.
+ * `varies_by_town` note is not repeated there: the range_reason column says it. A member whose
+ * figure is on its supervisory union's line (`shown_in_union`) says so and has an empty value.
  */
 
 import type { CellNote, CompareCell, CompareRow, GroupCompare, ReasonCode } from './types.ts';
@@ -28,7 +29,18 @@ const NOTE_WORDS: Partial<Record<CellNote, string>> = {
   may_leave_out_closed_schools: 'may leave out closed schools',
   shared_school: 'shared school',
   includes_school_without_district: 'includes a school with no district yet',
+  whole_union: 'whole supervisory union',
 };
+
+/** A member line whose figure is on its supervisory union's line. */
+const SHOWN_IN_UNION_WORDS = 'see the supervisory union line';
+
+function noteWords(note: CellNote, cell: CompareCell): string | undefined {
+  if (note !== 'union_in_other_groups') return NOTE_WORDS[note];
+  const groups = cell.other_groups ?? [];
+  if (groups.length === 0) throw new Error('compare CSV: a union_in_other_groups note with no other groups to name');
+  return `also has districts in group ${groups.join(' and ')}`;
+}
 
 /**
  * Plain words for why a cell has no figure ("no blank without a reason"). One entry for every
@@ -56,7 +68,7 @@ const num = (n: number | null): string => (n === null ? '' : String(n));
 function line(row: CompareRow, member: string, cell: CompareCell, sharing: readonly string[] = []): string {
   const source = cell.source ?? row.source;
   const isRange = cell.state === 'range';
-  const words = cell.notes.map((n) => NOTE_WORDS[n]).filter((w): w is string => w !== undefined);
+  const words = cell.notes.map((n) => noteWords(n, cell)).filter((w): w is string => w !== undefined);
   // A cell with no figure says why, after any other notes. A figure or range needs no reason.
   if (!isRange && cell.state !== 'value' && cell.reason !== null) words.push(REASON_WORDS[cell.reason]);
   // A member under a shared cell has no school of its own on this line: the school is on the combined line.
@@ -88,9 +100,13 @@ export function compareCsv(group: GroupCompare): string {
     for (const m of group.members) {
       const cell = row.cells[m.key];
       if (!cell) throw new Error(`compare CSV: group ${group.number}, measure "${row.label}": ${m.name} has no cell`);
-      const sharing = row.shared
-        .filter((s) => s.members.includes(m.key))
-        .map((s) => `shares a school with ${s.members.filter((k) => k !== m.key).map(nameOf).join(' + ')}; see the combined line`);
+      // A member under a union's line has no figure of its own; one under a shared school has none for that school.
+      const sharing =
+        cell.state === 'shown_in_union'
+          ? [SHOWN_IN_UNION_WORDS]
+          : row.shared
+              .filter((s) => s.members.includes(m.key))
+              .map((s) => `shares a school with ${s.members.filter((k) => k !== m.key).map(nameOf).join(' + ')}; see the combined line`);
       out.push(line(row, m.name, cell, sharing));
     }
     for (const s of row.shared) out.push(line(row, s.members.map(nameOf).join(' + '), s.cell));

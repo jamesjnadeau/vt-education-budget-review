@@ -19,9 +19,11 @@ import { readRegistry } from '../registry/store.ts';
 import type { Registry, RegistryEntity } from '../registry/types.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
 import { buildGroupCompare } from './build.ts';
+import { readChronicAbsence } from './chronic-read.ts';
 import { readFallEnrollment, type EnrollmentRead } from './enrollment-read.ts';
 import { readCompareRows } from './rows.ts';
 import { committeesForCompare, readJointDistricts } from './rollup.ts';
+import { readStudentInfo } from './student-info-read.ts';
 import type {
   CommitteeForCompare,
   CompareCell,
@@ -34,6 +36,7 @@ import type {
   Heading,
   JointDistrict,
 } from './types.ts';
+import { unionsOfGroup } from './unions.ts';
 
 // ---------------------------------------------------------------- helpers
 
@@ -248,6 +251,11 @@ const inputsOf = (over: Partial<CompareInputs> = {}): CompareInputs => ({
   defs,
   enrollment: read,
   enrollmentSource: { file: 'intake/enrollment.csv', sha256: 'enrollhash', label: 'AOE enrollment file' },
+  // The small world's rows read neither file: empty reads.
+  chronic: { schools: new Map(), unions: new Map(), years: [], one_sided_rows: 0 },
+  chronicSource: { file: 'intake/chronic.csv', sha256: 'chronichash', label: 'AOE chronic absence file' },
+  studentInfo: { schools: new Map(), unions: new Map(), years: { attendance: [], graduation: [] } },
+  studentInfoSource: { file: 'intake/student.csv', sha256: 'studenthash', label: 'AOE student information file' },
   joint: smallJoint,
   groupingBudgets: budgetsOf(baseFigs),
   taxRates: baseTax,
@@ -743,22 +751,24 @@ describe('real data', () => {
   const taxText = readFileSync(join(PATHS.warehouse, 'tax-rates', 'fy2026.yaml'), 'utf8');
   const taxRates = parseYaml(taxText) as CompareInputs['taxRates'];
 
+  const chronicRead = readChronicAbsence(readFileSync(PATHS.vedChronic, 'utf8'));
+  const studentRead = readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8'));
+
   let doc: GroupCompareDoc;
   let coverage: CompareCoverage;
-  // The doc cannot be built until Task 6 builds the stage 2 rows, so every test below waits for it.
+  // Built once, before the tests (the three files are read here).
   beforeAll(() => {
     ({ doc, coverage } = buildGroupCompare({
     committees,
     rosterSource: { file: rel(PATHS.groupings), sha256: sha(groupingsText), label: "Facilitators' committee list" },
     registry,
-    // Task 6 removes this filter: until then the three stage 2 sources are not built.
-    defs: (() => {
-      const d = readCompareRows(PATHS.compareRows);
-      const built = (r: { source: string }) => !['chronic_absence', 'chronic_absence_union', 'union_rate'].includes(r.source);
-      return { ...d, rows: d.rows.filter(built) };
-    })(),
+    defs: readCompareRows(PATHS.compareRows),
     enrollment: readFallEnrollment(csvText),
     enrollmentSource: { file: rel(csvPath), sha256: sha(csvText), label: 'AOE Vermont Education Dashboard enrollment file' },
+    chronic: chronicRead,
+    chronicSource: { file: rel(PATHS.vedChronic), sha256: null, label: 'Chronic Absenteeism Download (Agency of Education)' },
+    studentInfo: studentRead,
+    studentInfoSource: { file: rel(PATHS.vedStudentInfo), sha256: null, label: 'Vermont Education Dashboard: Student Information (Agency of Education)' },
     joint: readJointDistricts(PATHS.jointDistricts),
     groupingBudgets,
     taxRates,
@@ -767,10 +777,9 @@ describe('real data', () => {
   }));
   });
 
-  // stage 2, Task 6: the row count is 21 once the stage 2 rows are built
-  it.todo('18 groups, 16 rows each; group 14 group cells are hidden', () => {
+  it('18 groups, 21 rows each; group 14 group cells are hidden', () => {
     expect(doc.groups).toHaveLength(18);
-    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(16);
+    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(21);
     for (const r of groupOf(doc, 14).rows) expect(r.group, r.id).toMatchObject({ state: 'hidden', reason: 'one_member' });
     expect(doc.groups.filter((g) => g.members.length === 1).map((g) => g.number)).toEqual([14]);
   });
@@ -954,5 +963,176 @@ describe('real data', () => {
     expect(coverage.skipped_rows).toBe(0);
     expect(coverage.conflicting_school_years).toBe(0);
     expect(coverage.unknown_collections).toEqual([]);
+  });
+  // ---------------------------------------------------------------- stage 2: the seven rows
+
+  const STAGE_2_ROWS = [
+    'chronic_absence',
+    'chronic_absence_earlier',
+    'chronic_absence_union',
+    'attendance',
+    'attendance_earlier',
+    'graduation',
+    'graduation_earlier',
+  ];
+  /** A group's union shared cell, found by the union's AOE id (through the registry, never by name). */
+  const unionCell = (n: number, rowId: string, aoeId: string) => {
+    const committee = committees.find((c) => c.number === n)!;
+    const u = unionsOfGroup(committee, committees, registry).find((x) => x.aoe_org_id === aoeId);
+    if (!u) throw new Error(`group ${n} has no union ${aoeId}`);
+    const s = rowOf(doc, n, rowId).shared.find((x) => x.members.join() === u.members.join());
+    if (!s) throw new Error(`group ${n} ${rowId}: no shared cell for ${aoeId}`);
+    return s;
+  };
+
+  it('every group has the seven stage 2 rows', () => {
+    for (const g of doc.groups) for (const id of STAGE_2_ROWS) expect(g.rows.some((r) => r.id === id), `group ${g.number} ${id}`).toBe(true);
+  });
+
+  it('chronic_absence 2025-26: across all groups 53 member cells are value, 47 withheld, 16 no_school', () => {
+    const states: Record<string, number> = {};
+    for (const g of doc.groups) {
+      const r = rowOf(doc, g.number, 'chronic_absence');
+      expect(r).toMatchObject({ school_year: '2025-26', year: 'latest', unit: 'percent' });
+      for (const c of Object.values(r.cells)) states[c.state] = (states[c.state] ?? 0) + 1;
+    }
+    expect(states).toEqual({ value: 53, withheld: 47, no_school: 16 });
+  });
+
+  it('chronic_absence 2025-26, group 1: Addison Northwest is 85/773; Addison Central is withheld for 4 of its 8 schools; Mt. Abraham for 1 of 5; the group cell is cannot_be_totaled for 5 of 17 schools', () => {
+    const cell = (key: string) => cellOf(doc, 1, 'chronic_absence', key);
+    expect(cell('ud/addison-northwest-54').state).toBe('value');
+    expect(cell('ud/addison-northwest-54').value).toBeCloseTo(85 / 773, 10);
+    const ac = cell('ud/addison-central-55');
+    expect(ac).toMatchObject({ state: 'withheld', value: null, withheld_schools: 4 });
+    expect(ac.schools).toHaveLength(8);
+    expect(ac.schools.filter((s) => s.rate_state === 'withheld')).toHaveLength(4);
+    const ma = cell('ud/mt-abraham-61');
+    expect(ma).toMatchObject({ state: 'withheld', value: null, withheld_schools: 1 });
+    expect(ma.schools).toHaveLength(5);
+    const g = rowOf(doc, 1, 'chronic_absence').group;
+    expect(g).toMatchObject({ state: 'cannot_be_totaled', reason: 'part_withheld', value: null, withheld_schools: 5 });
+    expect(g.schools).toHaveLength(17);
+  });
+
+  it('chronic_absence 2025-26, group 12: Jay and Westfield share one cell, 17/68', () => {
+    const r = rowOf(doc, 12, 'chronic_absence');
+    expect(r.shared).toHaveLength(1);
+    expect(r.shared[0]!.members).toEqual(['town/jay', 'town/westfield']);
+    expect(r.shared[0]!.cell).toMatchObject({ state: 'value', notes: ['shared_school'] });
+    expect(r.shared[0]!.cell.value).toBeCloseTo(17 / 68, 10);
+    expect(r.cells['town/jay']).toMatchObject({ state: 'no_school' });
+    expect(r.cells['town/westfield']).toMatchObject({ state: 'no_school' });
+  });
+
+  it('chronic_absence 2025-26, group 15: Stowe is 74/698', () => {
+    const stowe = cellOf(doc, 15, 'chronic_absence', 'town/stowe');
+    expect(stowe.state).toBe('value');
+    expect(stowe.value).toBeCloseTo(74 / 698, 10);
+  });
+
+  it('chronic_absence_earlier is 2018-19 with basis anchor; group 18 is 1348/7013; group 13 carries may_leave_out_closed_schools', () => {
+    for (const g of doc.groups) {
+      expect(rowOf(doc, g.number, 'chronic_absence_earlier'), `group ${g.number}`).toMatchObject({
+        school_year: '2018-19',
+        year: 'earlier',
+        earlier_basis: 'anchor',
+      });
+    }
+    const g18 = rowOf(doc, 18, 'chronic_absence_earlier').group;
+    expect(g18.state).toBe('value');
+    expect(g18.value).toBeCloseTo(1348 / 7013, 10);
+    expect(rowOf(doc, 13, 'chronic_absence_earlier').group.notes).toContain('may_leave_out_closed_schools');
+  });
+
+  it('chronic_absence_union 2025-26: 43 of the 50 unions have a figure and 7 are withheld; Mt. Abraham (SU001) and North Country (SU031) are withheld', () => {
+    const byUnion = new Map<string, string>();
+    for (const c of committees) {
+      const unions = unionsOfGroup(c, committees, registry);
+      const r = rowOf(doc, c.number, 'chronic_absence_union');
+      expect(r.shared, `group ${c.number}`).toHaveLength(unions.length);
+      unions.forEach((u, i) => {
+        const s = r.shared[i]!;
+        expect(s.members).toEqual(u.members);
+        expect(s.label).toBe(u.name);
+        expect(s.cell.schools).toEqual([]);
+        const prior = byUnion.get(u.aoe_org_id);
+        // A union in two groups has the same figure in both.
+        if (prior !== undefined) expect(s.cell.state, u.aoe_org_id).toBe(prior);
+        byUnion.set(u.aoe_org_id, s.cell.state);
+      });
+      for (const m of Object.values(r.cells)) expect(m.state).toBe('shown_in_union');
+    }
+    expect(byUnion.size).toBe(50);
+    const counts: Record<string, number> = {};
+    for (const st of byUnion.values()) counts[st] = (counts[st] ?? 0) + 1;
+    expect(counts).toEqual({ value: 43, withheld: 7 });
+    expect(byUnion.get('SU001')).toBe('withheld');
+    expect(byUnion.get('SU031')).toBe('withheld');
+  });
+
+  it('a union with members in another group says so on every union row, and the chronic union group cell is not totaled', () => {
+    // Two Rivers (group 3) has members in group 7.
+    for (const id of ['chronic_absence_union', 'attendance', 'graduation']) {
+      const tr = rowOf(doc, 3, id).shared.filter((s) => s.cell.notes.includes('union_in_other_groups'));
+      expect(tr.length, id).toBeGreaterThan(0);
+      for (const s of tr) expect(s.cell.other_groups!.length).toBeGreaterThan(0);
+    }
+    expect(rowOf(doc, 3, 'chronic_absence_union').group).toMatchObject({ state: 'not_totaled', reason: 'union_outside_group', value: null });
+  });
+
+  it('attendance 2025-26, group 1: three single-member unions at 0.94470618, 0.946164057, 0.939795214; the group cell is not_totaled/rate_only', () => {
+    const r = rowOf(doc, 1, 'attendance');
+    expect(r).toMatchObject({ school_year: '2025-26', year: 'latest' });
+    expect(r.shared).toHaveLength(3);
+    for (const s of r.shared) {
+      expect(s.members).toHaveLength(1);
+      expect(s.cell.notes).toEqual(['whole_union']);
+      expect(s.cell.schools.length).toBeGreaterThan(0);
+    }
+    expect(r.shared.map((s) => s.cell.value!).sort((a, b) => a - b)).toEqual([0.939795214, 0.94470618, 0.946164057]);
+    expect(r.group).toMatchObject({ state: 'not_totaled', reason: 'rate_only', value: null });
+  });
+
+  it('attendance 2025-26, group 12: North Country spans 14 members at 0.89178631', () => {
+    const nc = unionCell(12, 'attendance', 'SU031');
+    expect(nc.members).toHaveLength(14);
+    expect(nc.cell).toMatchObject({ state: 'value', value: 0.89178631, year: '2025-26' });
+  });
+
+  it('graduation: 2025-26 Mt. Abraham 0.8921; 2018-19 Mt. Abraham 0.859000027 (old label)', () => {
+    expect(unionCell(1, 'graduation', 'SU001').cell).toMatchObject({ state: 'value', value: 0.8921, year: '2025-26' });
+    expect(unionCell(1, 'graduation_earlier', 'SU001').cell).toMatchObject({ state: 'value', value: 0.859000027, year: '2018-19' });
+    expect(rowOf(doc, 1, 'graduation_earlier')).toMatchObject({ school_year: '2018-19', earlier_basis: 'anchor' });
+  });
+
+  it('a union with no 2018-19 row under its own id is not_published; the old id SU041 is never matched', () => {
+    // SU041 has 2018-19 rows in both files, and no union in the registry has that id now.
+    expect(chronicRead.unions.has('SU041|2019')).toBe(true);
+    expect([...registry.values()].some((e) => e.aoe_org_id === 'SU041')).toBe(false);
+    let missing = 0;
+    for (const measure of ['attendance', 'graduation'] as const) {
+      for (const c of committees) {
+        for (const u of unionsOfGroup(c, committees, registry)) {
+          const s = unionCell(c.number, `${measure}_earlier`, u.aoe_org_id);
+          const has = studentRead.unions.has(`${measure}|${u.aoe_org_id}|2019`);
+          expect(s.cell.state, `${measure} ${u.aoe_org_id}`).toBe(has ? 'value' : 'not_published');
+          if (!has) missing++;
+        }
+      }
+    }
+    expect(missing).toBeGreaterThan(0);
+  });
+
+  it('group 14: every group cell on the seven rows is hidden', () => {
+    for (const id of STAGE_2_ROWS) expect(rowOf(doc, 14, id).group, id).toMatchObject({ state: 'hidden', reason: 'one_member' });
+  });
+
+  it('coverage.datasets has two entries; chronic: latest 2026, earlier 2019, 283 schools, 68 withheld, not_in_registry PS338, PS368, PS393', () => {
+    expect(coverage.datasets.map((d) => d.dataset)).toEqual(['Chronic Absenteeism', 'Student Information']);
+    const c = coverage.datasets[0]!;
+    expect(c).toMatchObject({ latest_file_year: 2026, earlier_file_year: 2019, schools_latest: 283, withheld_latest: 68 });
+    expect(c.not_in_registry.map((s) => s.id)).toEqual(['PS338', 'PS368', 'PS393']);
+    expect(coverage.datasets[1]).toMatchObject({ latest_file_year: 2026, earlier_file_year: 2019 });
   });
 });

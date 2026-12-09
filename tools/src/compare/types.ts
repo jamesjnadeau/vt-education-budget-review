@@ -2,8 +2,10 @@
 
 import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { Registry } from '../registry/types.ts';
+import type { ChronicRead } from './chronic-read.ts';
 import type { EnrollmentRead } from './enrollment-read.ts';
 import type { SchoolRef } from './rollup.ts';
+import type { StudentInfoRead } from './student-info-read.ts';
 
 export type HeadingId = 'who' | 'chances' | 'doing' | 'help' | 'staff' | 'money';
 
@@ -188,6 +190,21 @@ export interface CompareCoverage {
   readonly skipped_rows: number;
   readonly conflicting_school_years: number;
   readonly unknown_collections: readonly string[];
+  /** One entry per stage 2 file (chronic absence, student information). */
+  readonly datasets: readonly CompareDatasetCoverage[];
+}
+
+export interface CompareDatasetCoverage {
+  /** The row definitions' dataset name. */
+  readonly dataset: string;
+  readonly latest_file_year: number;
+  readonly earlier_file_year: number | null;
+  /** Schools with a row in the latest year. */
+  readonly schools_latest: number;
+  /** Of those, schools whose figure the state hides. */
+  readonly withheld_latest: number;
+  /** School ids in the file that the registry does not know, with the years they have rows. */
+  readonly not_in_registry: readonly { id: string; name: string; years: readonly number[] }[];
 }
 
 export interface CompareInputs {
@@ -198,6 +215,10 @@ export interface CompareInputs {
   readonly defs: { readonly headings: readonly Heading[]; readonly rows: readonly CompareRowDef[] };
   readonly enrollment: EnrollmentRead;
   readonly enrollmentSource: SourceRef;
+  readonly chronic: ChronicRead;
+  readonly chronicSource: SourceRef;
+  readonly studentInfo: StudentInfoRead;
+  readonly studentInfoSource: SourceRef;
   readonly joint: readonly JointDistrict[];
   readonly groupingBudgets: readonly GroupingBudgets[];
   readonly taxRates: {

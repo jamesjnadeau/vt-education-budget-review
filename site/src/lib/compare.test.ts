@@ -288,6 +288,21 @@ describe('orderColumns', () => {
     expect([...keys].sort()).toEqual(['A', 'B', 'Jay', 'Westfield']);
   });
 
+  it('keeps a school shared by two members side by side inside the supervisory union that spans them both', () => {
+    // Group 12's shape: a union over four members, a school run jointly by two of them.
+    const C = member('C');
+    const union = { members: ['A', 'Jay', 'B', 'Westfield'], label: 'U', cell: cell({ state: 'value', value: 0.9 }) };
+    const joint = { members: ['Jay', 'Westfield'], label: 'Jay/Westfield School', cell: cell({ value: 67 }) };
+    const rows = [row({ shared: [joint] }), row({ shared: [union, { members: ['C'], label: 'V', cell: cell({ value: 0.8 }) }] })];
+    const ordered = orderColumns([A, Jay, B, W, C], rows);
+    expect(ordered.map((m) => m.key)).toEqual(['A', 'Jay', 'Westfield', 'B', 'C']);
+    const keys = ['A', 'Jay', 'B', 'Westfield', 'C'];
+    const jointRow = row({ cells: Object.fromEntries(keys.map((k) => [k, cell({ state: 'no_school' })])), shared: [joint] });
+    const unionRow = row({ cells: Object.fromEntries(keys.map((k) => [k, cell({ state: 'shown_in_union' })])), shared: [union] });
+    expect(rowCells(ordered, jointRow).map((c) => c.span)).toEqual([1, 2, 1, 1]);
+    expect(rowCells(ordered, unionRow)[0]).toMatchObject({ kind: 'shared', span: 4 });
+  });
+
   it('ignores a shared member that is not a column', () => {
     const rows = [row({ shared: [{ members: ['Jay', 'Ghost'], label: 'S', cell: cell({ value: 1 }) }] })];
     expect(orderColumns([A, Jay, B], rows).map((m) => m.key)).toEqual(['A', 'Jay', 'B']);

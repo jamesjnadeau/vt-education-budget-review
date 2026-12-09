@@ -23,6 +23,7 @@ const empty: CompareCoverage = {
   skipped_rows: 0,
   conflicting_school_years: 0,
   unknown_collections: [],
+  datasets: [],
 };
 
 const sample: CompareCoverage = {
@@ -38,6 +39,7 @@ const sample: CompareCoverage = {
   skipped_rows: 0,
   conflicting_school_years: 0,
   unknown_collections: [],
+  datasets: [],
 };
 
 const names = new Map([['town/norwich', 'NORWICH']]);

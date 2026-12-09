@@ -156,25 +156,36 @@ const hasFigure = (c: CompareCell): boolean => c.state === 'value' || c.state ==
 
 // ------------------------------------------------------------ column order
 
-/** Roster order, except that the members of a shared cell sit next to the first of them. */
+/**
+ * Roster order, except that the members of a shared cell sit next to the first of them.
+ * Shared cells can nest (a school run by two members, inside the supervisory union of both),
+ * so each member finishes its smallest shared cell before a bigger one: both stay side by side.
+ */
 export function orderColumns(members: readonly CompareMember[], rows: readonly CompareRow[]): CompareMember[] {
   const byKey = new Map(members.map((m) => [m.key, m]));
-  const sharedSets = rows.flatMap((r) => r.shared.map((s) => s.members.filter((k) => byKey.has(k))));
+  const seen = new Set<string>();
+  const sharedSets: string[][] = [];
+  for (const r of rows) {
+    for (const s of r.shared) {
+      const set = s.members.filter((k) => byKey.has(k));
+      const id = [...set].sort().join('\n');
+      if (set.length < 2 || seen.has(id)) continue;
+      seen.add(id);
+      sharedSets.push(set);
+    }
+  }
   const placed = new Set<string>();
   const out: CompareMember[] = [];
 
-  const place = (start: CompareMember): void => {
-    // Walk outward through every shared cell this member is in, so a chain stays together.
-    const queue = [start.key];
-    while (queue.length > 0) {
-      const key = queue.shift()!;
-      if (placed.has(key)) continue;
-      placed.add(key);
-      out.push(byKey.get(key)!);
-      for (const set of sharedSets) if (set.includes(key)) queue.push(...set);
-    }
+  // Walk through every shared cell this member is in, smallest first, so a chain stays together.
+  const place = (key: string): void => {
+    if (placed.has(key)) return;
+    placed.add(key);
+    out.push(byKey.get(key)!);
+    const mine = sharedSets.filter((set) => set.includes(key)).sort((a, b) => a.length - b.length);
+    for (const set of mine) for (const k of set) place(k);
   };
-  for (const m of members) place(m);
+  for (const m of members) place(m.key);
   return out;
 }
 
