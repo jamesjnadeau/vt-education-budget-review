@@ -66,6 +66,9 @@ export const PAGE_WORDS = {
     heading: 'Why some numbers are withheld',
     text: "The state hides some numbers to protect students' privacy. Its files do not say what rule it uses. So we do not guess at a hidden number, and we do not try to work it out.",
   },
+  /** Under the "Why some numbers are withheld" paragraph. */
+  testNote:
+    'A note on test results: Vermont began a new state test in 2023. Results from before then cannot be set beside these, so the earlier year here is 2023-24.',
   stateTerm: (term: string): string => `The state calls this: ${term}`,
   techCenter: (names: readonly string[]): string => {
     const many = names.length > 1;
@@ -148,10 +151,27 @@ function pandemicWords(basis: CompareRow['earlier_basis']): string {
 /** A row whose members' figures are drawn in their supervisory unions' cells. */
 const isUnionRow = (row: CompareRow): boolean => Object.values(row.cells).some((c) => c.state === 'shown_in_union');
 
+/** The state test rows (reading and writing, math). Their wording is chosen by the row's dataset. */
+const isTestRow = (row: CompareRow): boolean => row.dataset === 'Assessment';
+
+const TEST_ROW_NOTES = {
+  // A district's figure covers only the grades its schools teach.
+  district: 'Grades 3 to 9, for the grades this district\'s schools teach. The state calls this "proficient".',
+  union: 'Grades 3 to 9. The state calls this "proficient".',
+  unionEarlier: 'Grades 3 to 9. A supervisory union may have had different schools then.',
+} as const;
+
+/** What the state hides, for the sentence "The state hides ___ for ...". Test results are a result; chronic absence is a count. */
+const hiddenThing = (dataset: string | null | undefined): string => (dataset === 'Assessment' ? 'a result' : 'the count');
+
 /** A small line under a row label that says what the figure is a rate of. Null when there is nothing to add. */
 export function rowNote(row: CompareRow): string | null {
   if (row.id === 'homestead_rate') return 'Per $100 of property value';
   // Unions are listed as they are today; an older figure may have covered other schools.
+  if (isTestRow(row)) {
+    if (!row.id.includes('_union')) return TEST_ROW_NOTES.district;
+    return row.year === 'earlier' ? TEST_ROW_NOTES.unionEarlier : TEST_ROW_NOTES.union;
+  }
   if (row.year === 'earlier' && isUnionRow(row)) return 'A supervisory union may have had different schools then.';
   return null;
 }
@@ -207,7 +227,8 @@ export function schoolLine(s: SchoolRef, cell: CompareCell): string {
   }
 }
 
-export function cellText(cell: CompareCell, unit: Unit): string {
+export function cellText(cell: CompareCell, unit: Unit, dataset: string | null = null): string {
+  const hides = hiddenThing(dataset);
   switch (cell.state) {
     case 'value':
       return figure(cell.value, unit);
@@ -218,6 +239,7 @@ export function cellText(cell: CompareCell, unit: Unit): string {
     case 'state_does_not_publish':
       return 'The state does not publish this';
     case 'not_published': {
+      if (cell.reason === 'union_values_disagree') return "Not published. The state's file gives this union more than one figure.";
       if (cell.reason === 'town_without_rate') return "We could not match every town here to the state's table.";
       const zero = cell.schools.filter((s) => isZeroSchool(s, cell)).length;
       return zero > 0 ? `No figure. The state's file counts 0 pupils at ${ofItsSchools(zero, cell)} that year.` : 'Not published';
@@ -232,7 +254,7 @@ export function cellText(cell: CompareCell, unit: Unit): string {
       // A union cell has no count of schools hidden: the state hides the union's own figure.
       const k = cell.withheld_schools;
       if (k === undefined || k === 0 || cell.schools.length === 0) return 'Withheld to protect students';
-      return `Withheld to protect students. The state hides the count for ${ofItsSchools(k, cell)}.`;
+      return `Withheld to protect students. The state hides ${hides} for ${ofItsSchools(k, cell)}.`;
     }
     case 'not_totaled':
       if (cell.reason === 'part_missing') return 'Not totaled. One or more districts have no figure.';
@@ -250,8 +272,8 @@ export function cellText(cell: CompareCell, unit: Unit): string {
         // A group of schools says how many are hidden; the union row's group cell lists no schools.
         if (k !== undefined && k > 0 && n > 0) {
           return k === n
-            ? 'Cannot be totaled. The state hides the count for all of the schools in this group.'
-            : `Cannot be totaled. The state hides the count for ${k} of the ${n} schools in this group.`;
+            ? `Cannot be totaled. The state hides ${hides} for all of the schools in this group.`
+            : `Cannot be totaled. The state hides ${hides} for ${k} of the ${n} schools in this group.`;
         }
         return 'Cannot be totaled. The state hides the figure for one or more supervisory unions.';
       }

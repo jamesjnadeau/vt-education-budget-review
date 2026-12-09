@@ -1037,3 +1037,160 @@ describe('the seven rows on the real pages (when the data has been built)', () =
     expect(seen).toBeGreaterThan(0);
   });
 });
+
+// ------------------------------------------------------------ stage 3: state test rows
+
+describe('stage 3 wording (the Task 5 table, word for word)', () => {
+  const TEST_ROW = (over: Partial<CompareRow>): CompareRow =>
+    row({ unit: 'percent', dataset: 'Assessment', school_year: '2025-26', year: 'latest', ...over });
+  const shown = cell({ state: 'shown_in_union' });
+  const districtRow = TEST_ROW({ id: 'math_goal', label: "Met the state's goal in math" });
+  const unionRow = TEST_ROW({
+    id: 'math_goal_union',
+    label: "Met the state's goal in math, by supervisory union",
+    cells: { A: shown },
+  });
+  const earlierRow = TEST_ROW({
+    id: 'math_goal_union_earlier',
+    label: 'Same measure',
+    school_year: '2023-24',
+    year: 'earlier',
+    earlier_basis: 'after_pandemic',
+    cells: { A: shown },
+  });
+
+  it.each([
+    [
+      'range, percent',
+      () => cellText(cell({ state: 'range', low: 0.39757, high: 0.40567 }), 'percent', 'Assessment'),
+      '39.8% to 40.6%',
+    ],
+    [
+      'rounded_in_source note',
+      () => noteText('rounded_in_source'),
+      "The state's file rounds this year's numbers, so we show the lowest and highest it could be",
+    ],
+    [
+      'not_published, union_values_disagree',
+      () => cellText(cell({ state: 'not_published', reason: 'union_values_disagree' }), 'percent', 'Assessment'),
+      "Not published. The state's file gives this union more than one figure.",
+    ],
+    [
+      'withheld, district cell, 3 of 8 schools',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(8, 3), withheld_schools: 3 }), 'percent', 'Assessment'),
+      'Withheld to protect students. The state hides a result for 3 of its 8 schools.',
+    ],
+    [
+      'withheld, all of several schools',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(3, 3), withheld_schools: 3 }), 'percent', 'Assessment'),
+      'Withheld to protect students. The state hides a result for all of its schools.',
+    ],
+    [
+      'withheld, one school',
+      () => cellText(cell({ state: 'withheld', schools: schoolsOf(1, 1), withheld_schools: 1 }), 'percent', 'Assessment'),
+      'Withheld to protect students. The state hides a result for its school.',
+    ],
+    [
+      'withheld, a union cell (no school count)',
+      () => cellText(cell({ state: 'withheld', notes: UNION_NOTE }), 'percent', 'Assessment'),
+      'Withheld to protect students',
+    ],
+    [
+      'cannot_be_totaled, part_withheld, 6 of 17',
+      () =>
+        cellText(
+          cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(17, 6), withheld_schools: 6 }),
+          'percent',
+          'Assessment',
+        ),
+      'Cannot be totaled. The state hides a result for 6 of the 17 schools in this group.',
+    ],
+    [
+      'cannot_be_totaled, part_withheld, all schools',
+      () =>
+        cellText(
+          cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(3, 3), withheld_schools: 3 }),
+          'percent',
+          'Assessment',
+        ),
+      'Cannot be totaled. The state hides a result for all of the schools in this group.',
+    ],
+    [
+      'cannot_be_totaled, part_withheld, union row group cell',
+      () => cellText(cell({ state: 'cannot_be_totaled', reason: 'part_withheld' }), 'percent', 'Assessment'),
+      'Cannot be totaled. The state hides the figure for one or more supervisory unions.',
+    ],
+    [
+      'rowNote, a district row',
+      () => rowNote(districtRow),
+      'Grades 3 to 9, for the grades this district\'s schools teach. The state calls this "proficient".',
+    ],
+    ['rowNote, a union row, latest year', () => rowNote(unionRow), 'Grades 3 to 9. The state calls this "proficient".'],
+    [
+      'rowNote, an earlier-year row',
+      () => rowNote(earlierRow),
+      'Grades 3 to 9. A supervisory union may have had different schools then.',
+    ],
+    ['rowLabel, earlier row', () => rowLabel(earlierRow), 'Same measure, 2023-24 (after the pandemic)'],
+  ])('%s', (_name, make, text) => {
+    expect(make()).toBe(text);
+  });
+
+  it('a district row\'s note names the grades it covers, and the ELA rows say the same as the math rows', () => {
+    expect(rowNote({ ...districtRow, id: 'ela_goal' })).toBe(rowNote(districtRow));
+    expect(rowNote({ ...unionRow, id: 'ela_goal_union' })).toBe(rowNote(unionRow));
+    expect(rowNote(districtRow)).toMatch(/Grades 3 to 9, for the grades this district's schools teach/);
+  });
+
+  it('the page says why the earlier year is 2023-24', () => {
+    expect(PAGE_WORDS.testNote).toBe(
+      'A note on test results: Vermont began a new state test in 2023. Results from before then cannot be set beside these, so the earlier year here is 2023-24.',
+    );
+  });
+
+  it('chronic absence keeps its own wording ("hides the count for")', () => {
+    const w = cell({ state: 'withheld', schools: schoolsOf(8, 3), withheld_schools: 3 });
+    expect(cellText(w, 'percent', 'Chronic Absence')).toBe(
+      'Withheld to protect students. The state hides the count for 3 of its 8 schools.',
+    );
+    expect(cellText(w, 'percent')).toBe(cellText(w, 'percent', null));
+    const t = cell({ state: 'cannot_be_totaled', reason: 'part_withheld', schools: schoolsOf(17, 6), withheld_schools: 6 });
+    expect(cellText(t, 'percent', 'Chronic Absence')).toBe(
+      'Cannot be totaled. The state hides the count for 6 of the 17 schools in this group.',
+    );
+  });
+
+  it('chronic absence union rows keep their earlier-year note', () => {
+    const r = row({ id: 'chronic_absence_union', dataset: 'Chronic Absence', year: 'earlier', cells: { A: shown } });
+    expect(rowNote(r)).toBe('A supervisory union may have had different schools then.');
+  });
+});
+
+describe('the six test rows on the real pages (when the data has been built)', () => {
+  const file = new URL('../generated/group-compare.json', import.meta.url).pathname;
+  const load = () => JSON.parse(readFileSync(file, 'utf8')) as GroupCompareDoc;
+  const SIX = ['ela_goal', 'ela_goal_union', 'ela_goal_union_earlier', 'math_goal', 'math_goal_union', 'math_goal_union_earlier'];
+
+  it.skipIf(!existsSync(file))('every group has the six rows, each with a note, a source line naming the file and hash, and no banned word', () => {
+    for (const g of load().groups) {
+      const ordered = orderColumns(g.members, g.rows);
+      const rows = g.rows.filter((r) => SIX.includes(r.id));
+      expect(rows.map((r) => r.id).sort()).toEqual([...SIX].sort());
+      for (const r of rows) {
+        expect(rowNote(r)).toMatch(/^Grades 3 to 9/);
+        expect(rowSourceLine(r)).toMatch(/full file .+, sha256 [0-9a-f]{12}….*\.$/);
+        const out: string[] = [rowLabel(r), rowNote(r)!];
+        for (const rc of [...rowCells(ordered, r), { cell: r.group }]) {
+          const text = cellText(rc.cell, r.unit, r.dataset);
+          out.push(text);
+          if (rc.cell.state === 'value') expect(text).toMatch(/^\d{1,3}\.\d%$/);
+          if (rc.cell.state === 'range') expect(text).toMatch(/^\d{1,3}\.\d% to \d{1,3}\.\d%$/);
+          if (rc.cell.state === 'withheld' && rc.cell.schools.length > 0) expect(text).toMatch(/hides a result for/);
+          if (rc.cell.state === 'cannot_be_totaled' && rc.cell.schools.length > 0) expect(text).toMatch(/hides a result for/);
+        }
+        expect(out.join('\n')).not.toMatch(BANNED_CLAIM_WORDS);
+        expect(out.join('\n')).not.toMatch(/undefined|null|NaN|\[object/);
+      }
+    }
+  });
+});
