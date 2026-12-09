@@ -90,6 +90,52 @@ describe('readAssessmentExtract', () => {
     expect(r.schools.get('math|PS002')!.union_grades.get(M3)).toEqual({ low: 10, high: 10, tested: 20 });
   });
 
+  it('mode is chosen for the whole file: one two_places-only figure makes 0.5 of 250 is 124 to 127 (cut off: 125-127; rounded: 124-126)', () => {
+    const r = readAssessmentExtract(
+      csv(
+        ...pair('2024', 'PS001', M3, ['29', '0.37', '29', '0.37']), // not a whole count: the file is two_places
+        ...pair('2024', 'PS002', M3, ['250', '0.5', '250', '0.5']),
+      ),
+    );
+    expect(r.exact).toBe(false);
+    expect(r.schools.get('math|PS002')!.grades.get(M3)).toEqual({ low: 124, high: 127, tested: 250 });
+    expect(r.schools.get('math|PS002')!.union_grades.get(M3)).toEqual({ low: 124, high: 127, tested: 250 });
+  });
+  it('mode is chosen for the whole file: a union figure that is only valid in two_places has the same effect', () => {
+    const r = readAssessmentExtract(
+      csv(
+        ...pair('2024', 'PS001', M3, ['250', '0.5', '29', '0.37']), // union 0.37 of 29 is not whole
+        ...pair('2024', 'PS002', 'Math Grade 04', ['250', '0.5', '250', '0.5']),
+      ),
+    );
+    expect(r.exact).toBe(false);
+    expect(r.schools.get('math|PS002')!.grades.get('Math Grade 04')).toEqual({ low: 124, high: 127, tested: 250 });
+  });
+  it('mirror: when every figure is a whole count the file is exact and 0.5 of 250 is 125', () => {
+    const r = readAssessmentExtract(
+      csv(
+        ...pair('2024', 'PS001', M3, ['150', '0.366666666666667', '150', '0.366666666666667']),
+        ...pair('2024', 'PS002', M3, ['250', '0.5', '250', '0.5']),
+      ),
+    );
+    expect(r.exact).toBe(true);
+    expect(r.schools.get('math|PS002')!.grades.get(M3)).toEqual({ low: 125, high: 125, tested: 250 });
+    expect(r.schools.get('math|PS001')!.grades.get(M3)).toEqual({ low: 55, high: 55, tested: 150 });
+  });
+  it('tested 0 with percent 0 reads as a published 0 of 0 (low 0, high 0, tested 0), in either mode', () => {
+    const zero = pair('2026', 'PS001', M3, ['0', '0', '0', '0']);
+    const a = readAssessmentExtract(csv(...zero));
+    expect(a.exact).toBe(true);
+    expect(a.schools.get('math|PS001')!.grades.get(M3)).toEqual({ low: 0, high: 0, tested: 0 });
+    const b = readAssessmentExtract(csv(...zero.map((l) => l.replace('2026', '2024')), ...pair('2024', 'PS002', M3, ['29', '0.37', '29', '0.37'])));
+    expect(b.exact).toBe(false);
+    expect(b.schools.get('math|PS001')!.grades.get(M3)).toEqual({ low: 0, high: 0, tested: 0 });
+    expect(b.school_figures_usable).toBe(true);
+    // A nonzero percent of nobody: two_places finds no count; exact mode cannot tell (percent x 0 is 0), so it reads 0 of 0.
+    const c = readAssessmentExtract(csv(...pair('2024', 'PS001', M3, ['0', '0.5', '40', '0.25']), ...pair('2024', 'PS002', M3, ['29', '0.37', '29', '0.37'])));
+    expect(c.school_figures_usable).toBe(false);
+    expect(readAssessmentExtract(csv(...pair('2026', 'PS001', M3, ['0', '0.5', '40', '0.25']))).schools.get('math|PS001')!.grades.get(M3)).toEqual({ low: 0, high: 0, tested: 0 });
+  });
   it('stops on two school years in one file, and on text that is neither a number nor ***', () => {
     expect(() => readAssessmentExtract(csv(...pair('2026', 'PS001', M3, ['20', '0.5', '20', '0.5']), ...pair('2024', 'PS002', M3, ['20', '0.5', '20', '0.5'])))).toThrow(/exactly one school year/);
     expect(() => readAssessmentExtract(csv(...pair('2026', 'PS001', M3, ['20', 'n/a', '20', '0.5'])))).toThrow(/neither a number nor \*\*\*/);

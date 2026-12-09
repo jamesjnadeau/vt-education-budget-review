@@ -16,7 +16,7 @@ export interface GoalCount {
 }
 export interface AssessmentRead {
   readonly file_year: number;
-  readonly exact: boolean; // every published school count is exact
+  readonly exact: boolean; // every published school and union figure is a whole-count percent (percent x tested within 0.01 of a whole number)
   /** `${subject}|${schoolId}` -> test name -> counts, for the school and for the union figure on its rows. */
   readonly schools: ReadonlyMap<
     string,
@@ -71,10 +71,6 @@ export function countBounds(percent: string, tested: number, mode: PercentMode):
   return low === null || high === null ? null : { low, high };
 }
 
-interface Side {
-  percent: string | null; // null when hidden
-  tested: number | null;
-}
 interface Entry {
   school: { percent?: string | null; tested?: number | null };
   union: { percent?: string | null; tested?: number | null };
@@ -142,7 +138,7 @@ export function readAssessmentExtract(csvText: string): AssessmentRead {
         if (side.percent === undefined || side.tested === undefined) {
           throw new Error(`${out.name} (${key}), ${test}: the ${which} figure lacks its "${side.percent === undefined ? PROF : TESTED}" row`);
         }
-        const s: Side = { percent: side.percent, tested: side.tested };
+        const s = { percent: side.percent, tested: side.tested };
         if (s.percent === null || s.tested === null) {
           target.set(test, { low: null, high: null, tested: null });
           continue;
