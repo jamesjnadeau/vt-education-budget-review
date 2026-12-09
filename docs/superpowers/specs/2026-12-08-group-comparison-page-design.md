@@ -536,7 +536,11 @@ Plan for stage 2: `docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md
     percents to two decimal places, so the count behind each one is known only to within a few
     pupils. The page shows the lowest and highest the rate could be (for example 39.8% to
     40.6%) and says why. This is a range from rounding, not from a withheld value. School
-    figures for 2023-24 are not used: 26 of 1,300 do not match any whole count.
+    figures for 2023-24 are not used in stage 3: a district built from several schools would be
+    a wider range than a union's. (Correction 2026-12-09: this decision first said 26 of 1,300
+    school percents match no whole count. Checked against the committed extract, all 1,300 match
+    at least one whole count, as do all 1,876 union percents. The 2024 percents are cut off, not
+    rounded.)
 
 Plan for stage 3: `docs/superpowers/plans/2026-12-09-group-comparison-stage-3.md`.
 

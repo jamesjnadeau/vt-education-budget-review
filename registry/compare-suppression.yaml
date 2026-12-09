@@ -44,6 +44,6 @@ files:
     stated_where: null
     marker: "***"
     observed:
-      published_counts: "percents are given to two decimal places; every union percent matches at least one whole count; 26 of 1,300 school percents match none"
+      published_counts: "percents are given to two decimal places; every union percent matches at least one whole count; all 1,300 school percents match at least one whole count (checked 2026-12-09; the percents are cut off or rounded)"
       supports_a_range: false
       why: "No rule is stated in the file, so a hidden cell is never turned into a range."
