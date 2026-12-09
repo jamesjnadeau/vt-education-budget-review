@@ -1,5 +1,10 @@
 /** Shared types for the group comparison document. Design: docs/superpowers/specs/2026-12-08-group-comparison-page-design.md. */
 
+import type { GroupingBudgets } from '../grouping-budgets.ts';
+import type { Registry } from '../registry/types.ts';
+import type { EnrollmentRead } from './enrollment-read.ts';
+import type { SchoolRef } from './rollup.ts';
+
 export type HeadingId = 'who' | 'chances' | 'doing' | 'help' | 'staff' | 'money';
 
 export type RowSource =
@@ -52,4 +57,122 @@ export interface JointDistrict {
   readonly operator: string;
   readonly members: readonly string[];
   readonly note: string;
+}
+
+// ------------------------------------------------------------ the compare document
+
+export type CellState =
+  | 'value'
+  | 'range'
+  | 'no_school'
+  | 'state_does_not_publish'
+  | 'not_published'
+  | 'not_loaded'
+  | 'withheld'
+  | 'not_totaled'
+  | 'cannot_be_totaled'
+  | 'hidden';
+
+export type CellNote = 'may_leave_out_closed_schools' | 'shared_school' | 'varies_by_town';
+
+export type ReasonCode =
+  | 'one_member'
+  | 'part_missing'
+  | 'mixed_years'
+  | 'no_town_list'
+  | 'town_without_rate'
+  | 'two_records_one_figure'
+  | null;
+
+export interface SourceRef {
+  readonly file: string;
+  readonly sha256: string | null;
+  readonly label: string;
+}
+
+export interface CompareCell {
+  readonly state: CellState;
+  readonly value: number | null;
+  readonly low: number | null;
+  readonly high: number | null;
+  readonly reason: ReasonCode;
+  readonly notes: readonly CellNote[];
+  /** "2025-26" for school years, "FY2026" for money. */
+  readonly year: string | null;
+  /** For enrollment cells; [] otherwise. */
+  readonly schools: readonly SchoolRef[];
+}
+
+export interface CompareRow {
+  readonly id: string;
+  readonly heading: HeadingId;
+  readonly label: string;
+  readonly unit: 'count' | 'dollars' | 'rate';
+  readonly dataset: string | null;
+  /** Calendar year of the fall count, for the label. */
+  readonly fall_year: number | null;
+  readonly earlier_basis: EarlierBasis | null;
+  readonly source: SourceRef | null;
+  /** By member key. */
+  readonly cells: Readonly<Record<string, CompareCell>>;
+  readonly shared: readonly {
+    readonly members: readonly string[];
+    readonly label: string;
+    readonly cell: CompareCell;
+  }[];
+  readonly group: CompareCell;
+}
+
+export interface GroupCompare {
+  readonly number: number;
+  readonly name: string;
+  readonly members: readonly CompareMember[];
+  readonly tech_centers: readonly string[];
+  readonly headings: readonly Heading[];
+  readonly rows: readonly CompareRow[];
+}
+
+export interface GroupCompareDoc {
+  readonly generated: string;
+  readonly groups: readonly GroupCompare[];
+}
+
+export interface CompareCoverage {
+  readonly latest_file_year: number;
+  readonly not_in_registry: readonly { id: string; name: string; years: readonly number[] }[];
+  readonly open_without_latest_row: readonly { id: string; name: string }[];
+  readonly closed_with_latest_row: readonly { id: string; name: string; closed: string }[];
+  readonly no_operator: readonly {
+    id: string;
+    name: string;
+    file_year: number;
+    count: number;
+    su: string | null;
+    counted_in_group: number | null;
+  }[];
+  readonly outside_committees: readonly { id: string; name: string; operator: string; count: number }[];
+  readonly skipped_rows: number;
+  readonly conflicting_school_years: number;
+  readonly unknown_collections: readonly string[];
+}
+
+export interface CompareInputs {
+  readonly committees: readonly CommitteeForCompare[];
+  /** The facilitators' list. */
+  readonly rosterSource: SourceRef;
+  readonly registry: Registry;
+  readonly defs: { readonly headings: readonly Heading[]; readonly rows: readonly CompareRowDef[] };
+  readonly enrollment: EnrollmentRead;
+  readonly enrollmentSource: SourceRef;
+  readonly joint: readonly JointDistrict[];
+  readonly groupingBudgets: readonly GroupingBudgets[];
+  readonly taxRates: {
+    readonly fiscal_year: number;
+    readonly source: string;
+    readonly sha256: string;
+    readonly towns: readonly { readonly town: string; readonly homestead_rate?: number | null }[];
+  };
+  /** YYYY-MM-DD */
+  readonly today: string;
+  readonly generated: string;
 }
