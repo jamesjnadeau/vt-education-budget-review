@@ -181,7 +181,7 @@ Student Information). The compare pages now show, for the 18 groups:
   `site/src/lib/compare.ts`; display in `groupings/[number]/compare.astro` and
   `admin/compare-coverage.astro`.
 - Still `not_loaded`: Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
-  Information, Assessment. Truancy and promotion are left out on purpose (mostly withheld).
+  Information (Assessment was loaded in stage 3). Truancy and promotion are left out on purpose (mostly withheld).
 
 **Withheld chronic absence, and why no ranges.** In `site/src/generated/group-compare.json`, the
 2025-26 district row has 116 member cells in the 18 groups: 53 `value`, 47 `withheld`, 16
@@ -251,6 +251,50 @@ and a year (126 rows checked, 0 failures). Not done: a read-aloud of the new wor
     0-pupil school; three or more groups are joined differently on the page and in the CSV; the
     union-row CSV line carries member district names; wording added outside the brief ("See its
     supervisory union", "...for this school.", "...all of the schools in this group").
+
+## Group compare pages, stage 3 (2026-12-09, branch `site/group-compare-stage-3`, not pushed)
+
+**Added.** Six rows replace the last `not_loaded` Assessment row: share of pupils at or above the
+state's "proficient" line, all students, grades 3 to 9 added as counts. English/reading and math, each
+by district for 2025-26, by supervisory union for 2025-26, and by supervisory union for 2023-24
+(basis `after_pandemic`; 2018-19 is not used because the test changed in 2023). Code:
+`tools/src/compare/{assessment-extract,assessment-read,assessment-rows}.ts`,
+`tools/src/cli/assessment-extract.ts`; rows in `registry/compare-rows.yaml`; wording in
+`site/src/lib/compare.ts` (`rowCellText`).
+
+**The full state files are not kept** (owner's decision, spec decision 14). `warehouse/aoe-assessment/`
+holds a small extract per file year and `sources.json` (address, size, sha256 of each download).
+Full files live outside the repo in `/workspace/scratch/assessment/`. To check or rebuild an extract:
+fetch the file with `npm run vt:fetch -- <url> --out <dir>` and run
+`npm run compare:assessment-extract -- --year <y> --file <path> --url <url> --page <page>`
+(commands in `warehouse/aoe-assessment/README.md`). It stops if the hash differs from `sources.json`.
+Downloads: 2026 `rows.csv` 98,264,493 bytes sha256 263406663117...; 2024 `Assessment_2024.zip`
+20,280,442 bytes sha256 57ba53f7d7b8.... The 2024 sheet has 645,000 rows: the extractor runs with
+`--stack-size=50000` (~22 s, 1.4 GB). `npm run build:data` and the tests read only the extracts.
+`npm run validate` skips `warehouse/aoe-assessment/sources.json` (not a budget record).
+
+**Numbers.** 2025-26 district rows (English): 58 member cells `value`, 42 `withheld`, 16 `no_school`,
+so 42 of 100 district cells are withheld (a district is withheld when any school's grade is hidden).
+2023-24 union ranges: 41 of 50 unions have a figure for English, 40 for math.
+
+**Open for the owner.**
+- *Rounding rule for 2023-24.* Every 2024 percent fits a count that is **cut off** to two places;
+  cut-off alone matches all 3,150 usable figures, rounding alone misses 692. The reader allows a
+  count that cuts off **or** rounds (the plan's rule), so ranges can be a few pupils wider than
+  cut-off alone (North Country English: 491 to 501 of 1,235 now; 496 to 501 on cut-off alone).
+  Choosing cut-off would need Task 4's pinned ranges re-derived.
+- *Spec correction.* Decision 15 said 26 of 1,300 school percents match no whole count. Not true of
+  the committed extract (all 1,300, and all 1,876 union percents, match). The spec, plan and
+  `registry/compare-suppression.yaml` were corrected. 26 school figures do have 0 tested and 0 percent;
+  the reader returns 0 of 0 and the rows never divide by it.
+- *Source line wording.* It names the download file (`rows.csv`, `Assessment_2024.zip`) and the first 12
+  characters of its hash, with "file fingerprint (sha256)". A resident cannot search for those file
+  names; a plainer pointer to the dataset page may be wanted.
+- *Wording changed from the plan's table:* the rounding note reads "The state's file for that year rounds
+  its numbers, so we show the lowest and highest they could be" ("this year's" could be misread).
+
+**Still not loaded:** Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
+Information; these need the `vt:fetch --links` work.
 
 ## How to check this handoff's claims
 
