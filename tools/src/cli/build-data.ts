@@ -38,6 +38,12 @@ import { buildCoverage } from '../coverage.ts';
 import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
+import { buildGroupCompare } from '../compare/build.ts';
+import { compareCsv } from '../compare/csv.ts';
+import { readFallEnrollment } from '../compare/enrollment-read.ts';
+import { readCompareRows } from '../compare/rows.ts';
+import { committeesForCompare, readJointDistricts } from '../compare/rollup.ts';
+import type { CompareCoverage, CompareInputs } from '../compare/types.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { walkFiles } from '../fs-walk.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
@@ -237,10 +243,73 @@ function main(): number {
   );
   // Members with no usable budget figure fall back to AOE's stated education
   // spending, labelled as such, so a group's combined total can still be run.
-  writeJson(
-    join(PATHS.siteGenerated, 'grouping-budgets.json'),
-    buildGroupingBudgets(groupingList, registry, budgets as unknown as BudgetInput[], prefillSpending(edspendRecords)),
+  const groupingBudgets = buildGroupingBudgets(
+    groupingList,
+    registry,
+    budgets as unknown as BudgetInput[],
+    prefillSpending(edspendRecords),
   );
+  writeJson(join(PATHS.siteGenerated, 'grouping-budgets.json'), groupingBudgets);
+
+  // --- the group comparison page: JSON for the page, one CSV per committee --
+  // Same inputs the real-data tests in tools/src/compare/build.test.ts use. With no
+  // published roster there are no committees: empty documents, no CSVs.
+  const compareCommittees = committeesForCompare(groupings, registry);
+  if (compareCommittees.length === 0) {
+    const emptyCoverage: CompareCoverage = {
+      latest_file_year: 0,
+      not_in_registry: [],
+      open_without_latest_row: [],
+      closed_with_latest_row: [],
+      no_operator: [],
+      outside_committees: [],
+      skipped_rows: 0,
+      conflicting_school_years: 0,
+      unknown_collections: [],
+    };
+    writeJson(join(PATHS.siteGenerated, 'group-compare.json'), { generated: today.toISOString(), groups: [] });
+    writeJson(join(PATHS.siteGenerated, 'group-compare-coverage.json'), emptyCoverage);
+    console.log('build-data: group comparison: 0 groups (no published roster)');
+  } else {
+    const enrollmentDir = join(PATHS.intake, 'aoe-enrollment', '2026-dashboard');
+    const enrollmentFile = 'Vermont-Education-Dashboard-Enrollment-2004-2026.csv';
+    const enrollmentProvenance = parseYaml(readFileSync(join(enrollmentDir, 'provenance.yaml'), 'utf8')) as {
+      artifacts: { file: string; sha256: string }[];
+    };
+    const enrollmentSha = enrollmentProvenance.artifacts.find((a) => a.file === enrollmentFile)?.sha256;
+    if (!enrollmentSha) throw new Error(`${rel(join(enrollmentDir, 'provenance.yaml'))} lists no sha256 for ${enrollmentFile}`);
+    const reassignment = (groupings as { reassignment: { roster_as_of: unknown; by: string } }).reassignment;
+    const compareInputs: CompareInputs = {
+      committees: compareCommittees,
+      rosterSource: {
+        file: rel(PATHS.groupings),
+        sha256: null,
+        label: `Merger study committee list of ${String(reassignment.roster_as_of)} (${reassignment.by})`,
+      },
+      registry,
+      defs: readCompareRows(PATHS.compareRows),
+      enrollment: readFallEnrollment(readFileSync(join(enrollmentDir, enrollmentFile), 'utf8')),
+      enrollmentSource: {
+        file: rel(join(enrollmentDir, enrollmentFile)),
+        sha256: enrollmentSha,
+        label: 'Vermont Education Dashboard: Enrollment 2004-2026 (Agency of Education)',
+      },
+      joint: readJointDistricts(PATHS.jointDistricts),
+      groupingBudgets,
+      taxRates: parseYaml(
+        readFileSync(join(PATHS.warehouse, 'tax-rates', 'fy2026.yaml'), 'utf8'),
+      ) as CompareInputs['taxRates'],
+      today: todayIso,
+      generated: today.toISOString(),
+    };
+    const compare = buildGroupCompare(compareInputs);
+    writeJson(join(PATHS.siteGenerated, 'group-compare.json'), compare.doc);
+    writeJson(join(PATHS.siteGenerated, 'group-compare-coverage.json'), compare.coverage);
+    const groupingsDir = join(PATHS.siteData, 'groupings');
+    mkdirSync(groupingsDir, { recursive: true });
+    for (const g of compare.doc.groups) writeFileSync(join(groupingsDir, `${g.number}-compare.csv`), compareCsv(g), 'utf8');
+    console.log(`build-data: group comparison: ${compare.doc.groups.length} groups, one CSV each`);
+  }
   const prefillYears = subgroupPublication?.years.map((y) => y.fiscal_year) ?? [];
   const prefillAdm = buildPrefillAdm(
     budgets as unknown as PrefillBudget[],
