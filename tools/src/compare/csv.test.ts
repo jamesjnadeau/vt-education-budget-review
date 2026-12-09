@@ -13,6 +13,7 @@ import { PATHS, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { parseCsv } from '../small-sparse/enrollment.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
+import { readAssessments } from './assessment-rows.ts';
 import { buildGroupCompare } from './build.ts';
 import { readChronicAbsence } from './chronic-read.ts';
 import { compareCsv, REASON_WORDS } from './csv.ts';
@@ -220,6 +221,28 @@ describe('compareCsv', () => {
     expect(line[8]).toBe('intake/x.csv');
   });
 
+  it("a range with note rounded_in_source says \"rounded in the state's file\" in range_reason, and the note in words", () => {
+    const range = cell({ state: 'range', value: null, low: 0.39, high: 0.41, notes: ['whole_union', 'rounded_in_source'], year: '2023-24' });
+    const g = groupOf([rowOf({ unit: 'percent', cells: { 'town/a': cell() }, group: range })]);
+    const line = lines(compareCsv(g))[2]!;
+    expect(line.slice(2, 8)).toEqual(['', '0.39', '0.41', "rounded in the state's file", 'range', '2023-24']);
+    expect(line[10]).toBe("whole supervisory union; the state's file gives this percent to two decimal places");
+  });
+
+  it('rounded_in_source in words on a value line too; the tax range keeps "varies by town"', () => {
+    const v = cell({ notes: ['rounded_in_source'] });
+    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': v } })])))[1]![10]).toBe("the state's file gives this percent to two decimal places");
+    const tax = cell({ state: 'range', value: null, low: 1.2, high: 1.5, notes: ['varies_by_town'], year: 'FY2026' });
+    expect(lines(compareCsv(groupOf([rowOf({ group: tax })])))[2]![5]).toBe('varies by town');
+  });
+
+  it('union_values_disagree says why in note', () => {
+    const c = cell({ state: 'not_published', value: null, reason: 'union_values_disagree' });
+    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]![10]).toBe(
+      "schools in this supervisory union carry different union figures in the state's file",
+    );
+  });
+
   it('a no_school cell leaves value, low, high and reason empty and names its state', () => {
     const none = cell({ state: 'no_school', value: null, year: null });
     const line = lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': none } })])))[1]!;
@@ -358,6 +381,7 @@ describe('compareCsv on the committed data', () => {
     chronicSource: { file: rel(PATHS.vedChronic), sha256: null, label: 'Chronic Absenteeism Download (Agency of Education)' },
     studentInfo: readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8')),
     studentInfoSource: { file: rel(PATHS.vedStudentInfo), sha256: null, label: 'Vermont Education Dashboard: Student Information (Agency of Education)' },
+    assessments: readAssessments(PATHS.assessmentDir),
     joint: readJointDistricts(PATHS.jointDistricts),
     groupingBudgets: buildGroupingBudgets(operativeGroupings(groupings), registry, budgets, prefillSpending(edspend)),
     taxRates: parseYaml(readFileSync(join(PATHS.warehouse, 'tax-rates', 'fy2026.yaml'), 'utf8')) as CompareInputs['taxRates'],
@@ -366,10 +390,10 @@ describe('compareCsv on the committed data', () => {
   }));
   });
 
-  // stage 3, Task 4
-  it.todo('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
+  it('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
     expect(doc.groups).toHaveLength(18);
     const seen: Record<string, number> = {};
+    let ranges = 0;
     for (const g of doc.groups) {
       const csv = compareCsv(g);
       expect(csv.split('\n')[0]).toBe(HEADER);
@@ -398,7 +422,10 @@ describe('compareCsv on the committed data', () => {
         if (l[6] === 'value') expect(l[2]).not.toBe('');
         if (l[6] === 'range') {
           expect(l[2]).toBe('');
-          expect(l[5]).toBe('varies by town');
+          // A state test range comes from the file's rounding; a tax range from the towns.
+          const rounded = l[10]!.includes("the state's file gives this percent to two decimal places");
+          expect(l[5]).toBe(rounded ? "rounded in the state's file" : 'varies by town');
+          if (rounded) ranges++;
         }
       }
     }
@@ -429,24 +456,25 @@ describe('compareCsv on the committed data', () => {
       }
       expect(at).toBe(rows.length);
     }
-    // Group 12: Jay and Westfield, on the two enrollment rows and the two chronic absence rows.
-    expect(sharedLines).toBe(8);
-    // 116 members on each of the five union rows.
-    expect(unionLines).toBe(5 * 116);
+    // Group 12: Jay and Westfield, on the two enrollment rows, the two chronic absence rows and the two state test district rows.
+    expect(sharedLines).toBe(12);
+    // 116 members on each of the nine union rows (five from stage 2, four state test rows).
+    expect(unionLines).toBe(9 * 116);
+    // The 2023-24 union rows have ranges from the state's rounding.
+    expect(ranges).toBeGreaterThan(0);
     const g12 = parseCsv(compareCsv(doc.groups.find((g) => g.number === 12)!));
     const jay = g12.find((l) => l[1] === 'Jay School District' && l[0]!.startsWith('Pupils in its own'))!;
     expect(jay[10]).toBe('shares a school with Westfield School District; see the combined line');
     // Counted from the committed data: these are the blanks that lose their reason without the note.
     expect(seen['not_totaled/mixed_years']).toBe(10);
     expect(seen['not_totaled/part_missing']).toBe(6);
-    expect(seen['hidden/one_member']).toBe(21);
+    expect(seen['hidden/one_member']).toBe(26);
     expect(seen['not_loaded/no_town_list']).toBe(4);
     expect(seen['not_published/town_without_rate']).toBe(4);
     console.log('reasoned blanks:', JSON.stringify(seen));
   });
 
-  // stage 3, Task 4
-  it.todo('on every group CSV, no two lines for the same member share a measure and a school year, and no measure is just "Same measure"', () => {
+  it('on every group CSV, no two lines for the same member share a measure and a school year, and no measure is just "Same measure"', () => {
     let lines = 0;
     for (const g of doc.groups) {
       const seen = new Set<string>();

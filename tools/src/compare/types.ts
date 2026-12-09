@@ -2,6 +2,7 @@
 
 import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { Registry } from '../registry/types.ts';
+import type { AssessmentRead } from './assessment-read.ts';
 import type { ChronicRead } from './chronic-read.ts';
 import type { EnrollmentRead } from './enrollment-read.ts';
 import type { SchoolRef } from './rollup.ts';
@@ -199,7 +200,7 @@ export interface CompareCoverage {
   readonly skipped_rows: number;
   readonly conflicting_school_years: number;
   readonly unknown_collections: readonly string[];
-  /** One entry per stage 2 file (chronic absence, student information). */
+  /** One entry per file with rows (chronic absence, student information, state tests). */
   readonly datasets: readonly CompareDatasetCoverage[];
 }
 
@@ -228,6 +229,8 @@ export interface CompareInputs {
   readonly chronicSource: SourceRef;
   readonly studentInfo: StudentInfoRead;
   readonly studentInfoSource: SourceRef;
+  /** The state test extracts, one per file year, each with its source (warehouse/aoe-assessment/). */
+  readonly assessments: readonly { readonly read: AssessmentRead; readonly source: SourceRef }[];
   readonly joint: readonly JointDistrict[];
   readonly groupingBudgets: readonly GroupingBudgets[];
   readonly taxRates: {

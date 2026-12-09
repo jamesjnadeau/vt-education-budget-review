@@ -5,7 +5,8 @@
  * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
  * marker such as '(sum of the districts shown)' is written as it is. The note column
  * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
- * `varies_by_town` note is not repeated there: the range_reason column says it. A member whose
+ * `varies_by_town` note is not repeated there: the range_reason column says it. A state test range
+ * (`rounded_in_source`) says "rounded in the state's file" in range_reason and its note in words. A member whose
  * figure is on its supervisory union's line (`shown_in_union`) says so and has an empty value.
  */
 
@@ -30,7 +31,12 @@ const NOTE_WORDS: Partial<Record<CellNote, string>> = {
   shared_school: 'shared school',
   includes_school_without_district: 'includes a school with no district yet',
   whole_union: 'whole supervisory union',
+  rounded_in_source: "the state's file gives this percent to two decimal places",
 };
+
+/** The range_reason column: a state test range comes from the file's rounding; the tax range from its towns. */
+const rangeReason = (cell: CompareCell): string =>
+  cell.notes.includes('rounded_in_source') ? "rounded in the state's file" : 'varies by town';
 
 /** A member line whose figure is on its supervisory union's line. */
 const SHOWN_IN_UNION_WORDS = 'see the supervisory union line';
@@ -93,7 +99,7 @@ function line(row: CompareRow, measure: string, member: string, cell: CompareCel
     cell.state === 'value' ? num(cell.value) : '',
     isRange ? num(cell.low) : '',
     isRange ? num(cell.high) : '',
-    isRange ? 'varies by town' : '',
+    isRange ? rangeReason(cell) : '',
     cell.state,
     cell.year ?? '',
     source?.file ?? '',
