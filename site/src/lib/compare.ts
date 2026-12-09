@@ -13,6 +13,8 @@ import type {
   CompareMember,
   CompareRow,
 } from '../../../tools/src/compare/types.ts';
+import type { SchoolRef } from '../../../tools/src/compare/rollup.ts';
+import { githubFileUrl } from './repo-files.ts';
 
 type Unit = CompareRow['unit'];
 
@@ -59,6 +61,11 @@ export const PAGE_WORDS = {
     after:
       '). It counts pupils by where they live. “Pupils in its own schools” counts pupils by the school they go to. The two will not match.',
   },
+  /** Under the "What this page is not" box. */
+  whyWithheld: {
+    heading: 'Why some numbers are withheld',
+    text: "The state hides some numbers to protect students' privacy. Its files do not say what rule it uses. So we do not guess at a hidden number, and we do not try to work it out.",
+  },
   stateTerm: (term: string): string => `The state calls this: ${term}`,
   techCenter: (names: readonly string[]): string => {
     const many = names.length > 1;
@@ -69,14 +76,39 @@ export const PAGE_WORDS = {
   },
 } as const;
 
-const NOTE_WORDS: Readonly<Record<CellNote, string>> = {
+const NOTE_WORDS: Readonly<Record<Exclude<CellNote, 'whole_union' | 'union_in_other_groups'>, string>> = {
   may_leave_out_closed_schools: 'May leave out closed schools',
   shared_school: 'Shared school, counted once',
   varies_by_town: 'Varies by town',
   includes_school_without_district: 'Includes a school with no district yet',
 };
 
-export function noteText(note: CellNote): string {
+/** What the two supervisory-union notes need to know about the cell they sit in. */
+export interface NoteContext {
+  /** The union's name. */
+  readonly label: string;
+  /** How many of this group's columns the cell spans. */
+  readonly span: number;
+  readonly other_groups: readonly number[];
+}
+
+/**
+ * The words for a cell note. The two supervisory-union notes need the cell (`ctx`); they stop
+ * without one rather than print a note that names no union.
+ */
+export function noteText(note: CellNote, ctx?: NoteContext): string {
+  if (note === 'whole_union') {
+    if (!ctx) throw new Error('compare: a whole supervisory union note with no cell to name');
+    return ctx.span === 1 && ctx.other_groups.length === 0
+      ? 'This district is its whole supervisory union'
+      : `Whole supervisory union: ${ctx.label}`;
+  }
+  if (note === 'union_in_other_groups') {
+    const groups = ctx?.other_groups ?? [];
+    if (groups.length === 0) throw new Error('compare: an "also in another group" note that names no other group');
+    // The CSV (tools/src/compare/csv.ts) says the same words for one or two groups.
+    return `Also has districts in ${groups.length === 1 ? 'group' : 'groups'} ${joinNames(groups.map(String))}`;
+  }
   return NOTE_WORDS[note];
 }
 
@@ -97,12 +129,37 @@ export function rowLabel(row: CompareRow): string {
             : '';
     return `${row.label}, fall ${row.fall_year}${when}`;
   }
+  // Stage 2 rows name their school year.
+  if (row.year === 'latest' && row.school_year !== null) return `${row.label} (${row.school_year})`;
+  if (row.year === 'earlier' && row.school_year !== null) {
+    return `${row.label}, ${row.school_year}${pandemicWords(row.earlier_basis)}`;
+  }
   return row.label;
 }
 
+function pandemicWords(basis: CompareRow['earlier_basis']): string {
+  if (basis === 'after_pandemic') return ' (after the pandemic)';
+  if (basis === 'pandemic_year') return ' (a pandemic year)';
+  if (basis === 'anchor' || basis === 'earlier') return ' (before the pandemic)';
+  return '';
+}
+
+/** A row whose members' figures are drawn in their supervisory unions' cells. */
+const isUnionRow = (row: CompareRow): boolean => Object.values(row.cells).some((c) => c.state === 'shown_in_union');
+
 /** A small line under a row label that says what the figure is a rate of. Null when there is nothing to add. */
 export function rowNote(row: CompareRow): string | null {
-  return row.id === 'homestead_rate' ? 'Per $100 of property value' : null;
+  if (row.id === 'homestead_rate') return 'Per $100 of property value';
+  // Unions are listed as they are today; an older figure may have covered other schools.
+  if (row.year === 'earlier' && isUnionRow(row)) return 'A supervisory union may have had different schools then.';
+  return null;
+}
+
+/** `text` split around the first use of `term` (any case), for a glossary link. Null when it is not there. */
+export function splitTerm(text: string, term: string): [string, string, string] | null {
+  const at = text.toLowerCase().indexOf(term.toLowerCase());
+  if (at < 0) return null;
+  return [text.slice(0, at), text.slice(at, at + term.length), text.slice(at + term.length)];
 }
 
 // ------------------------------------------------------------ cell text
@@ -111,7 +168,42 @@ function figure(n: number | null, unit: Unit): string {
   if (n === null || !Number.isFinite(n)) throw new Error('compare: a cell that shows a figure has no number');
   if (unit === 'dollars') return `$${Math.round(n).toLocaleString('en-US')}`;
   if (unit === 'rate') return `$${n.toFixed(4)}`;
+  if (unit === 'percent') return `${(n * 100).toFixed(1)}%`;
   return n.toLocaleString('en-US');
+}
+
+/** A union's cell. Its schools carry percents only; it never holds a count of its own. */
+const isUnionCell = (c: CompareCell): boolean => c.notes.includes('whole_union');
+
+/**
+ * A school in a district or group cell with rate_state 'not_published' is one whose row in the
+ * chronic absence file says 0 absent and 0 not absent (measure-rows.ts): a gap in the file. The
+ * page says what the file shows rather than "not published", since the row is there.
+ */
+const isZeroSchool = (s: SchoolRef, c: CompareCell): boolean => s.rate_state === 'not_published' && !isUnionCell(c);
+
+/** `k of its n schools`, `all of its schools`, `its school` (or `this school` for a shared school). */
+function ofItsSchools(k: number, cell: CompareCell): string {
+  const n = cell.schools.length;
+  if (n === 1 && k === 1) return cell.notes.includes('shared_school') ? 'this school' : 'its school';
+  if (k === n) return 'all of its schools';
+  return `${k} of its ${n} schools`;
+}
+
+/** One line in a cell's list of schools. */
+export function schoolLine(s: SchoolRef, cell: CompareCell): string {
+  switch (s.rate_state) {
+    case undefined:
+      return `${s.name}: ${s.count.toLocaleString('en-US')}`;
+    case 'withheld':
+      return `${s.name}: withheld`;
+    case 'not_published':
+      return isZeroSchool(s, cell) ? `${s.name}: no figure (the state's file counts 0 pupils)` : `${s.name}: not published`;
+    case 'value':
+      return `${s.name}: ${figure(s.rate ?? null, 'percent')}`;
+    default:
+      throw new Error(`compare: school ${s.name} has an unknown figure state`);
+  }
 }
 
 export function cellText(cell: CompareCell, unit: Unit): string {
@@ -124,26 +216,52 @@ export function cellText(cell: CompareCell, unit: Unit): string {
       return 'No school of its own that year, so there is nothing to count here';
     case 'state_does_not_publish':
       return 'The state does not publish this';
-    case 'not_published':
-      return cell.reason === 'town_without_rate' ? "We could not match every town here to the state's table." : 'Not published';
+    case 'not_published': {
+      if (cell.reason === 'town_without_rate') return "We could not match every town here to the state's table.";
+      const zero = cell.schools.filter((s) => isZeroSchool(s, cell)).length;
+      return zero > 0 ? `No figure. The state's file counts 0 pupils at ${ofItsSchools(zero, cell)} that year.` : 'Not published';
+    }
     case 'not_loaded':
       if (cell.reason === 'no_town_list') return "Not loaded yet. We do not have this district's list of towns.";
       if (cell.reason === 'two_records_one_figure') {
         return "Not loaded yet. We have only part of this district's figure.";
       }
       return 'Not loaded yet';
-    case 'withheld':
-      return 'Withheld to protect students';
+    case 'withheld': {
+      // A union cell has no count of schools hidden: the state hides the union's own figure.
+      const k = cell.withheld_schools;
+      if (k === undefined || k === 0 || cell.schools.length === 0) return 'Withheld to protect students';
+      return `Withheld to protect students. The state hides the count for ${ofItsSchools(k, cell)}.`;
+    }
     case 'not_totaled':
       if (cell.reason === 'part_missing') return 'Not totaled. One or more districts have no figure.';
       if (cell.reason === 'mixed_years') return 'Not totaled. The figures are from different years.';
+      if (cell.reason === 'rate_only') {
+        return 'Not totaled. The state gives a percent here, not counts, so the parts cannot be added up.';
+      }
+      if (cell.reason === 'union_outside_group') return 'Not totaled. A supervisory union here also has districts in another group.';
       // Not in the brief's table: a plain line for a total with no reason attached.
       return 'Not totaled. We could not add these figures up.';
-    case 'cannot_be_totaled':
+    case 'cannot_be_totaled': {
+      if (cell.reason === 'part_withheld') {
+        const k = cell.withheld_schools;
+        const n = cell.schools.length;
+        // A group of schools says how many are hidden; the union row's group cell lists no schools.
+        if (k !== undefined && k > 0 && n > 0) {
+          return k === n
+            ? 'Cannot be totaled. The state hides the count for all of the schools in this group.'
+            : `Cannot be totaled. The state hides the count for ${k} of the ${n} schools in this group.`;
+        }
+        return 'Cannot be totaled. The state hides the figure for one or more supervisory unions.';
+      }
       // Not in the brief's table: the spec's "a part is withheld and has no range".
       return 'Cannot be totaled. A part of it is hidden, so we cannot add it up.';
+    }
     case 'hidden':
       return '';
+    case 'shown_in_union':
+      // rowCells never draws this cell: its figure is in its supervisory union's shared cell.
+      return 'See its supervisory union';
   }
 }
 
@@ -151,25 +269,36 @@ const hasFigure = (c: CompareCell): boolean => c.state === 'value' || c.state ==
 
 // ------------------------------------------------------------ column order
 
-/** Roster order, except that the members of a shared cell sit next to the first of them. */
+/**
+ * Roster order, except that the members of a shared cell sit next to the first of them.
+ * Shared cells can nest (a school run by two members, inside the supervisory union of both),
+ * so each member finishes its smallest shared cell before a bigger one: both stay side by side.
+ */
 export function orderColumns(members: readonly CompareMember[], rows: readonly CompareRow[]): CompareMember[] {
   const byKey = new Map(members.map((m) => [m.key, m]));
-  const sharedSets = rows.flatMap((r) => r.shared.map((s) => s.members.filter((k) => byKey.has(k))));
+  const seen = new Set<string>();
+  const sharedSets: string[][] = [];
+  for (const r of rows) {
+    for (const s of r.shared) {
+      const set = s.members.filter((k) => byKey.has(k));
+      const id = [...set].sort().join('\n');
+      if (set.length < 2 || seen.has(id)) continue;
+      seen.add(id);
+      sharedSets.push(set);
+    }
+  }
   const placed = new Set<string>();
   const out: CompareMember[] = [];
 
-  const place = (start: CompareMember): void => {
-    // Walk outward through every shared cell this member is in, so a chain stays together.
-    const queue = [start.key];
-    while (queue.length > 0) {
-      const key = queue.shift()!;
-      if (placed.has(key)) continue;
-      placed.add(key);
-      out.push(byKey.get(key)!);
-      for (const set of sharedSets) if (set.includes(key)) queue.push(...set);
-    }
+  // Walk through every shared cell this member is in, smallest first, so a chain stays together.
+  const place = (key: string): void => {
+    if (placed.has(key)) return;
+    placed.add(key);
+    out.push(byKey.get(key)!);
+    const mine = sharedSets.filter((set) => set.includes(key)).sort((a, b) => a.length - b.length);
+    for (const set of mine) for (const k of set) place(k);
   };
-  for (const m of members) place(m);
+  for (const m of members) place(m.key);
   return out;
 }
 
@@ -200,6 +329,9 @@ export function rowCells(ordered: readonly CompareMember[], row: CompareRow): Ro
     if (!shared) {
       const cell = row.cells[m.key];
       if (!cell) throw new Error(`compare: row ${row.id} has no cell for ${m.name}`);
+      if (cell.state === 'shown_in_union') {
+        throw new Error(`compare: row ${row.id}: ${m.name} has its figure in a supervisory union cell that is not on the row`);
+      }
       out.push({ kind: 'member', member: m, cell, span: 1 });
       continue;
     }
@@ -220,6 +352,15 @@ export function rowCells(ordered: readonly CompareMember[], row: CompareRow): Ro
   return out;
 }
 
+/** The context the two supervisory-union notes need, for a drawn cell. */
+export function unionNoteContext(c: RowCell): NoteContext {
+  return {
+    label: c.kind === 'shared' ? c.label : c.member.name,
+    span: c.span,
+    other_groups: c.cell.other_groups ?? [],
+  };
+}
+
 // ------------------------------------------------------------ sources
 
 /** The years the cells of a row name, sorted, each once. */
@@ -228,13 +369,30 @@ function rowYears(row: CompareRow): string[] {
   return [...new Set(all.map((c) => c.year).filter((y): y is string => y !== null))].sort();
 }
 
-/** `Source: <label>, <year>.` for a row that has a source. Null for a row whose cells carry their own. */
-export function rowSourceLine(row: CompareRow): string | null {
+/**
+ * The source line in three parts, so the page can link the label to the file it names:
+ * `before + link + after` is `rowSourceLine(row)`. `href` is the file in the repository, or
+ * null for a marker that is not a file. Null for a row whose cells carry their own sources.
+ */
+export function rowSourceParts(
+  row: CompareRow,
+  repoUrl: string | null = null,
+): { before: string; link: string; href: string | null; after: string } | null {
   if (row.source === null) return null;
   const years = rowYears(row).filter((y) => !row.source!.label.includes(y));
-  return years.length === 0
-    ? `Source: ${row.source.label}.`
-    : `Source: ${row.source.label}, ${joinNames(years)}.`;
+  const isFile = !row.source.file.startsWith('(') && row.source.file.length > 0;
+  return {
+    before: 'Source: ',
+    link: row.source.label,
+    href: isFile ? githubFileUrl(row.source.file, repoUrl) : null,
+    after: years.length === 0 ? '.' : `, ${joinNames(years)}.`,
+  };
+}
+
+/** `Source: <label>, <year>.` for a row that has a source. Null for a row whose cells carry their own. */
+export function rowSourceLine(row: CompareRow): string | null {
+  const p = rowSourceParts(row);
+  return p === null ? null : `${p.before}${p.link}${p.after}`;
 }
 
 /**

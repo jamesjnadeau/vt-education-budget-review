@@ -116,7 +116,7 @@ and a coverage report at `/admin/compare-coverage/`. Code: `tools/src/compare/*`
 the pages `site/src/pages/groupings/[number]/compare.astro`, `admin/compare-coverage.astro`.
 Rebuild: `npm run build:data`, then `cd site && npm run build && npm run check`.
 
-**Stage 2 needs.** Seven rows are `not_loaded`; no VED file is read for them yet: Course
+**Stage 2 needs (see the stage 2 section below for what is loaded).** Seven rows were `not_loaded` when stage 1 shipped: Course
 Enrollment, Chronic Absenteeism, Student Information (graduation), Exclusionary Discipline,
 Student Characteristics, Staff Information (pupils per teacher), Assessment (the spec moves it
 to stage 3). The spec's "Stage 2 findings" says how to show them. The stage 2 plan it names is
@@ -160,6 +160,97 @@ committed (`docs/superpowers/plans/2026-12-09-group-comparison-stage-2.md`).
 CSV `note` carries the reason in words; a group cell can say "includes a school with no
 district yet"; each page links the AOE dashboard; `site/tsconfig.json` `include` was edited;
 Task 8 fixed two schools, not three.
+
+## Group compare pages, stage 2 (2026-12-09, branch `site/group-compare-stage-2`, not pushed)
+
+**Added.** Seven rows replace two of stage 1's `not_loaded` rows (Chronic Absenteeism and
+Student Information). The compare pages now show, for the 18 groups:
+
+- Missed 10% or more of school days: 2025-26 and 2018-19, by district, built from each school's
+  counts. Plus 2025-26 by supervisory union, from the state's own union rows, in one cell across
+  the districts that share the union.
+- Share of school days in school (attendance) and finished high school in four years
+  (graduation): 2025-26 and 2018-19, by supervisory union, with each school's own percent listed
+  under it. Group cells say "not totaled", because percents are not added up.
+- The page and the CSV carry a source file and a year for each figure. Files:
+  `intake/aoe-ved/2026-chronic-absenteeism/` and `intake/aoe-ved/2026-student-information/`
+  (each with `provenance.yaml`, `README.md`, `rows.csv`); `registry/compare-suppression.yaml`
+  records what each file says about withheld values; `registry/compare-rows.yaml` holds the rows.
+  Code: `tools/src/compare/{chronic-read,student-info-read,unions,measure-rows}.ts`, wired through
+  `build.ts`, `rollup.ts`, `csv.ts`, `tools/src/cli/build-data.ts`; wording in
+  `site/src/lib/compare.ts`; display in `groupings/[number]/compare.astro` and
+  `admin/compare-coverage.astro`.
+- Still `not_loaded`: Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
+  Information, Assessment. Truancy and promotion are left out on purpose (mostly withheld).
+
+**Withheld chronic absence, and why no ranges.** In `site/src/generated/group-compare.json`, the
+2025-26 district row has 116 member cells in the 18 groups: 53 `value`, 47 `withheld`, 16
+`no_school`. So 47 of the 100 districts that have a school that year are withheld (a district is
+withheld when any one of its schools is hidden). For 2018-19 the same row has 48 `value`, 51
+`withheld`, 15 `no_school`, 2 `not_published`. At group level the 2025-26 district row has 1
+`value` (group 11), 1 `hidden` (group 14) and 16 `cannot_be_totaled`.
+The file's own note says it is "heavily suppressed" and gives no rule. It publishes counts of 0
+or 12 and up, never 1 to 11, but a hidden school row does not mean 1 to 11: in 123 union-years
+with one hidden school and a published union total, the gap between the union total and its
+published schools was 12 or more in 74. A range from that pattern would be wrong, so a hidden
+figure says it is withheld and no more. A hidden figure is also never worked back out from a
+union total minus its schools, or from a count and a percent. The Student Information file has
+percents only, so there is nothing to bound there either. `registry/compare-suppression.yaml`
+holds this. Add a range only when a later file states a rule or its pattern supports one.
+
+**Stage 3 (assessment) needs.** The decisions are in the spec ("Stage 3 decisions") and the plan
+is `docs/superpowers/plans/2026-12-09-group-comparison-stage-3.md`. In short: the Assessment
+2026 file is 98 MB and its raw copy is not kept (address, size and sha256 are recorded, with a
+small extract and a command that rebuilds it); English and math, all students, "proficient" and
+above, grades 3 to 9 added from counts; comparison year 2023-24; shown as a narrow range from
+rounding, by supervisory union only; no school figures. It needs `registry/compare-suppression.yaml`
+to get an Assessment entry, and a reader that stops on a pattern it has not seen, as the two
+readers above do.
+
+**Checks run (2026-12-09, no fetch, on HEAD 340a542 plus this file).** `npm run validate`: 0
+errors, 1 warning (parameters-unverified, existing). `npm run typecheck`: exit 0. `npx vitest
+run`: 150 files, 2234 passed, 15 skipped. `npm run build:data`: exit 0. `cd site && npm run
+build`: 3830 pages built. `npm run check`: 0 errors, 0 warnings, 13 hints. On the built pages
+of all 18 groups, each of the seven rows has no empty cell and a source line with a file link
+and a year (126 rows checked, 0 failures). Not done: a read-aloud of the new wording, and the
+390px and print layouts.
+
+**Open questions for the owner.**
+- **I1. Six schools sit under a union id whose 2018-19 figure left them out.** The page places a
+  school by today's district, and the state's 2018-19 union row was for the union it was in then.
+  Cabot (group 10) and Twinfield (group 20) are listed under Caledonia Central (SU009, 94.3%);
+  they were in SU041. Arlington Memorial and Fisher (group 4) are listed under Southwest Vermont
+  (SU005, 92.97%); they were in SU060. Sheldon (group 17) is listed under Franklin Northeast
+  (SU020); it was in SU021. Lincoln Community School (group 9) is listed under Lincoln (SU070,
+  "not published"); it was in SU001. The code does what the brief says. A reader may take the
+  union percent to include those schools.
+- **I2. Some 2018-19 attendance figures are hard to believe.** Mount Mansfield (SU012, group 13)
+  is 100% for the union and for all nine of its schools; its 2019-20 school figures are about 0.94 to 0.98 (the union is 0.958).
+  Montpelier Roxbury (group 20) is 63%, with schools at 40% and 45%. Eleven school rates are
+  exactly 100% (Cabot and Twinfield among them). They are shown as the file gives them. Decide
+  whether to show them, add a note, or hide them.
+- **I3. Holland (group 12).** Its 2018-19 chronic absence cell says "No school of its own that
+  year", but the group cell counts Holland Elementary, placed by today's registry. The same
+  placement occurs for Underhill ID (group 13), Stowe Middle/High (group 15) and Isle La Motte
+  (group 19); those cells do not say anything false.
+- **Departures from the plan.**
+  - Task 4 reader: the real file's 2004-2006 rows have a null `SupervisoryUnionIdentifier` and a
+    union percent (309 PS and 1 PI rows in 2004, 310 PS and 1 PI in 2005 and 2006; the same for attendance and for four-year graduation). The plan's rule would throw on them.
+    The reader keeps them as school rows with no union value; a null id after 2006 still throws.
+    So 2004-06 never appear in the years list.
+  - Task 6, a school with 0 absent and 0 not absent (0/0): it has no rate and is `not_published`.
+    A district whose counts sum to 0 is `not_published`; a group total that holds one is
+    `not_totaled`; a 0/0 union row is `cannot_be_totaled`. In the real data this is PS036
+    (group 10) and PS057 (group 15) in 2018-19. The page wording for it ("Not published") is
+    loose, since it means no pupils were counted.
+  - Task 6, `orderColumns` in `site/src/lib/compare.ts` was rewritten: the old search put Jay and
+    Westfield apart inside North Country's 14-member union cell and the build failed on group
+    12. The new one keeps nested shared cells next to each other. `site/tsconfig.json` `include`
+    was edited again.
+  - Minor, in the ledger: the CSV matches rows by position; the 0-pupil school check infers a
+    0-pupil school; three or more groups are joined differently on the page and in the CSV; the
+    union-row CSV line carries member district names; wording added outside the brief ("See its
+    supervisory union", "...for this school.", "...all of the schools in this group").
 
 ## How to check this handoff's claims
 

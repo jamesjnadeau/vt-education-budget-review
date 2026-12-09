@@ -2,8 +2,10 @@
 
 import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { Registry } from '../registry/types.ts';
+import type { ChronicRead } from './chronic-read.ts';
 import type { EnrollmentRead } from './enrollment-read.ts';
 import type { SchoolRef } from './rollup.ts';
+import type { StudentInfoRead } from './student-info-read.ts';
 
 export type HeadingId = 'who' | 'chances' | 'doing' | 'help' | 'staff' | 'money';
 
@@ -14,7 +16,13 @@ export type RowSource =
   | 'education_spending'
   | 'homestead_rate'
   | 'not_loaded'
-  | 'state_does_not_publish';
+  | 'state_does_not_publish'
+  | 'chronic_absence'
+  | 'chronic_absence_union'
+  | 'union_rate';
+
+/** Which supervisory-union figure a `union_rate` row reads. */
+export type UnionMeasure = 'attendance' | 'graduation';
 
 export type Timing = 'fall' | 'full_year';
 
@@ -25,9 +33,13 @@ export interface CompareRowDef {
   readonly source: RowSource;
   /** VED dataset name, for `not_loaded` rows. */
   readonly dataset: string | null;
-  /** Required for `enrollment_*` rows. */
+  /** Required for `enrollment_*` rows and the three stage 2 sources. */
   readonly timing: Timing | null;
-  readonly unit: 'count' | 'dollars' | 'rate';
+  readonly unit: 'count' | 'dollars' | 'rate' | 'percent';
+  /** Required for `union_rate`, else null. */
+  readonly measure: UnionMeasure | null;
+  /** Required for the three new sources, else null. */
+  readonly year: 'latest' | 'earlier' | null;
 }
 
 export interface Heading {
@@ -71,14 +83,18 @@ export type CellState =
   | 'withheld'
   | 'not_totaled'
   | 'cannot_be_totaled'
-  | 'hidden';
+  | 'hidden'
+  /** The member's figure is in a shared cell. */
+  | 'shown_in_union';
 
 export type CellNote =
   | 'may_leave_out_closed_schools'
   | 'shared_school'
   | 'varies_by_town'
   /** A group total that counts a school with no district, which is in no member column; `schools` lists those schools. */
-  | 'includes_school_without_district';
+  | 'includes_school_without_district'
+  | 'whole_union'
+  | 'union_in_other_groups';
 
 export type ReasonCode =
   | 'one_member'
@@ -87,6 +103,9 @@ export type ReasonCode =
   | 'no_town_list'
   | 'town_without_rate'
   | 'two_records_one_figure'
+  | 'part_withheld'
+  | 'rate_only'
+  | 'union_outside_group'
   | null;
 
 export interface SourceRef {
@@ -106,6 +125,10 @@ export interface CompareCell {
   readonly year: string | null;
   /** For enrollment cells; [] otherwise. */
   readonly schools: readonly SchoolRef[];
+  /** How many of `schools` are hidden. */
+  readonly withheld_schools?: number;
+  /** With note `union_in_other_groups`. */
+  readonly other_groups?: readonly number[];
   /**
    * The source of this one figure. When set it overrides the row's `source`; read
    * `cell.source ?? row.source`. Spending cells set it (each member's figure comes from its own file).
@@ -117,8 +140,11 @@ export interface CompareRow {
   readonly id: string;
   readonly heading: HeadingId;
   readonly label: string;
-  readonly unit: 'count' | 'dollars' | 'rate';
+  readonly unit: CompareRowDef['unit'];
   readonly dataset: string | null;
+  /** "2025-26"; null for stage 1 rows. */
+  readonly school_year: string | null;
+  readonly year: 'latest' | 'earlier' | null;
   /** Calendar year of the fall count, for the label. */
   readonly fall_year: number | null;
   readonly earlier_basis: EarlierBasis | null;
@@ -164,6 +190,21 @@ export interface CompareCoverage {
   readonly skipped_rows: number;
   readonly conflicting_school_years: number;
   readonly unknown_collections: readonly string[];
+  /** One entry per stage 2 file (chronic absence, student information). */
+  readonly datasets: readonly CompareDatasetCoverage[];
+}
+
+export interface CompareDatasetCoverage {
+  /** The row definitions' dataset name. */
+  readonly dataset: string;
+  readonly latest_file_year: number;
+  readonly earlier_file_year: number | null;
+  /** Schools with a row in the latest year. */
+  readonly schools_latest: number;
+  /** Of those, schools whose figure the state hides. */
+  readonly withheld_latest: number;
+  /** School ids in the file that the registry does not know, with the years they have rows. */
+  readonly not_in_registry: readonly { id: string; name: string; years: readonly number[] }[];
 }
 
 export interface CompareInputs {
@@ -174,6 +215,10 @@ export interface CompareInputs {
   readonly defs: { readonly headings: readonly Heading[]; readonly rows: readonly CompareRowDef[] };
   readonly enrollment: EnrollmentRead;
   readonly enrollmentSource: SourceRef;
+  readonly chronic: ChronicRead;
+  readonly chronicSource: SourceRef;
+  readonly studentInfo: StudentInfoRead;
+  readonly studentInfoSource: SourceRef;
   readonly joint: readonly JointDistrict[];
   readonly groupingBudgets: readonly GroupingBudgets[];
   readonly taxRates: {

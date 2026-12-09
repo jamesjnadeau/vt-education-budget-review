@@ -17,7 +17,7 @@
  */
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
 
@@ -39,10 +39,12 @@ import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
 import { buildGroupCompare } from '../compare/build.ts';
+import { readChronicAbsence } from '../compare/chronic-read.ts';
 import { compareCsv } from '../compare/csv.ts';
 import { readFallEnrollment } from '../compare/enrollment-read.ts';
 import { readCompareRows } from '../compare/rows.ts';
 import { committeesForCompare, readJointDistricts } from '../compare/rollup.ts';
+import { readStudentInfo } from '../compare/student-info-read.ts';
 import type { CompareCoverage, CompareInputs } from '../compare/types.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { walkFiles } from '../fs-walk.ts';
@@ -266,18 +268,23 @@ function main(): number {
       skipped_rows: 0,
       conflicting_school_years: 0,
       unknown_collections: [],
+      datasets: [],
     };
     writeJson(join(PATHS.siteGenerated, 'group-compare.json'), { generated: today.toISOString(), groups: [] });
     writeJson(join(PATHS.siteGenerated, 'group-compare-coverage.json'), emptyCoverage);
     console.log('build-data: group comparison: 0 groups (no published roster)');
   } else {
+    // The sha256 a file's provenance.yaml records for it. No hash, no build: no figure without its source.
+    const provenanceSha = (path: string): string => {
+      const provenance = join(dirname(path), 'provenance.yaml');
+      const doc = parseYaml(readFileSync(provenance, 'utf8')) as { artifacts: { file: string; sha256: string }[] };
+      const sha = doc.artifacts.find((a) => a.file === basename(path))?.sha256;
+      if (!sha) throw new Error(`${rel(provenance)} lists no sha256 for ${basename(path)}`);
+      return sha;
+    };
     const enrollmentDir = join(PATHS.intake, 'aoe-enrollment', '2026-dashboard');
     const enrollmentFile = 'Vermont-Education-Dashboard-Enrollment-2004-2026.csv';
-    const enrollmentProvenance = parseYaml(readFileSync(join(enrollmentDir, 'provenance.yaml'), 'utf8')) as {
-      artifacts: { file: string; sha256: string }[];
-    };
-    const enrollmentSha = enrollmentProvenance.artifacts.find((a) => a.file === enrollmentFile)?.sha256;
-    if (!enrollmentSha) throw new Error(`${rel(join(enrollmentDir, 'provenance.yaml'))} lists no sha256 for ${enrollmentFile}`);
+    const enrollmentSha = provenanceSha(join(enrollmentDir, enrollmentFile));
     const reassignment = (groupings as { reassignment: { roster_as_of: unknown; by: string } }).reassignment;
     const compareInputs: CompareInputs = {
       committees: compareCommittees,
@@ -293,6 +300,18 @@ function main(): number {
         file: rel(join(enrollmentDir, enrollmentFile)),
         sha256: enrollmentSha,
         label: 'Vermont Education Dashboard: Enrollment 2004-2026 (Agency of Education)',
+      },
+      chronic: readChronicAbsence(readFileSync(PATHS.vedChronic, 'utf8')),
+      chronicSource: {
+        file: rel(PATHS.vedChronic),
+        sha256: provenanceSha(PATHS.vedChronic),
+        label: 'Chronic Absenteeism Download (Agency of Education)',
+      },
+      studentInfo: readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8')),
+      studentInfoSource: {
+        file: rel(PATHS.vedStudentInfo),
+        sha256: provenanceSha(PATHS.vedStudentInfo),
+        label: 'Vermont Education Dashboard: Student Information (Agency of Education)',
       },
       joint: readJointDistricts(PATHS.jointDistricts),
       groupingBudgets,

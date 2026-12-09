@@ -1,0 +1,17 @@
+schema_version: "1.0"
+entity: source/aoe
+fiscal_year: 2026
+artifacts:
+  - file: rows.csv
+    source_url: https://data.vermont.gov/api/views/u4te-7p3s/rows.csv?accessType=DOWNLOAD
+    retrieved_date: "2026-12-09"
+    retrieval_method: http-fetch
+    sha256: 4d457ad89641bfc83dba26c18ae199fd36304c96d188a021e55791449b694dea
+    bytes: 6727804
+    media_type: text/csv
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      AOE's "Chronic Absenteeism Download" (data.vermont.gov u4te-7p3s). 58,519 rows; school years 2018-2026. Rows updated
+      2026-11-23 per https://data.vermont.gov/api/views/u4te-7p3s.json (fetched with vt:fetch on 2026-12-09).
+      The dataset description says: "Please note, the data in this file is heavily suppressed, as required by FERPA to protect student privacy." It states no suppression rule; withheld values show as ***. See registry/compare-suppression.yaml.

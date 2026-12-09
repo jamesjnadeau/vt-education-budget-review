@@ -3,6 +3,7 @@ import Base from '../../../layouts/Base.astro';
 import GlossaryLink from '../../../components/GlossaryLink.astro';
 import compareDoc from '../../../generated/group-compare.json';
 import type { GroupCompare, GroupCompareDoc } from '../../../../../tools/src/compare/types.ts';
+import { CONFIG } from '../../../../../tools/src/config.ts';
 import {
   PAGE_WORDS,
   cellText,
@@ -13,9 +14,12 @@ import {
   rowCells,
   rowLabel,
   rowNote,
-  rowSourceLine,
+  rowSourceParts,
+  schoolLine,
   schoolsTitle,
   sourceList,
+  splitTerm,
+  unionNoteContext,
 } from '../../../lib/compare.ts';
 
 // One page per group in group-compare.json (the merger committees), and only those.
@@ -45,25 +49,41 @@ if (unsourced.length > 0) {
 
 const isFigure = (state: string) => state === 'value' || state === 'range';
 
+// In the "How students are doing" table, the first use of "supervisory union" links to the glossary.
+const UNION_TERM = 'supervisory union';
+
 const tables = group.headings
-  .map((heading) => ({
-    heading,
-    rows: group.rows
-      .filter((r) => r.heading === heading.id)
-      .map((row) => ({
-        row,
-        label: rowLabel(row),
-        note: rowNote(row),
-        cells: rowCells(ordered, row),
-        sourceLine: rowSourceLine(row),
-        sources: sourceList(ordered, row),
-      })),
-  }))
+  .map((heading) => {
+    let linked = heading.id !== 'doing';
+    return {
+      heading,
+      rows: group.rows
+        .filter((r) => r.heading === heading.id)
+        .map((row) => {
+          const label = rowLabel(row);
+          const parts = linked ? null : splitTerm(label, UNION_TERM);
+          if (parts) linked = true;
+          return {
+            row,
+            label,
+            labelParts: parts,
+            note: rowNote(row),
+            cells: rowCells(ordered, row),
+            sourceLine: rowSourceParts(row, CONFIG.repositoryUrl),
+            sources: sourceList(ordered, row),
+          };
+        }),
+    };
+  })
   .filter((t) => t.rows.length > 0);
+
+// A union cell names its union in its note, so it does not also print the name above its figure.
+// A shared school's list would only repeat the school's own name, so it has none.
+const isUnion = (notes: readonly string[]) => notes.includes('whole_union');
+const showsSchools = (notes: readonly string[]) => !notes.includes('shared_school');
 
 const title = `${group.name}: compare districts | Vermont School Budgets`;
 const description = `Numbers for the districts in ${group.name}, side by side. Every number says where it comes from.`;
-const fmt = (n: number) => n.toLocaleString('en-US');
 ---
 
 <Base title={title} description={description}>
@@ -77,6 +97,11 @@ const fmt = (n: number) => n.toLocaleString('en-US');
     <div class="compare-not">
       <h2>{PAGE_WORDS.notBox.heading}</h2>
       <p>{PAGE_WORDS.notBox.text}</p>
+    </div>
+
+    <div class="compare-why">
+      <h2>{PAGE_WORDS.whyWithheld.heading}</h2>
+      <p>{PAGE_WORDS.whyWithheld.text}</p>
     </div>
 
     <p class="compare-small">
@@ -113,23 +138,31 @@ const fmt = (n: number) => n.toLocaleString('en-US');
                   <>
                     <tr>
                       <th scope="row" class="first-col">
-                        <span class="row-label">{r.label}</span>
+                        <span class="row-label">
+                          {r.labelParts ? (
+                            <>{r.labelParts[0]}<GlossaryLink term="supervisoryUnion">{r.labelParts[1]}</GlossaryLink>{r.labelParts[2]}</>
+                          ) : (
+                            r.label
+                          )}
+                        </span>
                         {r.note && <small class="row-note">{r.note}</small>}
                       </th>
                       {r.cells.map((c) => (
                         <td colspan={c.span} class:list={[{ muted: !isFigure(c.cell.state), shared: c.kind === 'shared' }]}>
-                          {c.kind === 'shared' && <span class="school-name">{c.label}</span>}
+                          <div class:list={[{ 'cell-hold': c.span > 1 }]}>
+                          {c.kind === 'shared' && !isUnion(c.cell.notes) && <span class="school-name">{c.label}</span>}
                           <span class="figure">{cellText(c.cell, r.row.unit)}</span>
                           {cellYear(c.cell, r.row) && <small class="cell-year">{cellYear(c.cell, r.row)}</small>}
-                          {c.cell.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
-                          {c.kind === 'member' && c.cell.schools.length > 0 && (
+                          {c.cell.notes.map((n) => <small class="cell-note">{noteText(n, unionNoteContext(c))}</small>)}
+                          {c.cell.schools.length > 0 && showsSchools(c.cell.notes) && (
                             <details class="schools">
                               <summary>{schoolsTitle(c.cell)}</summary>
                               <ul>
-                                {c.cell.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
+                                {c.cell.schools.map((s) => <li>{schoolLine(s, c.cell)}</li>)}
                               </ul>
                             </details>
                           )}
+                          </div>
                         </td>
                       ))}
                       {!groupHidden && (
@@ -141,7 +174,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
                             <details class="schools">
                               <summary>{schoolsTitle(r.row.group)}</summary>
                               <ul>
-                                {r.row.group.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
+                                {r.row.group.schools.map((s) => <li>{schoolLine(s, r.row.group)}</li>)}
                               </ul>
                             </details>
                           )}
@@ -152,7 +185,9 @@ const fmt = (n: number) => n.toLocaleString('en-US');
                       <tr class="source-row">
                         <td colspan={columnCount}>
                           <div class="source-hold">
-                            {r.sourceLine && <p class="source-line">{r.sourceLine}</p>}
+                            {r.sourceLine && (
+                              <p class="source-line">{r.sourceLine.before}{r.sourceLine.href ? <a href={r.sourceLine.href}>{r.sourceLine.link}</a> : r.sourceLine.link}{r.sourceLine.after}</p>
+                            )}
                             {r.sources && r.sources.length > 0 && (
                               <details class="source-list">
                                 <summary>{PAGE_WORDS.sourceListTitle}</summary>
@@ -212,6 +247,17 @@ const fmt = (n: number) => n.toLocaleString('en-US');
     font-size: 1.05rem;
   }
   .compare-not p {
+    margin: 0;
+  }
+  .compare-why {
+    max-width: var(--measure);
+    margin: 0 0 1rem;
+  }
+  .compare-why h2 {
+    margin: 0 0 0.3rem;
+    font-size: 1.05rem;
+  }
+  .compare-why p {
     margin: 0;
   }
   .compare-actions {
@@ -298,6 +344,12 @@ const fmt = (n: number) => n.toLocaleString('en-US');
   td.shared {
     background: var(--surface-tint);
   }
+  /* A cell over several columns keeps its words in view while the table scrolls sideways. */
+  .cell-hold {
+    position: sticky;
+    left: 10.3rem;
+    max-width: min(16rem, calc(100vw - 14rem));
+  }
   .schools {
     margin-top: 0.3rem;
     font-size: 0.85rem;
@@ -354,7 +406,8 @@ const fmt = (n: number) => n.toLocaleString('en-US');
     }
     .first-col,
     .cap-inner,
-    .source-hold {
+    .source-hold,
+    .cell-hold {
       position: static;
     }
     .member-col {

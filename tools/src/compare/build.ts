@@ -23,6 +23,7 @@ import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { RegistryEntity } from '../registry/types.ts';
 import { pickEarlierYear } from './earlier-year.ts';
 import { assertCleanEnrollment, KNOWN_COLLECTIONS, type EnrollmentRead } from './enrollment-read.ts';
+import { chronicRow, chronicUnionRow, unionRateRow, type MeasureContext } from './measure-rows.ts';
 import { groupTotal, rollupYear, type SchoolRef, type YearRollup } from './rollup.ts';
 import type {
   CellNote,
@@ -30,6 +31,7 @@ import type {
   CommitteeForCompare,
   CompareCell,
   CompareCoverage,
+  CompareDatasetCoverage,
   CompareInputs,
   CompareMember,
   CompareRow,
@@ -40,6 +42,7 @@ import type {
   ReasonCode,
   SourceRef,
 } from './types.ts';
+import { unionsOfGroup } from './unions.ts';
 
 /** The committee list's header is "FY25 ADM": pupils who live here are the FY2025 figure. */
 const PUPILS_LIVE_HERE_YEAR = 'FY2025';
@@ -78,6 +81,8 @@ function enrollmentRow(
     label: def.label,
     unit: def.unit,
     dataset: def.dataset,
+    school_year: null,
+    year: null,
     earlier_basis: basis,
     source,
   };
@@ -320,6 +325,10 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
   const groups: GroupCompare[] = committees.map((committee) => {
     const hidden = committee.members.length === 1;
     const budgets = inputs.groupingBudgets.find((g) => g.number === committee.number);
+    // A group's unions, worked out only when a row needs them.
+    let ctx: MeasureContext | null = null;
+    const measureCtx = (): MeasureContext =>
+      (ctx ??= { committee, committees, registry, joint, unions: unionsOfGroup(committee, committees, registry) });
 
     const rows: CompareRow[] = defs.rows.map((def): CompareRow => {
       const base = {
@@ -328,6 +337,8 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
         label: def.label,
         unit: def.unit,
         dataset: def.dataset,
+        school_year: null,
+        year: null,
         fall_year: null,
         earlier_basis: null,
         shared: [],
@@ -375,6 +386,13 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
           const group = hidden ? hiddenCell() : taxGroup(Object.values(cells), taxYear);
           return { ...base, source: taxSource, cells, group };
         }
+
+        case 'chronic_absence':
+          return chronicRow(def, measureCtx(), inputs.chronic, inputs.chronicSource);
+        case 'chronic_absence_union':
+          return chronicUnionRow(def, measureCtx(), inputs.chronic, inputs.chronicSource);
+        case 'union_rate':
+          return unionRateRow(def, measureCtx(), inputs.studentInfo, inputs.studentInfoSource);
 
         case 'not_loaded':
         case 'state_does_not_publish': {
@@ -460,5 +478,71 @@ function buildCoverage(
     skipped_rows: enrollment.skipped_rows,
     conflicting_school_years: enrollment.conflicting_school_years,
     unknown_collections: enrollment.collections.filter((c) => !known.has(c)),
+    datasets: datasetCoverage(inputs, schoolIds),
   };
+}
+
+/** The dataset names of the stage 2 rows in `registry/compare-rows.yaml`. */
+const CHRONIC_DATASET = 'Chronic Absenteeism';
+const STUDENT_INFO_DATASET = 'Student Information';
+
+/**
+ * One entry per stage 2 file that has rows. The student information file holds two measures:
+ * its years are those of either, and a school counts once however many measures it has.
+ */
+function datasetCoverage(inputs: CompareInputs, schoolIds: ReadonlySet<string>): CompareDatasetCoverage[] {
+  const out: CompareDatasetCoverage[] = [];
+  const entry = (
+    dataset: string,
+    years: readonly number[],
+    rows: readonly { id: string; year: number; name: string; withheld: boolean }[],
+  ): void => {
+    const latest = years[years.length - 1];
+    if (latest === undefined) return;
+    const inLatest = new Map<string, boolean>(); // id -> any figure withheld
+    const unknown = new Map<string, { name: string; nameYear: number; years: Set<number> }>();
+    for (const r of rows) {
+      if (r.year === latest) inLatest.set(r.id, (inLatest.get(r.id) ?? false) || r.withheld);
+      if (schoolIds.has(r.id)) continue;
+      const u = unknown.get(r.id) ?? { name: r.name, nameYear: r.year, years: new Set<number>() };
+      if (r.year >= u.nameYear) Object.assign(u, { name: r.name, nameYear: r.year });
+      u.years.add(r.year);
+      unknown.set(r.id, u);
+    }
+    out.push({
+      dataset,
+      latest_file_year: latest,
+      earlier_file_year: pickEarlierYear(years, 'full_year', latest)?.file_year ?? null,
+      schools_latest: inLatest.size,
+      withheld_latest: [...inLatest.values()].filter(Boolean).length,
+      not_in_registry: [...unknown.entries()]
+        .map(([id, u]) => ({ id, name: u.name, years: [...u.years].sort((a, b) => a - b) }))
+        .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
+    });
+  };
+
+  const split = (key: string): [string, number] => {
+    const i = key.lastIndexOf('|');
+    return [key.slice(0, i), Number(key.slice(i + 1))];
+  };
+
+  entry(
+    CHRONIC_DATASET,
+    inputs.chronic.years,
+    [...inputs.chronic.schools].map(([key, v]) => {
+      const [id, year] = split(key);
+      return { id, year, name: v.name, withheld: v.absent === null || v.not_absent === null };
+    }),
+  );
+
+  const si = inputs.studentInfo;
+  entry(
+    STUDENT_INFO_DATASET,
+    [...new Set([...si.years.attendance, ...si.years.graduation])].sort((a, b) => a - b),
+    [...si.schools].map(([key, v]) => {
+      const [measureAndId, year] = split(key);
+      return { id: measureAndId.slice(measureAndId.indexOf('|') + 1), year, name: v.name, withheld: v.state === 'withheld' };
+    }),
+  );
+  return out;
 }

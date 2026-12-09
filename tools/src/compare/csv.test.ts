@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { prefillSpending, type EdspendRecord } from '../edspend-prefill.ts';
@@ -14,11 +14,13 @@ import { readRegistry } from '../registry/store.ts';
 import { parseCsv } from '../small-sparse/enrollment.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
 import { buildGroupCompare } from './build.ts';
+import { readChronicAbsence } from './chronic-read.ts';
 import { compareCsv, REASON_WORDS } from './csv.ts';
 import { readFallEnrollment } from './enrollment-read.ts';
 import { readCompareRows } from './rows.ts';
 import { committeesForCompare, readJointDistricts } from './rollup.ts';
-import type { CompareCell, CompareInputs, CompareRow, GroupCompare, ReasonCode, SourceRef } from './types.ts';
+import { readStudentInfo } from './student-info-read.ts';
+import type { CompareCell, CompareInputs, CompareRow, GroupCompare, GroupCompareDoc, ReasonCode, SourceRef } from './types.ts';
 
 const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note';
 
@@ -41,6 +43,8 @@ const rowOf = (over: Partial<CompareRow> = {}): CompareRow => ({
   label: 'Pupils',
   unit: 'count',
   dataset: null,
+  school_year: null,
+  year: null,
   fall_year: 2025,
   earlier_basis: null,
   source: SRC,
@@ -114,6 +118,72 @@ describe('compareCsv', () => {
         { 'town/a': 'A', 'town/b': 'B' },
       );
       expect(lines(compareCsv(g))[1]![10]).toBe('may leave out closed schools; shares a school with B; see the combined line');
+    });
+  });
+
+  describe('the supervisory union rows', () => {
+    const union = (over: Partial<CompareCell> = {}) => cell({ value: 0.9, notes: ['whole_union'], ...over });
+    const inUnion = cell({ state: 'shown_in_union', value: null });
+
+    it('a shown_in_union member line has an empty value and the note "see the supervisory union line"', () => {
+      const g = groupOf(
+        [rowOf({ cells: { 'town/a': inUnion, 'town/b': inUnion }, shared: [{ members: ['town/a', 'town/b'], label: 'A Union', cell: union() }] })],
+        { 'town/a': 'Alpha', 'town/b': 'Beta' },
+      );
+      const rows = lines(compareCsv(g));
+      for (const l of rows.slice(1, 3)) {
+        expect(l[2]).toBe('');
+        expect(l[6]).toBe('shown_in_union');
+        expect(l[10]).toBe('see the supervisory union line');
+      }
+      expect(rows[3]![1]).toBe('Alpha + Beta');
+    });
+
+    it('a one-member union says the same, never "shares a school"', () => {
+      const g = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: union() }] })]);
+      expect(lines(compareCsv(g))[1]![10]).toBe('see the supervisory union line');
+    });
+
+    it('whole_union is "whole supervisory union"', () => {
+      const g = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: union() }] })]);
+      expect(lines(compareCsv(g))[2]![10]).toBe('whole supervisory union');
+    });
+
+    it('union_in_other_groups is "also has districts in group <n>"; several are "groups <n> and <m>"', () => {
+      const one = union({ notes: ['whole_union', 'union_in_other_groups'], other_groups: [7] });
+      const two = union({ notes: ['whole_union', 'union_in_other_groups'], other_groups: [11, 20] });
+      const g = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: one }] })]);
+      expect(lines(compareCsv(g))[2]![10]).toBe('whole supervisory union; also has districts in group 7');
+      const h = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: two }] })]);
+      expect(lines(compareCsv(h))[2]![10]).toBe('whole supervisory union; also has districts in groups 11 and 20');
+    });
+
+    it('union_in_other_groups with no other_groups stops: a note with no group would say nothing', () => {
+      const bad = union({ notes: ['whole_union', 'union_in_other_groups'] });
+      const g = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: bad }] })]);
+      expect(() => compareCsv(g)).toThrow(/other groups/);
+    });
+
+    it('part_withheld, rate_only and union_outside_group say why in note', () => {
+      const words: [NonNullable<ReasonCode>, CompareCell['state'], string][] = [
+        ['part_withheld', 'cannot_be_totaled', 'the state hides the count for one or more schools'],
+        ['rate_only', 'not_totaled', 'the state gives a percent, not counts, so the parts cannot be added up'],
+        ['union_outside_group', 'not_totaled', 'a supervisory union here also has districts in another group'],
+      ];
+      for (const [reason, state, text] of words) {
+        const g = groupOf([rowOf({ group: cell({ state, value: null, reason }) })]);
+        const l = lines(compareCsv(g))[2]!;
+        expect(l[6]).toBe(state);
+        expect(l[2]).toBe('');
+        expect(l[10]).toBe(text);
+      }
+    });
+
+    it('a withheld cell keeps its state and leaves value empty', () => {
+      const g = groupOf([rowOf({ cells: { 'town/a': cell({ state: 'withheld', value: null, withheld_schools: 1 }) } })]);
+      const l = lines(compareCsv(g))[1]!;
+      expect(l[6]).toBe('withheld');
+      expect(l[2]).toBe('');
     });
   });
 
@@ -216,6 +286,9 @@ describe('compareCsv', () => {
       'no_town_list',
       'town_without_rate',
       'two_records_one_figure',
+      'part_withheld',
+      'rate_only',
+      'union_outside_group',
     ];
     expect(Object.keys(REASON_WORDS).sort()).toEqual([...codes].sort());
     for (const c of codes) expect(REASON_WORDS[c].length).toBeGreaterThan(10);
@@ -270,18 +343,26 @@ describe('compareCsv on the committed data', () => {
   const edspend = walkFiles(join(PATHS.warehouse, 'aoe-edspend'), (n) => /^fy\d{4}\.yaml$/.test(n)).map(
     (file) => parseYaml(readFileSync(file, 'utf8')) as EdspendRecord,
   );
-  const { doc } = buildGroupCompare({
+  let doc: GroupCompareDoc;
+  // Built once, before the test (the three files are read here).
+  beforeAll(() => {
+    ({ doc } = buildGroupCompare({
     committees: committeesForCompare(groupings, registry),
     rosterSource: { file: rel(PATHS.groupings), sha256: null, label: 'Merger study committee list' },
     registry,
     defs: readCompareRows(PATHS.compareRows),
     enrollment: readFallEnrollment(csvText),
     enrollmentSource: { file: rel(csvPath), sha256: sha(csvText), label: 'AOE enrollment file' },
+    chronic: readChronicAbsence(readFileSync(PATHS.vedChronic, 'utf8')),
+    chronicSource: { file: rel(PATHS.vedChronic), sha256: null, label: 'Chronic Absenteeism Download (Agency of Education)' },
+    studentInfo: readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8')),
+    studentInfoSource: { file: rel(PATHS.vedStudentInfo), sha256: null, label: 'Vermont Education Dashboard: Student Information (Agency of Education)' },
     joint: readJointDistricts(PATHS.jointDistricts),
     groupingBudgets: buildGroupingBudgets(operativeGroupings(groupings), registry, budgets, prefillSpending(edspend)),
     taxRates: parseYaml(readFileSync(join(PATHS.warehouse, 'tax-rates', 'fy2026.yaml'), 'utf8')) as CompareInputs['taxRates'],
     today: '2026-12-08',
     generated: '2026-12-08T00:00:00Z',
+  }));
   });
 
   it('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
@@ -319,30 +400,71 @@ describe('compareCsv on the committed data', () => {
         }
       }
     }
-    // A member under a shared cell says so; no other no_school line in any of the 18 files has a shared cell.
+    // A member under a shared school says so; no other no_school line in any of the 18 files has a shared cell.
+    // A member under its union's line says so. Lines are matched to rows by position: several rows
+    // share the label "Same measure".
     let sharedLines = 0;
+    let unionLines = 0;
     for (const g of doc.groups) {
       const rows = parseCsv(compareCsv(g));
-      const keyOf = new Map(g.members.map((m) => [m.name, m.key]));
-      for (const l of rows.slice(1)) {
-        if (l[6] !== 'no_school' || l[1] === 'Whole group' || l[1]!.includes(' + ')) continue;
-        const key = keyOf.get(l[1]!)!;
-        const shared = g.rows.some((r) => r.label === l[0] && r.shared.some((s) => s.members.includes(key)));
-        expect(l[10]!.includes('shares a school with'), `group ${g.number} ${l[0]} ${l[1]}`).toBe(shared);
-        if (shared) sharedLines++;
+      let at = 1;
+      for (const r of g.rows) {
+        for (const m of g.members) {
+          const l = rows[at++]!;
+          expect(l[1], `group ${g.number} ${r.id}`).toBe(m.name);
+          if (l[6] === 'shown_in_union') {
+            expect(l[2]).toBe('');
+            expect(l[10], `group ${g.number} ${r.id} ${m.name}`).toBe('see the supervisory union line');
+            unionLines++;
+            continue;
+          }
+          if (l[6] !== 'no_school') continue;
+          const shared = r.shared.some((s) => s.members.includes(m.key));
+          expect(l[10]!.includes('shares a school with'), `group ${g.number} ${r.id} ${m.name}`).toBe(shared);
+          if (shared) sharedLines++;
+        }
+        at += r.shared.length + 1;
       }
+      expect(at).toBe(rows.length);
     }
-    // Group 12: Jay and Westfield, on the two enrollment rows.
-    expect(sharedLines).toBe(4);
+    // Group 12: Jay and Westfield, on the two enrollment rows and the two chronic absence rows.
+    expect(sharedLines).toBe(8);
+    // 116 members on each of the five union rows.
+    expect(unionLines).toBe(5 * 116);
     const g12 = parseCsv(compareCsv(doc.groups.find((g) => g.number === 12)!));
     const jay = g12.find((l) => l[1] === 'Jay School District' && l[0]!.startsWith('Pupils in its own'))!;
     expect(jay[10]).toBe('shares a school with Westfield School District; see the combined line');
     // Counted from the committed data: these are the blanks that lose their reason without the note.
     expect(seen['not_totaled/mixed_years']).toBe(10);
     expect(seen['not_totaled/part_missing']).toBe(6);
-    expect(seen['hidden/one_member']).toBe(16);
+    expect(seen['hidden/one_member']).toBe(21);
     expect(seen['not_loaded/no_town_list']).toBe(4);
     expect(seen['not_published/town_without_rate']).toBe(4);
     console.log('reasoned blanks:', JSON.stringify(seen));
+  });
+
+  it('on every group CSV, no two lines for the same member share a measure and a school year, and no measure is just "Same measure"', () => {
+    let lines = 0;
+    for (const g of doc.groups) {
+      const seen = new Set<string>();
+      for (const l of parseCsv(compareCsv(g)).slice(1)) {
+        // A district that is its whole union has two lines on a union row: its own (shown_in_union)
+        // and the union's figure. They differ in cell state, so the state is part of the key.
+        const key = [l[0], l[1], l[7], l[6]].join('|');
+        expect(seen.has(key), `group ${g.number}: ${key}`).toBe(false);
+        seen.add(key);
+        expect(l[0], `group ${g.number}`).not.toMatch(/^Same measure/);
+        lines++;
+      }
+    }
+    expect(lines).toBeGreaterThan(1000);
+  });
+
+  it('the three 2018-19 lines say which measure and which year they are', () => {
+    const g = doc.groups.find((x) => x.number === 14)!;
+    const measures = new Set(parseCsv(compareCsv(g)).slice(1).map((l) => l[0]));
+    expect(measures).toContain('Missed 10% or more of school days, 2018-19');
+    expect(measures).toContain('Share of school days pupils were in school, 2018-19');
+    expect(measures).toContain('Finished high school in four years, 2018-19');
   });
 });
