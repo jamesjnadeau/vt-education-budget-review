@@ -53,14 +53,30 @@ type Reads = CompareInputs['assessments'];
 
 // ------------------------------------------------------------ reading the files
 
-/** The row source for one year's extract: the extract itself, with the full download's hash and the extract's own. */
+/**
+ * The file's name as the state gives it: the last part of its address, decoded
+ * ("Assessment%202024.zip" -> "Assessment 2024.zip"). `download.name` is the saved copy's name,
+ * which `vt:fetch` may have changed ("Assessment_2024.zip").
+ */
+export function stateFileName(sourceUrl: string): string {
+  const last = new URL(sourceUrl).pathname.split('/').pop() ?? '';
+  const name = decodeURIComponent(last);
+  if (name.length === 0) throw new Error(`compare: ${sourceUrl} names no file`);
+  return name;
+}
+
+/**
+ * The row source for one year's extract: the extract itself, with the full download's hash and
+ * the extract's own. The label names the school year, the state's dataset page, and the full
+ * file by the state's name for it.
+ */
 export function assessmentSource(entry: AssessmentSource, file: string): SourceRef {
   const sha = entry.download.sha256;
   return {
     file,
     sha256: sha,
     extract_sha256: entry.extract.sha256,
-    label: `Vermont Education Dashboard: Assessment ${entry.file_year} (Agency of Education); full file ${entry.download.name}, file fingerprint (sha256) ${sha.slice(0, 12)}…`,
+    label: `Vermont Education Dashboard: Assessment ${schoolYear(entry.file_year)} (Agency of Education), ${entry.document_page}; full file ${stateFileName(entry.source_url)}, file fingerprint (sha256) ${sha.slice(0, 12)}…`,
   };
 }
 

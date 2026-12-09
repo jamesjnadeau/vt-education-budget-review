@@ -1198,7 +1198,7 @@ describe('real data', () => {
     const s26 = rowOf(doc, 1, 'ela_goal').source!;
     expect(s26.sha256).toBe('263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c');
     expect(s26.extract_sha256).toBe('275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2');
-    expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, file fingerprint (sha256) 263406663117…');
+    expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2025-26 (Agency of Education), https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-assessment; full file rows.csv, file fingerprint (sha256) 263406663117…');
     const s24 = rowOf(doc, 1, 'ela_goal_union_earlier').source!;
     expect(s24.sha256).toBe('57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da');
     expect(s24.extract_sha256).toBe('94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e');
@@ -1211,7 +1211,7 @@ describe('real data', () => {
         }
       }
     }
-    expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2024 (Agency of Education); full file Assessment_2024.zip, file fingerprint (sha256) 57ba53f7d7b8…');
+    expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2023-24 (Agency of Education), https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment; full file Assessment 2024.zip, file fingerprint (sha256) 57ba53f7d7b8…');
   });
 
   it('ela_goal 2025-26: 58 member cells are value, 42 withheld, 16 no_school; group cells: 2 value, 15 cannot_be_totaled, 1 hidden', () => {

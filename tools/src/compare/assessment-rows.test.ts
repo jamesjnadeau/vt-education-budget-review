@@ -230,8 +230,8 @@ describe('assessment rows: year and source', () => {
   it("the SourceRef names the extract, carries the download's hash and the extract's own, and says which full file it came from", () => {
     const entry: AssessmentSource = {
       file_year: 2026,
-      source_url: 'https://data.vermont.gov/x',
-      document_page: 'https://education.vermont.gov/y',
+      source_url: 'https://data.vermont.gov/api/views/5z63-tfni/rows.csv?accessType=DOWNLOAD',
+      document_page: 'https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-assessment',
       retrieved_date: '2026-12-09',
       retrieved_by: 'npm run vt:fetch',
       download: { name: 'rows.csv', bytes: 1, sha256: '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c' },
@@ -243,8 +243,25 @@ describe('assessment rows: year and source', () => {
       file: 'warehouse/aoe-assessment/2026-all-students-ela-math.csv',
       sha256: '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c',
       extract_sha256: 'ffff',
-      label: 'Vermont Education Dashboard: Assessment 2026 (Agency of Education); full file rows.csv, file fingerprint (sha256) 263406663117…',
+      label: 'Vermont Education Dashboard: Assessment 2025-26 (Agency of Education), https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-assessment; full file rows.csv, file fingerprint (sha256) 263406663117…',
     });
+  });
+
+  it("the label names the state's dataset page, the school year and the file's name as the state gives it (not the saved copy's)", () => {
+    const entry: AssessmentSource = {
+      file_year: 2024,
+      source_url: 'https://education.vermont.gov/sites/aoe/files/documents/Assessment%202024.zip',
+      document_page: 'https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment',
+      retrieved_date: '2026-12-09',
+      retrieved_by: 'npm run vt:fetch',
+      download: { name: 'Assessment_2024.zip', bytes: 1, sha256: '57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da' },
+      inner: { name: 'Assessment 2024/Math_ELA_General_Assessment_2024.xlsx', sha256: 'eeee' },
+      extract: { file: '2024-all-students-ela-math.csv', rows: 1, sha256: 'dddd' },
+      extractor_version: 1,
+    };
+    expect(assessmentSource(entry, 'warehouse/aoe-assessment/2024-all-students-ela-math.csv').label).toBe(
+      'Vermont Education Dashboard: Assessment 2023-24 (Agency of Education), https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment; full file Assessment 2024.zip, file fingerprint (sha256) 57ba53f7d7b8…',
+    );
   });
 
   it('with no earlier year in the reads, every cell of an earlier row is not_published', () => {

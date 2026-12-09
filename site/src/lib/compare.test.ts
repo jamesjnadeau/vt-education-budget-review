@@ -1210,6 +1210,9 @@ describe('the six test rows on the real pages (when the data has been built)', (
         expect(rowNote(r)).toMatch(/^Grades 3 to 9/);
         expect(rowSourceLine(r)).toMatch(/full file .+, file fingerprint \(sha256\) [0-9a-f]{12}…; the part we use, file fingerprint \(sha256\) [0-9a-f]{12}….*\.$/);
         expect(rowSourceParts(r)!.link).toBe('the part we use');
+        // The state's dataset page and the file's name as the state gives it, not the saved copy's.
+        expect(rowSourceLine(r)).toMatch(/^Source: Vermont Education Dashboard: Assessment 20\d\d-\d\d \(Agency of Education\), https:\/\/education\.vermont\.gov\/\S+; full file (rows\.csv|Assessment 2024\.zip), /);
+        expect(rowSourceLine(r)).not.toContain('Assessment_2024');
         expect(rowSourceParts(r)!.href).toMatch(/\/blob\/main\/warehouse\/aoe-assessment\/20(24|26)-all-students-ela-math\.csv$/);
         const out: string[] = [rowLabel(r), rowNote(r)!];
         for (const rc of [...rowCells(ordered, r), { cell: r.group }]) {
