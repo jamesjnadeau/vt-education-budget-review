@@ -299,6 +299,75 @@ describe('chronicRow (by district)', () => {
     expect(x.schools.map((s) => s.id)).toEqual(['PS001', 'PS002']);
   });
 
+  it('a school with one hidden count counts as withheld, never as a rate from the other count', () => {
+    // PS001 publishes its absent count but hides the rest; PS002 the other way round. Either alone
+    // would add up to a wrong rate (JS adds null as 0), so each must make its member withheld.
+    for (const oneSided of [[12, null], [null, 88]] as const) {
+      const read = chronicOf(
+        baseSchools.map((s): SchoolRow => (s[0] === 'PS001' && s[1] === 2026 ? ['PS001', 2026, oneSided, 'SU001'] : s)),
+        baseUnions,
+      );
+      const r = chronicRow(CHRONIC, ctxOf(1), read, SRC);
+      const x = r.cells['town/x']!;
+      expect(x, String(oneSided)).toMatchObject({ state: 'withheld', value: null, withheld_schools: 1 });
+      expect(x.schools[0]).toEqual({ id: 'PS001', name: 'School PS001', count: 0, rate: null, rate_state: 'withheld' });
+      // And the group: PS003 (y) is withheld too, so two hidden schools.
+      expect(r.group).toMatchObject({ state: 'cannot_be_totaled', reason: 'part_withheld', value: null, withheld_schools: 2 });
+    }
+    // The same for a union row of the chronic union row.
+    const union = chronicOf(baseSchools, baseUnions.map((u): UnionRow => (u[0] === 'SU005' && u[1] === 2026 ? ['SU005', 2026, [12, null]] : u)));
+    const ur = chronicUnionRow(CHRONIC_UNION, ctxOf(4), union, SRC);
+    expect(sharedOf(ur, 'town/k').cell).toMatchObject({ state: 'withheld', value: null });
+    expect(ur.group).toMatchObject({ state: 'cannot_be_totaled', reason: 'part_withheld', value: null });
+  });
+
+  it('a school with no counts at all (0 of 0) has no rate; its district and group are not built from the other schools', () => {
+    // x has PS001 (100 of 100), PS002 (0 of 900) and PS012 (0 of 0). y's school is published here,
+    // so nothing in the group is withheld: only the 0/0 school stands in the way.
+    const reg = new Map(registry);
+    reg.set('school/x3', ent('school/x3', 'school', { aoe_org_id: 'PS012', operated_by: 'town/x' }));
+    const read = chronicOf(
+      [
+        ...baseSchools.map((s): SchoolRow => (s[0] === 'PS003' && s[1] === 2026 ? ['PS003', 2026, [12, 88], 'SU001'] : s)),
+        ['PS012', 2026, [0, 0], 'SU001'],
+      ],
+      baseUnions,
+    );
+    const r = chronicRow(CHRONIC, ctxOf(1, reg), read, SRC);
+    const x = r.cells['town/x']!;
+    // The district is not published: a figure from PS001 and PS002 alone (0.1) would leave PS012 out unsaid.
+    expect(x).toMatchObject({ state: 'not_published', value: null, year: '2025-26' });
+    expect(x.schools.map((s) => [s.id, s.rate_state])).toEqual([
+      ['PS001', 'value'],
+      ['PS002', 'value'],
+      ['PS012', 'not_published'],
+    ]);
+    expect(x.schools[2]).toMatchObject({ count: 0, rate: null });
+    // The other members keep their figures.
+    expect(r.cells['town/y']!.state).toBe('value');
+    // The group is not totaled, for a part with no figure, and lists every school so the reader sees which.
+    expect(r.group).toMatchObject({ state: 'not_totaled', reason: 'part_missing', value: null, year: '2025-26' });
+    expect(r.group.schools.map((s) => s.id)).toEqual(['PS001', 'PS002', 'PS003', 'PS004', 'PS005', 'PS011', 'PS012']);
+    // A hidden count elsewhere still wins: the group cannot be totaled for that.
+    const hid = chronicOf([...baseSchools, ['PS012', 2026, [0, 0], 'SU001']], baseUnions);
+    expect(chronicRow(CHRONIC, ctxOf(1, reg), hid, SRC).group).toMatchObject({ state: 'cannot_be_totaled', reason: 'part_withheld' });
+    // A 0/0 school with no district: no member shows it, and still the group is not totaled.
+    const lone = chronicOf(
+      baseSchools.map((s): SchoolRow =>
+        s[0] === 'PS003' && s[1] === 2026 ? ['PS003', 2026, [12, 88], 'SU001'] : s[0] === 'PS011' ? ['PS011', 2026, [0, 0], 'SU001'] : s,
+      ),
+      baseUnions,
+    );
+    const lr = chronicRow(CHRONIC, ctxOf(1), lone, SRC);
+    expect(Object.values(lr.cells).every((c) => c.state === 'value')).toBe(true);
+    expect(lr.group).toMatchObject({ state: 'not_totaled', reason: 'part_missing', value: null });
+    // A 0/0 union row: its cell is not published and the group's union total is not built without it.
+    const zeroUnion = chronicOf(baseSchools, baseUnions.map((u): UnionRow => (u[0] === 'SU005' && u[1] === 2026 ? ['SU005', 2026, [0, 0]] : u)));
+    const ur = chronicUnionRow(CHRONIC_UNION, ctxOf(4), zeroUnion, SRC);
+    expect(sharedOf(ur, 'town/k').cell).toMatchObject({ state: 'not_published', value: null });
+    expect(ur.group).toMatchObject({ state: 'cannot_be_totaled', reason: 'part_withheld', value: null });
+  });
+
   it('a joint school is a shared cell with note shared_school, counted once', () => {
     expect(r.shared).toHaveLength(1);
     const s = r.shared[0]!;

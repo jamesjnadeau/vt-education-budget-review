@@ -39,7 +39,7 @@ function noteWords(note: CellNote, cell: CompareCell): string | undefined {
   if (note !== 'union_in_other_groups') return NOTE_WORDS[note];
   const groups = cell.other_groups ?? [];
   if (groups.length === 0) throw new Error('compare CSV: a union_in_other_groups note with no other groups to name');
-  return `also has districts in group ${groups.join(' and ')}`;
+  return `also has districts in ${groups.length === 1 ? 'group' : 'groups'} ${groups.join(' and ')}`;
 }
 
 /**

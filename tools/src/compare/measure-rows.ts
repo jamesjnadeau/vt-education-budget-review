@@ -12,7 +12,11 @@
  *
  * Choices this file makes where the brief leaves room:
  *  - A school whose two counts are both 0 has no rate: `rate_state` 'not_published', count 0.
- *    A district or group whose counts add to 0 is `not_published` (no rate of 0 out of 0).
+ *    It is a gap in the file, not a school with no pupils, so nothing is built without it: its
+ *    district is `not_published` and its group `not_totaled` / `part_missing` (a hidden count
+ *    elsewhere in the group still makes it `cannot_be_totaled`). Both cells list the schools, so
+ *    the reader sees which has no figure. A union row of 0 and 0 is `not_published`, and the
+ *    group's union total treats it as a union with no row.
  *  - When the file has no earlier year, the group cell is `not_published` too (or `hidden`).
  *  - A school listed under a union rate (`unionRateRow`) has `count` 0: the file gives no count.
  *  - A group cell that can be totaled lists only its schools with no district, with the note
@@ -132,7 +136,10 @@ function absenceRef(id: string, name: string, c: AbsenceCounts): SchoolRef {
     : { id, name, count: total, rate: c.absent! / total, rate_state: 'value' };
 }
 
-/** A quotient over schools, or withheld / no_school / not_published. `whole` cells use the group states. */
+/**
+ * A quotient over schools, or withheld / no_school / not_published. `whole` cells use the group
+ * states. A school with no figure (0 of 0) is never left out of a total silently: see the header.
+ */
 function absenceCell(
   schools: readonly SchoolRef[],
   counts: ReadonlyMap<string, AbsenceCounts>,
@@ -147,6 +154,11 @@ function absenceCell(
       ? cell('cannot_be_totaled', { reason: 'part_withheld', year, notes, schools: [...schools], withheld_schools: hidden })
       : cell('withheld', { year, notes, schools: [...schools], withheld_schools: hidden });
   }
+  if (schools.some((s) => s.rate_state === 'not_published')) {
+    return whole
+      ? cell('not_totaled', { reason: 'part_missing', year, notes, schools: [...schools] })
+      : cell('not_published', { year, notes, schools: [...schools] });
+  }
   let absent = 0;
   let total = 0;
   for (const s of schools) {
@@ -154,7 +166,6 @@ function absenceCell(
     absent += c.absent!;
     total += c.absent! + c.not_absent!;
   }
-  if (total === 0) return cell('not_published', { year, notes, schools: whole ? [] : [...schools] });
   return cell('value', { value: absent / total, year, notes, schools: whole ? [] : [...schools] });
 }
 
@@ -253,7 +264,8 @@ export function chronicUnionRow(def: CompareRowDef, ctx: MeasureContext, read: C
   let group: CompareCell;
   if (ctx.committee.members.length === 1) group = hiddenCell();
   else if (ctx.unions.some((u) => u.other_groups.length > 0)) group = cell('not_totaled', { reason: 'union_outside_group', year });
-  else if (figures.some(({ counts }) => !counts || isWithheld(counts))) {
+  else if (figures.some(({ counts }) => !counts || isWithheld(counts) || counts.absent! + counts.not_absent! === 0)) {
+    // Withheld, no row, or 0 of 0 (not published): no union total without that union.
     group = cell('cannot_be_totaled', { reason: 'part_withheld', year });
   } else {
     let absent = 0;
@@ -262,7 +274,7 @@ export function chronicUnionRow(def: CompareRowDef, ctx: MeasureContext, read: C
       absent += counts!.absent!;
       total += counts!.absent! + counts!.not_absent!;
     }
-    group = total === 0 ? cell('not_published', { year }) : cell('value', { value: absent / total, year });
+    group = cell('value', { value: absent / total, year });
   }
 
   return { ...baseRow(def, y, source), cells: shownInUnion(ctx, year), shared, group };

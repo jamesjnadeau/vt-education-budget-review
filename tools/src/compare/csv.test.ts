@@ -149,13 +149,13 @@ describe('compareCsv', () => {
       expect(lines(compareCsv(g))[2]![10]).toBe('whole supervisory union');
     });
 
-    it('union_in_other_groups is "also has districts in group <n>", several joined with " and "', () => {
+    it('union_in_other_groups is "also has districts in group <n>"; several are "groups <n> and <m>"', () => {
       const one = union({ notes: ['whole_union', 'union_in_other_groups'], other_groups: [7] });
       const two = union({ notes: ['whole_union', 'union_in_other_groups'], other_groups: [11, 20] });
       const g = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: one }] })]);
       expect(lines(compareCsv(g))[2]![10]).toBe('whole supervisory union; also has districts in group 7');
       const h = groupOf([rowOf({ cells: { 'town/a': inUnion }, shared: [{ members: ['town/a'], label: 'A Union', cell: two }] })]);
-      expect(lines(compareCsv(h))[2]![10]).toBe('whole supervisory union; also has districts in group 11 and 20');
+      expect(lines(compareCsv(h))[2]![10]).toBe('whole supervisory union; also has districts in groups 11 and 20');
     });
 
     it('union_in_other_groups with no other_groups stops: a note with no group would say nothing', () => {
