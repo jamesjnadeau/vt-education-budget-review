@@ -56,6 +56,7 @@ export const REASON_WORDS: Record<NonNullable<ReasonCode>, string> = {
   part_withheld: 'the state hides the count for one or more schools',
   rate_only: 'the state gives a percent, not counts, so the parts cannot be added up',
   union_outside_group: 'a supervisory union here also has districts in another group',
+  union_values_disagree: "schools in this supervisory union carry different union figures in the state's file",
 };
 
 /** Quote a field that holds a comma, a quote, a newline or a carriage return; double its quotes. */

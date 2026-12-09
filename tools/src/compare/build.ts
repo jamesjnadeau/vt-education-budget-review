@@ -394,9 +394,12 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
         case 'union_rate':
           return unionRateRow(def, measureCtx(), inputs.studentInfo, inputs.studentInfoSource);
 
+        // Stage 3, Task 4 builds the state test rows. Until then they read as not loaded, as the old `assessment` row did.
+        case 'assessment':
+        case 'assessment_union':
         case 'not_loaded':
         case 'state_does_not_publish': {
-          const c = cell(def.source);
+          const c = cell(def.source === 'state_does_not_publish' ? 'state_does_not_publish' : 'not_loaded');
           return { ...base, source: null, cells: sameInEveryCell(c), group: hidden ? hiddenCell() : c };
         }
       }

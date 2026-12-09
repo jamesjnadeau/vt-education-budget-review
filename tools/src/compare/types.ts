@@ -19,7 +19,11 @@ export type RowSource =
   | 'state_does_not_publish'
   | 'chronic_absence'
   | 'chronic_absence_union'
-  | 'union_rate';
+  | 'union_rate'
+  | 'assessment'
+  | 'assessment_union';
+
+export type Subject = 'ela' | 'math';
 
 /** Which supervisory-union figure a `union_rate` row reads. */
 export type UnionMeasure = 'attendance' | 'graduation';
@@ -40,6 +44,8 @@ export interface CompareRowDef {
   readonly measure: UnionMeasure | null;
   /** Required for the three new sources, else null. */
   readonly year: 'latest' | 'earlier' | null;
+  /** Required for `assessment` and `assessment_union`, else null. */
+  readonly subject: Subject | null;
 }
 
 export interface Heading {
@@ -94,7 +100,9 @@ export type CellNote =
   /** A group total that counts a school with no district, which is in no member column; `schools` lists those schools. */
   | 'includes_school_without_district'
   | 'whole_union'
-  | 'union_in_other_groups';
+  | 'union_in_other_groups'
+  /** The state publishes this percent rounded to a whole number. */
+  | 'rounded_in_source';
 
 export type ReasonCode =
   | 'one_member'
@@ -106,6 +114,7 @@ export type ReasonCode =
   | 'part_withheld'
   | 'rate_only'
   | 'union_outside_group'
+  | 'union_values_disagree'
   | null;
 
 export interface SourceRef {

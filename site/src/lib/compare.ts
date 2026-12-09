@@ -81,6 +81,7 @@ const NOTE_WORDS: Readonly<Record<Exclude<CellNote, 'whole_union' | 'union_in_ot
   shared_school: 'Shared school, counted once',
   varies_by_town: 'Varies by town',
   includes_school_without_district: 'Includes a school with no district yet',
+  rounded_in_source: "The state's file rounds this year's numbers, so we show the lowest and highest it could be",
 };
 
 /** What the two supervisory-union notes need to know about the cell they sit in. */

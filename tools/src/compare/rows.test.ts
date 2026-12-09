@@ -15,11 +15,11 @@ const row = (over: Record<string, unknown> = {}) => ({
 const heads = [{ id: 'who', label: 'Who goes here', state_term: null }];
 
 describe('compare rows', () => {
-  it('reads the real file: 6 headings, 21 rows, ids unique', () => {
+  it('reads the real file: 6 headings, 26 rows, ids unique', () => {
     const { headings, rows } = readCompareRows(PATHS.compareRows);
     expect(headings.map((h) => h.id)).toEqual(['who', 'chances', 'doing', 'help', 'staff', 'money']);
-    expect(rows).toHaveLength(21);
-    expect(new Set(rows.map((r) => r.id)).size).toBe(21);
+    expect(rows).toHaveLength(26);
+    expect(new Set(rows.map((r) => r.id)).size).toBe(26);
   });
 
   it('fills dataset and timing with null when absent', () => {
@@ -178,5 +178,68 @@ describe('compare rows', () => {
     expect(() => parseOne(newRow({ measure: 'attendance' }))).toThrow(
       /measure/,
     );
+  });
+
+  const testRow = (over: Record<string, unknown> = {}) =>
+    row({
+      source: 'assessment',
+      dataset: 'Assessment',
+      subject: 'ela',
+      year: 'latest',
+      timing: 'full_year',
+      unit: 'percent',
+      ...over,
+    });
+
+  it('the real file replaces `assessment` with six state test rows', () => {
+    const { rows } = readCompareRows(PATHS.compareRows);
+    const by = Object.fromEntries(rows.map((r) => [r.id, r]));
+    expect(by.assessment).toBeUndefined();
+    expect(rows.map((r) => r.id).filter((id) => /goal/.test(id))).toEqual([
+      'ela_goal', 'ela_goal_union', 'ela_goal_union_earlier',
+      'math_goal', 'math_goal_union', 'math_goal_union_earlier',
+    ]);
+    expect(by.ela_goal).toMatchObject({ source: 'assessment', subject: 'ela', year: 'latest', timing: 'full_year', unit: 'percent', dataset: 'Assessment', heading: 'doing', label: "Met the state's goal in reading and writing" });
+    expect(by.ela_goal_union).toMatchObject({ source: 'assessment_union', subject: 'ela', year: 'latest', label: "Met the state's goal in reading and writing, by supervisory union" });
+    expect(by.ela_goal_union_earlier).toMatchObject({ source: 'assessment_union', subject: 'ela', year: 'earlier', label: 'Same measure' });
+    expect(by.math_goal).toMatchObject({ source: 'assessment', subject: 'math', year: 'latest', label: "Met the state's goal in math" });
+    expect(by.math_goal_union).toMatchObject({ source: 'assessment_union', subject: 'math', year: 'latest' });
+    expect(by.math_goal_union_earlier).toMatchObject({ source: 'assessment_union', subject: 'math', year: 'earlier', label: 'Same measure' });
+  });
+
+  it('defaults subject to null on an earlier row', () => {
+    const { rows } = parseOne({ source: 'state_does_not_publish', dataset: undefined });
+    expect(rows[0]).toMatchObject({ subject: null });
+  });
+
+  it('accepts both new sources', () => {
+    expect(parseOne(testRow()).rows[0]).toMatchObject({ source: 'assessment', subject: 'ela' });
+    expect(parseOne(testRow({ source: 'assessment_union', year: 'earlier', subject: 'math' })).rows[0]).toMatchObject({
+      source: 'assessment_union', subject: 'math', year: 'earlier',
+    });
+  });
+
+  for (const source of ['assessment', 'assessment_union']) {
+    it(`rejects a ${source} row with no subject`, () => {
+      expect(() => parseOne(testRow({ source, subject: undefined }))).toThrow(/subject/);
+    });
+    it(`rejects a ${source} row with an unknown subject`, () => {
+      expect(() => parseOne(testRow({ source, subject: 'science' }))).toThrow(/subject/);
+    });
+    it(`rejects a ${source} row with no year`, () => {
+      expect(() => parseOne(testRow({ source, year: undefined }))).toThrow(/year/);
+    });
+    it(`rejects a ${source} row with no timing`, () => {
+      expect(() => parseOne(testRow({ source, timing: undefined }))).toThrow(/timing/);
+    });
+  }
+
+  it('rejects a subject on any other source', () => {
+    expect(() => parseOne(newRow({ subject: 'ela' }))).toThrow(/subject/);
+    expect(() => parseOne({ source: 'state_does_not_publish', dataset: undefined, subject: 'math' })).toThrow(/subject/);
+  });
+
+  it('rejects a district test row for the earlier year', () => {
+    expect(() => parseOne(testRow({ source: 'assessment', year: 'earlier' }))).toThrow(/district.*earlier|earlier/);
   });
 });

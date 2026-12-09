@@ -175,13 +175,13 @@ const defs: { headings: Heading[]; rows: CompareRowDef[] } = {
     { id: 'money', label: 'Money', state_term: null },
   ],
   rows: [
-    { id: 'pupils_live_here', heading: 'who', label: 'Pupils who live here', source: 'pupils_live_here', dataset: null, timing: null, unit: 'count', measure: null, year: null },
-    { id: 'enrollment_latest', heading: 'who', label: 'Pupils in its own schools', source: 'enrollment_latest', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null },
-    { id: 'enrollment_earlier', heading: 'who', label: 'Same count', source: 'enrollment_earlier', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null },
-    { id: 'advanced_courses', heading: 'chances', label: 'Pupils in advanced classes', source: 'not_loaded', dataset: 'Course Enrollment', timing: null, unit: 'rate', measure: null, year: null },
-    { id: 'work_based', heading: 'chances', label: 'Learning on the job', source: 'state_does_not_publish', dataset: null, timing: null, unit: 'rate', measure: null, year: null },
-    { id: 'education_spending', heading: 'money', label: 'Education spending', source: 'education_spending', dataset: null, timing: null, unit: 'dollars', measure: null, year: null },
-    { id: 'homestead_rate', heading: 'money', label: 'Homestead school tax rate', source: 'homestead_rate', dataset: null, timing: null, unit: 'rate', measure: null, year: null },
+    { id: 'pupils_live_here', heading: 'who', label: 'Pupils who live here', source: 'pupils_live_here', dataset: null, timing: null, unit: 'count', measure: null, year: null, subject: null },
+    { id: 'enrollment_latest', heading: 'who', label: 'Pupils in its own schools', source: 'enrollment_latest', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null, subject: null },
+    { id: 'enrollment_earlier', heading: 'who', label: 'Same count', source: 'enrollment_earlier', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null, subject: null },
+    { id: 'advanced_courses', heading: 'chances', label: 'Pupils in advanced classes', source: 'not_loaded', dataset: 'Course Enrollment', timing: null, unit: 'rate', measure: null, year: null, subject: null },
+    { id: 'work_based', heading: 'chances', label: 'Learning on the job', source: 'state_does_not_publish', dataset: null, timing: null, unit: 'rate', measure: null, year: null, subject: null },
+    { id: 'education_spending', heading: 'money', label: 'Education spending', source: 'education_spending', dataset: null, timing: null, unit: 'dollars', measure: null, year: null, subject: null },
+    { id: 'homestead_rate', heading: 'money', label: 'Homestead school tax rate', source: 'homestead_rate', dataset: null, timing: null, unit: 'rate', measure: null, year: null, subject: null },
   ],
 };
 
@@ -777,9 +777,9 @@ describe('real data', () => {
   }));
   });
 
-  it('18 groups, 21 rows each; group 14 group cells are hidden', () => {
+  it('18 groups, 26 rows each; group 14 group cells are hidden', () => {
     expect(doc.groups).toHaveLength(18);
-    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(21);
+    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(26);
     for (const r of groupOf(doc, 14).rows) expect(r.group, r.id).toMatchObject({ state: 'hidden', reason: 'one_member' });
     expect(doc.groups.filter((g) => g.members.length === 1).map((g) => g.number)).toEqual([14]);
   });
