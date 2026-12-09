@@ -187,6 +187,12 @@ describe('compareCsv', () => {
     expect(line[10]).toBe('may leave out closed schools; shared school');
   });
 
+  it('writes the group-total note for a school with no district in words', () => {
+    const c = cell({ notes: ['includes_school_without_district'] });
+    const line = lines(compareCsv(groupOf([rowOf({ group: c })])))[2]!;
+    expect(line[10]).toBe('includes a school with no district yet');
+  });
+
   it("a cell's own source beats the row's; a null hash is an empty field; a marker is written verbatim", () => {
     const own = cell({ source: { file: 'warehouse/aoe-edspend/fy2026.yaml', sha256: null, label: 'E' } });
     const total = cell({ value: 99, year: 'FY2026', source: { file: '(sum of the districts shown)', sha256: null, label: 'sum' } });

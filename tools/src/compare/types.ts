@@ -73,7 +73,12 @@ export type CellState =
   | 'cannot_be_totaled'
   | 'hidden';
 
-export type CellNote = 'may_leave_out_closed_schools' | 'shared_school' | 'varies_by_town';
+export type CellNote =
+  | 'may_leave_out_closed_schools'
+  | 'shared_school'
+  | 'varies_by_town'
+  /** A group total that counts a school with no district, which is in no member column; `schools` lists those schools. */
+  | 'includes_school_without_district';
 
 export type ReasonCode =
   | 'one_member'

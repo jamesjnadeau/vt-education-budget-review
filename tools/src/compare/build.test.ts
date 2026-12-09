@@ -376,16 +376,33 @@ describe('buildGroupCompare', () => {
     expect(cellOf(doc, 2, 'enrollment_earlier', 'town/v').notes).toEqual([]);
   });
 
-  it('a school with no operator whose union is wholly in one group marks the members but not the group', () => {
-    // Without PS006, only PS004 (no operator, wholly in group 1) is left: members of su/c are marked, the group is not.
+  it('a school with no operator whose union is wholly in one group marks the members and explains the group total', () => {
+    // Without PS006, only PS004 (no operator, wholly in group 1) is left: members of su/c are marked; the group
+    // is not marked as leaving out closed schools, but its total includes PS004, so it says so and lists it.
     const only = compile({
       enrollment: readOf(row(2026, 'SU001', 'PS001', 10), row(2020, 'SU001', 'PS001', 9), row(2020, 'SU003', 'PS004', 40), row(2020, 'SU003', 'PS008', 3)),
     }).doc;
     const r = rowOf(only, 1, 'enrollment_earlier');
     expect(r.cells['ud/p-a']!.notes).toContain('may_leave_out_closed_schools');
     expect(r.cells['town/x']!.notes).toEqual([]);
-    expect(r.group.notes).toEqual([]);
+    expect(r.group.notes).toEqual(['includes_school_without_district']);
     expect(r.group.value).toBe(52);
+    expect(r.group.schools.map((s) => [s.id, s.count])).toEqual([['PS004', 40]]);
+  });
+
+  it('the group cell lists only the schools with no district, never the members\' schools', () => {
+    const r = rowOf(doc, 1, 'enrollment_earlier');
+    expect(r.group.notes).toContain('includes_school_without_district');
+    expect(r.group.schools.map((s) => s.id)).toEqual(['PS004']);
+    const memberSum = Object.values(r.cells).reduce((t, c) => t + (c.value ?? 0), 0);
+    const sharedSum = r.shared.reduce((t, s) => t + (s.cell.value ?? 0), 0);
+    expect(r.group.value).toBe(memberSum + sharedSum + r.group.schools.reduce((t, s) => t + s.count, 0));
+  });
+
+  it('a group total with no school of the kind has no note and no schools', () => {
+    const r = rowOf(doc, 1, 'enrollment_latest');
+    expect(r.group.notes).not.toContain('includes_school_without_district');
+    expect(r.group.schools).toEqual([]);
   });
 
   it("a joint school appears in row.shared with note shared_school, and its members' own cells are no_school only if they have no other school", () => {
@@ -712,6 +729,37 @@ describe('real data', () => {
     const stowe = cellOf(doc, 15, 'enrollment_earlier', 'town/stowe');
     expect(stowe).toMatchObject({ state: 'value', value: 336 });
     expect(stowe.notes).toContain('may_leave_out_closed_schools');
+  });
+
+  it('fall 2019: groups 1, 15 and 19 show a total above their columns, and the note names the school that explains it', () => {
+    const gap = (n: number) => {
+      const r = rowOf(doc, n, 'enrollment_earlier');
+      const members = Object.values(r.cells).reduce((t, c) => t + (c.value ?? 0), 0);
+      const shared = r.shared.reduce((t, s) => t + (s.cell.value ?? 0), 0);
+      return { r, gap: r.group.value! - members - shared };
+    };
+    for (const [n, id, count] of [[1, 'PS002', 61], [15, 'PS287', 427], [19, 'PS148', 20]] as const) {
+      const { r, gap: g } = gap(n);
+      expect(r.group.notes, `group ${n}`).toContain('includes_school_without_district');
+      expect(r.group.schools.map((s) => [s.id, s.count]), `group ${n}`).toEqual([[id, count]]);
+      expect(g, `group ${n}`).toBe(count);
+    }
+  });
+
+  it('every group, both enrollment rows: the total is the member cells, plus each shared school once, plus the listed schools with no district', () => {
+    for (const g of doc.groups) {
+      for (const id of ['enrollment_latest', 'enrollment_earlier']) {
+        const r = rowOf(doc, g.number, id);
+        if (r.group.state !== 'value') continue;
+        const members = Object.values(r.cells).reduce((t, c) => t + (c.value ?? 0), 0);
+        const shared = new Map(r.shared.map((s) => [s.cell.schools[0]!.id, s.cell.value ?? 0]));
+        const sharedSum = [...shared.values()].reduce((t, n) => t + n, 0);
+        const own = r.group.schools.reduce((t, s) => t + s.count, 0);
+        expect(r.group.value, `group ${g.number} ${id}`).toBe(members + sharedSum + own);
+        // The note and the list go together.
+        expect(r.group.notes.includes('includes_school_without_district'), `group ${g.number} ${id}`).toBe(r.group.schools.length > 0);
+      }
+    }
   });
 
   it('group 12: Jay and Westfield are no_school in their own cells and share a 67-pupil cell', () => {

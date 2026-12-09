@@ -27,6 +27,7 @@ export const COMPARE_CSV_HEADER = [
 const NOTE_WORDS: Partial<Record<CellNote, string>> = {
   may_leave_out_closed_schools: 'may leave out closed schools',
   shared_school: 'shared school',
+  includes_school_without_district: 'includes a school with no district yet',
 };
 
 /**

@@ -14,6 +14,7 @@ import {
   rowLabel,
   rowNote,
   rowSourceLine,
+  schoolsTitle,
   sourceList,
 } from '../../../lib/compare.ts';
 
@@ -78,6 +79,10 @@ const fmt = (n: number) => n.toLocaleString('en-US');
       <p>{PAGE_WORDS.notBox.text}</p>
     </div>
 
+    <p class="compare-small">
+      {PAGE_WORDS.stateNumbers.before}<a href={PAGE_WORDS.stateNumbers.href}>{PAGE_WORDS.stateNumbers.link}</a>{PAGE_WORDS.stateNumbers.after}
+    </p>
+
     <p class="compare-actions">
       <button type="button" id="compare-print">{PAGE_WORDS.print}</button>
       <a class="compare-csv" href={`${base}/data/groupings/${group.number}-compare.csv`} download>{PAGE_WORDS.download}</a>
@@ -119,7 +124,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
                           {c.cell.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
                           {c.kind === 'member' && c.cell.schools.length > 0 && (
                             <details class="schools">
-                              <summary>{PAGE_WORDS.schools}</summary>
+                              <summary>{schoolsTitle(c.cell)}</summary>
                               <ul>
                                 {c.cell.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
                               </ul>
@@ -134,7 +139,7 @@ const fmt = (n: number) => n.toLocaleString('en-US');
                           {r.row.group.notes.map((n) => <small class="cell-note">{noteText(n)}</small>)}
                           {r.row.group.schools.length > 0 && (
                             <details class="schools">
-                              <summary>{PAGE_WORDS.schools}</summary>
+                              <summary>{schoolsTitle(r.row.group)}</summary>
                               <ul>
                                 {r.row.group.schools.map((s) => <li>{s.name}: {fmt(s.count)}</li>)}
                               </ul>

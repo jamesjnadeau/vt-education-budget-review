@@ -43,6 +43,13 @@ export const PAGE_WORDS = {
   firstColumn: 'What is counted',
   wholeGroup: 'Whole group',
   schools: 'Schools',
+  /** Under the "What this page is not" box: a pointer to the state's own numbers. The page links `link` to `href`. */
+  stateNumbers: {
+    before: "Want the state's own numbers? See the ",
+    link: 'Agency of Education dashboard',
+    href: 'https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-enrollment',
+    after: '.',
+  },
   sourceListTitle: 'Where each figure comes from',
   oneDistrict: 'This group has one district, so there is no group total.',
   /** Under the first table. The page links `link` to the glossary. */
@@ -66,6 +73,7 @@ const NOTE_WORDS: Readonly<Record<CellNote, string>> = {
   may_leave_out_closed_schools: 'May leave out closed schools',
   shared_school: 'Shared school, counted once',
   varies_by_town: 'Varies by town',
+  includes_school_without_district: 'Includes a school with no district yet',
 };
 
 export function noteText(note: CellNote): string {
@@ -94,7 +102,7 @@ export function rowLabel(row: CompareRow): string {
 
 /** A small line under a row label that says what the figure is a rate of. Null when there is nothing to add. */
 export function rowNote(row: CompareRow): string | null {
-  return row.id === 'homestead_rate' ? 'Per $100 of a home’s value' : null;
+  return row.id === 'homestead_rate' ? 'Per $100 of property value' : null;
 }
 
 // ------------------------------------------------------------ cell text
@@ -230,16 +238,25 @@ export function rowSourceLine(row: CompareRow): string | null {
 }
 
 /**
- * For a row with no source of its own: one line per figure, `<member>: <label>`, in column order,
- * then the group total's. Text only, never a link (a group total's "file" is a marker, not a path).
- * Null for a row that has a source.
+ * For a row with no source of its own: where each figure comes from, in column order, then the
+ * group total's. Text only, never a link (a group total's "file" is a marker, not a path).
+ * A label that already starts with the member's name is printed alone. When two or more figures
+ * share one label, that label is printed once. Null for a row that has a source.
  */
 export function sourceList(ordered: readonly CompareMember[], row: CompareRow): string[] | null {
   if (row.source !== null) return null;
-  const lines: string[] = [];
+  const figures: { name: string; label: string }[] = [];
   for (const m of ordered) {
     const c = row.cells[m.key];
-    if (c && hasFigure(c) && c.source) lines.push(`${m.name}: ${c.source.label}`);
+    if (c && hasFigure(c) && c.source) figures.push({ name: m.name, label: c.source.label });
+  }
+  const lines: string[] = [];
+  const labels = new Set(figures.map((f) => f.label));
+  if (figures.length >= 2 && labels.size === 1) {
+    const who = figures.length === ordered.length ? 'All districts' : 'Districts with a figure';
+    lines.push(`${who}: ${figures[0]!.label}`);
+  } else {
+    for (const f of figures) lines.push(f.label.startsWith(f.name) ? f.label : `${f.name}: ${f.label}`);
   }
   if (hasFigure(row.group) && row.group.source) lines.push(`${PAGE_WORDS.wholeGroup}: ${row.group.source.label}`);
   return lines;
@@ -261,4 +278,10 @@ export function figuresWithoutSource(ordered: readonly CompareMember[], row: Com
 /** The year to print under a figure, for rows whose "Source:" line cannot name one year for all. */
 export function cellYear(cell: CompareCell, row: CompareRow): string | null {
   return row.source === null && hasFigure(cell) ? cell.year : null;
+}
+
+/** The title of the school list in a cell: the group total's list of schools with no district says so. */
+export function schoolsTitle(cell: CompareCell): string {
+  if (!cell.notes.includes('includes_school_without_district')) return PAGE_WORDS.schools;
+  return cell.schools.length === 1 ? 'School with no district yet' : 'Schools with no district yet';
 }

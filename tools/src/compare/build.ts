@@ -124,8 +124,18 @@ function enrollmentRow(
       shared.length > 0 ||
       r.groupOnly.some((g) => g.group === committee.number);
     const notes: CellNote[] = r.markedGroups.has(committee.number) ? ['may_leave_out_closed_schools'] : [];
+    // Schools with no district whose whole union is in this group count in the total and in no column.
+    // List them, and only them, so a reader can add the columns and see what is left over.
+    const inColumns = new Set<string>([
+      ...committee.members.flatMap((m) => (r.byMember.get(m.key) ?? []).map((s) => s.id)),
+      ...shared.flatMap((s) => s.cell.schools.map((x) => x.id)),
+    ]);
+    const noDistrict = new Map<string, SchoolRef>();
+    for (const g of r.groupOnly) if (g.group === committee.number && !inColumns.has(g.school.id)) noDistrict.set(g.school.id, g.school);
+    const schools = [...noDistrict.values()];
+    if (schools.length > 0) notes.push('includes_school_without_district');
     group = anySchool
-      ? cell('value', { value: groupTotal(r, committee.number, committee), year, notes })
+      ? cell('value', { value: groupTotal(r, committee.number, committee), year, notes, schools })
       : cell('no_school', { year, notes });
   }
 

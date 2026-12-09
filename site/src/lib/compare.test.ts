@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type {
   CellNote,
@@ -19,8 +20,10 @@ import {
   rowLabel,
   rowNote,
   rowSourceLine,
+  schoolsTitle,
   sourceList,
 } from './compare.ts';
+import type { GroupCompareDoc } from '../../../tools/src/compare/types.ts';
 
 // ------------------------------------------------------------ fixtures
 
@@ -214,6 +217,19 @@ describe('cellText (every row of the wording table)', () => {
         }
   });
 
+  it('never uses a banned claim word in any cell text, for any state, reason and unit', () => {
+    const states: CompareCell['state'][] = [
+      'value', 'range', 'no_school', 'state_does_not_publish', 'not_published',
+      'not_loaded', 'withheld', 'not_totaled', 'cannot_be_totaled', 'hidden',
+    ];
+    const reasons: ReasonCode[] = [null, 'one_member', 'part_missing', 'mixed_years', 'no_town_list', 'town_without_rate', 'two_records_one_figure'];
+    for (const state of states)
+      for (const reason of reasons)
+        for (const unit of ['count', 'dollars', 'rate'] as const) {
+          expect(cellText(cell({ state, reason, value: 5, low: 1, high: 2 }), unit)).not.toMatch(BANNED_CLAIM_WORDS);
+        }
+  });
+
   it('stops, rather than printing NaN, when a value cell has no number', () => {
     expect(() => cellText(cell({ state: 'value', value: null }), 'count')).toThrow(/no number/);
     expect(() => cellText(cell({ state: 'range', low: null, high: 2 }), 'rate')).toThrow(/no number/);
@@ -225,6 +241,7 @@ describe('noteText (every row of the wording table)', () => {
     ['may_leave_out_closed_schools', 'May leave out closed schools'],
     ['shared_school', 'Shared school, counted once'],
     ['varies_by_town', 'Varies by town'],
+    ['includes_school_without_district', 'Includes a school with no district yet'],
   ] as [CellNote, string][])('%s', (note, text) => {
     expect(noteText(note)).toBe(text);
   });
@@ -391,11 +408,52 @@ describe('sourceList (spending: each figure has its own source)', () => {
     expect(sourceList([A, B], row())).toBeNull();
   });
 
-  it('lists each member with a figure, in column order, with its own label', () => {
+  it('lists each member with a figure, in column order, with its own label (labels differ)', () => {
     expect(sourceList([B, A], spending())).toEqual([
       'Beta: B district budget, FY2027',
       'Alpha: A district budget, FY2026',
     ]);
+  });
+
+  it('prints the label alone when it already starts with the member name', () => {
+    const named: SourceRef = { file: 'warehouse/a.yaml', sha256: null, label: 'Alpha budget, FY2026' };
+    const r = spending({ cells: { A: cell({ value: 1, source: named }), B: cell({ value: 2, source: BUDGET_B }) } });
+    expect(sourceList([A, B], r)).toEqual(['Alpha budget, FY2026', 'Beta: B district budget, FY2027']);
+  });
+
+  it('prints a single label alone for a one-district group (name already in it)', () => {
+    const named: SourceRef = { file: 'warehouse/a.yaml', sha256: null, label: 'Alpha budget, FY2027' };
+    const r = spending({ cells: { A: cell({ value: 1, source: named }) } });
+    expect(sourceList([A], r)).toEqual(['Alpha budget, FY2027']);
+  });
+
+  describe('when every figure has the same label', () => {
+    const SAME: SourceRef = { file: 'warehouse/aoe-edspend/fy2026.yaml', sha256: null, label: 'State figures, FY2026 (Agency of Education)' };
+    const same = (over: Partial<CompareRow> = {}) =>
+      spending({
+        cells: { A: cell({ value: 1, year: 'FY2026', source: SAME }), B: cell({ value: 2, year: 'FY2026', source: SAME }) },
+        group: cell({ value: 3, year: 'FY2026', source: SUM }),
+        ...over,
+      });
+
+    it('collapses to one line, then the group total line', () => {
+      expect(sourceList([A, B], same())).toEqual([
+        'All districts: State figures, FY2026 (Agency of Education)',
+        'Whole group: Sum of the district figures shown above',
+      ]);
+    });
+
+    it('collapses with no group line when the group has no figure', () => {
+      expect(sourceList([A, B], same({ group: cell({ state: 'hidden' }) }))).toEqual([
+        'All districts: State figures, FY2026 (Agency of Education)',
+      ]);
+    });
+
+    it('does not say "All districts" when a district has no figure', () => {
+      const C = member('C', 'Gamma');
+      const r = same({ cells: { A: cell({ value: 1, source: SAME }), B: cell({ value: 2, source: SAME }), C: cell({ state: 'not_loaded' }) } });
+      expect(sourceList([A, B, C], r)![0]).toBe('Districts with a figure: State figures, FY2026 (Agency of Education)');
+    });
   });
 
   it('adds the group total when it has a figure', () => {
@@ -483,7 +541,7 @@ describe('cellYear', () => {
 
 describe('rowNote', () => {
   it('says what the tax figure is a rate of', () => {
-    expect(rowNote(row({ id: 'homestead_rate' }))).toBe('Per $100 of a home’s value');
+    expect(rowNote(row({ id: 'homestead_rate' }))).toBe('Per $100 of property value');
   });
   it('is null for every other row', () => {
     expect(rowNote(row({ id: 'education_spending' }))).toBeNull();
@@ -506,7 +564,9 @@ describe('the words on the page', () => {
       } else if (v && typeof v === 'object') Object.values(v).forEach(walk);
     };
     walk(PAGE_WORDS);
-    for (const n of ['may_leave_out_closed_schools', 'shared_school', 'varies_by_town'] as const) out.push(noteText(n));
+    for (const n of ['may_leave_out_closed_schools', 'shared_school', 'varies_by_town', 'includes_school_without_district'] as const) {
+      out.push(noteText(n));
+    }
     return out;
   }
 
@@ -539,5 +599,52 @@ describe('the words on the page', () => {
 
   it('has the one-district sentence the brief gives', () => {
     expect(PAGE_WORDS.oneDistrict).toBe('This group has one district, so there is no group total.');
+  });
+});
+
+describe('schoolsTitle (the title of the school list in a cell)', () => {
+  const note = (n: number): CompareCell =>
+    cell({
+      value: 10,
+      notes: ['includes_school_without_district'],
+      schools: Array.from({ length: n }, (_, i) => ({ id: `PS${i}`, name: `School ${i}`, count: 1 })),
+    });
+
+  it('is "Schools" for an ordinary cell', () => {
+    expect(schoolsTitle(cell({ value: 3, schools: [{ id: 'PS1', name: 'A', count: 3 }] }))).toBe('Schools');
+  });
+  it('names the one school with no district', () => {
+    expect(schoolsTitle(note(1))).toBe('School with no district yet');
+  });
+  it('says schools when there is more than one', () => {
+    expect(schoolsTitle(note(2))).toBe('Schools with no district yet');
+  });
+});
+
+describe('the pointer to the state dashboard', () => {
+  it('is a short plain sentence with the dashboard address', () => {
+    const w = PAGE_WORDS.stateNumbers;
+    expect(w.before + w.link + w.after).toBe("Want the state's own numbers? See the Agency of Education dashboard.");
+    expect(w.href).toBe('https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-enrollment');
+  });
+});
+
+describe('every word the real pages print (when the data has been built)', () => {
+  const file = new URL('../generated/group-compare.json', import.meta.url).pathname;
+  it.skipIf(!existsSync(file))('has no banned claim word in cell text, row notes, source lines or source lists', () => {
+    const doc = JSON.parse(readFileSync(file, 'utf8')) as GroupCompareDoc;
+    const out: string[] = [];
+    for (const g of doc.groups) {
+      const ordered = orderColumns(g.members, g.rows);
+      for (const r of g.rows) {
+        out.push(rowLabel(r), rowNote(r) ?? '', rowSourceLine(r) ?? '', ...(sourceList(ordered, r) ?? []));
+        for (const c of [...Object.values(r.cells), ...r.shared.map((s) => s.cell), r.group]) {
+          out.push(cellText(c, r.unit), ...c.notes.map(noteText), schoolsTitle(c));
+        }
+      }
+    }
+    expect(out.length).toBeGreaterThan(1000);
+    expect(out.join('\n')).not.toMatch(BANNED_CLAIM_WORDS);
+    expect(out.join('\n')).not.toMatch(/undefined|null|NaN|\[object/);
   });
 });
