@@ -184,7 +184,7 @@ interface JointPlace {
 
 export function rollupYear(
   fileYear: number,
-  read: EnrollmentRead,
+  read: Pick<EnrollmentRead, 'counts' | 'su' | 'names'>,
   registry: Registry,
   committees: readonly CommitteeForCompare[],
   joint: readonly JointDistrict[],
