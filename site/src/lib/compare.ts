@@ -44,6 +44,7 @@ export const PAGE_WORDS = {
   download: 'Download table (CSV)',
   firstColumn: 'What is counted',
   wholeGroup: 'Whole group',
+  sharedDistricts: 'Districts that share this',
   schools: 'Schools',
   /** Under the "What this page is not" box: a pointer to the state's own numbers. The page links `link` to `href`. */
   stateNumbers: {
