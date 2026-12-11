@@ -18,6 +18,7 @@ import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import type { Registry, RegistryEntity } from '../registry/types.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
+import { readAssessments } from './assessment-rows.ts';
 import { buildGroupCompare } from './build.ts';
 import { readChronicAbsence } from './chronic-read.ts';
 import { readFallEnrollment, type EnrollmentRead } from './enrollment-read.ts';
@@ -175,13 +176,13 @@ const defs: { headings: Heading[]; rows: CompareRowDef[] } = {
     { id: 'money', label: 'Money', state_term: null },
   ],
   rows: [
-    { id: 'pupils_live_here', heading: 'who', label: 'Pupils who live here', source: 'pupils_live_here', dataset: null, timing: null, unit: 'count', measure: null, year: null },
-    { id: 'enrollment_latest', heading: 'who', label: 'Pupils in its own schools', source: 'enrollment_latest', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null },
-    { id: 'enrollment_earlier', heading: 'who', label: 'Same count', source: 'enrollment_earlier', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null },
-    { id: 'advanced_courses', heading: 'chances', label: 'Pupils in advanced classes', source: 'not_loaded', dataset: 'Course Enrollment', timing: null, unit: 'rate', measure: null, year: null },
-    { id: 'work_based', heading: 'chances', label: 'Learning on the job', source: 'state_does_not_publish', dataset: null, timing: null, unit: 'rate', measure: null, year: null },
-    { id: 'education_spending', heading: 'money', label: 'Education spending', source: 'education_spending', dataset: null, timing: null, unit: 'dollars', measure: null, year: null },
-    { id: 'homestead_rate', heading: 'money', label: 'Homestead school tax rate', source: 'homestead_rate', dataset: null, timing: null, unit: 'rate', measure: null, year: null },
+    { id: 'pupils_live_here', heading: 'who', label: 'Pupils who live here', source: 'pupils_live_here', dataset: null, timing: null, unit: 'count', measure: null, year: null, subject: null },
+    { id: 'enrollment_latest', heading: 'who', label: 'Pupils in its own schools', source: 'enrollment_latest', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null, subject: null },
+    { id: 'enrollment_earlier', heading: 'who', label: 'Same count', source: 'enrollment_earlier', dataset: null, timing: 'fall', unit: 'count', measure: null, year: null, subject: null },
+    { id: 'advanced_courses', heading: 'chances', label: 'Pupils in advanced classes', source: 'not_loaded', dataset: 'Course Enrollment', timing: null, unit: 'rate', measure: null, year: null, subject: null },
+    { id: 'work_based', heading: 'chances', label: 'Learning on the job', source: 'state_does_not_publish', dataset: null, timing: null, unit: 'rate', measure: null, year: null, subject: null },
+    { id: 'education_spending', heading: 'money', label: 'Education spending', source: 'education_spending', dataset: null, timing: null, unit: 'dollars', measure: null, year: null, subject: null },
+    { id: 'homestead_rate', heading: 'money', label: 'Homestead school tax rate', source: 'homestead_rate', dataset: null, timing: null, unit: 'rate', measure: null, year: null, subject: null },
   ],
 };
 
@@ -256,6 +257,8 @@ const inputsOf = (over: Partial<CompareInputs> = {}): CompareInputs => ({
   chronicSource: { file: 'intake/chronic.csv', sha256: 'chronichash', label: 'AOE chronic absence file' },
   studentInfo: { schools: new Map(), unions: new Map(), years: { attendance: [], graduation: [] } },
   studentInfoSource: { file: 'intake/student.csv', sha256: 'studenthash', label: 'AOE student information file' },
+  // No state test rows in the small world's definitions: no files.
+  assessments: [],
   joint: smallJoint,
   groupingBudgets: budgetsOf(baseFigs),
   taxRates: baseTax,
@@ -753,6 +756,8 @@ describe('real data', () => {
 
   const chronicRead = readChronicAbsence(readFileSync(PATHS.vedChronic, 'utf8'));
   const studentRead = readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8'));
+  // Only the extracts and sources.json: never the full state files.
+  const assessments = readAssessments(PATHS.assessmentDir);
 
   let doc: GroupCompareDoc;
   let coverage: CompareCoverage;
@@ -769,6 +774,7 @@ describe('real data', () => {
     chronicSource: { file: rel(PATHS.vedChronic), sha256: null, label: 'Chronic Absenteeism Download (Agency of Education)' },
     studentInfo: studentRead,
     studentInfoSource: { file: rel(PATHS.vedStudentInfo), sha256: null, label: 'Vermont Education Dashboard: Student Information (Agency of Education)' },
+    assessments,
     joint: readJointDistricts(PATHS.jointDistricts),
     groupingBudgets,
     taxRates,
@@ -777,9 +783,9 @@ describe('real data', () => {
   }));
   });
 
-  it('18 groups, 21 rows each; group 14 group cells are hidden', () => {
+  it('18 groups, 26 rows each; group 14 group cells are hidden', () => {
     expect(doc.groups).toHaveLength(18);
-    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(21);
+    for (const g of doc.groups) expect(g.rows, `group ${g.number}`).toHaveLength(26);
     for (const r of groupOf(doc, 14).rows) expect(r.group, r.id).toMatchObject({ state: 'hidden', reason: 'one_member' });
     expect(doc.groups.filter((g) => g.members.length === 1).map((g) => g.number)).toEqual([14]);
   });
@@ -1128,11 +1134,241 @@ describe('real data', () => {
     for (const id of STAGE_2_ROWS) expect(rowOf(doc, 14, id).group, id).toMatchObject({ state: 'hidden', reason: 'one_member' });
   });
 
-  it('coverage.datasets has two entries; chronic: latest 2026, earlier 2019, 283 schools, 68 withheld, not_in_registry PS338, PS368, PS393', () => {
-    expect(coverage.datasets.map((d) => d.dataset)).toEqual(['Chronic Absenteeism', 'Student Information']);
+  it('coverage.datasets has three entries; chronic: latest 2026, earlier 2019, 283 schools, 68 withheld, not_in_registry PS338, PS368, PS393', () => {
+    expect(coverage.datasets.map((d) => d.dataset)).toEqual(['Chronic Absenteeism', 'Student Information', 'Assessment']);
     const c = coverage.datasets[0]!;
     expect(c).toMatchObject({ latest_file_year: 2026, earlier_file_year: 2019, schools_latest: 283, withheld_latest: 68 });
     expect(c.not_in_registry.map((s) => s.id)).toEqual(['PS338', 'PS368', 'PS393']);
     expect(coverage.datasets[1]).toMatchObject({ latest_file_year: 2026, earlier_file_year: 2019 });
+  });
+
+  // ---------------------------------------------------------------- stage 3: the six state test rows
+
+  const STAGE_3_ROWS = ['ela_goal', 'ela_goal_union', 'ela_goal_union_earlier', 'math_goal', 'math_goal_union', 'math_goal_union_earlier'];
+  /** The union cell of the union a member sits in. */
+  const unionCellOf = (n: number, rowId: string, memberKey: string) => {
+    const s = rowOf(doc, n, rowId).shared.find((x) => x.members.includes(memberKey));
+    if (!s) throw new Error(`group ${n} ${rowId}: no union cell holds ${memberKey}`);
+    return s.cell;
+  };
+  const rate = (c: CompareCell, n: number, d: number) => {
+    expect(c.state).toBe('value');
+    expect(c.value).toBeCloseTo(n / d, 12);
+  };
+  /** Every union's cell on a union row, once per union (a union in two groups must read the same in both). */
+  const unionStates = (rowId: string): Map<string, CompareCell> => {
+    const byUnion = new Map<string, CompareCell>();
+    for (const c of committees) {
+      const unions = unionsOfGroup(c, committees, registry);
+      const r = rowOf(doc, c.number, rowId);
+      expect(r.shared, `group ${c.number} ${rowId}`).toHaveLength(unions.length);
+      unions.forEach((u, i) => {
+        const s = r.shared[i]!;
+        expect(s.members).toEqual(u.members);
+        expect(s.label).toBe(u.name);
+        expect(s.cell.schools).toEqual([]);
+        const prior = byUnion.get(u.aoe_org_id);
+        if (prior !== undefined) expect(s.cell, `${rowId} ${u.aoe_org_id}`).toEqual({ ...prior, notes: s.cell.notes, other_groups: s.cell.other_groups });
+        byUnion.set(u.aoe_org_id, s.cell);
+      });
+      for (const m of Object.values(r.cells)) expect(m.state).toBe('shown_in_union');
+    }
+    return byUnion;
+  };
+  const tally = (cells: Iterable<CompareCell>): Record<string, number> => {
+    const out: Record<string, number> = {};
+    for (const c of cells) out[c.state] = (out[c.state] ?? 0) + 1;
+    return out;
+  };
+
+  it('every group has the six state test rows, each with its year and its own extract as source', () => {
+    for (const g of doc.groups) {
+      for (const id of STAGE_3_ROWS) {
+        const r = rowOf(doc, g.number, id);
+        const fy = id.endsWith('_earlier') ? 2024 : 2026;
+        expect(r, `group ${g.number} ${id}`).toMatchObject({
+          school_year: fy === 2024 ? '2023-24' : '2025-26',
+          unit: 'percent',
+          dataset: 'Assessment',
+          earlier_basis: fy === 2024 ? 'after_pandemic' : null,
+        });
+        expect(r.source!.file).toBe(`warehouse/aoe-assessment/${fy}-all-students-ela-math.csv`);
+      }
+    }
+    const s26 = rowOf(doc, 1, 'ela_goal').source!;
+    expect(s26.sha256).toBe('263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c');
+    expect(s26.extract_sha256).toBe('275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2');
+    expect(s26.label).toBe('Vermont Education Dashboard: Assessment 2025-26 (Agency of Education), https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-assessment; full file rows.csv, file fingerprint (sha256) 263406663117…');
+    const s24 = rowOf(doc, 1, 'ela_goal_union_earlier').source!;
+    expect(s24.sha256).toBe('57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da');
+    expect(s24.extract_sha256).toBe('94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e');
+    // Only the state test rows link to an extract: every other row's source has no extract hash.
+    for (const g of doc.groups) {
+      for (const r of g.rows) {
+        if (STAGE_3_ROWS.includes(r.id)) continue;
+        for (const src of [r.source, ...Object.values(r.cells).map((c) => c.source), ...r.shared.map((s) => s.cell.source), r.group.source]) {
+          if (src) expect(src, `group ${g.number} ${r.id}`).not.toHaveProperty('extract_sha256');
+        }
+      }
+    }
+    expect(s24.label).toBe('Vermont Education Dashboard: Assessment 2023-24 (Agency of Education), https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment; full file Assessment 2024.zip, file fingerprint (sha256) 57ba53f7d7b8…');
+  });
+
+  it('ela_goal 2025-26: 58 member cells are value, 42 withheld, 16 no_school; group cells: 2 value, 15 cannot_be_totaled, 1 hidden', () => {
+    expect(tally(doc.groups.flatMap((g) => Object.values(rowOf(doc, g.number, 'ela_goal').cells)))).toEqual({ value: 58, withheld: 42, no_school: 16 });
+    expect(tally(doc.groups.map((g) => rowOf(doc, g.number, 'ela_goal').group))).toEqual({ value: 2, cannot_be_totaled: 15, hidden: 1 });
+  });
+
+  it('ela_goal 2025-26: Addison Northwest 229/425; Stowe 299/376; Addison Central withheld for 3 of 8 schools; group 18 is 1907/3151; the Jay/Westfield shared cell is withheld', () => {
+    rate(cellOf(doc, 1, 'ela_goal', 'ud/addison-northwest-54'), 229, 425);
+    rate(cellOf(doc, 15, 'ela_goal', 'town/stowe'), 299, 376);
+    const ac = cellOf(doc, 1, 'ela_goal', 'ud/addison-central-55');
+    expect(ac).toMatchObject({ state: 'withheld', value: null, withheld_schools: 3 });
+    expect(ac.schools).toHaveLength(8);
+    expect(ac.schools.filter((s) => s.rate_state === 'withheld')).toHaveLength(3);
+    rate(rowOf(doc, 18, 'ela_goal').group, 1907, 3151);
+    const r12 = rowOf(doc, 12, 'ela_goal');
+    expect(r12.shared).toHaveLength(1);
+    expect(r12.shared[0]!.members).toEqual(['town/jay', 'town/westfield']);
+    expect(r12.shared[0]!.cell).toMatchObject({ state: 'withheld', value: null, notes: ['shared_school'] });
+  });
+
+  it('math_goal 2025-26: Addison Northwest 189/427; Stowe 254/377; group 18 is 1544/3146', () => {
+    rate(cellOf(doc, 1, 'math_goal', 'ud/addison-northwest-54'), 189, 427);
+    rate(cellOf(doc, 15, 'math_goal', 'town/stowe'), 254, 377);
+    rate(rowOf(doc, 18, 'math_goal').group, 1544, 3146);
+  });
+
+  it('ela_goal_union 2025-26: 48 of 50 unions have a figure, 2 are withheld; Addison Northwest 231/427; North Country 474/1209', () => {
+    const byUnion = unionStates('ela_goal_union');
+    expect(byUnion.size).toBe(50);
+    expect(tally(byUnion.values())).toEqual({ value: 48, withheld: 2 });
+    rate(unionCellOf(1, 'ela_goal_union', 'ud/addison-northwest-54'), 231, 427);
+    rate(byUnion.get('SU031')!, 474, 1209);
+  });
+
+  it('ela_goal_union 2025-26, group 1: the group cell is 995/1809', () => {
+    // 497/826 + 231/427 + 267/556
+    expect(rowOf(doc, 1, 'ela_goal_union').shared).toHaveLength(3);
+    rate(rowOf(doc, 1, 'ela_goal_union').group, 995, 1809);
+  });
+
+  it('math_goal_union 2025-26: Addison Northwest 189/429; North Country 401/1207', () => {
+    const byUnion = unionStates('math_goal_union');
+    expect(byUnion.size).toBe(50);
+    rate(unionCellOf(1, 'math_goal_union', 'ud/addison-northwest-54'), 189, 429);
+    rate(byUnion.get('SU031')!, 401, 1207);
+  });
+
+  it('ela_goal_union_earlier is 2023-24 with basis after_pandemic: 41 unions have a figure and 9 are withheld; Addison Northwest is the value 223/411; North Country is a range from 491/1235 to 501/1235 with note rounded_in_source', () => {
+    expect(rowOf(doc, 1, 'ela_goal_union_earlier')).toMatchObject({ school_year: '2023-24', year: 'earlier', earlier_basis: 'after_pandemic' });
+    const byUnion = unionStates('ela_goal_union_earlier');
+    expect(byUnion.size).toBe(50);
+    const t = tally(byUnion.values());
+    expect((t['value'] ?? 0) + (t['range'] ?? 0)).toBe(41);
+    expect(t['withheld']).toBe(9);
+    rate(unionCellOf(1, 'ela_goal_union_earlier', 'ud/addison-northwest-54'), 223, 411);
+    const nc = byUnion.get('SU031')!;
+    expect(nc).toMatchObject({ state: 'range', value: null, year: '2023-24' });
+    expect(nc.notes).toContain('rounded_in_source');
+    expect(nc.low).toBeCloseTo(491 / 1235, 12);
+    expect(nc.high).toBeCloseTo(501 / 1235, 12);
+  });
+
+  it('math_goal_union_earlier: 40 with a figure, 10 withheld; Addison Northwest 178/411; North Country 332/1236 to 346/1236', () => {
+    const byUnion = unionStates('math_goal_union_earlier');
+    expect(byUnion.size).toBe(50);
+    const t = tally(byUnion.values());
+    expect((t['value'] ?? 0) + (t['range'] ?? 0)).toBe(40);
+    expect(t['withheld']).toBe(10);
+    rate(unionCellOf(1, 'math_goal_union_earlier', 'ud/addison-northwest-54'), 178, 411);
+    const nc = byUnion.get('SU031')!;
+    expect(nc).toMatchObject({ state: 'range', notes: expect.arrayContaining(['rounded_in_source']) });
+    expect(nc.low).toBeCloseTo(332 / 1236, 12);
+    expect(nc.high).toBeCloseTo(346 / 1236, 12);
+  });
+
+  it('group 14: every group cell on the six rows is hidden', () => {
+    for (const id of STAGE_3_ROWS) expect(rowOf(doc, 14, id).group, id).toMatchObject({ state: 'hidden', reason: 'one_member' });
+  });
+
+  it('every group, both district rows: a value group total is the sum of its visible parts (member cells, each shared school once, the listed schools with no district)', () => {
+    let checked = 0;
+    for (const g of doc.groups) {
+      for (const id of ['ela_goal', 'math_goal']) {
+        const r = rowOf(doc, g.number, id);
+        if (r.group.state !== 'value') continue;
+        const parts = [...Object.values(r.cells).flatMap((c) => c.schools), ...r.shared.flatMap((s) => s.cell.schools), ...r.group.schools];
+        // No school is behind two parts.
+        expect(new Set(parts.map((s) => s.id)).size, `group ${g.number} ${id}`).toBe(parts.length);
+        for (const s of parts) expect(s.rate_state, `group ${g.number} ${id} ${s.id}`).toBe('value');
+        const tested = parts.reduce((t, s) => t + s.count, 0);
+        const met = parts.reduce((t, s) => t + Math.round(s.rate! * s.count), 0);
+        expect(r.group.value, `group ${g.number} ${id}`).toBeCloseTo(met / tested, 12);
+        // Each member's value is its own schools' sum too.
+        for (const [key, c] of Object.entries(r.cells)) {
+          if (c.state !== 'value') continue;
+          const t = c.schools.reduce((n, s) => n + s.count, 0);
+          const m = c.schools.reduce((n, s) => n + Math.round(s.rate! * s.count), 0);
+          expect(c.value, `group ${g.number} ${id} ${key}`).toBeCloseTo(m / t, 12);
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('every group, all four union rows: a value or range group total is the sum of its unions, counted from the extract', () => {
+    let checked = 0;
+    for (const g of doc.groups) {
+      const committee = committees.find((c) => c.number === g.number)!;
+      for (const id of ['ela_goal_union', 'math_goal_union', 'ela_goal_union_earlier', 'math_goal_union_earlier']) {
+        const r = rowOf(doc, g.number, id);
+        if (r.group.state !== 'value' && r.group.state !== 'range') continue;
+        const fy = id.endsWith('_earlier') ? 2024 : 2026;
+        const read = assessments.find((a) => a.read.file_year === fy)!.read;
+        const subject = id.startsWith('ela') ? 'ela' : 'math';
+        let low = 0;
+        let high = 0;
+        let tested = 0;
+        for (const u of unionsOfGroup(committee, committees, registry)) {
+          // The union's figure per test, from any one school whose registry union this is.
+          const tests = new Map<string, { low: number; high: number; tested: number }>();
+          for (const e of registry.values()) {
+            if (e.type !== 'school' || e.supervisory_union !== u.slug || !e.aoe_org_id) continue;
+            for (const [t, c] of read.schools.get(`${subject}|${e.aoe_org_id}`)?.union_grades ?? []) {
+              tests.set(t, { low: c.low!, high: c.high!, tested: c.tested! });
+            }
+          }
+          for (const c of tests.values()) {
+            low += c.low;
+            high += c.high;
+            tested += c.tested;
+          }
+        }
+        if (r.group.state === 'value') {
+          expect(low, `group ${g.number} ${id}`).toBe(high);
+          expect(r.group.value, `group ${g.number} ${id}`).toBeCloseTo(low / tested, 12);
+        } else {
+          expect(r.group.low, `group ${g.number} ${id}`).toBeCloseTo(low / tested, 12);
+          expect(r.group.high, `group ${g.number} ${id}`).toBeCloseTo(high / tested, 12);
+          expect(r.group.notes).toContain('rounded_in_source');
+        }
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
+  });
+
+  it('coverage.datasets Assessment: latest 2026, earlier 2024, 276 schools; withheld = schools with any English or math grade hidden', () => {
+    const a = coverage.datasets.find((d) => d.dataset === 'Assessment')!;
+    expect(a).toMatchObject({ latest_file_year: 2026, earlier_file_year: 2024, schools_latest: 276, not_in_registry: [] });
+    // Counted straight from the 2026 extract.
+    const read = assessments.find((x) => x.read.file_year === 2026)!.read;
+    const hidden = new Set<string>();
+    for (const [key, s] of read.schools) for (const c of s.grades.values()) if (c.tested === null) hidden.add(key.split('|')[1]!);
+    console.log('assessment schools withheld (2025-26):', hidden.size);
+    expect(a.withheld_latest).toBe(hidden.size);
+    expect(hidden.size).toBeGreaterThan(0);
   });
 });

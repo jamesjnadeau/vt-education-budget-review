@@ -181,7 +181,7 @@ Student Information). The compare pages now show, for the 18 groups:
   `site/src/lib/compare.ts`; display in `groupings/[number]/compare.astro` and
   `admin/compare-coverage.astro`.
 - Still `not_loaded`: Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
-  Information, Assessment. Truancy and promotion are left out on purpose (mostly withheld).
+  Information (Assessment was loaded in stage 3). Truancy and promotion are left out on purpose (mostly withheld).
 
 **Withheld chronic absence, and why no ranges.** In `site/src/generated/group-compare.json`, the
 2025-26 district row has 116 member cells in the 18 groups: 53 `value`, 47 `withheld`, 16
@@ -202,8 +202,10 @@ holds this. Add a range only when a later file states a rule or its pattern supp
 is `docs/superpowers/plans/2026-12-09-group-comparison-stage-3.md`. In short: the Assessment
 2026 file is 98 MB and its raw copy is not kept (address, size and sha256 are recorded, with a
 small extract and a command that rebuilds it); English and math, all students, "proficient" and
-above, grades 3 to 9 added from counts; comparison year 2023-24; shown as a narrow range from
-rounding, by supervisory union only; no school figures. It needs `registry/compare-suppression.yaml`
+above, grades 3 to 9 added from counts; comparison year 2023-24. The 2023-24 figures are a
+narrow range (that file gives percents to two decimal places), by supervisory union only, with
+no school figures; 2025-26 is shown both by district (from school counts) and by supervisory
+union. (Written before stage 3 was built; the stage 3 section below says what was built.) It needs `registry/compare-suppression.yaml`
 to get an Assessment entry, and a reader that stops on a pattern it has not seen, as the two
 readers above do.
 
@@ -251,6 +253,88 @@ and a year (126 rows checked, 0 failures). Not done: a read-aloud of the new wor
     0-pupil school; three or more groups are joined differently on the page and in the CSV; the
     union-row CSV line carries member district names; wording added outside the brief ("See its
     supervisory union", "...for this school.", "...all of the schools in this group").
+
+## Group compare pages, stage 3 (2026-12-09, branch `site/group-compare-stage-3`, not pushed)
+
+**Added.** Six rows replace the last `not_loaded` Assessment row: share of pupils at or above the
+state's "proficient" line, all students, grades 3 to 9 added as counts. English/reading and math, each
+by district for 2025-26, by supervisory union for 2025-26, and by supervisory union for 2023-24
+(basis `after_pandemic`; 2018-19 is not used because the test changed in 2023). Code:
+`tools/src/compare/{assessment-extract,assessment-read,assessment-rows}.ts`,
+`tools/src/cli/assessment-extract.ts`; rows in `registry/compare-rows.yaml`; wording in
+`site/src/lib/compare.ts` (`rowCellText`).
+
+**The full state files are not kept** (owner's decision, spec decision 14). `warehouse/aoe-assessment/`
+holds a small extract per file year and `sources.json` (address, size, sha256 of each download).
+The full files were saved outside the repo in `/workspace/scratch/assessment/`; that folder may be
+gone, and the hashes in `sources.json` are the record. To check or rebuild an extract:
+fetch the file with `npm run vt:fetch -- <url> --out <dir>` and run
+`npm run compare:assessment-extract -- --year <y> --file <path> --url <url> --page <page>`
+(commands in `warehouse/aoe-assessment/README.md`). It stops if the hash differs from `sources.json`.
+Downloads: 2026 `rows.csv` 98,264,493 bytes sha256 263406663117...; 2024 `Assessment 2024.zip` (the
+state's name; `vt:fetch` saved it as `Assessment_2024.zip`, the name in `sources.json` `download.name`)
+20,280,442 bytes sha256 57ba53f7d7b8.... The 2024 sheet has 645,000 rows: the extractor runs with
+`--stack-size=50000` (~22 s, 1.4 GB). `npm run build:data` and the tests read only the extracts.
+`npm run validate` skips `warehouse/aoe-assessment/sources.json` (not a budget record).
+
+**Numbers.** 2025-26 district rows (English): 58 member cells `value`, 42 `withheld`, 16 **Owner's decisions (2026-12-09, after the whole-branch review).**
+- *Rounding rule for 2023-24: it stays cut off **or** rounded.* Every 2024 percent fits a count that
+  is cut off to two places (cut-off alone matches all 3,150 usable figures; rounding alone misses
+  692), but the reader keeps the plan's rule, so ranges can be a few pupils wider than cut-off alone
+  (North Country English: 491 to 501 of 1,235; 496 to 501 on cut-off alone). The words no longer
+  say "rounds": the page note is "The state's file for that year gives percents to only two decimal
+  places, like 0.43 for 43%, so we show the lowest and highest they could be"; the CSV note is "the
+  state's file gives percents to two decimal places (like 0.43 for 43%)" and its `range_reason` is
+  "two decimal places in the state's file". The note id stays `rounded_in_source`.
+- *Both fingerprints.* `SourceRef` has an optional `extract_sha256`, set only on the six test rows.
+  Their `sha256` stays the full download's. The page line prints the label (with the full file's
+  fingerprint) as text, then links "the part we use" to the extract with the extract's own
+  fingerprint. The CSV has a 12th column, `extract_sha256`, at the end: on test lines it is the
+  extract's hash (`file_sha256` is the full download's); on every other line it is empty.
+- *Source line.* It names the school year, the state's dataset page (`document_page`) and the file
+  by the state's name for it, taken from the last part of `source_url` (`Assessment 2024.zip`,
+  `rows.csv`); `sources.json` is unchanged. E.g. "Source: Vermont Education Dashboard: Assessment
+  2023-24 (Agency of Education), https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment;
+  full file Assessment 2024.zip, file fingerprint (sha256) 57ba53f7d7b8…; the part we use, file
+  fingerprint (sha256) 94ee27706a6b…."
+- *Why a district and its whole supervisory union differ (2025-26).* A property of the state's
+  file, not of our code. The file has a row per supervisory union (school id `null`, school value
+  `***`) whose figures are the union figures printed on its schools' rows. A union's "Number of
+  Students Tested" is never below the sum over its schools' rows: of 476 (union, test) pairs with
+  no hidden school, 259 are equal and 217 are higher (941 pupils in all, up to 60 for one test).
+  Where no union row is hidden, the union rows add up to the state total (e.g. English grade 9:
+  5,503 = 5,503) while the 276 school rows add up to 4,861 with one school hidden. All 276 schools in the file are in the
+  extract and the registry, and no union shows two figures. So the extra pupils are on no school's
+  row; the file does not say who they are. Of 32 district-and-whole-union pairs with a figure on
+  both rows, 26 differ at one decimal, each because the union counts 2 to 17 more pupils (e.g.
+  Saint Johnsbury English 166/356 vs 167/365). The page now says, under the test-result note: "The
+  state's figure for a supervisory union counts some pupils who are not listed under any of the
+  union's schools, so a district and its union can show different test results."
+- *Still open:* three unions' own rows in the 2025-26 file also have grade 9 pupils that none of
+  their schools' rows have (Kingdom East 278, Bennington Rutland 310, Saint Johnsbury 212, English
+  and math added). The union figure is taken from the schools' rows, so it leaves grade 9 out for
+  these three, while the union row's note says "Grades 3 to 9".
+- *Spec correction (earlier).* Decision 15 said 26 of 1,300 school percents match no whole count. Not
+  true of the committed extract (all 1,300, and all 1,876 union percents, match). The spec, plan and
+  `registry/compare-suppression.yaml` were corrected. 26 school figures do have 0 tested and 0 percent;
+  the reader returns 0 of 0 and the rows never divide by it.
+
+**Checks run (2026-12-09, no fetch, on a9ac01a plus this file).** `npm run validate`: 0 errors, 1
+warning (parameters-unverified, existing). `npm run typecheck`: exit 0. `npx vitest run`: 153 files,
+2350 passed, 15 skipped. `npm run build:data`: exit 0. `cd site && npm run build`: 3830 pages built.
+`npm run check`: 0 errors, 0 warnings, 13 hints. `ls site/dist/groupings/*/compare/index.html | wc -l`:
+18. On the built pages: 108 test source lines (6 per page), each with both fingerprints and no
+`Assessment_2024`; 71 range cells carry the two-decimal note and none says "rounds"; the new
+sentence is on all 18 pages; the 18 CSVs have 1,038 lines for the six rows, each with an
+`extract_sha256`. The whole-branch review (`c0c0f37..92db283`) recomputed every district, union and
+group cell from the extracts and the registry with 0 mismatches, found no blob over 1 MB and no
+full state file in any commit, and `model/` unchanged.
+
+hanged from the plan's table:* the rounding note reads "The state's file for that year rounds
+  its numbers, so we show the lowest and highest they could be" ("this year's" could be misread).
+
+**Still not loaded:** Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
+Information; these need the `vt:fetch --links` work.
 
 ## How to check this handoff's claims
 

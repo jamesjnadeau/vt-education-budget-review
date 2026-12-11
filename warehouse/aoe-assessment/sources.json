@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0",
+  "files": [
+    {
+      "file_year": 2024,
+      "source_url": "https://education.vermont.gov/sites/aoe/files/documents/Assessment%202024.zip",
+      "document_page": "https://education.vermont.gov/document/vermont-education-dashboard-2024-dataset-assessment",
+      "retrieved_date": "2026-12-09",
+      "retrieved_by": "npm run vt:fetch",
+      "download": {
+        "name": "Assessment_2024.zip",
+        "bytes": 20280442,
+        "sha256": "57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da"
+      },
+      "inner": {
+        "name": "Assessment 2024/Math_ELA_General_Assessment_2024.xlsx",
+        "sha256": "89038d7e812e4080d479dbe7a59608f24ef8a91b4a2427f7144799bf1bf96339"
+      },
+      "extract": {
+        "file": "2024-all-students-ela-math.csv",
+        "rows": 4284,
+        "sha256": "94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e"
+      },
+      "extractor_version": 1
+    },
+    {
+      "file_year": 2026,
+      "source_url": "https://data.vermont.gov/api/views/5z63-tfni/rows.csv?accessType=DOWNLOAD",
+      "document_page": "https://education.vermont.gov/accountability-data/vermont-education-dashboard/ved-assessment",
+      "retrieved_date": "2026-12-09",
+      "retrieved_by": "npm run vt:fetch",
+      "download": {
+        "name": "rows.csv",
+        "bytes": 98264493,
+        "sha256": "263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c"
+      },
+      "inner": null,
+      "extract": {
+        "file": "2026-all-students-ela-math.csv",
+        "rows": 4084,
+        "sha256": "275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2"
+      },
+      "extractor_version": 1
+    }
+  ]
+}

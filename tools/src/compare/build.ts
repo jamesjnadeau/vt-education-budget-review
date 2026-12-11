@@ -23,6 +23,7 @@ import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { RegistryEntity } from '../registry/types.ts';
 import { pickEarlierYear } from './earlier-year.ts';
 import { assertCleanEnrollment, KNOWN_COLLECTIONS, type EnrollmentRead } from './enrollment-read.ts';
+import { assessmentRow, assessmentUnionRow, isHiddenGoal } from './assessment-rows.ts';
 import { chronicRow, chronicUnionRow, unionRateRow, type MeasureContext } from './measure-rows.ts';
 import { groupTotal, rollupYear, type SchoolRef, type YearRollup } from './rollup.ts';
 import type {
@@ -394,9 +395,14 @@ export function buildGroupCompare(inputs: CompareInputs): { doc: GroupCompareDoc
         case 'union_rate':
           return unionRateRow(def, measureCtx(), inputs.studentInfo, inputs.studentInfoSource);
 
+        case 'assessment':
+          return assessmentRow(def, measureCtx(), inputs.assessments);
+        case 'assessment_union':
+          return assessmentUnionRow(def, measureCtx(), inputs.assessments);
+
         case 'not_loaded':
         case 'state_does_not_publish': {
-          const c = cell(def.source);
+          const c = cell(def.source === 'state_does_not_publish' ? 'state_does_not_publish' : 'not_loaded');
           return { ...base, source: null, cells: sameInEveryCell(c), group: hidden ? hiddenCell() : c };
         }
       }
@@ -482,13 +488,15 @@ function buildCoverage(
   };
 }
 
-/** The dataset names of the stage 2 rows in `registry/compare-rows.yaml`. */
+/** The dataset names of the stage 2 and 3 rows in `registry/compare-rows.yaml`. */
 const CHRONIC_DATASET = 'Chronic Absenteeism';
 const STUDENT_INFO_DATASET = 'Student Information';
+const ASSESSMENT_DATASET = 'Assessment';
 
 /**
- * One entry per stage 2 file that has rows. The student information file holds two measures:
- * its years are those of either, and a school counts once however many measures it has.
+ * One entry per file that has rows. The student information file holds two measures: its years
+ * are those of either, and a school counts once however many measures it has. The state test
+ * files are one per year; a school is withheld when any of its English or math grades is hidden.
  */
 function datasetCoverage(inputs: CompareInputs, schoolIds: ReadonlySet<string>): CompareDatasetCoverage[] {
   const out: CompareDatasetCoverage[] = [];
@@ -543,6 +551,19 @@ function datasetCoverage(inputs: CompareInputs, schoolIds: ReadonlySet<string>):
       const [measureAndId, year] = split(key);
       return { id: measureAndId.slice(measureAndId.indexOf('|') + 1), year, name: v.name, withheld: v.state === 'withheld' };
     }),
+  );
+
+  entry(
+    ASSESSMENT_DATASET,
+    inputs.assessments.map((a) => a.read.file_year).sort((a, b) => a - b),
+    inputs.assessments.flatMap(({ read }) =>
+      [...read.schools].map(([key, s]) => ({
+        id: key.slice(key.indexOf('|') + 1),
+        year: read.file_year,
+        name: s.name,
+        withheld: [...s.grades.values()].some(isHiddenGoal),
+      })),
+    ),
   );
   return out;
 }

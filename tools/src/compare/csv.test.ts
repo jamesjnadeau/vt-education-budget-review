@@ -13,6 +13,7 @@ import { PATHS, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { parseCsv } from '../small-sparse/enrollment.ts';
 import { isBudgetRecordPath } from '../warehouse-budgets.ts';
+import { readAssessments } from './assessment-rows.ts';
 import { buildGroupCompare } from './build.ts';
 import { readChronicAbsence } from './chronic-read.ts';
 import { compareCsv, REASON_WORDS } from './csv.ts';
@@ -22,7 +23,7 @@ import { committeesForCompare, readJointDistricts } from './rollup.ts';
 import { readStudentInfo } from './student-info-read.ts';
 import type { CompareCell, CompareInputs, CompareRow, GroupCompare, GroupCompareDoc, ReasonCode, SourceRef } from './types.ts';
 
-const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note';
+const HEADER = 'measure,member,value,value_low,value_high,range_reason,cell_state,school_year,source_file,file_sha256,note,extract_sha256';
 
 const cell = (over: Partial<CompareCell> = {}): CompareCell => ({
   state: 'value',
@@ -36,6 +37,10 @@ const cell = (over: Partial<CompareCell> = {}): CompareCell => ({
   ...over,
 });
 const SRC: SourceRef = { file: 'intake/x.csv', sha256: 'abc123', label: 'X' };
+const X26 = '275dde18e17f17a0befc0534dd2e8d7dbfd87d94373e03ca6a08999509c1c9b2';
+const X24 = '94ee27706a6b0276c8775ad9f806299b51b1c2a8a6b7d348f03ca58a6d61338e';
+const FULL26 = '263406663117134162324e7007968cef6472facce3e7687589147fe6abfbd60c';
+const FULL24 = '57ba53f7d7b8b790aac6ebecf643841526e8e4728bd6e79033a520b71b6f82da';
 
 const rowOf = (over: Partial<CompareRow> = {}): CompareRow => ({
   id: 'r1',
@@ -192,24 +197,24 @@ describe('compareCsv', () => {
     expect(() => compareCsv(g)).toThrow(/group 1.*Pupils.*A/s);
   });
 
-  it('quotes a member name with a comma, a quote or an ampersand so the row still has 11 fields', () => {
+  it('quotes a member name with a comma, a quote or an ampersand so the row still has 12 fields', () => {
     const name = 'Lamoille North MUSD & Lamoille USD, "A"';
     const csv = compareCsv(groupOf([rowOf()], { 'town/a': name }));
     const line = lines(csv)[1]!;
-    expect(line).toHaveLength(11);
+    expect(line).toHaveLength(12);
     expect(line[1]).toBe(name);
     expect(csv).toContain('"Lamoille North MUSD & Lamoille USD, ""A"""');
   });
 
-  it('quotes a measure with a newline and keeps 11 fields', () => {
+  it('quotes a measure with a newline and keeps 12 fields', () => {
     const csv = compareCsv(groupOf([rowOf({ label: 'Two\nlines' })]));
-    for (const l of lines(csv)) expect(l).toHaveLength(11);
+    for (const l of lines(csv)) expect(l).toHaveLength(12);
     expect(lines(csv)[1]![0]).toBe('Two\nlines');
   });
 
   it('a value fills value only; low, high and reason stay empty', () => {
     const line = lines(compareCsv(groupOf([rowOf()])))[1]!;
-    expect(line).toEqual(['Pupils', 'A', '10', '', '', '', 'value', '2025-26', 'intake/x.csv', 'abc123', '']);
+    expect(line).toEqual(['Pupils', 'A', '10', '', '', '', 'value', '2025-26', 'intake/x.csv', 'abc123', '', '']);
   });
 
   it('a range leaves value empty and fills low, high and "varies by town"', () => {
@@ -218,6 +223,37 @@ describe('compareCsv', () => {
     const line = lines(compareCsv(g))[2]!;
     expect(line.slice(2, 8)).toEqual(['', '1.2', '1.5', 'varies by town', 'range', 'FY2026']);
     expect(line[8]).toBe('intake/x.csv');
+  });
+
+  it("a range with note rounded_in_source says \"two decimal places in the state's file\" in range_reason, and the note in words", () => {
+    const range = cell({ state: 'range', value: null, low: 0.39, high: 0.41, notes: ['whole_union', 'rounded_in_source'], year: '2023-24' });
+    const g = groupOf([rowOf({ unit: 'percent', cells: { 'town/a': cell() }, group: range })]);
+    const line = lines(compareCsv(g))[2]!;
+    expect(line.slice(2, 8)).toEqual(['', '0.39', '0.41', "two decimal places in the state's file", 'range', '2023-24']);
+    expect(line[10]).toBe("whole supervisory union; the state's file gives percents to two decimal places (like 0.43 for 43%)");
+  });
+
+  it('rounded_in_source in words on a value line too; the tax range keeps "varies by town"', () => {
+    const v = cell({ notes: ['rounded_in_source'] });
+    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': v } })])))[1]![10]).toBe("the state's file gives percents to two decimal places (like 0.43 for 43%)");
+    const tax = cell({ state: 'range', value: null, low: 1.2, high: 1.5, notes: ['varies_by_town'], year: 'FY2026' });
+    expect(lines(compareCsv(groupOf([rowOf({ group: tax })])))[2]![5]).toBe('varies by town');
+  });
+
+  it("a source that links to an extract gives the full download's hash in file_sha256 and the extract's own in extract_sha256; any other source leaves extract_sha256 empty", () => {
+    const extract: SourceRef = { file: 'warehouse/aoe-assessment/2026-all-students-ela-math.csv', sha256: 'full1', extract_sha256: 'part1', label: 'A' };
+    const [header, a] = lines(compareCsv(groupOf([rowOf({ source: extract })])));
+    expect(header!.slice(8)).toEqual(['source_file', 'file_sha256', 'note', 'extract_sha256']);
+    expect(a!.slice(8)).toEqual(['warehouse/aoe-assessment/2026-all-students-ela-math.csv', 'full1', '', 'part1']);
+    const [, b] = lines(compareCsv(groupOf([rowOf()])));
+    expect(b!.slice(8)).toEqual(['intake/x.csv', 'abc123', '', '']);
+  });
+
+  it('union_values_disagree says why in note', () => {
+    const c = cell({ state: 'not_published', value: null, reason: 'union_values_disagree' });
+    expect(lines(compareCsv(groupOf([rowOf({ cells: { 'town/a': c } })])))[1]![10]).toBe(
+      "schools in this supervisory union carry different union figures in the state's file",
+    );
   });
 
   it('a no_school cell leaves value, low, high and reason empty and names its state', () => {
@@ -289,6 +325,7 @@ describe('compareCsv', () => {
       'part_withheld',
       'rate_only',
       'union_outside_group',
+      'union_values_disagree',
     ];
     expect(Object.keys(REASON_WORDS).sort()).toEqual([...codes].sort());
     for (const c of codes) expect(REASON_WORDS[c].length).toBeGreaterThan(10);
@@ -357,6 +394,7 @@ describe('compareCsv on the committed data', () => {
     chronicSource: { file: rel(PATHS.vedChronic), sha256: null, label: 'Chronic Absenteeism Download (Agency of Education)' },
     studentInfo: readStudentInfo(readFileSync(PATHS.vedStudentInfo, 'utf8')),
     studentInfoSource: { file: rel(PATHS.vedStudentInfo), sha256: null, label: 'Vermont Education Dashboard: Student Information (Agency of Education)' },
+    assessments: readAssessments(PATHS.assessmentDir),
     joint: readJointDistricts(PATHS.jointDistricts),
     groupingBudgets: buildGroupingBudgets(operativeGroupings(groupings), registry, budgets, prefillSpending(edspend)),
     taxRates: parseYaml(readFileSync(join(PATHS.warehouse, 'tax-rates', 'fy2026.yaml'), 'utf8')) as CompareInputs['taxRates'],
@@ -365,16 +403,27 @@ describe('compareCsv on the committed data', () => {
   }));
   });
 
-  it('every group file has 11 fields on every line, one line per cell, and a source and year on every figure', () => {
+  it('every group file has 12 fields on every line, one line per cell, and a source and year on every figure', () => {
     expect(doc.groups).toHaveLength(18);
     const seen: Record<string, number> = {};
+    let ranges = 0;
     for (const g of doc.groups) {
       const csv = compareCsv(g);
       expect(csv.split('\n')[0]).toBe(HEADER);
       const rows = parseCsv(csv);
       const cells = g.rows.reduce((n, r) => n + Object.keys(r.cells).length + r.shared.length + 1, 0);
       expect(rows, `group ${g.number}`).toHaveLength(1 + cells);
-      rows.forEach((l, i) => expect(l, `group ${g.number} line ${i}`).toHaveLength(11));
+      rows.forEach((l, i) => expect(l, `group ${g.number} line ${i}`).toHaveLength(12));
+      // Only a state test line links to an extract: it gives the extract's own hash as well as the full download's.
+      for (const l of rows.slice(1)) {
+        const extract = l[8]!.startsWith('warehouse/aoe-assessment/');
+        if (extract) {
+          expect(l[11], `group ${g.number} ${l[0]} ${l[1]}`).toBe(l[8]!.includes('/2026-') ? X26 : X24);
+          expect(l[9], `group ${g.number} ${l[0]} ${l[1]}`).toBe(l[8]!.includes('/2026-') ? FULL26 : FULL24);
+        } else {
+          expect(l[11], `group ${g.number} ${l[0]} ${l[1]}`).toBe('');
+        }
+      }
       // The same order compareCsv writes: member cells, shared cells, then the group cell.
       const cellsInOrder = g.rows.flatMap((r) => [
         ...g.members.flatMap((m) => (r.cells[m.key] ? [r.cells[m.key]!] : [])),
@@ -396,7 +445,10 @@ describe('compareCsv on the committed data', () => {
         if (l[6] === 'value') expect(l[2]).not.toBe('');
         if (l[6] === 'range') {
           expect(l[2]).toBe('');
-          expect(l[5]).toBe('varies by town');
+          // A state test range comes from the file's two decimal places; a tax range from the towns.
+          const rounded = l[10]!.includes("the state's file gives percents to two decimal places (like 0.43 for 43%)");
+          expect(l[5]).toBe(rounded ? "two decimal places in the state's file" : 'varies by town');
+          if (rounded) ranges++;
         }
       }
     }
@@ -427,17 +479,19 @@ describe('compareCsv on the committed data', () => {
       }
       expect(at).toBe(rows.length);
     }
-    // Group 12: Jay and Westfield, on the two enrollment rows and the two chronic absence rows.
-    expect(sharedLines).toBe(8);
-    // 116 members on each of the five union rows.
-    expect(unionLines).toBe(5 * 116);
+    // Group 12: Jay and Westfield, on the two enrollment rows, the two chronic absence rows and the two state test district rows.
+    expect(sharedLines).toBe(12);
+    // 116 members on each of the nine union rows (five from stage 2, four state test rows).
+    expect(unionLines).toBe(9 * 116);
+    // The 2023-24 union rows have ranges from the state's rounding.
+    expect(ranges).toBeGreaterThan(0);
     const g12 = parseCsv(compareCsv(doc.groups.find((g) => g.number === 12)!));
     const jay = g12.find((l) => l[1] === 'Jay School District' && l[0]!.startsWith('Pupils in its own'))!;
     expect(jay[10]).toBe('shares a school with Westfield School District; see the combined line');
     // Counted from the committed data: these are the blanks that lose their reason without the note.
     expect(seen['not_totaled/mixed_years']).toBe(10);
     expect(seen['not_totaled/part_missing']).toBe(6);
-    expect(seen['hidden/one_member']).toBe(21);
+    expect(seen['hidden/one_member']).toBe(26);
     expect(seen['not_loaded/no_town_list']).toBe(4);
     expect(seen['not_published/town_without_rate']).toBe(4);
     console.log('reasoned blanks:', JSON.stringify(seen));
