@@ -47,7 +47,10 @@ describe.skipIf(!built)('built FY2026 page text', () => {
     expect(text).toContain('We checked that we get the same count AOE published for each district.');
     expect(text).toContain('Two of those groups matter here');
     expect(text).toContain('AOE says it made the same mistake in FY2025 and FY2027 too.');
-    expect(text).toContain('we do not have that for FY2027 yet');
+    expect(text).toContain(
+      "FY2027: We have not worked it out yet. To turn the counts into tax rates we need each district's FY2027 education spending, and we do not have that in a form we can use yet.",
+    );
+    expect(text).not.toMatch(/tax-rate information|lack.*FY2027 tax rates|do not have.*FY2027 tax rates/i);
     expect(text).toContain('AOE counts these on one year of students, not two');
     expect(text).toContain('The state totals include the unorganized towns and gores');
     expect(text).toContain('15,926 per student');
