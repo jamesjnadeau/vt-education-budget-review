@@ -69,8 +69,8 @@ provenance to be written):
 | Count year used for | Source | Per district? | Check against AOE |
 |---|---|---|---|
 | FY24 | AOE "for FY24" what-if workbook, `edu-act-173-ag-fy2024-new-act-127-weights-05-01-23.xlsx` (May 2023) | yes | Poverty count 24,962 statewide vs 36,258 (FY25) and 36,734 (FY26): a different poverty measure (pre-Act 127, DCF-sourced). **Not comparable.** |
-| FY25 | Redistricting Task Force, AOE response item F.13, file `F.17.-F.18.-District-Level-Data.xlsx` on map.vermont.gov | yes, 122 districts, no suppression | Sums reproduce AOE's FY25 totals: LT ADM 83,368.11 exactly; econ. disadv. 36,258.06 × 1.03 = 37,345.80 (AOE 37,345.91); EL 1,873.07 × 2.49 = 4,663.94 (AOE 4,663.96); FY25 ed spending $1,880,641,427 exactly |
-| FY26 | AOE `FY26 Weighting FINAL summary.xlsx` | yes, every column of the calculation | Statewide LTWADM 142,564.12 = `warehouse/aoe-edspend/fy2026.yaml` statewide pupils |
+| FY25 | Redistricting Task Force, AOE response item F.13, file `F.17.-F.18.-District-Level-Data.xlsx` on map.vermont.gov | yes, 122 districts, no suppression | Sums reproduce AOE's FY25 totals as given in AOE's testimony "FY25 Weighting comparison" (Nicole Lee, House Ways and Means, 2024-02-21, legislature.vermont.gov, sha256 b063357…): LT ADM 83,368.11 exactly; econ. disadv. 36,258.06 × 1.03 = 37,345.80 (AOE 37,345.91); EL 1,873.07 × 2.49 = 4,663.94 (AOE 4,663.96). The ~0.1-pupil gaps are AOE rounding each row's weighted amount. FY25 ed spending $1,880,641,427 exactly. The 122 district IDs are identical in FY25 and FY26. |
+| FY26 | AOE `FY26 Weighting FINAL summary.xlsx` | yes, every column of the calculation; rows are **towns within districts** (558 rows): counts sit on member-town rows, district rows carry the weighted totals, and each published weighted amount is rounded per row | Statewide LTWADM 142,564.12 = `warehouse/aoe-edspend/fy2026.yaml` statewide pupils |
 | FY27 | AOE `FY27 LTWADM.xlsx` (2026-10-22) | yes, but poverty + EL are **one combined weighted column**; 7 of 122 suppressed | Statewide 141,361.77 = Tax Dept. FY27 LTWADM 141,362 |
 
 So:
@@ -168,8 +168,13 @@ of 258 towns. The AOE weighting files are AOE's own inputs and have neither prob
   created, set `two_year` per the same release. The engine always computes the statutory
   method; it additionally computes the as-administered one whenever this entry says it
   differs.
-- Verification follows the vt-parameter-signoff process; the new entry ships
-  unverified until countersigned.
+- **Revised after review (my call):** FY2025 and FY2026 parameter files are
+  `status: verified`, and the parser rejects an unverified entry in a verified file. So the
+  as-administered record does **not** go in the parameter files. It goes in the new
+  `warehouse/aoe-weighting/fy20xx.yaml` records (`counts_as_administered: single_year`,
+  citing the press release), which is where a fact about AOE's practice belongs. The
+  statutory parameter files are untouched apart from the note above. This replaces the
+  `membership.demographic_counts_as_administered` entry described above.
 
 ### 4. Rates (existing chain, run twice)
 
@@ -186,6 +191,21 @@ Per-town output: published billed homestead rate (Tax Department), our as-admini
 rate, our statutory rate, the difference (statutory − as-administered), and the
 difference in dollars per $100,000 of home value. Showing our as-administered rate next
 to the published one makes any gap in the rate chain itself visible.
+
+Sparsity and small-school amounts are carried as AOE published them, identical in both
+methods (my call): both weights apply to long-term membership, so poverty/EL averaging
+cannot move them, and the density and per-school enrollment inputs the engine would need
+are not on file (small-school counts are often blank where the weight is not).
+
+Unorganized towns and gores (Buels Gore, Ferdinand, Somerset and others, which AOE counts
+on a single year of ADM by statute) get no figure, with that reason (my call).
+
+Where our as-administered town rate differs from the Tax Department's published rate by
+more than 0.0001, the row is flagged "our rebuild of the published rate is off by …"; the
+difference column is still shown (my call).
+
+"Per $100,000" means $100,000 of **assessed (listed) value**, the base the billed rate is
+applied to, as `billOnParcel` uses; the page says so (my call).
 
 Town rate gaps already documented in the goldens (CLA ÷ SA rounding; Williston,
 Colchester, Cornwall) apply here too; the difference column is unaffected by them, since
@@ -205,8 +225,10 @@ non-goal for v1.
 For each FY2026 district, the as-administered rebuild must match AOE's published LTWADM
 within 0.01 pupils (`warehouse/aoe-edspend/fy2026.yaml` and the FY26 summary's own
 total). Districts that match get a corrected figure. Districts that don't are listed
-with the gap and show "we can't check this one yet" instead of a corrected number. A
-golden test asserts the per-district match and the statewide 142,564.12.
+with the gap and show "we can't check this one yet" instead of a corrected number. A test asserts the per-district match and the statewide 142,564.12. It reads
+`warehouse/aoe-weighting/fy2026.yaml` directly and sits outside `model/goldens/*.yaml`, so 122
+districts do not become 122 fixtures or count toward the goldens publication gate (my call).
+What "rebuild" takes as input is Open question 1.
 
 ### 7. Site
 
@@ -239,8 +261,40 @@ golden test asserts the per-district match and the statewide 142,564.12.
 | Show change per $100,000 of home value | my call |
 | 0.01-pupil reproduction gate | my call |
 
+## Open questions for the owner (from the builder check, 2026-12-12)
+
+Each has a recommended default, marked; nothing is built on it until answered.
+
+1. **What "rebuild" starts from.** There is no raw FY25/FY26 ADM by grade band on file
+   (`warehouse/aoe-adm` stops at ADM-24). The FY26 summary gives two-year-average band
+   counts and AOE's per-row rounded weighted amounts. The reviewer rebuilt every district
+   from counts × weights and found 36 of 122 still more than 0.01 pupils from AOE even
+   after copying the per-row rounding (not yet re-run by me).
+   - **(default) Rebuild from AOE's published components:** the engine takes LT ADM and the
+     grade, sparsity and small-school amounts as AOE published them, and computes poverty
+     and EL both ways from the counts. The gate (0.01 per district) then proves we read
+     AOE's file correctly, not that we can redo AOE's grade weighting.
+   - Get raw FY25/FY26 ADM by band from AOE (records request) and rebuild fully, as the
+     original B intended. Slower; FY26 waits on AOE.
+   - Rebuild from counts × weights and loosen the gate to, say, 0.5 pupils.
+2. **Towns in two districts** (31 towns, e.g. Pownal and Bennington ID in Mt. Anthony UHSD
+   and Southwest Vermont UESD). Their rate is a blend of two district rates weighted by the
+   town's pupils in each; the correction also moves those weights, and FY25 counts exist
+   only per district.
+   - **(default) Hold the blend weights at AOE's published values** and recompute only the
+     two district rates; the page says so for those towns.
+   - Show no figure for those towns.
+3. **What the "change" column means.** With the yield held, the statewide pupil count drops
+   0.23 %, which nudges almost every rate up; real redistribution between districts sits on
+   top of that (district LTWADM changes range from −7.5 % to +33 %).
+   - **(default) Show both:** the raw change, and the change compared with the statewide
+     shift ("more or less than the state as a whole"), with the headline sentence using the
+     raw change and the comparison right beside it.
+   - Show the raw change only.
+   - Show only the change relative to the state.
+
 ## Left to the builder
 
-Importer shape and schema file; registry joins for districts whose name or ID changed
-between FY25 and FY26 (merger and dissolution notes are in the F9/F10 Task Force file);
+Importer shape and schema file (registry joins: no district ID changed between FY25 and
+FY26, so join on `aoe_org_id` as `warehouse/aoe-edspend` does);
 page route and component structure; how the reproduction gaps are listed; test layout.
