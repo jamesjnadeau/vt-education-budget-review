@@ -1,0 +1,159 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { parseParameterSet } from '@vt-budget/model';
+import { parse as parseYaml } from 'yaml';
+import { describe, expect, it } from 'vitest';
+
+import { loadWeighting } from './aoe/weighting/record.ts';
+import {
+  buildLtwadmCorrection,
+  TAX_NAME_ALIASES,
+  taxRowFor,
+  UNORGANIZED_TOWNS,
+  type Act84Input,
+  type CorrectionInputs,
+  type EdspendInput,
+  type TaxRatesInput,
+} from './ltwadm-correction.ts';
+import { PATHS } from './paths.ts';
+
+const read = (...p: string[]): unknown => parseYaml(readFileSync(join(...p), 'utf8'));
+const edspend26 = read(PATHS.warehouse, 'aoe-edspend', 'fy2026.yaml') as EdspendInput;
+const taxRates26 = read(PATHS.warehouse, 'tax-rates', 'fy2026.yaml') as TaxRatesInput;
+const act84 = read(PATHS.warehouse, 'aoe-act84', 'fy2025.yaml') as Act84Input;
+const inputs: CorrectionInputs = {
+  weighting25: loadWeighting(2025),
+  weighting26: loadWeighting(2026),
+  edspend26,
+  taxRates26,
+  act84,
+  parameters26: parseParameterSet(read(PATHS.parameters, 'fy2026.yaml')),
+  generated: '2026-12-12T00:00:00.000Z',
+};
+const result = buildLtwadmCorrection(inputs);
+const town = (name: string) => {
+  const i = edspend26.towns.findIndex((t) => t.name_as_published === name);
+  if (i < 0) throw new Error(`no edspend town ${name}`);
+  return result.towns[i]!;
+};
+const withFigure = result.towns.filter((t) => t.change !== null);
+
+describe('FY2026 rates both ways', () => {
+  it('259 edspend towns give 250 rows with a figure; the nine UTGs give none, with a reason', () => {
+    expect(result.towns).toHaveLength(259);
+    expect(withFigure).toHaveLength(250);
+    for (const name of UNORGANIZED_TOWNS) {
+      const t = town(name);
+      expect(t.change, name).toBeNull();
+      expect(t.reason, name).toMatch(/Unorganized/);
+    }
+  });
+
+  it('every alias resolves to a distinct tax row and no two edspend towns share one', () => {
+    for (const [from, to] of Object.entries(TAX_NAME_ALIASES)) {
+      expect(edspend26.towns.some((t) => t.name_as_published === from), from).toBe(true);
+      expect(taxRowFor(taxRates26.towns, from)?.town, from).toBe(to);
+    }
+    const used = edspend26.towns
+      .map((t) => taxRowFor(taxRates26.towns, t.name_as_published)?.town)
+      .filter((x): x is string => x !== undefined);
+    expect(new Set(used).size).toBe(used.length);
+  });
+
+  it('Pownal blends two districts: eq 1.36579 -> 1.38393, billed 1.3945 -> 1.4130', () => {
+    const p = town('Pownal');
+    expect(p.blended).toBe(true);
+    expect(p.districts).toHaveLength(2);
+    expect(p.published_billed).toBe(1.3945);
+    expect(p.billed_as_administered).toBeCloseTo(1.3945, 3);
+    expect(p.billed_two_year).toBeCloseTo(1.413, 3);
+    expect(Math.abs((p.billed_as_administered as number) - 1.3945)).toBeLessThanOrEqual(0.0001);
+    expect(Math.abs((p.billed_two_year as number) - 1.413)).toBeLessThanOrEqual(0.0001);
+    expect(p.change_per_100k).toBeCloseTo(18.52, 1);
+    expect(p.change_per_100k).toBeCloseTo((p.change as number) * 1000, 10);
+  });
+
+  it('Pownal district equalized rates: 1.36579 as administered, 1.38393 ± 0.00002 two-year (blend)', () => {
+    // Pownal's town rate is the blend of U014 and U087; check through the town's billed ratio.
+    const p = town('Pownal');
+    const cla = taxRates26.towns.find((r) => r.town === 'Pownal')!.cla_over_sa;
+    expect(Math.abs((p.billed_as_administered as number) * cla - 1.36579)).toBeLessThanOrEqual(0.00002);
+    expect(Math.abs((p.billed_two_year as number) * cla - 1.38393)).toBeLessThanOrEqual(0.00002);
+  });
+
+  it.each([
+    ['Arlington', 1.6221, 1.6413],
+    ['Bristol', 1.8984, 1.8959],
+    ['Granville', 1.6908, 1.8289],
+  ])('%s billed %f -> %f', (name, before, after) => {
+    const t = town(name);
+    expect(Math.abs((t.billed_as_administered as number) - before)).toBeLessThanOrEqual(0.0001);
+    expect(Math.abs((t.billed_two_year as number) - after)).toBeLessThanOrEqual(0.0001);
+  });
+
+  it('Bristol is a decrease', () => {
+    expect(town('Bristol').change as number).toBeLessThan(0);
+  });
+
+  it('rebuild_gap is within 0.0001 for 225 of 250 towns; Canaan, Hartford, Woodstock, Troy are flagged', () => {
+    const ok = withFigure.filter((t) => Math.abs(t.rebuild_gap as number) <= 0.0001);
+    expect(ok).toHaveLength(225);
+    expect(withFigure.filter((t) => t.rebuild_off)).toHaveLength(25);
+    for (const n of ['Canaan', 'Hartford', 'Woodstock', 'Troy']) expect(town(n).rebuild_off, n).toBe(true);
+  });
+
+  it('Charleston: rebuild_gap (equalized vs district_rate) is within tolerance, billed_gap is not', () => {
+    const c = town('Charleston');
+    expect(Math.abs(c.rebuild_gap as number)).toBeLessThanOrEqual(0.0001);
+    expect(c.rebuild_off).toBe(false);
+    expect(Math.abs(c.billed_gap as number)).toBeGreaterThan(0.0001);
+  });
+
+  it('Hartford still shows a change alongside its rebuild gap', () => {
+    const h = town('Hartford');
+    expect(h.change).not.toBeNull();
+    expect(h.rebuild_gap).not.toBeNull();
+    expect(h.reason).toMatch(/off by/);
+  });
+
+  it('a missing blend-weight row gives Pownal no figure and a reason', () => {
+    const w26 = inputs.weighting26;
+    const broken = {
+      ...w26,
+      towns: w26.towns.map((t) =>
+        t.entity === 'town/pownal' ? { ...t, by_district: t.by_district.filter((b) => b.aoe_org_id !== 'U087') } : t,
+      ),
+    };
+    const r = buildLtwadmCorrection({ ...inputs, weighting26: broken });
+    const i = edspend26.towns.findIndex((t) => t.name_as_published === 'Pownal');
+    expect(r.towns[i]!.change).toBeNull();
+    expect(r.towns[i]!.reason).toMatch(/blend weights/);
+  });
+
+  it('a district whose gate fails gets no two-year figure and its towns get no change', () => {
+    const w26 = inputs.weighting26;
+    const target = w26.districts.find((d) => d.aoe_org_id === 'U061')!;
+    const broken = {
+      ...w26,
+      districts: w26.districts.map((d) => (d === target ? { ...d, ltwadm_published: d.ltwadm_published + 5 } : d)),
+    };
+    const r = buildLtwadmCorrection({ ...inputs, weighting26: broken });
+    const dist = r.districts.find((d) => d.entity === target.entity)!;
+    expect(dist.gate).toBe('mismatch');
+    expect(dist.ltwadm_two_year).toBeNull();
+    const i = edspend26.towns.findIndex((t) => t.name_as_published === 'Bristol');
+    expect(r.towns[i]!.change).toBeNull();
+    expect(r.towns[i]!.reason).toMatch(/can't check/);
+  });
+
+  it('statewide: published 142564.12, two-year is the sum of district figures, pct ≈ -0.233', () => {
+    expect(result.statewide.published).toBe(142564.12);
+    const sum = result.districts.reduce((a, d) => a + (d.ltwadm_two_year as number), 0);
+    expect(result.statewide.two_year).toBe(Math.round(sum * 100) / 100);
+    expect(result.statewide.pct_change).toBeCloseTo(-0.233, 3);
+    expect(result.districts).toHaveLength(122);
+    expect(result.districts.every((d) => d.gate === 'match')).toBe(true);
+    expect(result.years).toEqual({ 2025: 'blocked', 2027: 'not_shown' });
+  });
+});

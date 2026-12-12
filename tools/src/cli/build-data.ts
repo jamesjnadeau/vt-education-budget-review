@@ -48,6 +48,7 @@ import { committeesForCompare, readJointDistricts } from '../compare/rollup.ts';
 import { readStudentInfo } from '../compare/student-info-read.ts';
 import type { CompareCoverage, CompareInputs } from '../compare/types.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
+import { buildLtwadmCorrectionFromWarehouse } from '../ltwadm-correction.ts';
 import { walkFiles } from '../fs-walk.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
@@ -492,6 +493,9 @@ function main(): number {
       today.toISOString(),
     ),
   );
+
+  // --- LTWADM two-method correction: FY2026 rates as administered and with the two-year average
+  writeJson(join(PATHS.siteGenerated, 'ltwadm-correction.json'), buildLtwadmCorrectionFromWarehouse(today.toISOString()));
 
   writeJson(join(PATHS.siteGenerated, 'su-spending.json'), buildSuSpending(budgets as unknown as Parameters<typeof buildSuSpending>[0]));
 
