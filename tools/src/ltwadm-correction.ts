@@ -65,7 +65,7 @@ export const TAX_NAME_ALIASES: Readonly<Record<string, string>> = {
   'Mt. Holly': 'Mount Holly',
 };
 
-/** Unorganized towns and gores: AOE counts them on one year of ADM by statute, so they get no figure. */
+/** Unorganized towns and gores: AOE's LTWADM guide says it counts them on one year of ADM, so they get no figure. */
 export const UNORGANIZED_TOWNS: readonly string[] = [
   'Averill',
   "Avery's Gore",
@@ -254,7 +254,8 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
     };
     towns.push(out);
     if (UNORGANIZED_TOWNS.includes(t.name_as_published)) {
-      out.reason = 'Unorganized towns and gores are counted on a single year of pupils by law, so there is no figure.';
+      out.reason =
+        'AOE counts unorganized towns and gores on one year of students, not two (its LTWADM guide says so), so we did not work them out.';
       continue;
     }
     if (!tax) {

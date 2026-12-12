@@ -143,4 +143,5 @@ export function countCell(t: { change: number | null; blended: boolean }, distri
 }
 
 /** Said once on a district header and beside each unorganized town. */
-export const NO_FIGURE_NOTE = 'The law counts these on one year of students, so there is no figure.';
+export const NO_FIGURE_NOTE =
+  'AOE counts unorganized towns and gores on one year of students, not two (its LTWADM guide says so), so we did not work them out.';

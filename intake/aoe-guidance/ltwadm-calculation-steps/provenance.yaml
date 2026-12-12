@@ -1,0 +1,20 @@
+schema_version: "1.0"
+entity: source/aoe-guidance
+fiscal_year: 2026
+artifacts:
+  - file: edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: 7768d8a4cbe35c12a87ad0edfcbfe7bf0e4294e4d926dbb9e74f266303a2f58e
+    bytes: 200224
+    media_type: application/pdf
+    retrieved_by: James Nadeau
+    document_type: aoe_report
+    publisher: Agency of Education
+    title: Calculation Steps for Long Term Weighted Average Daily Membership
+    note: >-
+      Agency of Education guide to how LTWADM is built (issued August 22, 2024),
+      fetched with vt:fetch. Page 1 says unorganized towns and gores are counted
+      on a single year of ADM; the site cites this for why those towns get no
+      figure on the FY2026 LTWADM page.

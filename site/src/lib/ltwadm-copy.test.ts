@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import type { DistrictCopy, TownCopy } from './ltwadm-copy.ts';
-import { LEAD, centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
+import { LEAD, NO_FIGURE_NOTE, centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
 
 type TownCorrection = TownCopy & { entity: string };
 type DistrictCorrection = DistrictCopy & { entity: string };
@@ -111,6 +111,14 @@ describe('rateFlag', () => {
     const s = rateFlag(town({ rebuild_off: true, billed_gap: 0.0013 }))!;
     expect(s).toContain('off by $0.0013 per $100');
     expect(s).toContain('change is still shown');
+  });
+});
+
+describe('NO_FIGURE_NOTE', () => {
+  it('credits AOE and its guide, never "the law"', () => {
+    expect(NO_FIGURE_NOTE).toContain('AOE counts unorganized towns and gores on one year of students, not two');
+    expect(NO_FIGURE_NOTE).toContain('guide');
+    expect(NO_FIGURE_NOTE).not.toMatch(/the law/i);
   });
 });
 

@@ -46,7 +46,8 @@ describe('FY2026 rates both ways', () => {
     for (const name of UNORGANIZED_TOWNS) {
       const t = town(name);
       expect(t.change, name).toBeNull();
-      expect(t.reason, name).toMatch(/Unorganized/);
+      expect(t.reason, name).toMatch(/AOE counts unorganized towns and gores on one year of students, not two/);
+      expect(t.reason, name).not.toMatch(/the law/i);
     }
   });
 
