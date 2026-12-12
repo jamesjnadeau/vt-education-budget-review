@@ -77,6 +77,43 @@ describe('demographicCounts (synthetic weights)', () => {
   });
 });
 
+describe('demographicCounts window slicing', () => {
+  it('with 3 years supplied and a 2-year window, averages only the last two', () => {
+    const ctx = createContext(syntheticParameters());
+    const r = demographicCounts(
+      ctx,
+      [{ fiscal_year: 2024, poverty_185_fpl: 1000, english_learners: 500 }, ...YEARS],
+      'two_year',
+      'test',
+    );
+    expect(r.poverty.value).toBe(110);
+    expect(r.englishLearners.value).toBe(15);
+    expect(r.poverty.label).toBe('Pupils in poverty, average of FY2025 and FY2026');
+  });
+});
+
+describe('computeWeightedMembership window slicing (synthetic weights)', () => {
+  it('with 3 years of counts and a 2-year window, averages only the last two', () => {
+    const band = { prekindergarten: 0, kindergarten_through_5: 100, grades_6_through_8: 0, grades_9_through_12: 0 };
+    const r = computeWeightedMembership(createContext(syntheticParameters()), {
+      entity: 'Test',
+      adm_years: [
+        { fiscal_year: 2024, ...band, poverty_185_fpl: 1000, english_learners: 500 },
+        { fiscal_year: 2025, ...band, poverty_185_fpl: 100, english_learners: 10 },
+        { fiscal_year: 2026, ...band, poverty_185_fpl: 120, english_learners: 20 },
+      ],
+      state_placed_fte: 0,
+      poverty_185_fpl: null,
+      english_learners: null,
+      persons_per_square_mile: 200,
+      small_schools: [],
+      source: 'test',
+    });
+    // 100 + 110*1 + 15*2
+    expect(r.total.value).toBe(240);
+  });
+});
+
 describe('computeWeightedMembership with per-year counts (synthetic weights)', () => {
   const base: MembershipInput = {
     entity: 'Test',
