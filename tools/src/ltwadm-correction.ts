@@ -199,7 +199,7 @@ export function taxRowFor<T extends { town: string }>(rows: ReadonlyArray<T>, ed
 }
 
 const BLOCKED_2025 =
-  "We can't work out FY2025 yet: there are no FY2024 poverty and English learner counts on the same measure, so a two-year average can't be built.";
+  "We can't work out FY2025 yet: we have no FY2024 counts of students from low-income families and English learners that are counted the same way as the later years, so a two-year average can't be built.";
 
 export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
   const { weighting25, weighting26, edspend26, taxRates26, act84, parameters26 } = inp;

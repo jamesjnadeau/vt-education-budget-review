@@ -227,6 +227,11 @@ describe('FY2026 rates both ways', () => {
     });
   });
 
+  it('FY2025 reason says it in plain words', () => {
+    expect(result.blocked_reason_2025).toContain('students from low-income families and English learners');
+    expect(result.blocked_reason_2025).not.toMatch(/poverty|same measure/);
+  });
+
   it('statewide two-year and pct are null when any district fails its gate, and unmatched names it', () => {
     const w26 = inputs.weighting26;
     const target = w26.districts.find((d) => d.aoe_org_id === 'U061')!;
