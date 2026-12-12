@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: source/aoe-guidance
+fiscal_year: 2026
+artifacts:
+  - file: press-release.txt
+    source_url: https://education.vermont.gov/press-release/secretary-saunders-issues-statement-ltwadm-calculation-error
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: ef8a474d49b19dced36bde2b8a5f2b43063420c4d8af509328408ed83d571853
+    bytes: 12282
+    media_type: text/plain
+    retrieved_by: James Nadeau
+    document_type: aoe_report
+    publisher: Agency of Education
+    title: Secretary Saunders Issues Statement on LTWADM Calculation Error
+    note: >-
+      Extracted page text of the Agency of Education press release, saved by
+      vt:fetch (the page's navigation text is included). Dated 2026-12-11 by
+      the directory name.

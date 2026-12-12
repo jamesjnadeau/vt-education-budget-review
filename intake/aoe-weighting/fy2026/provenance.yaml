@@ -1,0 +1,17 @@
+schema_version: "1.0"
+entity: source/aoe-weighting
+fiscal_year: 2026
+artifacts:
+  - file: FY26 Weighting FINAL summary.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/FY26%20Weighting%20FINAL%20summary.xlsx
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: 9507aad14d14d638b1550ba2fd2c2fe66afbacfcf6f27166555cab1cfa6ce24a
+    bytes: 162149
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    note: >-
+      Agency of Education FY26 weighting summary. Rows are towns within
+      districts; the counts sit on the member rows; weighted amounts are
+      rounded per row.

@@ -1,0 +1,202 @@
+Secretary Saunders Issues Statement on LTWADM Calculation Error | Agency of Education
+Skip to main content
+An Official Vermont Government
+Website
+State of Vermont
+Agency of Education
+Menu
+Teaching & Learning
+Teaching & Learning - Home
+Adult Education & Literacy
+Assessments
+Content Areas & Standards
+Coordinated Curriculum
+Count on Vermont
+Curriculum & Instruction
+Early Education
+Educational Equity
+Flexible Pathways
+Lexile & Quantile Frameworks
+Multi-Tiered System of Supports
+Personalized Learning
+Read Vermont
+Special Education
+Special Education - Home
+Data & Reporting
+Early Childhood Special Education
+Educator Resources
+Forms
+Funding
+General Supervision & Monitoring System
+Laws & Regulations
+Recent Guidance, News, & Events
+Resources for Families
+Resources for Special Educators & Administrators
+Special Education Advisory Panel
+State Systemic Improvement Plan
+Safe & Healthy Schools
+Safe & Healthy Schools - Home
+BEST & Act 230 Funding
+Chronic Absenteeism
+Family Engagement
+Harassment, Hazing & Bullying Prevention & Response
+Health Services
+Interagency Coordination
+Military-Connected Families
+McKinney-Vento Education for Homeless Children & Youth Program
+Physical Activity
+Restraint & Seclusion
+School Climate
+School Safety & Security
+SEL & Mental Health Well-Being
+Sexual Health
+Vermont Local Wellness Policy Guide
+District & School Operations
+District & School Operations - Home
+District Quality Standards
+Education Laws
+Nutrition
+School Construction
+School Finance
+School Governance
+School Operations
+Educators & Licensure
+Educators & Licensure - Home
+Become a Vermont Educator
+Licensed Vermont Educators
+Online Licensing
+Professional Learning
+Professional Standards
+Teacher Leader Evaluation Systems
+Tutorials & FAQs
+Vermont Standards Board for Professional Educators
+Accountability & Data
+Accountability & Data - Home
+Continuous Improvement
+Data Collection
+Data Governance
+Education Quality Assurance
+Education Quality Standards
+Educational Performance
+Federal Programs Under ESSA
+Financial Reports
+School Reports
+State Report Card
+Statewide Longitudinal Data System
+The Annual Snapshot
+Vermont Education Dashboard
+State Board & Councils
+State Board & Councils - Home
+State Board of Education
+Advisory Council on Literacy
+Afterschool & Summer Learning Advisory Committee
+Commission on the Future of Public Education
+Consolidated Federal Programs Committee of Practitioners
+Harassment, Hazing & Bullying Advisory Council
+Inactive Councils
+Special Education Advisory Panel
+State Aid for School Construction Advisory Board
+Vermont Standards Board for Professional Educators
+About
+About - Home
+Awards & Recognition
+Contact Us
+Employment
+Meet the Secretary
+Staff Directory
+Strategic Plan
+Languages
+Search
+Teaching & Learning
+Special Education
+Safe & Healthy Schools
+District & School Operations
+Educators & Licensure
+Accountability & Data
+State Board & Councils
+About
+Search
+Submit
+Home
+Secretary Saunders Issues Statement on LTWADM Calculation Error
+Teaching & Learning
+Special Education
+Safe & Healthy Schools
+District & School Operations
+Educators & Licensure
+Accountability & Data
+State Board & Councils
+About
+Secretary Saunders Issues Statement on LTWADM Calculation Error
+Press Release
+December 11, 2026
+The Agency of Education recently identified a methodological error in the calculation of Long-Term Weighted Average Daily Membership (LTWADM), a key component of Vermont's education funding system that informs district budget development and local education property tax rates.
+This was a serious and long-standing error, and as Secretary of Education, I take accountability for fixing it. I recognize that our school district leaders are navigating an exceptionally challenging budget cycle, making difficult decisions about educational programming, staffing, and resources while being mindful of the financial pressures facing Vermont taxpayers. I understand the additional uncertainty and concern this error has created, and I am committed to ensuring that districts have the accurate information and support they need to make these consequential decisions.
+Identifying and Addressing the Error
+When I became Secretary of Education, I committed to building greater trust in the Agency of Education through transparency, accountability, and stronger partnerships with the field. That commitment requires us to make information more accessible, invite scrutiny of our work, acknowledge mistakes when they occur, and take responsibility for addressing them.
+Last week, a superintendent alerted me to a potential methodological error in the preliminary FY28 LTWADM Calculator. The superintendent was able to identify the discrepancy because of changes the Agency has made to its data validation process to provide districts with greater visibility into the underlying data and calculations. I am grateful to the superintendent for raising this concern and to Agency staff for their prompt response.
+Upon review, the Agency confirmed that the LTWADM calculation incorrectly used a single year of students meeting the federal poverty level (FPL) criteria and English learners (EL), rather than the two-year average required under state law. The statutory weights for both categories were applied correctly, as was averaging methodology for the other weighting categories.
+The Agency promptly notified districts, corrected the methodology, and republished the preliminary FY28 LTWADM Calculator with additional detail to support district review and validation.
+While these improvements in transparency do not diminish the seriousness of the error, they demonstrate why providing districts with greater access to data and involving them in the validation process is so important. Building trust requires not only improving the quality of our work but also being open about that work and responsive when concerns are raised.
+Our Immediate Priority: Ensuring Accurate FY28 Student Counts and LTWADM
+The Agency's immediate priority is to ensure the accuracy of the underlying student counts used to calculate FY28 LTWADM, so that districts can move forward with their budget development.
+The identification of the methodological error coincided with the discovery of a separate and concerning trend in preliminary student data submitted by districts through the annual Fall Data Collection. Early data indicate an unexpected statewide decline of approximately six percent in the reported number of students meeting the federal poverty level criteria. Preliminary English learner counts have also declined.
+It is important to distinguish between these two issues. While the Agency has corrected the methodology used to calculate LTWADM, we must also ensure that the underlying student counts accurately reflect the students our districts serve.
+The Agency has extended the deadline for districts to certify their Fall Data Collection, is providing additional tools and technical assistance to support data verification and is working directly with districts reporting significant changes in student counts.
+On December 10, the Agency hosted a webinar with district leaders to review the corrected methodology, walk through the updated calculator, and discuss the steps necessary to validate student counts. We will continue to provide opportunities for technical assistance and direct engagement with districts throughout the review process.
+Once districts have verified and certified their underlying student data, the Agency will move promptly to finalize FY28 LTWADM using the corrected methodology.
+Understanding the Impact on Districts and Taxpayers
+Given the complexity of Vermont's education funding system, it is important that we communicate clearly what we know about the impact of the methodological error and what remains under review.
+Under Vermont's current education funding system, LTWADM does not directly determine the amount of funding a district receives. However, it is an important factor in calculating education spending per weighted pupil and local education property tax rates.
+The purpose of using a two-year average is to moderate the impact of year-over-year changes in student counts. As a result, the impact of the methodological error varies depending on the extent to which a district experienced changes in its FPL and EL student populations.
+What we know at this time:
+The methodological error has been corrected prior to the certification of FY28 LTWADM. The final FY28 calculation will use the correct methodology.
+Based on preliminary FY28 student counts, applying the required two-year average moderates the impact of the reported changes in FPL and EL student counts.
+The Agency has confirmed that the methodological error was also present in LTWADM calculations for FY25, FY26, and FY27.
+Preliminary analysis indicates that applying the corrected methodology retroactively to FY27 results in a minimal change in statewide LTWADM. However, statewide results do not necessarily reflect the experience of individual districts.
+What we are continuing to assess:
+The extent to which the methodological error affected individual districts' LTWADM calculations in prior fiscal years.
+Whether, and to what extent, changes in prior-year LTWADM calculations would have affected education spending per weighted pupil, district budget decisions, or local education property tax rates.
+The extent to which the reported declines in preliminary FY28 FPL and EL student counts reflect actual changes in student populations or issues related to student identification and data reporting to the Agency.
+Until this analysis and the FY28 data validation process are complete, we cannot draw definitive conclusions about the full financial implications for individual districts or taxpayers in prior years.
+Our Commitment Moving Forward
+The Agency is committed to providing districts and Vermonters with timely, accurate, and transparent information throughout this process.
+In the coming weeks, the Agency will:
+Continue working directly with districts to verify FY28 student counts and ensure that every eligible student is accurately identified and counted.
+Provide additional guidance, technical assistance, and opportunities for districts to engage with Agency staff.
+Continue updating the preliminary FY28 LTWADM Calculator as verified data become available and communicate a timeline for final certification.
+Complete and publicly share a detailed analysis of the impact of the methodological error on prior-year LTWADM calculations, including district-level impacts.
+Assess opportunities to further strengthen the Agency's internal data quality, calculation, and validation processes.
+This situation also underscores the challenges inherent in Vermont's current education funding system and budget cycle. Districts are required to make significant budget and staffing decisions while critical data and financial projections are still being collected, validated, and finalized. Even relatively small changes in student counts can have significant implications for the tax capacity of some of Vermont's smaller school districts.
+While these systemic challenges do not excuse the Agency's error, they reinforce the importance of our ongoing work to create a more transparent, predictable, and financially sustainable education funding system.
+Vermonters deserve an Agency of Education they can trust. That trust must be earned through the quality of our work, our willingness to acknowledge and address mistakes, and our commitment to working openly and collaboratively with the communities we serve.
+I remain committed to that work and to supporting Vermont's school leaders, communities, and taxpayers through the current budget cycle and beyond.
+Zoie Saunders
+Secretary of Education
+Contact Us
+Vermont Agency of Education
+1 National Life Drive, Davis 5
+Montpelier, VT 05620-2501
+Send a Request
+Report website accessibility feedback or request content in an alternative format.
+Send us a public records request.
+Phone: (802) 828-1130 | Fax: (802) 828-6430
+aoe.edinfo@vermont.gov
+Staff Directory
+Connect with Us
+Facebook
+LinkedIn
+Bluesky
+YouTube
+RSS
+Events
+News
+Website Policies
+Nondiscrimination
+Crisis Text Line
+Mandated Reporters
+Return to top
+Copyright &copy; 2026 State of Vermont All rights reserved. |
+Web Policies
+Accessibility
+Privacy

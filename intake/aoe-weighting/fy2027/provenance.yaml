@@ -1,0 +1,16 @@
+schema_version: "1.0"
+entity: source/aoe-weighting
+fiscal_year: 2027
+artifacts:
+  - file: FY27 LTWADM.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/FY27%20LTWADM.xlsx
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: a920b3d02d330cfe5335c967b4026e1d89d396bd4fe3b210d68a03aaa3cae793
+    bytes: 20696
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    note: >-
+      Agency of Education FY27 long-term weighted average daily membership
+      (LTWADM) workbook, imported but not shown on the site.
