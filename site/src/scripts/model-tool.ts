@@ -75,6 +75,8 @@ import {
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
+import { liveModeOptions, modeAfterLoad, parseMode } from './adjusted-mode.ts';
+import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import {
   LOWER_LIMIT_PARAM,
   SHARE_FIELDS,
@@ -422,7 +424,7 @@ function blockerItem(b: Blocker, byKey: Map<string, Parameter>): HTMLElement {
 }
 
 /** The plans for the district now loaded, so an empty box can say whether the source has a figure. */
-let districtPlans: Record<InputField, InputPlan> | null = null;
+let districtPlans: Partial<Record<string, InputPlan>> | null = null;
 
 function renderBlockers(root: CalcNode, container: HTMLElement): void {
   container.replaceChildren();
@@ -703,6 +705,7 @@ export function initModelTool(
   liveParameters: RawParameterSet[],
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
+  aoeCounts: AoeCountsData | null = null,
 ): void {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const walkthrough = document.getElementById('walkthrough');
@@ -710,6 +713,7 @@ export function initModelTool(
   const citations = document.getElementById('citations');
   const assumptions = document.getElementById('assumptions');
   const exampleWarning = document.getElementById('example-warning');
+  const adjustedNotice = document.getElementById('adjusted-notice');
   const summary = document.getElementById('summary');
   const studentSummary = document.getElementById('student-summary');
   const fy2025Total = document.getElementById('fy2025-total');
@@ -738,11 +742,10 @@ export function initModelTool(
   const sets = liveSets(liveParameters);
   if (modeSelect) {
     modeSelect.replaceChildren();
-    for (const set of sets) {
-      const option = document.createElement('option');
-      option.value = String(set.fiscal_year);
-      option.textContent = liveLabel(set);
-      modeSelect.append(option);
+    // Each year with AOE counts for it and the year before also gets an
+    // "adjusted" option right under it (see adjusted-mode.ts).
+    for (const o of liveModeOptions(sets.map((set) => ({ fiscal_year: set.fiscal_year, label: liveLabel(set) })))) {
+      modeSelect.append(new Option(o.text, o.value));
     }
     const example = document.createElement('option');
     example.value = 'example';
@@ -808,13 +811,17 @@ export function initModelTool(
 
   const recompute = (): void => {
     refreshBlockedNote();
-    const useExample = modeSelect?.value === 'example';
+    const mode = parseMode(modeSelect?.value);
+    const useExample = mode.kind === 'example';
+    const adjusted = mode.kind === 'live' && mode.adjusted;
     if (exampleWarning) exampleWarning.hidden = !useExample;
+    if (adjustedNotice) adjustedNotice.hidden = !adjusted;
+    for (const part of document.querySelectorAll<HTMLElement>('[data-adjusted-only]')) part.hidden = !adjusted;
 
     showYearTotal(fy2025Total, ['prek-1', 'k5-1', 'g68-1', 'g912-1']);
     showYearTotal(fy2026Total, ['prek-2', 'k5-2', 'g68-2', 'g912-2']);
 
-    const selectedYear = Number(modeSelect?.value);
+    const selectedYear = mode.kind === 'live' ? mode.year : Number.NaN;
     const parameters = useExample
       ? exampleParameters()
       : toParameterSet(
@@ -834,6 +841,12 @@ export function initModelTool(
     const laterYear = parameters.fiscal_year;
     const earlierYear = laterYear - 1;
     setAdmYearLabels(earlierYear, laterYear);
+    const adjustedYears = document.querySelector<HTMLElement>('[data-adjusted-years]');
+    if (adjustedYears) {
+      adjustedYears.textContent =
+        `The first two count boxes are FY${laterYear}. The two "older year" boxes are FY${earlierYear}. ` +
+        `The math uses the average of the two years for each count.`;
+    }
 
     // Last year's weighted membership is only asked for where § 4010(e) binds;
     // the parameter file says whether it does. Hiding the field elsewhere keeps
@@ -867,6 +880,9 @@ export function initModelTool(
           grades_6_through_8: numberField('g68-1'),
           grades_9_through_12: numberField('g912-1'),
           estimates: bandEstimates('1'),
+          // FY2026 (adjusted): each year carries its own counts, and the engine
+          // averages them (demographic_count_method 'two_year').
+          ...(adjusted ? { poverty_185_fpl: numberField('econ-prior'), english_learners: numberField('el-prior') } : {}),
         },
         {
           fiscal_year: laterYear,
@@ -875,11 +891,13 @@ export function initModelTool(
           grades_6_through_8: numberField('g68-2'),
           grades_9_through_12: numberField('g912-2'),
           estimates: bandEstimates('2'),
+          ...(adjusted ? { poverty_185_fpl: numberField('econ'), english_learners: numberField('el') } : {}),
         },
       ],
       state_placed_fte: numberField('state-placed'),
       poverty_185_fpl: numberField('econ'),
       english_learners: numberField('el'),
+      demographic_count_method: 'two_year',
       persons_per_square_mile: numberField('density'),
       estimates: districtEstimates.membership,
       // Only consult last year's figure where the floor is in force; in other
@@ -950,7 +968,15 @@ export function initModelTool(
       dd.append(el('span', `tag ${statusClass(node)}`, statusLabel(node)));
       const factBand = formatRange(node.range, node.unit);
       if (factBand) dd.append(el('span', 'fact-range', ` (range ${factBand})`));
-      if (node === membership.total && aoeWeightedAdm.loaded) {
+      if (node === membership.total && aoeWeightedAdm.loaded && adjusted) {
+        // AOE's published figure used one year of counts, so it is not expected to match here.
+        const published = aoeWeightedAdm.published;
+        const text =
+          published === null
+            ? 'The State used one year of counts, so its own figure would not match this one.'
+            : `The State's figure was ${published.toLocaleString('en-US')}, worked out with one year of counts.`;
+        dd.append(el('small', 'adm-source', ` ${text}`));
+      } else if (node === membership.total && aoeWeightedAdm.loaded) {
         const compare = weightedAdmComparison(node.value, aoeWeightedAdm.published);
         dd.append(el('small', 'adm-source', ` ${compare.text}`));
       }
@@ -965,6 +991,7 @@ export function initModelTool(
         has_estimates: estimates.size > 0,
       };
       if (!useExample) properties.fiscal_year = selectedYear;
+      if (adjusted) properties.adjusted = true;
       capture('model_result_viewed', properties);
     }
   };
@@ -981,7 +1008,10 @@ export function initModelTool(
       modeSelect?.value === 'example'
         ? (exampleParameters().inputs.get(STATEWIDE_AVERAGE_KEY)?.value ?? null)
         : publishedStatewideAverage(
-            liveParameters.find((p) => p.fiscal_year === Number(modeSelect?.value)),
+            liveParameters.find((p) => {
+              const m = parseMode(modeSelect?.value);
+              return m.kind === 'live' && p.fiscal_year === m.year;
+            }),
           );
     const result = nextStatewideAverage(published, statewideField.value, lastStatewideAutofill);
     if (result !== null) {
@@ -1007,7 +1037,7 @@ export function initModelTool(
   const loadStatus = document.getElementById('load-status');
   const admFieldIds = Object.values(BAND_FIELD).flatMap((prefix) => [`${prefix}-1`, `${prefix}-2`]);
   const userEditedAdm = new Set<string>();
-  const DISTRICT_INPUT_IDS: readonly InputField[] = ['econ', 'el', 'density', 'cla'];
+  const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
   for (const id of [...admFieldIds, 'spending', 'act84-decrease', ...DISTRICT_INPUT_IDS]) {
     document.getElementById(id)?.addEventListener('input', () => userEditedAdm.add(id));
   }
@@ -1019,8 +1049,11 @@ export function initModelTool(
   const suggestions = new Map<string, Suggestion>();
   const suggestionBox = (id: string): HTMLLabelElement | null =>
     document.querySelector<HTMLLabelElement>(`[data-use-suggestion="${id}"]`);
+  // Boxes whose suggestion is the State's own count (see InputPlan.reported).
+  const reportedSuggestions = new Set<string>();
   const setSuggestion = (id: string, use: Suggestion | undefined): void => {
     estimates.delete(id);
+    reportedSuggestions.delete(id);
     if (use) suggestions.set(id, use);
     else suggestions.delete(id);
     const box = suggestionBox(id);
@@ -1039,7 +1072,9 @@ export function initModelTool(
       const use = suggestions.get(id);
       if (check.checked && use) {
         field.value = String(use.value);
-        estimates.set(id, use.lowerLimit ? { how: use.estimate, lowerLimit: true } : { how: use.estimate });
+        if (!reportedSuggestions.has(id)) {
+          estimates.set(id, use.lowerLimit ? { how: use.estimate, lowerLimit: true } : { how: use.estimate });
+        }
       } else {
         field.value = '';
         estimates.delete(id);
@@ -1071,10 +1106,23 @@ export function initModelTool(
     recompute();
   });
   const applyDistrictInputs = (entity: string): void => {
-    const plans = planDistrictInputs(entity, combinerData);
+    // AOE's own counts replace the lunch-count suggestion in FY2026 and
+    // FY2026 (adjusted); the older-year boxes are used only when adjusted.
+    const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+    const plans: Record<string, InputPlan> = {
+      ...planDistrictInputs(entity, combinerData),
+      'econ-prior': notAdjusted,
+      'el-prior': notAdjusted,
+      ...planAoeCounts(entity, parseMode(modeSelect?.value), aoeCounts, {
+        sus: combinerData.sus,
+        nameOf: (slug) => labels[slug]?.name ?? combinerData.towns[slug]?.label ?? slug,
+      }),
+    };
     districtPlans = plans;
     for (const id of DISTRICT_INPUT_IDS) {
-      const action = fieldAction(plans[id], userEditedAdm.has(id));
+      const plan = plans[id];
+      if (!plan) continue;
+      const action = fieldAction(plan, userEditedAdm.has(id));
       const field = document.getElementById(id) as HTMLInputElement | null;
       const note = document.querySelector<HTMLElement>(`[data-input-note="${id}"]`);
       if (!field) continue;
@@ -1096,16 +1144,18 @@ export function initModelTool(
       }
       if (action.kind === 'suggest') {
         setSuggestion(id, { value: action.value, label: `Use this number (${action.value})`, estimate: action.note });
+        if (action.reported) reportedSuggestions.add(id);
         if (action.tick) {
           field.value = String(action.value);
-          estimates.set(id, { how: action.note });
+          // The State's own count is a reported figure, not an estimate.
+          if (!action.reported) estimates.set(id, { how: action.note });
           const check = suggestionBox(id)?.querySelector('input');
           if (check) check.checked = true;
         }
         if (note) note.textContent = action.note;
       } else if (action.kind === 'choose') {
         if (claTown) {
-          for (const o of claSelectOptions(plans[id])) claTown.append(new Option(o.text, o.value));
+          for (const o of claSelectOptions(plan)) claTown.append(new Option(o.text, o.value));
           claTown.value = '';
           claTown.hidden = false;
         }
@@ -1201,8 +1251,9 @@ export function initModelTool(
       refreshBlockedNote();
       return;
     }
-    if (modeSelect && modeSelect.value !== plan.mode) {
-      modeSelect.value = plan.mode;
+    const nextMode = modeSelect ? modeAfterLoad(plan.mode, modeSelect.value) : plan.mode;
+    if (modeSelect && modeSelect.value !== nextMode) {
+      modeSelect.value = nextMode;
       applyStatewidePrefill();
     }
     fillBandRow(plan.earlier, '1');
@@ -1217,7 +1268,7 @@ export function initModelTool(
     };
     scenarioSource = 'prefill';
     recompute();
-    capture('district_prefill_applied', { fiscal_year: Number(plan.mode) });
+    capture('district_prefill_applied', { fiscal_year: Number(plan.mode), adjusted: nextMode.endsWith('-adjusted') });
   };
 
   // Populate the entity options, grouped by kind, and the year options for
@@ -1244,11 +1295,16 @@ export function initModelTool(
   document.getElementById('scenario-form')?.addEventListener('input', recompute);
   modeSelect?.addEventListener('change', () => {
     applyStatewidePrefill();
+    // The poverty and English learner suggestions depend on the mode (AOE
+    // counts in FY2026 and FY2026 adjusted), so a loaded district's are redone.
+    // Numbers the reader typed stay (see fieldAction).
+    if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
     recompute();
-    const isExample = modeSelect.value === 'example';
-    const properties: PostHogProperties = isExample
-      ? { mode: 'example' }
-      : { mode: 'live', fiscal_year: Number(modeSelect.value) };
+    const mode = parseMode(modeSelect.value);
+    const properties: PostHogProperties =
+      mode.kind === 'example'
+        ? { mode: 'example' }
+        : { mode: 'live', fiscal_year: mode.year, adjusted: mode.adjusted };
     capture('parameter_mode_selected', properties);
   });
 

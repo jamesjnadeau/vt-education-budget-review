@@ -35,6 +35,12 @@ describe('claSelectOptions', () => {
 });
 
 describe('fieldAction', () => {
+  it('passes on that a suggestion is the State own count', () => {
+    expect(fieldAction({ kind: 'suggest', value: 5, note: 'n', tickByDefault: true, reported: true }, false)).toEqual({
+      kind: 'suggest', value: 5, note: 'n', tick: true, reported: true,
+    });
+    expect(fieldAction(MILTON_ECON, false)).not.toHaveProperty('reported');
+  });
   it('keeps a number the reader typed, even for a district with a suggestion', () => {
     expect(fieldAction(MILTON_ECON, true)).toEqual({ kind: 'keep' });
     expect(fieldAction(CVSD, true)).toEqual({ kind: 'keep' });

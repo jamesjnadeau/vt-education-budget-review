@@ -49,6 +49,8 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'state-placed', param: 'state_placed' },
   { id: 'econ', param: 'econ' },
   { id: 'el', param: 'el' },
+  { id: 'econ-prior', param: 'econ_prior' },
+  { id: 'el-prior', param: 'el_prior' },
   { id: 'density', param: 'density' },
   { id: 'small-school-name', param: 'school' },
   { id: 'small-school-enrollment', param: 'enrollment' },
