@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { readAllSheetRows } from "../adm/xlsx.ts";
-import { parseFy25, parseFy26, parseFy27 } from "./parse.ts";
+import {
+  parseFy25,
+  parseFy25Sheet,
+  parseFy26,
+  parseFy26Sheet,
+  parseFy27,
+} from "./parse.ts";
 
 const FY26 = "intake/aoe-weighting/fy2026/FY26 Weighting FINAL summary.xlsx";
 const FY25 = "intake/aoe-weighting/fy2025/F.17.-F.18.-District-Level-Data.xlsx";
@@ -134,5 +140,38 @@ describe("cross-year ids", () => {
     const b = new Set(Object.keys((await parseFy26(FY26)).district_ltwadm));
     expect([...a].filter((x) => !b.has(x))).toEqual([]);
     expect([...b].filter((x) => !a.has(x))).toEqual([]);
+  });
+});
+
+describe("strict numeric cells", () => {
+  it("FY26: text in a used count/weight column throws with row and column", async () => {
+    const [sheet] = await readAllSheetRows(FY26);
+    const rows = sheet!.rows.map((r) => [...r]);
+    expect(() => parseFy26Sheet(rows)).not.toThrow();
+    const i = rows.findIndex((r) => r[0] === "T159" && r[2] === "U014");
+    rows[i]![15] = "n/a"; // poverty count
+    expect(() => parseFy26Sheet(rows)).toThrow(
+      new RegExp(`row ${i + 1}, column 16, found "n/a"`),
+    );
+  });
+
+  it("FY25: text in a used count column throws with row and column", async () => {
+    const [sheet] = await readAllSheetRows(FY25);
+    const rows = sheet!.rows.map((r) => [...r]);
+    expect(() => parseFy25Sheet(rows)).not.toThrow();
+    rows[1]![15] = "x"; // Econ. Disadv. Count K-Adult
+    expect(() => parseFy25Sheet(rows)).toThrow(/row 2, column 16, found "x"/);
+  });
+
+  it("treats blank cells as 0", async () => {
+    const [sheet] = await readAllSheetRows(FY26);
+    const rows = sheet!.rows.map((r) => [...r]);
+    const i = rows.findIndex((r) => r[0] === "T159" && r[2] === "U014");
+    rows[i]![15] = null;
+    const d = parseFy26Sheet(rows);
+    expect(
+      d.rows.find((r) => r.town_id === "T159" && r.district_id === "U014")!
+        .poverty_count,
+    ).toBe(0);
   });
 });

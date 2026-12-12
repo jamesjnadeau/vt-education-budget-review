@@ -76,7 +76,18 @@ export interface Fy27Row {
   ltwadm: number | "suppressed";
 }
 
-const num = (v: Cell | undefined): number => (typeof v === "number" ? v : 0);
+/**
+ * A numeric cell, or 0 when the cell is blank (null/undefined). Text in a
+ * number column means the layout moved, so it throws rather than reading as 0.
+ */
+function numAt(label: string, rows: Cell[][], r: number, c: number): number {
+  const v = rows[r]?.[c];
+  if (v === null || v === undefined) return 0;
+  if (typeof v === "number") return v;
+  throw new Error(
+    `${label}: expected a number at row ${r + 1}, column ${c + 1}, found ${JSON.stringify(v)}`,
+  );
+}
 const str = (v: Cell | undefined): string =>
   typeof v === "string" ? v.trim() : "";
 
@@ -108,8 +119,14 @@ async function sheetNamed(
 const ID = /^[TU]\d{3}[A-Z]?$/;
 
 export async function parseFy26(path: string): Promise<Fy26Weighting> {
+  return parseFy26Sheet(
+    await sheetNamed(path, "FY26 Final v02", "FY26 weighting"),
+  );
+}
+
+/** Parses already-read FY26 sheet rows (exported so tests can feed altered rows). */
+export function parseFy26Sheet(sheet: Cell[][]): Fy26Weighting {
   const L = "FY26 weighting";
-  const sheet = await sheetNamed(path, "FY26 Final v02", L);
 
   // Header rows 7-11 (1-based): the labels the column indexes below depend on.
   const headers: [number, number, string][] = [
@@ -146,10 +163,11 @@ export async function parseFy26(path: string): Promise<Fy26Weighting> {
   const town_total_ltwadm: Record<string, number> = {};
   let statewide: number | null = null;
 
-  for (const r of sheet) {
+  for (const [i, r] of sheet.entries()) {
+    const n = (c: number) => numAt(L, sheet, i, c);
     const town = str(r[0]);
     if (town === "Z999") {
-      statewide = num(r[32]);
+      statewide = n(32);
       continue;
     }
     if (!ID.test(town)) continue;
@@ -157,31 +175,30 @@ export async function parseFy26(path: string): Promise<Fy26Weighting> {
     if (!ID.test(district))
       throw new Error(`${L}: row for ${town} has district id "${district}"`);
 
-    const isMember = num(r[8]) > 0;
+    const isMember = n(8) > 0;
     if (isMember) {
       rows.push({
         district_id: district,
         town_id: town,
-        lt_adm: num(r[8]),
+        lt_adm: n(8),
         grade_weighted: {
-          prek: num(r[10]),
-          middle: num(r[12]),
-          secondary: num(r[14]),
+          prek: n(10),
+          middle: n(12),
+          secondary: n(14),
         },
-        poverty_count: num(r[15]),
-        poverty_weighted: num(r[16]),
-        el_count: num(r[17]),
-        el_weighted: num(r[18]),
-        sparsity_weighted: num(r[20]) + num(r[22]) + num(r[24]),
-        small_school_weighted: num(r[26]) + num(r[28]),
-        ltwadm: num(r[30]),
+        poverty_count: n(15),
+        poverty_weighted: n(16),
+        el_count: n(17),
+        el_weighted: n(18),
+        sparsity_weighted: n(20) + n(22) + n(24),
+        small_school_weighted: n(26) + n(28),
+        ltwadm: n(30),
       });
     }
     if (town === district) {
       // A district's own row. District total is col 32; a T-town's total is col 34.
-      if (num(r[32]) > 0) district_ltwadm[district] = num(r[32]);
-      if (town.startsWith("T") && num(r[34]) > 0)
-        town_total_ltwadm[town] = num(r[34]);
+      if (n(32) > 0) district_ltwadm[district] = n(32);
+      if (town.startsWith("T") && n(34) > 0) town_total_ltwadm[town] = n(34);
     }
   }
   if (statewide === null) throw new Error(`${L}: no Z999 statewide row`);
@@ -194,8 +211,12 @@ export async function parseFy26(path: string): Promise<Fy26Weighting> {
 }
 
 export async function parseFy25(path: string): Promise<Fy25Weighting> {
+  return parseFy25Sheet(await sheetNamed(path, "Sheet1", "FY25 weighting"));
+}
+
+/** Parses already-read FY25 sheet rows (exported so tests can feed altered rows). */
+export function parseFy25Sheet(sheet: Cell[][]): Fy25Weighting {
   const L = "FY25 weighting";
-  const sheet = await sheetNamed(path, "Sheet1", L);
   const header = (sheet[0] ?? []).map((c) => str(c));
   const col = (name: string): number => {
     const i = header.indexOf(name);
@@ -214,17 +235,19 @@ export async function parseFy25(path: string): Promise<Fy25Weighting> {
 
   const rows: Fy25Row[] = [];
   const ed_spending: Record<string, number> = {};
-  for (const r of sheet.slice(1)) {
+  for (const [i, r] of sheet.entries()) {
+    if (i === 0) continue;
+    const n = (c: number) => numAt(L, sheet, i, c);
     const id = str(r[cId]);
     if (!ID.test(id)) continue;
     if (id in ed_spending) throw new Error(`${L}: duplicate district ${id}`);
     rows.push({
       district_id: id,
-      lt_adm: num(r[cLt]),
-      poverty_count: cPov.reduce((a, c) => a + num(r[c]), 0),
-      el_count: cEl.reduce((a, c) => a + num(r[c]), 0),
+      lt_adm: n(cLt),
+      poverty_count: cPov.reduce((a, c) => a + n(c), 0),
+      el_count: cEl.reduce((a, c) => a + n(c), 0),
     });
-    ed_spending[id] = num(r[cSpend]);
+    ed_spending[id] = n(cSpend);
   }
   return { rows, ed_spending };
 }
