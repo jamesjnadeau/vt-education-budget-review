@@ -20,6 +20,7 @@ export const PATHS = {
   jointDistricts: join(REPO_ROOT, 'registry', 'joint-districts.yaml'),
   intake: join(REPO_ROOT, 'intake'),
   warehouse: join(REPO_ROOT, 'warehouse'),
+  assessmentDir: join(REPO_ROOT, 'warehouse', 'aoe-assessment'),
   /** Committed derived products: computed here, never retrieved. */
   derived: join(REPO_ROOT, 'derived'),
   /** Reports and exports built for sending upstream. Not a data product. */

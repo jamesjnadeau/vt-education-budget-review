@@ -15,7 +15,7 @@
   // contribute-upload.ts and changelog.ts import pure modules from tools/ directly (same
   // approach as netlify/tsconfig.json: tsc cannot rewrite .ts extensions across
   // project references), so they are compiled as part of this project.
-  "include": ["src/**/*.ts", "../tools/src/web-intake/limits.ts", "../tools/src/intake/rules.ts", "../tools/src/intake/security.ts", "../tools/src/changelog.ts", "../tools/src/group-sources.ts", "../tools/src/trackers/tracker.ts", "../tools/src/compare/types.ts", "../tools/src/compare/csv.ts", "../tools/src/compare/enrollment-read.ts", "../tools/src/compare/chronic-read.ts", "../tools/src/compare/student-info-read.ts", "../tools/src/compare/rollup.ts", "../tools/src/grouping-budgets.ts", "../tools/src/registry/types.ts", "../tools/src/small-sparse/enrollment.ts"],
+  "include": ["src/**/*.ts", "../tools/src/web-intake/limits.ts", "../tools/src/intake/rules.ts", "../tools/src/intake/security.ts", "../tools/src/changelog.ts", "../tools/src/group-sources.ts", "../tools/src/trackers/tracker.ts", "../tools/src/compare/types.ts", "../tools/src/compare/csv.ts", "../tools/src/compare/enrollment-read.ts", "../tools/src/compare/chronic-read.ts", "../tools/src/compare/student-info-read.ts", "../tools/src/compare/assessment-read.ts", "../tools/src/compare/rollup.ts", "../tools/src/grouping-budgets.ts", "../tools/src/registry/types.ts", "../tools/src/small-sparse/enrollment.ts"],
   // Astro-runtime .ts (content config + endpoint routes) import virtual modules
   // like `astro:content` and use `import.meta.env`, which plain tsc cannot
   // resolve -- those belong to the `astro check` surface (a separate decision,

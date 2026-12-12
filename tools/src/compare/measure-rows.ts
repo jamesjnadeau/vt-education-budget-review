@@ -50,27 +50,28 @@ export interface MeasureContext {
 }
 
 // ------------------------------------------------------------ small helpers
+// Exported for the state test rows (assessment-rows.ts), which follow the same conventions.
 
-function cell(state: CellState, over: Partial<CompareCell> = {}): CompareCell {
+export function cell(state: CellState, over: Partial<CompareCell> = {}): CompareCell {
   return { state, value: null, low: null, high: null, reason: null, notes: [], year: null, schools: [], ...over };
 }
 
-const hiddenCell = (): CompareCell => cell('hidden', { reason: 'one_member' });
+export const hiddenCell = (): CompareCell => cell('hidden', { reason: 'one_member' });
 
 /** School year label for a file year: file year N is school year N-1 to N. */
-function schoolYear(fileYear: number): string {
+export function schoolYear(fileYear: number): string {
   return `${fileYear - 1}-${String(fileYear).slice(-2)}`;
 }
 
-const byId = (a: SchoolRef, b: SchoolRef): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+export const byId = (a: SchoolRef, b: SchoolRef): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-interface RowYear {
+export interface RowYear {
   readonly fileYear: number | null;
   readonly basis: EarlierBasis | null;
 }
 
 /** `latest` is the last year the reader found; `earlier` is pickEarlierYear over the same years. */
-function rowYear(def: CompareRowDef, years: readonly number[]): RowYear {
+export function rowYear(def: CompareRowDef, years: readonly number[]): RowYear {
   const latest = years[years.length - 1];
   if (latest === undefined) return { fileYear: null, basis: null };
   if (def.year !== 'earlier') return { fileYear: latest, basis: null };
@@ -78,7 +79,7 @@ function rowYear(def: CompareRowDef, years: readonly number[]): RowYear {
   return pick ? { fileYear: pick.file_year, basis: pick.basis } : { fileYear: null, basis: null };
 }
 
-function baseRow(def: CompareRowDef, y: RowYear, source: SourceRef) {
+export function baseRow(def: CompareRowDef, y: RowYear, source: SourceRef) {
   return {
     id: def.id,
     heading: def.heading,
@@ -94,7 +95,7 @@ function baseRow(def: CompareRowDef, y: RowYear, source: SourceRef) {
 }
 
 /** No such year in the file: every cell says "not published". */
-function notPublishedRow(def: CompareRowDef, ctx: MeasureContext, source: SourceRef): CompareRow {
+export function notPublishedRow(def: CompareRowDef, ctx: MeasureContext, source: SourceRef): CompareRow {
   const c = cell('not_published');
   return {
     ...baseRow(def, { fileYear: null, basis: null }, source),
@@ -108,7 +109,7 @@ function notPublishedRow(def: CompareRowDef, ctx: MeasureContext, source: Source
  * Place one year's school rows on the roster with the stage 1 roll-up. Each school counts 1:
  * the roll-up decides only where a school goes, never what it holds.
  */
-function placeSchools(
+export function placeSchools(
   fileYear: number,
   rows: Iterable<{ id: string; su: string; name: string }>,
   ctx: MeasureContext,
@@ -231,13 +232,13 @@ export function chronicRow(def: CompareRowDef, ctx: MeasureContext, read: Chroni
 
 // ------------------------------------------------------------ by supervisory union
 
-function unionNotes(u: GroupUnion): Pick<CompareCell, 'notes' | 'other_groups'> {
+export function unionNotes(u: GroupUnion): Pick<CompareCell, 'notes' | 'other_groups'> {
   return u.other_groups.length > 0
     ? { notes: ['whole_union', 'union_in_other_groups'], other_groups: [...u.other_groups] }
     : { notes: ['whole_union'] };
 }
 
-function shownInUnion(ctx: MeasureContext, year: string): Record<string, CompareCell> {
+export function shownInUnion(ctx: MeasureContext, year: string): Record<string, CompareCell> {
   const c = cell('shown_in_union', { year });
   return Object.fromEntries(ctx.committee.members.map((m) => [m.key, c]));
 }

@@ -2,6 +2,7 @@
 
 import type { GroupingBudgets } from '../grouping-budgets.ts';
 import type { Registry } from '../registry/types.ts';
+import type { AssessmentRead } from './assessment-read.ts';
 import type { ChronicRead } from './chronic-read.ts';
 import type { EnrollmentRead } from './enrollment-read.ts';
 import type { SchoolRef } from './rollup.ts';
@@ -19,7 +20,11 @@ export type RowSource =
   | 'state_does_not_publish'
   | 'chronic_absence'
   | 'chronic_absence_union'
-  | 'union_rate';
+  | 'union_rate'
+  | 'assessment'
+  | 'assessment_union';
+
+export type Subject = 'ela' | 'math';
 
 /** Which supervisory-union figure a `union_rate` row reads. */
 export type UnionMeasure = 'attendance' | 'graduation';
@@ -40,6 +45,8 @@ export interface CompareRowDef {
   readonly measure: UnionMeasure | null;
   /** Required for the three new sources, else null. */
   readonly year: 'latest' | 'earlier' | null;
+  /** Required for `assessment` and `assessment_union`, else null. */
+  readonly subject: Subject | null;
 }
 
 export interface Heading {
@@ -94,7 +101,12 @@ export type CellNote =
   /** A group total that counts a school with no district, which is in no member column; `schools` lists those schools. */
   | 'includes_school_without_district'
   | 'whole_union'
-  | 'union_in_other_groups';
+  | 'union_in_other_groups'
+  /**
+   * The state's file gives this percent to two decimal places as a fraction (0.43 for 43%), so the
+   * count behind it is known only as a low and a high (a count that cuts off or rounds to it).
+   */
+  | 'rounded_in_source';
 
 export type ReasonCode =
   | 'one_member'
@@ -106,12 +118,18 @@ export type ReasonCode =
   | 'part_withheld'
   | 'rate_only'
   | 'union_outside_group'
+  | 'union_values_disagree'
   | null;
 
 export interface SourceRef {
   readonly file: string;
   readonly sha256: string | null;
   readonly label: string;
+  /**
+   * Set only when `file` is our committed extract of a larger state file (the state test rows):
+   * the extract's own sha256. `sha256` is then the full download's hash, which the label names.
+   */
+  readonly extract_sha256?: string;
 }
 
 export interface CompareCell {
@@ -190,7 +208,7 @@ export interface CompareCoverage {
   readonly skipped_rows: number;
   readonly conflicting_school_years: number;
   readonly unknown_collections: readonly string[];
-  /** One entry per stage 2 file (chronic absence, student information). */
+  /** One entry per file with rows (chronic absence, student information, state tests). */
   readonly datasets: readonly CompareDatasetCoverage[];
 }
 
@@ -219,6 +237,8 @@ export interface CompareInputs {
   readonly chronicSource: SourceRef;
   readonly studentInfo: StudentInfoRead;
   readonly studentInfoSource: SourceRef;
+  /** The state test extracts, one per file year, each with its source (warehouse/aoe-assessment/). */
+  readonly assessments: readonly { readonly read: AssessmentRead; readonly source: SourceRef }[];
   readonly joint: readonly JointDistrict[];
   readonly groupingBudgets: readonly GroupingBudgets[];
   readonly taxRates: {

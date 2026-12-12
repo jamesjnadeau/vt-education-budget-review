@@ -38,6 +38,7 @@ import { buildCoverage } from '../coverage.ts';
 import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
+import { readAssessments } from '../compare/assessment-rows.ts';
 import { buildGroupCompare } from '../compare/build.ts';
 import { readChronicAbsence } from '../compare/chronic-read.ts';
 import { compareCsv } from '../compare/csv.ts';
@@ -313,6 +314,8 @@ function main(): number {
         sha256: provenanceSha(PATHS.vedStudentInfo),
         label: 'Vermont Education Dashboard: Student Information (Agency of Education)',
       },
+      // warehouse/aoe-assessment/sources.json, then each extract it lists. Never the full state files.
+      assessments: readAssessments(PATHS.assessmentDir),
       joint: readJointDistricts(PATHS.jointDistricts),
       groupingBudgets,
       taxRates: parseYaml(

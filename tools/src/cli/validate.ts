@@ -51,6 +51,15 @@ import {
 } from '../validate/rules.ts';
 import { validateAgainst, type SchemaName } from '../validate/schemas.ts';
 
+/**
+ * The state test-results manifest is a list of downloads, not a budget record, and has no
+ * schema of its own. Only this one file is skipped; every other .json in the warehouse is
+ * still checked as before.
+ */
+export function isAssessmentManifest(relativePath: string): boolean {
+  return relativePath === 'warehouse/aoe-assessment/sources.json';
+}
+
 function readData(path: string): unknown {
   const text = readFileSync(path, 'utf8');
   return path.endsWith('.json') ? JSON.parse(text) : parseYaml(text);
@@ -311,6 +320,7 @@ function main(): number {
 
   // --- warehouse ----------------------------------------------------------
   for (const file of walkFiles(PATHS.warehouse, (n) => n.endsWith('.yaml') || n.endsWith('.json'))) {
+    if (isAssessmentManifest(rel(file))) continue;
     counts.warehouse++;
     const data = readData(file);
 

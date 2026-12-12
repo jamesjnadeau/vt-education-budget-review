@@ -3,9 +3,12 @@
  * and every group cell. Design: docs/superpowers/specs/2026-12-08-group-comparison-page-design.md.
  *
  * A figure's source is `cell.source ?? row.source`. A null hash is an empty field; a
- * marker such as '(sum of the districts shown)' is written as it is. The note column
+ * marker such as '(sum of the districts shown)' is written as it is. When source_file is our
+ * extract of a larger state file, file_sha256 is the full download's hash and extract_sha256 the
+ * extract's own; extract_sha256 is empty on every other line. The note column
  * carries the cell's note words, then (for a cell with no figure) the reason in plain words. A range's
- * `varies_by_town` note is not repeated there: the range_reason column says it. A member whose
+ * `varies_by_town` note is not repeated there: the range_reason column says it. A state test range
+ * (`rounded_in_source`) says "two decimal places in the state's file" in range_reason and its note in words. A member whose
  * figure is on its supervisory union's line (`shown_in_union`) says so and has an empty value.
  */
 
@@ -23,6 +26,8 @@ export const COMPARE_CSV_HEADER = [
   'source_file',
   'file_sha256',
   'note',
+  /** Only for a source_file that is our extract of a larger state file: the extract's own hash (file_sha256 is then the full download's). */
+  'extract_sha256',
 ] as const;
 
 const NOTE_WORDS: Partial<Record<CellNote, string>> = {
@@ -30,7 +35,12 @@ const NOTE_WORDS: Partial<Record<CellNote, string>> = {
   shared_school: 'shared school',
   includes_school_without_district: 'includes a school with no district yet',
   whole_union: 'whole supervisory union',
+  rounded_in_source: "the state's file gives percents to two decimal places (like 0.43 for 43%)",
 };
+
+/** The range_reason column: a state test range comes from the file's two decimal places; the tax range from its towns. */
+const rangeReason = (cell: CompareCell): string =>
+  cell.notes.includes('rounded_in_source') ? "two decimal places in the state's file" : 'varies by town';
 
 /** A member line whose figure is on its supervisory union's line. */
 const SHOWN_IN_UNION_WORDS = 'see the supervisory union line';
@@ -56,6 +66,7 @@ export const REASON_WORDS: Record<NonNullable<ReasonCode>, string> = {
   part_withheld: 'the state hides the count for one or more schools',
   rate_only: 'the state gives a percent, not counts, so the parts cannot be added up',
   union_outside_group: 'a supervisory union here also has districts in another group',
+  union_values_disagree: "schools in this supervisory union carry different union figures in the state's file",
 };
 
 /** Quote a field that holds a comma, a quote, a newline or a carriage return; double its quotes. */
@@ -92,12 +103,13 @@ function line(row: CompareRow, measure: string, member: string, cell: CompareCel
     cell.state === 'value' ? num(cell.value) : '',
     isRange ? num(cell.low) : '',
     isRange ? num(cell.high) : '',
-    isRange ? 'varies by town' : '',
+    isRange ? rangeReason(cell) : '',
     cell.state,
     cell.year ?? '',
     source?.file ?? '',
     source?.sha256 ?? '',
     note,
+    source?.extract_sha256 ?? '',
   ]
     .map(field)
     .join(',');

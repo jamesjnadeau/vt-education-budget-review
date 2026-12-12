@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { RegistryEntity } from '../registry/types.ts';
-import { correctionsFindings } from './validate.ts';
+import { correctionsFindings, isAssessmentManifest } from './validate.ts';
 
 /**
  * The one real entity these tests point at. Its slug and AOE org ID are the
@@ -173,5 +173,19 @@ describe('correctionsFindings', () => {
     expect(findings.find((f) => f.rule === 'correction-false-premise')?.message).toContain(
       'http://www.acsu.k12.vt.us/',
     );
+  });
+});
+
+describe('isAssessmentManifest', () => {
+  it('skips only warehouse/aoe-assessment/sources.json', () => {
+    expect(isAssessmentManifest('warehouse/aoe-assessment/sources.json')).toBe(true);
+  });
+
+  it('does not skip a budget-shaped file elsewhere in the warehouse, so a bad one is still checked', () => {
+    expect(isAssessmentManifest('warehouse/tax-rates/sources.json')).toBe(false);
+    expect(isAssessmentManifest('warehouse/su-barre/fy2026.json')).toBe(false);
+    expect(isAssessmentManifest('warehouse/sources.json')).toBe(false);
+    expect(isAssessmentManifest('warehouse/aoe-assessment/other.json')).toBe(false);
+    expect(isAssessmentManifest('warehouse/aoe-assessment-x/sources.json')).toBe(false);
   });
 });

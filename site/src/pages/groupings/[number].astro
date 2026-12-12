@@ -148,15 +148,20 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
   <p><a href={`${base}/groupings/`}>← All merger study groups</a></p>
   <div class="group-head">
     <h1>{title}</h1>
-    {!dissolved && committee && trackerIds.has(String(grouping.number)) && (
-      <TrackerLink href={`${base}/groupings/${grouping.number}/tracker/`} />
-    )}
+    <div class="group-links">
+      {!dissolved && committee && compareNumbers.has(grouping.number) && (
+        <TrackerLink
+          href={`${base}/groupings/${grouping.number}/compare/`}
+          eyebrow="Group compare"
+          label="Compare the districts in this group side by side"
+          hint="Pupils, spending, tax rates and test results."
+        />
+      )}
+      {!dissolved && committee && trackerIds.has(String(grouping.number)) && (
+        <TrackerLink href={`${base}/groupings/${grouping.number}/tracker/`} />
+      )}
+    </div>
   </div>
-  {!dissolved && committee && compareNumbers.has(grouping.number) && (
-    <p>
-      <a href={`${base}/groupings/${grouping.number}/compare/`}>Compare the districts in this group side by side</a>: pupils, spending and tax rates.
-    </p>
-  )}
 
   {dissolved ? (
     <>
@@ -446,5 +451,13 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
   }
   .group-head :global(h1) {
     margin: 0;
+  }
+  .group-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .group-links:empty {
+    display: none;
   }
 </style>

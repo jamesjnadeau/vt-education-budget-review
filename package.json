@@ -39,6 +39,7 @@
     "dev": "npm run build:data && npm run dev --workspace site",
     "statute:sync": "tsx tools/src/cli/statute-sync.ts",
     "vt:fetch": "tsx tools/src/cli/vt-fetch.ts",
+    "compare:assessment-extract": "node --stack-size=50000 --import tsx tools/src/cli/assessment-extract.ts",
     "trackers:weekly": "tsx tools/src/cli/trackers-weekly.ts"
   },
   "devDependencies": {

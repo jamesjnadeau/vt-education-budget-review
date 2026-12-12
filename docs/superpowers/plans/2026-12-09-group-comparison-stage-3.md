@@ -16,7 +16,7 @@
 
 In: English language arts and math, all students, "Total Proficient and Above", grades 3 to 9 added together from counts. File years 2026 and 2024.
 
-Out: science; the other score bands; the 25 student groups; the alternate assessment; 2022-23 and 2024-25; district figures for 2023-24 (26 of 1,300 school percents in the 2024 file match no whole count).
+Out: science; the other score bands; the 25 student groups; the alternate assessment; 2022-23 and 2024-25; district figures for 2023-24 (a district built from several schools would be a wider range than a union's; all 1,300 school percents do match a whole count).
 
 ## Global Constraints
 
@@ -129,7 +129,7 @@ npm run compare:assessment-extract -- --year 2024 --file /workspace/scratch/asse
 Expected: each `vt:fetch` prints the hash and size from Global Constraints; the extractor prints 4084 and 4284 rows. Run the 2026 extract a second time and confirm `git diff` is empty (the extract is repeatable).
 
 - [ ] **Step 5: Write `warehouse/aoe-assessment/README.md`:** what the folder holds, that the full files are not kept by the owner's decision of 2026-12-09, the filter, and the command to rebuild and check an extract.
-- [ ] **Step 6: Add two entries to `registry/compare-suppression.yaml`** (same keys as stage 2's): for both, `stated_rule: null`, `marker: "***"`, `supports_a_range: false`; `intake` is the extract's path. `stated_words` for both is `null`. In `observed.published_counts` write, for 2026, `the smallest published number tested is 11; percent times number tested is a whole number in every published cell`, and for 2024, `percents are given to two decimal places; every union percent matches at least one whole count; 26 of 1,300 school percents match none`.
+- [ ] **Step 6: Add two entries to `registry/compare-suppression.yaml`** (same keys as stage 2's): for both, `stated_rule: null`, `marker: "***"`, `supports_a_range: false`; `intake` is the extract's path. `stated_words` for both is `null`. In `observed.published_counts` write, for 2026, `the smallest published number tested is 11; percent times number tested is a whole number in every published cell`, and for 2024, `percents are given to two decimal places; every union percent matches at least one whole count; all 1,300 school percents match at least one whole count (checked 2026-12-09; the percents are cut off or rounded)`.
 - [ ] **Step 7: Run** `npx vitest run tools/src/compare/assessment-extract.test.ts && npm run validate` — expected: PASS. If `validate` objects to a `.csv` or `.json` in `warehouse/`, stop and report its message; do not move the files to quiet it.
 - [ ] **Step 8: Commit** `feat(compare): state test extracts for 2026 and 2024, with the downloads' hashes`.
 
@@ -225,7 +225,7 @@ it('the 2026 extract', () => {
 });
 it('the 2024 extract', () => {
   const r = readAssessmentExtract(read('2024-all-students-ela-math.csv'));
-  expect(r.file_year).toBe(2024); expect(r.exact).toBe(false); expect(r.school_figures_usable).toBe(false);
+  expect(r.file_year).toBe(2024); expect(r.exact).toBe(false); expect(r.school_figures_usable).toBe(true);   // corrected 2026-12-09: all 1,300 school percents match a whole count
   expect(new Set([...r.schools.keys()].map((k) => k.split('|')[1]))).toHaveLength(284);
 });
 ```

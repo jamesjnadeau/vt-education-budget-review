@@ -102,6 +102,7 @@ const def = (over: Partial<CompareRowDef>): CompareRowDef => ({
   dataset: 'Chronic Absenteeism',
   timing: 'full_year',
   unit: 'percent',
+  subject: null,
   measure: null,
   year: 'latest',
   ...over,

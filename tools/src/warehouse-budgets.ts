@@ -11,6 +11,7 @@
 const NON_BUDGET_DIRS = [
   'aoe-act84',
   'aoe-adm',
+  'aoe-assessment',
   'aoe-adm-subgroups',
   'aoe-adm-subgroups-su',
   'aoe-edspend',

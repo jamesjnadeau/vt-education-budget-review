@@ -27,3 +27,23 @@ files:
       published_counts: "percents only; no counts in the file"
       supports_a_range: false
       why: "No counts, so nothing to bound."
+  - dataset: "State test results, 2026 file (all students, English and math)"
+    intake: warehouse/aoe-assessment/2026-all-students-ela-math.csv
+    stated_rule: null
+    stated_words: null
+    stated_where: null
+    marker: "***"
+    observed:
+      published_counts: "the smallest published number tested is 11; percent times number tested is a whole number in every published cell"
+      supports_a_range: false
+      why: "No rule is stated in the file, so a hidden cell is never turned into a range."
+  - dataset: "State test results, 2024 file (all students, English and math)"
+    intake: warehouse/aoe-assessment/2024-all-students-ela-math.csv
+    stated_rule: null
+    stated_words: null
+    stated_where: null
+    marker: "***"
+    observed:
+      published_counts: "percents are given to two decimal places; every union percent matches at least one whole count; all 1,300 school percents match at least one whole count (checked 2026-12-09; the percents are cut off or rounded)"
+      supports_a_range: false
+      why: "No rule is stated in the file, so a hidden cell is never turned into a range."

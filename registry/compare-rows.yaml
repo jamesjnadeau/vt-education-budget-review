@@ -20,7 +20,12 @@ rows:
   - { id: attendance_earlier,      heading: doing, label: "Same measure", source: union_rate, measure: attendance, year: earlier, timing: full_year, unit: percent, dataset: "Student Information" }
   - { id: graduation,              heading: doing, label: "Finished high school in four years", source: union_rate, measure: graduation, year: latest, timing: full_year, unit: percent, dataset: "Student Information" }
   - { id: graduation_earlier,      heading: doing, label: "Same measure", source: union_rate, measure: graduation, year: earlier, timing: full_year, unit: percent, dataset: "Student Information" }
-  - { id: assessment,         heading: doing, label: "State test results", source: not_loaded, dataset: "Assessment", unit: rate }
+  - { id: ela_goal,                heading: doing, label: "Met the state's goal in reading and writing", source: assessment, subject: ela, year: latest, timing: full_year, unit: percent, dataset: "Assessment" }
+  - { id: ela_goal_union,          heading: doing, label: "Met the state's goal in reading and writing, by supervisory union", source: assessment_union, subject: ela, year: latest, timing: full_year, unit: percent, dataset: "Assessment" }
+  - { id: ela_goal_union_earlier,  heading: doing, label: "Same measure", source: assessment_union, subject: ela, year: earlier, timing: full_year, unit: percent, dataset: "Assessment" }
+  - { id: math_goal,               heading: doing, label: "Met the state's goal in math", source: assessment, subject: math, year: latest, timing: full_year, unit: percent, dataset: "Assessment" }
+  - { id: math_goal_union,         heading: doing, label: "Met the state's goal in math, by supervisory union", source: assessment_union, subject: math, year: latest, timing: full_year, unit: percent, dataset: "Assessment" }
+  - { id: math_goal_union_earlier, heading: doing, label: "Same measure", source: assessment_union, subject: math, year: earlier, timing: full_year, unit: percent, dataset: "Assessment" }
   - { id: discipline,         heading: doing, label: "Sent home or out of class for discipline", source: not_loaded, dataset: "Exclusionary Discipline", unit: rate }
   - { id: student_supports,   heading: help, label: "Pupils who get extra help", source: not_loaded, dataset: "Student Characteristics", unit: rate }
   - { id: mental_health,      heading: help, label: "Help with mental health", source: state_does_not_publish, unit: rate }
