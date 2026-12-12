@@ -1,6 +1,6 @@
 # LTWADM two ways: as AOE computed it, and as the statute says
 
-Status: ready for owner approval (James Nadeau), 2026-12-12. Builder check done; owner chose defaults.
+Status: approved by owner (James Nadeau), 2026-12-12.
 Branch: `model/ltwadm-two-method` (worktree `/workspace/scratch/wt-ltwadm`).
 
 ## Why
