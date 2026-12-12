@@ -1,0 +1,100 @@
+---
+import Base from '../../layouts/Base.astro';
+import GlossaryLink from '../../components/GlossaryLink.astro';
+import LtwadmTable from '../../components/LtwadmTable.astro';
+import data from '../../generated/ltwadm-correction.json';
+import type { LtwadmCorrection } from '../../../../tools/src/ltwadm-correction.ts';
+
+const d = data as unknown as LtwadmCorrection;
+const s = d.statewide;
+const PRESS = 'https://education.vermont.gov/press-release/secretary-saunders-issues-statement-ltwadm-calculation-error';
+const count = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const withFigure = d.towns.filter((t) => t.change !== null).length;
+---
+
+<Base
+  title="The FY2026 pupil-count mistake | Vermont School Budgets"
+  description="In FY2026 the State counted poor and English learner students for one year. The law says to average two years. Here is what that may have meant for each town's tax rate."
+>
+  <h1>The FY2026 pupil-count mistake</h1>
+
+  <p>
+    The State sets each town's school tax rate from a count of students. That count is called LTWADM. It is
+    <GlossaryLink term="weightedCount">the weighted student count</GlossaryLink> the State uses to set tax
+    rates. Some students count extra: students from low-income families and students who are learning
+    English.
+  </p>
+
+  <h2>What happened</h2>
+  <p>
+    The law says to average two years of those extra counts. For FY2026, the Agency of Education (AOE) used
+    only one year. AOE has said so in a
+    <a href={PRESS} rel="noopener">press release from Secretary Saunders</a>. We did not find the mistake. We
+    took it from AOE's own statement.
+  </p>
+
+  <h2>What we did</h2>
+  <p>
+    We worked out FY2026 two ways. The first way is how AOE did it, with one year of counts. We checked that
+    we get the same count AOE published for each district. The second way uses the two-year average. Then we
+    ran each town's tax rate both ways. Everything else stayed as it was: the yield, the statewide
+    adjustment, each district's education spending, the town's common level of appraisal, and the Act 84
+    changes.
+  </p>
+  <p>
+    The table below shows the raw change. It does not say who was right or what anyone owes. A rate
+    <strong>may have</strong> been higher or lower. We use "may have" because only AOE can say what it
+    will do about it.
+  </p>
+  {
+    s.pct_change !== null && s.two_year !== null ? (
+      <p>
+        Across the whole state, the count was {count(s.published)}. With the two-year average it would have
+        been {count(s.two_year)}. That is a change of {s.pct_change.toFixed(2).replace('-', '−')}%. We show each
+        district's change beside the state's, so you can see who moved more than the state did.
+      </p>
+    ) : (
+      <p>
+        We can't work out the state's total with the two-year average yet. We could not check
+        {s.unmatched.length === 1 ? ' one district' : ` ${s.unmatched.length} districts`}. So the
+        comparison with the state isn't available.
+      </p>
+    )
+  }
+
+  <h2>What this leaves out</h2>
+  <ul>
+    <li>
+      <strong>The Education Fund.</strong> With the two-year average, the same rates would not raise the
+      same amount of money. We did not re-balance the fund. The yield was set by the Legislature before this
+      came up, so we left it alone.
+    </li>
+    <li>
+      <strong>Income-based rates.</strong> Some households pay by income, not by the value of the home. We
+      show only the rate on home value.
+    </li>
+    <li>
+      <strong>AOE's own figures.</strong> AOE has said it will share its own detailed analysis. When it does, we
+      will add it in the last column and link to it.
+    </li>
+    <li>
+      <strong>Unorganized towns and gores.</strong> The law counts these on one year of students. They have
+      no figure here.
+    </li>
+  </ul>
+
+  <h2>Other years</h2>
+  <p>
+    <strong>FY2025:</strong> {d.blocked_reason_2025}
+  </p>
+  <p><strong>FY2027:</strong> Coming later.</p>
+
+  <h2>FY2026, town by town</h2>
+  <p>
+    {withFigure} towns have a figure. Rates are in dollars per $100 of assessed value, which is the value your
+    town lists for your home. "Per $100,000" scales the same change to a $100,000 home. A plus means the rate
+    would have been higher with the two-year average. A minus means lower. With JavaScript on, you can click a
+    column name to sort the towns by it.
+  </p>
+  <LtwadmTable />
+</Base>

@@ -1,6 +1,7 @@
 ---
 import { DEFAULT_YEAR, myHref } from '../../lib/years.ts';
 import Base from '../../layouts/Base.astro';
+import LtwadmLine from '../../components/LtwadmLine.astro';
 import registry from '../../generated/registry.json';
 import subgroups from '../../generated/adm-subgroups.json';
 import { isOutOfState, slugTail, titleCase } from '../../lib/display';
@@ -192,6 +193,8 @@ const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
       </>
     )
   }
+
+  <LtwadmLine town={town.slug} />
 
   <h2>Homestead tax rate</h2>
   <div class="notice blocking">

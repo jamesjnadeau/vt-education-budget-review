@@ -1,0 +1,132 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, readFileSync } from 'node:fs';
+import type { DistrictCopy, TownCopy } from './ltwadm-copy.ts';
+import { centsPer100, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
+
+type TownCorrection = TownCopy & { entity: string };
+type DistrictCorrection = DistrictCopy & { entity: string };
+interface LtwadmCorrection {
+  statewide: { pct_change: number | null };
+  towns: TownCorrection[];
+  districts: DistrictCorrection[];
+}
+
+const STATE = -0.2332494319047449;
+
+function town(over: Partial<TownCorrection>): TownCorrection {
+  return { entity: 'town/x', change: 0, rebuild_gap: 0, rebuild_off: false, ...over };
+}
+
+function district(over: Partial<DistrictCorrection>): DistrictCorrection {
+  return { entity: 'ud/x', pct_change: 0, reason: null, ...over };
+}
+
+const pownal = town({ entity: 'town/pownal', change: 0.018521971194449982 });
+const bristol = town({ entity: 'town/bristol', change: -0.002476760758469476 });
+const addison = district({ entity: 'ud/addison-central-55', pct_change: -4.854184893554967 });
+
+describe('centsPer100', () => {
+  it('turns dollars per $100 into cents with one decimal', () => {
+    expect(centsPer100(0.018521971194449982)).toBe('1.9');
+    expect(centsPer100(-0.002476760758469476)).toBe('0.2');
+  });
+});
+
+describe('townLine', () => {
+  it('Pownal: names FY2026, says may have, and gives 1.9 cents per $100', () => {
+    const s = townLine(pownal, STATE)!;
+    expect(s).toContain('FY2026');
+    expect(s).toContain('may have');
+    expect(s).toContain('about 1.9 cents per $100');
+    expect(s).toContain('higher');
+    expect(s).not.toMatch(/https?:|<a /);
+  });
+
+  it('Bristol: says the rate would have been lower', () => {
+    const s = townLine(bristol, STATE)!;
+    expect(s).toContain('lower');
+    expect(s).toContain('about 0.2 cents per $100');
+  });
+
+  it('a town with no figure returns null', () => {
+    expect(townLine(town({ change: null }), STATE)).toBeNull();
+  });
+
+  it('a change under a twentieth of a cent says about the same', () => {
+    const s = townLine(town({ change: 0.0003 }), STATE)!;
+    expect(s).toContain('about the same');
+    expect(s).not.toContain('0.0 cents');
+  });
+
+  it('never says overcharged', () => {
+    expect(townLine(pownal, STATE)!.toLowerCase()).not.toContain('overcharg');
+  });
+});
+
+describe('districtComparison', () => {
+  it('Addison Central: went down more than the state', () => {
+    const s = districtComparison(addison, STATE);
+    expect(s).toMatch(/gone down 4\.85%.*more than the state's 0\.23%/);
+  });
+
+  it('down less than the state', () => {
+    expect(districtComparison(district({ pct_change: -0.1 }), STATE)).toMatch(/gone down 0\.10%.*less than the state's 0\.23%/);
+  });
+
+  it('up while the state goes down', () => {
+    expect(districtComparison(district({ pct_change: 1.2 }), STATE)).toMatch(/gone up 1\.20%.*state's would have gone down 0\.23%/);
+  });
+
+  it('same figure as the state', () => {
+    expect(districtComparison(district({ pct_change: -0.23 }), STATE)).toContain('about the same as the state');
+  });
+
+  it('null statewide: says the comparison is not available, never 0', () => {
+    const s = districtComparison(addison, null);
+    expect(s).toContain("can't compare");
+    expect(s).toContain('4.85%');
+    expect(s).not.toContain('0.00');
+  });
+
+  it('district with no figure says so and gives the reason', () => {
+    const s = districtComparison(district({ pct_change: null, reason: 'Our rebuild is off.' }), STATE);
+    expect(s).toContain("can't check");
+    expect(s).toContain('Our rebuild is off.');
+  });
+});
+
+describe('rateFlag', () => {
+  it('flags only rows where the rebuild is off, naming the gap', () => {
+    expect(rateFlag(town({ rebuild_off: false }))).toBeNull();
+    const s = rateFlag(town({ rebuild_off: true, rebuild_gap: 0.0013 }))!;
+    expect(s).toContain('off by $0.0013 per $100');
+    expect(s).toContain('change is still shown');
+  });
+});
+
+describe('districtRateRange', () => {
+  it('gives the low and high town change, in cents', () => {
+    const s = districtRateRange([bristol, pownal])!;
+    expect(s).toContain('may have');
+    expect(s).toContain('0.2 cents lower');
+    expect(s).toContain('1.9 cents higher');
+  });
+  it('is null when no town has a figure', () => {
+    expect(districtRateRange([town({ change: null })])).toBeNull();
+  });
+});
+
+const file = new URL('../generated/ltwadm-correction.json', import.meta.url);
+describe.skipIf(!existsSync(file))('pins against the generated data', () => {
+  const data = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null) as LtwadmCorrection;
+  it('Pownal, Bristol and Addison Central reproduce the brief', () => {
+    const p = data.towns.find((t) => t.entity === 'town/pownal')!;
+    const b = data.towns.find((t) => t.entity === 'town/bristol')!;
+    const a = data.districts.find((d) => d.entity === 'ud/addison-central-55')!;
+    expect(p.change!).toBeCloseTo(0.01852, 5);
+    expect(townLine(p, data.statewide.pct_change!)).toContain('about 1.9 cents per $100');
+    expect(b.change!).toBeLessThan(0);
+    expect(a.pct_change!).toBeCloseTo(-4.85, 2);
+    expect(data.statewide.pct_change!).toBeCloseTo(-0.23, 2);
+  });
+});

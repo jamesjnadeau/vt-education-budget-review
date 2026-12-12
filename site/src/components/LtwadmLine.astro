@@ -1,0 +1,62 @@
+---
+/**
+ * One line on a town or SU page about the FY2026 pupil-count mistake. Renders
+ * nothing when there is no figure. Give it a town slug or an SU slug.
+ */
+import registry from '../generated/registry.json';
+import data from '../generated/ltwadm-correction.json';
+import type { LtwadmCorrection } from '../../../tools/src/ltwadm-correction.ts';
+import { entityLabel } from '../lib/display';
+import { districtComparison, districtRateRange, townLine } from '../lib/ltwadm-copy.ts';
+
+interface Props {
+  town?: string;
+  su?: string;
+}
+const { town, su } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = data as unknown as LtwadmCorrection;
+const entities = registry.entities as { slug: string; name: string }[];
+const href = `${base}/ltwadm-error/`;
+
+const found = town ? d.towns.find((t) => t.entity === town) : undefined;
+const townText = found ? townLine(found, d.statewide.pct_change) : null;
+
+const suRows = su
+  ? [...new Set(d.towns.filter((t) => t.su === su && t.change !== null).map((t) => t.districts[0]))]
+      .filter((slug): slug is string => !!slug)
+      .map((slug) => ({
+        name: entityLabel(slug, entities),
+        count: districtComparison(d.districts.find((x) => x.entity === slug)!, d.statewide.pct_change),
+        range: districtRateRange(d.towns.filter((t) => t.districts[0] === slug)),
+      }))
+      .filter((r) => r.range !== null)
+      .sort((a, b) => a.name.localeCompare(b.name))
+  : [];
+---
+
+{
+  townText && (
+    <p class="ltw-line">
+      {townText} <a href={href}>What happened</a>
+    </p>
+  )
+}
+{
+  suRows.length > 0 && (
+    <>
+      <h2>The FY2026 pupil-count mistake</h2>
+      <p>
+        In FY2026, the State used one year of pupil counts where the law says to average two.{' '}
+        <a href={href}>What happened</a>
+      </p>
+      <ul>
+        {suRows.map((r) => (
+          <li>
+            <strong>{r.name}.</strong> {r.range} {r.count}
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
