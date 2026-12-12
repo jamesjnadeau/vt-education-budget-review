@@ -121,7 +121,14 @@ export interface TownCorrection {
 export interface LtwadmCorrection {
   generated: string;
   fiscal_year: 2026;
-  statewide: { published: number; two_year: number; pct_change: number };
+  statewide: {
+    published: number;
+    /** Null when any district fails its gate: a total over a subset would be a different quantity. */
+    two_year: number | null;
+    pct_change: number | null;
+    /** Entities that failed the gate; empty when every district matches. */
+    unmatched: string[];
+  };
   districts: DistrictCorrection[];
   towns: TownCorrection[];
   years: { 2025: 'blocked'; 2027: 'not_shown' };
@@ -298,11 +305,17 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
   }
 
   const published = r2(publishedTotal);
-  const two = r2(twoYearTotal);
+  const unmatched = districts.filter((d) => d.gate !== 'match' || d.ltwadm_two_year === null).map((d) => d.entity);
+  const two = unmatched.length === 0 ? r2(twoYearTotal) : null;
   return {
     generated: inp.generated,
     fiscal_year: 2026,
-    statewide: { published, two_year: two, pct_change: ((two - published) / published) * 100 },
+    statewide: {
+      published,
+      two_year: two,
+      pct_change: two === null ? null : ((two - published) / published) * 100,
+      unmatched,
+    },
     districts,
     towns,
     years: { 2025: 'blocked', 2027: 'not_shown' },

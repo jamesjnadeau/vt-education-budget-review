@@ -155,5 +155,20 @@ describe('FY2026 rates both ways', () => {
     expect(result.districts).toHaveLength(122);
     expect(result.districts.every((d) => d.gate === 'match')).toBe(true);
     expect(result.years).toEqual({ 2025: 'blocked', 2027: 'not_shown' });
+    expect(result.statewide.unmatched).toEqual([]);
+  });
+
+  it('statewide two-year and pct are null when any district fails its gate, and unmatched names it', () => {
+    const w26 = inputs.weighting26;
+    const target = w26.districts.find((d) => d.aoe_org_id === 'U061')!;
+    const broken = {
+      ...w26,
+      districts: w26.districts.map((d) => (d === target ? { ...d, ltwadm_published: d.ltwadm_published + 5 } : d)),
+    };
+    const r = buildLtwadmCorrection({ ...inputs, weighting26: broken });
+    expect(r.statewide.two_year).toBeNull();
+    expect(r.statewide.pct_change).toBeNull();
+    expect(r.statewide.unmatched).toEqual([target.entity]);
+    expect(r.statewide.published).toBeCloseTo(142564.12 + 5, 2);
   });
 });
