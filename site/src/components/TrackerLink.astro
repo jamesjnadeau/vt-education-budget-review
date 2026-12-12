@@ -1,21 +1,29 @@
 ---
 /**
- * The "see how this group is doing" link on a group's page. It sits to the right of the group's
+ * The "see how this group is doing" link on a group's page (the same card also links to the compare page, via props). It sits to the right of the group's
  * heading and shares JourneyNext's look (solid accent card, gold edge, small lead-in over a larger
  * label, arrow), but is smaller, because it sits beside a heading and is not the only way forward.
  * On a narrow screen it drops below the heading.
  */
 interface Props {
   href: string;
+  eyebrow?: string;
+  label?: string;
+  hint?: string;
 }
 
-const { href } = Astro.props;
+const {
+  href,
+  eyebrow = 'Group tracker',
+  label = 'See how this group is doing',
+  hint = 'Who is on it, when it meets, and what it has done.',
+} = Astro.props;
 ---
 
 <a class="tracker-link" {href}>
-  <span class="tracker-link-eyebrow">Group tracker</span>
-  <span class="tracker-link-dest">See how this group is doing</span>
-  <span class="tracker-link-hint">Who is on it, when it meets, and what it has done.</span>
+  <span class="tracker-link-eyebrow">{eyebrow}</span>
+  <span class="tracker-link-dest">{label}</span>
+  <span class="tracker-link-hint">{hint}</span>
   <span class="tracker-link-arrow" aria-hidden="true">→</span>
 </a>
 
