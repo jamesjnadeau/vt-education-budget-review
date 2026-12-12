@@ -82,6 +82,16 @@ export const UNORGANIZED_TOWNS: readonly string[] = [
 /** A rebuilt town rate this far (or further) from the published one is flagged. */
 export const REBUILD_GAP_TOLERANCE = 0.0001;
 
+/**
+ * "$0.0244 per $100", with a real minus; when the gap rounds to $0.0000 or $0.0001 it is "less than $0.0002 per
+ * $100", not a figure the Tax Department's own rounding could produce. Same words as rateFlag on the site.
+ */
+export function gapPhrase(billedGap: number): string {
+  const abs = Math.abs(billedGap).toFixed(4);
+  if (abs === '0.0000' || abs === '0.0001') return 'less than $0.0002 per $100';
+  return `${billedGap < 0 ? '−' : ''}$${abs} per $100`;
+}
+
 export const OVER_LINE_CAVEAT =
   'Our rebuild of this rate is off, and this district is over the spending line, so this change may be too big or too small.';
 
@@ -336,7 +346,7 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
     out.change = out.billed_two_year - billedA;
     out.change_per_100k = out.change * 1000;
     if (out.rebuild_off) {
-      out.reason = `Our rebuild of the published rate is off by ${out.rebuild_gap.toFixed(4)}; the change is still shown.`;
+      out.reason = `Our rebuild of this town's published rate is off by ${gapPhrase(out.billed_gap)}; the change is still shown.`;
     }
   }
 

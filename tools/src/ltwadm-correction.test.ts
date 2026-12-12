@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { loadWeighting } from './aoe/weighting/record.ts';
 import {
   buildLtwadmCorrection,
+  gapPhrase,
   TAX_NAME_ALIASES,
   taxRowFor,
   UNORGANIZED_TOWNS,
@@ -134,6 +135,26 @@ describe('FY2026 rates both ways', () => {
     expect(h.change).not.toBeNull();
     expect(h.rebuild_gap).not.toBeNull();
     expect(h.reason).toMatch(/off by/);
+  });
+
+  it('a flagged town\'s reason prints billed_gap, not rebuild_gap: Canaan says $0.0244, never 0.0300', () => {
+    const c = town('Canaan');
+    expect(c.reason).toContain('$0.0244 per $100');
+    expect(c.reason).not.toContain('0.0300');
+    for (const t of withFigure.filter((x) => x.rebuild_off)) {
+      expect(t.reason, t.entity).toContain(gapPhrase(t.billed_gap as number));
+    }
+  });
+
+  it('gapPhrase: signed 4-place dollars, or "less than $0.0002" when it would round to 0.0000 or 0.0001', () => {
+    expect(gapPhrase(0.0244)).toBe('$0.0244 per $100');
+    expect(gapPhrase(-0.0013)).toBe('−$0.0013 per $100');
+    expect(gapPhrase(-0.0001)).toBe('less than $0.0002 per $100');
+    expect(gapPhrase(0.00004)).toBe('less than $0.0002 per $100');
+    expect(gapPhrase(-0.00014)).toBe('less than $0.0002 per $100');
+    expect(gapPhrase(0.0002)).toBe('$0.0002 per $100');
+    const tiny = withFigure.filter((t) => t.rebuild_off && ['0.0000', '0.0001'].includes(Math.abs(t.billed_gap as number).toFixed(4)));
+    for (const t of tiny) expect(t.reason, t.entity).toContain('less than $0.0002 per $100');
   });
 
   it('a missing blend-weight row gives Pownal no figure and a reason', () => {

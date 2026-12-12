@@ -93,8 +93,12 @@ export function districtComparison(d: DistrictCopy, statewidePct: number | null)
 /** A short flag for a row whose rebuild of the published rate is off, else null. */
 export function rateFlag(t: TownCopy): string | null {
   if (!t.rebuild_off || t.billed_gap === null) return null;
-  const gap = `${t.billed_gap < 0 ? '−' : ''}$${Math.abs(t.billed_gap).toFixed(4)}`;
-  return `Our rebuild of this town's published rate is off by ${gap} per $100. The change is still shown.`;
+  const abs = Math.abs(t.billed_gap).toFixed(4);
+  const gap =
+    abs === '0.0000' || abs === '0.0001'
+      ? 'less than $0.0002 per $100'
+      : `${t.billed_gap < 0 ? '−' : ''}$${abs} per $100`;
+  return `Our rebuild of this town's published rate is off by ${gap}. The change is still shown.`;
 }
 
 /** The spread of town changes in one district, or null when no town has a figure. */

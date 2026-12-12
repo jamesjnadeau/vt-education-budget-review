@@ -112,6 +112,15 @@ describe('rateFlag', () => {
     expect(s).toContain('off by $0.0013 per $100');
     expect(s).toContain('change is still shown');
   });
+
+  it('a gap that rounds to $0.0000 or $0.0001 says "less than $0.0002 per $100", never a minus one', () => {
+    for (const g of [-0.0001, 0.0001, 0.00004, -0.00012]) {
+      const s = rateFlag(town({ rebuild_off: true, billed_gap: g }))!;
+      expect(s, String(g)).toContain('off by less than $0.0002 per $100');
+      expect(s).not.toContain('−$0.0001');
+    }
+    expect(rateFlag(town({ rebuild_off: true, billed_gap: -0.0013 }))).toContain('off by −$0.0013 per $100');
+  });
 });
 
 describe('NO_FIGURE_NOTE', () => {
