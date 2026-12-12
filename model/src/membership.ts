@@ -51,6 +51,7 @@
  * the answer genuinely is not known.
  */
 
+import { demographicCounts, type DemographicCountMethod } from './demographic-counts.ts';
 import { applyWeight, greaterOf, input, mean, parameterNode, quotient, sum, type InputEstimate } from './node.ts';
 import type { CalcNode, EngineContext } from './types.ts';
 
@@ -63,6 +64,13 @@ export interface AdmYear {
   readonly grades_9_through_12: number | null;
   /** Bands whose count is an estimate rather than a reported figure, with how it was worked out. */
   readonly estimates?: Readonly<Partial<Record<Band, string | InputEstimate>>>;
+  /**
+   * Poverty and English learner counts for this year. When any year carries
+   * one, `computeWeightedMembership` takes the counts from these (see
+   * `demographic_count_method`) instead of the top-level single values.
+   */
+  readonly poverty_185_fpl?: number | null;
+  readonly english_learners?: number | null;
 }
 
 export interface SmallSchool {
@@ -79,6 +87,12 @@ export interface MembershipInput {
   readonly state_placed_fte: number | null;
   readonly poverty_185_fpl: number | null;
   readonly english_learners: number | null;
+  /**
+   * How per-year poverty and EL counts (on `adm_years`) become the count that is
+   * weighted: the statutory two-year average or AOE's newest-year-only practice.
+   * Ignored when no year carries counts. Default 'two_year'.
+   */
+  readonly demographic_count_method?: DemographicCountMethod;
   /** § 4010(b)(2): persons per square mile within the district's boundaries. */
   readonly persons_per_square_mile: number | null;
   /** Counts that are stand-ins or suggestions, not reported figures, with how each was worked out. */
@@ -254,17 +268,32 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   // Everything else § 4010(d) adds: poverty, English learner, sparsity, small school.
   const demographicWeightIncrements: CalcNode[] = [];
 
+  const perYearCounts = data.adm_years.some((y) => y.poverty_185_fpl !== undefined || y.english_learners !== undefined);
+  const counts = perYearCounts
+    ? demographicCounts(
+        ctx,
+        data.adm_years.map((y) => ({
+          fiscal_year: y.fiscal_year,
+          poverty_185_fpl: y.poverty_185_fpl ?? null,
+          english_learners: y.english_learners ?? null,
+        })),
+        data.demographic_count_method ?? 'two_year',
+        data.source,
+      )
+    : null;
+
   demographicWeightIncrements.push(
     applyWeight(
       ctx,
       'Additional weighting for pupils at or below 185 percent of the federal poverty level',
-      input(
-        ctx,
-        'Pupils whose family is at or below 185 percent of FPL',
-        data.poverty_185_fpl,
-        'pupils',
-        { source: data.source, estimate: data.estimates?.poverty_185_fpl },
-      ),
+      counts?.poverty ??
+        input(
+          ctx,
+          'Pupils whose family is at or below 185 percent of FPL',
+          data.poverty_185_fpl,
+          'pupils',
+          { source: data.source, estimate: data.estimates?.poverty_185_fpl },
+        ),
       'weights.poverty_185_fpl',
       'pupils',
     ),
@@ -274,10 +303,11 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
     applyWeight(
       ctx,
       'Additional weighting for English learner pupils',
-      input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
-        source: data.source,
-        estimate: data.estimates?.english_learners,
-      }),
+      counts?.englishLearners ??
+        input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
+          source: data.source,
+          estimate: data.estimates?.english_learners,
+        }),
       'weights.english_learner',
       'pupils',
     ),

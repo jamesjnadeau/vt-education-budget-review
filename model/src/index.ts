@@ -15,6 +15,7 @@
 export * from './types.ts';
 export * from './node.ts';
 export * from './membership.ts';
+export * from './demographic-counts.ts';
 export * from './tax.ts';
 export * from './foundation.ts';
 export * from './scenario.ts';
