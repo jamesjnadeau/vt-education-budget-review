@@ -1,6 +1,6 @@
 # LTWADM two ways: as AOE computed it, and as the statute says
 
-Status: draft for owner review (James Nadeau), 2026-12-12.
+Status: ready for owner approval (James Nadeau), 2026-12-12. Builder check done; owner chose defaults.
 Branch: `model/ltwadm-two-method` (worktree `/workspace/scratch/wt-ltwadm`).
 
 ## Why
@@ -261,9 +261,21 @@ What "rebuild" takes as input is Open question 1.
 | Show change per $100,000 of home value | my call |
 | 0.01-pupil reproduction gate | my call |
 
-## Open questions for the owner (from the builder check, 2026-12-12)
+## Owner's decisions on the builder-check questions (2026-12-12)
 
-Each has a recommended default, marked; nothing is built on it until answered.
+The owner answered "defaults" to all three below. So:
+
+1. The engine takes LT ADM and the grade, sparsity and small-school amounts as AOE
+   published them, and computes poverty and EL both ways from the counts. The 0.01-pupil
+   gate checks that we read AOE's file correctly.
+2. For towns in two districts, the blend weights stay at AOE's published values, both
+   district rates are recomputed, and the page says so for those towns.
+3. The change column shows the raw change, with a comparison against the statewide shift
+   right beside it.
+
+The original questions and options are kept below for the record.
+
+## The questions as asked
 
 1. **What "rebuild" starts from.** There is no raw FY25/FY26 ADM by grade band on file
    (`warehouse/aoe-adm` stops at ADM-24). The FY26 summary gives two-year-average band
@@ -286,7 +298,9 @@ Each has a recommended default, marked; nothing is built on it until answered.
    - Show no figure for those towns.
 3. **What the "change" column means.** With the yield held, the statewide pupil count drops
    0.23 %, which nudges almost every rate up; real redistribution between districts sits on
-   top of that (district LTWADM changes range from −7.5 % to +33 %).
+   top of that. (The per-district size of the changes is not yet computed reliably: two
+   quick scripts gave inconsistent ranges. The importer's output is the first trusted
+   figure, and its sum must equal the statewide −332.6.)
    - **(default) Show both:** the raw change, and the change compared with the statewide
      shift ("more or less than the state as a whole"), with the headline sentence using the
      raw change and the comparison right beside it.
