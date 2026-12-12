@@ -1,0 +1,65 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * Build-text checks on the built LTWADM page and the lines on SU and town pages.
+ * Skipped when the site has not been built. Astro drops the whitespace between a
+ * word and an inline tag that starts the next source line, which glues words
+ * together ("It isthe weighted").
+ */
+const dist = new URL('../../dist/', import.meta.url);
+const page = new URL('ltwadm-error/index.html', dist);
+const built = existsSync(page);
+
+function mainOf(html: string): string {
+  const m = /<main[\s\S]*?<\/main>/.exec(html);
+  return (m ? m[0] : html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+}
+
+/** Every place a letter or digit touches an inline tag with no space between them, outside tag text. */
+export function gluedWords(html: string): string[] {
+  const out: string[] = [];
+  const open = /([A-Za-z0-9])<(a|strong|em)\b/g;
+  const close = /<\/(a|strong|em)>([A-Za-z0-9])/g;
+  for (const re of [open, close]) {
+    for (const m of html.matchAll(re)) out.push(html.slice(Math.max(0, m.index! - 20), m.index! + 60));
+  }
+  return out;
+}
+
+describe('gluedWords', () => {
+  it('finds a word glued to the start or end of an inline tag, and nothing else', () => {
+    expect(gluedWords('It is<a href="x">the</a> word')).toHaveLength(1);
+    expect(gluedWords('A rate<strong>may</strong> be')).toHaveLength(1);
+    expect(gluedWords('<a href="x">the</a>word')).toHaveLength(1);
+    expect(gluedWords('It is <a href="x">the</a>. Then <strong>may</strong>, ok')).toHaveLength(0);
+  });
+});
+
+describe.skipIf(!built)('built FY2026 page text', () => {
+  it('has no word glued to a link or bold text', () => {
+    expect(gluedWords(mainOf(readFileSync(page, 'utf8')))).toEqual([]);
+  });
+
+  it('SU and town pages with the LTWADM line have no glued words in it', () => {
+    const files: URL[] = [];
+    for (const dir of ['su', 'town']) {
+      const root = new URL(`${dir}/`, dist);
+      if (!existsSync(root)) continue;
+      for (const d of readdirSync(root)) files.push(new URL(`${d}/index.html`, root));
+    }
+    let checked = 0;
+    for (const f of files) {
+      if (!existsSync(f)) continue;
+      const html = readFileSync(f, 'utf8');
+      const i = html.indexOf('pupil-count mistake');
+      const j = html.indexOf('What happened');
+      if (i < 0 && j < 0) continue;
+      const m = /<(p class="ltw-line"|h2)[^>]*>[\s\S]*?<\/ul>|<p class="ltw-line">[\s\S]*?<\/p>/.exec(html.slice(Math.max(0, (i >= 0 ? i : j) - 80)));
+      if (!m) continue;
+      checked++;
+      expect(gluedWords(m[0]), f.pathname).toEqual([]);
+    }
+    expect(checked).toBeGreaterThan(100);
+  });
+});
