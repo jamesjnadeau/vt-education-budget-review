@@ -56,7 +56,19 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
       The Act 84 changes: a 2024 law that gives some districts a lower rate for a few years while the new
       student weights phase in.
     </li>
+    <li>
+      The spending line: districts that spend more per student than this pay extra tax on the amount over
+      it.{
+        d.excess_spending_threshold !== null && (
+          <> For FY2026 the line is ${Math.round(d.excess_spending_threshold).toLocaleString('en-US')} per student.</>
+        )
+      }
+    </li>
   </ul>
+  <p>
+    A district over the spending line sees bigger changes. The extra tax on the amount over the line moves
+    along with its count. Where the two-year count would move a district across the line, the table says so.
+  </p>
   <p>
     The table below shows the raw change. It does not say who was right or what anyone owes. A rate{' '}
     <strong>may have</strong> been higher or lower. We use "may have" because only AOE can say what it

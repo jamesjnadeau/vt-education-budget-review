@@ -8,7 +8,7 @@ import registry from '../generated/registry.json';
 import data from '../generated/ltwadm-correction.json';
 import type { LtwadmCorrection, TownCorrection } from '../../../tools/src/ltwadm-correction.ts';
 import { entityLabel, slugTail } from '../lib/display';
-import { NO_FIGURE_NOTE, countCell, displayRates, districtComparison, rateFlag } from '../lib/ltwadm-copy.ts';
+import { NO_FIGURE_NOTE, countCell, displayRates, districtComparison, rateFlag, spendingLineNote } from '../lib/ltwadm-copy.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = data as unknown as LtwadmCorrection;
@@ -79,6 +79,7 @@ const groups = suSlugs.map((su) => {
                       <span class="muted">
                         {' '}
                         — {dist.towns.every((t) => t.change === null) ? NO_FIGURE_NOTE : dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
+                        {dist.info && spendingLineNote(dist.info) && <> {spendingLineNote(dist.info)}</>}
                       </span>
                     </th>
                   </tr>

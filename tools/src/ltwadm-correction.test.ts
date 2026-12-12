@@ -173,3 +173,63 @@ describe('FY2026 rates both ways', () => {
     expect(r.statewide.published).toBeCloseTo(142564.12 + 5, 2);
   });
 });
+
+const dist = (entity: string) => result.districts.find((d) => d.entity === entity)!;
+
+describe('the excess spending line, as administered and with the two-year count', () => {
+  const both = [
+    'town/canaan',
+    'town/thetford',
+    'town/jay',
+    'town/marlboro',
+    'ud/west-river-valley-union-education-district-a-72',
+    'ud/mountain-views',
+    'town/hartland',
+    'town/hartford',
+    'town/norwich',
+  ];
+  const intoLine = ['town/peacham', 'town/craftsbury', 'ud/windham-southeast-96'];
+  const outOfLine = ['ud/west-river-valley-union-education-district-b-72'];
+
+  it('reads the line from the parameter set: 1.18 x 13,497 = 15,926.46', () => {
+    expect(result.excess_spending_threshold).toBeCloseTo(15926.46, 2);
+  });
+
+  it('Thetford is over the line both ways', () => {
+    expect(dist('town/thetford').over_threshold_as_administered).toBe(true);
+    expect(dist('town/thetford').over_threshold_two_year).toBe(true);
+  });
+
+  it('Peacham, Craftsbury and Windham Southeast cross into it; West River B drops under it', () => {
+    for (const e of intoLine) {
+      expect(dist(e).over_threshold_as_administered, e).toBe(false);
+      expect(dist(e).over_threshold_two_year, e).toBe(true);
+    }
+    for (const e of outOfLine) {
+      expect(dist(e).over_threshold_as_administered, e).toBe(true);
+      expect(dist(e).over_threshold_two_year, e).toBe(false);
+    }
+  });
+
+  it('exactly 13 districts are over in either run: 9 both, 3 into, 1 out; the other 109 are never over', () => {
+    const over = result.districts.filter((d) => d.over_threshold_as_administered || d.over_threshold_two_year);
+    expect(over.map((d) => d.entity).sort()).toEqual([...both, ...intoLine, ...outOfLine].sort());
+    for (const e of both) {
+      expect(dist(e).over_threshold_as_administered, e).toBe(true);
+      expect(dist(e).over_threshold_two_year, e).toBe(true);
+    }
+  });
+
+  it('a district whose gate fails has no two-year answer, only the as-administered one', () => {
+    const w26 = inputs.weighting26;
+    const target = w26.districts.find((d) => d.aoe_org_id === 'U061')!;
+    const broken = {
+      ...w26,
+      districts: w26.districts.map((d) => (d === target ? { ...d, ltwadm_published: d.ltwadm_published + 5 } : d)),
+    };
+    const r = buildLtwadmCorrection({ ...inputs, weighting26: broken });
+    const d = r.districts.find((x) => x.entity === target.entity)!;
+    expect(d.over_threshold_two_year).toBeNull();
+    expect(typeof d.over_threshold_as_administered).toBe('boolean');
+  });
+});

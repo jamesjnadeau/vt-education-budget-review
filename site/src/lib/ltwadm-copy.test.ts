@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import type { DistrictCopy, TownCopy } from './ltwadm-copy.ts';
-import { LEAD, NO_FIGURE_NOTE, centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
+import { LEAD, NO_FIGURE_NOTE, spendingLineNote, centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
 
 type TownCorrection = TownCopy & { entity: string };
 type DistrictCorrection = DistrictCopy & { entity: string };
@@ -119,6 +119,21 @@ describe('NO_FIGURE_NOTE', () => {
     expect(NO_FIGURE_NOTE).toContain('AOE counts unorganized towns and gores on one year of students, not two');
     expect(NO_FIGURE_NOTE).toContain('guide');
     expect(NO_FIGURE_NOTE).not.toMatch(/the law/i);
+  });
+});
+
+describe('spendingLineNote', () => {
+  it('says gone over, dropped under, or nothing', () => {
+    expect(spendingLineNote(district({ over_threshold_as_administered: false, over_threshold_two_year: true }))).toBe(
+      'With the two-year count this district would have gone over the spending line.',
+    );
+    expect(spendingLineNote(district({ over_threshold_as_administered: true, over_threshold_two_year: false }))).toBe(
+      'With the two-year count this district would have dropped under the spending line.',
+    );
+    expect(spendingLineNote(district({ over_threshold_as_administered: true, over_threshold_two_year: true }))).toBeNull();
+    expect(spendingLineNote(district({ over_threshold_as_administered: false, over_threshold_two_year: false }))).toBeNull();
+    expect(spendingLineNote(district({ over_threshold_as_administered: true, over_threshold_two_year: null }))).toBeNull();
+    expect(spendingLineNote(district({}))).toBeNull();
   });
 });
 

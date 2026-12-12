@@ -9,6 +9,7 @@ import { join } from 'node:path';
 
 import {
   createContext,
+  excessSpending,
   input,
   parseParameterSet,
   perPupilEducationSpending,
@@ -89,6 +90,10 @@ export interface DistrictCorrection {
   pct_change: number | null;
   equalized_as_administered: number | null;
   equalized_two_year: number | null;
+  /** Spending per weighted student is over the excess spending line, with AOE's one-year count. Null when no answer. */
+  over_threshold_as_administered: boolean | null;
+  /** The same with the two-year count; null when the district has no two-year count. */
+  over_threshold_two_year: boolean | null;
   gate: 'match' | 'mismatch';
   reason: string | null;
 }
@@ -133,6 +138,8 @@ export interface LtwadmCorrection {
   towns: TownCorrection[];
   years: { 2025: 'blocked'; 2027: 'not_shown' };
   blocked_reason_2025: string;
+  /** The excess spending line for FY2026 in dollars per weighted student (ratio x statewide average), from the parameter set. */
+  excess_spending_threshold: number | null;
 }
 
 export interface EdspendInput {
@@ -183,6 +190,19 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
   const edDistrict = new Map(edspend26.districts.map((d) => [d.aoe_org_id, d]));
   const ctx = createContext(parameters26);
 
+  /** Whether spending per weighted student is over the excess spending line, by the engine's own rule. */
+  const overLine = (spending: number, l: number): boolean | null => {
+    const src = 'warehouse/aoe-edspend/fy2026.yaml';
+    const spend = input(ctx, 'Education spending', spending, 'usd', { source: src });
+    const m = input(ctx, 'Weighted long-term membership', l, 'pupils', { source: src });
+    const excess = excessSpending(ctx, perPupilEducationSpending(ctx, spend, m), base).value;
+    return excess === null ? null : excess > 0;
+  };
+  /** The line itself, in dollars per weighted student; null in a year the penalty is suspended. */
+  const ratio = parameters26.parameters.get('tax.excess_spending_threshold_ratio')?.value;
+  const suspended = parameters26.parameters.get('tax.excess_spending_suspended')?.value === true;
+  const excessThreshold = typeof ratio === 'number' && !suspended ? ratio * base : null;
+
   const equalized = (spending: number, l: number, orgId: string): number | null => {
     const src = 'warehouse/aoe-edspend/fy2026.yaml';
     const spend = input(ctx, 'Education spending', spending, 'usd', { source: src });
@@ -220,6 +240,8 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
       pct_change: two === null ? null : ((two - d.ltwadm_published) / d.ltwadm_published) * 100,
       equalized_as_administered: equalized(ed.education_spending, d.ltwadm_published, d.aoe_org_id),
       equalized_two_year: two === null ? null : equalized(ed.education_spending, two, d.aoe_org_id),
+      over_threshold_as_administered: overLine(ed.education_spending, d.ltwadm_published),
+      over_threshold_two_year: two === null ? null : overLine(ed.education_spending, two),
       gate: gate.gate,
       reason:
         gate.gate === 'match'
@@ -321,6 +343,7 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
     towns,
     years: { 2025: 'blocked', 2027: 'not_shown' },
     blocked_reason_2025: BLOCKED_2025,
+    excess_spending_threshold: excessThreshold,
   };
 }
 

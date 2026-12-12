@@ -7,7 +7,7 @@ import registry from '../generated/registry.json';
 import data from '../generated/ltwadm-correction.json';
 import type { LtwadmCorrection } from '../../../tools/src/ltwadm-correction.ts';
 import { entityLabel } from '../lib/display';
-import { LEAD, districtComparison, districtRateRange, townLine } from '../lib/ltwadm-copy.ts';
+import { LEAD, districtComparison, districtRateRange, spendingLineNote, townLine } from '../lib/ltwadm-copy.ts';
 
 interface Props {
   town?: string;
@@ -22,12 +22,13 @@ const href = `${base}/ltwadm-error/`;
 const found = town ? d.towns.find((t) => t.entity === town) : undefined;
 const townText = found ? townLine(found, d.statewide.pct_change) : null;
 
+const dist = (slug: string) => d.districts.find((x) => x.entity === slug)!;
 const suRows = su
   ? [...new Set(d.towns.filter((t) => t.su === su && t.change !== null).map((t) => t.districts[0]))]
       .filter((slug): slug is string => !!slug)
       .map((slug) => ({
         name: entityLabel(slug, entities),
-        count: districtComparison(d.districts.find((x) => x.entity === slug)!, d.statewide.pct_change),
+        count: [districtComparison(dist(slug), d.statewide.pct_change), spendingLineNote(dist(slug))].filter(Boolean).join(' '),
         range: districtRateRange(d.towns.filter((t) => t.districts[0] === slug)),
       }))
       .filter((r) => r.range !== null)

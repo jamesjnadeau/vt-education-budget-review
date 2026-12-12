@@ -23,6 +23,20 @@ export interface TownCopy {
 export interface DistrictCopy {
   pct_change: number | null;
   reason: string | null;
+  over_threshold_as_administered?: boolean | null;
+  over_threshold_two_year?: boolean | null;
+}
+
+/**
+ * A short note for a district the two-year count moves across the excess spending line, else null.
+ * A district over the line both ways, or under it both ways, gets nothing.
+ */
+export function spendingLineNote(d: DistrictCopy): string | null {
+  const was = d.over_threshold_as_administered;
+  const now = d.over_threshold_two_year;
+  if (was === false && now === true) return 'With the two-year count this district would have gone over the spending line.';
+  if (was === true && now === false) return 'With the two-year count this district would have dropped under the spending line.';
+  return null;
 }
 
 /** Dollars per $100 to cents per $100, one decimal, no sign. */
