@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import type { DistrictCopy, TownCopy } from './ltwadm-copy.ts';
-import { centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
+import { LEAD, centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
 
 type TownCorrection = TownCopy & { entity: string };
 type DistrictCorrection = DistrictCopy & { entity: string };
@@ -60,6 +60,16 @@ describe('townLine', () => {
 
   it('never says overcharged', () => {
     expect(townLine(pownal, STATE)!.toLowerCase()).not.toContain('overcharg');
+  });
+
+  it('names both groups and says one year against two, never "pupil counts"', () => {
+    for (const s of [townLine(pownal, STATE)!, LEAD]) {
+      expect(s).toContain('low-income families');
+      expect(s).toContain('English learners');
+      expect(s).toContain('one year');
+      expect(s).toContain('average two years');
+      expect(s).not.toContain('pupil counts');
+    }
   });
 });
 

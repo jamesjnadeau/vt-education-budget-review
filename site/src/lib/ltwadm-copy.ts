@@ -34,11 +34,15 @@ function pct(n: number): string {
   return `${Math.abs(n).toFixed(2)}%`;
 }
 
+/** Plain statement of the error, said on town lines and SU lines. Names both groups; says one year, not two. */
+export const LEAD =
+  'In FY2026, the State used one year of counts of students from low-income families and English learners, where the law says to average two years.';
+
 /** The sentence for one town, or null when the town has no figure. It links nothing. */
 export function townLine(t: TownCopy, _statewidePct?: number | null): string | null {
   if (t.change === null) return null;
   const cents = centsPer100(t.change);
-  const lead = 'In FY2026, the State used one year of pupil counts where the law says to average two.';
+  const lead = LEAD;
   if (cents === '0.0') {
     return `${lead} With the average, this town's tax rate may have been about the same.`;
   }
