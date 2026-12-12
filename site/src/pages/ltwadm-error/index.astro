@@ -5,6 +5,8 @@ import LtwadmTable from '../../components/LtwadmTable.astro';
 import data from '../../generated/ltwadm-correction.json';
 import type { LtwadmCorrection } from '../../../../tools/src/ltwadm-correction.ts';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
 const d = data as unknown as LtwadmCorrection;
 const s = d.statewide;
 const PRESS = 'https://education.vermont.gov/press-release/secretary-saunders-issues-statement-ltwadm-calculation-error';
@@ -134,6 +136,9 @@ const checked =
     State's rate plus the change we worked out. A plus means the rate
     would have been higher with the two-year average. A minus means lower. With JavaScript on, you can click a
     column name to sort the towns by it.
+  </p>
+  <p class="ltw-download">
+    <a href={`${base}/ltwadm-error/fy2026-town-rates.csv`} download>Download this table as a spreadsheet file (CSV)</a>
   </p>
   <LtwadmTable />
 </Base>
