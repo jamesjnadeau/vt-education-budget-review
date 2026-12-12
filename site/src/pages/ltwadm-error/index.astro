@@ -12,19 +12,23 @@ const GUIDE =
   'https://education.vermont.gov/sites/aoe/files/documents/edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf';
 const count = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const withFigure = d.towns.filter((t) => t.change !== null).length;
+const checked =
+  s.unmatched.length === 0
+    ? 'We checked that we get the same count AOE published for each district.'
+    : `We could not match the count AOE published for ${s.unmatched.length === 1 ? 'one district' : `${s.unmatched.length} districts`}.`;
 ---
 
 <Base
   title="The FY2026 pupil-count mistake | Vermont School Budgets"
-  description="In FY2026 the State counted poor and English learner students for one year. The law says to average two years. Here is what that may have meant for each town's tax rate."
+  description="In FY2026 the State counted students from low-income families and English learners for one year. The law says to average two years. Here is what that may have meant for each town's tax rate."
 >
   <h1>The FY2026 pupil-count mistake</h1>
 
   <p>
     The State sets each town's school tax rate from a count of students. That count is called LTWADM. It is{' '}
     <GlossaryLink term="weightedCount">the weighted student count</GlossaryLink> the State uses to set tax
-    rates. Some students count extra: students from low-income families and students who are learning
-    English.
+    rates. Some students count extra. Two of those groups matter here: students from low-income families and
+    students who are learning English.
   </p>
 
   <h2>What happened</h2>
@@ -37,8 +41,8 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
 
   <h2>What we did</h2>
   <p>
-    We worked out FY2026 two ways. The first way is how AOE did it, with one year of counts. We checked that
-    we get the same count AOE published for each district. The second way uses the two-year average. Then we
+    We worked out FY2026 two ways. The first way is how AOE did it, with one year of counts. {checked} The
+    second way uses the two-year average. Then we
     ran each town's tax rate both ways. Everything else stayed as it was:
   </p>
   <ul>
@@ -53,8 +57,8 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
       values compare with what homes sell for.
     </li>
     <li>
-      The Act 84 changes: a 2024 law that gives some districts a lower rate for a few years while the new
-      student weights phase in.
+      The Act 84 changes: a 2024 law that gives some districts a lower rate for a few years while a new way
+      of counting students phases in.
     </li>
     <li>
       The spending line: districts that spend more per student than this pay extra tax on the amount over
@@ -114,10 +118,14 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
   </ul>
 
   <h2>Other years</h2>
+  <p>AOE says it made the same mistake in FY2025 and FY2027 too.</p>
   <p>
     <strong>FY2025:</strong> {d.blocked_reason_2025}
   </p>
-  <p><strong>FY2027:</strong> Coming later.</p>
+  <p>
+    <strong>FY2027:</strong> We have not worked it out yet. We only did years where we have all of the tax-rate
+    information, and we do not have that for FY2027 yet.
+  </p>
 
   <h2>FY2026, town by town</h2>
   <p>

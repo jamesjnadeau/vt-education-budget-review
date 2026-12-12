@@ -41,6 +41,21 @@ describe.skipIf(!built)('built FY2026 page text', () => {
     expect(gluedWords(mainOf(readFileSync(page, 'utf8')))).toEqual([]);
   });
 
+  it('says what it should and drops the words the review flagged', () => {
+    const html = readFileSync(page, 'utf8');
+    const text = mainOf(html).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+    expect(text).toContain('We checked that we get the same count AOE published for each district.');
+    expect(text).toContain('Two of those groups matter here');
+    expect(text).toContain('AOE says it made the same mistake in FY2025 and FY2027 too.');
+    expect(text).toContain('we do not have that for FY2027 yet');
+    expect(text).toContain('AOE counts these on one year of students, not two');
+    expect(text).toContain('The state totals include the unorganized towns and gores');
+    expect(text).toContain('15,926 per student');
+    expect(text).not.toMatch(/Coming later|student weights|same measure|\bpoor\b|The law counts these/);
+    expect(html).toContain('students from low-income families and English learners for one year');
+    expect(html).toContain('href="https://education.vermont.gov/sites/aoe/files/documents/edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf"');
+  });
+
   it('has a header row for each of the 122 districts, once each', () => {
     const html = readFileSync(page, 'utf8');
     const headers = [...html.matchAll(/<tr class="ltw-group ltw-district">[\s\S]*?<\/tr>/g)].map((m) => m[0]);
