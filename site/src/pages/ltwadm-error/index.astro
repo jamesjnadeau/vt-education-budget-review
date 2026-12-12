@@ -37,10 +37,24 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
   <p>
     We worked out FY2026 two ways. The first way is how AOE did it, with one year of counts. We checked that
     we get the same count AOE published for each district. The second way uses the two-year average. Then we
-    ran each town's tax rate both ways. Everything else stayed as it was: the yield, the statewide
-    adjustment, each district's education spending, the town's common level of appraisal, and the Act 84
-    changes.
+    ran each town's tax rate both ways. Everything else stayed as it was:
   </p>
+  <ul>
+    <li>
+      The <GlossaryLink term="yield">yield</GlossaryLink>: the dollar amount the State sets each year that turns
+      spending per student into a tax rate.
+    </li>
+    <li>The statewide adjustment: a number the State uses to put every town's property values on the same footing.</li>
+    <li>Each district's education spending.</li>
+    <li>
+      Each town's <GlossaryLink term="cla">common level of appraisal</GlossaryLink>: how a town's listed home
+      values compare with what homes sell for.
+    </li>
+    <li>
+      The Act 84 changes: a 2024 law that gives some districts a lower rate for a few years while the new
+      student weights phase in.
+    </li>
+  </ul>
   <p>
     The table below shows the raw change. It does not say who was right or what anyone owes. A rate
     <strong>may have</strong> been higher or lower. We use "may have" because only AOE can say what it
@@ -65,7 +79,7 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
   <h2>What this leaves out</h2>
   <ul>
     <li>
-      <strong>The Education Fund.</strong> With the two-year average, the same rates would not raise the
+      <strong>The Education Fund.</strong> This is <GlossaryLink term="educationFund">the State fund that pays for schools</GlossaryLink>. With the two-year average, the same rates would not raise the
       same amount of money. We did not re-balance the fund. The yield was set by the Legislature before this
       came up, so we left it alone.
     </li>
@@ -78,7 +92,7 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
       will add it in the last column and link to it.
     </li>
     <li>
-      <strong>Unorganized towns and gores.</strong> The law counts these on one year of students. They have
+      <strong>Unorganized towns and gores.</strong> Gores are small areas with no town government. The law counts these on one year of students. They have
       no figure here.
     </li>
   </ul>
@@ -91,8 +105,9 @@ const withFigure = d.towns.filter((t) => t.change !== null).length;
 
   <h2>FY2026, town by town</h2>
   <p>
-    {withFigure} towns have a figure. Rates are in dollars per $100 of assessed value, which is the value your
-    town lists for your home. "Per $100,000" scales the same change to a $100,000 home. A plus means the rate
+    {withFigure} towns have a figure. The rate on the <GlossaryLink term="homestead">homestead</GlossaryLink>, the home you live in, is in dollars per $100 of assessed value, which is the value your
+    town lists for your home. "Per $100,000" scales the same change to a $100,000 home. The "Rate with the two-year average" column is the
+    State's rate plus the change we worked out. A plus means the rate
     would have been higher with the two-year average. A minus means lower. With JavaScript on, you can click a
     column name to sort the towns by it.
   </p>

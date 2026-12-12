@@ -14,9 +14,11 @@
  * does not pull the tools importers in with it.
  */
 export interface TownCopy {
+  published_billed: number | null;
   change: number | null;
   rebuild_off: boolean;
-  rebuild_gap: number | null;
+  blended: boolean;
+  billed_gap: number | null;
 }
 export interface DistrictCopy {
   pct_change: number | null;
@@ -72,8 +74,8 @@ export function districtComparison(d: DistrictCopy, statewidePct: number | null)
 
 /** A short flag for a row whose rebuild of the published rate is off, else null. */
 export function rateFlag(t: TownCopy): string | null {
-  if (!t.rebuild_off || t.rebuild_gap === null) return null;
-  const gap = `${t.rebuild_gap < 0 ? '−' : ''}$${Math.abs(t.rebuild_gap).toFixed(4)}`;
+  if (!t.rebuild_off || t.billed_gap === null) return null;
+  const gap = `${t.billed_gap < 0 ? '−' : ''}$${Math.abs(t.billed_gap).toFixed(4)}`;
   return `Our rebuild of this town's published rate is off by ${gap} per $100. The change is still shown.`;
 }
 
@@ -96,3 +98,45 @@ export function districtRateRange(towns: readonly TownCopy[]): string | null {
   const range = a === b ? `about ${a}` : `between ${a} and ${b}`;
   return `Town rates in this district may have been ${range} cents ${dir} ${tail}.`;
 }
+
+const MINUS = '−';
+const dollars = (tenThousandths: number) => `$${(Math.abs(tenThousandths) / 1e4).toFixed(4)}`;
+
+/**
+ * The three rate figures a table row shows, built so they add up exactly: the State's published rate,
+ * plus the change (rounded to 4 places), is the "two-year" rate. `change` is the model's own two-year
+ * minus as-administered, applied to the published rate (our as-administered rebuild can be off from
+ * the published rate; see rateFlag). Null when the row has no figure. `*_n` are the same values in
+ * ten-thousandths of a dollar, for sorting.
+ */
+export function displayRates(t: Pick<TownCopy, 'published_billed' | 'change'>): {
+  published: string;
+  change: string;
+  two_year: string;
+  published_n: number;
+  change_n: number;
+  two_year_n: number;
+} | null {
+  if (t.change === null || t.published_billed === null) return null;
+  const p = Math.round(t.published_billed * 1e4);
+  const c = Math.round(t.change * 1e4);
+  return {
+    published: dollars(p),
+    change: c > 0 ? `+${dollars(c)}` : c < 0 ? `${MINUS}${dollars(c)}` : dollars(c),
+    two_year: dollars(p + c),
+    published_n: p,
+    change_n: c,
+    two_year_n: p + c,
+  };
+}
+
+/** The "district's count" cell for a town row: never a percentage when the row has no figure. */
+export function countCell(t: { change: number | null; blended: boolean }, districtPct: number | null): string {
+  if (t.change === null) return '—';
+  if (t.blended) return 'two districts';
+  if (districtPct === null) return '—';
+  return `${districtPct < 0 ? MINUS : districtPct > 0 ? '+' : ''}${Math.abs(districtPct).toFixed(2)}%`;
+}
+
+/** Said once on a district header and beside each unorganized town. */
+export const NO_FIGURE_NOTE = 'The law counts these on one year of students, so there is no figure.';

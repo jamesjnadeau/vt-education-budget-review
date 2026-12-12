@@ -8,7 +8,7 @@ import registry from '../generated/registry.json';
 import data from '../generated/ltwadm-correction.json';
 import type { LtwadmCorrection, TownCorrection } from '../../../tools/src/ltwadm-correction.ts';
 import { entityLabel, slugTail } from '../lib/display';
-import { districtComparison, rateFlag } from '../lib/ltwadm-copy.ts';
+import { NO_FIGURE_NOTE, countCell, displayRates, districtComparison, rateFlag } from '../lib/ltwadm-copy.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const d = data as unknown as LtwadmCorrection;
@@ -25,7 +25,6 @@ function signed(n: number, digits: number): string {
   return n > 0 ? `+${s}` : n < 0 ? `−${s}` : s;
 }
 const rate = (n: number | null) => (n === null ? '—' : `$${n.toFixed(4)}`);
-const pctText = (n: number | null) => (n === null ? '—' : `${n < 0 ? '−' : n > 0 ? '+' : ''}${Math.abs(n).toFixed(2)}%`);
 
 // A town in two districts sits under its first one; its note names both.
 const primary = (t: TownCorrection) => t.districts[0] ?? '';
@@ -79,7 +78,7 @@ const groups = suSlugs.map((su) => {
                       {name(dist.slug)}
                       <span class="muted">
                         {' '}
-                        — {dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
+                        — {dist.towns.every((t) => t.change === null) ? NO_FIGURE_NOTE : dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
                       </span>
                     </th>
                   </tr>
@@ -87,7 +86,7 @@ const groups = suSlugs.map((su) => {
                 {dist.towns.map((t) => {
                   const flag = rateFlag(t);
                   const second = t.districts.slice(1);
-                  const pctDistrict = t.blended ? null : (dist.info?.pct_change ?? null);
+                  const shown = displayRates(t);
                   return (
                     <tr class="ltw-town">
                       <th scope="row" data-sort={name(t.entity).toLowerCase()}>
@@ -95,7 +94,7 @@ const groups = suSlugs.map((su) => {
                         <span class="ltw-where muted">
                           {dist.slug ? `${name(dist.slug)}, ` : ''}{name(g.su)}
                         </span>
-                        {t.change === null && t.reason && <div class="muted">{t.reason}</div>}
+                        {t.change === null && t.reason && <div class="muted">{NO_FIGURE_NOTE}</div>}
                         {flag && (
                           <div class="ltw-note">
                             <span class="tag unverified">flag</span> {flag}
@@ -108,14 +107,14 @@ const groups = suSlugs.map((su) => {
                           </div>
                         )}
                       </th>
-                      <td class="numeric" data-sort={t.published_billed ?? ''}>{rate(t.published_billed)}</td>
-                      <td class="numeric" data-sort={t.billed_two_year ?? ''}>{rate(t.billed_two_year)}</td>
-                      <td class="numeric" data-sort={t.change ?? ''}>{t.change === null ? '—' : signed(t.change, 4)}</td>
+                      <td class="numeric" data-sort={shown ? shown.published_n / 1e4 : ''}>{shown ? shown.published : rate(t.published_billed)}</td>
+                      <td class="numeric" data-sort={shown ? shown.two_year_n / 1e4 : ''}>{shown ? shown.two_year : '—'}</td>
+                      <td class="numeric" data-sort={shown ? shown.change_n / 1e4 : ''}>{shown ? shown.change : '—'}</td>
                       <td class="numeric" data-sort={t.change_per_100k ?? ''}>
                         {t.change_per_100k === null ? '—' : signed(t.change_per_100k, 2)}
                       </td>
-                      <td class="numeric" data-sort={pctDistrict ?? ''}>
-                        {t.blended ? 'two districts' : pctText(pctDistrict)}
+                      <td class="numeric" data-sort={t.change === null || t.blended ? '' : (dist.info?.pct_change ?? '')}>
+                        {countCell(t, dist.info?.pct_change ?? null)}
                       </td>
                       <td class="numeric ltw-aoe muted">not out yet</td>
                     </tr>

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import type { DistrictCopy, TownCopy } from './ltwadm-copy.ts';
-import { centsPer100, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
+import { centsPer100, countCell, displayRates, districtComparison, districtRateRange, rateFlag, townLine } from './ltwadm-copy.ts';
 
 type TownCorrection = TownCopy & { entity: string };
 type DistrictCorrection = DistrictCopy & { entity: string };
@@ -14,7 +14,7 @@ interface LtwadmCorrection {
 const STATE = -0.2332494319047449;
 
 function town(over: Partial<TownCorrection>): TownCorrection {
-  return { entity: 'town/x', change: 0, rebuild_gap: 0, rebuild_off: false, ...over };
+  return { entity: 'town/x', published_billed: 1, change: 0, billed_gap: 0, rebuild_off: false, blended: false, ...over };
 }
 
 function district(over: Partial<DistrictCorrection>): DistrictCorrection {
@@ -98,7 +98,7 @@ describe('districtComparison', () => {
 describe('rateFlag', () => {
   it('flags only rows where the rebuild is off, naming the gap', () => {
     expect(rateFlag(town({ rebuild_off: false }))).toBeNull();
-    const s = rateFlag(town({ rebuild_off: true, rebuild_gap: 0.0013 }))!;
+    const s = rateFlag(town({ rebuild_off: true, billed_gap: 0.0013 }))!;
     expect(s).toContain('off by $0.0013 per $100');
     expect(s).toContain('change is still shown');
   });
@@ -128,5 +128,48 @@ describe.skipIf(!existsSync(file))('pins against the generated data', () => {
     expect(b.change!).toBeLessThan(0);
     expect(a.pct_change!).toBeCloseTo(-4.85, 2);
     expect(data.statewide.pct_change!).toBeCloseTo(-0.23, 2);
+  });
+});
+
+describe.skipIf(!existsSync(file))('fix round 1, against the generated data', () => {
+  const data = (existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null) as LtwadmCorrection;
+  const cents = (s: string) => Math.round(Number(s.replace('−', '-').replace('+', '').replace('$', '')) * 1e4);
+
+  it('on every row with a figure, shown published + shown change = shown two-year, exactly', () => {
+    const rows = data.towns.filter((t) => t.change !== null);
+    expect(rows.length).toBeGreaterThan(200);
+    for (const t of rows) {
+      const r = displayRates(t)!;
+      expect(cents(r.published) + cents(r.change), t.entity).toBe(cents(r.two_year));
+    }
+  });
+
+  it('Canaan: shown 1.6809 + 0.0061 = 1.6870, not the model-chain rate', () => {
+    const r = displayRates(data.towns.find((t) => t.entity === 'town/canaan')!)!;
+    expect(r).toMatchObject({ published: '$1.6809', change: '+$0.0061', two_year: '$1.6870' });
+  });
+
+  it('Canaan: the flag names the billed gap to 4 dp', () => {
+    const t = data.towns.find((t) => t.entity === 'town/canaan')! as TownCorrection & { billed_gap: number };
+    expect(t.billed_gap).toBeCloseTo(0.0244, 4);
+    expect(rateFlag(t)).toContain('$0.0244');
+    expect(rateFlag(t)).not.toContain('$0.0300');
+  });
+
+  it('no row without a figure shows a percentage in its count cell', () => {
+    const none = data.towns.filter((t) => t.change === null);
+    expect(none.length).toBe(9);
+    for (const t of none) expect(countCell(t, 33.77), t.entity).toBe('—');
+  });
+});
+
+describe('displayRates and countCell', () => {
+  it('returns null with no change', () => {
+    expect(displayRates(town({ change: null }))).toBeNull();
+  });
+  it('count cell: blended says two districts; otherwise a signed percent', () => {
+    expect(countCell({ change: 0.01, blended: true }, -4)).toBe('two districts');
+    expect(countCell({ change: 0.01, blended: false }, -4.854)).toBe('−4.85%');
+    expect(countCell({ change: 0.01, blended: false }, null)).toBe('—');
   });
 });
