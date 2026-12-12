@@ -38,6 +38,24 @@ const town = (name: string) => {
   return result.towns[i]!;
 };
 const withFigure = result.towns.filter((t) => t.change !== null);
+// Independently derived: the 25 towns whose rebuild is off (225 of 250 within 0.0001) whose districts are over the line in either run.
+const PINNED_CAVEAT_SET = [
+  'town/barnard',
+  'town/bridgewater',
+  'town/brookline',
+  'town/canaan',
+  'town/hartford',
+  'town/jamaica',
+  'town/killington',
+  'town/newfane',
+  'town/norwich',
+  'town/plymouth',
+  'town/pomfret',
+  'town/reading',
+  'town/townshend',
+  'town/windham',
+  'town/woodstock',
+];
 
 describe('FY2026 rates both ways', () => {
   it('259 edspend towns give 250 rows with a figure; the nine UTGs give none, with a reason', () => {
@@ -157,6 +175,35 @@ describe('FY2026 rates both ways', () => {
     expect(result.districts.every((d) => d.gate === 'match')).toBe(true);
     expect(result.years).toEqual({ 2025: 'blocked', 2027: 'not_shown' });
     expect(result.statewide.unmatched).toEqual([]);
+  });
+
+  describe('caveat on flagged towns in districts over the spending line', () => {
+    const caveated = () => withFigure.filter((t) => t.caveat !== null).map((t) => t.entity);
+    const CAVEAT =
+      'Our rebuild of this rate is off, and this district is over the spending line, so this change may be too big or too small.';
+
+    it('Norwich, Hartford, Killington and Canaan get it, word for word; Pownal does not', () => {
+      for (const n of ['Norwich', 'Hartford', 'Killington', 'Canaan']) expect(town(n).caveat, n).toBe(CAVEAT);
+      expect(town('Pownal').caveat).toBeNull();
+    });
+
+    it('only towns whose rebuild is off get one, and every one is in a district over the line in either run', () => {
+      const over = new Set(
+        result.districts.filter((d) => d.over_threshold_as_administered || d.over_threshold_two_year).map((d) => d.entity),
+      );
+      for (const t of result.towns) {
+        if (t.caveat === null) continue;
+        expect(t.rebuild_off, t.entity).toBe(true);
+        expect(t.districts.some((x) => over.has(x)), t.entity).toBe(true);
+      }
+      for (const t of result.towns) {
+        if (t.rebuild_off && t.districts.some((x) => over.has(x))) expect(t.caveat, t.entity).toBe(CAVEAT);
+      }
+    });
+
+    it('pins the set the data gives', () => {
+      expect(caveated().sort()).toEqual(PINNED_CAVEAT_SET);
+    });
   });
 
   it('statewide two-year and pct are null when any district fails its gate, and unmatched names it', () => {

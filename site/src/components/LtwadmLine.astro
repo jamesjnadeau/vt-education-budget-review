@@ -38,6 +38,7 @@ const suRows = su && d.towns.some((t) => t.su === su && t.change !== null)
   townText && (
     <p class="ltw-line">
       {townText} <a href={href}>What happened</a>
+      {found?.caveat && <> {found.caveat}</>}
     </p>
   )
 }

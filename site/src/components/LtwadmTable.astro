@@ -83,6 +83,7 @@ const rate = (n: number | null) => (n === null ? '—' : `$${n.toFixed(4)}`);
                         {flag && (
                           <div class="ltw-note">
                             <span class="tag unverified">flag</span> {flag}
+                            {t.caveat && <> {t.caveat}</>}
                           </div>
                         )}
                         {t.blended && (

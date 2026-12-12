@@ -82,6 +82,9 @@ export const UNORGANIZED_TOWNS: readonly string[] = [
 /** A rebuilt town rate this far (or further) from the published one is flagged. */
 export const REBUILD_GAP_TOLERANCE = 0.0001;
 
+export const OVER_LINE_CAVEAT =
+  'Our rebuild of this rate is off, and this district is over the spending line, so this change may be too big or too small.';
+
 export interface DistrictCorrection {
   entity: string;
   su: string;
@@ -121,6 +124,12 @@ export interface TownCorrection {
   rebuild_off: boolean;
   blended: boolean;
   reason: string | null;
+  /**
+   * Said beside the change when our rebuild of this town's rate is off AND one of its districts is over the
+   * excess spending line in either run: over the line, a small error in the count moves the rate more.
+   * Set here, not in the template.
+   */
+  caveat: string | null;
 }
 
 export interface LtwadmCorrection {
@@ -273,6 +282,7 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
       rebuild_off: false,
       blended: ids.length > 1,
       reason: null,
+      caveat: null,
     };
     towns.push(out);
     if (UNORGANIZED_TOWNS.includes(t.name_as_published)) {
@@ -313,6 +323,9 @@ export function buildLtwadmCorrection(inp: CorrectionInputs): LtwadmCorrection {
     out.rebuild_gap = eqBlendA - tax.district_rate;
     out.billed_gap = billedA - tax.homestead_rate;
     out.rebuild_off = Math.abs(out.rebuild_gap) > REBUILD_GAP_TOLERANCE;
+    if (out.rebuild_off && rows.some((r) => r?.over_threshold_as_administered || r?.over_threshold_two_year)) {
+      out.caveat = OVER_LINE_CAVEAT;
+    }
     const eqS = blend(rows.map((r) => r?.equalized_two_year ?? null));
     if (eqS === null) {
       const bad = rows.find((r) => r?.gate !== 'match');
