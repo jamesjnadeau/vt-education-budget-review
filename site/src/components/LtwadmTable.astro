@@ -6,8 +6,9 @@
  */
 import registry from '../generated/registry.json';
 import data from '../generated/ltwadm-correction.json';
-import type { LtwadmCorrection, TownCorrection } from '../../../tools/src/ltwadm-correction.ts';
+import type { LtwadmCorrection } from '../../../tools/src/ltwadm-correction.ts';
 import { entityLabel, slugTail } from '../lib/display';
+import { tableGroups, TOWNS_LISTED_ELSEWHERE } from '../lib/ltwadm-groups.ts';
 import { NO_FIGURE_NOTE, countCell, displayRates, districtComparison, rateFlag, spendingLineNote } from '../lib/ltwadm-copy.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -15,9 +16,8 @@ const d = data as unknown as LtwadmCorrection;
 const entities = registry.entities as { slug: string; name: string }[];
 const statewide = d.statewide.pct_change;
 const name = (slug: string) => entityLabel(slug, entities);
-const byName = (a: string, b: string) => name(a).localeCompare(name(b));
 
-const districtBy = new Map(d.districts.map((x) => [x.entity, x]));
+const groups = tableGroups(d.towns, d.districts, name);
 
 /** Signed money, "+$0.0185"; the minus is a real minus sign. */
 function signed(n: number, digits: number): string {
@@ -25,23 +25,6 @@ function signed(n: number, digits: number): string {
   return n > 0 ? `+${s}` : n < 0 ? `−${s}` : s;
 }
 const rate = (n: number | null) => (n === null ? '—' : `$${n.toFixed(4)}`);
-
-// A town in two districts sits under its first one; its note names both.
-const primary = (t: TownCorrection) => t.districts[0] ?? '';
-
-const suSlugs = [...new Set(d.towns.map((t) => t.su))].sort(byName);
-const groups = suSlugs.map((su) => {
-  const inSu = d.towns.filter((t) => t.su === su);
-  const districtSlugs = [...new Set(inSu.map(primary))].sort(byName);
-  return {
-    su,
-    districts: districtSlugs.map((slug) => ({
-      slug,
-      info: districtBy.get(slug) ?? null,
-      towns: inSu.filter((t) => primary(t) === slug).sort((a, b) => byName(a.entity, b.entity)),
-    })),
-  };
-});
 ---
 
 <div class="scroll-x">
@@ -78,8 +61,9 @@ const groups = suSlugs.map((su) => {
                       {name(dist.slug)}
                       <span class="muted">
                         {' '}
-                        — {dist.towns.every((t) => t.change === null) ? NO_FIGURE_NOTE : dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
+                        — {dist.towns.length === 0 ? (dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet.") : dist.towns.every((t) => t.change === null) ? NO_FIGURE_NOTE : dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
                         {dist.info && spendingLineNote(dist.info) && <> {spendingLineNote(dist.info)}</>}
+                        {dist.towns.length === 0 && <> {TOWNS_LISTED_ELSEWHERE}</>}
                       </span>
                     </th>
                   </tr>

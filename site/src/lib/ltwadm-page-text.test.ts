@@ -41,6 +41,14 @@ describe.skipIf(!built)('built FY2026 page text', () => {
     expect(gluedWords(mainOf(readFileSync(page, 'utf8')))).toEqual([]);
   });
 
+  it('has a header row for each of the 122 districts, once each', () => {
+    const html = readFileSync(page, 'utf8');
+    const headers = [...html.matchAll(/<tr class="ltw-group ltw-district">[\s\S]*?<\/tr>/g)].map((m) => m[0]);
+    expect(headers).toHaveLength(122);
+    expect(headers.some((h) => /Southwest Vermont Union Elementary School District #87/.test(h))).toBe(true);
+    expect(headers.some((h) => /Athens Grafton School District/.test(h))).toBe(true);
+  });
+
   it('SU and town pages with the LTWADM line have no glued words in it', () => {
     const files: URL[] = [];
     for (const dir of ['su', 'town']) {
