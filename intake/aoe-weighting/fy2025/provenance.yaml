@@ -1,0 +1,31 @@
+schema_version: "1.0"
+entity: source/aoe-weighting
+fiscal_year: 2025
+artifacts:
+  - file: F.17.-F.18.-District-Level-Data.xlsx
+    source_url: https://map.vermont.gov/education/redistricting-data-requests/Section-F--Statewide-Data/F.17.-F.18.-District-Level-Data.xlsx
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: b4d2706355aa27e429a5b2ace0b0e77dc5e1142697205a63cf1b8c835479e193
+    bytes: 42377
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    note: >-
+      The Agency of Education's response to Redistricting Task Force item
+      F.13, linked under F.13 although the file is named F.17/F.18. The link
+      was found in the JS-only map.vermont.gov viewer with a browser, with the
+      owner's approval on 2026-12-12, then the file was fetched with vt:fetch.
+  - file: W_Nicole_Lee_FY25_Weighting_comparison_2-21-2024.pdf
+    source_url: https://legislature.vermont.gov/Documents/2024/WorkGroups/House%20Ways%20and%20Means/Bills/H.850/W~Nicole%20Lee~FY25%20Weighting%20comparison~2-21-2024.pdf
+    retrieved_date: "2026-12-12"
+    retrieval_method: http-fetch
+    sha256: b063357440d8329971244bcdeac8407aa30dd734f58401ed81a8467164fff315
+    bytes: 705416
+    media_type: application/pdf
+    retrieved_by: James Nadeau
+    document_type: aoe_report
+    note: >-
+      Agency of Education FY25 weighting comparison (Nicole Lee testimony
+      exhibit to House Ways and Means, H.850, 2024-02-21). The local filename
+      uses underscores in place of the tildes in the legislature's URL.

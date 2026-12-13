@@ -63,6 +63,18 @@ describe('emptyBoxCopy', () => {
     expect(text).toBe('Fill in the "Students learning English" box to see this result.');
     expect(text).not.toMatch(/not published|source document/);
   });
+  it('points a blank FY2026 (adjusted) year count at the right box', () => {
+    expect(emptyBoxCopy('FY2025 pupils in poverty', plans)).toBe(
+      'Fill in the "Students in families at or below 185% of the poverty line (older year)" box to see this result.',
+    );
+    expect(emptyBoxCopy('FY2026 pupils in poverty', plans)).toBe(
+      'Fill in the "Students in families at or below 185% of the poverty line" box to see this result.',
+    );
+    expect(emptyBoxCopy('FY2025 english learner pupils', plans)).toBe(
+      'Fill in the "Students learning English (older year)" box to see this result.',
+    );
+    expect(emptyBoxCopy('FY2025 english learner pupils', { ...plans, 'el-prior': refused('No FY2025 count.') })).toBe('No FY2025 count.');
+  });
   it('uses the plan reason when the source really has no figure', () => {
     expect(emptyBoxCopy('English learner pupils', plans)).toBe(
       'The English learner count for this district is not published.',

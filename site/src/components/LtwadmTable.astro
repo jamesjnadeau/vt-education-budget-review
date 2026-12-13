@@ -1,0 +1,218 @@
+---
+/**
+ * The FY2026 table: supervisory union, then district, then town. It is drawn
+ * on the server, so it reads correctly with JavaScript off. The small script at
+ * the bottom adds sort buttons to the column headers; that is all it does.
+ */
+import registry from '../generated/registry.json';
+import data from '../generated/ltwadm-correction.json';
+import type { LtwadmCorrection } from '../../../tools/src/ltwadm-correction.ts';
+import { entityLabel, slugTail } from '../lib/display';
+import { tableGroups, TOWNS_LISTED_ELSEWHERE } from '../lib/ltwadm-groups.ts';
+import { NO_FIGURE_NOTE, countCell, displayRates, districtComparison, rateFlag, spendingLineNote } from '../lib/ltwadm-copy.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = data as unknown as LtwadmCorrection;
+const entities = registry.entities as { slug: string; name: string }[];
+const statewide = d.statewide.pct_change;
+const name = (slug: string) => entityLabel(slug, entities);
+
+const groups = tableGroups(d.towns, d.districts, name);
+
+/** Signed money, "+$0.0185"; the minus is a real minus sign. */
+function signed(n: number, digits: number): string {
+  const s = `$${Math.abs(n).toFixed(digits)}`;
+  return n > 0 ? `+${s}` : n < 0 ? `−${s}` : s;
+}
+const rate = (n: number | null) => (n === null ? '—' : `$${n.toFixed(4)}`);
+---
+
+<div class="scroll-x">
+  <table class="ltw-table" id="ltwadm-table">
+    <caption>
+      FY2026 homestead tax rates, as the State set them and with the two-year average. Rates and
+      changes are in dollars per $100 of assessed value.
+    </caption>
+    <thead>
+      <tr>
+        <th scope="col" data-type="text">Town</th>
+        <th scope="col" data-type="num" class="numeric">Rate the State set</th>
+        <th scope="col" data-type="num" class="numeric">Rate with the two-year average</th>
+        <th scope="col" data-type="num" class="numeric">Change per $100</th>
+        <th scope="col" data-type="num" class="numeric">Change per $100,000 of assessed value</th>
+        <th scope="col" data-type="num" class="numeric">Change in the district's count</th>
+        <th scope="col" data-type="num" class="numeric ltw-aoe">AOE's own figure</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        groups.map((g) => (
+          <>
+            <tr class="ltw-group ltw-su">
+              <th scope="colgroup" colspan="7">
+                <a href={`${base}/su/${slugTail(g.su)}/`}>{name(g.su)}</a>
+              </th>
+            </tr>
+            {g.districts.map((dist) => (
+              <>
+                {dist.slug && (
+                  <tr class="ltw-group ltw-district">
+                    <th scope="colgroup" colspan="7">
+                      {name(dist.slug)}
+                      <span class="muted">
+                        {' '}
+                        — {dist.towns.length === 0 ? (dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet.") : dist.towns.every((t) => t.change === null) ? NO_FIGURE_NOTE : dist.info ? districtComparison(dist.info, statewide) : "We can't check this district yet."}
+                        {dist.info && spendingLineNote(dist.info) && <> {spendingLineNote(dist.info)}</>}
+                        {dist.towns.length === 0 && <> {TOWNS_LISTED_ELSEWHERE}</>}
+                      </span>
+                    </th>
+                  </tr>
+                )}
+                {dist.towns.map((t) => {
+                  const flag = rateFlag(t);
+                  const second = t.districts.slice(1);
+                  const shown = displayRates(t);
+                  return (
+                    <tr class="ltw-town">
+                      <th scope="row" data-sort={name(t.entity).toLowerCase()}>
+                        <a href={`${base}/town/${slugTail(t.entity)}/`}>{name(t.entity)}</a>
+                        <span class="ltw-where muted">
+                          {dist.slug ? `${name(dist.slug)}, ` : ''}{name(g.su)}
+                        </span>
+                        {t.change === null && t.reason && <div class="muted">{NO_FIGURE_NOTE}</div>}
+                        {flag && (
+                          <div class="ltw-note">
+                            <span class="tag unverified">flag</span> {flag}
+                            {t.caveat && <> {t.caveat}</>}
+                          </div>
+                        )}
+                        {t.blended && (
+                          <div class="muted">
+                            This town's rate mixes two districts: {name(dist.slug)} and {second.map(name).join(', ')}.
+                            We kept AOE's own split between them.
+                          </div>
+                        )}
+                      </th>
+                      <td class="numeric" data-sort={shown ? shown.published_n / 1e4 : ''}>{shown ? shown.published : rate(t.published_billed)}</td>
+                      <td class="numeric" data-sort={shown ? shown.two_year_n / 1e4 : ''}>{shown ? shown.two_year : '—'}</td>
+                      <td class="numeric" data-sort={shown ? shown.change_n / 1e4 : ''}>{shown ? shown.change : '—'}</td>
+                      <td class="numeric" data-sort={t.change_per_100k ?? ''}>
+                        {t.change_per_100k === null ? '—' : signed(t.change_per_100k, 2)}
+                      </td>
+                      <td class="numeric" data-sort={t.change === null || t.blended ? '' : (dist.info?.pct_change ?? '')}>
+                        {countCell(t, dist.info?.pct_change ?? null)}
+                      </td>
+                      <td class="numeric ltw-aoe muted">not out yet</td>
+                    </tr>
+                  );
+                })}
+              </>
+            ))}
+          </>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<style is:global>
+  .ltw-table .ltw-group th {
+    text-align: left;
+  }
+  .ltw-table .ltw-su th {
+    background: var(--surface-alt, #eee);
+  }
+  .ltw-table .ltw-where {
+    display: none;
+    font-size: 0.85rem;
+  }
+  .ltw-table.ltw-flat .ltw-where {
+    display: block;
+  }
+  .ltw-table .ltw-note,
+  .ltw-table th .muted {
+    font-size: 0.85rem;
+    font-weight: normal;
+  }
+  .ltw-table th button {
+    font: inherit;
+    font-weight: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    text-decoration: underline dotted;
+  }
+  .ltw-table th[aria-sort='ascending'] button::after {
+    content: ' ▲';
+  }
+  .ltw-table th[aria-sort='descending'] button::after {
+    content: ' ▼';
+  }
+  .ltw-reset {
+    margin: 0 0 0.5rem;
+  }
+</style>
+
+<script>
+  // Progressive enhancement: sort town rows by a column. Without this script the
+  // table stays in SU, district, town order and nothing is lost.
+  const table = document.getElementById('ltwadm-table') as HTMLTableElement | null;
+  if (table) {
+    const body = table.tBodies[0];
+    const heads = Array.from(table.tHead!.rows[0].cells);
+    const towns = Array.from(body.querySelectorAll<HTMLTableRowElement>('tr.ltw-town'));
+    const groupRows = Array.from(body.querySelectorAll<HTMLTableRowElement>('tr.ltw-group'));
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'ltw-reset';
+    reset.textContent = 'Back to the grouped order';
+    reset.hidden = true;
+    table.parentElement!.before(reset);
+
+    // Group rows interleave with town rows; keep the first order to put it back.
+    const original = Array.from(body.rows);
+    const clearSort = () => heads.forEach((h) => h.removeAttribute('aria-sort'));
+    const restore = () => {
+      clearSort();
+      table.classList.remove('ltw-flat');
+      reset.hidden = true;
+      groupRows.forEach((r) => (r.hidden = false));
+      const frag = document.createDocumentFragment();
+      original.forEach((r) => frag.appendChild(r));
+      body.appendChild(frag);
+    };
+
+    heads.forEach((th, col) => {
+      if (th.classList.contains('ltw-aoe')) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = th.textContent!.trim();
+      th.textContent = '';
+      th.appendChild(button);
+      const numeric = th.dataset.type === 'num';
+      button.addEventListener('click', () => {
+        const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+        clearSort();
+        th.setAttribute('aria-sort', dir);
+        const value = (r: HTMLTableRowElement) => r.cells[col].dataset.sort ?? '';
+        const sorted = [...towns].sort((a, b) => {
+          const x = value(a);
+          const y = value(b);
+          // Rows with no figure go last in either direction.
+          if (numeric && (x === '' || y === '')) return x === y ? 0 : x === '' ? 1 : -1;
+          const c = numeric ? Number(x) - Number(y) : x.localeCompare(y);
+          return dir === 'ascending' ? c : -c;
+        });
+        groupRows.forEach((r) => (r.hidden = true));
+        table.classList.add('ltw-flat');
+        reset.hidden = false;
+        const frag = document.createDocumentFragment();
+        sorted.forEach((r) => frag.appendChild(r));
+        body.appendChild(frag);
+      });
+    });
+    reset.addEventListener('click', restore);
+  }
+</script>

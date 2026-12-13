@@ -1,0 +1,1020 @@
+# AOE FY2027 LTWADM by district (imported, not shown on the site). Suppressed figures
+# are kept as { suppressed: true }.
+#
+# Transcribed from intake/aoe-weighting/fy2027/FY27 LTWADM.xlsx
+# by npm run weighting:import. Do not hand-edit: re-run the import instead, so the
+# record always matches the hashed artifact.
+schema_version: "1.0"
+source: intake/aoe-weighting/fy2027/FY27 LTWADM.xlsx
+fiscal_year: 2027
+counts_as_administered: single_year
+counts_as_administered_source: intake/aoe-guidance/2026-12-11-ltwadm-calculation-error/press-release.txt
+extracted_by: James Nadeau
+extracted_date: 2026-12-12
+statewide_ltwadm_sheet_total: 141361.77
+statewide_ltwadm_unsuppressed_sum: 141350.95
+districts:
+  - entity: town/alburgh
+    aoe_org_id: T003
+    two_year_adm: 282.91
+    grade: 42.18
+    poverty_plus_el: 178.58
+    sparsity: 33.95
+    small_school: 12.15
+    ltwadm: 549.77
+  - entity: town/arlington
+    aoe_org_id: T005
+    two_year_adm: 343.66
+    grade: 44.71
+    poverty_plus_el: 186.54
+    sparsity: 24.06
+    small_school: 0
+    ltwadm: 598.97
+  - entity: town/brighton
+    aoe_org_id: T030
+    two_year_adm: 122.85
+    grade: 5.79
+    poverty_plus_el: 91.76
+    sparsity: 18.43
+    small_school: 7.32
+    ltwadm: 246.15
+  - entity: town/burlington
+    aoe_org_id: T037
+    two_year_adm: 3384.72
+    grade: 409.16
+    poverty_plus_el: 3115.52
+    sparsity: 0
+    small_school: 0
+    ltwadm: 6909.4
+  - entity: town/cabot
+    aoe_org_id: T038
+    two_year_adm: 162.67
+    grade: 23.01
+    poverty_plus_el: 98.08
+    sparsity: 19.52
+    small_school: 9.49
+    ltwadm: 312.77
+  - entity: town/cambridge
+    aoe_org_id: T040
+    two_year_adm: 310.38
+    grade: -13.96
+    poverty_plus_el: 181
+    sparsity: 21.73
+    small_school: 0
+    ltwadm: 499.15
+  - entity: town/canaan
+    aoe_org_id: T041
+    two_year_adm: 138.14
+    grade: 17.06
+    poverty_plus_el: 68.71
+    sparsity: 20.72
+    small_school: 10.05
+    ltwadm: 254.68
+  - entity: town/charleston
+    aoe_org_id: T044
+    two_year_adm: 116.34
+    grade: 4.07
+    poverty_plus_el: 84
+    sparsity: 17.45
+    small_school: 20.16
+    ltwadm: 242.02
+  - entity: town/colchester
+    aoe_org_id: T050
+    two_year_adm: 2331.1
+    grade: 292.82
+    poverty_plus_el: 969.98
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3593.9
+  - entity: town/coventry
+    aoe_org_id: T054
+    two_year_adm: 163.95
+    grade: 27.02
+    poverty_plus_el: 115.79
+    sparsity: 19.67
+    small_school: 7.56
+    ltwadm: 333.99
+  - entity: town/craftsbury
+    aoe_org_id: T055
+    two_year_adm: 176.81
+    grade: 25.45
+    poverty_plus_el: 115.02
+    sparsity: 26.52
+    small_school: 13.3
+    ltwadm: 357.1
+  - entity: town/danville
+    aoe_org_id: T057
+    two_year_adm: 289.19
+    grade: 39.86
+    poverty_plus_el: 138.98
+    sparsity: 34.7
+    small_school: 0
+    ltwadm: 502.73
+  - entity: town/derby
+    aoe_org_id: T058
+    two_year_adm: 365.45
+    grade: -18.27
+    poverty_plus_el: 243.36
+    sparsity: 25.58
+    small_school: 0
+    ltwadm: 616.12
+  - entity: town/fairfax
+    aoe_org_id: T071
+    two_year_adm: 908.27
+    grade: 107.4
+    poverty_plus_el: 353.7
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1369.37
+  - entity: town/fletcher
+    aoe_org_id: T077
+    two_year_adm: 195.11
+    grade: 28.17
+    poverty_plus_el: 76.86
+    sparsity: 29.27
+    small_school: 19.01
+    ltwadm: 348.42
+  - entity: town/georgia
+    aoe_org_id: T079
+    two_year_adm: 829.34
+    grade: 99.95
+    poverty_plus_el: 234.13
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1163.42
+  - entity: town/halifax
+    aoe_org_id: T090
+    two_year_adm: 93.64
+    grade: 18.23
+    poverty_plus_el: 43.12
+    sparsity: 14.05
+    small_school: 13.97
+    ltwadm: 183.01
+  - entity: town/hartford
+    aoe_org_id: T093
+    two_year_adm: 1269.3
+    grade: 193.14
+    poverty_plus_el: 637.23
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2099.67
+  - entity: town/hartland
+    aoe_org_id: T094
+    two_year_adm: 400.25
+    grade: 57.64
+    poverty_plus_el: 159.97
+    sparsity: 28.02
+    small_school: 0
+    ltwadm: 645.88
+  - entity: town/holland
+    aoe_org_id: T097
+    two_year_adm: 61.45
+    grade: -3.66
+    poverty_plus_el: 53.39
+    sparsity: 9.22
+    small_school: 0
+    ltwadm: 120.4
+  - entity: town/ira
+    aoe_org_id: T101
+    two_year_adm: 43.35
+    grade: 8.54
+    poverty_plus_el: 27.3
+    sparsity: 6.5
+    small_school: 0
+    ltwadm: 85.69
+  - entity: town/jay
+    aoe_org_id: T105
+    two_year_adm: 43.58
+    grade: -4.65
+    poverty_plus_el: 23.69
+    sparsity: 6.54
+    small_school: 6.83
+    ltwadm: 75.99
+  - entity: town/lincoln
+    aoe_org_id: T112
+    two_year_adm: 192
+    grade: 24.62
+    poverty_plus_el: 68.34
+    sparsity: 28.8
+    small_school: 17.22
+    ltwadm: 330.98
+  - entity: town/lowell
+    aoe_org_id: T114
+    two_year_adm: 87.05
+    grade: 4.46
+    poverty_plus_el: 72.76
+    sparsity: 13.06
+    small_school: 14.39
+    ltwadm: 191.72
+  - entity: town/marlboro
+    aoe_org_id: T120
+    two_year_adm: 105.08
+    grade: 21.03
+    poverty_plus_el: 52.53
+    sparsity: 12.61
+    small_school: 12.92
+    ltwadm: 204.17
+  - entity: town/milton
+    aoe_org_id: T126
+    two_year_adm: 1464.9
+    grade: 187.37
+    poverty_plus_el: 784.17
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2436.44
+  - entity: town/morgan
+    aoe_org_id: T131
+    two_year_adm: 43.98
+    grade: -0.36
+    poverty_plus_el: 29.87
+    sparsity: 6.6
+    small_school: 0
+    ltwadm: 80.09
+  - entity: town/newport-city
+    aoe_org_id: T139
+    two_year_adm: 310.12
+    grade: -14.27
+    poverty_plus_el: 265.28
+    sparsity: 0
+    small_school: 0
+    ltwadm: 561.13
+  - entity: town/newport-town
+    aoe_org_id: T140
+    two_year_adm: 146.56
+    grade: 5.93
+    poverty_plus_el: 113.82
+    sparsity: 10.26
+    small_school: 20.27
+    ltwadm: 296.84
+  - entity: town/north-bennington
+    aoe_org_id: T141
+    two_year_adm: 158.5
+    grade: -3.24
+    poverty_plus_el: 80.86
+    sparsity: 0
+    small_school: 0
+    ltwadm: 236.12
+  - entity: town/norwich
+    aoe_org_id: T145
+    two_year_adm: 613.94
+    grade: 97.48
+    poverty_plus_el: 80.52
+    sparsity: 42.98
+    small_school: 0
+    ltwadm: 834.92
+  - entity: town/peacham
+    aoe_org_id: T151
+    two_year_adm: 106.6
+    grade: 13.79
+    poverty_plus_el: 36.05
+    sparsity: 15.99
+    small_school: 9.77
+    ltwadm: 182.2
+  - entity: town/pittsfield
+    aoe_org_id: T153
+    two_year_adm: 44.83
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm: 66.27
+  - entity: town/readsboro
+    aoe_org_id: T164
+    two_year_adm: 65.49
+    grade: 9.7
+    poverty_plus_el: 29.36
+    sparsity: 9.82
+    small_school: 6.83
+    ltwadm: 121.2
+  - entity: town/rockingham
+    aoe_org_id: T169
+    two_year_adm: 442.52
+    grade: 32.63
+    poverty_plus_el: 339.56
+    sparsity: 0
+    small_school: 0
+    ltwadm: 814.71
+  - entity: town/rutland-city
+    aoe_org_id: T173
+    two_year_adm: 1715.81
+    grade: 284.27
+    poverty_plus_el: 1410.43
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3410.51
+  - entity: town/rutland-town
+    aoe_org_id: T174
+    two_year_adm: 539.89
+    grade: 86.31
+    poverty_plus_el: 159.38
+    sparsity: 0
+    small_school: 0
+    ltwadm: 785.58
+  - entity: town/st-johnsbury
+    aoe_org_id: T179
+    two_year_adm: 1020.84
+    grade: 171.29
+    poverty_plus_el: 619.72
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1811.85
+  - entity: town/sandgate
+    aoe_org_id: T181
+    two_year_adm: 68.18
+    grade: 12.58
+    poverty_plus_el: 46.2
+    sparsity: 10.23
+    small_school: 0
+    ltwadm: 137.19
+  - entity: town/searsburg
+    aoe_org_id: T182
+    two_year_adm: 23.33
+    grade: 5.27
+    poverty_plus_el: 13.03
+    sparsity: 3.5
+    small_school: 0
+    ltwadm: 45.13
+  - entity: town/sharon
+    aoe_org_id: T184
+    two_year_adm: 271.51
+    grade: 43.75
+    poverty_plus_el: 125.49
+    sparsity: 32.58
+    small_school: 8.68
+    ltwadm: 482.01
+  - entity: town/south-burlington
+    aoe_org_id: T191
+    two_year_adm: 2512.16
+    grade: 328.79
+    poverty_plus_el: 1079.33
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3920.28
+  - entity: town/south-hero
+    aoe_org_id: T192
+    two_year_adm: 221.93
+    grade: 30.47
+    poverty_plus_el: 47.9
+    sparsity: 26.63
+    small_school: 9.8
+    ltwadm: 336.73
+  - entity: town/springfield
+    aoe_org_id: T193
+    two_year_adm: 1183.72
+    grade: 162.56
+    poverty_plus_el: 784.24
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2130.52
+  - entity: town/stamford
+    aoe_org_id: T194
+    two_year_adm: 102.05
+    grade: 11.85
+    poverty_plus_el: 20.6
+    sparsity: 15.31
+    small_school: 13.97
+    ltwadm: 163.78
+  - entity: town/stannard
+    aoe_org_id: T195
+    two_year_adm: 7.05
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school:
+      suppressed: true
+    ltwadm: 15.89
+  - entity: town/stowe
+    aoe_org_id: T198
+    two_year_adm: 726.13
+    grade: 105.79
+    poverty_plus_el: 217.57
+    sparsity: 50.83
+    small_school: 0
+    ltwadm: 1100.32
+  - entity: town/strafford
+    aoe_org_id: T199
+    two_year_adm: 167
+    grade: 21.48
+    poverty_plus_el: 64.72
+    sparsity: 25.05
+    small_school: 20.27
+    ltwadm: 298.52
+  - entity: town/stratton
+    aoe_org_id: T200
+    two_year_adm: 41.71
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm: 63.88
+  - entity: town/thetford
+    aoe_org_id: T205
+    two_year_adm: 359.81
+    grade: 62.75
+    poverty_plus_el: 115.87
+    sparsity: 25.19
+    small_school: 0
+    ltwadm: 563.62
+  - entity: town/troy
+    aoe_org_id: T209
+    two_year_adm: 190.14
+    grade: 8.53
+    poverty_plus_el: 167.65
+    sparsity: 22.82
+    small_school: 11.55
+    ltwadm: 400.69
+  - entity: town/vernon
+    aoe_org_id: T214
+    two_year_adm: 297.3
+    grade: 43.04
+    poverty_plus_el: 124.66
+    sparsity: 0
+    small_school: 0
+    ltwadm: 465
+  - entity: town/weathersfield
+    aoe_org_id: T227
+    two_year_adm: 360.32
+    grade: 51.88
+    poverty_plus_el: 137.02
+    sparsity: 25.22
+    small_school: 0
+    ltwadm: 574.44
+  - entity: town/westfield
+    aoe_org_id: T231
+    two_year_adm: 39.33
+    grade: -3.06
+    poverty_plus_el: 19.57
+    sparsity: 5.9
+    small_school: 6.5
+    ltwadm: 68.24
+  - entity: town/westminster
+    aoe_org_id: T234
+    two_year_adm: 190.5
+    grade: 7.19
+    poverty_plus_el: 117.42
+    sparsity: 13.34
+    small_school: 0
+    ltwadm: 328.45
+  - entity: town/windham
+    aoe_org_id: T246
+    two_year_adm: 24
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm: 37.9
+  - entity: town/winhall
+    aoe_org_id: T248
+    two_year_adm: 199.7
+    grade: 53.38
+    poverty_plus_el: 36.91
+    sparsity: 29.96
+    small_school: 0
+    ltwadm: 319.95
+  - entity: town/winooski
+    aoe_org_id: T249
+    two_year_adm: 784.91
+    grade: 77.1
+    poverty_plus_el: 1295.35
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2157.36
+  - entity: town/wolcott
+    aoe_org_id: T250
+    two_year_adm: 222.7
+    grade: 42.3
+    poverty_plus_el: 119.85
+    sparsity: 26.72
+    small_school: 19.95
+    ltwadm: 431.52
+  - entity: town/buels-gore
+    aoe_org_id: T255
+    two_year_adm:
+      suppressed: true
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm:
+      suppressed: true
+  - entity: town/ferdinand
+    aoe_org_id: T258
+    two_year_adm:
+      suppressed: true
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm:
+      suppressed: true
+  - entity: town/somerset
+    aoe_org_id: T261
+    two_year_adm:
+      suppressed: true
+    grade:
+      suppressed: true
+    poverty_plus_el:
+      suppressed: true
+    sparsity:
+      suppressed: true
+    small_school: 0
+    ltwadm:
+      suppressed: true
+  - entity: ud/mount-anthony-union-high-14
+    aoe_org_id: U014
+    two_year_adm: 1350.94
+    grade: 511.87
+    poverty_plus_el: 986.57
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2849.38
+  - entity: ud/blue-mountain-21
+    aoe_org_id: U021
+    two_year_adm: 384.11
+    grade: 53.87
+    poverty_plus_el: 254.07
+    sparsity: 57.62
+    small_school: 0
+    ltwadm: 749.67
+  - entity: ud/north-country-union-junior-high
+    aoe_org_id: U022A
+    two_year_adm: 212.79
+    grade: 76.6
+    poverty_plus_el: 151.11
+    sparsity: 25.54
+    small_school: 16.57
+    ltwadm: 482.61
+  - entity: ud/north-country-union-high
+    aoe_org_id: U022B
+    two_year_adm: 677.97
+    grade: 264.46
+    poverty_plus_el: 435.81
+    sparsity: 81.35
+    small_school: 0
+    ltwadm: 1459.59
+  - entity: ud/lake-region-union-high-24
+    aoe_org_id: U024
+    two_year_adm: 321.03
+    grade: 125.22
+    poverty_plus_el: 193.39
+    sparsity: 48.16
+    small_school: 0
+    ltwadm: 687.8
+  - entity: ud/hazen-union-high-26
+    aoe_org_id: U026
+    two_year_adm: 252.56
+    grade: 96.35
+    poverty_plus_el: 145.57
+    sparsity: 30.31
+    small_school: 0
+    ltwadm: 524.79
+  - entity: ud/bellows-falls-union-high-27
+    aoe_org_id: U027
+    two_year_adm: 310.47
+    grade: 121.1
+    poverty_plus_el: 235.39
+    sparsity: 21.74
+    small_school: 0
+    ltwadm: 688.7
+  - entity: ud/twinfield-33
+    aoe_org_id: U033
+    two_year_adm: 304.12
+    grade: 44.87
+    poverty_plus_el: 195.39
+    sparsity: 36.49
+    small_school: 0
+    ltwadm: 580.87
+  - entity: ud/waits-river-union-high-district-36
+    aoe_org_id: U036
+    two_year_adm: 396.96
+    grade: 66.8
+    poverty_plus_el: 234.21
+    sparsity: 59.55
+    small_school: 16.73
+    ltwadm: 774.25
+  - entity: ud/barstow-49
+    aoe_org_id: U049
+    two_year_adm: 265.24
+    grade: 44.11
+    poverty_plus_el: 82.73
+    sparsity: 39.79
+    small_school: 10.96
+    ltwadm: 442.83
+  - entity: ud/essex-westford-educational-community-unified-union-sd-51
+    aoe_org_id: U051
+    two_year_adm: 3527.99
+    grade: 508.25
+    poverty_plus_el: 1511.12
+    sparsity: 0
+    small_school: 0
+    ltwadm: 5547.36
+  - entity: ud/mill-river-52
+    aoe_org_id: U052
+    two_year_adm: 697.81
+    grade: 93.04
+    poverty_plus_el: 305.64
+    sparsity: 83.73
+    small_school: 39.58
+    ltwadm: 1219.8
+  - entity: ud/otter-valley-53
+    aoe_org_id: U053
+    two_year_adm: 1158.26
+    grade: 173.03
+    poverty_plus_el: 569.48
+    sparsity: 81.07
+    small_school: 0
+    ltwadm: 1981.84
+  - entity: ud/addison-northwest-54
+    aoe_org_id: U054
+    two_year_adm: 888.87
+    grade: 110.41
+    poverty_plus_el: 356.13
+    sparsity: 106.66
+    small_school: 55.7
+    ltwadm: 1517.77
+  - entity: ud/addison-central-55
+    aoe_org_id: U055
+    two_year_adm: 1668.76
+    grade: 236.89
+    poverty_plus_el: 700.22
+    sparsity: 116.83
+    small_school: 0
+    ltwadm: 2722.7
+  - entity: ud/champlain-valley-56
+    aoe_org_id: U056
+    two_year_adm: 3951.37
+    grade: 552.06
+    poverty_plus_el: 1221.08
+    sparsity: 0
+    small_school: 0
+    ltwadm: 5724.51
+  - entity: ud/maple-run-57
+    aoe_org_id: U057
+    two_year_adm: 2368.04
+    grade: 347.43
+    poverty_plus_el: 1280.55
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3996.02
+  - entity: ud/lamoille-north-modified-a-058
+    aoe_org_id: U058A
+    two_year_adm: 606.87
+    grade: -20.33
+    poverty_plus_el: 439.25
+    sparsity: 72.82
+    small_school: 57.9
+    ltwadm: 1156.51
+  - entity: ud/lamoille-north-modified-b-058
+    aoe_org_id: U058B
+    two_year_adm: 728.13
+    grade: 277.46
+    poverty_plus_el: 439.42
+    sparsity: 87.37
+    small_school: 15.43
+    ltwadm: 1547.81
+  - entity: ud/orange-southwest-59
+    aoe_org_id: U059
+    two_year_adm: 805.57
+    grade: 121.74
+    poverty_plus_el: 428.54
+    sparsity: 56.38
+    small_school: 0
+    ltwadm: 1412.23
+  - entity: ud/harwood-60
+    aoe_org_id: U060
+    two_year_adm: 1750.41
+    grade: 211.53
+    poverty_plus_el: 540.66
+    sparsity: 122.52
+    small_school: 0
+    ltwadm: 2625.12
+  - entity: ud/mt-abraham-61
+    aoe_org_id: U061
+    two_year_adm: 1190.19
+    grade: 137.27
+    poverty_plus_el: 512.81
+    sparsity: 83.32
+    small_school: 0
+    ltwadm: 1923.59
+  - entity: ud/slate-valley-62
+    aoe_org_id: U062
+    two_year_adm: 1220.11
+    grade: 183.02
+    poverty_plus_el: 698.57
+    sparsity: 146.4
+    small_school: 51.5
+    ltwadm: 2299.6
+  - entity: ud/taconic-and-green-regional-63
+    aoe_org_id: U063
+    two_year_adm: 1598.96
+    grade: 294.29
+    poverty_plus_el: 775.27
+    sparsity: 191.87
+    small_school: 50.6
+    ltwadm: 2910.99
+  - entity: ud/kingdom-east-64
+    aoe_org_id: U064
+    two_year_adm: 1674.62
+    grade: 296.26
+    poverty_plus_el: 949.64
+    sparsity: 200.95
+    small_school: 58.41
+    ltwadm: 3179.88
+  - entity: ud/northeast-kingdom-choice
+    aoe_org_id: U065
+    two_year_adm: 326.49
+    grade: 58.14
+    poverty_plus_el: 153.13
+    sparsity: 48.99
+    small_school: 0
+    ltwadm: 586.75
+  - entity: ud/champlain-islands-66
+    aoe_org_id: U066
+    two_year_adm: 391.67
+    grade: 62.26
+    poverty_plus_el: 162.13
+    sparsity: 46.99
+    small_school: 13.72
+    ltwadm: 676.77
+  - entity: ud/echo-valley-community-67
+    aoe_org_id: U067
+    two_year_adm: 278.77
+    grade: 45.5
+    poverty_plus_el: 151.77
+    sparsity: 41.81
+    small_school: 36.33
+    ltwadm: 554.18
+  - entity: ud/paine-mountain-68
+    aoe_org_id: U068
+    two_year_adm: 1007.68
+    grade: 145.47
+    poverty_plus_el: 553.61
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1706.76
+  - entity: ud/wells-spring-69
+    aoe_org_id: U069
+    two_year_adm: 254.89
+    grade: 41.16
+    poverty_plus_el: 147.6
+    sparsity: 30.59
+    small_school: 23.84
+    ltwadm: 498.08
+  - entity: ud/quarry-valley-70
+    aoe_org_id: U070
+    two_year_adm: 990.18
+    grade: 140.01
+    poverty_plus_el: 570.64
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1700.83
+  - entity: ud/montpelier-roxbury-71
+    aoe_org_id: U071
+    two_year_adm: 1186.93
+    grade: 201.17
+    poverty_plus_el: 521.78
+    sparsity: 0
+    small_school: 0
+    ltwadm: 1909.88
+  - entity: ud/west-river-valley-union-education-district-a-72
+    aoe_org_id: U072A
+    two_year_adm: 239.48
+    grade: -18.17
+    poverty_plus_el: 135.29
+    sparsity: 35.93
+    small_school: 35.6
+    ltwadm: 428.13
+  - entity: ud/west-river-valley-union-education-district-b-72
+    aoe_org_id: U072B
+    two_year_adm: 202.71
+    grade: 77.21
+    poverty_plus_el: 106.06
+    sparsity: 30.4
+    small_school: 16.75
+    ltwadm: 433.13
+  - entity: ud/river-valleys-73
+    aoe_org_id: U073
+    two_year_adm: 219.81
+    grade: 30.7
+    poverty_plus_el: 91.48
+    sparsity: 26.38
+    small_school: 21.63
+    ltwadm: 390
+  - entity: ud/twin-valley-75
+    aoe_org_id: U075
+    two_year_adm: 372.39
+    grade: 52.28
+    poverty_plus_el: 181.63
+    sparsity: 44.69
+    small_school: 23.66
+    ltwadm: 674.65
+  - entity: ud/mountain-views
+    aoe_org_id: U076
+    two_year_adm: 910.64
+    grade: 107.4
+    poverty_plus_el: 261.33
+    sparsity: 136.6
+    small_school: 70.98
+    ltwadm: 1486.95
+  - entity: ud/green-mountain-77
+    aoe_org_id: U077
+    two_year_adm: 592.86
+    grade: 94.81
+    poverty_plus_el: 368.61
+    sparsity: 71.14
+    small_school: 26.77
+    ltwadm: 1154.19
+  - entity: ud/caledonia-cooperative-78
+    aoe_org_id: U078
+    two_year_adm: 542.11
+    grade: 95.38
+    poverty_plus_el: 280.57
+    sparsity: 81.32
+    small_school: 28.28
+    ltwadm: 1027.66
+  - entity: ud/white-river-79
+    aoe_org_id: U079
+    two_year_adm: 570.56
+    grade: 80.82
+    poverty_plus_el: 334.15
+    sparsity: 68.47
+    small_school: 55.06
+    ltwadm: 1109.06
+  - entity: ud/granville-hancock
+    aoe_org_id: U080
+    two_year_adm: 95.37
+    grade: 17.26
+    poverty_plus_el: 54.59
+    sparsity: 14.31
+    small_school: 0
+    ltwadm: 181.53
+  - entity: ud/rochester-stockbridge-81
+    aoe_org_id: U081
+    two_year_adm: 176.4
+    grade: 22.91
+    poverty_plus_el: 106.07
+    sparsity: 26.46
+    small_school: 21.32
+    ltwadm: 353.16
+  - entity: ud/first-branch-82
+    aoe_org_id: U082
+    two_year_adm: 339.17
+    grade: 55.49
+    poverty_plus_el: 144.38
+    sparsity: 50.87
+    small_school: 26.04
+    ltwadm: 615.95
+  - entity: ud/ludlow-mt-holly-83
+    aoe_org_id: U083
+    two_year_adm: 318.99
+    grade: 48.46
+    poverty_plus_el: 174.34
+    sparsity: 38.28
+    small_school: 31.29
+    ltwadm: 611.36
+  - entity: ud/mettawee-84
+    aoe_org_id: U084
+    two_year_adm: 261
+    grade: 49.64
+    poverty_plus_el: 130.53
+    sparsity: 39.15
+    small_school: 19.95
+    ltwadm: 500.27
+  - entity: ud/northern-mountain-valley-85
+    aoe_org_id: U085
+    two_year_adm: 1139.14
+    grade: 157.94
+    poverty_plus_el: 625.37
+    sparsity: 170.87
+    small_school: 29.68
+    ltwadm: 2123
+  - entity: ud/mount-ascutney-86
+    aoe_org_id: U086
+    two_year_adm: 554.11
+    grade: 85.91
+    poverty_plus_el: 246.89
+    sparsity: 0
+    small_school: 0
+    ltwadm: 886.91
+  - entity: ud/southwest-vermont-union-elementary-87
+    aoe_org_id: U087
+    two_year_adm: 1295.56
+    grade: -103.05
+    poverty_plus_el: 1028.36
+    sparsity: 0
+    small_school: 0
+    ltwadm: 2220.87
+  - entity: ud/enosburgh-richford-88
+    aoe_org_id: U088
+    two_year_adm: 854.14
+    grade: 118.75
+    poverty_plus_el: 620.6
+    sparsity: 59.79
+    small_school: 0
+    ltwadm: 1653.28
+  - entity: ud/missisquoi-valley-89
+    aoe_org_id: U089
+    two_year_adm: 1822.7
+    grade: 258.72
+    poverty_plus_el: 1019.26
+    sparsity: 127.59
+    small_school: 0
+    ltwadm: 3228.27
+  - entity: ud/elmore-morristown-90
+    aoe_org_id: U090
+    two_year_adm: 761.69
+    grade: 107.69
+    poverty_plus_el: 426.75
+    sparsity: 53.32
+    small_school: 0
+    ltwadm: 1349.45
+  - entity: ud/oxbow-91
+    aoe_org_id: U091
+    two_year_adm: 612.85
+    grade: 103.02
+    poverty_plus_el: 335.19
+    sparsity: 73.54
+    small_school: 32.66
+    ltwadm: 1157.26
+  - entity: ud/washington-central-92
+    aoe_org_id: U092
+    two_year_adm: 1298.51
+    grade: 212.51
+    poverty_plus_el: 479.9
+    sparsity: 155.82
+    small_school: 72.66
+    ltwadm: 2219.4
+  - entity: ud/lake-region-union-elementary-middle
+    aoe_org_id: U093
+    two_year_adm: 666.04
+    grade: 31.99
+    poverty_plus_el: 473.75
+    sparsity: 99.91
+    small_school: 75.6
+    ltwadm: 1347.29
+  - entity: ud/mountain-view-union-elementary-94
+    aoe_org_id: U094
+    two_year_adm: 305.06
+    grade: -8.27
+    poverty_plus_el: 188.55
+    sparsity: 36.61
+    small_school: 26.58
+    ltwadm: 548.53
+  - entity: ud/athens-grafton
+    aoe_org_id: U095
+    two_year_adm: 47.23
+    grade: 3.27
+    poverty_plus_el: 27.45
+    sparsity: 7.08
+    small_school: 15.47
+    ltwadm: 100.5
+  - entity: ud/windham-southeast-96
+    aoe_org_id: U096
+    two_year_adm: 2121.04
+    grade: 291.96
+    poverty_plus_el: 1449.08
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3862.08
+  - entity: ud/barre-97
+    aoe_org_id: U097
+    two_year_adm: 2126.98
+    grade: 294.07
+    poverty_plus_el: 1084.95
+    sparsity: 0
+    small_school: 0
+    ltwadm: 3506
+  - entity: ud/rivendell-interstate
+    aoe_org_id: U146
+    two_year_adm: 264.83
+    grade: 31.75
+    poverty_plus_el: 156.22
+    sparsity: 39.73
+    small_school: 44.76
+    ltwadm: 537.29
+  - entity: ud/mount-mansfield-401
+    aoe_org_id: U401
+    two_year_adm: 2563.75
+    grade: 292.66
+    poverty_plus_el: 454.69
+    sparsity: 179.46
+    small_school: 0
+    ltwadm: 3490.56

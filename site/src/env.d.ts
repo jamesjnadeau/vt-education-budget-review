@@ -12,6 +12,7 @@
 // and can't affect assignability elsewhere in the composite `.ts` program.
 import type { CombinerData } from './scripts/combiner-view';
 import type { RawParameterSet, ResolvedAdmData } from './scripts/model-tool';
+import type { AoeCountsData } from './scripts/aoe-count-plans';
 
 declare global {
   interface Window {
@@ -19,6 +20,8 @@ declare global {
     __VT_RESOLVED_ADM__?: ResolvedAdmData;
     // The combiner page's district, town and grouping data (combiner.json).
     __VT_COMBINER__?: CombinerData;
+    // AOE's own FY2025/FY2026 poverty and English learner counts (aoe-counts.json).
+    __VT_AOE_COUNTS__?: AoeCountsData | null;
   }
 }
 

@@ -9,6 +9,7 @@ import subgroups from '../../generated/adm-subgroups.json';
 import combiner from '../../generated/combiner.json';
 import suSpending from '../../generated/su-spending.json';
 import SpendingHistory from '../../components/SpendingHistory.astro';
+import LtwadmLine from '../../components/LtwadmLine.astro';
 import groupings from '../../generated/groupings.json';
 import { buildJourney } from '../../lib/journey.ts';
 import { entityLabel, isOutOfState, operatorHref, slugTail, titleCase } from '../../lib/display';
@@ -545,6 +546,8 @@ const homesteadRows = Object.entries(homesteadYears)
       </>
     )
   }
+
+  <LtwadmLine su={su.slug} />
 
   <h2>Schools ({schools.length})</h2>
   {

@@ -1,0 +1,181 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:weighting:1.0",
+  "title": "AOE weighting inputs and long-term weighted ADM, one fiscal year",
+  "description": "A transcription of one AOE weighting workbook (FY2025, FY2026 or FY2027). FY2026 carries every published component per member town within district, AOE's district and town LTWADM totals; FY2025 carries district counts and education spending; FY2027 carries AOE's district figures with suppression kept as { suppressed: true }. `counts_as_administered` records that AOE counted poverty and English learners from the single current year when it administered these figures.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source",
+    "fiscal_year",
+    "counts_as_administered",
+    "counts_as_administered_source",
+    "districts",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "$defs": {
+    "entity": { "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref" },
+    "aoe_org_id": { "type": "string", "pattern": "^[TU][0-9]{3}[A-Z]?$" },
+    "count": { "type": "number", "minimum": 0 },
+    "suppressed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suppressed"],
+      "properties": { "suppressed": { "const": true } }
+    },
+    "figure": {
+      "oneOf": [{ "type": "number" }, { "$ref": "#/$defs/suppressed" }]
+    },
+    "fy26_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "town_entity",
+        "town_id",
+        "lt_adm",
+        "grade_weighted",
+        "poverty_count",
+        "poverty_weighted",
+        "el_count",
+        "el_weighted",
+        "sparsity_weighted",
+        "small_school_weighted",
+        "ltwadm"
+      ],
+      "properties": {
+        "town_entity": { "$ref": "#/$defs/entity" },
+        "town_id": { "$ref": "#/$defs/aoe_org_id" },
+        "lt_adm": { "$ref": "#/$defs/count" },
+        "grade_weighted": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prek", "middle", "secondary"],
+          "description": "Weighted amounts as published; the pre-K amount can be negative.",
+          "properties": {
+            "prek": { "type": "number" },
+            "middle": { "type": "number" },
+            "secondary": { "type": "number" }
+          }
+        },
+        "poverty_count": { "$ref": "#/$defs/count" },
+        "poverty_weighted": { "type": ["number", "null"] },
+        "el_count": { "$ref": "#/$defs/count" },
+        "el_weighted": { "type": ["number", "null"] },
+        "sparsity_weighted": { "$ref": "#/$defs/count" },
+        "small_school_weighted": { "$ref": "#/$defs/count" },
+        "ltwadm": { "type": ["number", "null"] }
+      }
+    }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "type": "string", "pattern": "^intake/aoe-weighting/fy[0-9]{4}/[^/]+$" },
+    "fiscal_year": { "enum": [2025, 2026, 2027] },
+    "counts_as_administered": { "const": "single_year" },
+    "counts_as_administered_source": { "type": "string", "pattern": "^intake/.+" },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" },
+    "statewide_ltwadm": { "$ref": "#/$defs/count" },
+    "statewide_ltwadm_sheet_total": { "$ref": "#/$defs/count" },
+    "statewide_ltwadm_unsuppressed_sum": { "$ref": "#/$defs/count" },
+    "districts": { "type": "array", "minItems": 1 },
+    "towns": { "type": "array" }
+  },
+  "oneOf": [
+    {
+      "title": "FY2025",
+      "properties": {
+        "fiscal_year": { "const": 2025 },
+        "districts": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "aoe_org_id", "lt_adm", "poverty_count", "el_count", "education_spending"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+              "lt_adm": { "$ref": "#/$defs/count" },
+              "poverty_count": { "$ref": "#/$defs/count" },
+              "el_count": { "$ref": "#/$defs/count" },
+              "education_spending": { "$ref": "#/$defs/count" }
+            }
+          }
+        }
+      },
+      "not": { "anyOf": [{ "required": ["towns"] }, { "required": ["statewide_ltwadm"] }] }
+    },
+    {
+      "title": "FY2026",
+      "required": ["statewide_ltwadm", "towns"],
+      "properties": {
+        "fiscal_year": { "const": 2026 },
+        "districts": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "aoe_org_id", "rows", "ltwadm_published", "poverty_count", "el_count"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+              "rows": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fy26_row" } },
+              "ltwadm_published": { "$ref": "#/$defs/count" },
+              "poverty_count": { "$ref": "#/$defs/count" },
+              "el_count": { "$ref": "#/$defs/count" }
+            }
+          }
+        },
+        "towns": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "aoe_org_id", "total_ltwadm", "by_district"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+              "total_ltwadm": { "$ref": "#/$defs/count" },
+              "by_district": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["entity", "aoe_org_id", "ltwadm"],
+                  "properties": {
+                    "entity": { "$ref": "#/$defs/entity" },
+                    "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+                    "ltwadm": { "$ref": "#/$defs/count" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "title": "FY2027",
+      "required": ["statewide_ltwadm_sheet_total", "statewide_ltwadm_unsuppressed_sum"],
+      "properties": {
+        "fiscal_year": { "const": 2027 },
+        "districts": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["entity", "aoe_org_id", "two_year_adm", "grade", "poverty_plus_el", "sparsity", "small_school", "ltwadm"],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+              "two_year_adm": { "$ref": "#/$defs/figure" },
+              "grade": { "$ref": "#/$defs/figure" },
+              "poverty_plus_el": { "$ref": "#/$defs/figure" },
+              "sparsity": { "$ref": "#/$defs/figure" },
+              "small_school": { "$ref": "#/$defs/figure" },
+              "ltwadm": { "$ref": "#/$defs/figure" }
+            }
+          }
+        }
+      },
+      "not": { "required": ["towns"] }
+    }
+  ]
+}

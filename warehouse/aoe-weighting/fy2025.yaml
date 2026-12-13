@@ -1,0 +1,746 @@
+# AOE FY2025 district weighting inputs: long-term ADM, poverty and English learner counts,
+# and education spending, from the Redistricting Task Force data response.
+#
+# Transcribed from intake/aoe-weighting/fy2025/F.17.-F.18.-District-Level-Data.xlsx
+# by npm run weighting:import. Do not hand-edit: re-run the import instead, so the
+# record always matches the hashed artifact.
+schema_version: "1.0"
+source: intake/aoe-weighting/fy2025/F.17.-F.18.-District-Level-Data.xlsx
+fiscal_year: 2025
+counts_as_administered: single_year
+counts_as_administered_source: intake/aoe-guidance/2026-12-11-ltwadm-calculation-error/press-release.txt
+extracted_by: James Nadeau
+extracted_date: 2026-12-12
+districts:
+  - entity: town/alburgh
+    aoe_org_id: T003
+    lt_adm: 280.55
+    poverty_count: 164.3
+    el_count: 0
+    education_spending: 6576186
+  - entity: town/arlington
+    aoe_org_id: T005
+    lt_adm: 364.15
+    poverty_count: 184.8
+    el_count: 2.25
+    education_spending: 7860658
+  - entity: town/brighton
+    aoe_org_id: T030
+    lt_adm: 131.44
+    poverty_count: 83.6
+    el_count: 0
+    education_spending: 2854513
+  - entity: town/burlington
+    aoe_org_id: T037
+    lt_adm: 3437.94
+    poverty_count: 1655.87
+    el_count: 486.21
+    education_spending: 94424438
+  - entity: town/cabot
+    aoe_org_id: T038
+    lt_adm: 169.47
+    poverty_count: 96.75
+    el_count: 0
+    education_spending: 4453819
+  - entity: town/cambridge
+    aoe_org_id: T040
+    lt_adm: 337.64
+    poverty_count: 165.85
+    el_count: 2
+    education_spending: 6833666
+  - entity: town/canaan
+    aoe_org_id: T041
+    lt_adm: 149.25
+    poverty_count: 69
+    el_count: 0
+    education_spending: 3594157
+  - entity: town/charleston
+    aoe_org_id: T044
+    lt_adm: 115.39
+    poverty_count: 63.55
+    el_count: 0
+    education_spending: 2832507
+  - entity: town/colchester
+    aoe_org_id: T050
+    lt_adm: 2321.49
+    poverty_count: 798.14
+    el_count: 69.4
+    education_spending: 46177952
+  - entity: town/coventry
+    aoe_org_id: T054
+    lt_adm: 170.9
+    poverty_count: 109.61
+    el_count: 0
+    education_spending: 4640313
+  - entity: town/craftsbury
+    aoe_org_id: T055
+    lt_adm: 168.51
+    poverty_count: 82.7
+    el_count: 2.7
+    education_spending: 4809789
+  - entity: town/danville
+    aoe_org_id: T057
+    lt_adm: 304.36
+    poverty_count: 142
+    el_count: 0
+    education_spending: 7606073
+  - entity: town/derby
+    aoe_org_id: T058
+    lt_adm: 394.69
+    poverty_count: 219
+    el_count: 2
+    education_spending: 6554830
+  - entity: town/fairfax
+    aoe_org_id: T071
+    lt_adm: 930.02
+    poverty_count: 256
+    el_count: 3
+    education_spending: 16267718
+  - entity: town/fletcher
+    aoe_org_id: T077
+    lt_adm: 209.07
+    poverty_count: 66
+    el_count: 0
+    education_spending: 4185153
+  - entity: town/georgia
+    aoe_org_id: T079
+    lt_adm: 884.48
+    poverty_count: 256.2
+    el_count: 0
+    education_spending: 16418583
+  - entity: town/halifax
+    aoe_org_id: T090
+    lt_adm: 98.67
+    poverty_count: 52.25
+    el_count: 0
+    education_spending: 2205945
+  - entity: town/hartford
+    aoe_org_id: T093
+    lt_adm: 1308.49
+    poverty_count: 569.29
+    el_count: 16
+    education_spending: 29849518
+  - entity: town/hartland
+    aoe_org_id: T094
+    lt_adm: 408.17
+    poverty_count: 147
+    el_count: 2
+    education_spending: 10717664
+  - entity: town/holland
+    aoe_org_id: T097
+    lt_adm: 61.28
+    poverty_count: 36
+    el_count: 2
+    education_spending: 1063862
+  - entity: town/ira
+    aoe_org_id: T101
+    lt_adm: 41
+    poverty_count: 17.18
+    el_count: 0
+    education_spending: 763373
+  - entity: town/jay
+    aoe_org_id: T105
+    lt_adm: 45
+    poverty_count: 19
+    el_count: 0
+    education_spending: 1243626
+  - entity: town/lincoln
+    aoe_org_id: T112
+    lt_adm: 186.62
+    poverty_count: 42
+    el_count: 1
+    education_spending: 4424457
+  - entity: town/lowell
+    aoe_org_id: T114
+    lt_adm: 82.51
+    poverty_count: 54.75
+    el_count: 0
+    education_spending: 2177580
+  - entity: town/marlboro
+    aoe_org_id: T120
+    lt_adm: 125.27
+    poverty_count: 48.5
+    el_count: 0
+    education_spending: 3785611
+  - entity: town/milton
+    aoe_org_id: T126
+    lt_adm: 1474.33
+    poverty_count: 548.25
+    el_count: 41.95
+    education_spending: 31139403
+  - entity: town/morgan
+    aoe_org_id: T131
+    lt_adm: 45.4
+    poverty_count: 34
+    el_count: 0
+    education_spending: 706597
+  - entity: town/newport-city
+    aoe_org_id: T139
+    lt_adm: 310.22
+    poverty_count: 222.7
+    el_count: 1
+    education_spending: 7745499
+  - entity: town/newport-town
+    aoe_org_id: T140
+    lt_adm: 157.95
+    poverty_count: 101.7
+    el_count: 0
+    education_spending: 3684817
+  - entity: town/north-bennington
+    aoe_org_id: T141
+    lt_adm: 172.85
+    poverty_count: 54.9
+    el_count: 0
+    education_spending: 3033199
+  - entity: town/norwich
+    aoe_org_id: T145
+    lt_adm: 615.5
+    poverty_count: 51
+    el_count: 10
+    education_spending: 14450635
+  - entity: town/peacham
+    aoe_org_id: T151
+    lt_adm: 97.65
+    poverty_count: 23.3
+    el_count: 0
+    education_spending: 2593094
+  - entity: town/pittsfield
+    aoe_org_id: T153
+    lt_adm: 48.33
+    poverty_count: 11
+    el_count: 0
+    education_spending: 895232
+  - entity: town/readsboro
+    aoe_org_id: T164
+    lt_adm: 68.75
+    poverty_count: 27
+    el_count: 0
+    education_spending: 1610075
+  - entity: town/rockingham
+    aoe_org_id: T169
+    lt_adm: 457.57
+    poverty_count: 276.6
+    el_count: 5
+    education_spending: 9359247
+  - entity: town/rutland-city
+    aoe_org_id: T173
+    lt_adm: 1753.61
+    poverty_count: 1184.87
+    el_count: 41.15
+    education_spending: 41909000
+  - entity: town/rutland-town
+    aoe_org_id: T174
+    lt_adm: 552.18
+    poverty_count: 122.4
+    el_count: 2
+    education_spending: 10323773
+  - entity: town/st-johnsbury
+    aoe_org_id: T179
+    lt_adm: 1059.48
+    poverty_count: 604.76
+    el_count: 2
+    education_spending: 24127999
+  - entity: town/sandgate
+    aoe_org_id: T181
+    lt_adm: 65.85
+    poverty_count: 25
+    el_count: 0
+    education_spending: 1511603
+  - entity: town/searsburg
+    aoe_org_id: T182
+    lt_adm: 21.5
+    poverty_count: 12
+    el_count: 0
+    education_spending: 620332
+  - entity: town/sharon
+    aoe_org_id: T184
+    lt_adm: 291.41
+    poverty_count: 99.55
+    el_count: 1
+    education_spending: 6059525
+  - entity: town/south-burlington
+    aoe_org_id: T191
+    lt_adm: 2575.08
+    poverty_count: 757.3
+    el_count: 179.4
+    education_spending: 51601834
+  - entity: town/south-hero
+    aoe_org_id: T192
+    lt_adm: 204.03
+    poverty_count: 50
+    el_count: 0
+    education_spending: 4980946
+  - entity: town/springfield
+    aoe_org_id: T193
+    lt_adm: 1236.13
+    poverty_count: 768.2
+    el_count: 31
+    education_spending: 30332069
+  - entity: town/stamford
+    aoe_org_id: T194
+    lt_adm: 107.4
+    poverty_count: 34
+    el_count: 0
+    education_spending: 1943991
+  - entity: town/stannard
+    aoe_org_id: T195
+    lt_adm: 8.28
+    poverty_count: 4
+    el_count: 0
+    education_spending: 262153
+  - entity: town/stowe
+    aoe_org_id: T198
+    lt_adm: 746.93
+    poverty_count: 165
+    el_count: 13
+    education_spending: 16428823
+  - entity: town/strafford
+    aoe_org_id: T199
+    lt_adm: 181.13
+    poverty_count: 45.6
+    el_count: 0
+    education_spending: 3932809
+  - entity: town/stratton
+    aoe_org_id: T200
+    lt_adm: 50
+    poverty_count: 4
+    el_count: 0
+    education_spending: 721565
+  - entity: town/thetford
+    aoe_org_id: T205
+    lt_adm: 374.69
+    poverty_count: 60.9
+    el_count: 2
+    education_spending: 9694127
+  - entity: town/troy
+    aoe_org_id: T209
+    lt_adm: 185.24
+    poverty_count: 153
+    el_count: 1
+    education_spending: 4319866
+  - entity: town/vernon
+    aoe_org_id: T214
+    lt_adm: 326.28
+    poverty_count: 122.6
+    el_count: 0
+    education_spending: 7262687
+  - entity: town/weathersfield
+    aoe_org_id: T227
+    lt_adm: 367.39
+    poverty_count: 139
+    el_count: 0
+    education_spending: 7913707
+  - entity: town/westfield
+    aoe_org_id: T231
+    lt_adm: 38.5
+    poverty_count: 17
+    el_count: 0
+    education_spending: 843798
+  - entity: town/westminster
+    aoe_org_id: T234
+    lt_adm: 232.75
+    poverty_count: 123
+    el_count: 0
+    education_spending: 5216000
+  - entity: town/windham
+    aoe_org_id: T246
+    lt_adm: 20.5
+    poverty_count: 8
+    el_count: 0
+    education_spending: 575112
+  - entity: town/winhall
+    aoe_org_id: T248
+    lt_adm: 213.21
+    poverty_count: 23
+    el_count: 1
+    education_spending: 4136326
+  - entity: town/winooski
+    aoe_org_id: T249
+    lt_adm: 782.54
+    poverty_count: 592.16
+    el_count: 277.24
+    education_spending: 29171428
+  - entity: town/wolcott
+    aoe_org_id: T250
+    lt_adm: 246.51
+    poverty_count: 123.01
+    el_count: 0
+    education_spending: 5107572
+  - entity: town/buels-gore
+    aoe_org_id: T255
+    lt_adm: 4
+    poverty_count: 4
+    el_count: 0
+    education_spending: 85653
+  - entity: town/ferdinand
+    aoe_org_id: T258
+    lt_adm: 2.5
+    poverty_count: 1
+    el_count: 0
+    education_spending: 132129
+  - entity: town/somerset
+    aoe_org_id: T261
+    lt_adm: 1
+    poverty_count: 0
+    el_count: 0
+    education_spending: 17600
+  - entity: ud/mount-anthony-union-high-14
+    aoe_org_id: U014
+    lt_adm: 1403.62
+    poverty_count: 904.15
+    el_count: 9
+    education_spending: 29292384
+  - entity: ud/blue-mountain-21
+    aoe_org_id: U021
+    lt_adm: 388.6
+    poverty_count: 254.17
+    el_count: 4
+    education_spending: 9769089
+  - entity: ud/north-country-union-junior-high
+    aoe_org_id: U022A
+    lt_adm: 231.35
+    poverty_count: 136.85
+    el_count: 1
+    education_spending: 6116700
+  - entity: ud/north-country-union-high
+    aoe_org_id: U022B
+    lt_adm: 659.59
+    poverty_count: 418.23
+    el_count: 4
+    education_spending: 16959400
+  - entity: ud/lake-region-union-high-24
+    aoe_org_id: U024
+    lt_adm: 327.85
+    poverty_count: 188.19
+    el_count: 0
+    education_spending: 9165129
+  - entity: ud/hazen-union-high-26
+    aoe_org_id: U026
+    lt_adm: 279.85
+    poverty_count: 173.7
+    el_count: 1
+    education_spending: 7825414
+  - entity: ud/bellows-falls-union-high-27
+    aoe_org_id: U027
+    lt_adm: 335.23
+    poverty_count: 209.95
+    el_count: 3
+    education_spending: 7841496
+  - entity: ud/twinfield-33
+    aoe_org_id: U033
+    lt_adm: 323.25
+    poverty_count: 170.8
+    el_count: 4.85
+    education_spending: 7807084
+  - entity: ud/waits-river-union-high-district-36
+    aoe_org_id: U036
+    lt_adm: 381.03
+    poverty_count: 199.53
+    el_count: 0
+    education_spending: 7490503
+  - entity: ud/barstow-49
+    aoe_org_id: U049
+    lt_adm: 264.72
+    poverty_count: 86.5
+    el_count: 0
+    education_spending: 5954111
+  - entity: ud/essex-westford-educational-community-unified-union-sd-51
+    aoe_org_id: U051
+    lt_adm: 3621.3
+    poverty_count: 997.32
+    el_count: 177.39
+    education_spending: 76570171
+  - entity: ud/mill-river-52
+    aoe_org_id: U052
+    lt_adm: 711.45
+    poverty_count: 358.75
+    el_count: 0
+    education_spending: 16931759
+  - entity: ud/otter-valley-53
+    aoe_org_id: U053
+    lt_adm: 1223.42
+    poverty_count: 600.57
+    el_count: 8
+    education_spending: 26231980
+  - entity: ud/addison-northwest-54
+    aoe_org_id: U054
+    lt_adm: 930.88
+    poverty_count: 322.02
+    el_count: 8
+    education_spending: 23258655
+  - entity: ud/addison-central-55
+    aoe_org_id: U055
+    lt_adm: 1706.11
+    poverty_count: 372.26
+    el_count: 21.15
+    education_spending: 40041512
+  - entity: ud/champlain-valley-56
+    aoe_org_id: U056
+    lt_adm: 4125.77
+    poverty_count: 731.5
+    el_count: 109.95
+    education_spending: 86112815
+  - entity: ud/maple-run-57
+    aoe_org_id: U057
+    lt_adm: 2398.54
+    poverty_count: 1188.5
+    el_count: 21.1
+    education_spending: 57207352
+  - entity: ud/lamoille-north-modified-a-058
+    aoe_org_id: U058A
+    lt_adm: 625.08
+    poverty_count: 351.7
+    el_count: 2
+    education_spending: 15480514
+  - entity: ud/lamoille-north-modified-b-058
+    aoe_org_id: U058B
+    lt_adm: 763.89
+    poverty_count: 408.3
+    el_count: 7
+    education_spending: 19273218
+  - entity: ud/orange-southwest-59
+    aoe_org_id: U059
+    lt_adm: 818.61
+    poverty_count: 530.9
+    el_count: 9
+    education_spending: 20155305
+  - entity: ud/harwood-60
+    aoe_org_id: U060
+    lt_adm: 1785.42
+    poverty_count: 470.1
+    el_count: 23
+    education_spending: 40376282
+  - entity: ud/mt-abraham-61
+    aoe_org_id: U061
+    lt_adm: 1220.4
+    poverty_count: 483.85
+    el_count: 10
+    education_spending: 28351015
+  - entity: ud/slate-valley-62
+    aoe_org_id: U062
+    lt_adm: 1255.26
+    poverty_count: 678.23
+    el_count: 6
+    education_spending: 26291291
+  - entity: ud/taconic-and-green-regional-63
+    aoe_org_id: U063
+    lt_adm: 1625.46
+    poverty_count: 451.65
+    el_count: 29.75
+    education_spending: 35986801
+  - entity: ud/kingdom-east-64
+    aoe_org_id: U064
+    lt_adm: 1749.79
+    poverty_count: 959.99
+    el_count: 6
+    education_spending: 42417821
+  - entity: ud/northeast-kingdom-choice
+    aoe_org_id: U065
+    lt_adm: 298.6
+    poverty_count: 116.5
+    el_count: 0
+    education_spending: 6531757
+  - entity: ud/champlain-islands-66
+    aoe_org_id: U066
+    lt_adm: 401.95
+    poverty_count: 119.9
+    el_count: 0
+    education_spending: 9886639
+  - entity: ud/echo-valley-community-67
+    aoe_org_id: U067
+    lt_adm: 298.67
+    poverty_count: 176.95
+    el_count: 0
+    education_spending: 6252837
+  - entity: ud/paine-mountain-68
+    aoe_org_id: U068
+    lt_adm: 1040.79
+    poverty_count: 565.46
+    el_count: 6
+    education_spending: 20680285
+  - entity: ud/wells-spring-69
+    aoe_org_id: U069
+    lt_adm: 270.88
+    poverty_count: 118
+    el_count: 0
+    education_spending: 5942419
+  - entity: ud/quarry-valley-70
+    aoe_org_id: U070
+    lt_adm: 1039.75
+    poverty_count: 514.81
+    el_count: 0
+    education_spending: 18231304
+  - entity: ud/montpelier-roxbury-71
+    aoe_org_id: U071
+    lt_adm: 1177.81
+    poverty_count: 359.6
+    el_count: 42.2
+    education_spending: 25293997
+  - entity: ud/west-river-valley-union-education-district-a-72
+    aoe_org_id: U072A
+    lt_adm: 240.15
+    poverty_count: 115.25
+    el_count: 0
+    education_spending: 7034825
+  - entity: ud/west-river-valley-union-education-district-b-72
+    aoe_org_id: U072B
+    lt_adm: 210.19
+    poverty_count: 104
+    el_count: 1
+    education_spending: 6878946
+  - entity: ud/river-valleys-73
+    aoe_org_id: U073
+    lt_adm: 252.48
+    poverty_count: 97.47
+    el_count: 2
+    education_spending: 6659476
+  - entity: ud/twin-valley-75
+    aoe_org_id: U075
+    lt_adm: 360.46
+    poverty_count: 198.92
+    el_count: 4
+    education_spending: 9534096
+  - entity: ud/mountain-views
+    aoe_org_id: U076
+    lt_adm: 935.9
+    poverty_count: 258.8
+    el_count: 1
+    education_spending: 25333734
+  - entity: ud/green-mountain-77
+    aoe_org_id: U077
+    lt_adm: 630.55
+    poverty_count: 361.95
+    el_count: 1
+    education_spending: 14871955
+  - entity: ud/caledonia-cooperative-78
+    aoe_org_id: U078
+    lt_adm: 566.27
+    poverty_count: 232.85
+    el_count: 2
+    education_spending: 14944342
+  - entity: ud/white-river-79
+    aoe_org_id: U079
+    lt_adm: 574.7
+    poverty_count: 317.65
+    el_count: 3
+    education_spending: 13090728
+  - entity: ud/granville-hancock
+    aoe_org_id: U080
+    lt_adm: 92.68
+    poverty_count: 35
+    el_count: 0
+    education_spending: 1844923
+  - entity: ud/rochester-stockbridge-81
+    aoe_org_id: U081
+    lt_adm: 179.43
+    poverty_count: 80
+    el_count: 0
+    education_spending: 4128484
+  - entity: ud/first-branch-82
+    aoe_org_id: U082
+    lt_adm: 373.58
+    poverty_count: 148.5
+    el_count: 1
+    education_spending: 8004655
+  - entity: ud/ludlow-mt-holly-83
+    aoe_org_id: U083
+    lt_adm: 320.23
+    poverty_count: 196.85
+    el_count: 2
+    education_spending: 8211241
+  - entity: ud/mettawee-84
+    aoe_org_id: U084
+    lt_adm: 289.11
+    poverty_count: 97.4
+    el_count: 1
+    education_spending: 6282944
+  - entity: ud/northern-mountain-valley-85
+    aoe_org_id: U085
+    lt_adm: 1098.25
+    poverty_count: 611.95
+    el_count: 15.1
+    education_spending: 22204655
+  - entity: ud/mount-ascutney-86
+    aoe_org_id: U086
+    lt_adm: 574.87
+    poverty_count: 254.24
+    el_count: 4
+    education_spending: 12849591
+  - entity: ud/southwest-vermont-union-elementary-87
+    aoe_org_id: U087
+    lt_adm: 1333.24
+    poverty_count: 1008.3
+    el_count: 11
+    education_spending: 25095654
+  - entity: ud/enosburgh-richford-88
+    aoe_org_id: U088
+    lt_adm: 878.48
+    poverty_count: 612.1
+    el_count: 12.1
+    education_spending: 17662148
+  - entity: ud/missisquoi-valley-89
+    aoe_org_id: U089
+    lt_adm: 1837.02
+    poverty_count: 990.5
+    el_count: 12
+    education_spending: 38448201
+  - entity: ud/elmore-morristown-90
+    aoe_org_id: U090
+    lt_adm: 772.21
+    poverty_count: 418.86
+    el_count: 8.83
+    education_spending: 15523902
+  - entity: ud/oxbow-91
+    aoe_org_id: U091
+    lt_adm: 643.49
+    poverty_count: 348.65
+    el_count: 1
+    education_spending: 15696772
+  - entity: ud/washington-central-92
+    aoe_org_id: U092
+    lt_adm: 1356.86
+    poverty_count: 540.4
+    el_count: 10
+    education_spending: 34180343
+  - entity: ud/lake-region-union-elementary-middle
+    aoe_org_id: U093
+    lt_adm: 708.96
+    poverty_count: 419.1
+    el_count: 0
+    education_spending: 16368947
+  - entity: ud/mountain-view-union-elementary-94
+    aoe_org_id: U094
+    lt_adm: 327.94
+    poverty_count: 173.9
+    el_count: 0
+    education_spending: 7686594
+  - entity: ud/athens-grafton
+    aoe_org_id: U095
+    lt_adm: 56.61
+    poverty_count: 35.85
+    el_count: 0
+    education_spending: 1572000
+  - entity: ud/windham-southeast-96
+    aoe_org_id: U096
+    lt_adm: 2156.53
+    poverty_count: 1158.69
+    el_count: 44.75
+    education_spending: 55482635
+  - entity: ud/barre-97
+    aoe_org_id: U097
+    lt_adm: 2211.69
+    poverty_count: 1129.11
+    el_count: 16.6
+    education_spending: 40871402
+  - entity: ud/rivendell-interstate
+    aoe_org_id: U146
+    lt_adm: 282.36
+    poverty_count: 145
+    el_count: 0
+    education_spending: 7840563
+  - entity: ud/mount-mansfield-401
+    aoe_org_id: U401
+    lt_adm: 2595.92
+    poverty_count: 554.7
+    el_count: 9
+    education_spending: 49838416

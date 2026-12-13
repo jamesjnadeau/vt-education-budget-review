@@ -78,6 +78,14 @@ Two smaller findings from the same join, both already acted on:
   by the rounded column reproduces all 260. The engine divides unrounded, so the fixtures allow
   one unit in the fourth place and say so.
 
+## LTWADM reproduction is not a fixture
+
+The FY2026 per-district reproduction of AOE's LTWADM (all 122 districts, single-year
+method) lives in `tools/src/ltwadm-gate.test.ts`, which reads
+`warehouse/aoe-weighting/fy2026.yaml`. It is deliberately not a set of fixtures here, so it
+does not count toward the goldens publication gate. The two-year method's statewide figure
+is 142,231.59.
+
 ## Fixture format
 
 One YAML file per district-fiscal-year, named `<entity-slug>-fy<year>.yaml`. The passing

@@ -15,11 +15,14 @@ import {
   subgroupEstimateText,
   type CombinerData,
 } from './combiner-view.ts';
+import { ADJUSTED_YEARS } from './adjusted-mode.ts';
 
 export type InputField = 'econ' | 'el' | 'density' | 'cla';
 
 export type InputPlan =
-  | { kind: 'suggest'; value: number; note: string; tickByDefault: boolean }
+  // `reported`: the figure is the State's own count, not a stand-in, so a ticked
+  // box is not marked as an estimate.
+  | { kind: 'suggest'; value: number; note: string; tickByDefault: boolean; reported?: true }
   | { kind: 'choose'; choices: { town: string; label: string; cla: number }[]; note: string } // cla only
   | { kind: 'refuse'; reason: string };
 
@@ -125,7 +128,19 @@ export function claSelectOptions(plan: InputPlan): SelectOption[] {
  * The engine's label for each district input, as it appears on a blocker, and
  * the label the form shows over that box.
  */
-const INPUT_BOXES: ReadonlyArray<{ field: InputField; matches: (ref: string) => boolean; box: string }> = [
+const POVERTY_BOX = 'Students in families at or below 185% of the poverty line';
+const EL_BOX = 'Students learning English';
+// In FY2026 (adjusted) the engine names each year's count, e.g. "FY2025 pupils in
+// poverty". The older year is the econ-prior / el-prior box.
+const yearCount = (noun: string, older: boolean) => (r: string): boolean => {
+  const m = new RegExp(`^FY(\\d{4}) ${noun}$`).exec(r);
+  return m !== null && ADJUSTED_YEARS.some((y) => Number(m[1]) === (older ? y - 1 : y));
+};
+const INPUT_BOXES: ReadonlyArray<{ field: string; matches: (ref: string) => boolean; box: string }> = [
+  { field: 'econ-prior', matches: yearCount('pupils in poverty', true), box: `${POVERTY_BOX} (older year)` },
+  { field: 'econ', matches: yearCount('pupils in poverty', false), box: POVERTY_BOX },
+  { field: 'el-prior', matches: yearCount('english learner pupils', true), box: `${EL_BOX} (older year)` },
+  { field: 'el', matches: yearCount('english learner pupils', false), box: EL_BOX },
   {
     field: 'econ',
     matches: (r) => r === 'Pupils whose family is at or below 185 percent of FPL',
@@ -149,7 +164,7 @@ const INPUT_BOXES: ReadonlyArray<{ field: InputField; matches: (ref: string) => 
  * gap in the source, so it never says "not published". Where the district's
  * plan really refused (the source has no figure), it gives that reason instead.
  */
-export function emptyBoxCopy(ref: string, plans: Record<InputField, InputPlan> | null): string {
+export function emptyBoxCopy(ref: string, plans: Readonly<Partial<Record<string, InputPlan>>> | null): string {
   const hit = INPUT_BOXES.find((i) => i.matches(ref));
   const plan = hit && plans ? plans[hit.field] : undefined;
   if (plan?.kind === 'refuse') return plan.reason;
@@ -158,14 +173,16 @@ export function emptyBoxCopy(ref: string, plans: Record<InputField, InputPlan> |
 
 export type FieldAction =
   | { kind: 'keep' }
-  | { kind: 'suggest'; value: number; note: string; tick: boolean }
+  | { kind: 'suggest'; value: number; note: string; tick: boolean; reported?: true }
   | { kind: 'choose'; note: string }
   | { kind: 'refuse'; reason: string };
 
 /** What the form does to one input on a district load. A number the reader typed is never touched. */
 export function fieldAction(plan: InputPlan, edited: boolean): FieldAction {
   if (edited) return { kind: 'keep' };
-  if (plan.kind === 'suggest') return { kind: 'suggest', value: plan.value, note: plan.note, tick: plan.tickByDefault };
+  if (plan.kind === 'suggest') {
+    return { kind: 'suggest', value: plan.value, note: plan.note, tick: plan.tickByDefault, ...(plan.reported ? { reported: true as const } : {}) };
+  }
   if (plan.kind === 'choose') return { kind: 'choose', note: plan.note };
   return { kind: 'refuse', reason: plan.reason };
 }

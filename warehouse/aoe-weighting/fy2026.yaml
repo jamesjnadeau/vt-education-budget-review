@@ -1,0 +1,6877 @@
+# AOE FY2026 weighting by town within district: every published component of LTWADM,
+# AOE's district and town totals, as administered (counts_as_administered: single_year).
+#
+# Transcribed from intake/aoe-weighting/fy2026/FY26 Weighting FINAL summary.xlsx
+# by npm run weighting:import. Do not hand-edit: re-run the import instead, so the
+# record always matches the hashed artifact.
+schema_version: "1.0"
+source: intake/aoe-weighting/fy2026/FY26 Weighting FINAL summary.xlsx
+fiscal_year: 2026
+counts_as_administered: single_year
+counts_as_administered_source: intake/aoe-guidance/2026-12-11-ltwadm-calculation-error/press-release.txt
+extracted_by: James Nadeau
+extracted_date: 2026-12-12
+statewide_ltwadm: 142564.12
+districts:
+  - entity: town/alburgh
+    aoe_org_id: T003
+    rows:
+      - town_entity: town/alburgh
+        town_id: T003
+        lt_adm: 280.89
+        grade_weighted:
+          prek: -12.03
+          middle: 21.31
+          secondary: 34.93
+        poverty_count: 177.35
+        poverty_weighted: 182.67
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 33.71
+        small_school_weighted: 11.69
+        ltwadm: 553.17
+    ltwadm_published: 553.17
+    poverty_count: 177.35
+    el_count: 0
+  - entity: town/arlington
+    aoe_org_id: T005
+    rows:
+      - town_entity: town/arlington
+        town_id: T005
+        lt_adm: 354.67
+        grade_weighted:
+          prek: -19.44
+          middle: 26.57
+          secondary: 38.04
+        poverty_count: 202.3
+        poverty_weighted: 208.37
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 24.83
+        small_school_weighted: 0
+        ltwadm: 635.53
+    ltwadm_published: 635.53
+    poverty_count: 202.3
+    el_count: 1
+  - entity: town/brighton
+    aoe_org_id: T030
+    rows:
+      - town_entity: town/brighton
+        town_id: T030
+        lt_adm: 125.66
+        grade_weighted:
+          prek: -7.25
+          middle: 14.04
+          secondary: 0
+        poverty_count: 90.7
+        poverty_weighted: 93.42
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 18.85
+        small_school_weighted: 7.7
+        ltwadm: 252.42
+    ltwadm_published: 252.42
+    poverty_count: 90.7
+    el_count: 0
+  - entity: town/burlington
+    aoe_org_id: T037
+    rows:
+      - town_entity: town/burlington
+        town_id: T037
+        lt_adm: 3448.82
+        grade_weighted:
+          prek: -210.62
+          middle: 248.03
+          secondary: 372.34
+        poverty_count: 1807.87
+        poverty_weighted: 1862.11
+        el_count: 502.55
+        el_weighted: 1251.35
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 6972.03
+    ltwadm_published: 6972.03
+    poverty_count: 1807.87
+    el_count: 502.55
+  - entity: town/cabot
+    aoe_org_id: T038
+    rows:
+      - town_entity: town/cabot
+        town_id: T038
+        lt_adm: 162.55
+        grade_weighted:
+          prek: -10.36
+          middle: 13.91
+          secondary: 17.23
+        poverty_count: 95.15
+        poverty_weighted: 98
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 19.51
+        small_school_weighted: 9.42
+        ltwadm: 312.75
+    ltwadm_published: 312.75
+    poverty_count: 95.15
+    el_count: 1
+  - entity: town/cambridge
+    aoe_org_id: T040
+    rows:
+      - town_entity: town/cambridge
+        town_id: T040
+        lt_adm: 325.72
+        grade_weighted:
+          prek: -31.42
+          middle: 13.93
+          secondary: 0
+        poverty_count: 145.43
+        poverty_weighted: 149.79
+        el_count: 8
+        el_weighted: 19.92
+        sparsity_weighted: 22.8
+        small_school_weighted: 0
+        ltwadm: 500.74
+    ltwadm_published: 500.74
+    poverty_count: 145.43
+    el_count: 8
+  - entity: town/canaan
+    aoe_org_id: T041
+    rows:
+      - town_entity: town/canaan
+        town_id: T041
+        lt_adm: 137.73
+        grade_weighted:
+          prek: -5.91
+          middle: 9.9
+          secondary: 13.47
+        poverty_count: 69.95
+        poverty_weighted: 72.05
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.66
+        small_school_weighted: 10.47
+        ltwadm: 258.37
+    ltwadm_published: 258.37
+    poverty_count: 69.95
+    el_count: 0
+  - entity: town/charleston
+    aoe_org_id: T044
+    rows:
+      - town_entity: town/charleston
+        town_id: T044
+        lt_adm: 121.11
+        grade_weighted:
+          prek: -9.61
+          middle: 12.16
+          secondary: 0
+        poverty_count: 77
+        poverty_weighted: 79.31
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 18.17
+        small_school_weighted: 7.18
+        ltwadm: 228.32
+    ltwadm_published: 228.32
+    poverty_count: 77
+    el_count: 0
+  - entity: town/colchester
+    aoe_org_id: T050
+    rows:
+      - town_entity: town/colchester
+        town_id: T050
+        lt_adm: 2348.37
+        grade_weighted:
+          prek: -143.26
+          middle: 172.69
+          secondary: 255.35
+        poverty_count: 760.98
+        poverty_weighted: 783.81
+        el_count: 94.9
+        el_weighted: 236.3
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 3653.26
+    ltwadm_published: 3653.26
+    poverty_count: 760.98
+    el_count: 94.9
+  - entity: town/coventry
+    aoe_org_id: T054
+    rows:
+      - town_entity: town/coventry
+        town_id: T054
+        lt_adm: 172.36
+        grade_weighted:
+          prek: -7.25
+          middle: 17.06
+          secondary: 18.74
+        poverty_count: 104.5
+        poverty_weighted: 107.64
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.68
+        small_school_weighted: 7.91
+        ltwadm: 337.14
+    ltwadm_published: 337.14
+    poverty_count: 104.5
+    el_count: 0
+  - entity: town/craftsbury
+    aoe_org_id: T055
+    rows:
+      - town_entity: town/craftsbury
+        town_id: T055
+        lt_adm: 175.17
+        grade_weighted:
+          prek: -6.98
+          middle: 15.15
+          secondary: 13.13
+        poverty_count: 86
+        poverty_weighted: 88.58
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 26.28
+        small_school_weighted: 13.06
+        ltwadm: 331.86
+    ltwadm_published: 331.86
+    poverty_count: 86
+    el_count: 3
+  - entity: town/danville
+    aoe_org_id: T057
+    rows:
+      - town_entity: town/danville
+        town_id: T057
+        lt_adm: 299.52
+        grade_weighted:
+          prek: -15.31
+          middle: 23.16
+          secondary: 31.17
+        poverty_count: 139.3
+        poverty_weighted: 143.48
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 35.94
+        small_school_weighted: 0
+        ltwadm: 517.96
+    ltwadm_published: 517.96
+    poverty_count: 139.3
+    el_count: 0
+  - entity: town/derby
+    aoe_org_id: T058
+    rows:
+      - town_entity: town/derby
+        town_id: T058
+        lt_adm: 385.69
+        grade_weighted:
+          prek: -36.52
+          middle: 16.38
+          secondary: 0
+        poverty_count: 227.79
+        poverty_weighted: 234.62
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 27
+        small_school_weighted: 0
+        ltwadm: 632.15
+    ltwadm_published: 632.15
+    poverty_count: 227.79
+    el_count: 2
+  - entity: town/fairfax
+    aoe_org_id: T071
+    rows:
+      - town_entity: town/fairfax
+        town_id: T071
+        lt_adm: 912.9
+        grade_weighted:
+          prek: -53.3
+          middle: 69.19
+          secondary: 85.72
+        poverty_count: 203.37
+        poverty_weighted: 209.47
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1231.45
+    ltwadm_published: 1231.45
+    poverty_count: 203.37
+    el_count: 3
+  - entity: town/fletcher
+    aoe_org_id: T077
+    rows:
+      - town_entity: town/fletcher
+        town_id: T077
+        lt_adm: 199.76
+        grade_weighted:
+          prek: -9.53
+          middle: 17.27
+          secondary: 21.32
+        poverty_count: 69.95
+        poverty_weighted: 72.05
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 29.96
+        small_school_weighted: 20.9
+        ltwadm: 354.22
+    ltwadm_published: 354.22
+    poverty_count: 69.95
+    el_count: 1
+  - entity: town/georgia
+    aoe_org_id: T079
+    rows:
+      - town_entity: town/georgia
+        town_id: T079
+        lt_adm: 853.67
+        grade_weighted:
+          prek: -49
+          middle: 60.87
+          secondary: 90.98
+        poverty_count: 236.91
+        poverty_weighted: 244.02
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1200.54
+    ltwadm_published: 1200.54
+    poverty_count: 236.91
+    el_count: 0
+  - entity: town/halifax
+    aoe_org_id: T090
+    rows:
+      - town_entity: town/halifax
+        town_id: T090
+        lt_adm: 89.67
+        grade_weighted:
+          prek: -0.81
+          middle: 6.66
+          secondary: 11.77
+        poverty_count: 42
+        poverty_weighted: 43.26
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 13.45
+        small_school_weighted: 14.49
+        ltwadm: 178.49
+    ltwadm_published: 178.49
+    poverty_count: 42
+    el_count: 0
+  - entity: town/hartford
+    aoe_org_id: T093
+    rows:
+      - town_entity: town/hartford
+        town_id: T093
+        lt_adm: 1309.33
+        grade_weighted:
+          prek: -62.11
+          middle: 99.46
+          secondary: 147.96
+        poverty_count: 605.3
+        poverty_weighted: 623.46
+        el_count: 13.75
+        el_weighted: 34.24
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2152.34
+    ltwadm_published: 2152.34
+    poverty_count: 605.3
+    el_count: 13.75
+  - entity: town/hartland
+    aoe_org_id: T094
+    rows:
+      - town_entity: town/hartland
+        town_id: T094
+        lt_adm: 392.84
+        grade_weighted:
+          prek: -18.63
+          middle: 29.42
+          secondary: 44.91
+        poverty_count: 155.5
+        poverty_weighted: 160.17
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 27.5
+        small_school_weighted: 0
+        ltwadm: 641.19
+    ltwadm_published: 641.19
+    poverty_count: 155.5
+    el_count: 2
+  - entity: town/holland
+    aoe_org_id: T097
+    rows:
+      - town_entity: town/holland
+        town_id: T097
+        lt_adm: 60.23
+        grade_weighted:
+          prek: -6.12
+          middle: 2.3
+          secondary: 0
+        poverty_count: 36.9
+        poverty_weighted: 38.01
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 9.03
+        small_school_weighted: 0
+        ltwadm: 108.43
+    ltwadm_published: 108.43
+    poverty_count: 36.9
+    el_count: 2
+  - entity: town/ira
+    aoe_org_id: T101
+    rows:
+      - town_entity: town/ira
+        town_id: T101
+        lt_adm: 40.75
+        grade_weighted:
+          prek: -0.54
+          middle: 2.34
+          secondary: 7.52
+        poverty_count: 25.5
+        poverty_weighted: 26.27
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.11
+        small_school_weighted: 0
+        ltwadm: 82.45
+    ltwadm_published: 82.45
+    poverty_count: 25.5
+    el_count: 0
+  - entity: town/jay
+    aoe_org_id: T105
+    rows:
+      - town_entity: town/jay
+        town_id: T105
+        lt_adm: 45
+        grade_weighted:
+          prek: -6.21
+          middle: 1.98
+          secondary: 0
+        poverty_count: 18
+        poverty_weighted: 18.54
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.75
+        small_school_weighted: 7.04
+        ltwadm: 73.1
+    ltwadm_published: 73.1
+    poverty_count: 18
+    el_count: 0
+  - entity: town/lincoln
+    aoe_org_id: T112
+    rows:
+      - town_entity: town/lincoln
+        town_id: T112
+        lt_adm: 186.92
+        grade_weighted:
+          prek: -12.96
+          middle: 12.9
+          secondary: 24.8
+        poverty_count: 65
+        poverty_weighted: 66.95
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 28.04
+        small_school_weighted: 15.96
+        ltwadm: 330.08
+    ltwadm_published: 330.08
+    poverty_count: 65
+    el_count: 3
+  - entity: town/lowell
+    aoe_org_id: T114
+    rows:
+      - town_entity: town/lowell
+        town_id: T114
+        lt_adm: 81.61
+        grade_weighted:
+          prek: -5.47
+          middle: 9.32
+          secondary: 0
+        poverty_count: 63.3
+        poverty_weighted: 65.2
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 12.24
+        small_school_weighted: 14.49
+        ltwadm: 177.39
+    ltwadm_published: 177.39
+    poverty_count: 63.3
+    el_count: 0
+  - entity: town/marlboro
+    aoe_org_id: T120
+    rows:
+      - town_entity: town/marlboro
+        town_id: T120
+        lt_adm: 117.83
+        grade_weighted:
+          prek: -2.97
+          middle: 9.32
+          secondary: 15.77
+        poverty_count: 49.35
+        poverty_weighted: 50.83
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 14.14
+        small_school_weighted: 14.81
+        ltwadm: 219.73
+    ltwadm_published: 219.73
+    poverty_count: 49.35
+    el_count: 0
+  - entity: town/milton
+    aoe_org_id: T126
+    rows:
+      - town_entity: town/milton
+        town_id: T126
+        lt_adm: 1475.46
+        grade_weighted:
+          prek: -86.87
+          middle: 110.35
+          secondary: 163.01
+        poverty_count: 622.31
+        poverty_weighted: 640.98
+        el_count: 46
+        el_weighted: 114.54
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2417.47
+    ltwadm_published: 2417.47
+    poverty_count: 622.31
+    el_count: 46
+  - entity: town/morgan
+    aoe_org_id: T131
+    rows:
+      - town_entity: town/morgan
+        town_id: T131
+        lt_adm: 46
+        grade_weighted:
+          prek: -2.97
+          middle: 3.06
+          secondary: 0
+        poverty_count: 24
+        poverty_weighted: 24.72
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.9
+        small_school_weighted: 0
+        ltwadm: 77.71
+    ltwadm_published: 77.71
+    poverty_count: 24
+    el_count: 0
+  - entity: town/newport-city
+    aoe_org_id: T139
+    rows:
+      - town_entity: town/newport-city
+        town_id: T139
+        lt_adm: 316.7
+        grade_weighted:
+          prek: -27.86
+          middle: 14.32
+          secondary: 0
+        poverty_count: 257.63
+        poverty_weighted: 265.36
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 573.5
+    ltwadm_published: 573.5
+    poverty_count: 257.63
+    el_count: 2
+  - entity: town/newport-town
+    aoe_org_id: T140
+    rows:
+      - town_entity: town/newport-town
+        town_id: T140
+        lt_adm: 150.01
+        grade_weighted:
+          prek: -10.96
+          middle: 14.71
+          secondary: 0
+        poverty_count: 109.69
+        poverty_weighted: 112.98
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 18
+        small_school_weighted: 7.21
+        ltwadm: 291.95
+    ltwadm_published: 291.95
+    poverty_count: 109.69
+    el_count: 0
+  - entity: town/north-bennington
+    aoe_org_id: T141
+    rows:
+      - town_entity: town/north-bennington
+        town_id: T141
+        lt_adm: 163.95
+        grade_weighted:
+          prek: -12.39
+          middle: 7.74
+          secondary: 0
+        poverty_count: 74
+        poverty_weighted: 76.22
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 235.52
+    ltwadm_published: 235.52
+    poverty_count: 74
+    el_count: 0
+  - entity: town/norwich
+    aoe_org_id: T145
+    rows:
+      - town_entity: town/norwich
+        town_id: T145
+        lt_adm: 616.01
+        grade_weighted:
+          prek: -25.84
+          middle: 43.66
+          secondary: 78
+        poverty_count: 33.75
+        poverty_weighted: 34.76
+        el_count: 10.7
+        el_weighted: 26.64
+        sparsity_weighted: 43.12
+        small_school_weighted: 0
+        ltwadm: 816.35
+    ltwadm_published: 816.35
+    poverty_count: 33.75
+    el_count: 10.7
+  - entity: town/peacham
+    aoe_org_id: T151
+    rows:
+      - town_entity: town/peacham
+        town_id: T151
+        lt_adm: 101.65
+        grade_weighted:
+          prek: -6.48
+          middle: 7.02
+          secondary: 12.69
+        poverty_count: 34
+        poverty_weighted: 35.02
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.25
+        small_school_weighted: 9.66
+        ltwadm: 174.81
+    ltwadm_published: 174.81
+    poverty_count: 34
+    el_count: 0
+  - entity: town/pittsfield
+    aoe_org_id: T153
+    rows:
+      - town_entity: town/pittsfield
+        town_id: T153
+        lt_adm: 47.93
+        grade_weighted:
+          prek: -3.24
+          middle: 2.88
+          secondary: 7.01
+        poverty_count: 10
+        poverty_weighted: 10.3
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.19
+        small_school_weighted: 0
+        ltwadm: 72.07
+    ltwadm_published: 72.07
+    poverty_count: 10
+    el_count: 0
+  - entity: town/readsboro
+    aoe_org_id: T164
+    rows:
+      - town_entity: town/readsboro
+        town_id: T164
+        lt_adm: 64.03
+        grade_weighted:
+          prek: -2.16
+          middle: 4.22
+          secondary: 6.44
+        poverty_count: 28
+        poverty_weighted: 28.84
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.6
+        small_school_weighted: 7.46
+        ltwadm: 118.43
+    ltwadm_published: 118.43
+    poverty_count: 28
+    el_count: 0
+  - entity: town/rockingham
+    aoe_org_id: T169
+    rows:
+      - town_entity: town/rockingham
+        town_id: T169
+        lt_adm: 446.88
+        grade_weighted:
+          prek: -23.91
+          middle: 53.84
+          secondary: 0
+        poverty_count: 270.7
+        poverty_weighted: 278.82
+        el_count: 6
+        el_weighted: 14.94
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 770.57
+    ltwadm_published: 770.57
+    poverty_count: 270.7
+    el_count: 6
+  - entity: town/rutland-city
+    aoe_org_id: T173
+    rows:
+      - town_entity: town/rutland-city
+        town_id: T173
+        lt_adm: 1737.55
+        grade_weighted:
+          prek: -54.95
+          middle: 132.14
+          secondary: 216.32
+        poverty_count: 1326.18
+        poverty_weighted: 1365.97
+        el_count: 63.35
+        el_weighted: 157.74
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 3554.77
+    ltwadm_published: 3554.77
+    poverty_count: 1326.18
+    el_count: 63.35
+  - entity: town/rutland-town
+    aoe_org_id: T174
+    rows:
+      - town_entity: town/rutland-town
+        town_id: T174
+        lt_adm: 550.74
+        grade_weighted:
+          prek: -26.72
+          middle: 41.92
+          secondary: 69.68
+        poverty_count: 154.7
+        poverty_weighted: 159.34
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 794.96
+    ltwadm_published: 794.96
+    poverty_count: 154.7
+    el_count: 0
+  - entity: town/st-johnsbury
+    aoe_org_id: T179
+    rows:
+      - town_entity: town/st-johnsbury
+        town_id: T179
+        lt_adm: 1047.5
+        grade_weighted:
+          prek: -48.32
+          middle: 77.89
+          secondary: 141.81
+        poverty_count: 626.35
+        poverty_weighted: 645.14
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1869
+    ltwadm_published: 1869
+    poverty_count: 626.35
+    el_count: 2
+  - entity: town/sandgate
+    aoe_org_id: T181
+    rows:
+      - town_entity: town/sandgate
+        town_id: T181
+        lt_adm: 65.18
+        grade_weighted:
+          prek: -1.45
+          middle: 5.58
+          secondary: 8.2
+        poverty_count: 39
+        poverty_weighted: 40.17
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.78
+        small_school_weighted: 0
+        ltwadm: 127.46
+    ltwadm_published: 127.46
+    poverty_count: 39
+    el_count: 0
+  - entity: town/searsburg
+    aoe_org_id: T182
+    rows:
+      - town_entity: town/searsburg
+        town_id: T182
+        lt_adm: 23
+        grade_weighted:
+          prek: 0
+          middle: 2.25
+          secondary: 3.41
+        poverty_count: 14
+        poverty_weighted: 14.42
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.45
+        small_school_weighted: 0
+        ltwadm: 46.53
+    ltwadm_published: 46.53
+    poverty_count: 14
+    el_count: 0
+  - entity: town/sharon
+    aoe_org_id: T184
+    rows:
+      - town_entity: town/sharon
+        town_id: T184
+        lt_adm: 285.43
+        grade_weighted:
+          prek: -14.04
+          middle: 20.25
+          secondary: 36.04
+        poverty_count: 136.5
+        poverty_weighted: 140.6
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 34.25
+        small_school_weighted: 9.1
+        ltwadm: 511.63
+    ltwadm_published: 511.63
+    poverty_count: 136.5
+    el_count: 0
+  - entity: town/south-burlington
+    aoe_org_id: T191
+    rows:
+      - town_entity: town/south-burlington
+        town_id: T191
+        lt_adm: 2550.12
+        grade_weighted:
+          prek: -148.68
+          middle: 194.69
+          secondary: 274.13
+        poverty_count: 738.87
+        poverty_weighted: 761.04
+        el_count: 173.45
+        el_weighted: 431.89
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 4063.19
+    ltwadm_published: 4063.19
+    poverty_count: 738.87
+    el_count: 173.45
+  - entity: town/south-hero
+    aoe_org_id: T192
+    rows:
+      - town_entity: town/south-hero
+        town_id: T192
+        lt_adm: 220.98
+        grade_weighted:
+          prek: -12.42
+          middle: 16.47
+          secondary: 23.88
+        poverty_count: 53
+        poverty_weighted: 54.59
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 26.52
+        small_school_weighted: 9.66
+        ltwadm: 339.68
+    ltwadm_published: 339.68
+    poverty_count: 53
+    el_count: 0
+  - entity: town/springfield
+    aoe_org_id: T193
+    rows:
+      - town_entity: town/springfield
+        town_id: T193
+        lt_adm: 1212.75
+        grade_weighted:
+          prek: -61.83
+          middle: 91.7
+          secondary: 132.94
+        poverty_count: 800.55
+        poverty_weighted: 824.57
+        el_count: 23
+        el_weighted: 57.27
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2257.4
+    ltwadm_published: 2257.4
+    poverty_count: 800.55
+    el_count: 23
+  - entity: town/stamford
+    aoe_org_id: T194
+    rows:
+      - town_entity: town/stamford
+        town_id: T194
+        lt_adm: 108.5
+        grade_weighted:
+          prek: -6.48
+          middle: 6.12
+          secondary: 11.32
+        poverty_count: 37
+        poverty_weighted: 38.11
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 16.28
+        small_school_weighted: 13.86
+        ltwadm: 187.71
+    ltwadm_published: 187.71
+    poverty_count: 37
+    el_count: 0
+  - entity: town/stannard
+    aoe_org_id: T195
+    rows:
+      - town_entity: town/stannard
+        town_id: T195
+        lt_adm: 7.25
+        grade_weighted:
+          prek: 0
+          middle: 1.08
+          secondary: 1.66
+        poverty_count: 3
+        poverty_weighted: 3.09
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.09
+        small_school_weighted: 0
+        ltwadm: 14.17
+    ltwadm_published: 14.17
+    poverty_count: 3
+    el_count: 0
+  - entity: town/stowe
+    aoe_org_id: T198
+    rows:
+      - town_entity: town/stowe
+        town_id: T198
+        lt_adm: 726.04
+        grade_weighted:
+          prek: -39.15
+          middle: 62.6
+          secondary: 79.18
+        poverty_count: 186
+        poverty_weighted: 191.58
+        el_count: 12.32
+        el_weighted: 30.68
+        sparsity_weighted: 50.82
+        small_school_weighted: 0
+        ltwadm: 1101.75
+    ltwadm_published: 1101.75
+    poverty_count: 186
+    el_count: 12.32
+  - entity: town/strafford
+    aoe_org_id: T199
+    rows:
+      - town_entity: town/strafford
+        town_id: T199
+        lt_adm: 175.05
+        grade_weighted:
+          prek: -10.26
+          middle: 10.98
+          secondary: 19.9
+        poverty_count: 65
+        poverty_weighted: 66.95
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 26.26
+        small_school_weighted: 7.28
+        ltwadm: 301.14
+    ltwadm_published: 301.14
+    poverty_count: 65
+    el_count: 2
+  - entity: town/stratton
+    aoe_org_id: T200
+    rows:
+      - town_entity: town/stratton
+        town_id: T200
+        lt_adm: 44
+        grade_weighted:
+          prek: -1.08
+          middle: 4.86
+          secondary: 6.63
+        poverty_count: 3
+        poverty_weighted: 3.09
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.6
+        small_school_weighted: 0
+        ltwadm: 64.1
+    ltwadm_published: 64.1
+    poverty_count: 3
+    el_count: 0
+  - entity: town/thetford
+    aoe_org_id: T205
+    rows:
+      - town_entity: town/thetford
+        town_id: T205
+        lt_adm: 360.21
+        grade_weighted:
+          prek: -12.16
+          middle: 26.01
+          secondary: 48.6
+        poverty_count: 110.55
+        poverty_weighted: 113.87
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 25.21
+        small_school_weighted: 0
+        ltwadm: 566.72
+    ltwadm_published: 566.72
+    poverty_count: 110.55
+    el_count: 2
+  - entity: town/troy
+    aoe_org_id: T209
+    rows:
+      - town_entity: town/troy
+        town_id: T209
+        lt_adm: 187.97
+        grade_weighted:
+          prek: -10.8
+          middle: 18.18
+          secondary: 0
+        poverty_count: 145.63
+        poverty_weighted: 150
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 22.56
+        small_school_weighted: 11.8
+        ltwadm: 382.2
+    ltwadm_published: 382.2
+    poverty_count: 145.63
+    el_count: 1
+  - entity: town/vernon
+    aoe_org_id: T214
+    rows:
+      - town_entity: town/vernon
+        town_id: T214
+        lt_adm: 309.51
+        grade_weighted:
+          prek: -16.47
+          middle: 23.22
+          secondary: 35.43
+        poverty_count: 102.45
+        poverty_weighted: 105.52
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 457.21
+    ltwadm_published: 457.21
+    poverty_count: 102.45
+    el_count: 0
+  - entity: town/weathersfield
+    aoe_org_id: T227
+    rows:
+      - town_entity: town/weathersfield
+        town_id: T227
+        lt_adm: 364.07
+        grade_weighted:
+          prek: -15.93
+          middle: 28.34
+          secondary: 38.74
+        poverty_count: 122
+        poverty_weighted: 125.66
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 25.48
+        small_school_weighted: 0
+        ltwadm: 566.36
+    ltwadm_published: 566.36
+    poverty_count: 122
+    el_count: 0
+  - entity: town/westfield
+    aoe_org_id: T231
+    rows:
+      - town_entity: town/westfield
+        town_id: T231
+        lt_adm: 40
+        grade_weighted:
+          prek: -4.32
+          middle: 1.08
+          secondary: 0
+        poverty_count: 12
+        poverty_weighted: 12.36
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6
+        small_school_weighted: 6.72
+        ltwadm: 61.84
+    ltwadm_published: 61.84
+    poverty_count: 12
+    el_count: 0
+  - entity: town/westminster
+    aoe_org_id: T234
+    rows:
+      - town_entity: town/westminster
+        town_id: T234
+        lt_adm: 219.05
+        grade_weighted:
+          prek: -17.52
+          middle: 27.4
+          secondary: 0
+        poverty_count: 99.6
+        poverty_weighted: 102.59
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.33
+        small_school_weighted: 0
+        ltwadm: 346.85
+    ltwadm_published: 346.85
+    poverty_count: 99.6
+    el_count: 0
+  - entity: town/windham
+    aoe_org_id: T246
+    rows:
+      - town_entity: town/windham
+        town_id: T246
+        lt_adm: 20
+        grade_weighted:
+          prek: -1.35
+          middle: 0.72
+          secondary: 0
+        poverty_count: 8
+        poverty_weighted: 8.24
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3
+        small_school_weighted: 0
+        ltwadm: 30.61
+    ltwadm_published: 30.61
+    poverty_count: 8
+    el_count: 0
+  - entity: town/winhall
+    aoe_org_id: T248
+    rows:
+      - town_entity: town/winhall
+        town_id: T248
+        lt_adm: 204.4
+        grade_weighted:
+          prek: -3.08
+          middle: 23.67
+          secondary: 30.99
+        poverty_count: 35
+        poverty_weighted: 36.05
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 30.66
+        small_school_weighted: 0
+        ltwadm: 327.67
+    ltwadm_published: 327.67
+    poverty_count: 35
+    el_count: 2
+  - entity: town/winooski
+    aoe_org_id: T249
+    rows:
+      - town_entity: town/winooski
+        town_id: T249
+        lt_adm: 770.9
+        grade_weighted:
+          prek: -51.36
+          middle: 53.48
+          secondary: 79.47
+        poverty_count: 563.17
+        poverty_weighted: 580.07
+        el_count: 230.15
+        el_weighted: 573.07
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2005.63
+    ltwadm_published: 2005.63
+    poverty_count: 563.17
+    el_count: 230.15
+  - entity: town/wolcott
+    aoe_org_id: T250
+    rows:
+      - town_entity: town/wolcott
+        town_id: T250
+        lt_adm: 234.49
+        grade_weighted:
+          prek: -7.43
+          middle: 19.49
+          secondary: 32.43
+        poverty_count: 111.95
+        poverty_weighted: 115.31
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 28.14
+        small_school_weighted: 20.48
+        ltwadm: 442.91
+    ltwadm_published: 442.91
+    poverty_count: 111.95
+    el_count: 0
+  - entity: town/buels-gore
+    aoe_org_id: T255
+    rows:
+      - town_entity: town/buels-gore
+        town_id: T255
+        lt_adm: 3
+        grade_weighted:
+          prek: 0
+          middle: 0.36
+          secondary: 0.39
+        poverty_count: 1
+        poverty_weighted: 1.03
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.45
+        small_school_weighted: 0
+        ltwadm: 5.23
+    ltwadm_published: 5.23
+    poverty_count: 1
+    el_count: 0
+  - entity: town/ferdinand
+    aoe_org_id: T258
+    rows:
+      - town_entity: town/ferdinand
+        town_id: T258
+        lt_adm: 1
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 0.39
+        poverty_count: 0
+        poverty_weighted: 0
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.15
+        small_school_weighted: 0
+        ltwadm: 1.54
+    ltwadm_published: 1.54
+    poverty_count: 0
+    el_count: 0
+  - entity: town/somerset
+    aoe_org_id: T261
+    rows:
+      - town_entity: town/somerset
+        town_id: T261
+        lt_adm: 1
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 0
+        poverty_count: 0
+        poverty_weighted: 0
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.15
+        small_school_weighted: 0
+        ltwadm: 1.15
+    ltwadm_published: 1.15
+    poverty_count: 0
+    el_count: 0
+  - entity: ud/mount-anthony-union-high-14
+    aoe_org_id: U014
+    rows:
+      - town_entity: town/bennington-id
+        town_id: T015
+        lt_adm: 874.74
+        grade_weighted:
+          prek: 0
+          middle: 112.98
+          secondary: 218.75
+        poverty_count: 661.25
+        poverty_weighted: 681.09
+        el_count: 15
+        el_weighted: 37.35
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1924.91
+      - town_entity: town/north-bennington
+        town_id: T141
+        lt_adm: 120.29
+        grade_weighted:
+          prek: 0
+          middle: 14.79
+          secondary: 30.89
+        poverty_count: 83
+        poverty_weighted: 85.49
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 251.46
+      - town_entity: town/pownal
+        town_id: T159
+        lt_adm: 165.08
+        grade_weighted:
+          prek: 0
+          middle: 20.06
+          secondary: 42.64
+        poverty_count: 129.3
+        poverty_weighted: 133.18
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 363.45
+      - town_entity: town/shaftsbury
+        town_id: T183
+        lt_adm: 181.14
+        grade_weighted:
+          prek: 0
+          middle: 20.34
+          secondary: 48.62
+        poverty_count: 109.35
+        poverty_weighted: 112.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 362.73
+      - town_entity: town/woodford
+        town_id: T252
+        lt_adm: 16.65
+        grade_weighted:
+          prek: 0
+          middle: 1.8
+          secondary: 4.55
+        poverty_count: 10
+        poverty_weighted: 10.3
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 33.3
+    ltwadm_published: 2935.85
+    poverty_count: 992.9
+    el_count: 16
+  - entity: ud/blue-mountain-21
+    aoe_org_id: U021
+    rows:
+      - town_entity: town/groton
+        town_id: T087
+        lt_adm: 156.5
+        grade_weighted:
+          prek: -9.97
+          middle: 10.95
+          secondary: 16.88
+        poverty_count: 104.82
+        poverty_weighted: 107.96
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 23.48
+        small_school_weighted: 0
+        ltwadm: 305.8
+      - town_entity: town/ryegate
+        town_id: T175
+        lt_adm: 180.16
+        grade_weighted:
+          prek: -6.56
+          middle: 13.54
+          secondary: 22.8
+        poverty_count: 131.3
+        poverty_weighted: 135.24
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 27.02
+        small_school_weighted: 0
+        ltwadm: 372.2
+      - town_entity: town/wells-river
+        town_id: T229
+        lt_adm: 56.22
+        grade_weighted:
+          prek: -1.89
+          middle: 4.92
+          secondary: 5.66
+        poverty_count: 49.07
+        poverty_weighted: 50.54
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 8.43
+        small_school_weighted: 0
+        ltwadm: 133.84
+    ltwadm_published: 811.84
+    poverty_count: 285.19
+    el_count: 4
+  - entity: ud/north-country-union-junior-high
+    aoe_org_id: U022A
+    rows:
+      - town_entity: town/derby
+        town_id: T058
+        lt_adm: 101.58
+        grade_weighted:
+          prek: 0
+          middle: 36.57
+          secondary: 0
+        poverty_count: 54.65
+        poverty_weighted: 56.29
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 12.19
+        small_school_weighted: 7.8
+        ltwadm: 214.43
+      - town_entity: town/holland
+        town_id: T097
+        lt_adm: 11.5
+        grade_weighted:
+          prek: 0
+          middle: 4.14
+          secondary: 0
+        poverty_count: 6
+        poverty_weighted: 6.18
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 1.38
+        small_school_weighted: 0.88
+        ltwadm: 26.57
+      - town_entity: town/jay
+        town_id: T105
+        lt_adm: 7.5
+        grade_weighted:
+          prek: 0
+          middle: 2.7
+          secondary: 0
+        poverty_count: 5
+        poverty_weighted: 5.15
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.9
+        small_school_weighted: 0.58
+        ltwadm: 16.83
+      - town_entity: town/morgan
+        town_id: T131
+        lt_adm: 6.5
+        grade_weighted:
+          prek: 0
+          middle: 2.34
+          secondary: 0
+        poverty_count: 4
+        poverty_weighted: 4.12
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.78
+        small_school_weighted: 0.5
+        ltwadm: 14.24
+      - town_entity: town/newport-city
+        town_id: T139
+        lt_adm: 82.67
+        grade_weighted:
+          prek: 0
+          middle: 29.76
+          secondary: 0
+        poverty_count: 47
+        poverty_weighted: 48.41
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.92
+        small_school_weighted: 6.35
+        ltwadm: 177.11
+      - town_entity: town/westfield
+        town_id: T231
+        lt_adm: 8
+        grade_weighted:
+          prek: 0
+          middle: 2.88
+          secondary: 0
+        poverty_count: 5
+        poverty_weighted: 5.15
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.96
+        small_school_weighted: 0.61
+        ltwadm: 17.6
+    ltwadm_published: 466.78
+    poverty_count: 121.65
+    el_count: 1
+  - entity: ud/north-country-union-high
+    aoe_org_id: U022B
+    rows:
+      - town_entity: town/brighton
+        town_id: T030
+        lt_adm: 43.78
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 17.08
+        poverty_count: 36.9
+        poverty_weighted: 38.01
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.25
+        small_school_weighted: 0
+        ltwadm: 104.12
+      - town_entity: town/charleston
+        town_id: T044
+        lt_adm: 33.37
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 13.01
+        poverty_count: 17.37
+        poverty_weighted: 17.89
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 4
+        small_school_weighted: 0
+        ltwadm: 68.27
+      - town_entity: town/derby
+        town_id: T058
+        lt_adm: 197.21
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 76.92
+        poverty_count: 109.65
+        poverty_weighted: 112.94
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 23.67
+        small_school_weighted: 0
+        ltwadm: 410.74
+      - town_entity: town/holland
+        town_id: T097
+        lt_adm: 17.05
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 6.65
+        poverty_count: 11.1
+        poverty_weighted: 11.43
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 2.05
+        small_school_weighted: 0
+        ltwadm: 47.14
+      - town_entity: town/jay
+        town_id: T105
+        lt_adm: 18
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 7.03
+        poverty_count: 6
+        poverty_weighted: 6.18
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.16
+        small_school_weighted: 0
+        ltwadm: 33.37
+      - town_entity: town/lowell
+        town_id: T114
+        lt_adm: 33.05
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 12.89
+        poverty_count: 12
+        poverty_weighted: 12.36
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.97
+        small_school_weighted: 0
+        ltwadm: 62.27
+      - town_entity: town/morgan
+        town_id: T131
+        lt_adm: 11.57
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 4.53
+        poverty_count: 8
+        poverty_weighted: 8.24
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.39
+        small_school_weighted: 0
+        ltwadm: 25.73
+      - town_entity: town/newport-city
+        town_id: T139
+        lt_adm: 177.15
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 69.09
+        poverty_count: 107.8
+        poverty_weighted: 111.03
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 21.26
+        small_school_weighted: 0
+        ltwadm: 381.02
+      - town_entity: town/newport-town
+        town_id: T140
+        lt_adm: 58.43
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 22.78
+        poverty_count: 32.5
+        poverty_weighted: 33.48
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.01
+        small_school_weighted: 0
+        ltwadm: 121.7
+      - town_entity: town/troy
+        town_id: T209
+        lt_adm: 74.69
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 29.14
+        poverty_count: 45.2
+        poverty_weighted: 46.56
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.96
+        small_school_weighted: 0
+        ltwadm: 159.35
+      - town_entity: town/westfield
+        town_id: T231
+        lt_adm: 14.72
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 5.74
+        poverty_count: 8
+        poverty_weighted: 8.24
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.77
+        small_school_weighted: 0
+        ltwadm: 30.47
+    ltwadm_published: 1444.18
+    poverty_count: 394.52
+    el_count: 5
+  - entity: ud/lake-region-union-high-24
+    aoe_org_id: U024
+    rows:
+      - town_entity: town/albany
+        town_id: T002
+        lt_adm: 42.46
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 16.56
+        poverty_count: 28.89
+        poverty_weighted: 29.76
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.37
+        small_school_weighted: 0
+        ltwadm: 95.15
+      - town_entity: town/barton-id
+        town_id: T013
+        lt_adm: 66.37
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 25.88
+        poverty_count: 45.78
+        poverty_weighted: 47.15
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.96
+        small_school_weighted: 0
+        ltwadm: 149.36
+      - town_entity: town/brownington
+        town_id: T034
+        lt_adm: 54.65
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 21.32
+        poverty_count: 31.15
+        poverty_weighted: 32.08
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.2
+        small_school_weighted: 0
+        ltwadm: 116.25
+      - town_entity: town/glover
+        town_id: T080
+        lt_adm: 43.33
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 16.91
+        poverty_count: 16
+        poverty_weighted: 16.48
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.5
+        small_school_weighted: 0
+        ltwadm: 83.22
+      - town_entity: town/irasburg
+        town_id: T102
+        lt_adm: 63.55
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 24.79
+        poverty_count: 34.9
+        poverty_weighted: 35.95
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 9.53
+        small_school_weighted: 0
+        ltwadm: 138.8
+      - town_entity: town/orleans-id
+        town_id: T147
+        lt_adm: 39.94
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 15.58
+        poverty_count: 25.95
+        poverty_weighted: 26.73
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.99
+        small_school_weighted: 0
+        ltwadm: 88.24
+      - town_entity: town/westmore
+        town_id: T235
+        lt_adm: 5.5
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 2.15
+        poverty_count: 3
+        poverty_weighted: 3.09
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.83
+        small_school_weighted: 0
+        ltwadm: 11.57
+    ltwadm_published: 682.59
+    poverty_count: 185.67
+    el_count: 2
+  - entity: ud/hazen-union-high-26
+    aoe_org_id: U026
+    rows:
+      - town_entity: town/greensboro
+        town_id: T086
+        lt_adm: 36.12
+        grade_weighted:
+          prek: 0
+          middle: 3.42
+          secondary: 10.39
+        poverty_count: 15
+        poverty_weighted: 15.45
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 4.33
+        small_school_weighted: 0
+        ltwadm: 69.71
+      - town_entity: town/hardwick
+        town_id: T092
+        lt_adm: 198.55
+        grade_weighted:
+          prek: 0
+          middle: 22.57
+          secondary: 52.99
+        poverty_count: 104.35
+        poverty_weighted: 107.48
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 23.83
+        small_school_weighted: 0
+        ltwadm: 405.42
+      - town_entity: town/woodbury
+        town_id: T251
+        lt_adm: 32.45
+        grade_weighted:
+          prek: 0
+          middle: 4.03
+          secondary: 8.3
+        poverty_count: 20
+        poverty_weighted: 20.6
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.89
+        small_school_weighted: 0
+        ltwadm: 69.27
+    ltwadm_published: 544.4
+    poverty_count: 139.35
+    el_count: 0
+  - entity: ud/bellows-falls-union-high-27
+    aoe_org_id: U027
+    rows:
+      - town_entity: town/athens
+        town_id: T006
+        lt_adm: 16.5
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 6.44
+        poverty_count: 9
+        poverty_weighted: 9.27
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.16
+        small_school_weighted: 0
+        ltwadm: 33.37
+      - town_entity: town/grafton
+        town_id: T082
+        lt_adm: 16.6
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 6.47
+        poverty_count: 5.2
+        poverty_weighted: 5.36
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.16
+        small_school_weighted: 0
+        ltwadm: 29.59
+      - town_entity: town/rockingham
+        town_id: T169
+        lt_adm: 198.98
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 77.59
+        poverty_count: 97.15
+        poverty_weighted: 100.06
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 13.93
+        small_school_weighted: 0
+        ltwadm: 400.52
+      - town_entity: town/westminster
+        town_id: T234
+        lt_adm: 96.33
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 37.57
+        poverty_count: 48.2
+        poverty_weighted: 49.65
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.74
+        small_school_weighted: 0
+        ltwadm: 190.29
+    ltwadm_published: 653.77
+    poverty_count: 159.55
+    el_count: 4
+  - entity: ud/twinfield-33
+    aoe_org_id: U033
+    rows:
+      - town_entity: town/marshfield
+        town_id: T121
+        lt_adm: 164.56
+        grade_weighted:
+          prek: -4.86
+          middle: 14.76
+          secondary: 19.14
+        poverty_count: 86
+        poverty_weighted: 88.58
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 19.75
+        small_school_weighted: 0
+        ltwadm: 304.42
+      - town_entity: town/plainfield
+        town_id: T155
+        lt_adm: 154.42
+        grade_weighted:
+          prek: -11.93
+          middle: 9.36
+          secondary: 18.61
+        poverty_count: 95.23
+        poverty_weighted: 98.09
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 18.53
+        small_school_weighted: 0
+        ltwadm: 292.06
+    ltwadm_published: 596.48
+    poverty_count: 181.23
+    el_count: 3
+  - entity: ud/waits-river-union-high-district-36
+    aoe_org_id: U036
+    rows:
+      - town_entity: town/corinth
+        town_id: T052
+        lt_adm: 210.86
+        grade_weighted:
+          prek: -11.35
+          middle: 16.24
+          secondary: 25.26
+        poverty_count: 138
+        poverty_weighted: 142.14
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 31.63
+        small_school_weighted: 8.94
+        ltwadm: 423.72
+      - town_entity: town/topsham
+        town_id: T207
+        lt_adm: 183.9
+        grade_weighted:
+          prek: -5.94
+          middle: 11.98
+          secondary: 24.64
+        poverty_count: 110.2
+        poverty_weighted: 113.51
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 27.59
+        small_school_weighted: 7.79
+        ltwadm: 363.47
+    ltwadm_published: 787.19
+    poverty_count: 248.2
+    el_count: 0
+  - entity: ud/barstow-49
+    aoe_org_id: U049
+    rows:
+      - town_entity: town/chittenden
+        town_id: T048
+        lt_adm: 145.77
+        grade_weighted:
+          prek: -5.3
+          middle: 9.98
+          secondary: 18.76
+        poverty_count: 45.76
+        poverty_weighted: 47.13
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 21.87
+        small_school_weighted: 5.84
+        ltwadm: 244.05
+      - town_entity: town/mendon
+        town_id: T122
+        lt_adm: 116.48
+        grade_weighted:
+          prek: -1.89
+          middle: 9.54
+          secondary: 18.64
+        poverty_count: 24
+        poverty_weighted: 24.72
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.47
+        small_school_weighted: 4.66
+        ltwadm: 189.62
+    ltwadm_published: 433.67
+    poverty_count: 69.76
+    el_count: 0
+  - entity: ud/essex-westford-educational-community-unified-union-sd-51
+    aoe_org_id: U051
+    rows:
+      - town_entity: town/essex-junction
+        town_id: T069
+        lt_adm: 1518.77
+        grade_weighted:
+          prek: -75.04
+          middle: 111.87
+          secondary: 194.53
+        poverty_count: 426.23
+        poverty_weighted: 439.02
+        el_count: 127.85
+        el_weighted: 318.35
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2507.5
+      - town_entity: town/essex-town
+        town_id: T070
+        lt_adm: 1755.9
+        grade_weighted:
+          prek: -90.95
+          middle: 125.45
+          secondary: 222.27
+        poverty_count: 386.64
+        poverty_weighted: 398.24
+        el_count: 47.8
+        el_weighted: 119.02
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2529.93
+      - town_entity: town/westford
+        town_id: T232
+        lt_adm: 296.88
+        grade_weighted:
+          prek: -18.23
+          middle: 21.57
+          secondary: 33.31
+        poverty_count: 66.03
+        poverty_weighted: 68.01
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 404.03
+    ltwadm_published: 5441.46
+    poverty_count: 878.9
+    el_count: 176.65
+  - entity: ud/mill-river-52
+    aoe_org_id: U052
+    rows:
+      - town_entity: town/clarendon
+        town_id: T049
+        lt_adm: 249.33
+        grade_weighted:
+          prek: -14.04
+          middle: 21.02
+          secondary: 27.16
+        poverty_count: 115.8
+        poverty_weighted: 119.27
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 29.92
+        small_school_weighted: 18.77
+        ltwadm: 451.43
+      - town_entity: town/shrewsbury
+        town_id: T190
+        lt_adm: 126.25
+        grade_weighted:
+          prek: -6.21
+          middle: 11.7
+          secondary: 12.69
+        poverty_count: 48.5
+        poverty_weighted: 49.96
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.15
+        small_school_weighted: 9.5
+        ltwadm: 219.04
+      - town_entity: town/tinmouth
+        town_id: T206
+        lt_adm: 87.66
+        grade_weighted:
+          prek: -5.67
+          middle: 8.46
+          secondary: 4.88
+        poverty_count: 55
+        poverty_weighted: 56.65
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 10.52
+        small_school_weighted: 6.6
+        ltwadm: 169.1
+      - town_entity: town/wallingford
+        town_id: T219
+        lt_adm: 250.6
+        grade_weighted:
+          prek: -14.3
+          middle: 16.34
+          secondary: 28.3
+        poverty_count: 100.95
+        poverty_weighted: 103.98
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 30.07
+        small_school_weighted: 18.86
+        ltwadm: 433.85
+    ltwadm_published: 1273.42
+    poverty_count: 320.25
+    el_count: 0
+  - entity: ud/otter-valley-53
+    aoe_org_id: U053
+    rows:
+      - town_entity: town/brandon
+        town_id: T026
+        lt_adm: 642.67
+        grade_weighted:
+          prek: -27.26
+          middle: 51.16
+          secondary: 70
+        poverty_count: 308.46
+        poverty_weighted: 317.71
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 44.99
+        small_school_weighted: 0
+        ltwadm: 1101.76
+      - town_entity: town/goshen
+        town_id: T081
+        lt_adm: 14
+        grade_weighted:
+          prek: -1.08
+          middle: 1.26
+          secondary: 0.79
+        poverty_count: 4
+        poverty_weighted: 4.12
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.98
+        small_school_weighted: 0
+        ltwadm: 20.07
+      - town_entity: town/leicester
+        town_id: T110
+        lt_adm: 90.04
+        grade_weighted:
+          prek: -4.32
+          middle: 5.35
+          secondary: 10.34
+        poverty_count: 42.64
+        poverty_weighted: 43.92
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.3
+        small_school_weighted: 0
+        ltwadm: 151.63
+      - town_entity: town/pittsford
+        town_id: T154
+        lt_adm: 334.04
+        grade_weighted:
+          prek: -12.1
+          middle: 23.94
+          secondary: 40.08
+        poverty_count: 130
+        poverty_weighted: 133.9
+        el_count: 4.98
+        el_weighted: 12.4
+        sparsity_weighted: 23.38
+        small_school_weighted: 0
+        ltwadm: 555.64
+      - town_entity: town/sudbury
+        town_id: T201
+        lt_adm: 36.58
+        grade_weighted:
+          prek: -1.89
+          middle: 3.37
+          secondary: 4.05
+        poverty_count: 21.42
+        poverty_weighted: 22.06
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.56
+        small_school_weighted: 0
+        ltwadm: 66.73
+      - town_entity: town/whiting
+        town_id: T241
+        lt_adm: 74.5
+        grade_weighted:
+          prek: -2.7
+          middle: 5.76
+          secondary: 8.2
+        poverty_count: 37.5
+        poverty_weighted: 38.63
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 5.22
+        small_school_weighted: 0
+        ltwadm: 134.59
+    ltwadm_published: 2030.42
+    poverty_count: 544.02
+    el_count: 7.98
+  - entity: ud/addison-northwest-54
+    aoe_org_id: U054
+    rows:
+      - town_entity: town/addison
+        town_id: T001
+        lt_adm: 144.58
+        grade_weighted:
+          prek: -6.93
+          middle: 10.8
+          secondary: 14.18
+        poverty_count: 46.15
+        poverty_weighted: 47.53
+        el_count: 6
+        el_weighted: 14.94
+        sparsity_weighted: 17.35
+        small_school_weighted: 5.65
+        ltwadm: 248.1
+      - town_entity: town/ferrisburgh
+        town_id: T076
+        lt_adm: 292.55
+        grade_weighted:
+          prek: -18.9
+          middle: 21.24
+          secondary: 29.27
+        poverty_count: 83
+        poverty_weighted: 85.49
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 35.11
+        small_school_weighted: 11.44
+        ltwadm: 463.67
+      - town_entity: town/panton
+        town_id: T149
+        lt_adm: 75.22
+        grade_weighted:
+          prek: -2.97
+          middle: 6.69
+          secondary: 10.2
+        poverty_count: 26.75
+        poverty_weighted: 27.55
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 9.03
+        small_school_weighted: 2.94
+        ltwadm: 131.15
+      - town_entity: town/vergennes
+        town_id: T213
+        lt_adm: 348.17
+        grade_weighted:
+          prek: -15.46
+          middle: 28.06
+          secondary: 36.67
+        poverty_count: 133.4
+        poverty_weighted: 137.4
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 41.78
+        small_school_weighted: 13.61
+        ltwadm: 597.7
+      - town_entity: town/waltham
+        town_id: T220
+        lt_adm: 48.1
+        grade_weighted:
+          prek: -3.78
+          middle: 2.7
+          secondary: 5.57
+        poverty_count: 24
+        poverty_weighted: 24.72
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.77
+        small_school_weighted: 1.88
+        ltwadm: 84.96
+    ltwadm_published: 1525.58
+    poverty_count: 313.3
+    el_count: 13
+  - entity: ud/addison-central-55
+    aoe_org_id: U055
+    rows:
+      - town_entity: town/bridport
+        town_id: T029
+        lt_adm: 122.32
+        grade_weighted:
+          prek: -8.24
+          middle: 7.2
+          secondary: 13.23
+        poverty_count: 32.65
+        poverty_weighted: 33.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.56
+        small_school_weighted: 0
+        ltwadm: 176.7
+      - town_entity: town/cornwall
+        town_id: T053
+        lt_adm: 204.65
+        grade_weighted:
+          prek: -6.75
+          middle: 14.94
+          secondary: 24.06
+        poverty_count: 53
+        poverty_weighted: 54.59
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 14.33
+        small_school_weighted: 0
+        ltwadm: 310.8
+      - town_entity: town/middlebury
+        town_id: T123
+        lt_adm: 868.77
+        grade_weighted:
+          prek: -46.13
+          middle: 67.84
+          secondary: 94.64
+        poverty_count: 346.91
+        poverty_weighted: 357.32
+        el_count: 15
+        el_weighted: 37.35
+        sparsity_weighted: 60.81
+        small_school_weighted: 0
+        ltwadm: 1440.6
+      - town_entity: town/ripton
+        town_id: T167
+        lt_adm: 76.26
+        grade_weighted:
+          prek: -3.07
+          middle: 5.4
+          secondary: 8.23
+        poverty_count: 23
+        poverty_weighted: 23.69
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.34
+        small_school_weighted: 0
+        ltwadm: 115.85
+      - town_entity: town/salisbury
+        town_id: T180
+        lt_adm: 165.43
+        grade_weighted:
+          prek: -8.1
+          middle: 13.5
+          secondary: 21.04
+        poverty_count: 81.19
+        poverty_weighted: 83.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 11.58
+        small_school_weighted: 0
+        ltwadm: 287.08
+      - town_entity: town/shoreham
+        town_id: T189
+        lt_adm: 165.02
+        grade_weighted:
+          prek: -9.99
+          middle: 14.04
+          secondary: 15.8
+        poverty_count: 65
+        poverty_weighted: 66.95
+        el_count: 5
+        el_weighted: 12.45
+        sparsity_weighted: 11.55
+        small_school_weighted: 0
+        ltwadm: 275.82
+      - town_entity: town/weybridge
+        town_id: T239
+        lt_adm: 93.05
+        grade_weighted:
+          prek: -6.21
+          middle: 8.28
+          secondary: 6.91
+        poverty_count: 27
+        poverty_weighted: 27.81
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.51
+        small_school_weighted: 0
+        ltwadm: 136.35
+    ltwadm_published: 2743.2
+    poverty_count: 628.75
+    el_count: 22
+  - entity: ud/champlain-valley-56
+    aoe_org_id: U056
+    rows:
+      - town_entity: town/charlotte
+        town_id: T045
+        lt_adm: 589.29
+        grade_weighted:
+          prek: -34.72
+          middle: 41.77
+          secondary: 73.61
+        poverty_count: 113.18
+        poverty_weighted: 116.58
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 796.49
+      - town_entity: town/hinesburg
+        town_id: T096
+        lt_adm: 798.32
+        grade_weighted:
+          prek: -44.82
+          middle: 58.1
+          secondary: 102.95
+        poverty_count: 205.44
+        poverty_weighted: 211.6
+        el_count: 10
+        el_weighted: 24.9
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1151.05
+      - town_entity: town/st-george
+        town_id: T178
+        lt_adm: 111.03
+        grade_weighted:
+          prek: -5.4
+          middle: 7.56
+          secondary: 11.64
+        poverty_count: 25
+        poverty_weighted: 25.75
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 150.58
+      - town_entity: town/shelburne
+        town_id: T186
+        lt_adm: 1142.85
+        grade_weighted:
+          prek: -60.27
+          middle: 86.18
+          secondary: 134.32
+        poverty_count: 199.6
+        poverty_weighted: 205.59
+        el_count: 28
+        el_weighted: 69.72
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1578.39
+      - town_entity: town/williston
+        town_id: T244
+        lt_adm: 1389.26
+        grade_weighted:
+          prek: -78.56
+          middle: 105.47
+          secondary: 159.44
+        poverty_count: 268.94
+        poverty_weighted: 277.01
+        el_count: 62
+        el_weighted: 154.38
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2007
+    ltwadm_published: 5683.51
+    poverty_count: 812.16
+    el_count: 104
+  - entity: ud/maple-run-57
+    aoe_org_id: U057
+    rows:
+      - town_entity: town/fairfield
+        town_id: T072
+        lt_adm: 332.6
+        grade_weighted:
+          prek: -19.89
+          middle: 25.3
+          secondary: 37.54
+        poverty_count: 106
+        poverty_weighted: 109.18
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 492.2
+      - town_entity: town/st-albans-city
+        town_id: T176
+        lt_adm: 1036.68
+        grade_weighted:
+          prek: -49.29
+          middle: 80.38
+          secondary: 117.27
+        poverty_count: 599.33
+        poverty_weighted: 617.31
+        el_count: 9
+        el_weighted: 22.41
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1824.76
+      - town_entity: town/st-albans-town
+        town_id: T177
+        lt_adm: 1021.28
+        grade_weighted:
+          prek: -48.99
+          middle: 87.75
+          secondary: 113.14
+        poverty_count: 391.02
+        poverty_weighted: 402.75
+        el_count: 9.25
+        el_weighted: 23.03
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1598.96
+    ltwadm_published: 3915.92
+    poverty_count: 1096.35
+    el_count: 21.25
+  - entity: ud/lamoille-north-modified-a-058
+    aoe_org_id: U058A
+    rows:
+      - town_entity: town/belvidere
+        town_id: T014
+        lt_adm: 21.5
+        grade_weighted:
+          prek: -2.16
+          middle: 0.9
+          secondary: 0
+        poverty_count: 18
+        poverty_weighted: 18.54
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.58
+        small_school_weighted: 1.59
+        ltwadm: 42.95
+      - town_entity: town/eden
+        town_id: T066
+        lt_adm: 134.01
+        grade_weighted:
+          prek: -10.62
+          middle: 6.74
+          secondary: 0
+        poverty_count: 90.35
+        poverty_weighted: 93.06
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 16.08
+        small_school_weighted: 9.86
+        ltwadm: 251.62
+      - town_entity: town/hyde-park
+        town_id: T100
+        lt_adm: 185.57
+        grade_weighted:
+          prek: -19.34
+          middle: 6.07
+          secondary: 0
+        poverty_count: 91.84
+        poverty_weighted: 94.6
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 22.27
+        small_school_weighted: 13.66
+        ltwadm: 302.83
+      - town_entity: town/johnson
+        town_id: T107
+        lt_adm: 219.27
+        grade_weighted:
+          prek: -20.91
+          middle: 7.83
+          secondary: 0
+        poverty_count: 155.01
+        poverty_weighted: 159.66
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 26.31
+        small_school_weighted: 16.13
+        ltwadm: 410.78
+      - town_entity: town/waterville
+        town_id: T226
+        lt_adm: 55.21
+        grade_weighted:
+          prek: -3.51
+          middle: 2.16
+          secondary: 0
+        poverty_count: 33
+        poverty_weighted: 33.99
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.63
+        small_school_weighted: 4.06
+        ltwadm: 98.54
+    ltwadm_published: 1106.72
+    poverty_count: 388.2
+    el_count: 2
+  - entity: ud/lamoille-north-modified-b-058
+    aoe_org_id: U058B
+    rows:
+      - town_entity: town/belvidere
+        town_id: T014
+        lt_adm: 24.09
+        grade_weighted:
+          prek: 0
+          middle: 2.7
+          secondary: 6.48
+        poverty_count: 15.6
+        poverty_weighted: 16.07
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.89
+        small_school_weighted: 0.53
+        ltwadm: 52.76
+      - town_entity: town/cambridge
+        town_id: T040
+        lt_adm: 216.03
+        grade_weighted:
+          prek: 0
+          middle: 23.91
+          secondary: 58.35
+        poverty_count: 100.78
+        poverty_weighted: 103.8
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 25.92
+        small_school_weighted: 4.73
+        ltwadm: 435.23
+      - town_entity: town/eden
+        town_id: T066
+        lt_adm: 96
+        grade_weighted:
+          prek: 0
+          middle: 12.06
+          secondary: 24.38
+        poverty_count: 66
+        poverty_weighted: 67.98
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 11.52
+        small_school_weighted: 2.1
+        ltwadm: 214.04
+      - town_entity: town/hyde-park
+        town_id: T100
+        lt_adm: 180.84
+        grade_weighted:
+          prek: 0
+          middle: 18.36
+          secondary: 50.65
+        poverty_count: 93.9
+        poverty_weighted: 96.72
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 21.7
+        small_school_weighted: 3.96
+        ltwadm: 374.72
+      - town_entity: town/johnson
+        town_id: T107
+        lt_adm: 197.84
+        grade_weighted:
+          prek: 0
+          middle: 22.4
+          secondary: 52.88
+        poverty_count: 110.98
+        poverty_weighted: 114.31
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 23.74
+        small_school_weighted: 4.33
+        ltwadm: 417.99
+      - town_entity: town/waterville
+        town_id: T226
+        lt_adm: 47.35
+        grade_weighted:
+          prek: 0
+          middle: 5.93
+          secondary: 12.06
+        poverty_count: 19.2
+        poverty_weighted: 19.78
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.68
+        small_school_weighted: 1.04
+        ltwadm: 91.84
+    ltwadm_published: 1586.58
+    poverty_count: 406.46
+    el_count: 3
+  - entity: ud/orange-southwest-59
+    aoe_org_id: U059
+    rows:
+      - town_entity: town/braintree
+        town_id: T024
+        lt_adm: 136
+        grade_weighted:
+          prek: -5.13
+          middle: 11.88
+          secondary: 10.93
+        poverty_count: 82
+        poverty_weighted: 84.46
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.52
+        small_school_weighted: 0
+        ltwadm: 247.66
+      - town_entity: town/brookfield
+        town_id: T032
+        lt_adm: 125.6
+        grade_weighted:
+          prek: -5.67
+          middle: 10.08
+          secondary: 11.27
+        poverty_count: 47
+        poverty_weighted: 48.41
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.79
+        small_school_weighted: 0
+        ltwadm: 198.48
+      - town_entity: town/randolph
+        town_id: T162
+        lt_adm: 543.61
+        grade_weighted:
+          prek: -19.09
+          middle: 40.54
+          secondary: 64.32
+        poverty_count: 231.33
+        poverty_weighted: 238.27
+        el_count: 13
+        el_weighted: 32.37
+        sparsity_weighted: 38.05
+        small_school_weighted: 0
+        ltwadm: 938.07
+    ltwadm_published: 1384.21
+    poverty_count: 360.33
+    el_count: 13
+  - entity: ud/harwood-60
+    aoe_org_id: U060
+    rows:
+      - town_entity: town/duxbury
+        town_id: T063
+        lt_adm: 192.22
+        grade_weighted:
+          prek: -7.56
+          middle: 18.82
+          secondary: 22.22
+        poverty_count: 49
+        poverty_weighted: 50.47
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 13.46
+        small_school_weighted: 0
+        ltwadm: 289.63
+      - town_entity: town/fayston
+        town_id: T075
+        lt_adm: 150
+        grade_weighted:
+          prek: -9.99
+          middle: 10.8
+          secondary: 14.25
+        poverty_count: 23
+        poverty_weighted: 23.69
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 10.5
+        small_school_weighted: 0
+        ltwadm: 204.23
+      - town_entity: town/moretown
+        town_id: T130
+        lt_adm: 261.26
+        grade_weighted:
+          prek: -21.33
+          middle: 19.72
+          secondary: 19.82
+        poverty_count: 69.75
+        poverty_weighted: 71.84
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 18.29
+        small_school_weighted: 0
+        ltwadm: 372.09
+      - town_entity: town/waitsfield
+        town_id: T217
+        lt_adm: 264
+        grade_weighted:
+          prek: -17.28
+          middle: 17.64
+          secondary: 22.83
+        poverty_count: 90.6
+        poverty_weighted: 93.32
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 18.48
+        small_school_weighted: 0
+        ltwadm: 406.46
+      - town_entity: town/warren
+        town_id: T222
+        lt_adm: 200.25
+        grade_weighted:
+          prek: -7.56
+          middle: 17.82
+          secondary: 22.72
+        poverty_count: 73
+        poverty_weighted: 75.19
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 14.02
+        small_school_weighted: 0
+        ltwadm: 324.93
+      - town_entity: town/waterbury
+        town_id: T224
+        lt_adm: 712.87
+        grade_weighted:
+          prek: -46.44
+          middle: 50.94
+          secondary: 74.66
+        poverty_count: 182.6
+        poverty_weighted: 188.08
+        el_count: 13
+        el_weighted: 32.37
+        sparsity_weighted: 49.9
+        small_school_weighted: 0
+        ltwadm: 1062.38
+    ltwadm_published: 2659.72
+    poverty_count: 487.95
+    el_count: 20
+  - entity: ud/mt-abraham-61
+    aoe_org_id: U061
+    rows:
+      - town_entity: town/bristol
+        town_id: T031
+        lt_adm: 532.41
+        grade_weighted:
+          prek: -36.57
+          middle: 35.48
+          secondary: 56.46
+        poverty_count: 213.26
+        poverty_weighted: 219.66
+        el_count: 5
+        el_weighted: 12.45
+        sparsity_weighted: 37.27
+        small_school_weighted: 0
+        ltwadm: 857.16
+      - town_entity: town/monkton
+        town_id: T127
+        lt_adm: 254.92
+        grade_weighted:
+          prek: -17.01
+          middle: 17.13
+          secondary: 26.53
+        poverty_count: 74.43
+        poverty_weighted: 76.66
+        el_count: 1.4
+        el_weighted: 3.49
+        sparsity_weighted: 17.84
+        small_school_weighted: 0
+        ltwadm: 379.56
+      - town_entity: town/new-haven
+        town_id: T138
+        lt_adm: 181.25
+        grade_weighted:
+          prek: -10.53
+          middle: 12.6
+          secondary: 23.9
+        poverty_count: 76.5
+        poverty_weighted: 78.8
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 12.69
+        small_school_weighted: 0
+        ltwadm: 303.69
+      - town_entity: town/starksboro
+        town_id: T196
+        lt_adm: 225.04
+        grade_weighted:
+          prek: -13.23
+          middle: 20.87
+          secondary: 27.54
+        poverty_count: 109
+        poverty_weighted: 112.27
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 15.75
+        small_school_weighted: 0
+        ltwadm: 398.2
+    ltwadm_published: 1938.61
+    poverty_count: 473.19
+    el_count: 12.4
+  - entity: ud/slate-valley-62
+    aoe_org_id: U062
+    rows:
+      - town_entity: town/benson
+        town_id: T017
+        lt_adm: 135.19
+        grade_weighted:
+          prek: -9.63
+          middle: 7.92
+          secondary: 10.28
+        poverty_count: 92
+        poverty_weighted: 94.76
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 16.22
+        small_school_weighted: 5.73
+        ltwadm: 260.47
+      - town_entity: town/castleton
+        town_id: T042
+        lt_adm: 354.21
+        grade_weighted:
+          prek: -12.96
+          middle: 28.54
+          secondary: 47.66
+        poverty_count: 180.15
+        poverty_weighted: 185.55
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 42.51
+        small_school_weighted: 15
+        ltwadm: 660.51
+      - town_entity: town/fair-haven
+        town_id: T073
+        lt_adm: 442.62
+        grade_weighted:
+          prek: -17.55
+          middle: 39.78
+          secondary: 50.06
+        poverty_count: 260.78
+        poverty_weighted: 268.6
+        el_count: 2.4
+        el_weighted: 5.98
+        sparsity_weighted: 53.11
+        small_school_weighted: 18.75
+        ltwadm: 861.35
+      - town_entity: town/hubbardton
+        town_id: T098
+        lt_adm: 65
+        grade_weighted:
+          prek: -2.16
+          middle: 5.22
+          secondary: 6.83
+        poverty_count: 25
+        poverty_weighted: 25.75
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.8
+        small_school_weighted: 2.76
+        ltwadm: 111.2
+      - town_entity: town/orwell
+        town_id: T148
+        lt_adm: 203.21
+        grade_weighted:
+          prek: -9.07
+          middle: 15.98
+          secondary: 21.08
+        poverty_count: 113.05
+        poverty_weighted: 116.44
+        el_count: 6.55
+        el_weighted: 16.31
+        sparsity_weighted: 24.39
+        small_school_weighted: 8.61
+        ltwadm: 396.95
+      - town_entity: town/west-haven
+        town_id: T233
+        lt_adm: 27.86
+        grade_weighted:
+          prek: -1.08
+          middle: 1.8
+          secondary: 3.66
+        poverty_count: 14
+        poverty_weighted: 14.42
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.34
+        small_school_weighted: 1.18
+        ltwadm: 51.18
+    ltwadm_published: 2341.66
+    poverty_count: 684.98
+    el_count: 8.95
+  - entity: ud/taconic-and-green-regional-63
+    aoe_org_id: U063
+    rows:
+      - town_entity: town/danby
+        town_id: T056
+        lt_adm: 140.42
+        grade_weighted:
+          prek: -5.89
+          middle: 8.82
+          secondary: 19.69
+        poverty_count: 88.38
+        poverty_weighted: 91.03
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 16.85
+        small_school_weighted: 2.97
+        ltwadm: 273.89
+      - town_entity: town/dorset
+        town_id: T059
+        lt_adm: 254.5
+        grade_weighted:
+          prek: -7.83
+          middle: 17.64
+          secondary: 41.54
+        poverty_count: 80
+        poverty_weighted: 82.4
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 30.54
+        small_school_weighted: 5.38
+        ltwadm: 424.17
+      - town_entity: town/landgrove
+        town_id: T109
+        lt_adm: 17.38
+        grade_weighted:
+          prek: -1.08
+          middle: 0.72
+          secondary: 2.5
+        poverty_count: 8
+        poverty_weighted: 8.24
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.09
+        small_school_weighted: 0.37
+        ltwadm: 30.22
+      - town_entity: town/londonderry
+        town_id: T113
+        lt_adm: 297.38
+        grade_weighted:
+          prek: -14.04
+          middle: 22.82
+          secondary: 41.87
+        poverty_count: 110.9
+        poverty_weighted: 114.23
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 35.69
+        small_school_weighted: 6.28
+        ltwadm: 504.23
+      - town_entity: town/manchester
+        town_id: T119
+        lt_adm: 623.96
+        grade_weighted:
+          prek: -22.76
+          middle: 40.34
+          secondary: 103.22
+        poverty_count: 234.9
+        poverty_weighted: 241.95
+        el_count: 29.9
+        el_weighted: 74.45
+        sparsity_weighted: 74.88
+        small_school_weighted: 13.17
+        ltwadm: 1149.21
+      - town_entity: town/mt-tabor
+        town_id: T134
+        lt_adm: 19.5
+        grade_weighted:
+          prek: -1.08
+          middle: 1.62
+          secondary: 2.74
+        poverty_count: 10
+        poverty_weighted: 10.3
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.34
+        small_school_weighted: 0.42
+        ltwadm: 35.84
+      - town_entity: town/peru
+        town_id: T152
+        lt_adm: 61
+        grade_weighted:
+          prek: -2.43
+          middle: 3.24
+          secondary: 11.71
+        poverty_count: 25
+        poverty_weighted: 25.75
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.32
+        small_school_weighted: 1.28
+        ltwadm: 107.87
+      - town_entity: town/sunderland
+        town_id: T202
+        lt_adm: 145.3
+        grade_weighted:
+          prek: -7.83
+          middle: 9.36
+          secondary: 23.52
+        poverty_count: 62
+        poverty_weighted: 63.86
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.44
+        small_school_weighted: 3.06
+        ltwadm: 254.71
+      - town_entity: town/weston
+        town_id: T236
+        lt_adm: 70.75
+        grade_weighted:
+          prek: -3.24
+          middle: 5.04
+          secondary: 8.09
+        poverty_count: 26
+        poverty_weighted: 26.78
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 8.49
+        small_school_weighted: 1.5
+        ltwadm: 122.39
+    ltwadm_published: 2902.53
+    poverty_count: 645.18
+    el_count: 31.9
+  - entity: ud/kingdom-east-64
+    aoe_org_id: U064
+    rows:
+      - town_entity: town/burke
+        town_id: T036
+        lt_adm: 274.45
+        grade_weighted:
+          prek: -10.74
+          middle: 21.17
+          secondary: 39.1
+        poverty_count: 114.2
+        poverty_weighted: 117.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 32.93
+        small_school_weighted: 9.49
+        ltwadm: 484.03
+      - town_entity: town/concord
+        town_id: T051
+        lt_adm: 168.09
+        grade_weighted:
+          prek: -7.02
+          middle: 12.72
+          secondary: 21.36
+        poverty_count: 103.65
+        poverty_weighted: 106.76
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.17
+        small_school_weighted: 5.81
+        ltwadm: 327.89
+      - town_entity: town/lunenburg
+        town_id: T116
+        lt_adm: 142.71
+        grade_weighted:
+          prek: -4.86
+          middle: 11.14
+          secondary: 19.22
+        poverty_count: 99.2
+        poverty_weighted: 102.18
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.13
+        small_school_weighted: 4.93
+        ltwadm: 292.45
+      - town_entity: town/lyndon
+        town_id: T117
+        lt_adm: 711.3
+        grade_weighted:
+          prek: -28.99
+          middle: 57.21
+          secondary: 85.04
+        poverty_count: 400.37
+        poverty_weighted: 412.38
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 85.36
+        small_school_weighted: 24.59
+        ltwadm: 1349.38
+      - town_entity: town/newark
+        town_id: T135
+        lt_adm: 67.65
+        grade_weighted:
+          prek: -1.08
+          middle: 6.48
+          secondary: 9.08
+        poverty_count: 28.8
+        poverty_weighted: 29.66
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.12
+        small_school_weighted: 2.34
+        ltwadm: 122.25
+      - town_entity: town/sheffield
+        town_id: T185
+        lt_adm: 89.08
+        grade_weighted:
+          prek: -4.86
+          middle: 6.51
+          secondary: 9.76
+        poverty_count: 63
+        poverty_weighted: 64.89
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 10.69
+        small_school_weighted: 3.08
+        ltwadm: 181.64
+      - town_entity: town/sutton
+        town_id: T203
+        lt_adm: 171.03
+        grade_weighted:
+          prek: -6.48
+          middle: 10.25
+          secondary: 21.84
+        poverty_count: 80.6
+        poverty_weighted: 83.02
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.52
+        small_school_weighted: 5.91
+        ltwadm: 306.09
+      - town_entity: town/wheelock
+        town_id: T240
+        lt_adm: 108.7
+        grade_weighted:
+          prek: -3.51
+          middle: 10.26
+          secondary: 11.42
+        poverty_count: 47
+        poverty_weighted: 48.41
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 13.04
+        small_school_weighted: 3.76
+        ltwadm: 192.08
+    ltwadm_published: 3255.81
+    poverty_count: 936.82
+    el_count: 2
+  - entity: ud/northeast-kingdom-choice
+    aoe_org_id: U065
+    rows:
+      - town_entity: town/bloomfield
+        town_id: T021
+        lt_adm: 25.98
+        grade_weighted:
+          prek: -2.15
+          middle: 2.88
+          secondary: 1.95
+        poverty_count: 12
+        poverty_weighted: 12.36
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 3.9
+        small_school_weighted: 0
+        ltwadm: 47.41
+      - town_entity: town/brunswick
+        town_id: T035
+        lt_adm: 7.5
+        grade_weighted:
+          prek: -0.27
+          middle: 0.72
+          secondary: 0.99
+        poverty_count: 6
+        poverty_weighted: 6.18
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.13
+        small_school_weighted: 0
+        ltwadm: 16.25
+      - town_entity: town/east-haven
+        town_id: T064
+        lt_adm: 43.25
+        grade_weighted:
+          prek: -1.35
+          middle: 4.32
+          secondary: 5.66
+        poverty_count: 15
+        poverty_weighted: 15.45
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.49
+        small_school_weighted: 0
+        ltwadm: 73.82
+      - town_entity: town/granby
+        town_id: T083
+        lt_adm: 4
+        grade_weighted:
+          prek: 0
+          middle: 0
+          secondary: 1.18
+        poverty_count: 2
+        poverty_weighted: 2.06
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0.6
+        small_school_weighted: 0
+        ltwadm: 7.84
+      - town_entity: town/guildhall
+        town_id: T088
+        lt_adm: 40.25
+        grade_weighted:
+          prek: -0.54
+          middle: 3.06
+          secondary: 4.21
+        poverty_count: 15
+        poverty_weighted: 15.45
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.04
+        small_school_weighted: 0
+        ltwadm: 68.47
+      - town_entity: town/kirby
+        town_id: T108
+        lt_adm: 142.24
+        grade_weighted:
+          prek: -3.24
+          middle: 12.32
+          secondary: 16.19
+        poverty_count: 50.46
+        poverty_weighted: 51.97
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 21.34
+        small_school_weighted: 0
+        ltwadm: 240.82
+      - town_entity: town/lemington
+        town_id: T111
+        lt_adm: 11.25
+        grade_weighted:
+          prek: 0
+          middle: 0.99
+          secondary: 2.54
+        poverty_count: 5
+        poverty_weighted: 5.15
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.69
+        small_school_weighted: 0
+        ltwadm: 21.62
+      - town_entity: town/maidstone
+        town_id: T118
+        lt_adm: 16
+        grade_weighted:
+          prek: -0.27
+          middle: 0.9
+          secondary: 2.54
+        poverty_count: 4
+        poverty_weighted: 4.12
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 2.4
+        small_school_weighted: 0
+        ltwadm: 25.69
+      - town_entity: town/norton
+        town_id: T144
+        lt_adm: 11.44
+        grade_weighted:
+          prek: -1.05
+          middle: 1.44
+          secondary: 0.79
+        poverty_count: 4
+        poverty_weighted: 4.12
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.72
+        small_school_weighted: 0
+        ltwadm: 18.46
+      - town_entity: town/victory
+        town_id: T216
+        lt_adm: 10.25
+        grade_weighted:
+          prek: -0.81
+          middle: 0.36
+          secondary: 2.16
+        poverty_count: 5
+        poverty_weighted: 5.15
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.54
+        small_school_weighted: 0
+        ltwadm: 18.65
+    ltwadm_published: 539.03
+    poverty_count: 118.46
+    el_count: 1
+  - entity: ud/champlain-islands-66
+    aoe_org_id: U066
+    rows:
+      - town_entity: town/grand-isle
+        town_id: T084
+        lt_adm: 265.15
+        grade_weighted:
+          prek: -14.01
+          middle: 19.74
+          secondary: 30.49
+        poverty_count: 101
+        poverty_weighted: 104.03
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 31.82
+        small_school_weighted: 10.92
+        ltwadm: 448.14
+      - town_entity: town/isle-lamotte
+        town_id: T103
+        lt_adm: 55.28
+        grade_weighted:
+          prek: -1.62
+          middle: 3.42
+          secondary: 9.28
+        poverty_count: 27.55
+        poverty_weighted: 28.38
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.63
+        small_school_weighted: 2.28
+        ltwadm: 103.65
+      - town_entity: town/north-hero
+        town_id: T143
+        lt_adm: 91.68
+        grade_weighted:
+          prek: -6.37
+          middle: 7.37
+          secondary: 12.63
+        poverty_count: 27
+        poverty_weighted: 27.81
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 11
+        small_school_weighted: 3.78
+        ltwadm: 147.9
+    ltwadm_published: 699.69
+    poverty_count: 155.55
+    el_count: 0
+  - entity: ud/echo-valley-community-67
+    aoe_org_id: U067
+    rows:
+      - town_entity: town/orange
+        town_id: T146
+        lt_adm: 151.32
+        grade_weighted:
+          prek: -1.89
+          middle: 12.6
+          secondary: 22.71
+        poverty_count: 75
+        poverty_weighted: 77.25
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 22.7
+        small_school_weighted: 12.23
+        ltwadm: 296.92
+      - town_entity: town/washington
+        town_id: T223
+        lt_adm: 147.5
+        grade_weighted:
+          prek: -6.75
+          middle: 10.44
+          secondary: 12.11
+        poverty_count: 85
+        poverty_weighted: 87.55
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 22.13
+        small_school_weighted: 11.92
+        ltwadm: 287.39
+    ltwadm_published: 584.31
+    poverty_count: 160
+    el_count: 1
+  - entity: ud/paine-mountain-68
+    aoe_org_id: U068
+    rows:
+      - town_entity: town/northfield
+        town_id: T142
+        lt_adm: 544.19
+        grade_weighted:
+          prek: -28.91
+          middle: 41.41
+          secondary: 61.27
+        poverty_count: 237.95
+        poverty_weighted: 245.09
+        el_count: 8
+        el_weighted: 19.92
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 882.97
+      - town_entity: town/williamstown
+        town_id: T243
+        lt_adm: 484.49
+        grade_weighted:
+          prek: -21.06
+          middle: 38.71
+          secondary: 55.26
+        poverty_count: 266.75
+        poverty_weighted: 274.75
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 832.15
+    ltwadm_published: 1715.12
+    poverty_count: 504.7
+    el_count: 8
+  - entity: ud/wells-spring-69
+    aoe_org_id: U069
+    rows:
+      - town_entity: town/middletown-springs
+        town_id: T125
+        lt_adm: 106.83
+        grade_weighted:
+          prek: -4.05
+          middle: 7.74
+          secondary: 14.76
+        poverty_count: 40
+        poverty_weighted: 41.2
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 12.82
+        small_school_weighted: 9.68
+        ltwadm: 188.98
+      - town_entity: town/wells
+        town_id: T228
+        lt_adm: 156.15
+        grade_weighted:
+          prek: -8.63
+          middle: 10.48
+          secondary: 19.51
+        poverty_count: 76
+        poverty_weighted: 78.28
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 18.74
+        small_school_weighted: 14.15
+        ltwadm: 288.68
+    ltwadm_published: 477.66
+    poverty_count: 116
+    el_count: 0
+  - entity: ud/quarry-valley-70
+    aoe_org_id: U070
+    rows:
+      - town_entity: town/poultney
+        town_id: T158
+        lt_adm: 461.02
+        grade_weighted:
+          prek: -29.88
+          middle: 31.18
+          secondary: 52.79
+        poverty_count: 224.36
+        poverty_weighted: 231.09
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 746.2
+      - town_entity: town/proctor
+        town_id: T160
+        lt_adm: 254.09
+        grade_weighted:
+          prek: -10.26
+          middle: 20.71
+          secondary: 29.34
+        poverty_count: 138.93
+        poverty_weighted: 143.1
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 436.98
+      - town_entity: town/west-rutland
+        town_id: T237
+        lt_adm: 314.07
+        grade_weighted:
+          prek: -13.45
+          middle: 23.58
+          secondary: 37.85
+        poverty_count: 173.65
+        poverty_weighted: 178.86
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 540.91
+    ltwadm_published: 1724.09
+    poverty_count: 536.94
+    el_count: 0
+  - entity: ud/montpelier-roxbury-71
+    aoe_org_id: U071
+    rows:
+      - town_entity: town/montpelier
+        town_id: T129
+        lt_adm: 1098.05
+        grade_weighted:
+          prek: -43.81
+          middle: 83.75
+          secondary: 142.39
+        poverty_count: 316.77
+        poverty_weighted: 326.27
+        el_count: 50
+        el_weighted: 124.5
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1731.15
+      - town_entity: town/roxbury
+        town_id: T170
+        lt_adm: 85.59
+        grade_weighted:
+          prek: -2.34
+          middle: 6.86
+          secondary: 7.11
+        poverty_count: 41.65
+        poverty_weighted: 42.9
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 142.61
+    ltwadm_published: 1873.76
+    poverty_count: 358.42
+    el_count: 51
+  - entity: ud/west-river-valley-union-education-district-a-72
+    aoe_org_id: U072A
+    rows:
+      - town_entity: town/brookline
+        town_id: T033
+        lt_adm: 34.5
+        grade_weighted:
+          prek: -3.24
+          middle: 1.08
+          secondary: 0
+        poverty_count: 11
+        poverty_weighted: 11.33
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.18
+        small_school_weighted: 4.83
+        ltwadm: 53.68
+      - town_entity: town/jamaica
+        town_id: T104
+        lt_adm: 36.4
+        grade_weighted:
+          prek: -4.05
+          middle: 1.08
+          secondary: 0
+        poverty_count: 26
+        poverty_weighted: 26.78
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.46
+        small_school_weighted: 5.1
+        ltwadm: 70.77
+      - town_entity: town/newfane
+        town_id: T137
+        lt_adm: 88.34
+        grade_weighted:
+          prek: -11.61
+          middle: 4.14
+          secondary: 0
+        poverty_count: 40
+        poverty_weighted: 41.2
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 13.25
+        small_school_weighted: 12.37
+        ltwadm: 147.69
+      - town_entity: town/townshend
+        town_id: T208
+        lt_adm: 75.43
+        grade_weighted:
+          prek: -6.66
+          middle: 4.32
+          secondary: 0
+        poverty_count: 43
+        poverty_weighted: 44.29
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 11.31
+        small_school_weighted: 10.56
+        ltwadm: 139.25
+    ltwadm_published: 411.39
+    poverty_count: 120
+    el_count: 0
+  - entity: ud/west-river-valley-union-education-district-b-72
+    aoe_org_id: U072B
+    rows:
+      - town_entity: town/brookline
+        town_id: T033
+        lt_adm: 27.63
+        grade_weighted:
+          prek: 0
+          middle: 3.06
+          secondary: 7.47
+        poverty_count: 13
+        poverty_weighted: 13.39
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 4.14
+        small_school_weighted: 2.34
+        ltwadm: 60.52
+      - town_entity: town/jamaica
+        town_id: T104
+        lt_adm: 43.77
+        grade_weighted:
+          prek: 0
+          middle: 5.22
+          secondary: 11.42
+        poverty_count: 30.54
+        poverty_weighted: 31.46
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.57
+        small_school_weighted: 3.71
+        ltwadm: 102.15
+      - town_entity: town/newfane
+        town_id: T137
+        lt_adm: 54.04
+        grade_weighted:
+          prek: 0
+          middle: 5.85
+          secondary: 14.74
+        poverty_count: 20
+        poverty_weighted: 20.6
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 8.11
+        small_school_weighted: 4.58
+        ltwadm: 107.92
+      - town_entity: town/townshend
+        town_id: T208
+        lt_adm: 66.24
+        grade_weighted:
+          prek: 0
+          middle: 8.28
+          secondary: 16.87
+        poverty_count: 33
+        poverty_weighted: 33.99
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 9.94
+        small_school_weighted: 5.61
+        ltwadm: 140.93
+      - town_entity: town/windham
+        town_id: T246
+        lt_adm: 10.26
+        grade_weighted:
+          prek: 0
+          middle: 0.72
+          secondary: 3.22
+        poverty_count: 1
+        poverty_weighted: 1.03
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.54
+        small_school_weighted: 0.87
+        ltwadm: 17.64
+    ltwadm_published: 429.16
+    poverty_count: 97.54
+    el_count: 1
+  - entity: ud/river-valleys-73
+    aoe_org_id: U073
+    rows:
+      - town_entity: town/dover
+        town_id: T060
+        lt_adm: 146.1
+        grade_weighted:
+          prek: -9.75
+          middle: 7.02
+          secondary: 20.87
+        poverty_count: 51
+        poverty_weighted: 52.53
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.53
+        small_school_weighted: 13.56
+        ltwadm: 247.86
+      - town_entity: town/wardsboro
+        town_id: T221
+        lt_adm: 91.5
+        grade_weighted:
+          prek: -3.51
+          middle: 6.3
+          secondary: 13.47
+        poverty_count: 24
+        poverty_weighted: 24.72
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 10.98
+        small_school_weighted: 8.49
+        ltwadm: 154.44
+    ltwadm_published: 402.3
+    poverty_count: 75
+    el_count: 1
+  - entity: ud/twin-valley-75
+    aoe_org_id: U075
+    rows:
+      - town_entity: town/whitingham
+        town_id: T242
+        lt_adm: 175.63
+        grade_weighted:
+          prek: -10.53
+          middle: 12.24
+          secondary: 19.45
+        poverty_count: 80
+        poverty_weighted: 82.4
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 21.08
+        small_school_weighted: 11.72
+        ltwadm: 316.97
+      - town_entity: town/wilmington
+        town_id: T245
+        lt_adm: 192.95
+        grade_weighted:
+          prek: -11.75
+          middle: 15.12
+          secondary: 19.99
+        poverty_count: 106.3
+        poverty_weighted: 109.49
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 23.15
+        small_school_weighted: 12.88
+        ltwadm: 369.3
+    ltwadm_published: 686.27
+    poverty_count: 186.3
+    el_count: 5
+  - entity: ud/mountain-views
+    aoe_org_id: U076
+    rows:
+      - town_entity: town/barnard
+        town_id: T009
+        lt_adm: 135
+        grade_weighted:
+          prek: -6.21
+          middle: 10.08
+          secondary: 15.8
+        poverty_count: 27
+        poverty_weighted: 27.81
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.25
+        small_school_weighted: 10
+        ltwadm: 212.73
+      - town_entity: town/bridgewater
+        town_id: T028
+        lt_adm: 88.54
+        grade_weighted:
+          prek: -4.04
+          middle: 7.48
+          secondary: 9.87
+        poverty_count: 37.5
+        poverty_weighted: 38.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 13.28
+        small_school_weighted: 6.56
+        ltwadm: 160.32
+      - town_entity: town/plymouth
+        town_id: T156
+        lt_adm: 50.33
+        grade_weighted:
+          prek: -2.97
+          middle: 4.26
+          secondary: 3.32
+        poverty_count: 16
+        poverty_weighted: 16.48
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.55
+        small_school_weighted: 3.73
+        ltwadm: 82.7
+      - town_entity: town/pomfret
+        town_id: T157
+        lt_adm: 105.81
+        grade_weighted:
+          prek: -6.75
+          middle: 7.38
+          secondary: 11.99
+        poverty_count: 28
+        poverty_weighted: 28.84
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.87
+        small_school_weighted: 7.84
+        ltwadm: 170.98
+      - town_entity: town/reading
+        town_id: T163
+        lt_adm: 94.5
+        grade_weighted:
+          prek: -5.4
+          middle: 7.74
+          secondary: 9.18
+        poverty_count: 29
+        poverty_weighted: 29.87
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 14.18
+        small_school_weighted: 7
+        ltwadm: 157.07
+      - town_entity: town/killington
+        town_id: T188
+        lt_adm: 105.5
+        grade_weighted:
+          prek: -6.48
+          middle: 5.94
+          secondary: 10.93
+        poverty_count: 25
+        poverty_weighted: 25.75
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.83
+        small_school_weighted: 7.82
+        ltwadm: 165.29
+      - town_entity: town/woodstock
+        town_id: T253
+        lt_adm: 337.91
+        grade_weighted:
+          prek: -21.33
+          middle: 21.87
+          secondary: 37.43
+        poverty_count: 58
+        poverty_weighted: 59.74
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 50.69
+        small_school_weighted: 25.03
+        ltwadm: 516.32
+    ltwadm_published: 1465.41
+    poverty_count: 220.5
+    el_count: 2
+  - entity: ud/green-mountain-77
+    aoe_org_id: U077
+    rows:
+      - town_entity: town/andover
+        town_id: T004
+        lt_adm: 45.5
+        grade_weighted:
+          prek: -3.51
+          middle: 4.14
+          secondary: 5.47
+        poverty_count: 27
+        poverty_weighted: 27.81
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 5.46
+        small_school_weighted: 2.18
+        ltwadm: 87.05
+      - town_entity: town/baltimore
+        town_id: T008
+        lt_adm: 16.5
+        grade_weighted:
+          prek: -0.27
+          middle: 1.8
+          secondary: 1.76
+        poverty_count: 11
+        poverty_weighted: 11.33
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.98
+        small_school_weighted: 0.79
+        ltwadm: 33.89
+      - town_entity: town/cavendish
+        town_id: T043
+        lt_adm: 152.26
+        grade_weighted:
+          prek: -6.37
+          middle: 12.64
+          secondary: 18.24
+        poverty_count: 92.36
+        poverty_weighted: 95.13
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 18.27
+        small_school_weighted: 7.28
+        ltwadm: 297.45
+      - town_entity: town/chester
+        town_id: T047
+        lt_adm: 398.69
+        grade_weighted:
+          prek: -19.98
+          middle: 34.82
+          secondary: 40.75
+        poverty_count: 230.13
+        poverty_weighted: 237.03
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 47.84
+        small_school_weighted: 19.08
+        ltwadm: 765.7
+    ltwadm_published: 1184.09
+    poverty_count: 360.49
+    el_count: 3
+  - entity: ud/caledonia-cooperative-78
+    aoe_org_id: U078
+    rows:
+      - town_entity: town/barnet
+        town_id: T010
+        lt_adm: 233.66
+        grade_weighted:
+          prek: -11.34
+          middle: 17.64
+          secondary: 38.22
+        poverty_count: 104.83
+        poverty_weighted: 107.97
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 35.05
+        small_school_weighted: 12.14
+        ltwadm: 433.34
+      - town_entity: town/walden
+        town_id: T218
+        lt_adm: 118.61
+        grade_weighted:
+          prek: -6.99
+          middle: 8.1
+          secondary: 16.84
+        poverty_count: 69
+        poverty_weighted: 71.07
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.79
+        small_school_weighted: 6.16
+        ltwadm: 231.58
+      - town_entity: town/waterford
+        town_id: T225
+        lt_adm: 206.27
+        grade_weighted:
+          prek: -9.72
+          middle: 17.33
+          secondary: 28.53
+        poverty_count: 92
+        poverty_weighted: 94.76
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 30.94
+        small_school_weighted: 10.71
+        ltwadm: 378.82
+    ltwadm_published: 1043.74
+    poverty_count: 265.83
+    el_count: 0
+  - entity: ud/white-river-79
+    aoe_org_id: U079
+    rows:
+      - town_entity: town/bethel
+        town_id: T020
+        lt_adm: 260.1
+        grade_weighted:
+          prek: -13.23
+          middle: 20.16
+          secondary: 31.05
+        poverty_count: 152.85
+        poverty_weighted: 157.44
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 31.21
+        small_school_weighted: 24.92
+        ltwadm: 516.63
+      - town_entity: town/royalton
+        town_id: T171
+        lt_adm: 310.19
+        grade_weighted:
+          prek: -17.55
+          middle: 22.5
+          secondary: 33.2
+        poverty_count: 172.99
+        poverty_weighted: 178.18
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 37.22
+        small_school_weighted: 29.72
+        ltwadm: 600.93
+    ltwadm_published: 1117.56
+    poverty_count: 325.84
+    el_count: 5
+  - entity: ud/granville-hancock
+    aoe_org_id: U080
+    rows:
+      - town_entity: town/granville
+        town_id: T085
+        lt_adm: 44.46
+        grade_weighted:
+          prek: -2.43
+          middle: 3.6
+          secondary: 7.01
+        poverty_count: 29.01
+        poverty_weighted: 29.88
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.67
+        small_school_weighted: 0
+        ltwadm: 89.19
+      - town_entity: town/hancock
+        town_id: T091
+        lt_adm: 52.5
+        grade_weighted:
+          prek: -2.7
+          middle: 4.68
+          secondary: 5.86
+        poverty_count: 34
+        poverty_weighted: 35.02
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 7.88
+        small_school_weighted: 0
+        ltwadm: 103.24
+    ltwadm_published: 192.43
+    poverty_count: 63.01
+    el_count: 0
+  - entity: ud/rochester-stockbridge-81
+    aoe_org_id: U081
+    rows:
+      - town_entity: town/rochester
+        town_id: T168
+        lt_adm: 104.18
+        grade_weighted:
+          prek: -4.05
+          middle: 8.73
+          secondary: 10.48
+        poverty_count: 58.5
+        poverty_weighted: 60.26
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 15.63
+        small_school_weighted: 12.97
+        ltwadm: 210.69
+      - town_entity: town/stockbridge
+        town_id: T197
+        lt_adm: 74.57
+        grade_weighted:
+          prek: -5.32
+          middle: 4.5
+          secondary: 9.18
+        poverty_count: 48.03
+        poverty_weighted: 49.47
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 11.19
+        small_school_weighted: 9.29
+        ltwadm: 152.88
+    ltwadm_published: 363.57
+    poverty_count: 106.53
+    el_count: 1
+  - entity: ud/first-branch-82
+    aoe_org_id: U082
+    rows:
+      - town_entity: town/chelsea
+        town_id: T046
+        lt_adm: 181.29
+        grade_weighted:
+          prek: -8.91
+          middle: 17.24
+          secondary: 23.65
+        poverty_count: 93.55
+        poverty_weighted: 96.36
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 27.19
+        small_school_weighted: 13.7
+        ltwadm: 350.52
+      - town_entity: town/tunbridge
+        town_id: T210
+        lt_adm: 182.2
+        grade_weighted:
+          prek: -10.26
+          middle: 9.72
+          secondary: 21.03
+        poverty_count: 79.09
+        poverty_weighted: 81.46
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 27.33
+        small_school_weighted: 13.77
+        ltwadm: 325.25
+    ltwadm_published: 675.77
+    poverty_count: 172.64
+    el_count: 0
+  - entity: ud/ludlow-mt-holly-83
+    aoe_org_id: U083
+    rows:
+      - town_entity: town/ludlow
+        town_id: T115
+        lt_adm: 154.03
+        grade_weighted:
+          prek: -6.06
+          middle: 11.52
+          secondary: 21.38
+        poverty_count: 76.95
+        poverty_weighted: 79.26
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 18.48
+        small_school_weighted: 16.01
+        ltwadm: 299.6
+      - town_entity: town/mt-holly
+        town_id: T133
+        lt_adm: 170.27
+        grade_weighted:
+          prek: -8.91
+          middle: 16.22
+          secondary: 13.33
+        poverty_count: 93.4
+        poverty_weighted: 96.2
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 20.43
+        small_school_weighted: 17.7
+        ltwadm: 325.24
+    ltwadm_published: 624.84
+    poverty_count: 170.35
+    el_count: 2
+  - entity: ud/mettawee-84
+    aoe_org_id: U084
+    rows:
+      - town_entity: town/pawlet
+        town_id: T150
+        lt_adm: 198.03
+        grade_weighted:
+          prek: -8.64
+          middle: 14.94
+          secondary: 28.87
+        poverty_count: 93
+        poverty_weighted: 95.79
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 29.7
+        small_school_weighted: 5.25
+        ltwadm: 368.92
+      - town_entity: town/rupert
+        town_id: T172
+        lt_adm: 79
+        grade_weighted:
+          prek: -2.7
+          middle: 7.38
+          secondary: 13.26
+        poverty_count: 20
+        poverty_weighted: 20.6
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 11.85
+        small_school_weighted: 2.1
+        ltwadm: 133.98
+    ltwadm_published: 502.9
+    poverty_count: 113
+    el_count: 3
+  - entity: ud/northern-mountain-valley-85
+    aoe_org_id: U085
+    rows:
+      - town_entity: town/bakersfield
+        town_id: T007
+        lt_adm: 194.66
+        grade_weighted:
+          prek: -9.99
+          middle: 15.64
+          secondary: 20.77
+        poverty_count: 87
+        poverty_weighted: 89.61
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 29.2
+        small_school_weighted: 5.05
+        ltwadm: 349.92
+      - town_entity: town/berkshire
+        town_id: T018
+        lt_adm: 270.28
+        grade_weighted:
+          prek: -15.71
+          middle: 22.68
+          secondary: 30.88
+        poverty_count: 171.8
+        poverty_weighted: 176.95
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 40.54
+        small_school_weighted: 7.01
+        ltwadm: 535.12
+      - town_entity: town/montgomery
+        town_id: T128
+        lt_adm: 199.04
+        grade_weighted:
+          prek: -9.45
+          middle: 14.81
+          secondary: 21.39
+        poverty_count: 92.39
+        poverty_weighted: 95.16
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 29.86
+        small_school_weighted: 5.16
+        ltwadm: 355.97
+      - town_entity: town/sheldon
+        town_id: T187
+        lt_adm: 457.33
+        grade_weighted:
+          prek: -21.87
+          middle: 35.6
+          secondary: 44.14
+        poverty_count: 201.09
+        poverty_weighted: 207.12
+        el_count: 7
+        el_weighted: 17.43
+        sparsity_weighted: 68.6
+        small_school_weighted: 11.86
+        ltwadm: 820.21
+    ltwadm_published: 2061.22
+    poverty_count: 552.28
+    el_count: 10
+  - entity: ud/mount-ascutney-86
+    aoe_org_id: U086
+    rows:
+      - town_entity: town/west-windsor
+        town_id: T238
+        lt_adm: 118.43
+        grade_weighted:
+          prek: -5.67
+          middle: 6.93
+          secondary: 15.29
+        poverty_count: 29
+        poverty_weighted: 29.87
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 169.83
+      - town_entity: town/windsor
+        town_id: T247
+        lt_adm: 457.78
+        grade_weighted:
+          prek: -20.52
+          middle: 34.46
+          secondary: 54.25
+        poverty_count: 211.99
+        poverty_weighted: 218.35
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 754.28
+    ltwadm_published: 924.11
+    poverty_count: 240.99
+    el_count: 6
+  - entity: ud/southwest-vermont-union-elementary-87
+    aoe_org_id: U087
+    rows:
+      - town_entity: town/bennington-id
+        town_id: T015
+        lt_adm: 834.11
+        grade_weighted:
+          prek: -88.9
+          middle: 0
+          secondary: 0
+        poverty_count: 704.32
+        poverty_weighted: 725.45
+        el_count: 10
+        el_weighted: 24.9
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1495.56
+      - town_entity: town/pownal
+        town_id: T159
+        lt_adm: 253.95
+        grade_weighted:
+          prek: -13.17
+          middle: 13.29
+          secondary: 0
+        poverty_count: 196.9
+        poverty_weighted: 202.81
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 459.37
+      - town_entity: town/shaftsbury
+        town_id: T183
+        lt_adm: 205.57
+        grade_weighted:
+          prek: -14.41
+          middle: 11.88
+          secondary: 0
+        poverty_count: 131.25
+        poverty_weighted: 135.19
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 338.23
+      - town_entity: town/woodford
+        town_id: T252
+        lt_adm: 22.15
+        grade_weighted:
+          prek: -1.7
+          middle: 1.08
+          secondary: 0
+        poverty_count: 18
+        poverty_weighted: 18.54
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 40.07
+    ltwadm_published: 2333.23
+    poverty_count: 1050.47
+    el_count: 11
+  - entity: ud/enosburgh-richford-88
+    aoe_org_id: U088
+    rows:
+      - town_entity: town/enosburgh
+        town_id: T068
+        lt_adm: 484.86
+        grade_weighted:
+          prek: -22.03
+          middle: 39.19
+          secondary: 51.34
+        poverty_count: 284.82
+        poverty_weighted: 293.36
+        el_count: 13
+        el_weighted: 32.37
+        sparsity_weighted: 33.94
+        small_school_weighted: 0
+        ltwadm: 913.03
+      - town_entity: town/richford
+        town_id: T165
+        lt_adm: 378.69
+        grade_weighted:
+          prek: -19.89
+          middle: 24.64
+          secondary: 45.89
+        poverty_count: 266.02
+        poverty_weighted: 274
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 26.51
+        small_school_weighted: 0
+        ltwadm: 729.84
+    ltwadm_published: 1642.87
+    poverty_count: 550.84
+    el_count: 13
+  - entity: ud/missisquoi-valley-89
+    aoe_org_id: U089
+    rows:
+      - town_entity: town/franklin
+        town_id: T078
+        lt_adm: 227.44
+        grade_weighted:
+          prek: -14.31
+          middle: 15.49
+          secondary: 21.24
+        poverty_count: 132.05
+        poverty_weighted: 136.01
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.92
+        small_school_weighted: 0
+        ltwadm: 401.79
+      - town_entity: town/highgate
+        town_id: T095
+        lt_adm: 508.26
+        grade_weighted:
+          prek: -22.57
+          middle: 43.26
+          secondary: 57.64
+        poverty_count: 250.11
+        poverty_weighted: 257.61
+        el_count: 7
+        el_weighted: 17.43
+        sparsity_weighted: 35.58
+        small_school_weighted: 0
+        ltwadm: 897.21
+      - town_entity: town/swanton
+        town_id: T204
+        lt_adm: 1098.68
+        grade_weighted:
+          prek: -49.86
+          middle: 83.6
+          secondary: 108.95
+        poverty_count: 602.7
+        poverty_weighted: 620.78
+        el_count: 7
+        el_weighted: 17.43
+        sparsity_weighted: 76.91
+        small_school_weighted: 0
+        ltwadm: 1956.49
+    ltwadm_published: 3255.49
+    poverty_count: 984.86
+    el_count: 14
+  - entity: ud/elmore-morristown-90
+    aoe_org_id: U090
+    rows:
+      - town_entity: town/elmore
+        town_id: T067
+        lt_adm: 91.39
+        grade_weighted:
+          prek: -4.59
+          middle: 5.94
+          secondary: 11.37
+        poverty_count: 36
+        poverty_weighted: 37.08
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 6.4
+        small_school_weighted: 0
+        ltwadm: 150.08
+      - town_entity: town/morristown
+        town_id: T132
+        lt_adm: 675.97
+        grade_weighted:
+          prek: -40.66
+          middle: 49.99
+          secondary: 82.01
+        poverty_count: 384.59
+        poverty_weighted: 396.13
+        el_count: 9
+        el_weighted: 22.41
+        sparsity_weighted: 47.32
+        small_school_weighted: 0
+        ltwadm: 1233.17
+    ltwadm_published: 1383.25
+    poverty_count: 420.59
+    el_count: 10
+  - entity: ud/oxbow-91
+    aoe_org_id: U091
+    rows:
+      - town_entity: town/bradford-id
+        town_id: T023
+        lt_adm: 407.61
+        grade_weighted:
+          prek: -15.84
+          middle: 29.98
+          secondary: 53.38
+        poverty_count: 239.5
+        poverty_weighted: 246.69
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 48.91
+        small_school_weighted: 21.08
+        ltwadm: 794.3
+      - town_entity: town/newbury
+        town_id: T136
+        lt_adm: 224.05
+        grade_weighted:
+          prek: -9.72
+          middle: 16.71
+          secondary: 29.11
+        poverty_count: 139.65
+        poverty_weighted: 143.84
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 26.89
+        small_school_weighted: 11.58
+        ltwadm: 442.46
+    ltwadm_published: 1236.76
+    poverty_count: 379.15
+    el_count: 1
+  - entity: ud/washington-central-92
+    aoe_org_id: U092
+    rows:
+      - town_entity: town/berlin
+        town_id: T019
+        lt_adm: 351.63
+        grade_weighted:
+          prek: -18.6
+          middle: 28.59
+          secondary: 40.19
+        poverty_count: 182
+        poverty_weighted: 187.46
+        el_count: 2
+        el_weighted: 4.98
+        sparsity_weighted: 42.2
+        small_school_weighted: 19.27
+        ltwadm: 655.72
+      - town_entity: town/calais
+        town_id: T039
+        lt_adm: 208.55
+        grade_weighted:
+          prek: -8.64
+          middle: 14.94
+          secondary: 31.55
+        poverty_count: 78.94
+        poverty_weighted: 81.31
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 25.03
+        small_school_weighted: 11.43
+        ltwadm: 364.17
+      - town_entity: town/east-montpelier
+        town_id: T065
+        lt_adm: 398.13
+        grade_weighted:
+          prek: -18.03
+          middle: 37.6
+          secondary: 46.07
+        poverty_count: 138.38
+        poverty_weighted: 142.53
+        el_count: 7
+        el_weighted: 17.43
+        sparsity_weighted: 47.78
+        small_school_weighted: 21.82
+        ltwadm: 693.33
+      - town_entity: town/middlesex
+        town_id: T124
+        lt_adm: 237.02
+        grade_weighted:
+          prek: -10.54
+          middle: 17.46
+          secondary: 33.32
+        poverty_count: 89
+        poverty_weighted: 91.67
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 28.44
+        small_school_weighted: 12.98
+        ltwadm: 410.35
+      - town_entity: town/worcester
+        town_id: T254
+        lt_adm: 128.92
+        grade_weighted:
+          prek: -6.6
+          middle: 9
+          secondary: 17.04
+        poverty_count: 74
+        poverty_weighted: 76.22
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 15.47
+        small_school_weighted: 7.06
+        ltwadm: 247.11
+    ltwadm_published: 2370.68
+    poverty_count: 562.32
+    el_count: 9
+  - entity: ud/lake-region-union-elementary-middle
+    aoe_org_id: U093
+    rows:
+      - town_entity: town/albany
+        town_id: T002
+        lt_adm: 86.31
+        grade_weighted:
+          prek: -7.56
+          middle: 8.67
+          secondary: 0
+        poverty_count: 52
+        poverty_weighted: 53.56
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 12.95
+        small_school_weighted: 9.63
+        ltwadm: 163.56
+      - town_entity: town/barton-id
+        town_id: T013
+        lt_adm: 155.74
+        grade_weighted:
+          prek: -11.07
+          middle: 20.85
+          secondary: 0
+        poverty_count: 97.47
+        poverty_weighted: 100.39
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 23.36
+        small_school_weighted: 17.39
+        ltwadm: 306.66
+      - town_entity: town/brownington
+        town_id: T034
+        lt_adm: 108.19
+        grade_weighted:
+          prek: -6.69
+          middle: 12.04
+          secondary: 0
+        poverty_count: 62.71
+        poverty_weighted: 64.59
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 16.23
+        small_school_weighted: 12.08
+        ltwadm: 206.44
+      - town_entity: town/glover
+        town_id: T080
+        lt_adm: 76.67
+        grade_weighted:
+          prek: -2.16
+          middle: 11.26
+          secondary: 0
+        poverty_count: 32.85
+        poverty_weighted: 33.84
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 11.5
+        small_school_weighted: 8.56
+        ltwadm: 142.16
+      - town_entity: town/irasburg
+        town_id: T102
+        lt_adm: 112.1
+        grade_weighted:
+          prek: -6.67
+          middle: 12.33
+          secondary: 0
+        poverty_count: 57
+        poverty_weighted: 58.71
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 16.82
+        small_school_weighted: 12.51
+        ltwadm: 208.29
+      - town_entity: town/orleans-id
+        town_id: T147
+        lt_adm: 107.86
+        grade_weighted:
+          prek: -8.86
+          middle: 11.28
+          secondary: 0
+        poverty_count: 78.75
+        poverty_weighted: 81.11
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 16.18
+        small_school_weighted: 12.04
+        ltwadm: 219.61
+      - town_entity: town/westmore
+        town_id: T235
+        lt_adm: 26
+        grade_weighted:
+          prek: -0.54
+          middle: 3.78
+          secondary: 0
+        poverty_count: 12
+        poverty_weighted: 12.36
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.9
+        small_school_weighted: 2.9
+        ltwadm: 48.4
+    ltwadm_published: 1295.12
+    poverty_count: 392.78
+    el_count: 2
+  - entity: ud/mountain-view-union-elementary-94
+    aoe_org_id: U094
+    rows:
+      - town_entity: town/greensboro
+        town_id: T086
+        lt_adm: 26.8
+        grade_weighted:
+          prek: -1.51
+          middle: 1.62
+          secondary: 0
+        poverty_count: 9
+        poverty_weighted: 9.27
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.22
+        small_school_weighted: 2.41
+        ltwadm: 41.81
+      - town_entity: town/hardwick
+        town_id: T092
+        lt_adm: 216.06
+        grade_weighted:
+          prek: -13.47
+          middle: 9.39
+          secondary: 0
+        poverty_count: 121
+        poverty_weighted: 124.63
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 25.93
+        small_school_weighted: 19.48
+        ltwadm: 382.02
+      - town_entity: town/stannard
+        town_id: T195
+        lt_adm: 13.98
+        grade_weighted:
+          prek: -0.81
+          middle: 1.08
+          secondary: 0
+        poverty_count: 10
+        poverty_weighted: 10.3
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 1.68
+        small_school_weighted: 1.26
+        ltwadm: 27.49
+      - town_entity: town/woodbury
+        town_id: T251
+        lt_adm: 54.13
+        grade_weighted:
+          prek: -3.78
+          middle: 1.98
+          secondary: 0
+        poverty_count: 27
+        poverty_weighted: 27.81
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 6.5
+        small_school_weighted: 4.88
+        ltwadm: 91.52
+    ltwadm_published: 542.84
+    poverty_count: 167
+    el_count: 0
+  - entity: ud/athens-grafton
+    aoe_org_id: U095
+    rows:
+      - town_entity: town/athens
+        town_id: T006
+        lt_adm: 24.69
+        grade_weighted:
+          prek: -1.08
+          middle: 3.66
+          secondary: 0
+        poverty_count: 17.85
+        poverty_weighted: 18.39
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.7
+        small_school_weighted: 7.72
+        ltwadm: 57.08
+      - town_entity: town/grafton
+        town_id: T082
+        lt_adm: 26.34
+        grade_weighted:
+          prek: -2.43
+          middle: 2.71
+          secondary: 0
+        poverty_count: 9
+        poverty_weighted: 9.27
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 3.95
+        small_school_weighted: 8.23
+        ltwadm: 48.07
+    ltwadm_published: 105.15
+    poverty_count: 26.85
+    el_count: 0
+  - entity: ud/windham-southeast-96
+    aoe_org_id: U096
+    rows:
+      - town_entity: town/brattleboro
+        town_id: T027
+        lt_adm: 1442.23
+        grade_weighted:
+          prek: -72.38
+          middle: 107.01
+          secondary: 168.37
+        poverty_count: 861.18
+        poverty_weighted: 887.02
+        el_count: 70
+        el_weighted: 174.3
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 2706.55
+      - town_entity: town/dummerston
+        town_id: T061
+        lt_adm: 224.1
+        grade_weighted:
+          prek: -13.85
+          middle: 13.64
+          secondary: 23.41
+        poverty_count: 61
+        poverty_weighted: 62.83
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 310.13
+      - town_entity: town/guilford
+        town_id: T089
+        lt_adm: 249.76
+        grade_weighted:
+          prek: -12.21
+          middle: 16.61
+          secondary: 27.09
+        poverty_count: 115.89
+        poverty_weighted: 119.37
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 400.62
+      - town_entity: town/putney
+        town_id: T161
+        lt_adm: 245.58
+        grade_weighted:
+          prek: -11.88
+          middle: 22.16
+          secondary: 23.91
+        poverty_count: 106.73
+        poverty_weighted: 109.93
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 389.7
+    ltwadm_published: 3807
+    poverty_count: 1144.8
+    el_count: 70
+  - entity: ud/barre-97
+    aoe_org_id: U097
+    rows:
+      - town_entity: town/barre-city
+        town_id: T011
+        lt_adm: 1035.32
+        grade_weighted:
+          prek: -49.82
+          middle: 82.43
+          secondary: 113.13
+        poverty_count: 695.73
+        poverty_weighted: 716.6
+        el_count: 14
+        el_weighted: 34.86
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1932.52
+      - town_entity: town/barre-town
+        town_id: T012
+        lt_adm: 1171.91
+        grade_weighted:
+          prek: -57.15
+          middle: 82.57
+          secondary: 129.59
+        poverty_count: 486.38
+        poverty_weighted: 500.97
+        el_count: 3
+        el_weighted: 7.47
+        sparsity_weighted: 0
+        small_school_weighted: 0
+        ltwadm: 1835.36
+    ltwadm_published: 3767.88
+    poverty_count: 1182.11
+    el_count: 17
+  - entity: ud/rivendell-interstate
+    aoe_org_id: U146
+    rows:
+      - town_entity: town/fairlee
+        town_id: T074
+        lt_adm: 119.28
+        grade_weighted:
+          prek: -8.37
+          middle: 10.26
+          secondary: 14.54
+        poverty_count: 57
+        poverty_weighted: 58.71
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 17.89
+        small_school_weighted: 20.18
+        ltwadm: 232.49
+      - town_entity: town/vershire
+        town_id: T215
+        lt_adm: 81.06
+        grade_weighted:
+          prek: -4.3
+          middle: 7.14
+          secondary: 8.19
+        poverty_count: 48.26
+        poverty_weighted: 49.71
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 12.16
+        small_school_weighted: 13.72
+        ltwadm: 167.68
+      - town_entity: town/west-fairlee
+        town_id: T230
+        lt_adm: 66.86
+        grade_weighted:
+          prek: -2.16
+          middle: 4.68
+          secondary: 8.79
+        poverty_count: 50
+        poverty_weighted: 51.5
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 10.03
+        small_school_weighted: 11.31
+        ltwadm: 151.01
+    ltwadm_published: 551.18
+    poverty_count: 155.26
+    el_count: 0
+  - entity: ud/mount-mansfield-401
+    aoe_org_id: U401
+    rows:
+      - town_entity: town/bolton
+        town_id: T022
+        lt_adm: 143.58
+        grade_weighted:
+          prek: -5.13
+          middle: 13.5
+          secondary: 15.25
+        poverty_count: 42
+        poverty_weighted: 43.26
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 10.05
+        small_school_weighted: 0
+        ltwadm: 220.51
+      - town_entity: town/huntington
+        town_id: T099
+        lt_adm: 284.59
+        grade_weighted:
+          prek: -22.14
+          middle: 21.6
+          secondary: 29.65
+        poverty_count: 60.06
+        poverty_weighted: 61.86
+        el_count: 1
+        el_weighted: 2.49
+        sparsity_weighted: 19.92
+        small_school_weighted: 0
+        ltwadm: 397.97
+      - town_entity: town/jericho
+        town_id: T106
+        lt_adm: 912.22
+        grade_weighted:
+          prek: -54.88
+          middle: 70.88
+          secondary: 94.54
+        poverty_count: 120.65
+        poverty_weighted: 124.27
+        el_count: 5
+        el_weighted: 12.45
+        sparsity_weighted: 63.86
+        small_school_weighted: 0
+        ltwadm: 1223.34
+      - town_entity: town/richmond
+        town_id: T166
+        lt_adm: 728.55
+        grade_weighted:
+          prek: -47.63
+          middle: 50.77
+          secondary: 74.9
+        poverty_count: 128
+        poverty_weighted: 131.84
+        el_count: 4
+        el_weighted: 9.96
+        sparsity_weighted: 51
+        small_school_weighted: 0
+        ltwadm: 999.39
+      - town_entity: town/underhill-town
+        town_id: T212
+        lt_adm: 502.56
+        grade_weighted:
+          prek: -30.78
+          middle: 34.17
+          secondary: 53.37
+        poverty_count: 77.22
+        poverty_weighted: 79.54
+        el_count: 0
+        el_weighted: 0
+        sparsity_weighted: 35.18
+        small_school_weighted: 0
+        ltwadm: 674.04
+    ltwadm_published: 3515.25
+    poverty_count: 427.93
+    el_count: 10
+towns:
+  - entity: town/addison
+    aoe_org_id: T001
+    total_ltwadm: 248.1
+    by_district:
+      - entity: ud/addison-northwest-54
+        aoe_org_id: U054
+        ltwadm: 248.1
+  - entity: town/albany
+    aoe_org_id: T002
+    total_ltwadm: 258.71
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 95.15
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 163.56
+  - entity: town/alburgh
+    aoe_org_id: T003
+    total_ltwadm: 553.17
+    by_district:
+      - entity: town/alburgh
+        aoe_org_id: T003
+        ltwadm: 553.17
+  - entity: town/andover
+    aoe_org_id: T004
+    total_ltwadm: 87.05
+    by_district:
+      - entity: ud/green-mountain-77
+        aoe_org_id: U077
+        ltwadm: 87.05
+  - entity: town/arlington
+    aoe_org_id: T005
+    total_ltwadm: 635.53
+    by_district:
+      - entity: town/arlington
+        aoe_org_id: T005
+        ltwadm: 635.53
+  - entity: town/athens
+    aoe_org_id: T006
+    total_ltwadm: 90.45
+    by_district:
+      - entity: ud/bellows-falls-union-high-27
+        aoe_org_id: U027
+        ltwadm: 33.37
+      - entity: ud/athens-grafton
+        aoe_org_id: U095
+        ltwadm: 57.08
+  - entity: town/bakersfield
+    aoe_org_id: T007
+    total_ltwadm: 349.92
+    by_district:
+      - entity: ud/northern-mountain-valley-85
+        aoe_org_id: U085
+        ltwadm: 349.92
+  - entity: town/baltimore
+    aoe_org_id: T008
+    total_ltwadm: 33.89
+    by_district:
+      - entity: ud/green-mountain-77
+        aoe_org_id: U077
+        ltwadm: 33.89
+  - entity: town/barnard
+    aoe_org_id: T009
+    total_ltwadm: 212.73
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 212.73
+  - entity: town/barnet
+    aoe_org_id: T010
+    total_ltwadm: 433.34
+    by_district:
+      - entity: ud/caledonia-cooperative-78
+        aoe_org_id: U078
+        ltwadm: 433.34
+  - entity: town/barre-city
+    aoe_org_id: T011
+    total_ltwadm: 1932.52
+    by_district:
+      - entity: ud/barre-97
+        aoe_org_id: U097
+        ltwadm: 1932.52
+  - entity: town/barre-town
+    aoe_org_id: T012
+    total_ltwadm: 1835.36
+    by_district:
+      - entity: ud/barre-97
+        aoe_org_id: U097
+        ltwadm: 1835.36
+  - entity: town/barton-id
+    aoe_org_id: T013
+    total_ltwadm: 456.02
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 149.36
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 306.66
+  - entity: town/belvidere
+    aoe_org_id: T014
+    total_ltwadm: 95.71
+    by_district:
+      - entity: ud/lamoille-north-modified-a-058
+        aoe_org_id: U058A
+        ltwadm: 42.95
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 52.76
+  - entity: town/bennington-id
+    aoe_org_id: T015
+    total_ltwadm: 3420.47
+    by_district:
+      - entity: ud/mount-anthony-union-high-14
+        aoe_org_id: U014
+        ltwadm: 1924.91
+      - entity: ud/southwest-vermont-union-elementary-87
+        aoe_org_id: U087
+        ltwadm: 1495.56
+  - entity: town/benson
+    aoe_org_id: T017
+    total_ltwadm: 260.47
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 260.47
+  - entity: town/berkshire
+    aoe_org_id: T018
+    total_ltwadm: 535.12
+    by_district:
+      - entity: ud/northern-mountain-valley-85
+        aoe_org_id: U085
+        ltwadm: 535.12
+  - entity: town/berlin
+    aoe_org_id: T019
+    total_ltwadm: 655.72
+    by_district:
+      - entity: ud/washington-central-92
+        aoe_org_id: U092
+        ltwadm: 655.72
+  - entity: town/bethel
+    aoe_org_id: T020
+    total_ltwadm: 516.63
+    by_district:
+      - entity: ud/white-river-79
+        aoe_org_id: U079
+        ltwadm: 516.63
+  - entity: town/bloomfield
+    aoe_org_id: T021
+    total_ltwadm: 47.41
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 47.41
+  - entity: town/bolton
+    aoe_org_id: T022
+    total_ltwadm: 220.51
+    by_district:
+      - entity: ud/mount-mansfield-401
+        aoe_org_id: U401
+        ltwadm: 220.51
+  - entity: town/bradford-id
+    aoe_org_id: T023
+    total_ltwadm: 794.3
+    by_district:
+      - entity: ud/oxbow-91
+        aoe_org_id: U091
+        ltwadm: 794.3
+  - entity: town/braintree
+    aoe_org_id: T024
+    total_ltwadm: 247.66
+    by_district:
+      - entity: ud/orange-southwest-59
+        aoe_org_id: U059
+        ltwadm: 247.66
+  - entity: town/brandon
+    aoe_org_id: T026
+    total_ltwadm: 1101.76
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 1101.76
+  - entity: town/brattleboro
+    aoe_org_id: T027
+    total_ltwadm: 2706.55
+    by_district:
+      - entity: ud/windham-southeast-96
+        aoe_org_id: U096
+        ltwadm: 2706.55
+  - entity: town/bridgewater
+    aoe_org_id: T028
+    total_ltwadm: 160.32
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 160.32
+  - entity: town/bridport
+    aoe_org_id: T029
+    total_ltwadm: 176.7
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 176.7
+  - entity: town/brighton
+    aoe_org_id: T030
+    total_ltwadm: 356.54
+    by_district:
+      - entity: town/brighton
+        aoe_org_id: T030
+        ltwadm: 252.42
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 104.12
+  - entity: town/bristol
+    aoe_org_id: T031
+    total_ltwadm: 857.16
+    by_district:
+      - entity: ud/mt-abraham-61
+        aoe_org_id: U061
+        ltwadm: 857.16
+  - entity: town/brookfield
+    aoe_org_id: T032
+    total_ltwadm: 198.48
+    by_district:
+      - entity: ud/orange-southwest-59
+        aoe_org_id: U059
+        ltwadm: 198.48
+  - entity: town/brookline
+    aoe_org_id: T033
+    total_ltwadm: 114.2
+    by_district:
+      - entity: ud/west-river-valley-union-education-district-a-72
+        aoe_org_id: U072A
+        ltwadm: 53.68
+      - entity: ud/west-river-valley-union-education-district-b-72
+        aoe_org_id: U072B
+        ltwadm: 60.52
+  - entity: town/brownington
+    aoe_org_id: T034
+    total_ltwadm: 322.69
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 116.25
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 206.44
+  - entity: town/brunswick
+    aoe_org_id: T035
+    total_ltwadm: 16.25
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 16.25
+  - entity: town/burke
+    aoe_org_id: T036
+    total_ltwadm: 484.03
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 484.03
+  - entity: town/burlington
+    aoe_org_id: T037
+    total_ltwadm: 6972.03
+    by_district:
+      - entity: town/burlington
+        aoe_org_id: T037
+        ltwadm: 6972.03
+  - entity: town/cabot
+    aoe_org_id: T038
+    total_ltwadm: 312.75
+    by_district:
+      - entity: town/cabot
+        aoe_org_id: T038
+        ltwadm: 312.75
+  - entity: town/calais
+    aoe_org_id: T039
+    total_ltwadm: 364.17
+    by_district:
+      - entity: ud/washington-central-92
+        aoe_org_id: U092
+        ltwadm: 364.17
+  - entity: town/cambridge
+    aoe_org_id: T040
+    total_ltwadm: 935.97
+    by_district:
+      - entity: town/cambridge
+        aoe_org_id: T040
+        ltwadm: 500.74
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 435.23
+  - entity: town/canaan
+    aoe_org_id: T041
+    total_ltwadm: 258.37
+    by_district:
+      - entity: town/canaan
+        aoe_org_id: T041
+        ltwadm: 258.37
+  - entity: town/castleton
+    aoe_org_id: T042
+    total_ltwadm: 660.51
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 660.51
+  - entity: town/cavendish
+    aoe_org_id: T043
+    total_ltwadm: 297.45
+    by_district:
+      - entity: ud/green-mountain-77
+        aoe_org_id: U077
+        ltwadm: 297.45
+  - entity: town/charleston
+    aoe_org_id: T044
+    total_ltwadm: 296.59
+    by_district:
+      - entity: town/charleston
+        aoe_org_id: T044
+        ltwadm: 228.32
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 68.27
+  - entity: town/charlotte
+    aoe_org_id: T045
+    total_ltwadm: 796.49
+    by_district:
+      - entity: ud/champlain-valley-56
+        aoe_org_id: U056
+        ltwadm: 796.49
+  - entity: town/chelsea
+    aoe_org_id: T046
+    total_ltwadm: 350.52
+    by_district:
+      - entity: ud/first-branch-82
+        aoe_org_id: U082
+        ltwadm: 350.52
+  - entity: town/chester
+    aoe_org_id: T047
+    total_ltwadm: 765.7
+    by_district:
+      - entity: ud/green-mountain-77
+        aoe_org_id: U077
+        ltwadm: 765.7
+  - entity: town/chittenden
+    aoe_org_id: T048
+    total_ltwadm: 244.05
+    by_district:
+      - entity: ud/barstow-49
+        aoe_org_id: U049
+        ltwadm: 244.05
+  - entity: town/clarendon
+    aoe_org_id: T049
+    total_ltwadm: 451.43
+    by_district:
+      - entity: ud/mill-river-52
+        aoe_org_id: U052
+        ltwadm: 451.43
+  - entity: town/colchester
+    aoe_org_id: T050
+    total_ltwadm: 3653.26
+    by_district:
+      - entity: town/colchester
+        aoe_org_id: T050
+        ltwadm: 3653.26
+  - entity: town/concord
+    aoe_org_id: T051
+    total_ltwadm: 327.89
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 327.89
+  - entity: town/corinth
+    aoe_org_id: T052
+    total_ltwadm: 423.72
+    by_district:
+      - entity: ud/waits-river-union-high-district-36
+        aoe_org_id: U036
+        ltwadm: 423.72
+  - entity: town/cornwall
+    aoe_org_id: T053
+    total_ltwadm: 310.8
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 310.8
+  - entity: town/coventry
+    aoe_org_id: T054
+    total_ltwadm: 337.14
+    by_district:
+      - entity: town/coventry
+        aoe_org_id: T054
+        ltwadm: 337.14
+  - entity: town/craftsbury
+    aoe_org_id: T055
+    total_ltwadm: 331.86
+    by_district:
+      - entity: town/craftsbury
+        aoe_org_id: T055
+        ltwadm: 331.86
+  - entity: town/danby
+    aoe_org_id: T056
+    total_ltwadm: 273.89
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 273.89
+  - entity: town/danville
+    aoe_org_id: T057
+    total_ltwadm: 517.96
+    by_district:
+      - entity: town/danville
+        aoe_org_id: T057
+        ltwadm: 517.96
+  - entity: town/derby
+    aoe_org_id: T058
+    total_ltwadm: 1257.32
+    by_district:
+      - entity: town/derby
+        aoe_org_id: T058
+        ltwadm: 632.15
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 214.43
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 410.74
+  - entity: town/dorset
+    aoe_org_id: T059
+    total_ltwadm: 424.17
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 424.17
+  - entity: town/dover
+    aoe_org_id: T060
+    total_ltwadm: 247.86
+    by_district:
+      - entity: ud/river-valleys-73
+        aoe_org_id: U073
+        ltwadm: 247.86
+  - entity: town/dummerston
+    aoe_org_id: T061
+    total_ltwadm: 310.13
+    by_district:
+      - entity: ud/windham-southeast-96
+        aoe_org_id: U096
+        ltwadm: 310.13
+  - entity: town/duxbury
+    aoe_org_id: T063
+    total_ltwadm: 289.63
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 289.63
+  - entity: town/east-haven
+    aoe_org_id: T064
+    total_ltwadm: 73.82
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 73.82
+  - entity: town/east-montpelier
+    aoe_org_id: T065
+    total_ltwadm: 693.33
+    by_district:
+      - entity: ud/washington-central-92
+        aoe_org_id: U092
+        ltwadm: 693.33
+  - entity: town/eden
+    aoe_org_id: T066
+    total_ltwadm: 465.66
+    by_district:
+      - entity: ud/lamoille-north-modified-a-058
+        aoe_org_id: U058A
+        ltwadm: 251.62
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 214.04
+  - entity: town/elmore
+    aoe_org_id: T067
+    total_ltwadm: 150.08
+    by_district:
+      - entity: ud/elmore-morristown-90
+        aoe_org_id: U090
+        ltwadm: 150.08
+  - entity: town/enosburgh
+    aoe_org_id: T068
+    total_ltwadm: 913.03
+    by_district:
+      - entity: ud/enosburgh-richford-88
+        aoe_org_id: U088
+        ltwadm: 913.03
+  - entity: town/essex-junction
+    aoe_org_id: T069
+    total_ltwadm: 2507.5
+    by_district:
+      - entity: ud/essex-westford-educational-community-unified-union-sd-51
+        aoe_org_id: U051
+        ltwadm: 2507.5
+  - entity: town/essex-town
+    aoe_org_id: T070
+    total_ltwadm: 2529.93
+    by_district:
+      - entity: ud/essex-westford-educational-community-unified-union-sd-51
+        aoe_org_id: U051
+        ltwadm: 2529.93
+  - entity: town/fairfax
+    aoe_org_id: T071
+    total_ltwadm: 1231.45
+    by_district:
+      - entity: town/fairfax
+        aoe_org_id: T071
+        ltwadm: 1231.45
+  - entity: town/fairfield
+    aoe_org_id: T072
+    total_ltwadm: 492.2
+    by_district:
+      - entity: ud/maple-run-57
+        aoe_org_id: U057
+        ltwadm: 492.2
+  - entity: town/fair-haven
+    aoe_org_id: T073
+    total_ltwadm: 861.35
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 861.35
+  - entity: town/fairlee
+    aoe_org_id: T074
+    total_ltwadm: 232.49
+    by_district:
+      - entity: ud/rivendell-interstate
+        aoe_org_id: U146
+        ltwadm: 232.49
+  - entity: town/fayston
+    aoe_org_id: T075
+    total_ltwadm: 204.23
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 204.23
+  - entity: town/ferrisburgh
+    aoe_org_id: T076
+    total_ltwadm: 463.67
+    by_district:
+      - entity: ud/addison-northwest-54
+        aoe_org_id: U054
+        ltwadm: 463.67
+  - entity: town/fletcher
+    aoe_org_id: T077
+    total_ltwadm: 354.22
+    by_district:
+      - entity: town/fletcher
+        aoe_org_id: T077
+        ltwadm: 354.22
+  - entity: town/franklin
+    aoe_org_id: T078
+    total_ltwadm: 401.79
+    by_district:
+      - entity: ud/missisquoi-valley-89
+        aoe_org_id: U089
+        ltwadm: 401.79
+  - entity: town/georgia
+    aoe_org_id: T079
+    total_ltwadm: 1200.54
+    by_district:
+      - entity: town/georgia
+        aoe_org_id: T079
+        ltwadm: 1200.54
+  - entity: town/glover
+    aoe_org_id: T080
+    total_ltwadm: 225.38
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 83.22
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 142.16
+  - entity: town/goshen
+    aoe_org_id: T081
+    total_ltwadm: 20.07
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 20.07
+  - entity: town/grafton
+    aoe_org_id: T082
+    total_ltwadm: 77.66
+    by_district:
+      - entity: ud/bellows-falls-union-high-27
+        aoe_org_id: U027
+        ltwadm: 29.59
+      - entity: ud/athens-grafton
+        aoe_org_id: U095
+        ltwadm: 48.07
+  - entity: town/granby
+    aoe_org_id: T083
+    total_ltwadm: 7.84
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 7.84
+  - entity: town/grand-isle
+    aoe_org_id: T084
+    total_ltwadm: 448.14
+    by_district:
+      - entity: ud/champlain-islands-66
+        aoe_org_id: U066
+        ltwadm: 448.14
+  - entity: town/granville
+    aoe_org_id: T085
+    total_ltwadm: 89.19
+    by_district:
+      - entity: ud/granville-hancock
+        aoe_org_id: U080
+        ltwadm: 89.19
+  - entity: town/greensboro
+    aoe_org_id: T086
+    total_ltwadm: 111.52
+    by_district:
+      - entity: ud/hazen-union-high-26
+        aoe_org_id: U026
+        ltwadm: 69.71
+      - entity: ud/mountain-view-union-elementary-94
+        aoe_org_id: U094
+        ltwadm: 41.81
+  - entity: town/groton
+    aoe_org_id: T087
+    total_ltwadm: 305.8
+    by_district:
+      - entity: ud/blue-mountain-21
+        aoe_org_id: U021
+        ltwadm: 305.8
+  - entity: town/guildhall
+    aoe_org_id: T088
+    total_ltwadm: 68.47
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 68.47
+  - entity: town/guilford
+    aoe_org_id: T089
+    total_ltwadm: 400.62
+    by_district:
+      - entity: ud/windham-southeast-96
+        aoe_org_id: U096
+        ltwadm: 400.62
+  - entity: town/halifax
+    aoe_org_id: T090
+    total_ltwadm: 178.49
+    by_district:
+      - entity: town/halifax
+        aoe_org_id: T090
+        ltwadm: 178.49
+  - entity: town/hancock
+    aoe_org_id: T091
+    total_ltwadm: 103.24
+    by_district:
+      - entity: ud/granville-hancock
+        aoe_org_id: U080
+        ltwadm: 103.24
+  - entity: town/hardwick
+    aoe_org_id: T092
+    total_ltwadm: 787.44
+    by_district:
+      - entity: ud/hazen-union-high-26
+        aoe_org_id: U026
+        ltwadm: 405.42
+      - entity: ud/mountain-view-union-elementary-94
+        aoe_org_id: U094
+        ltwadm: 382.02
+  - entity: town/hartford
+    aoe_org_id: T093
+    total_ltwadm: 2152.34
+    by_district:
+      - entity: town/hartford
+        aoe_org_id: T093
+        ltwadm: 2152.34
+  - entity: town/hartland
+    aoe_org_id: T094
+    total_ltwadm: 641.19
+    by_district:
+      - entity: town/hartland
+        aoe_org_id: T094
+        ltwadm: 641.19
+  - entity: town/highgate
+    aoe_org_id: T095
+    total_ltwadm: 897.21
+    by_district:
+      - entity: ud/missisquoi-valley-89
+        aoe_org_id: U089
+        ltwadm: 897.21
+  - entity: town/hinesburg
+    aoe_org_id: T096
+    total_ltwadm: 1151.05
+    by_district:
+      - entity: ud/champlain-valley-56
+        aoe_org_id: U056
+        ltwadm: 1151.05
+  - entity: town/holland
+    aoe_org_id: T097
+    total_ltwadm: 182.14
+    by_district:
+      - entity: town/holland
+        aoe_org_id: T097
+        ltwadm: 108.43
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 26.57
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 47.14
+  - entity: town/hubbardton
+    aoe_org_id: T098
+    total_ltwadm: 111.2
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 111.2
+  - entity: town/huntington
+    aoe_org_id: T099
+    total_ltwadm: 397.97
+    by_district:
+      - entity: ud/mount-mansfield-401
+        aoe_org_id: U401
+        ltwadm: 397.97
+  - entity: town/hyde-park
+    aoe_org_id: T100
+    total_ltwadm: 677.55
+    by_district:
+      - entity: ud/lamoille-north-modified-a-058
+        aoe_org_id: U058A
+        ltwadm: 302.83
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 374.72
+  - entity: town/ira
+    aoe_org_id: T101
+    total_ltwadm: 82.45
+    by_district:
+      - entity: town/ira
+        aoe_org_id: T101
+        ltwadm: 82.45
+  - entity: town/irasburg
+    aoe_org_id: T102
+    total_ltwadm: 347.09
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 138.8
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 208.29
+  - entity: town/isle-lamotte
+    aoe_org_id: T103
+    total_ltwadm: 103.65
+    by_district:
+      - entity: ud/champlain-islands-66
+        aoe_org_id: U066
+        ltwadm: 103.65
+  - entity: town/jamaica
+    aoe_org_id: T104
+    total_ltwadm: 172.92
+    by_district:
+      - entity: ud/west-river-valley-union-education-district-a-72
+        aoe_org_id: U072A
+        ltwadm: 70.77
+      - entity: ud/west-river-valley-union-education-district-b-72
+        aoe_org_id: U072B
+        ltwadm: 102.15
+  - entity: town/jay
+    aoe_org_id: T105
+    total_ltwadm: 123.3
+    by_district:
+      - entity: town/jay
+        aoe_org_id: T105
+        ltwadm: 73.1
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 16.83
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 33.37
+  - entity: town/jericho
+    aoe_org_id: T106
+    total_ltwadm: 1223.34
+    by_district:
+      - entity: ud/mount-mansfield-401
+        aoe_org_id: U401
+        ltwadm: 1223.34
+  - entity: town/johnson
+    aoe_org_id: T107
+    total_ltwadm: 828.77
+    by_district:
+      - entity: ud/lamoille-north-modified-a-058
+        aoe_org_id: U058A
+        ltwadm: 410.78
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 417.99
+  - entity: town/kirby
+    aoe_org_id: T108
+    total_ltwadm: 240.82
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 240.82
+  - entity: town/landgrove
+    aoe_org_id: T109
+    total_ltwadm: 30.22
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 30.22
+  - entity: town/leicester
+    aoe_org_id: T110
+    total_ltwadm: 151.63
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 151.63
+  - entity: town/lemington
+    aoe_org_id: T111
+    total_ltwadm: 21.62
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 21.62
+  - entity: town/lincoln
+    aoe_org_id: T112
+    total_ltwadm: 330.08
+    by_district:
+      - entity: town/lincoln
+        aoe_org_id: T112
+        ltwadm: 330.08
+  - entity: town/londonderry
+    aoe_org_id: T113
+    total_ltwadm: 504.23
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 504.23
+  - entity: town/lowell
+    aoe_org_id: T114
+    total_ltwadm: 239.66
+    by_district:
+      - entity: town/lowell
+        aoe_org_id: T114
+        ltwadm: 177.39
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 62.27
+  - entity: town/ludlow
+    aoe_org_id: T115
+    total_ltwadm: 299.6
+    by_district:
+      - entity: ud/ludlow-mt-holly-83
+        aoe_org_id: U083
+        ltwadm: 299.6
+  - entity: town/lunenburg
+    aoe_org_id: T116
+    total_ltwadm: 292.45
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 292.45
+  - entity: town/lyndon
+    aoe_org_id: T117
+    total_ltwadm: 1349.38
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 1349.38
+  - entity: town/maidstone
+    aoe_org_id: T118
+    total_ltwadm: 25.69
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 25.69
+  - entity: town/manchester
+    aoe_org_id: T119
+    total_ltwadm: 1149.21
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 1149.21
+  - entity: town/marlboro
+    aoe_org_id: T120
+    total_ltwadm: 219.73
+    by_district:
+      - entity: town/marlboro
+        aoe_org_id: T120
+        ltwadm: 219.73
+  - entity: town/marshfield
+    aoe_org_id: T121
+    total_ltwadm: 304.42
+    by_district:
+      - entity: ud/twinfield-33
+        aoe_org_id: U033
+        ltwadm: 304.42
+  - entity: town/mendon
+    aoe_org_id: T122
+    total_ltwadm: 189.62
+    by_district:
+      - entity: ud/barstow-49
+        aoe_org_id: U049
+        ltwadm: 189.62
+  - entity: town/middlebury
+    aoe_org_id: T123
+    total_ltwadm: 1440.6
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 1440.6
+  - entity: town/middlesex
+    aoe_org_id: T124
+    total_ltwadm: 410.35
+    by_district:
+      - entity: ud/washington-central-92
+        aoe_org_id: U092
+        ltwadm: 410.35
+  - entity: town/middletown-springs
+    aoe_org_id: T125
+    total_ltwadm: 188.98
+    by_district:
+      - entity: ud/wells-spring-69
+        aoe_org_id: U069
+        ltwadm: 188.98
+  - entity: town/milton
+    aoe_org_id: T126
+    total_ltwadm: 2417.47
+    by_district:
+      - entity: town/milton
+        aoe_org_id: T126
+        ltwadm: 2417.47
+  - entity: town/monkton
+    aoe_org_id: T127
+    total_ltwadm: 379.56
+    by_district:
+      - entity: ud/mt-abraham-61
+        aoe_org_id: U061
+        ltwadm: 379.56
+  - entity: town/montgomery
+    aoe_org_id: T128
+    total_ltwadm: 355.97
+    by_district:
+      - entity: ud/northern-mountain-valley-85
+        aoe_org_id: U085
+        ltwadm: 355.97
+  - entity: town/montpelier
+    aoe_org_id: T129
+    total_ltwadm: 1731.15
+    by_district:
+      - entity: ud/montpelier-roxbury-71
+        aoe_org_id: U071
+        ltwadm: 1731.15
+  - entity: town/moretown
+    aoe_org_id: T130
+    total_ltwadm: 372.09
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 372.09
+  - entity: town/morgan
+    aoe_org_id: T131
+    total_ltwadm: 117.68
+    by_district:
+      - entity: town/morgan
+        aoe_org_id: T131
+        ltwadm: 77.71
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 14.24
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 25.73
+  - entity: town/morristown
+    aoe_org_id: T132
+    total_ltwadm: 1233.17
+    by_district:
+      - entity: ud/elmore-morristown-90
+        aoe_org_id: U090
+        ltwadm: 1233.17
+  - entity: town/mt-holly
+    aoe_org_id: T133
+    total_ltwadm: 325.24
+    by_district:
+      - entity: ud/ludlow-mt-holly-83
+        aoe_org_id: U083
+        ltwadm: 325.24
+  - entity: town/mt-tabor
+    aoe_org_id: T134
+    total_ltwadm: 35.84
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 35.84
+  - entity: town/newark
+    aoe_org_id: T135
+    total_ltwadm: 122.25
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 122.25
+  - entity: town/newbury
+    aoe_org_id: T136
+    total_ltwadm: 442.46
+    by_district:
+      - entity: ud/oxbow-91
+        aoe_org_id: U091
+        ltwadm: 442.46
+  - entity: town/newfane
+    aoe_org_id: T137
+    total_ltwadm: 255.61
+    by_district:
+      - entity: ud/west-river-valley-union-education-district-a-72
+        aoe_org_id: U072A
+        ltwadm: 147.69
+      - entity: ud/west-river-valley-union-education-district-b-72
+        aoe_org_id: U072B
+        ltwadm: 107.92
+  - entity: town/new-haven
+    aoe_org_id: T138
+    total_ltwadm: 303.69
+    by_district:
+      - entity: ud/mt-abraham-61
+        aoe_org_id: U061
+        ltwadm: 303.69
+  - entity: town/newport-city
+    aoe_org_id: T139
+    total_ltwadm: 1131.63
+    by_district:
+      - entity: town/newport-city
+        aoe_org_id: T139
+        ltwadm: 573.5
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 177.11
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 381.02
+  - entity: town/newport-town
+    aoe_org_id: T140
+    total_ltwadm: 413.65
+    by_district:
+      - entity: town/newport-town
+        aoe_org_id: T140
+        ltwadm: 291.95
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 121.7
+  - entity: town/north-bennington
+    aoe_org_id: T141
+    total_ltwadm: 486.98
+    by_district:
+      - entity: town/north-bennington
+        aoe_org_id: T141
+        ltwadm: 235.52
+      - entity: ud/mount-anthony-union-high-14
+        aoe_org_id: U014
+        ltwadm: 251.46
+  - entity: town/northfield
+    aoe_org_id: T142
+    total_ltwadm: 882.97
+    by_district:
+      - entity: ud/paine-mountain-68
+        aoe_org_id: U068
+        ltwadm: 882.97
+  - entity: town/north-hero
+    aoe_org_id: T143
+    total_ltwadm: 147.9
+    by_district:
+      - entity: ud/champlain-islands-66
+        aoe_org_id: U066
+        ltwadm: 147.9
+  - entity: town/norton
+    aoe_org_id: T144
+    total_ltwadm: 18.46
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 18.46
+  - entity: town/norwich
+    aoe_org_id: T145
+    total_ltwadm: 816.35
+    by_district:
+      - entity: town/norwich
+        aoe_org_id: T145
+        ltwadm: 816.35
+  - entity: town/orange
+    aoe_org_id: T146
+    total_ltwadm: 296.92
+    by_district:
+      - entity: ud/echo-valley-community-67
+        aoe_org_id: U067
+        ltwadm: 296.92
+  - entity: town/orleans-id
+    aoe_org_id: T147
+    total_ltwadm: 307.85
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 88.24
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 219.61
+  - entity: town/orwell
+    aoe_org_id: T148
+    total_ltwadm: 396.95
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 396.95
+  - entity: town/panton
+    aoe_org_id: T149
+    total_ltwadm: 131.15
+    by_district:
+      - entity: ud/addison-northwest-54
+        aoe_org_id: U054
+        ltwadm: 131.15
+  - entity: town/pawlet
+    aoe_org_id: T150
+    total_ltwadm: 368.92
+    by_district:
+      - entity: ud/mettawee-84
+        aoe_org_id: U084
+        ltwadm: 368.92
+  - entity: town/peacham
+    aoe_org_id: T151
+    total_ltwadm: 174.81
+    by_district:
+      - entity: town/peacham
+        aoe_org_id: T151
+        ltwadm: 174.81
+  - entity: town/peru
+    aoe_org_id: T152
+    total_ltwadm: 107.87
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 107.87
+  - entity: town/pittsfield
+    aoe_org_id: T153
+    total_ltwadm: 72.07
+    by_district:
+      - entity: town/pittsfield
+        aoe_org_id: T153
+        ltwadm: 72.07
+  - entity: town/pittsford
+    aoe_org_id: T154
+    total_ltwadm: 555.64
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 555.64
+  - entity: town/plainfield
+    aoe_org_id: T155
+    total_ltwadm: 292.06
+    by_district:
+      - entity: ud/twinfield-33
+        aoe_org_id: U033
+        ltwadm: 292.06
+  - entity: town/plymouth
+    aoe_org_id: T156
+    total_ltwadm: 82.7
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 82.7
+  - entity: town/pomfret
+    aoe_org_id: T157
+    total_ltwadm: 170.98
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 170.98
+  - entity: town/poultney
+    aoe_org_id: T158
+    total_ltwadm: 746.2
+    by_district:
+      - entity: ud/quarry-valley-70
+        aoe_org_id: U070
+        ltwadm: 746.2
+  - entity: town/pownal
+    aoe_org_id: T159
+    total_ltwadm: 822.82
+    by_district:
+      - entity: ud/mount-anthony-union-high-14
+        aoe_org_id: U014
+        ltwadm: 363.45
+      - entity: ud/southwest-vermont-union-elementary-87
+        aoe_org_id: U087
+        ltwadm: 459.37
+  - entity: town/proctor
+    aoe_org_id: T160
+    total_ltwadm: 436.98
+    by_district:
+      - entity: ud/quarry-valley-70
+        aoe_org_id: U070
+        ltwadm: 436.98
+  - entity: town/putney
+    aoe_org_id: T161
+    total_ltwadm: 389.7
+    by_district:
+      - entity: ud/windham-southeast-96
+        aoe_org_id: U096
+        ltwadm: 389.7
+  - entity: town/randolph
+    aoe_org_id: T162
+    total_ltwadm: 938.07
+    by_district:
+      - entity: ud/orange-southwest-59
+        aoe_org_id: U059
+        ltwadm: 938.07
+  - entity: town/reading
+    aoe_org_id: T163
+    total_ltwadm: 157.07
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 157.07
+  - entity: town/readsboro
+    aoe_org_id: T164
+    total_ltwadm: 118.43
+    by_district:
+      - entity: town/readsboro
+        aoe_org_id: T164
+        ltwadm: 118.43
+  - entity: town/richford
+    aoe_org_id: T165
+    total_ltwadm: 729.84
+    by_district:
+      - entity: ud/enosburgh-richford-88
+        aoe_org_id: U088
+        ltwadm: 729.84
+  - entity: town/richmond
+    aoe_org_id: T166
+    total_ltwadm: 999.39
+    by_district:
+      - entity: ud/mount-mansfield-401
+        aoe_org_id: U401
+        ltwadm: 999.39
+  - entity: town/ripton
+    aoe_org_id: T167
+    total_ltwadm: 115.85
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 115.85
+  - entity: town/rochester
+    aoe_org_id: T168
+    total_ltwadm: 210.69
+    by_district:
+      - entity: ud/rochester-stockbridge-81
+        aoe_org_id: U081
+        ltwadm: 210.69
+  - entity: town/rockingham
+    aoe_org_id: T169
+    total_ltwadm: 1171.09
+    by_district:
+      - entity: town/rockingham
+        aoe_org_id: T169
+        ltwadm: 770.57
+      - entity: ud/bellows-falls-union-high-27
+        aoe_org_id: U027
+        ltwadm: 400.52
+  - entity: town/roxbury
+    aoe_org_id: T170
+    total_ltwadm: 142.61
+    by_district:
+      - entity: ud/montpelier-roxbury-71
+        aoe_org_id: U071
+        ltwadm: 142.61
+  - entity: town/royalton
+    aoe_org_id: T171
+    total_ltwadm: 600.93
+    by_district:
+      - entity: ud/white-river-79
+        aoe_org_id: U079
+        ltwadm: 600.93
+  - entity: town/rupert
+    aoe_org_id: T172
+    total_ltwadm: 133.98
+    by_district:
+      - entity: ud/mettawee-84
+        aoe_org_id: U084
+        ltwadm: 133.98
+  - entity: town/rutland-city
+    aoe_org_id: T173
+    total_ltwadm: 3554.77
+    by_district:
+      - entity: town/rutland-city
+        aoe_org_id: T173
+        ltwadm: 3554.77
+  - entity: town/rutland-town
+    aoe_org_id: T174
+    total_ltwadm: 794.96
+    by_district:
+      - entity: town/rutland-town
+        aoe_org_id: T174
+        ltwadm: 794.96
+  - entity: town/ryegate
+    aoe_org_id: T175
+    total_ltwadm: 372.2
+    by_district:
+      - entity: ud/blue-mountain-21
+        aoe_org_id: U021
+        ltwadm: 372.2
+  - entity: town/st-albans-city
+    aoe_org_id: T176
+    total_ltwadm: 1824.76
+    by_district:
+      - entity: ud/maple-run-57
+        aoe_org_id: U057
+        ltwadm: 1824.76
+  - entity: town/st-albans-town
+    aoe_org_id: T177
+    total_ltwadm: 1598.96
+    by_district:
+      - entity: ud/maple-run-57
+        aoe_org_id: U057
+        ltwadm: 1598.96
+  - entity: town/st-george
+    aoe_org_id: T178
+    total_ltwadm: 150.58
+    by_district:
+      - entity: ud/champlain-valley-56
+        aoe_org_id: U056
+        ltwadm: 150.58
+  - entity: town/st-johnsbury
+    aoe_org_id: T179
+    total_ltwadm: 1869
+    by_district:
+      - entity: town/st-johnsbury
+        aoe_org_id: T179
+        ltwadm: 1869
+  - entity: town/salisbury
+    aoe_org_id: T180
+    total_ltwadm: 287.08
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 287.08
+  - entity: town/sandgate
+    aoe_org_id: T181
+    total_ltwadm: 127.46
+    by_district:
+      - entity: town/sandgate
+        aoe_org_id: T181
+        ltwadm: 127.46
+  - entity: town/searsburg
+    aoe_org_id: T182
+    total_ltwadm: 46.53
+    by_district:
+      - entity: town/searsburg
+        aoe_org_id: T182
+        ltwadm: 46.53
+  - entity: town/shaftsbury
+    aoe_org_id: T183
+    total_ltwadm: 700.96
+    by_district:
+      - entity: ud/mount-anthony-union-high-14
+        aoe_org_id: U014
+        ltwadm: 362.73
+      - entity: ud/southwest-vermont-union-elementary-87
+        aoe_org_id: U087
+        ltwadm: 338.23
+  - entity: town/sharon
+    aoe_org_id: T184
+    total_ltwadm: 511.63
+    by_district:
+      - entity: town/sharon
+        aoe_org_id: T184
+        ltwadm: 511.63
+  - entity: town/sheffield
+    aoe_org_id: T185
+    total_ltwadm: 181.64
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 181.64
+  - entity: town/shelburne
+    aoe_org_id: T186
+    total_ltwadm: 1578.39
+    by_district:
+      - entity: ud/champlain-valley-56
+        aoe_org_id: U056
+        ltwadm: 1578.39
+  - entity: town/sheldon
+    aoe_org_id: T187
+    total_ltwadm: 820.21
+    by_district:
+      - entity: ud/northern-mountain-valley-85
+        aoe_org_id: U085
+        ltwadm: 820.21
+  - entity: town/killington
+    aoe_org_id: T188
+    total_ltwadm: 165.29
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 165.29
+  - entity: town/shoreham
+    aoe_org_id: T189
+    total_ltwadm: 275.82
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 275.82
+  - entity: town/shrewsbury
+    aoe_org_id: T190
+    total_ltwadm: 219.04
+    by_district:
+      - entity: ud/mill-river-52
+        aoe_org_id: U052
+        ltwadm: 219.04
+  - entity: town/south-burlington
+    aoe_org_id: T191
+    total_ltwadm: 4063.19
+    by_district:
+      - entity: town/south-burlington
+        aoe_org_id: T191
+        ltwadm: 4063.19
+  - entity: town/south-hero
+    aoe_org_id: T192
+    total_ltwadm: 339.68
+    by_district:
+      - entity: town/south-hero
+        aoe_org_id: T192
+        ltwadm: 339.68
+  - entity: town/springfield
+    aoe_org_id: T193
+    total_ltwadm: 2257.4
+    by_district:
+      - entity: town/springfield
+        aoe_org_id: T193
+        ltwadm: 2257.4
+  - entity: town/stamford
+    aoe_org_id: T194
+    total_ltwadm: 187.71
+    by_district:
+      - entity: town/stamford
+        aoe_org_id: T194
+        ltwadm: 187.71
+  - entity: town/stannard
+    aoe_org_id: T195
+    total_ltwadm: 41.66
+    by_district:
+      - entity: town/stannard
+        aoe_org_id: T195
+        ltwadm: 14.17
+      - entity: ud/mountain-view-union-elementary-94
+        aoe_org_id: U094
+        ltwadm: 27.49
+  - entity: town/starksboro
+    aoe_org_id: T196
+    total_ltwadm: 398.2
+    by_district:
+      - entity: ud/mt-abraham-61
+        aoe_org_id: U061
+        ltwadm: 398.2
+  - entity: town/stockbridge
+    aoe_org_id: T197
+    total_ltwadm: 152.88
+    by_district:
+      - entity: ud/rochester-stockbridge-81
+        aoe_org_id: U081
+        ltwadm: 152.88
+  - entity: town/stowe
+    aoe_org_id: T198
+    total_ltwadm: 1101.75
+    by_district:
+      - entity: town/stowe
+        aoe_org_id: T198
+        ltwadm: 1101.75
+  - entity: town/strafford
+    aoe_org_id: T199
+    total_ltwadm: 301.14
+    by_district:
+      - entity: town/strafford
+        aoe_org_id: T199
+        ltwadm: 301.14
+  - entity: town/stratton
+    aoe_org_id: T200
+    total_ltwadm: 64.1
+    by_district:
+      - entity: town/stratton
+        aoe_org_id: T200
+        ltwadm: 64.1
+  - entity: town/sudbury
+    aoe_org_id: T201
+    total_ltwadm: 66.73
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 66.73
+  - entity: town/sunderland
+    aoe_org_id: T202
+    total_ltwadm: 254.71
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 254.71
+  - entity: town/sutton
+    aoe_org_id: T203
+    total_ltwadm: 306.09
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 306.09
+  - entity: town/swanton
+    aoe_org_id: T204
+    total_ltwadm: 1956.49
+    by_district:
+      - entity: ud/missisquoi-valley-89
+        aoe_org_id: U089
+        ltwadm: 1956.49
+  - entity: town/thetford
+    aoe_org_id: T205
+    total_ltwadm: 566.72
+    by_district:
+      - entity: town/thetford
+        aoe_org_id: T205
+        ltwadm: 566.72
+  - entity: town/tinmouth
+    aoe_org_id: T206
+    total_ltwadm: 169.1
+    by_district:
+      - entity: ud/mill-river-52
+        aoe_org_id: U052
+        ltwadm: 169.1
+  - entity: town/topsham
+    aoe_org_id: T207
+    total_ltwadm: 363.47
+    by_district:
+      - entity: ud/waits-river-union-high-district-36
+        aoe_org_id: U036
+        ltwadm: 363.47
+  - entity: town/townshend
+    aoe_org_id: T208
+    total_ltwadm: 280.18
+    by_district:
+      - entity: ud/west-river-valley-union-education-district-a-72
+        aoe_org_id: U072A
+        ltwadm: 139.25
+      - entity: ud/west-river-valley-union-education-district-b-72
+        aoe_org_id: U072B
+        ltwadm: 140.93
+  - entity: town/troy
+    aoe_org_id: T209
+    total_ltwadm: 541.55
+    by_district:
+      - entity: town/troy
+        aoe_org_id: T209
+        ltwadm: 382.2
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 159.35
+  - entity: town/tunbridge
+    aoe_org_id: T210
+    total_ltwadm: 325.25
+    by_district:
+      - entity: ud/first-branch-82
+        aoe_org_id: U082
+        ltwadm: 325.25
+  - entity: town/underhill-town
+    aoe_org_id: T212
+    total_ltwadm: 674.04
+    by_district:
+      - entity: ud/mount-mansfield-401
+        aoe_org_id: U401
+        ltwadm: 674.04
+  - entity: town/vergennes
+    aoe_org_id: T213
+    total_ltwadm: 597.7
+    by_district:
+      - entity: ud/addison-northwest-54
+        aoe_org_id: U054
+        ltwadm: 597.7
+  - entity: town/vernon
+    aoe_org_id: T214
+    total_ltwadm: 457.21
+    by_district:
+      - entity: town/vernon
+        aoe_org_id: T214
+        ltwadm: 457.21
+  - entity: town/vershire
+    aoe_org_id: T215
+    total_ltwadm: 167.68
+    by_district:
+      - entity: ud/rivendell-interstate
+        aoe_org_id: U146
+        ltwadm: 167.68
+  - entity: town/victory
+    aoe_org_id: T216
+    total_ltwadm: 18.65
+    by_district:
+      - entity: ud/northeast-kingdom-choice
+        aoe_org_id: U065
+        ltwadm: 18.65
+  - entity: town/waitsfield
+    aoe_org_id: T217
+    total_ltwadm: 406.46
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 406.46
+  - entity: town/walden
+    aoe_org_id: T218
+    total_ltwadm: 231.58
+    by_district:
+      - entity: ud/caledonia-cooperative-78
+        aoe_org_id: U078
+        ltwadm: 231.58
+  - entity: town/wallingford
+    aoe_org_id: T219
+    total_ltwadm: 433.85
+    by_district:
+      - entity: ud/mill-river-52
+        aoe_org_id: U052
+        ltwadm: 433.85
+  - entity: town/waltham
+    aoe_org_id: T220
+    total_ltwadm: 84.96
+    by_district:
+      - entity: ud/addison-northwest-54
+        aoe_org_id: U054
+        ltwadm: 84.96
+  - entity: town/wardsboro
+    aoe_org_id: T221
+    total_ltwadm: 154.44
+    by_district:
+      - entity: ud/river-valleys-73
+        aoe_org_id: U073
+        ltwadm: 154.44
+  - entity: town/warren
+    aoe_org_id: T222
+    total_ltwadm: 324.93
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 324.93
+  - entity: town/washington
+    aoe_org_id: T223
+    total_ltwadm: 287.39
+    by_district:
+      - entity: ud/echo-valley-community-67
+        aoe_org_id: U067
+        ltwadm: 287.39
+  - entity: town/waterbury
+    aoe_org_id: T224
+    total_ltwadm: 1062.38
+    by_district:
+      - entity: ud/harwood-60
+        aoe_org_id: U060
+        ltwadm: 1062.38
+  - entity: town/waterford
+    aoe_org_id: T225
+    total_ltwadm: 378.82
+    by_district:
+      - entity: ud/caledonia-cooperative-78
+        aoe_org_id: U078
+        ltwadm: 378.82
+  - entity: town/waterville
+    aoe_org_id: T226
+    total_ltwadm: 190.38
+    by_district:
+      - entity: ud/lamoille-north-modified-a-058
+        aoe_org_id: U058A
+        ltwadm: 98.54
+      - entity: ud/lamoille-north-modified-b-058
+        aoe_org_id: U058B
+        ltwadm: 91.84
+  - entity: town/weathersfield
+    aoe_org_id: T227
+    total_ltwadm: 566.36
+    by_district:
+      - entity: town/weathersfield
+        aoe_org_id: T227
+        ltwadm: 566.36
+  - entity: town/wells
+    aoe_org_id: T228
+    total_ltwadm: 288.68
+    by_district:
+      - entity: ud/wells-spring-69
+        aoe_org_id: U069
+        ltwadm: 288.68
+  - entity: town/wells-river
+    aoe_org_id: T229
+    total_ltwadm: 133.84
+    by_district:
+      - entity: ud/blue-mountain-21
+        aoe_org_id: U021
+        ltwadm: 133.84
+  - entity: town/west-fairlee
+    aoe_org_id: T230
+    total_ltwadm: 151.01
+    by_district:
+      - entity: ud/rivendell-interstate
+        aoe_org_id: U146
+        ltwadm: 151.01
+  - entity: town/westfield
+    aoe_org_id: T231
+    total_ltwadm: 109.91
+    by_district:
+      - entity: town/westfield
+        aoe_org_id: T231
+        ltwadm: 61.84
+      - entity: ud/north-country-union-junior-high
+        aoe_org_id: U022A
+        ltwadm: 17.6
+      - entity: ud/north-country-union-high
+        aoe_org_id: U022B
+        ltwadm: 30.47
+  - entity: town/westford
+    aoe_org_id: T232
+    total_ltwadm: 404.03
+    by_district:
+      - entity: ud/essex-westford-educational-community-unified-union-sd-51
+        aoe_org_id: U051
+        ltwadm: 404.03
+  - entity: town/west-haven
+    aoe_org_id: T233
+    total_ltwadm: 51.18
+    by_district:
+      - entity: ud/slate-valley-62
+        aoe_org_id: U062
+        ltwadm: 51.18
+  - entity: town/westminster
+    aoe_org_id: T234
+    total_ltwadm: 537.14
+    by_district:
+      - entity: town/westminster
+        aoe_org_id: T234
+        ltwadm: 346.85
+      - entity: ud/bellows-falls-union-high-27
+        aoe_org_id: U027
+        ltwadm: 190.29
+  - entity: town/westmore
+    aoe_org_id: T235
+    total_ltwadm: 59.97
+    by_district:
+      - entity: ud/lake-region-union-high-24
+        aoe_org_id: U024
+        ltwadm: 11.57
+      - entity: ud/lake-region-union-elementary-middle
+        aoe_org_id: U093
+        ltwadm: 48.4
+  - entity: town/weston
+    aoe_org_id: T236
+    total_ltwadm: 122.39
+    by_district:
+      - entity: ud/taconic-and-green-regional-63
+        aoe_org_id: U063
+        ltwadm: 122.39
+  - entity: town/west-rutland
+    aoe_org_id: T237
+    total_ltwadm: 540.91
+    by_district:
+      - entity: ud/quarry-valley-70
+        aoe_org_id: U070
+        ltwadm: 540.91
+  - entity: town/west-windsor
+    aoe_org_id: T238
+    total_ltwadm: 169.83
+    by_district:
+      - entity: ud/mount-ascutney-86
+        aoe_org_id: U086
+        ltwadm: 169.83
+  - entity: town/weybridge
+    aoe_org_id: T239
+    total_ltwadm: 136.35
+    by_district:
+      - entity: ud/addison-central-55
+        aoe_org_id: U055
+        ltwadm: 136.35
+  - entity: town/wheelock
+    aoe_org_id: T240
+    total_ltwadm: 192.08
+    by_district:
+      - entity: ud/kingdom-east-64
+        aoe_org_id: U064
+        ltwadm: 192.08
+  - entity: town/whiting
+    aoe_org_id: T241
+    total_ltwadm: 134.59
+    by_district:
+      - entity: ud/otter-valley-53
+        aoe_org_id: U053
+        ltwadm: 134.59
+  - entity: town/whitingham
+    aoe_org_id: T242
+    total_ltwadm: 316.97
+    by_district:
+      - entity: ud/twin-valley-75
+        aoe_org_id: U075
+        ltwadm: 316.97
+  - entity: town/williamstown
+    aoe_org_id: T243
+    total_ltwadm: 832.15
+    by_district:
+      - entity: ud/paine-mountain-68
+        aoe_org_id: U068
+        ltwadm: 832.15
+  - entity: town/williston
+    aoe_org_id: T244
+    total_ltwadm: 2007
+    by_district:
+      - entity: ud/champlain-valley-56
+        aoe_org_id: U056
+        ltwadm: 2007
+  - entity: town/wilmington
+    aoe_org_id: T245
+    total_ltwadm: 369.3
+    by_district:
+      - entity: ud/twin-valley-75
+        aoe_org_id: U075
+        ltwadm: 369.3
+  - entity: town/windham
+    aoe_org_id: T246
+    total_ltwadm: 48.25
+    by_district:
+      - entity: town/windham
+        aoe_org_id: T246
+        ltwadm: 30.61
+      - entity: ud/west-river-valley-union-education-district-b-72
+        aoe_org_id: U072B
+        ltwadm: 17.64
+  - entity: town/windsor
+    aoe_org_id: T247
+    total_ltwadm: 754.28
+    by_district:
+      - entity: ud/mount-ascutney-86
+        aoe_org_id: U086
+        ltwadm: 754.28
+  - entity: town/winhall
+    aoe_org_id: T248
+    total_ltwadm: 327.67
+    by_district:
+      - entity: town/winhall
+        aoe_org_id: T248
+        ltwadm: 327.67
+  - entity: town/winooski
+    aoe_org_id: T249
+    total_ltwadm: 2005.63
+    by_district:
+      - entity: town/winooski
+        aoe_org_id: T249
+        ltwadm: 2005.63
+  - entity: town/wolcott
+    aoe_org_id: T250
+    total_ltwadm: 442.91
+    by_district:
+      - entity: town/wolcott
+        aoe_org_id: T250
+        ltwadm: 442.91
+  - entity: town/woodbury
+    aoe_org_id: T251
+    total_ltwadm: 160.79
+    by_district:
+      - entity: ud/hazen-union-high-26
+        aoe_org_id: U026
+        ltwadm: 69.27
+      - entity: ud/mountain-view-union-elementary-94
+        aoe_org_id: U094
+        ltwadm: 91.52
+  - entity: town/woodford
+    aoe_org_id: T252
+    total_ltwadm: 73.37
+    by_district:
+      - entity: ud/mount-anthony-union-high-14
+        aoe_org_id: U014
+        ltwadm: 33.3
+      - entity: ud/southwest-vermont-union-elementary-87
+        aoe_org_id: U087
+        ltwadm: 40.07
+  - entity: town/woodstock
+    aoe_org_id: T253
+    total_ltwadm: 516.32
+    by_district:
+      - entity: ud/mountain-views
+        aoe_org_id: U076
+        ltwadm: 516.32
+  - entity: town/worcester
+    aoe_org_id: T254
+    total_ltwadm: 247.11
+    by_district:
+      - entity: ud/washington-central-92
+        aoe_org_id: U092
+        ltwadm: 247.11
+  - entity: town/buels-gore
+    aoe_org_id: T255
+    total_ltwadm: 5.23
+    by_district:
+      - entity: town/buels-gore
+        aoe_org_id: T255
+        ltwadm: 5.23
+  - entity: town/ferdinand
+    aoe_org_id: T258
+    total_ltwadm: 1.54
+    by_district:
+      - entity: town/ferdinand
+        aoe_org_id: T258
+        ltwadm: 1.54
+  - entity: town/somerset
+    aoe_org_id: T261
+    total_ltwadm: 1.15
+    by_district:
+      - entity: town/somerset
+        aoe_org_id: T261
+        ltwadm: 1.15
