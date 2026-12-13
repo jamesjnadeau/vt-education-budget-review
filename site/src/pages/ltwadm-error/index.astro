@@ -12,6 +12,8 @@ const s = d.statewide;
 const PRESS = 'https://education.vermont.gov/press-release/secretary-saunders-issues-statement-ltwadm-calculation-error';
 const GUIDE =
   'https://education.vermont.gov/sites/aoe/files/documents/edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf';
+const CALC =
+  'https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-11.xlsx';
 const count = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const withFigure = d.towns.filter((t) => t.change !== null).length;
 const checked =
@@ -109,8 +111,11 @@ const checked =
       show only the rate on home value.
     </li>
     <li>
-      <strong>AOE's own figures.</strong> AOE has said it will share its own detailed analysis. When it does, we
-      will add it in the last column and link to it.
+      <strong>AOE's own figures.</strong> AOE has not yet shared its FY2026 counts worked out with the
+      two-year average. It has said it will redo FY2025, FY2026 and FY2027. When it does, we will add
+      them in the last column and link to them. On December 11, 2026, AOE did post a{' '}
+      <a href={CALC} rel="noopener">corrected calculator for FY2028</a>. It covers FY2028 only, so it
+      cannot fill that column.
     </li>
     <li>
       <strong>Unorganized towns and gores.</strong> Gores are small areas with no town government. AOE
@@ -121,6 +126,11 @@ const checked =
 
   <h2>Other years</h2>
   <p>AOE says it made the same mistake in FY2025 and FY2027 too.</p>
+  <p>
+    <strong>FY2028:</strong> AOE's new calculator uses the two-year average. We rebuilt its count for all
+    148 districts the same way we did FY2026. Every district came within 0.03 of a student of AOE's number.
+    That is rounding. So the method on this page is the same one AOE now uses.
+  </p>
   <p>
     <strong>FY2025:</strong> {d.blocked_reason_2025}
   </p>
