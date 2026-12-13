@@ -24,6 +24,8 @@ Here are the words, in ABC order. The laws come last, in date order.
 
 **Construction aid.** State money toward building or fixing a school. Under the 2026 law, a district that merges can get up to 75 percent covered. A district that does not tops out at 30 percent. Lawmakers have not yet set aside the money to pay for this.
 
+**Cost driver.** Something that pushes a school budget up, such as health insurance, wages, or repairs to a building. The state or the market sets some of them, so one town cannot change them.
+
 **Education Fund.** The one state pot that pays for all Vermont schools. Property taxes go in. So does some sales tax, some rooms tax, lottery money, and a few other taxes. Every district gets paid out of it.
 
 **Education spending.** The number that actually sets your tax rate. Start with everything a district plans to spend, then subtract the money that comes from somewhere other than the statewide school tax (federal grants, categorical state aid, and other non-tax revenue). What is left is education spending. It is smaller than the total budget, and it is the figure the **yield** and the **excess spending threshold** are measured against. "Total budget" and "education spending" are different numbers, and this is the one that lands on your bill.
@@ -45,6 +47,8 @@ Here are the words, in ABC order. The laws come last, in date order.
 **Joint Fiscal Office (JFO).** The Legislature's own team of number people. They are not on anybody's side. When you want a straight estimate of what a bill costs, their fiscal notes are the place to look.
 
 **Non-homestead.** Everything that is not the house you live in. Second homes, rental buildings, businesses, camps, bare land. The state sets one non-homestead rate for the whole state. It used to be called the non-residential rate.
+
+**Not shown yet.** A label on a number we do not have. It means we have not found a public source for it, so we show nothing instead of a guess.
 
 **Per pupil spending.** A district's spending divided by its student count. The number your district prints usually divides by the weighted student count, not by kids in seats. So it will not match the math you do on a napkin.
 
