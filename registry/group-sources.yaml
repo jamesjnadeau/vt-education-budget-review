@@ -697,3 +697,10 @@ groups:
         listed_by: link-discovery-2026-12-06
         verified: false
         note: '"Merger Study & CESA": Group 20 updates for Paine Mountain.'
+      - url: https://www.mrpsvt.org/winooski-valley-merger-committee
+        owner: Montpelier Roxbury Public Schools
+        districts:
+          - Montpelier Roxbury Public Schools
+        listed_by: weekly-tracker-job
+        verified: false
+        note: Found on https://www.mrpsvt.org/act170 by the weekly tracker job, 2026-12-13.
