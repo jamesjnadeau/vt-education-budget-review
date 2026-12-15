@@ -7,10 +7,12 @@
  * place the list of years and the default live.
  */
 
+import { DEFAULT_YEAR } from './years-default.mjs';
+
 export const YEARS: readonly number[] = [2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027];
 
-/** The year a visitor lands on. FY2027 figures are not complete yet. */
-export const DEFAULT_YEAR = 2026;
+/** The year a visitor lands on. FY2027 figures are not complete yet. Defined in years-default.mjs. */
+export { DEFAULT_YEAR };
 
 export function isYear(value: unknown): value is number {
   return typeof value === 'number' && YEARS.includes(value);
