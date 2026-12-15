@@ -113,8 +113,8 @@ The hand-written endpoint fallback is weak (an endpoint cannot list generated pa
 In previews, serve the same rules with no `Sitemap:` line and **no** `Disallow: /` (a crawler that cannot fetch a page cannot see its `noindex`).
 Update the stale "fine for previews" comment in `netlify.toml`.
 
-**Breadcrumbs / OG type.** Breadcrumbs only on pages with a parent index: `/town/*`, `/su/*`, `/groupings/*` and sub-pages,
-`/explanations/<slug>`, `/my/<year>/*`. `og:type=article` only for `explanations/[slug]`; all else `website`.
+**Breadcrumbs / OG type.** Breadcrumbs only on pages with a parent index: `/su/*`, `/groupings/*` and sub-pages,
+`/explanations/<slug>`, `/my/<year>/*`. (`/town/*` has no `/town/` index page, so no breadcrumb. Corrected while planning.) `og:type=article` only for `explanations/[slug]`; all else `website`.
 
 **FAQPage** stays as it is; it only moves to the shared JSON-LD helper if that is a one-line change.
 
