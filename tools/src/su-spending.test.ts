@@ -5,6 +5,7 @@ import {
   buildSuSpending,
   mergeSuSpending,
   type AoeDistrictRow,
+  type AoeSuRecord,
   type SuSpendingInput,
   type SuSpendingPoint,
 } from './su-spending.ts';
@@ -58,6 +59,16 @@ const row = (entity: string | null, su: string | null | undefined, education_spe
   su,
   education_spending,
 });
+/** A year of AOE rows. Towns default to one fixed town per SU, so the member-town rule stays quiet unless a test sets them. */
+const yr = (
+  fiscal_year: number,
+  districts: AoeDistrictRow[],
+  towns?: { entity: string | null; su: string | null }[],
+): AoeSuRecord => ({
+  fiscal_year,
+  districts,
+  towns: towns ?? [...new Set(districts.map((d) => d.su).filter((x): x is string => !!x))].map((su) => ({ entity: `town/of-${su}`, su })),
+});
 const aoePoint = (fiscal_year: number, education_spending: number): SuSpendingPoint => ({
   fiscal_year,
   education_spending,
@@ -67,18 +78,15 @@ const aoePoint = (fiscal_year: number, education_spending: number): SuSpendingPo
 describe('aoeSuSpending', () => {
   it('sums the districts of one SU per year', () => {
     const out = aoeSuSpending([
-      {
-        fiscal_year: 2025,
-        districts: [row('ud/a', 'su/x', 100), row('town/b', 'su/x', 50), row('ud/c', 'su/y', 7)],
-      },
+      yr(2025, [row('ud/a', 'su/x', 100), row('town/b', 'su/x', 50), row('ud/c', 'su/y', 7)]),
     ]);
     expect(out).toEqual({ x: [aoePoint(2025, 150)], y: [aoePoint(2025, 7)] });
   });
 
   it('returns points oldest first whatever order the records come in', () => {
     const out = aoeSuSpending([
-      { fiscal_year: 2026, districts: [row('ud/a', 'su/x', 3)] },
-      { fiscal_year: 2025, districts: [row('ud/a', 'su/x', 2)] },
+      yr(2026, [row('ud/a', 'su/x', 3)]),
+      yr(2025, [row('ud/a', 'su/x', 2)]),
     ]);
     expect(out.x).toEqual([aoePoint(2025, 2), aoePoint(2026, 3)]);
   });
@@ -88,30 +96,39 @@ describe('aoeSuSpending', () => {
     ['is null', row('ud/b', 'su/x', null)],
   ])('withholds a year when a member row %s', (_name, bad) => {
     const out = aoeSuSpending([
-      { fiscal_year: 2025, districts: [row('ud/a', 'su/x', 100), row('ud/b', 'su/x', 5)] },
-      { fiscal_year: 2026, districts: [row('ud/a', 'su/x', 110), bad] },
+      yr(2025, [row('ud/a', 'su/x', 100), row('ud/b', 'su/x', 5)]),
+      yr(2026, [row('ud/a', 'su/x', 110), bad]),
     ]);
     expect(out.x).toEqual([aoePoint(2025, 105)]);
   });
 
   it('withholds a year when a member row has no resolved entity', () => {
     const out = aoeSuSpending([
-      { fiscal_year: 2025, districts: [row('ud/a', 'su/x', 100), row(null, 'su/x', 5)] },
-      { fiscal_year: 2026, districts: [row('ud/a', 'su/x', 110), row('ud/b', 'su/x', 5)] },
+      yr(2025, [row('ud/a', 'su/x', 100), row(null, 'su/x', 5)]),
+      yr(2026, [row('ud/a', 'su/x', 110), row('ud/b', 'su/x', 5)]),
     ]);
     expect(out.x).toEqual([aoePoint(2026, 115)]);
   });
 
-  it("withholds a year whose district set differs from the SU's latest year", () => {
+  it('withholds a year whose member towns differ from the SU\'s latest year', () => {
     const out = aoeSuSpending([
-      { fiscal_year: 2023, districts: [row('ud/a', 'su/x', 10)] },
-      { fiscal_year: 2024, districts: [row('ud/a', 'su/x', 10), row('town/b', 'su/x', 5)] },
+      yr(2023, [row('ud/a', 'su/x', 10)], [{ entity: 'town/p', su: 'su/x' }]),
+      yr(2024, [row('ud/a', 'su/x', 15)], [{ entity: 'town/p', su: 'su/x' }, { entity: 'town/q', su: 'su/x' }]),
     ]);
     expect(out.x).toEqual([aoePoint(2024, 15)]);
   });
 
+  it('keeps a year when the districts changed but the member towns did not', () => {
+    const towns = [{ entity: 'town/p', su: 'su/x' }, { entity: 'town/q', su: 'su/x' }];
+    const out = aoeSuSpending([
+      yr(2023, [row('ud/u', 'su/x', 28)], towns),
+      yr(2024, [row('town/p', 'su/x', 15), row('ud/u2', 'su/x', 14)], towns),
+    ]);
+    expect(out.x).toEqual([aoePoint(2023, 28), aoePoint(2024, 29)]);
+  });
+
   it('skips rows with no su, and returns {} for no records', () => {
-    expect(aoeSuSpending([{ fiscal_year: 2025, districts: [row('ud/a', null, 5), row('ud/b', undefined, 5)] }])).toEqual({});
+    expect(aoeSuSpending([yr(2025, [row('ud/a', null, 5), row('ud/b', undefined, 5)])])).toEqual({});
     expect(aoeSuSpending([])).toEqual({});
   });
 });

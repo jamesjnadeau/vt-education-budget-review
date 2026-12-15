@@ -22,7 +22,7 @@
 ## Review Focus
 
 1. A member district stated as $0 in a year (`su/essex-north` and `su/windham-southwest`, FY2026): that SU-year is withheld, not shown as a low sum.
-2. An SU whose district set changed (`su/lamoille-south`: Stowe joins in FY2024): FY2023 is withheld.
+2. An SU whose member towns changed (`su/mt-abraham` loses Lincoln, `su/essex-westford` gains Essex Junction, both in FY2024): FY2023 is withheld. A district change inside the same towns (`su/lamoille-south`) is not a reason to withhold.
 3. An SU with no AOE rows (`su/battenkill-valley`) or a missing year (`su/lincoln`, FY2023): no crash, no zero point, page unchanged where there is nothing to add.
 4. Own record and AOE disagree (`su/hartford` FY2025 by 1.3%, `su/essex-westford` FY2026 by $1): AOE wins, and the build says so.
 5. An AOE point drawn hollow by mistake because the component only knows `approved`/`actual` as settled.
@@ -70,12 +70,12 @@
 - [ ] **Step 1: Write the failing real-data test.** Read `fy2023..fy2026.yaml` from `join(PATHS.warehouse, 'aoe-edspend')`, call `aoeSuSpending`, assert:
   - `addison-central` equals `[{2023, 34563318}, {2024, 36997236}, {2025, 40041512}, {2026, 41372610}]` all `status: 'aoe'`.
   - `hartford` FY2025 = `29849518`.
-  - `essex-north` and `windham-southwest` have no FY2026 point; `lamoille-south` has no FY2023 point; `lincoln` has no FY2023 point and has FY2024–FY2026.
+  - `essex-north` and `windham-southwest` have no FY2026 point; `lamoille-south` has FY2023–FY2026; `mt-abraham` and `essex-westford` have no FY2023 point; `lincoln` has no FY2023 point and has FY2024–FY2026.
   - exactly 52 keys, and `battenkill-valley` is not one of them.
   - no point has `education_spending <= 0`.
 - [ ] **Step 2: Run** `npx vitest run tools/src/su-spending.real.test.ts`. Expected: FAIL only if Task 1 is missing; with Task 1 in place it should PASS immediately (it pins the builder, not new code). If a pin fails, re-run `/workspace/scratch/su-spending-pins.py` and report before editing.
 - [ ] **Step 3: Change `build-data.ts`**: build `aoe = aoeSuSpending(edspendRecords)`, `{ series, differences } = mergeSuSpending(buildSuSpending(budgets…), aoe)`, write `series` to `su-spending.json`, and `console.log` one line per difference (`su-spending: <slug> FY<year>: own <n> (<status>) vs AOE <n>; using AOE`) plus a count line. Keep the existing cast pattern for `budgets`.
-- [ ] **Step 4: Verify the output.** Run `npm run build:data`, then `python3` over `site/src/generated/su-spending.json`. Expected: 52 slugs; points-per-SU counts `{3: 3, 4: 28, 5: 21}` (the three with 3 are `essex-north`, `lamoille-south`, `windham-southwest`); `addison-central` is the four AOE points plus `{2027, 42576137, 'warned'}`; the build log shows exactly two differences (`essex-westford` 2026, `hartford` 2025).
+- [ ] **Step 4: Verify the output.** Run `npm run build:data`, then `python3` over `site/src/generated/su-spending.json`. Expected: 52 slugs; points-per-SU counts `{3: 2, 4: 31, 5: 19}` (the two with 3 are `essex-north` and `windham-southwest`; `lamoille-south` has 4); `addison-central` is the four AOE points plus `{2027, 42576137, 'warned'}`; the build log shows exactly two differences (`essex-westford` 2026, `hartford` 2025).
 - [ ] **Step 5: Commit** `git add tools/src/cli/build-data.ts tools/src/su-spending.real.test.ts && git commit -m "tools: chart AOE education spending for every SU with AOE rows"`
 
 ---
@@ -95,7 +95,7 @@
   - `grep -l '<figure class="spending-history'` count is 52.
   - `su/addison-central/index.html` has 5 `spending-history-dot` circles, only 1 with `is-unsettled` (FY2027), and contains `$34,563,318 (AOE figure)`.
   - `su/hartford` shows `$29,849,518` for FY2025.
-  - `su/essex-north` caption contains `No figure is on file for FY2026`; `su/lamoille-south` caption names FY2023.
+  - `su/essex-north` caption contains `No figure is on file for FY2026`; `su/mt-abraham` caption names FY2023; `su/lamoille-south` shows FY2023 with 4 dots.
   - `su/battenkill-valley` has no `<figure class="spending-history`.
 - [ ] **Step 4: Look at it.** Serve `dist/` per "Previewing a build" and screenshot `/su/addison-central/` at 1280 and 390 px; confirm the chart and caption read correctly and `document.documentElement.scrollWidth <= window.innerWidth`.
 - [ ] **Step 5: Commit** `git add site/src/components/SpendingHistory.astro "site/src/pages/su/[slug].astro" && git commit -m "site: show AOE education spending on SU pages from FY2023"`

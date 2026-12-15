@@ -19,8 +19,11 @@ FY2023–FY2025 are missing and whether AOE already gives us those years.
   FY2025 (own approved $29,464,131, AOE $29,849,518, 1.3% apart).
 - 25 SUs have more than one district, so an SU figure is the sum of its districts' rows.
 - Two rows are $0 in FY2026 (Ferdinand in `su/essex-north`, Somerset in `su/windham-southwest`): AOE lists them as
-  pupils without spending, so those two SU sums would be too low. One SU's district set changed:
-  `su/lamoille-south` has Elmore-Morristown only in FY2023 and adds Stowe from FY2024.
+  pupils without spending, so those two SU sums would be too low.
+- Member towns change in two SUs (found in review; the first draft wrongly compared district entities):
+  `town/lincoln` is in `su/mt-abraham` in FY2023 and in its own `su/lincoln` from FY2024, and `town/essex-junction`
+  appears in `su/essex-westford` from FY2024. `su/lamoille-south` only changes districts: Stowe's FY2023 spending is
+  already inside the single Lamoille South district row, so its FY2023 figure is sound.
 - AOE's pupil count is equalized pupils before FY2025 and LTWADM from FY2025. Spending is the same measure all
   four years. Pupil counts are not charted.
 
@@ -36,8 +39,8 @@ Rules:
 
 1. AOE figure for an SU and year = sum of `education_spending` over that year's rows whose `su` is that SU.
 2. Withhold an SU's year (no point, not a zero) when any of its rows that year has `education_spending` of 0 or
-   null, or has no resolved `entity`, or when the SU's set of district entities that year differs from its set in
-   the latest AOE year.
+   null, or has no resolved `entity`, or when the SU's set of member towns (`towns[]` with that `su`) that year
+   differs from its set in the latest AOE year. A district merging or splitting inside the same towns does not matter.
 3. When AOE and the SU's own record both have a figure for a year, AOE wins. The build prints every pair that differs.
 4. An AOE point has `status: 'aoe'`, is drawn as a filled dot (a published figure, not a proposal) and is named
    in the caption and tooltip.
@@ -48,8 +51,9 @@ Rules:
 1. AOE wins over the district's own approved figure on a disagreement (Hartford FY2025 shows $29.8M, not $29.5M).
 2. An AOE figure is drawn as a filled dot, like approved. FY2026's AOE sheet labels its tax rates "unofficial";
    the spending column is the same as the district's own warned FY2026 figure at Addison Central.
-3. A withheld year is a gap named in the caption, not an estimate (essex-north and windham-southwest FY2026,
-   lamoille-south FY2023).
+3. A withheld year is a gap named in the caption, not an estimate (essex-north and windham-southwest FY2026;
+   mt-abraham and essex-westford FY2023). The town rule is strict: Essex Junction's FY2024 arrival may only be a
+   city split out of Essex Town, in which case essex-westford FY2023 is sound and is being withheld needlessly.
 4. SUs with no FY2027 record keep an empty FY2027 slot on the axis, with the existing "No figure is on file for
    FY2027" caption, because every SU page shares one axis.
 5. Pupil counts and per-pupil spending stay off the SU page. Only spending is added.

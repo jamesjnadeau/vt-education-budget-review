@@ -8,8 +8,8 @@
  * 2. AOE's EdSpend records (`warehouse/aoe-edspend`): every district's
  *    education spending, summed per SU and year, status `aoe`. A year is left
  *    out when the sum cannot be trusted (a member row stated as $0 or without a
- *    resolved district, or a different set of districts than the SU's latest
- *    AOE year).
+ *    resolved district, or a different set of member towns than the SU's
+ *    latest AOE year: a town that moved SU changes what the sum covers).
  *
  * `mergeSuSpending` puts them together; AOE wins when both have a year.
  */
@@ -62,15 +62,29 @@ export interface AoeDistrictRow {
   readonly education_spending?: number | null | undefined;
 }
 
+export interface AoeTownRow {
+  readonly entity: string | null;
+  readonly su?: string | null | undefined;
+}
+
 export interface AoeSuRecord {
   readonly fiscal_year: number;
   readonly districts: ReadonlyArray<AoeDistrictRow>;
+  /** The record's `towns[]`: which SU each town belonged to that year, whatever district runs its schools. */
+  readonly towns: ReadonlyArray<AoeTownRow>;
 }
 
 /** Slug without `su/` -> one `aoe` point per year the district rows can be trusted, oldest first. */
 export function aoeSuSpending(records: ReadonlyArray<AoeSuRecord>): Record<string, SuSpendingPoint[]> {
   const rowsBySu = new Map<string, Map<number, AoeDistrictRow[]>>();
+  const townsBySu = new Map<string, Map<number, Set<string | null>>>();
   for (const record of records) {
+    for (const t of record.towns) {
+      if (!t.su) continue;
+      const years = townsBySu.get(t.su) ?? new Map<number, Set<string | null>>();
+      years.set(record.fiscal_year, (years.get(record.fiscal_year) ?? new Set()).add(t.entity));
+      townsBySu.set(t.su, years);
+    }
     for (const d of record.districts) {
       if (!d.su) continue;
       const years = rowsBySu.get(d.su) ?? new Map<number, AoeDistrictRow[]>();
@@ -82,12 +96,14 @@ export function aoeSuSpending(records: ReadonlyArray<AoeSuRecord>): Record<strin
   for (const su of [...rowsBySu.keys()].sort()) {
     const years = rowsBySu.get(su)!;
     const latest = Math.max(...years.keys());
-    const latestSet = new Set(years.get(latest)!.map((d) => d.entity));
+    const towns = townsBySu.get(su);
+    const latestTowns = towns?.get(latest) ?? new Set<string | null>();
     const points: SuSpendingPoint[] = [];
     for (const [fiscal_year, rows] of [...years].sort((a, b) => a[0] - b[0])) {
       if (rows.some((d) => !d.entity || !((d.education_spending ?? 0) > 0))) continue;
-      const set = new Set(rows.map((d) => d.entity));
-      if (set.size !== latestSet.size || [...set].some((e) => !latestSet.has(e))) continue;
+      // The same towns as the latest year; a district merging or splitting inside them does not matter.
+      const set = towns?.get(fiscal_year) ?? new Set<string | null>();
+      if (set.size !== latestTowns.size || [...set].some((e) => !latestTowns.has(e))) continue;
       points.push({
         fiscal_year,
         education_spending: rows.reduce((sum, d) => sum + d.education_spending!, 0),

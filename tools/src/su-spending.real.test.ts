@@ -31,7 +31,11 @@ describe('aoeSuSpending on the real AOE records', () => {
   it('withholds the years it cannot trust', () => {
     expect(years('essex-north')).toEqual([2023, 2024, 2025]);
     expect(years('windham-southwest')).toEqual([2023, 2024, 2025]);
-    expect(years('lamoille-south')).toEqual([2024, 2025, 2026]);
+    // Stowe's FY2023 spending is inside the one Lamoille South district row, so FY2023 is kept.
+    expect(years('lamoille-south')).toEqual([2023, 2024, 2025, 2026]);
+    // Lincoln left Mt. Abraham for its own SU in FY2024, and the Essex Junction city joined the Essex Westford rows in FY2024.
+    expect(years('mt-abraham')).toEqual([2024, 2025, 2026]);
+    expect(years('essex-westford')).toEqual([2024, 2025, 2026]);
     expect(years('lincoln')).toEqual([2024, 2025, 2026]);
   });
 
