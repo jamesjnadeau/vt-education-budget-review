@@ -5,15 +5,23 @@ import { getCollection } from 'astro:content';
 import { cfBeaconToken } from '../lib/analytics.ts';
 import { suggestEdit } from '../lib/suggest-edit.ts';
 import { CONFIG } from '../../../tools/src/config.ts';
+import { indexingFor, realOrigin } from '../lib/indexing.mjs';
 
 interface Props {
   title: string;
   description?: string;
   feedHref?: string;
+  ogType?: 'website' | 'article';
 }
 
-const { title, description, feedHref } = Astro.props;
+const { title, description, feedHref, ogType = 'website' } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Canonical address and indexing rules. With no real SITE_URL (previews, local builds) the
+// page says noindex and names no canonical, so a placeholder address never reaches a search engine.
+const origin = realOrigin(Astro.site);
+const indexing = indexingFor(Astro.url.pathname.slice(base.length));
+const canonicalUrl = origin ? `${origin}${base}${indexing.canonicalPath}` : null;
+const noindex = !indexing.index || !origin;
 const beaconToken = cfBeaconToken(import.meta.env);
 const explanationIds = (await getCollection('explanations')).map((e) => e.id);
 const trackerIds = (await getCollection('trackers')).map((e) => e.id);
@@ -46,6 +54,14 @@ const modelingNav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="Vermont School Budgets" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

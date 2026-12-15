@@ -3,16 +3,18 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import { glossaryIdsPlugin } from './src/lib/glossary-ids-plugin.mjs';
+import { PLACEHOLDER_ORIGIN, normalizeSiteUrl } from './src/lib/indexing.mjs';
 
 // SITE_URL is set by netlify.toml for production builds. Locally it is undefined, which
 // is fine -- Astro only needs it to emit absolute URLs in sitemaps/canonicals.
-const site = process.env.SITE_URL ?? 'https://example.invalid';
+const realSite = normalizeSiteUrl(process.env.SITE_URL);
+const site = realSite ?? PLACEHOLDER_ORIGIN;
 
 export default defineConfig({
   site,
   output: 'static',
   // The sitemap only makes sense with a real address, so previews and local builds skip it.
-  integrations: process.env.SITE_URL ? [sitemap()] : [],
+  integrations: realSite ? [sitemap()] : [],
   redirects: {
     '/contact/': '/who-made-this/',
     '/contact/thanks/': '/who-made-this/thanks/',
