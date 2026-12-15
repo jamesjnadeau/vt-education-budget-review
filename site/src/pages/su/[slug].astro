@@ -211,7 +211,7 @@ const homesteadRows = Object.entries(homesteadYears)
 <Base
   breadcrumbs={[{ name: 'Supervisory unions', path: '/su/' }, { name: titleCase(su.name), path: here }]}
   title={`${titleCase(su.name)} | Vermont School Budgets`}
-  description={describe('su', { name: titleCase(su.name) })}
+  description={describe('su', { name: titleCase(su.name), members: districts.length })}
 >
   <h1>{titleCase(su.name)}</h1>
 

@@ -54,13 +54,33 @@ describe('describe', () => {
     }
   });
 
+  it('describes a town page with only the facts the page shows', () => {
+    const district = 'Addison Central';
+    const union = 'Addison Central Supervisory District';
+    expect(describePage('town', { name: 'Addison', district, union })).toBe(
+      "Addison is a Vermont town. School district: Addison Central. Supervisory union: Addison Central Supervisory District. See the state's ID numbers for it.",
+    );
+    expect(describePage('town', { name: 'Addison', district, union: null })).toBe(
+      "Addison is a Vermont town. School district: Addison Central. See the state's ID numbers for it.",
+    );
+    expect(describePage('town', { name: 'Addison', district: null, union })).toBe(
+      "Addison is a Vermont town. Supervisory union: Addison Central Supervisory District. See the state's ID numbers for it.",
+    );
+    expect(describePage('town', { name: 'Addison' })).toBe("See the state's ID numbers for Addison.");
+  });
+
+  it('describes a supervisory union page, naming member districts only when it has some', () => {
+    expect(describePage('su', { name: 'Addison', members: 3 })).toBe(
+      'Addison: see its member districts, towns, schools, and budget documents, and where each number comes from.',
+    );
+    for (const members of [0, null, undefined]) {
+      expect(describePage('su', { name: 'Addison', members })).toBe(
+        "See what the state's records say about Addison, including its status and where each number comes from.",
+      );
+    }
+  });
+
   it('describes the pages that show no figures without any figure', () => {
-    expect(describePage('town', { name: 'Addison' })).toBe(
-      'Addison is a Vermont town. See which school district and supervisory union it belongs to, and the ID numbers the state uses for it.',
-    );
-    expect(describePage('su', { name: 'Addison' })).toBe(
-      'Addison: see its towns, schools, member districts, budget documents, and where each number comes from.',
-    );
     expect(describePage('grouping', { name: 'Addison' })).toBe(
       'Addison, a Vermont school district merger study group. See who is in it, its budgets where we have them, and where each number comes from.',
     );
@@ -71,8 +91,9 @@ describe('describe', () => {
 
   it('is 100 to 155 characters for a short name, in every kind', () => {
     const kinds: DescribeKind[] = ['my-town', 'my-district', 'my-union', 'my-grouping', 'town', 'su', 'grouping', 'tracker'];
+    const full = { ...addison, rate: RATE, district: 'Addison Central', union: 'Addison Central Supervisory District', members: 3 };
     for (const kind of kinds) {
-      const n = describePage(kind, { ...addison, rate: RATE }).length;
+      const n = describePage(kind, full).length;
       expect(n, kind).toBeGreaterThanOrEqual(100);
       expect(n, kind).toBeLessThanOrEqual(155);
     }

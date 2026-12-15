@@ -76,7 +76,11 @@ const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
 
 <Base
   title={`${titleCase(town.name)} | Vermont School Budgets`}
-  description={describe('town', { name: titleCase(town.name) })}
+  description={describe('town', {
+    name: titleCase(town.name),
+    district: district ? titleCase(district.name) : null,
+    union: su ? titleCase(su.name) : null,
+  })}
 >
   <h1>{titleCase(town.name)}</h1>
 

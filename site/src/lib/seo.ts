@@ -28,6 +28,11 @@ export interface DescribeFacts {
   year?: number;
   /** The town's rate, already written out for the page (ratePerHundredText); blank leaves it out. */
   rate?: string | null | undefined;
+  /** Town pages: the school district and supervisory union names the page shows; blank leaves the clause out. */
+  district?: string | null | undefined;
+  union?: string | null | undefined;
+  /** Supervisory union pages: how many member districts the page lists. */
+  members?: number | null | undefined;
 }
 
 /**
@@ -49,10 +54,19 @@ export function describe(kind: DescribeKind, facts: DescribeFacts): string {
     case 'my-union':
     case 'my-grouping':
       return `${name}: school tax rates, student counts, and people who live in its towns, for fiscal year ${year}. Each number shows its source.`;
-    case 'town':
-      return `${name} is a Vermont town. See which school district and supervisory union it belongs to, and the ID numbers the state uses for it.`;
+    case 'town': {
+      const where = [
+        facts.district ? `School district: ${facts.district}.` : null,
+        facts.union ? `Supervisory union: ${facts.union}.` : null,
+      ].filter(Boolean);
+      return where.length === 0
+        ? `See the state's ID numbers for ${name}.`
+        : `${name} is a Vermont town. ${where.join(' ')} See the state's ID numbers for it.`;
+    }
     case 'su':
-      return `${name}: see its towns, schools, member districts, budget documents, and where each number comes from.`;
+      return facts.members
+        ? `${name}: see its member districts, towns, schools, and budget documents, and where each number comes from.`
+        : `See what the state's records say about ${name}, including its status and where each number comes from.`;
     case 'grouping':
       return `${name}, a Vermont school district merger study group. See who is in it, its budgets where we have them, and where each number comes from.`;
     case 'tracker':

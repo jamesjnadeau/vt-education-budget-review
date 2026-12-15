@@ -24,6 +24,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const origin = realOrigin(Astro.site);
 const indexing = indexingFor(Astro.url.pathname.slice(base.length));
 const canonicalUrl = origin ? `${origin}${base}${indexing.canonicalPath}` : null;
+// Share cards name the page being shared. A FY2024 page's og:title and rate are FY2024's, so its
+// og:url must be its own address, not the FY2026 canonical.
+const ownUrl = origin ? `${origin}${Astro.url.pathname}` : null;
 const noindex = !indexing.index || !origin;
 const breadcrumbLd =
   origin && breadcrumbs
@@ -72,7 +75,7 @@ const modelingNav = [
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
-    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    {ownUrl && <meta property="og:url" content={ownUrl} />}
     <meta name="twitter:card" content="summary" />
     {breadcrumbLd && <script is:inline type="application/ld+json" set:html={breadcrumbLd} />}
     <link rel="preconnect" href="https://fonts.googleapis.com" />
