@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { comparatorFigure, EXAMPLE_HOUSE, rateRangeText, rateUnitLine, rateUnitFor, rateUnitParts } from './rate-format.ts';
+import {
+  comparatorFigure,
+  EXAMPLE_HOUSE,
+  ratePerHundredText,
+  rateRangeText,
+  rateUnitLine,
+  rateUnitFor,
+  rateUnitParts,
+} from './rate-format.ts';
 
 describe('rateUnitLine', () => {
   it('prints the exact sentence for 1.2462', () => {
@@ -63,5 +71,12 @@ describe('comparatorFigure', () => {
   it('keeps up to four decimals for a rate', () => {
     expect(comparatorFigure('rate', 1.40951)).toBe('1.4095');
     expect(comparatorFigure('rate', 1.5)).toBe('1.5');
+  });
+});
+
+describe('ratePerHundredText', () => {
+  it('writes the rate the way the page writes it, to four decimals', () => {
+    expect(ratePerHundredText(1.8916)).toBe('$1.8916 per $100 of value');
+    expect(ratePerHundredText(1.5)).toBe('$1.5000 per $100 of value');
   });
 });

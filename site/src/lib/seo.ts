@@ -11,3 +11,51 @@
 export function robotsTxt(rules: string, origin: string | null): string {
   return origin ? `${rules}\nSitemap: ${origin}/sitemap-index.xml\n` : rules;
 }
+
+export type DescribeKind =
+  | 'my-town'
+  | 'my-district'
+  | 'my-union'
+  | 'my-grouping'
+  | 'town'
+  | 'su'
+  | 'grouping'
+  | 'tracker';
+
+export interface DescribeFacts {
+  name: string;
+  /** Fiscal year; required for the my-* kinds. */
+  year?: number;
+  /** The town's rate, already written out for the page (ratePerHundredText); blank leaves it out. */
+  rate?: string | null | undefined;
+}
+
+/**
+ * The meta description for a generated page. Each sentence says only what the page
+ * shows, and a blank figure drops its clause: it never prints $0, null or undefined.
+ * Written for a 5th-grade reader (see AGENT.md).
+ */
+export function describe(kind: DescribeKind, facts: DescribeFacts): string {
+  const { name, year, rate } = facts;
+  if (kind.startsWith('my-') && year === undefined) {
+    throw new Error(`describe('${kind}') needs a year`);
+  }
+  switch (kind) {
+    case 'my-town':
+      return rate
+        ? `${name}'s school tax rate for fiscal year ${year} is ${rate}. See student counts, people who live there, and the source for each number.`
+        : `See ${name}'s school tax rate, student counts, and people who live there for fiscal year ${year}, with the source for each number.`;
+    case 'my-district':
+    case 'my-union':
+    case 'my-grouping':
+      return `${name}: school tax rates, student counts, and people who live in its towns, for fiscal year ${year}. Each number shows its source.`;
+    case 'town':
+      return `${name} is a Vermont town. See which school district and supervisory union it belongs to, and the ID numbers the state uses for it.`;
+    case 'su':
+      return `${name}: see its towns, schools, member districts, budget documents, and where each number comes from.`;
+    case 'grouping':
+      return `${name} is a group of Vermont school districts studying a merger. See who is in it, how its budgets add up, and where each number comes from.`;
+    case 'tracker':
+      return `Where the ${name} merger study stands: who is in the group, how it is doing, when it meets next, and what it has done so far.`;
+  }
+}

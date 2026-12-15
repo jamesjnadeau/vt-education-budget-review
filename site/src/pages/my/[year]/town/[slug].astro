@@ -1,6 +1,8 @@
 ---
 import Base from '../../../../layouts/Base.astro';
 import { claFor, journeyFor } from '../../../../lib/journey-data.ts';
+import { describe } from '../../../../lib/seo.ts';
+import { ratePerHundredText } from '../../../../lib/rate-format.ts';
 import { YEARS } from '../../../../lib/years.ts';
 import { studentsLabel, yearNotes } from '../../../../lib/year-notes.ts';
 import JourneyTop from '../../../../components/JourneyTop.astro';
@@ -107,7 +109,14 @@ const shareCards = [
 ].filter(Boolean) as { title: string; what: string; help: string | undefined; share: typeof page.shares.district & object }[];
 ---
 
-<Base title={`Your town: ${page.name}, fiscal year ${year} | Vermont School Budgets`}>
+<Base
+  title={`Your town: ${page.name}, fiscal year ${year} | Vermont School Budgets`}
+  description={describe('my-town', {
+    name: page.name,
+    year,
+    rate: page.rate.kind === 'value' ? ratePerHundredText(page.rate.value) : null,
+  })}
+>
   <JourneyTop steps={page.steps} current="town" year={year} kind="town" slug={page.slug} />
 
   <div class="journey-town-head">

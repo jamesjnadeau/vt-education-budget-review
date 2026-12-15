@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { describe } from '../../lib/seo';
 import TrackerLink from '../../components/TrackerLink.astro';
 import { getCollection } from 'astro:content';
 import groupingsDoc from '../../generated/groupings.json';
@@ -144,7 +145,10 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
     : 'partial';
 ---
 
-<Base title={`${title} | Vermont School Budgets`}>
+<Base
+  title={`${title} | Vermont School Budgets`}
+  description={describe('grouping', { name: title })}
+>
   <p><a href={`${base}/groupings/`}>← All merger study groups</a></p>
   <div class="group-head">
     <h1>{title}</h1>

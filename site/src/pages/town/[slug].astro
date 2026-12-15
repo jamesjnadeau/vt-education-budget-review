@@ -1,6 +1,7 @@
 ---
 import { DEFAULT_YEAR, myHref } from '../../lib/years.ts';
 import Base from '../../layouts/Base.astro';
+import { describe } from '../../lib/seo';
 import LtwadmLine from '../../components/LtwadmLine.astro';
 import registry from '../../generated/registry.json';
 import subgroups from '../../generated/adm-subgroups.json';
@@ -73,7 +74,10 @@ const preliminaryYears = shownYears.filter((y) => y.preliminary);
 const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
 ---
 
-<Base title={`${titleCase(town.name)} | Vermont School Budgets`}>
+<Base
+  title={`${titleCase(town.name)} | Vermont School Budgets`}
+  description={describe('town', { name: titleCase(town.name) })}
+>
   <h1>{titleCase(town.name)}</h1>
 
   <dl class="facts">

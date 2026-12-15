@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { describe } from '../../lib/seo';
 import registry from '../../generated/registry.json';
 import coverage from '../../generated/coverage.json';
 import adm from '../../generated/adm.json';
@@ -206,7 +207,10 @@ const homesteadRows = Object.entries(homesteadYears)
   .sort((a, b) => Number(b.year) - Number(a.year) || a.town.localeCompare(b.town));
 ---
 
-<Base title={`${titleCase(su.name)} | Vermont School Budgets`}>
+<Base
+  title={`${titleCase(su.name)} | Vermont School Budgets`}
+  description={describe('su', { name: titleCase(su.name) })}
+>
   <h1>{titleCase(su.name)}</h1>
 
   <dl class="facts">

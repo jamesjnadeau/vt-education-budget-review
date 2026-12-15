@@ -1,5 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
+import { describe } from '../../../../lib/seo.ts';
 import { journeyFor } from '../../../../lib/journey-data.ts';
 import { YEARS, myHref } from '../../../../lib/years.ts';
 import { studentsLabel, yearNotes } from '../../../../lib/year-notes.ts';
@@ -42,7 +43,10 @@ const preliminaryNote =
   `. It has not been checked line by line by a person yet, so treat it as preliminary.`;
 ---
 
-<Base title={`Your pathway group ${page.slug}, fiscal year ${year} | Vermont School Budgets`}>
+<Base
+  title={`Your pathway group ${page.slug}, fiscal year ${year} | Vermont School Budgets`}
+  description={describe('my-grouping', { name: page.name, year })}
+>
   <JourneyTop steps={page.steps} current="grouping" year={year} kind="grouping" slug={page.slug} />
 
   <h1>Your group: {page.name}</h1>

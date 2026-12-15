@@ -46,7 +46,10 @@ const andList = (xs: string[]) =>
   xs.length <= 1 ? (xs[0] ?? '') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`;
 ---
 
-<Base title="Merger study groups | Vermont School Budgets">
+<Base
+  title="Merger study groups | Vermont School Budgets"
+  description="The Vermont school district merger study groups, with a page for each one that shows who is in it and where each number comes from."
+>
   <h1>Merger study groups</h1>
   {committees.length > 0 ? (
     <p class="lede">
