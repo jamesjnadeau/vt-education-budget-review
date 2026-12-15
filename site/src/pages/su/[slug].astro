@@ -177,7 +177,8 @@ const missingMembershipInputs = admGaps.entries.filter((e) => !e.supplied);
 const blockReasons = admGaps.weighted_membership_blocked_because;
 
 // 2. Spending. The numerator of per-pupil spending is education spending, which
-//    comes from this SU's own budget documents.
+//    comes from AOE's published figures and this SU's own budget documents
+//    (AOE wins on a year both have; see tools/src/su-spending.ts).
 // The chart spans every year any SU has a figure for, so each page shares one axis.
 const spendingPoints =
   (suSpending as Record<string, { fiscal_year: number; education_spending: number; status: string }[]>)[

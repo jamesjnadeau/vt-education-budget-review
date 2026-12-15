@@ -1,7 +1,7 @@
 ---
 /**
  * One line chart of a supervisory union's education spending across the fiscal
- * years on file, from the SU's own budget documents. Same look as RateHistory
+ * years on file, from AOE's published figures and the SU's own budget documents. Same look as RateHistory
  * (hand-rolled inline SVG, scrolls sideways on phones), with the axis starting
  * at zero. A year with no figure is a gap and is named in the caption. A dot
  * is filled when the figure comes from an approved budget and hollow when it
@@ -51,7 +51,11 @@ const paths = runs
   .map((r) => r.map((q, i) => `${i === 0 ? 'M' : 'L'}${q.cx.toFixed(1)},${q.cy.toFixed(1)}`).join(' '));
 
 const missing = years.filter((fy) => !byYear.has(fy));
-const unsettled = points.filter((p) => p.status !== 'approved' && p.status !== 'actual');
+// An `aoe` point is a figure the Agency of Education published, so it is settled like an adopted budget.
+const isSettled = (status: string) => status === 'approved' || status === 'actual' || status === 'aoe';
+const unsettled = points.filter((p) => !isSettled(p.status));
+const fromAoe = points.filter((p) => p.status === 'aoe');
+const fromBudgets = points.filter((p) => p.status !== 'aoe');
 const dollars = (v: number) => `$${v.toLocaleString('en-US')}`;
 const first = points[0]!;
 const last = points[points.length - 1]!;
@@ -76,9 +80,9 @@ const summary = `${suName}, education spending: ${millions(first.education_spend
         <g>
           <text x={q.cx} y={H - 12} class="spending-history-year" text-anchor="middle">{q.fy}</text>
           {q.cy !== null && q.p && (
-            <g role="img" aria-label={`FY${q.fy}: ${dollars(q.p.education_spending)}, ${q.p.status} budget`}>
-              <title>{`FY${q.fy}: ${dollars(q.p.education_spending)} (${q.p.status} budget)`}</title>
-              <circle cx={q.cx} cy={q.cy} r="5" class:list={['spending-history-dot', q.p.status !== 'approved' && q.p.status !== 'actual' && 'is-unsettled']} />
+            <g role="img" aria-label={`FY${q.fy}: ${dollars(q.p.education_spending)}, ${q.p.status === 'aoe' ? 'AOE figure' : `${q.p.status} budget`}`}>
+              <title>{`FY${q.fy}: ${dollars(q.p.education_spending)} (${q.p.status === 'aoe' ? 'AOE figure' : `${q.p.status} budget`})`}</title>
+              <circle cx={q.cx} cy={q.cy} r="5" class:list={['spending-history-dot', !isSettled(q.p.status) && 'is-unsettled']} />
               <text x={q.cx} y={q.cy - 12} class="spending-history-value" text-anchor="middle">{millions(q.p.education_spending)}</text>
             </g>
           )}
@@ -87,7 +91,10 @@ const summary = `${suName}, education spending: ${millions(first.education_spend
     </svg>
   </div>
   <p class="journey-caption">
-    Education spending is the part of the budget the state school tax pays for, from this union's budget documents.
+    Education spending is the part of the budget the state school tax pays for.
+    {fromAoe.length > 0 && ` The figures for FY${fromAoe.map((p) => p.fiscal_year).join(', FY')} come from the Agency of Education (AOE).`}
+    {fromAoe.length > 0 && fromBudgets.length > 0 && ' The rest come from this union\'s budget documents.'}
+    {fromAoe.length === 0 && " The figures come from this union's budget documents."}
     {unsettled.length > 0 && ` Hollow dots (FY${unsettled.map((p) => p.fiscal_year).join(', FY')}) come from a budget that was proposed or warned for a vote; the document we hold does not show it as approved.`}
     {missing.length > 0 && ` No figure is on file for FY${missing.join(', FY')}.`}
   </p>
