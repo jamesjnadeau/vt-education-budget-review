@@ -54,7 +54,7 @@ describe('describe', () => {
       'Addison: see its towns, schools, member districts, budget documents, and where each number comes from.',
     );
     expect(describePage('grouping', { name: 'Addison' })).toBe(
-      'Addison is a group of Vermont school districts studying a merger. See who is in it, how its budgets add up, and where each number comes from.',
+      'Addison, a Vermont school district merger study group. See who is in it, its budgets where we have them, and where each number comes from.',
     );
     expect(describePage('tracker', { name: 'Addison' })).toBe(
       'Where the Addison merger study stands: who is in the group, how it is doing, when it meets next, and what it has done so far.',
