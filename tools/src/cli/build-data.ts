@@ -36,7 +36,7 @@ import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
 import { loadChangelog } from '../changelog-git.ts';
-import { buildSuSpending } from '../su-spending.ts';
+import { aoeSuSpending, buildSuSpending, mergeSuSpending, type AoeSuRecord } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
 import { readAssessments } from '../compare/assessment-rows.ts';
 import { buildGroupCompare } from '../compare/build.ts';
@@ -500,7 +500,18 @@ function main(): number {
   // AOE's own FY2025/FY2026 poverty and English-learner counts, for the /model tool's prefill.
   writeJson(join(PATHS.siteGenerated, 'aoe-counts.json'), buildAoeCountsFromWarehouse());
 
-  writeJson(join(PATHS.siteGenerated, 'su-spending.json'), buildSuSpending(budgets as unknown as Parameters<typeof buildSuSpending>[0]));
+  // The SU's own budget records, then AOE's EdSpend figures over them (AOE wins on a shared year).
+  const suSpending = mergeSuSpending(
+    buildSuSpending(budgets as unknown as Parameters<typeof buildSuSpending>[0]),
+    aoeSuSpending(edspendRecords as unknown as AoeSuRecord[]),
+  );
+  for (const d of suSpending.differences) {
+    console.log(
+      `  su-spending: ${d.slug} FY${d.fiscal_year}: own ${d.own} (${d.own_status}) vs AOE ${d.aoe}; using AOE`,
+    );
+  }
+  console.log(`  su-spending: ${suSpending.differences.length} year(s) where AOE and the SU's own record differ`);
+  writeJson(join(PATHS.siteGenerated, 'su-spending.json'), suSpending.series);
 
   const budgetsByEntity = new Map<string, BudgetRecord[]>();
   for (const budget of budgets) {
