@@ -59,3 +59,43 @@ export function describe(kind: DescribeKind, facts: DescribeFacts): string {
       return `Where the ${name} merger study stands: who is in the group, how it is doing, when it meets next, and what it has done so far.`;
   }
 }
+
+const SITE_NAME = 'Vermont School Budgets';
+
+/** A breadcrumb step: `path` has no base prefix and ends in a slash. */
+export interface Crumb {
+  name: string;
+  path: string;
+}
+
+/** JSON for a <script type="application/ld+json"> block. Every "<" is escaped so no value can close the tag. */
+export function ldScript(obj: object): string {
+  return JSON.stringify(obj).replace(/</g, '\\u003c');
+}
+
+export function websiteJsonLd(origin: string): object {
+  return { '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${origin}/` };
+}
+
+export function organizationJsonLd(origin: string, repositoryUrl: string | null): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${origin}/`,
+    ...(repositoryUrl ? { sameAs: [repositoryUrl] } : {}),
+  };
+}
+
+export function breadcrumbJsonLd(origin: string, crumbs: Crumb[]): object {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: c.name,
+      item: `${origin}${c.path}`,
+    })),
+  };
+}

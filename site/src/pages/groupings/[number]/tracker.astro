@@ -48,10 +48,12 @@ const { Content } = await render(entry);
 
 const sources = sourcesForGroup(groupSourcesDoc as GroupSourcesDoc, committee.number);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length);
 const updated = longDate(entry.data.last_updated.toISOString().slice(0, 10));
 ---
 
 <Base
+  breadcrumbs={[{ name: 'Merger study groups', path: '/groupings/' }, { name: committee.name, path: `/groupings/${committee.number}/` }, { name: 'Tracker', path: here }]}
   title={`${committee.name} tracker | Vermont School Budgets`}
   description={describe('tracker', { name: committee.name })}
 >

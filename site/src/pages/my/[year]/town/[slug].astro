@@ -36,6 +36,7 @@ export function getStaticPaths() {
 
 const { page, rateOrder, claOrder, year, notes, studentsSource, rateSource } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length);
 
 // This town's homestead rate in every year on file, oldest first, for the chart above the heading.
 const rateSeries = YEARS.map((y) => {
@@ -110,6 +111,7 @@ const shareCards = [
 ---
 
 <Base
+  breadcrumbs={[{ name: 'Find your town', path: '/my/' }, { name: page.name, path: here }]}
   title={`Your town: ${page.name}, fiscal year ${year} | Vermont School Budgets`}
   description={describe('my-town', {
     name: page.name,

@@ -2,17 +2,26 @@
 import Base from '../layouts/Base.astro';
 import registry from '../generated/registry.json';
 import coverage from '../generated/coverage.json';
+import { CONFIG } from '../../../tools/src/config.ts';
+import { realOrigin } from '../lib/indexing.mjs';
+import { ldScript, organizationJsonLd, websiteJsonLd } from '../lib/seo.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const counts = registry.counts as Record<string, number>;
 const normalized = coverage.totals.normalized;
 const expected = coverage.cells.length;
+const origin = realOrigin(Astro.site);
+const siteLd = origin ? origin + base : null;
 ---
 
 <Base
   title="Vermont School Budgets: find your town, check the numbers"
   description="Every Vermont supervisory union's budgets in one clear, sourced form, plus a tool to try out what merging or closing schools would do to your town's spending and home tax rate."
 >
+  <Fragment slot="head">
+    {siteLd && <script type="application/ld+json" set:html={ldScript(websiteJsonLd(siteLd))} />}
+    {siteLd && <script type="application/ld+json" set:html={ldScript(organizationJsonLd(siteLd, CONFIG.repositoryUrl))} />}
+  </Fragment>
   <section class="hero" aria-labelledby="hero-title">
     <p class="hero-eyebrow">What's this all about?</p>
     <p class="hero-title" id="hero-title">Start with the plain-language explanations</p>

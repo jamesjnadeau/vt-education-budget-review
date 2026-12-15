@@ -20,6 +20,7 @@ import {
 } from '../../lib/groupings.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length);
 const compareNumbers = new Set((compareDoc as { groups: { number: number }[] }).groups.map((g) => g.number));
 
 interface Grouping {
@@ -146,6 +147,7 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
 ---
 
 <Base
+  breadcrumbs={[{ name: 'Merger study groups', path: '/groupings/' }, { name: title, path: here }]}
   title={`${title} | Vermont School Budgets`}
   description={describe('grouping', { name: title })}
 >

@@ -1,7 +1,15 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { describe as describePage, robotsTxt, type DescribeKind } from './seo.ts';
+import {
+  breadcrumbJsonLd,
+  describe as describePage,
+  ldScript,
+  organizationJsonLd,
+  robotsTxt,
+  websiteJsonLd,
+  type DescribeKind,
+} from './seo.ts';
 
 describe('robotsTxt', () => {
   it('adds a Sitemap line after the rules when the site has a real address', () => {
@@ -80,5 +88,51 @@ describe('describe', () => {
 
   it('refuses a year-based page without a year', () => {
     expect(() => describePage('my-town', { name: 'Addison' })).toThrow();
+  });
+});
+
+describe('JSON-LD', () => {
+  it('describes the site as a WebSite, with no search action', () => {
+    expect(websiteJsonLd('https://x.org')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'Vermont School Budgets',
+      url: 'https://x.org/',
+    });
+  });
+
+  it('describes the project as an Organization and links its repository when there is one', () => {
+    expect(organizationJsonLd('https://x.org', 'https://github.com/a/b')).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'Vermont School Budgets',
+      url: 'https://x.org/',
+      sameAs: ['https://github.com/a/b'],
+    });
+    expect('sameAs' in organizationJsonLd('https://x.org', null)).toBe(false);
+  });
+
+  it('numbers breadcrumb items from 1 with absolute addresses', () => {
+    expect(
+      breadcrumbJsonLd('https://x.org', [
+        { name: 'Home', path: '/' },
+        { name: 'FAQ', path: '/faq/' },
+      ]),
+    ).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://x.org/' },
+        { '@type': 'ListItem', position: 2, name: 'FAQ', item: 'https://x.org/faq/' },
+      ],
+    });
+  });
+
+  it('cannot be closed early by a name that holds a script tag or a quote', () => {
+    const obj = { name: '</script><b>"quoted" & O\'Neil' };
+    const text = ldScript(obj);
+    expect(text).not.toContain('</script>');
+    expect(text).not.toContain('<');
+    expect(JSON.parse(text)).toEqual(obj);
   });
 });
