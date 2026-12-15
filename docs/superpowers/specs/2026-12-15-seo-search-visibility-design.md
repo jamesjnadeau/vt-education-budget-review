@@ -146,9 +146,9 @@ Indexing takes days to weeks; nothing in this change guarantees ranking.
 
 Exact description wording per page kind; breadcrumb names; helper file layout; test fixtures.
 
-## Open questions (owner)
+## Owner decisions on the open questions (2026-12-15, "defaults")
 
 1. `/town/<slug>/` (facts: district, supervisory union) and `/my/2026/town/<slug>/` (the tax-rate page) are different pages for the same town;
-   same for `/su/` vs `/my/.../union/` and `/groupings/<n>/` vs `/my/.../grouping/<n>/`. They can compete for the same searches.
-   **Default: keep both indexable and in the sitemap**, each with its own title and description.
-2. Logo or share image for shared links (`og:image`)? **Default: none**; `twitter:card=summary`.
+   same for `/su/` vs `/my/.../union/` and `/groupings/<n>/` vs `/my/.../grouping/<n>/`. **Decided: keep both indexable and in the sitemap**,
+   each with its own title and description.
+2. Share image (`og:image`): **Decided: none for now**; `twitter:card=summary`.
