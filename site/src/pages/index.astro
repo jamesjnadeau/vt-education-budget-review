@@ -19,8 +19,8 @@ const siteLd = origin ? origin + base : null;
   description="Every Vermont supervisory union's budgets in one clear, sourced form, plus a tool to try out what merging or closing schools would do to your town's spending and home tax rate."
 >
   <Fragment slot="head">
-    {siteLd && <script type="application/ld+json" set:html={ldScript(websiteJsonLd(siteLd))} />}
-    {siteLd && <script type="application/ld+json" set:html={ldScript(organizationJsonLd(siteLd, CONFIG.repositoryUrl))} />}
+    {siteLd && <script is:inline type="application/ld+json" set:html={ldScript(websiteJsonLd(siteLd))} />}
+    {siteLd && <script is:inline type="application/ld+json" set:html={ldScript(organizationJsonLd(siteLd, CONFIG.repositoryUrl))} />}
   </Fragment>
   <section class="hero" aria-labelledby="hero-title">
     <p class="hero-eyebrow">What's this all about?</p>
