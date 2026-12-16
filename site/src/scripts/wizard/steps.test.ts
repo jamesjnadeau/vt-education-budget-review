@@ -25,6 +25,26 @@ function formIds(): string[] {
   return [...form.matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
 }
 
+/** Every element id on the model page before it became a wizard (`git show d8637e7:site/src/pages/model/index.astro`). */
+const PAGE_IDS_BEFORE_WIZARD = [
+  'scenario-form', 'parameter-mode', 'adjusted-notice', 'example-warning', 'load-district-group', 'load-entity',
+  'load-year', 'load-status', 'prek-1', 'k5-1', 'g68-1', 'g912-1', 'fy2025-total', 'prek-2', 'k5-2', 'g68-2',
+  'g912-2', 'fy2026-total', 'prior-year-group', 'prior-year-membership', 'state-placed', 'econ', 'el',
+  'econ-prior', 'el-prior', 'density', 'small-school-name', 'small-school-enrollment', 'student-summary',
+  'spending', 'cla', 'cla-town', 'capital-reserve', 'bond-exclusion', 'act84-decrease', 'statewide-avg',
+  'share-link', 'share-status', 'blocked-bands', 'summary', 'blockers', 'walkthrough', 'citations', 'assumptions',
+];
+
+/** Every `id="…"` attribute in a page's text, in order, repeats kept. */
+function pageIds(page: string): string[] {
+  return [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+/** The page text of each step panel: from its `<section data-wizard-panel` to the next one (the last runs to the end). */
+function panelTexts(page: string): string[] {
+  return page.split(/<section\b[^>]*\bdata-wizard-panel\b/).slice(1);
+}
+
 const matrix = treeMatrix();
 const allBoxes = WIZARD_STEPS.flatMap((s) => s.boxes);
 
@@ -186,5 +206,29 @@ describe('the wizard steps', () => {
     expect(ask['state_figure']).toMatch(/some years/i);
     expect(ask['state_figure']).toMatch(/paused/);
     expect(ask['state_figure']).toMatch(/excess spending/);
+  });
+});
+
+describe('the step panels on the model page', () => {
+  const page = readFileSync(PAGE, 'utf8');
+
+  it('has one panel per step, seven in all', () => {
+    expect(panelTexts(page)).toHaveLength(7);
+    expect(WIZARD_STEPS).toHaveLength(7);
+  });
+
+  it("puts every box inside its own step's panel, with that step's math box", () => {
+    const panels = panelTexts(page);
+    WIZARD_STEPS.forEach((step, i) => {
+      const panel = panels[i] ?? '';
+      expect(panel, step.id).toContain(`data-math="${step.id}"`);
+      for (const box of step.boxes) expect(panel, `${step.id} holds ${box}`).toMatch(new RegExp(`\\sid="${box}"`));
+    });
+  });
+
+  it('keeps every id the page had before the wizard, each one once, and adds none', () => {
+    const ids = pageIds(page);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual([...PAGE_IDS_BEFORE_WIZARD].sort());
   });
 });
