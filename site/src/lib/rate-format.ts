@@ -28,6 +28,11 @@ function exampleDollars(rate: number): string {
 
 const HOUSE = `$${EXAMPLE_HOUSE.toLocaleString('en-US')}`;
 
+/** The rate on its own, for a page description: "$1.8916 per $100 of value". */
+export function ratePerHundredText(rate: number): string {
+  return `${perHundred(rate)} per $100 of value`;
+}
+
 /** The unit line in three parts, so a page can link the middle one. */
 export function rateUnitParts(ratePer100: number): { before: string; linkText: string; after: string } {
   return {

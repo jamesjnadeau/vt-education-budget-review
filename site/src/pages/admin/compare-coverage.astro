@@ -28,7 +28,10 @@ const latestYear = latestYearSentence(coverage.latest_file_year);
 const datasets = datasetSections(coverage);
 ---
 
-<Base title={`${COVERAGE_WORDS.title} | Vermont School Budgets`}>
+<Base
+  title={`${COVERAGE_WORDS.title} | Vermont School Budgets`}
+  description={COVERAGE_WORDS.lede}
+>
   <h1>{COVERAGE_WORDS.title}</h1>
   <p class="lede">{COVERAGE_WORDS.lede}</p>
   <p>

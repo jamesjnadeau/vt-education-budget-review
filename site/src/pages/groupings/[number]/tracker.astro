@@ -1,5 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
+import { describe } from '../../../lib/seo.ts';
 import { getCollection, render } from 'astro:content';
 import type { CollectionEntry } from 'astro:content';
 import groupingsDoc from '../../../generated/groupings.json';
@@ -47,10 +48,15 @@ const { Content } = await render(entry);
 
 const sources = sourcesForGroup(groupSourcesDoc as GroupSourcesDoc, committee.number);
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length);
 const updated = longDate(entry.data.last_updated.toISOString().slice(0, 10));
 ---
 
-<Base title={`${committee.name} tracker | Vermont School Budgets`}>
+<Base
+  breadcrumbs={[{ name: 'Merger study groups', path: '/groupings/' }, { name: committee.name, path: `/groupings/${committee.number}/` }, { name: 'Tracker', path: here }]}
+  title={`${committee.name} tracker | Vermont School Budgets`}
+  description={describe('tracker', { name: committee.name })}
+>
   <p style="margin-bottom:.5rem">
     <a href={`${base}/groupings/${committee.number}/`}>← Back to {committee.name}</a>
   </p>

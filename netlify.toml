@@ -44,5 +44,6 @@
   PUBLIC_POSTHOG_ENABLED = "1"
 
 # Deploy previews and branch deploys leave SITE_URL unset; astro.config.mjs
-# falls back to a placeholder, which only affects absolute URLs in
-# sitemap/canonical tags -- fine for previews.
+# falls back to a placeholder address. Those builds mark every page noindex,
+# name no canonical, and publish no sitemap or Sitemap line in robots.txt, so the
+# placeholder never reaches a search engine.

@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { describe } from '../../lib/seo';
 import registry from '../../generated/registry.json';
 import coverage from '../../generated/coverage.json';
 import adm from '../../generated/adm.json';
@@ -50,6 +51,7 @@ export function getStaticPaths() {
 
 const { su } = Astro.props as { su: Entity };
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const here = Astro.url.pathname.slice(base.length);
 const entities = registry.entities as Entity[];
 
 const districts = entities.filter((e) => e.type === 'ud' && e.supervisory_union === su.slug);
@@ -206,7 +208,11 @@ const homesteadRows = Object.entries(homesteadYears)
   .sort((a, b) => Number(b.year) - Number(a.year) || a.town.localeCompare(b.town));
 ---
 
-<Base title={`${titleCase(su.name)} | Vermont School Budgets`}>
+<Base
+  breadcrumbs={[{ name: 'Supervisory unions', path: '/su/' }, { name: titleCase(su.name), path: here }]}
+  title={`${titleCase(su.name)} | Vermont School Budgets`}
+  description={describe('su', { name: titleCase(su.name), members: districts.length })}
+>
   <h1>{titleCase(su.name)}</h1>
 
   <dl class="facts">
