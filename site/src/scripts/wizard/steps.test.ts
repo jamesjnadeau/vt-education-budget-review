@@ -270,6 +270,20 @@ describe('the step panels on the model page', () => {
     }
   });
 
+  it('reads the tax rate first on the Result step: its math box comes before everything else in the panel', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    const math = result.indexOf('data-math="result"');
+    expect(math).toBeGreaterThanOrEqual(0);
+    const firstControl = result.search(/<(button|input|select|textarea)\b/);
+    expect(firstControl).toBeGreaterThanOrEqual(0);
+    expect(math).toBeLessThan(firstControl);
+    expect(math).toBeLessThan(result.indexOf('id="summary"'));
+    expect(math).toBeLessThan(result.indexOf('id="walkthrough"'));
+    // Source order is the reading order: no CSS reorders it.
+    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    expect(css).not.toMatch(/\border\s*:/);
+  });
+
   it('keeps the sources, the assumptions and the limits below the wizard', () => {
     const wizardEnd = at('data-wizard-next');
     expect(page.lastIndexOf('data-wizard-panel')).toBeLessThan(wizardEnd);

@@ -348,12 +348,12 @@
   font-size: 0.75rem;
 }
 
-/* The Result step: the billed-rate row on top, then the summary and the full work. */
+/* The Result step: one column. Its math box (the billed-rate row) comes first in
+   the markup, so it leads in reading order too; then the summary and the full work. */
 .wizard-panel[data-step='result'] .wizard-cols {
   grid-template-columns: minmax(0, 1fr);
 }
 .wizard-panel[data-step='result'] .wizard-math {
-  order: -1;
   position: static;
   max-height: none;
 }

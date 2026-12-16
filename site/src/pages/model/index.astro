@@ -461,6 +461,8 @@ const result = step('result');
           <h2 tabindex="-1">{result.title}</h2>
           <p class="wizard-ask">{result.ask}</p>
           <div class="wizard-cols">
+            <!-- The tax rate first: the math box leads the panel in reading order, not by CSS. -->
+            <div class="wizard-math" data-math="result"></div>
             <div class="wizard-boxes">
               <div id="summary"></div>
               <div id="blockers"></div>
@@ -477,7 +479,6 @@ const result = step('result');
               </p>
               <div id="walkthrough"></div>
             </div>
-            <div class="wizard-math" data-math="result"></div>
           </div>
         </section>
       </div>
