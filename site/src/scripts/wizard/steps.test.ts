@@ -319,4 +319,34 @@ describe('the wizard box size', () => {
     expect(rule('.wizard')).toContain('overflow: hidden');
     expect(rule('.wizard-panel')).toContain('overflow-y: auto');
   });
+
+  /** The declarations of each rule inside `@media print`, by selector list. */
+  function printRules(): Map<string, string[]> {
+    const start = css.indexOf('@media print {');
+    expect(start, '@media print').toBeGreaterThanOrEqual(0);
+    // The block ends at the first line that is a lone closing brace.
+    const end = css.indexOf('\n}', start);
+    const block = css.slice(css.indexOf('{', start) + 1, end).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = new Map<string, string[]>();
+    for (const m of block.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const decls = (m[2] as string).split(';').map((d) => d.replace(/\s+/g, ' ').trim()).filter((d) => d !== '');
+      for (const selector of (m[1] as string).split(',').map((s) => s.trim())) rules.set(selector, [...(rules.get(selector) ?? []), ...decls]);
+    }
+    return rules;
+  }
+
+  it('prints every step one after another: no fixed height, no slide, no step bar or Back / Next', () => {
+    const print = printRules();
+    expect(print.get('.wizard')).toEqual(expect.arrayContaining(['display: block', 'height: auto', 'overflow: visible']));
+    expect(print.get('.wizard > form')).toEqual(expect.arrayContaining(['display: block']));
+    expect(print.get('.wizard-stage')).toEqual(expect.arrayContaining(['overflow: visible', 'container-type: normal']));
+    // Every panel shows, in place, whole, whatever step the reader was on.
+    expect(print.get('.wizard-panel')).toEqual(
+      expect.arrayContaining(['position: static', 'display: block', 'overflow: visible', 'animation: none']),
+    );
+    for (const nav of ['.wizard-bar', '.wizard-foot', '.wizard-cards']) expect(print.get(nav), nav).toContain('display: none');
+    // The math box goes under its boxes, whole.
+    expect(print.get('.wizard-cols')).toContain('display: block');
+    expect(print.get('.wizard-math')).toEqual(expect.arrayContaining(['position: static', 'max-height: none', 'overflow: visible']));
+  });
 });

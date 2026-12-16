@@ -572,3 +572,50 @@
     font-size: 0;
   }
 }
+
+/* ---- Print ------------------------------------------------------------ */
+/* On paper there is no slide: every step prints, one after another, each with
+   its boxes and then its math box, ending with the Result step's summary,
+   blockers and "Show the work". The step bar, Back / Next and the Start cards
+   are for the screen only. A box a year hides stays hidden ([hidden] rules
+   above still apply). */
+@media print {
+  /* Block, not flex: as a flex column with no height, the form's 0 basis would
+     fold the whole wizard to nothing and the steps would print over the page. */
+  .wizard {
+    display: block;
+    height: auto;
+    overflow: visible;
+    border: 0;
+  }
+  .wizard > form {
+    display: block;
+  }
+  .wizard-stage {
+    overflow: visible;
+    container-type: normal;
+  }
+  .wizard-panel {
+    position: static;
+    display: block;
+    overflow: visible;
+    animation: none;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .wizard-bar,
+  .wizard-foot,
+  .wizard-cards {
+    display: none;
+  }
+  .wizard-cols {
+    display: block;
+  }
+  .wizard-math {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-top: 0.75rem;
+    break-inside: avoid-page;
+  }
+}
