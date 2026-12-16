@@ -23,6 +23,7 @@ import { parse as parseYaml } from 'yaml';
 
 import { parseParameterSet, unverifiedParameters } from '@vt-budget/model';
 import { act84Prefill } from '../act84-prefill.ts';
+import { loadDeflatorRecord } from '../bea/record.ts';
 import { buildHomesteadAdm } from '../adm-lookup.ts';
 import { buildJourneyYears, type JourneyYearsInputs, type RateSource } from '../journey-years.ts';
 import { buildPrefillAdm, type PrefillBudget } from '../adm-town-sums.ts';
@@ -174,6 +175,10 @@ function main(): number {
     };
   });
   writeJson(join(PATHS.siteGenerated, 'parameters.json'), parameterSets);
+
+  // --- price series (BEA) --------------------------------------------------
+  // The record as is: the compare card restates dollars with it in the browser.
+  writeJson(join(PATHS.siteGenerated, 'deflator.json'), loadDeflatorRecord());
 
   // --- groupings -----------------------------------------------------------
   let groupings: unknown = { status: 'draft', groupings: [] };
