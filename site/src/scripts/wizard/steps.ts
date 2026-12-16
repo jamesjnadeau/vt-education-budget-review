@@ -20,9 +20,11 @@ export interface StepDef {
   /**
    * The boxes whose blank state gives the step a "has blanks" marker: each one,
    * left blank where it shows, leaves the tax rate blank. Optional boxes (blank
-   * counts as none) are never listed. Some listed boxes show only in some years
-   * (`econ-prior`, `el-prior`, `prior-year-membership`, `act84-decrease`), so the
-   * caller's `isBlank` must treat a hidden box as not blank.
+   * counts as none) are never listed. Some listed boxes count only in some years
+   * (`econ-prior`, `el-prior`, `prior-year-membership`, `act84-decrease`, and
+   * `statewide-avg`, which a year that pauses excess spending never reads), so
+   * the caller's `isBlank` must treat a hidden box, or one `boxApplies` rules
+   * out, as not blank.
    */
   required: string[];
 }

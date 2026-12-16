@@ -12,6 +12,7 @@ import { exampleParameters } from '../model-tool.ts';
 import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
 import { stepHasBlanks } from './state.ts';
 import { WIZARD_STEPS } from './steps.ts';
+import { treeMatrix } from './tree-matrix.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PARAMETERS_DIR = join(HERE, '..', '..', '..', '..', 'model', 'parameters');
@@ -147,5 +148,36 @@ describe('which boxes are blank', () => {
     const values: Record<string, string | null> = { spending: '', cla: '   ', 'state-placed': '0', density: null };
     const blank = blankBoxes(Object.keys(values), (id) => values[id] ?? null, () => true);
     expect([...blank]).toEqual(['spending', 'cla']);
+  });
+
+  it("in FY2025, when excess spending is paused, an empty State's figure does not mark the step", () => {
+    const set = yearSet(2025);
+    expect(set.parameters.get('tax.excess_spending_suspended')?.value).toBe(true);
+    const values: Record<string, string> = { 'statewide-avg': '', 'act84-decrease': '0.05' };
+    const blank = blankBoxes(required, (id) => values[id] ?? null, (id) => boxApplies(id, set, false));
+    expect([...blank]).toEqual([]);
+    expect(stepHasBlanks(required, (id) => blank.has(id))).toBe(false);
+  });
+
+  it("in FY2026 and FY2027 an empty State's figure marks the step", () => {
+    for (const year of [2026, 2027]) {
+      const set = yearSet(year);
+      const values: Record<string, string> = { 'statewide-avg': '', 'act84-decrease': '0.05' };
+      const blank = blankBoxes(required, (id) => values[id] ?? null, (id) => boxApplies(id, set, false));
+      expect([...blank], String(year)).toEqual(['statewide-avg']);
+    }
+  });
+
+  it("counts the State's figure as needed exactly when leaving it blank leaves the tax rate blank", () => {
+    // The engine's own answer: the tree matrix builds each year with the box blank and everything else filled.
+    const matrix = treeMatrix();
+    for (const year of [2025, 2026, 2027]) {
+      const scenario = matrix.find((s) => s.name === `FY${year} file, statewide average blank`);
+      expect(scenario, String(year)).toBeDefined();
+      const rateBlank = scenario?.result.rate.billedRate.value === null;
+      expect(boxApplies('statewide-avg', yearSet(year), false), String(year)).toBe(rateBlank);
+    }
+    // FY2025 still has a rate with the box blank.
+    expect(matrix.find((s) => s.name === 'FY2025 file, statewide average blank')?.result.rate.billedRate.value).not.toBeNull();
   });
 });

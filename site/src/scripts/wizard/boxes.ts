@@ -17,12 +17,14 @@ export const COUNT_BOXES: readonly string[] = [
 ];
 
 /**
- * True when a box takes part in the math for this parameter set. Four boxes
+ * True when a box takes part in the math for this parameter set. Five boxes
  * apply only in some years: the Act 84 decrease where the set has the
- * transition, last year's membership where the hold harmless floor is on, and
- * the two older-year counts in an adjusted mode. The small school's enrollment
- * applies only when a small school is named (the tool weighs no unnamed
- * school). Every other box always applies.
+ * transition, last year's membership where the hold harmless floor is on, the
+ * two older-year counts in an adjusted mode, and the State's figure (the
+ * statewide average) where excess spending is not paused: a paused year never
+ * reads it (the same lookup as `tax.ts`). The small school's enrollment applies
+ * only when a small school is named (the tool weighs no unnamed school). Every
+ * other box always applies.
  */
 export function boxApplies(id: string, set: ParameterSet, adjusted: boolean, schoolNamed = true): boolean {
   switch (id) {
@@ -30,6 +32,8 @@ export function boxApplies(id: string, set: ParameterSet, adjusted: boolean, sch
       return set.parameters.has('tax.transition.phase_out_share');
     case 'prior-year-membership':
       return set.parameters.get('membership.hold_harmless_applies')?.value === true;
+    case 'statewide-avg':
+      return set.parameters.get('tax.excess_spending_suspended')?.value !== true;
     case 'econ-prior':
     case 'el-prior':
       return adjusted;
