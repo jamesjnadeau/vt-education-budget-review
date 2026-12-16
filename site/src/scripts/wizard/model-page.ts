@@ -10,10 +10,10 @@
 import type { ParameterSet, StepKey } from '@vt-budget/model';
 
 import { parseMode } from '../adjusted-mode.ts';
-import type { ModelResult } from '../model-tool.ts';
+import type { ModelResult, ModelTool } from '../model-tool.ts';
 import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
-import { stepRows } from './formula.ts';
-import { lightChips, renderMath } from './math-view.ts';
+import { blockerTarget, stepRows } from './formula.ts';
+import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
 import { initWizard, type Wizard } from './shell.ts';
 import { openingStep } from './state.ts';
 import { WIZARD_STEPS } from './steps.ts';
@@ -24,17 +24,19 @@ const ADVANCE_MS = 250;
 const ALL_BOXES = WIZARD_STEPS.flatMap((s) => s.boxes);
 
 export interface ModelWizard {
-  /** The model island's `onResult` hook: redraws every math box. */
+  /** The model island's `onResult` hook: redraws every math box and the Result list's "Go to step N" links. */
   onResult(result: ModelResult): void;
   /** Builds the wizard, at the step the page's link asks for, and wires the Start choices. */
-  mount(): void;
+  mount(tool: ModelTool): void;
 }
 
 export function modelWizard(root: HTMLElement): ModelWizard {
   const form = root.querySelector<HTMLFormElement>('form');
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
+  const blockerList = document.getElementById('blockers');
   const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   let wizard: Wizard | null = null;
+  let tool: ModelTool | null = null;
   /** The parameter set of the last result, and whether it is an adjusted mode: which boxes apply. */
   let active: { set: ParameterSet; adjusted: boolean } | null = null;
   /** A box to focus once the slide to its step ends. */
@@ -77,6 +79,11 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       if (step === undefined || step === 'start') continue;
       renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank), goToStep, focusBox);
     }
+    // The tool has just redrawn the Result list: a blocker that names a box gets a "Go to step N" link.
+    for (const name of blockerList?.querySelectorAll<HTMLElement>('li > code.blocker-name') ?? []) {
+      const target = blockerTarget(result.ctx, result.roots, name.textContent ?? '');
+      if (target !== null) name.parentElement?.insertAdjacentHTML('beforeend', ` ${gotoBoxButton(target.box, target.stepIndex + 1)}`);
+    }
   }
 
   /** Move on from Start once the reader can see which choice they picked. */
@@ -115,13 +122,17 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       card.setAttribute('aria-pressed', 'false');
       card.addEventListener('click', () => {
         for (const other of cards) other.setAttribute('aria-pressed', String(other === card));
-        const choice = card.dataset.start;
+        const choice = card.dataset.start === 'own' || card.dataset.start === 'district' ? card.dataset.start : 'example';
+        // Every card starts from a clean slate: a district loaded before leaves nothing behind.
+        const wasLoaded = tool?.resetDistrict() ?? false;
+        const values = startValues(choice, defaults, wasLoaded);
+        fill(values);
         if (choice === 'district') {
+          if (wasLoaded) changed();
           if (districtGroup) districtGroup.hidden = false;
           loadEntity?.focus();
           return;
         }
-        fill(startValues(choice === 'own' ? 'own' : 'example', defaults));
         if (choice === 'example' && modeSelect && modeSelect.value !== 'example') {
           // As if the reader picked it: the year's State figure fills in and the tool recomputes.
           modeSelect.value = 'example';
@@ -139,13 +150,18 @@ export function modelWizard(root: HTMLElement): ModelWizard {
     });
   }
 
-  function mount(): void {
+  function mount(modelTool: ModelTool): void {
+    tool = modelTool;
     wireStart();
     // A box with focus lights its chips in the math boxes.
     form?.addEventListener('focusin', (e) => {
       lightChips(root, e.target instanceof HTMLElement && e.target.id !== '' ? e.target.id : null);
     });
     form?.addEventListener('focusout', () => lightChips(root, null));
+    blockerList?.addEventListener('click', (e) => {
+      const box = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-goto-box]')?.dataset.gotoBox : undefined;
+      if (box !== undefined) focusBox(box);
+    });
     wizard = initWizard(root, {
       steps: WIZARD_STEPS,
       required: Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required])),

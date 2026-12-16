@@ -3,11 +3,11 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
+import { isUnfilledInput, STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
 import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
 import { exampleParameters } from '../model-tool.ts';
-import { blankBoxesLine, stepRows, type FormulaRow, type Term } from './formula.ts';
+import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
 import { LAW_NAME, LAW_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -550,6 +550,58 @@ describe('row status, ranges and estimates', () => {
   });
 });
 
+describe('blocker targets ("Go to step N")', () => {
+  const stepIndexOf = (id: StepKey): number => WIZARD_STEPS.findIndex((s) => s.id === id);
+
+  /** The label of the one input node fed by `slot`. */
+  function labelOfSlot(scenario: MatrixScenario, slot: string): string {
+    const found = [...nodesById(scenario).values()].filter((n) => n.op === 'input' && tagOf(scenario.ctx, n)?.slot === slot);
+    expect(found.length, slot).toBeGreaterThan(0);
+    return (found[0] as CalcNode).label;
+  }
+
+  it('sends every blocker that names a box to that box and its step, and nothing else anywhere', () => {
+    for (const name of ['every box blank', 'every box blank, adjusted', 'FY2027 file, every box blank', 'FY2025 file, every box blank']) {
+      const s = scenarioNamed(name);
+      const billed = s.result.rate.billedRate;
+      const unfilled = billed.blockers.filter(isUnfilledInput);
+      expect(unfilled.length, name).toBeGreaterThan(5);
+      for (const b of billed.blockers) {
+        const target = blockerTarget(s.ctx, s.roots, b.ref);
+        // A blank Act 84 box is a "cannot be had" input, not a missing one, but it still names its box.
+        const act84 = b.kind === 'not_computable' && b.ref.startsWith('Fiscal year 2025 Act 84 homestead rate decrease');
+        if (!isUnfilledInput(b) && !act84) {
+          expect(target, `${name}: ${b.kind} ${b.ref}`).toBeNull();
+          continue;
+        }
+        expect(target, `${name}: ${b.ref}`).not.toBeNull();
+        if (act84) expect(target).toEqual({ stepIndex: stepIndexOf('state_figure'), box: 'act84-decrease' });
+        const step = WIZARD_STEPS[target?.stepIndex ?? -1];
+        expect(step?.boxes, `${name}: ${b.ref}`).toContain(target?.box);
+        expect(EVERY_BOX_BLANK.has(target?.box as string), `${name}: ${b.ref} -> ${target?.box}`).toBe(true);
+      }
+      // The real years have the Act 84 transition, so the blank Act 84 box is on the list.
+      if (name.startsWith('FY')) expect(billed.blockers.some((b) => b.kind === 'not_computable'), name).toBe(true);
+    }
+  });
+
+  it('goes to the step that holds the box', () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'spending'))).toEqual({ stepIndex: stepIndexOf('spending_town'), box: 'spending' });
+    expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'adm.k5.earlier'))).toEqual({ stepIndex: stepIndexOf('students'), box: 'k5-1' });
+    expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'poverty_185.later'))).toEqual({ stepIndex: stepIndexOf('extra_weight'), box: 'econ' });
+    expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'act84_decrease'))).toEqual({ stepIndex: stepIndexOf('state_figure'), box: 'act84-decrease' });
+  });
+
+  it('gives no target for a ref that is not an input, or not in the tree', () => {
+    const s = scenarioNamed('FY2027 file');
+    const parameter = [...nodesById(s).values()].find((n) => n.op === 'parameter') as CalcNode;
+    expect(blockerTarget(s.ctx, s.roots, parameter.label)).toBeNull();
+    expect(blockerTarget(s.ctx, s.roots, parameter.parameters[0]?.key ?? '')).toBeNull();
+    expect(blockerTarget(s.ctx, s.roots, 'no such input')).toBeNull();
+  });
+});
+
 describe('law chip names', () => {
   /** Every law term on every step of every scenario, with the parameter key behind it. */
   function lawTerms(): { scenario: string; key: string | undefined; term: Extract<Term, { kind: 'law' }> }[] {
@@ -579,6 +631,19 @@ describe('law chip names', () => {
       expect(LAW_NAME[key as string], where).toBeDefined();
       expect(term.name, where).toBe(LAW_NAME[key as string]);
       expect(term.name, where).not.toBe(LAW_NAME_FALLBACK);
+    }
+  });
+
+  it('show a generic name, never the engine description, for a key with no plain name', () => {
+    const key = 'weights.poverty_185_fpl';
+    const saved = LAW_NAME[key] as string;
+    delete LAW_NAME[key];
+    try {
+      const law = rowKeyed(scenarioNamed('FY2027 file'), 'extra_weight', 'weights.poverty').terms.find((t) => t.kind === 'law');
+      expect(law?.name).toBe(LAW_NAME_FALLBACK);
+      expect(LAW_NAME_FALLBACK).toBe('a number from the law');
+    } finally {
+      LAW_NAME[key] = saved;
     }
   });
 

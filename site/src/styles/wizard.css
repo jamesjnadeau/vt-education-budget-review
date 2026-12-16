@@ -319,6 +319,25 @@
   cursor: pointer;
   color: var(--link);
 }
+.wizard-law {
+  margin-top: 0.25rem;
+}
+/* "Go to step N" on a Needs line and on the Result step's list of what is missing. */
+.wizard .wizard-goto {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wizard .wizard-goto:hover {
+  background: none;
+  color: var(--link-hover);
+}
 .wizard-legend {
   margin: 0.6rem 0 0;
   font-size: 0.78rem;

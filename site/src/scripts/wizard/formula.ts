@@ -53,6 +53,8 @@ export interface FormulaRow {
   hint: NodeHint | null;
   /** Why the result is missing, in plain words; null when there is a result. */
   needs: string | null;
+  /** The blank boxes `needs` names, in its order (empty when it gives the engine's reason instead). */
+  blankBoxes: string[];
   explanation: string;
 }
 
@@ -153,12 +155,17 @@ function midSentence(label: string): string {
 
 /**
  * The line naming blank boxes, in the order given: "A is blank", "A and b are
- * blank", "A, b and c are blank", "A, b, c and 4 more are blank".
+ * blank", "A, b and c are blank", "A, b, c and 4 more are blank". `decorate`
+ * turns each named label into what the line shows (the math box adds a "Go to
+ * step N" link to it); the boxes counted in "4 more" are not named.
  */
-export function blankBoxesLine(boxes: readonly string[]): string {
+export function blankBoxesLine(
+  boxes: readonly string[],
+  decorate: (label: string, box: string) => string = (label) => label,
+): string {
   const labels = boxes.map((box, i) => {
     const label = BOX_LABEL[box] ?? box;
-    return i === 0 ? label : midSentence(label);
+    return decorate(i === 0 ? label : midSentence(label), box);
   });
   if (labels.length === 1) return `${labels[0]} is blank`;
   const shown = labels.slice(0, 3);
@@ -169,13 +176,12 @@ export function blankBoxesLine(boxes: readonly string[]): string {
 }
 
 /**
- * Why a node has no value. A blank box is named only when the node rests on
- * an input from that box that is itself missing (a blank box the engine counts
- * as 0 blocks nothing), this step's boxes first, then in wizard order. When no
- * blank box explains it, the engine's own first reason shows.
+ * The blank boxes a missing node rests on: an input from that box that is
+ * itself missing (a blank box the engine counts as 0 blocks nothing), this
+ * step's boxes first, then in wizard order.
  */
-function needsFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): string | null {
-  if (n.value !== null) return null;
+function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): string[] {
+  if (n.value !== null) return [];
   const blank = new Set<string>();
   const seen = new Set<string>();
   const visit = (m: CalcNode): void => {
@@ -188,9 +194,41 @@ function needsFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Re
     for (const i of m.inputs) visit(i);
   };
   visit(n);
-  if (blank.size === 0) return n.blockers[0]?.detail ?? null;
   const rank = (box: string): number => (STEP_OF_BOX.get(box) === step ? 0 : BOX_ORDER.length) + BOX_ORDER.indexOf(box);
-  return blankBoxesLine([...blank].sort((a, b) => rank(a) - rank(b)));
+  return [...blank].sort((a, b) => rank(a) - rank(b));
+}
+
+/** Why a node has no value: the blank boxes it rests on, or, when none explains it, the engine's own first reason. */
+function needsFor(n: CalcNode, boxes: readonly string[]): string | null {
+  if (n.value !== null) return null;
+  return boxes.length > 0 ? blankBoxesLine(boxes) : (n.blockers[0]?.detail ?? null);
+}
+
+/** Where a blocker's box is: the 0-based wizard step and the box id. */
+export interface BlockerTarget {
+  stepIndex: number;
+  box: string;
+}
+
+/**
+ * The box a blocker names, through the slot map: the blocker is an input
+ * node's own (its ref is the node's label, or the label and a reason for an
+ * input that cannot be had, like the Act 84 decrease), and that node's tag
+ * says which box feeds it. Null for a blocker that names no input (a
+ * parameter, a sum), or inputs fed by different boxes, so a link never goes to
+ * the wrong box.
+ */
+export function blockerTarget(ctx: EngineContext, roots: readonly CalcNode[], ref: string): BlockerTarget | null {
+  const boxes = new Set<string>();
+  for (const n of inputsFirst(roots)) {
+    if (n.op !== 'input' || !(n.label === ref || n.blockers.some((b) => b.ref === ref))) continue;
+    const box = boxOf(tagOf(ctx, n));
+    boxes.add(box ?? '');
+  }
+  if (boxes.size !== 1) return null;
+  const box = [...boxes][0] as string;
+  const stepIndex = WIZARD_STEPS.findIndex((s) => s.boxes.includes(box));
+  return stepIndex < 0 ? null : { stepIndex, box };
 }
 
 /** The engine's sentence for the first estimate under a value that stands; null otherwise. */
@@ -223,6 +261,7 @@ export function stepRows(
     if (tag?.step !== step || !isComputed(n) || foldInto(ctx, n) !== null) continue;
     const operator = OPERATOR[n.op] ?? 'value';
     const estimateNote = estimateNoteOf(n);
+    const blank = blankBoxesUnder(ctx, n, step, blankBoxes);
     rows.push({
       nodeId: n.id,
       key: tag.key,
@@ -238,7 +277,8 @@ export function stepRows(
       estimateNote,
       badges: badges.get(n.id) ?? [],
       hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' ? tag.hint : null,
-      needs: needsFor(ctx, n, step, blankBoxes),
+      needs: needsFor(n, blank),
+      blankBoxes: blank,
       explanation: n.explanation,
     });
   }

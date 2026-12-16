@@ -14,8 +14,10 @@
 import type { StepKey } from '@vt-budget/model';
 
 import { STATUS_CLASS, STATUS_LABEL } from '../model-tool.ts';
-import type { FormulaRow, Term } from './formula.ts';
+import { blankBoxesLine, type FormulaRow, type Term } from './formula.ts';
 import { BOX_LABEL, WIZARD_STEPS } from './steps.ts';
+
+const STEP_OF_BOX = new Map(WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)));
 
 const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', carried: 'c carry', local: 'c' };
 
@@ -46,7 +48,7 @@ function esc(text: string): string {
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
 
-function stepNumber(step: StepKey): number {
+function stepNumber(step: StepKey | 'start'): number {
   return WIZARD_STEPS.findIndex((s) => s.id === step) + 1;
 }
 
@@ -61,27 +63,81 @@ function termMarkup(term: Term, row: FormulaRow, lit: string | null): string {
   const cls = chipClass(term) + (box !== null && box === lit ? ' lit' : '');
   let small = esc(term.name);
   let title: string | null = null;
+  let label = `${term.text} ${term.name}`;
   let attrs = '';
   if (box !== null) attrs = ` data-chip="${esc(box)}"`;
   if (term.kind === 'input' && box !== null) {
     title = `Your number in “${BOX_LABEL[box] ?? box}”. Click to go to the box.`;
+    label += `: go to the box “${BOX_LABEL[box] ?? box}”`;
   } else if (term.kind === 'law') {
-    title = `From the law: ${term.citation}`;
-    if (box !== null) title += `. Picked by the number of people per square mile you gave. Click to go to that box.`;
+    title = `From the law: ${citationText(term.citation)}`;
+    label += `, from the law: ${citationText(term.citation)}`;
+    if (box !== null) {
+      title += `. Picked by the number of people per square mile you gave. Click to go to that box.`;
+      label += `. Picked by the number of people per square mile you gave: go to that box`;
+    } else {
+      // A click opens the row's "In plain words", where the law line is.
+      attrs = ' data-law';
+      title += '. Click to see it under the math.';
+    }
   } else if (term.kind === 'carried') {
     const n = stepNumber(term.fromStep);
     attrs = ` data-goto="${esc(term.fromStep)}"`;
     title = `Worked out on step ${n}: ${WIZARD_STEPS[n - 1]?.title ?? ''}. Click to go back to it.`;
+    label += `, from step ${n}: go back to step ${n}`;
     small += ` · step ${n}`;
   }
   const inner = `${esc(term.text)}<small>${small}</small>`;
   const titled = title === null ? '' : ` title="${esc(title)}"`;
   const chip =
     attrs !== ''
-      ? `<button type="button" class="${cls}"${attrs}${titled}>${inner}</button>`
-      : `<span class="${cls}"${titled}>${inner}</span>`;
+      ? `<button type="button" class="${cls}"${attrs}${titled} aria-label="${esc(label)}">${inner}</button>`
+      : `<span class="${cls}">${inner}</span>`;
   const unverified = term.kind === 'law' && !term.verified ? ' <span class="tag unverified">not verified</span>' : '';
   return chip + unverified;
+}
+
+/**
+ * A citation as the page shows it, with a plain gloss for a Vermont statute:
+ * "16 V.S.A. § 4010(d)(2) (Vermont law, title 16, section 4010)".
+ */
+export function citationText(citation: string): string {
+  if (citation.trim() === '') return 'no citation on file';
+  // The example set's numbers are made up; its citation says so in test-fixture words.
+  if (citation.startsWith('SYNTHETIC TEST FIXTURE')) return 'the example, not Vermont law (a made-up number)';
+  const statute = /^(\d+) V\.S\.A\. § (\d+)/.exec(citation);
+  return statute ? `${citation} (Vermont law, title ${statute[1]}, section ${statute[2]})` : citation;
+}
+
+/** One "Law:" line per number from the law in the row, so its citation can be read without a mouse. */
+function lawLines(row: FormulaRow): string {
+  return row.terms
+    .map((t) =>
+      t.kind === 'law'
+        ? `<p class="wizard-law" tabindex="-1">Law: ${esc(t.name)} (${esc(t.text)}) comes from ${esc(citationText(t.citation))}` +
+          `${t.verified ? '' : ' (not verified yet)'}.</p>`
+        : '',
+    )
+    .join('');
+}
+
+/** The Needs line. A blank box on another step gets a "Go to step N" link after its name. */
+function needsMarkup(row: FormulaRow, step: StepKey): string {
+  if (row.needs === null) return '';
+  if (row.blankBoxes.length === 0) return `<p class="wizard-need">Needs: ${esc(row.needs)}</p>`;
+  const line = blankBoxesLine(row.blankBoxes, (label, box) => {
+    const at = STEP_OF_BOX.get(box);
+    if (at === undefined || at === step) return esc(label);
+    const n = stepNumber(at);
+    return `${esc(label)} (${gotoBoxButton(box, n)})`;
+  });
+  return `<p class="wizard-need">Needs: ${line}</p>`;
+}
+
+/** A "Go to step N" button that takes the reader to a box on step N. */
+export function gotoBoxButton(box: string, n: number): string {
+  const label = `Go to step ${n}, the box “${BOX_LABEL[box] ?? box}”`;
+  return `<button type="button" class="wizard-goto" data-goto-box="${esc(box)}" aria-label="${esc(label)}">Go to step ${n}</button>`;
 }
 
 function bodyMarkup(row: FormulaRow, lit: string | null): string {
@@ -98,14 +154,13 @@ function bodyMarkup(row: FormulaRow, lit: string | null): string {
   }
 }
 
-function rowMarkup(row: FormulaRow, lit: string | null, open: ReadonlySet<string>): string {
+function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: ReadonlySet<string>): string {
   const result = `<span class="c res${row.resultValue === null ? ' na' : ''}">${esc(row.resultText)}</span>`;
   const range = row.rangeText !== null ? ` <span class="wizard-range">range ${esc(row.rangeText)}</span>` : '';
   // A Needs line naming blank boxes is the plain reason; the engine's status for the same gap
   // ("not computable from public data", "blocked: figure not published") would contradict it.
-  const blankNamed = row.needs !== null && /\b(is|are) blank$/.test(row.needs);
   const status =
-    NO_STATUS_TAG.has(row.status) || blankNamed
+    NO_STATUS_TAG.has(row.status) || row.blankBoxes.length > 0
       ? ''
       : ` <span class="tag ${STATUS_CLASS[row.status]}">${esc(STATUS_LABEL[row.status])}</span>`;
   const estimate = row.estimated || row.status === 'estimated' ? ' <span class="tag estimated">estimate</span>' : '';
@@ -113,16 +168,19 @@ function rowMarkup(row: FormulaRow, lit: string | null, open: ReadonlySet<string
   const lines = [
     row.hint !== null && HINT_TEXT[row.hint] !== undefined ? `<p class="wizard-hint">${HINT_TEXT[row.hint]}</p>` : '',
     row.estimateNote !== null ? `<p class="wizard-estimate">${esc(row.estimateNote)}</p>` : '',
-    row.needs !== null ? `<p class="wizard-need">Needs: ${esc(row.needs)}</p>` : '',
+    needsMarkup(row, step),
   ].join('');
-  // A row with no value has its Needs line instead: the engine's explanation of a missing value
-  // calls a blank box "not published", which is wrong for a box the reader left empty.
-  const words =
-    row.resultValue === null
-      ? ''
-      : row.operator === 'value'
-      ? `<p class="wizard-explain">${esc(row.explanation)}</p>`
-      : `<details class="wizard-why"${open.has(row.key) ? ' open' : ''}><summary>In plain words</summary><p>${esc(row.explanation)}</p></details>`;
+  // A row with no value has its Needs line instead of the engine's explanation, which calls a
+  // blank box "not published" (wrong for a box the reader left empty). The law lines stay.
+  const explain = row.resultValue === null ? '' : `<p>${esc(row.explanation)}</p>`;
+  const law = lawLines(row);
+  let words = '';
+  if (row.operator === 'value') {
+    words = explain === '' ? '' : `<p class="wizard-explain">${esc(row.explanation)}</p>`;
+  } else if (explain !== '' || law !== '') {
+    const summary = explain !== '' ? 'In plain words' : 'From the law';
+    words = `<details class="wizard-why"${open.has(row.key) ? ' open' : ''}><summary>${summary}</summary>${explain}${law}</details>`;
+  }
   return (
     `<div class="wizard-row" data-row="${esc(row.key)}">` +
     `<p class="wizard-row-name">${esc(capital(row.name))}</p>` +
@@ -136,17 +194,17 @@ function rowMarkup(row: FormulaRow, lit: string | null, open: ReadonlySet<string
 const LEGEND =
   '<p class="wizard-legend"><span class="c in lit">yellow</span> lights up when you click its box · ' +
   '<span class="c law">dashed</span> a number from the law · ' +
-  '<span class="c carry">green</span> worked out on an earlier step (click it to go back)</p>';
+  '<span class="c carry">green</span> a worked-out number (click one from an earlier step to go back)</p>';
 
 /**
  * The whole math box for one step. `lit` is the id of the box that has focus
  * (its chips light up); `open` holds the row keys whose "In plain words" the
  * reader has opened, so a redraw keeps them open.
  */
-export function mathMarkup(rows: readonly FormulaRow[], lit: string | null, open: ReadonlySet<string>): string {
+export function mathMarkup(rows: readonly FormulaRow[], step: StepKey, lit: string | null, open: ReadonlySet<string>): string {
   const body =
     rows.length > 0
-      ? rows.map((r) => rowMarkup(r, lit, open)).join('')
+      ? rows.map((r) => rowMarkup(r, step, lit, open)).join('')
       : '<p class="wizard-math-empty">Nothing to work out on this step for the numbers you gave.</p>';
   return `<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>${body}${LEGEND}`;
 }
@@ -159,8 +217,9 @@ export function lightChips(root: ParentNode, box: string | null): void {
 /**
  * Draw a step's math box (`container` carries `data-math="<step>"`). A redraw
  * keeps the open explanations and the lit chips. A click on a carried chip
- * calls `onGoto` with its step; a click on a chip tied to a box calls
- * `onFocusBox` with the box id.
+ * calls `onGoto` with its step; a click on a chip tied to a box, or on a "Go
+ * to step N" link, calls `onFocusBox` with the box id; a click on a law chip
+ * opens the row's explanation and moves focus to the law line.
  */
 export function renderMath(
   container: HTMLElement,
@@ -175,7 +234,7 @@ export function renderMath(
   }
   const active = document.activeElement;
   const lit = active instanceof HTMLElement && active.id !== '' ? active.id : null;
-  container.innerHTML = mathMarkup(rows, lit, open);
+  container.innerHTML = mathMarkup(rows, container.dataset.math as StepKey, lit, open);
   container.onclick = (event) => {
     const target = event.target instanceof Element ? event.target : null;
     const goto = target?.closest<HTMLElement>('[data-goto]')?.dataset.goto;
@@ -183,7 +242,17 @@ export function renderMath(
       onGoto(goto as StepKey);
       return;
     }
-    const box = target?.closest<HTMLElement>('[data-chip]')?.dataset.chip;
-    if (box !== undefined) onFocusBox(box);
+    const law = target?.closest<HTMLElement>('[data-law]');
+    if (law) {
+      const row = law.closest<HTMLElement>('[data-row]');
+      const details = row?.querySelector('details');
+      if (details) details.open = true;
+      const index = [...(row?.querySelectorAll('[data-law], [data-chip].law') ?? [])].indexOf(law);
+      row?.querySelectorAll<HTMLElement>('.wizard-law')[index]?.focus();
+      return;
+    }
+    const box = target?.closest<HTMLElement>('[data-goto-box], [data-chip]');
+    const id = box?.dataset.gotoBox ?? box?.dataset.chip;
+    if (id !== undefined) onFocusBox(id);
   };
 }

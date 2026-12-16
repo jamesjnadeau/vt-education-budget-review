@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { StepKey } from '@vt-budget/model';
 
 import { stepRows, type FormulaRow, type Term } from './formula.ts';
-import { chipClass, mathMarkup } from './math-view.ts';
+import { chipClass, citationText, mathMarkup } from './math-view.ts';
 import { WIZARD_STEPS } from './steps.ts';
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -24,7 +24,7 @@ function markup(
   opts: { blank?: ReadonlySet<string>; lit?: string | null; open?: ReadonlySet<string> } = {},
 ): string {
   const s = scenarioNamed(name);
-  return mathMarkup(stepRows(s.ctx, s.roots, step, opts.blank ?? NONE), opts.lit ?? null, opts.open ?? NONE);
+  return mathMarkup(stepRows(s.ctx, s.roots, step, opts.blank ?? NONE), step, opts.lit ?? null, opts.open ?? NONE);
 }
 
 /** The markup of the one row whose node carries `key` (from its opening tag to the next row). */
@@ -120,14 +120,56 @@ describe('the math box markup', () => {
     const [goto] = tagsWith(rowMarkup(html, 'spend.per_pupil'), 'data-goto=');
     expect(goto).toMatch(/^<button type="button" class="c carry" data-goto="sparse_small"/);
     expect(goto).toContain('title="Worked out on step 4: Sparse areas and small schools. Click to go back to it."');
+    // Not title-only: the button's name says what it is and what it does.
+    expect(goto).toContain('aria-label="483.0 weighted students, from step 4: go back to step 4"');
     expect(rowMarkup(html, 'spend.per_pupil')).toContain('483.0<small>weighted students · step 4</small>');
   });
 
-  it('shows a law number in a dashed chip that cites the law and is not a button', () => {
+  it("names an input chip's box in its accessible name, with a space after the number", () => {
+    const [chip] = tagsWith(markup('worked example', 'students'), 'data-chip="prek-1"');
+    expect(chip).toContain('aria-label="10.0 pre-K, older year: go to the box “Pre-K count for the older year”"');
+  });
+
+  it('shows a law number in a dashed chip that a keyboard reaches, named with its citation', () => {
     const html = markup('FY2027 file', 'extra_weight');
     const row = rowMarkup(html, 'weights.poverty');
-    expect(row).toMatch(/<span class="c law" title="From the law: [^"]+">1\.03<small>/);
+    const [chip] = tagsWith(row, 'data-law');
+    expect(chip).toMatch(/^<button type="button" class="c law" data-law /);
+    expect(chip).toContain(
+      'aria-label="1.03 low-income weight, from the law: 16 V.S.A. § 4010(d)(2) (Vermont law, title 16, section 4010)"',
+    );
+    expect(row).toContain('1.03<small>low-income weight</small>');
     expect(row).not.toContain('not verified');
+  });
+
+  it('puts a Law line with the citation, as text, in the row for every law number', () => {
+    for (const name of ['FY2027 file', 'FY2025 file', 'example set', 'FY2027 file, every box blank']) {
+      const s = scenarioNamed(name);
+      for (const step of STEPS) {
+        const rows = stepRows(s.ctx, s.roots, step, name.includes('blank') ? EVERY_BOX_BLANK : NONE);
+        const html = mathMarkup(rows, step, null, NONE);
+        for (const row of rows) {
+          const laws = row.terms.filter((t): t is Extract<Term, { kind: 'law' }> => t.kind === 'law');
+          const markupOfRow = rowMarkup(html, row.key);
+          // One law chip a keyboard reaches (a button), and one Law line, for each law number.
+          expect(count(markupOfRow, 'class="wizard-law"'), `${name}: ${row.key}`).toBe(laws.length);
+          expect(tagsWith(markupOfRow, 'class="c law').filter((c) => c.startsWith('<button')), `${name}: ${row.key}`).toHaveLength(laws.length);
+          for (const law of laws) {
+            expect(markupOfRow, `${name}: ${row.key}`).toContain(`Law: ${law.name} (${law.text}) comes from ${citationText(law.citation)}`);
+          }
+          if (laws.length > 0) expect(markupOfRow, `${name}: ${row.key}`).toContain('<details class="wizard-why">');
+        }
+      }
+    }
+  });
+
+  it('glosses a Vermont statute citation in plain words', () => {
+    expect(citationText('16 V.S.A. § 4010(d)(1)(B)')).toBe('16 V.S.A. § 4010(d)(1)(B) (Vermont law, title 16, section 4010)');
+    expect(citationText('2024 Acts and Resolves No. 84, Sec. 3(c)')).toBe('2024 Acts and Resolves No. 84, Sec. 3(c)');
+    expect(citationText('')).toBe('no citation on file');
+    expect(citationText('SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law')).toBe(
+      'the example, not Vermont law (a made-up number)',
+    );
   });
 
   it('ties the sparsity weight from the law to the density box that picks it', () => {
@@ -150,13 +192,17 @@ describe('the math box markup', () => {
       for (const step of STEPS) {
         const s = scenarioNamed(name);
         const rows = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK);
-        const html = mathMarkup(rows, null, NONE);
+        const html = mathMarkup(rows, step, null, NONE);
         expect(count(html, 'class="c res na">—</span>'), `${name}: ${step}`).toBe(rows.length);
-        const needs = [...html.matchAll(/<p class="wizard-need">Needs: ([^<]*)<\/p>/g)].map((m) => m[1] as string);
+        // The Needs line's text, with its "Go to step N" links dropped.
+        const needs = [...html.matchAll(/<p class="wizard-need">Needs: (.*?)<\/p>/g)].map((m) =>
+          (m[1] as string).replace(/ \(<button [^>]*>Go to step \d<\/button>\)/g, ''),
+        );
         expect(needs, `${name}: ${step}`).toHaveLength(rows.length);
-        for (const line of needs) expect(line, `${name}: ${step}`).toMatch(/ (is|are) blank$/);
+        for (const line of needs) expect(line, `${name}: ${step}`).toMatch(/^[^<]* (is|are) blank$/);
         expect(html).not.toContain('not published');
         expect(html).not.toContain('In plain words'); // the engine's explanation of a gap says "not published"
+        for (const row of rows) expect(html).not.toContain(row.explanation);
         expect(html).not.toContain('blocked:');
         expect(html).not.toContain('class="tag'); // e.g. "not computable from public data" for a blank Act 84 box
       }
@@ -168,8 +214,33 @@ describe('the math box markup', () => {
     // A filled box stays filled: the scenario has a ratio, so no Needs line.
     expect(row).not.toContain('Needs:');
     const blank = scenarioNamed('every box blank');
-    const html = mathMarkup(stepRows(blank.ctx, blank.roots, 'spending_town', new Set(['spending'])), null, NONE);
+    const html = mathMarkup(stepRows(blank.ctx, blank.roots, 'spending_town', new Set(['spending'])), 'spending_town', null, NONE);
     expect(rowMarkup(html, 'spend.per_pupil')).toContain('<p class="wizard-need">Needs: Education spending is blank</p>');
+  });
+
+  it('adds a "Go to step N" link after a blank box that sits on another step, and only there', () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const rows = stepRows(s.ctx, s.roots, 'spending_town', EVERY_BOX_BLANK);
+    const row = rowMarkup(mathMarkup(rows, 'spending_town', null, NONE), 'spend.per_pupil');
+    // Spending sits on this step: no link. The pre-K count sits on step 2.
+    expect(row).toContain('Needs: Education spending, pre-K count for the older year (<button');
+    const links = tagsWith(row, 'data-goto-box=');
+    const shown = rows.find((r) => r.key === 'spend.per_pupil')?.blankBoxes.slice(1, 3) ?? [];
+    expect(shown).toEqual(['prek-1', 'k5-1']);
+    expect(links).toEqual([
+      '<button type="button" class="wizard-goto" data-goto-box="prek-1" aria-label="Go to step 2, the box “Pre-K count for the older year”">',
+      '<button type="button" class="wizard-goto" data-goto-box="k5-1" aria-label="Go to step 2, the box “K–5 count for the older year”">',
+    ]);
+    expect(row).toContain('>Go to step 2</button>), K–5 count for the older year');
+    // Every link on every step names a box on another step, and the step it says.
+    for (const step of STEPS) {
+      const html = mathMarkup(stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK), step, null, NONE);
+      for (const m of html.matchAll(/data-goto-box="([^"]+)" aria-label="[^"]*">Go to step (\d)</g)) {
+        const at = WIZARD_STEPS.findIndex((w) => w.boxes.includes(m[1] as string)) + 1;
+        expect(String(at), `${step}: ${m[1]}`).toBe(m[2]);
+        expect(WIZARD_STEPS[at - 1]?.id, `${step}: ${m[1]}`).not.toBe(step);
+      }
+    }
   });
 
   it('says a box left blank that counts as none is none, not a typed 0', () => {
@@ -186,7 +257,7 @@ describe('the math box markup', () => {
     const rows = stepRows(s.ctx, s.roots, 'extra_weight', NONE);
     const ranged = rows.find((r) => r.key === 'weights.grade.g912');
     expect(ranged?.rangeText).not.toBeNull();
-    const row = rowMarkup(mathMarkup(rows, null, NONE), 'weights.grade.g912');
+    const row = rowMarkup(mathMarkup(rows, 'extra_weight', null, NONE), 'weights.grade.g912');
     expect(row).toContain(`<span class="wizard-range">range ${ranged?.rangeText}</span>`);
     expect(row).toContain('<span class="tag contingent">contingent on legislation</span>');
   });
@@ -196,10 +267,10 @@ describe('the math box markup', () => {
     const rows = stepRows(s.ctx, s.roots, 'students', NONE);
     const estimated = rows.find((r) => r.key === 'students.band_mean.prek');
     expect(estimated?.estimated).toBe(true);
-    const row = rowMarkup(mathMarkup(rows, null, NONE), 'students.band_mean.prek');
+    const row = rowMarkup(mathMarkup(rows, 'students', null, NONE), 'students.band_mean.prek');
     expect(row).toContain('<span class="tag estimated">estimate</span>');
     expect(row).toContain(`<p class="wizard-estimate">${estimated?.estimateNote}</p>`);
-    expect(rowMarkup(mathMarkup(rows, null, NONE), 'students.band_mean.k5')).not.toContain('estimate');
+    expect(rowMarkup(mathMarkup(rows, 'students', null, NONE), 'students.band_mean.k5')).not.toContain('estimate');
   });
 
   it('says what a clamp or a rounding does', () => {
@@ -220,10 +291,10 @@ describe('the math box markup', () => {
     const s = scenarioNamed('worked example');
     const rows = stepRows(s.ctx, s.roots, 'students', NONE);
     const total = rows.find((r) => r.key === 'students.total');
-    const closed = mathMarkup(rows, null, NONE);
+    const closed = mathMarkup(rows, 'students', null, NONE);
     expect(rowMarkup(closed, 'students.total')).toContain('<details class="wizard-why"><summary>In plain words</summary>');
     expect(closed).not.toContain('<details class="wizard-why" open>');
-    const open = mathMarkup(rows, null, new Set(['students.total']));
+    const open = mathMarkup(rows, 'students', null, new Set(['students.total']));
     expect(count(open, '<details class="wizard-why" open>')).toBe(1);
     expect(rowMarkup(open, 'students.total')).toContain(`<details class="wizard-why" open><summary>In plain words</summary><p>${total?.explanation}</p>`);
   });
@@ -235,6 +306,8 @@ describe('the math box markup', () => {
     expect(html).toContain('<span class="c in lit">yellow</span>');
     expect(html).toContain('<span class="c law">dashed</span>');
     expect(html).toContain('<span class="c carry">green</span>');
+    // A row's own result is green too, so green is "worked out", not "from an earlier step".
+    expect(html).toContain('<span class="c carry">green</span> a worked-out number (click one from an earlier step to go back)');
   });
 
   it('shows the billed rate on the Result step', () => {
@@ -259,11 +332,12 @@ describe('the math box markup', () => {
     badges: [],
     hint: null,
     needs: null,
+    blankBoxes: [],
     explanation: 'Excess spending is paused this year, so "nothing" is added & the rate stands.',
   };
 
   it('draws a node with no formula as a labeled value with its explanation in view', () => {
-    const html = mathMarkup([valueRow], null, NONE);
+    const html = mathMarkup([valueRow], 'state_figure', null, NONE);
     const row = rowMarkup(html, 'state.excess');
     expect(row).toContain('<span class="c res">$0</span>');
     expect(row).not.toContain('class="op"');
@@ -272,12 +346,12 @@ describe('the math box markup', () => {
   });
 
   it('escapes every engine string', () => {
-    const html = mathMarkup([valueRow], null, NONE);
+    const html = mathMarkup([valueRow], 'state_figure', null, NONE);
     expect(html).toContain('Excess spending &lt;suspended&gt;');
     expect(html).not.toContain('<suspended>');
   });
 
   it('says so when a step has nothing to work out', () => {
-    expect(mathMarkup([], null, NONE)).toContain('Nothing to work out on this step for the numbers you gave.');
+    expect(mathMarkup([], 'sparse_small', null, NONE)).toContain('Nothing to work out on this step for the numbers you gave.');
   });
 });

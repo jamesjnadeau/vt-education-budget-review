@@ -76,6 +76,19 @@ describe('the count boxes', () => {
     // Boxes the page starts blank stay blank.
     expect(example).toMatchObject({ econ: '', el: '', density: '', cla: '' });
     expect(Object.keys(example)).toEqual([...COUNT_BOXES]);
+    // The same after a district was loaded: the made-up counts, not the district's.
+    expect(startValues('example', pageDefaults(), true)).toEqual(example);
+  });
+
+  it('"Type my own" after a district clears every count box too', () => {
+    expect(startValues('own', pageDefaults(), true)).toEqual(startValues('own', pageDefaults()));
+  });
+
+  it('"Load a district" leaves the boxes for the load, unless a district was loaded before', () => {
+    expect(startValues('district', pageDefaults())).toEqual({});
+    const after = startValues('district', pageDefaults(), true);
+    expect(Object.keys(after)).toEqual([...COUNT_BOXES]);
+    for (const id of COUNT_BOXES) expect(after[id], id).toBe('');
   });
 });
 

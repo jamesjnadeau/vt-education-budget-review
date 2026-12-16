@@ -53,7 +53,18 @@ export function blankBoxes(
   return new Set(ids.filter((id) => valueOf(id)?.trim() === '' && applies(id)));
 }
 
-/** The count boxes' values for a Start choice. `defaults` are the values the page starts with. */
-export function startValues(choice: 'example' | 'own', defaults: Readonly<Record<string, string>>): Record<string, string> {
-  return Object.fromEntries(COUNT_BOXES.map((id) => [id, choice === 'own' ? '' : (defaults[id] ?? '')]));
+/**
+ * The count boxes' values for a Start card, after the card has cleared any
+ * loaded district. `defaults` are the values the page starts with.
+ * "Use the example" puts those back; "Type my own" empties every count box;
+ * "Load a district" empties them only when a district was loaded before (its
+ * numbers must not stay behind), and otherwise leaves them for the load to fill.
+ */
+export function startValues(
+  choice: 'example' | 'own' | 'district',
+  defaults: Readonly<Record<string, string>>,
+  districtWasLoaded = false,
+): Record<string, string> {
+  if (choice === 'district' && !districtWasLoaded) return {};
+  return Object.fromEntries(COUNT_BOXES.map((id) => [id, choice === 'example' ? (defaults[id] ?? '') : '']));
 }

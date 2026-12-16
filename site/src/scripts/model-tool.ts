@@ -90,6 +90,7 @@ import {
 } from './share-link.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
+import { clearDistrictForm, DISTRICT_ONLY_BOXES } from './wizard/district-reset.ts';
 
 // resolved-adm.json (Task 5's output) is a build artifact under
 // site/src/generated/ -- gitignored and written by `npm run build:data`, which
@@ -715,13 +716,19 @@ export interface ModelResult {
   billed: CalcNode;
 }
 
+/** What the page can ask of the tool after it starts. */
+export interface ModelTool {
+  /** Forget any loaded district (picker, notes, suggestions, estimates). Returns whether one was loaded. */
+  resetDistrict(): boolean;
+}
+
 export function initModelTool(
   liveParameters: RawParameterSet[],
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
   aoeCounts: AoeCountsData | null = null,
   hooks: { onResult?: (r: ModelResult) => void } = {},
-): void {
+): ModelTool {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const walkthrough = document.getElementById('walkthrough');
   const blockers = document.getElementById('blockers');
@@ -735,7 +742,7 @@ export function initModelTool(
   const fy2026Total = document.getElementById('fy2026-total');
   const priorYearGroup = document.getElementById('prior-year-group');
 
-  if (!walkthrough || !blockers || !citations || !assumptions || !summary) return;
+  if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
 
   type PostHogProperties = Record<string, string | number | boolean>;
   // posthog is absent when analytics is not enabled for this build (or the
@@ -1324,6 +1331,20 @@ export function initModelTool(
   });
   loadYear?.addEventListener('change', applyAdmPrefill);
 
+  // A Start card starts from a clean slate: no district picked, none of its
+  // notes, suggestions or estimates left, and a later year change refills nothing.
+  const resetDistrict = (): boolean => {
+    const loaded = clearDistrictForm(document);
+    for (const id of [...admFieldIds, 'spending', ...DISTRICT_INPUT_IDS]) setSuggestion(id, undefined);
+    if (loaded) for (const id of DISTRICT_ONLY_BOXES) estimates.delete(id);
+    userEditedAdm.clear();
+    admPlan = { kind: 'none' };
+    districtPlans = null;
+    aoeWeightedAdm = { loaded: false, published: null };
+    refreshBlockedNote();
+    return loaded;
+  };
+
   document.getElementById('scenario-form')?.addEventListener('input', recompute);
   modeSelect?.addEventListener('change', () => {
     applyStatewidePrefill();
@@ -1393,4 +1414,5 @@ export function initModelTool(
 
   applyStatewidePrefill();
   recompute();
+  return { resetDistrict };
 }
