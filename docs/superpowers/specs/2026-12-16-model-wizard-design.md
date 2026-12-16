@@ -209,7 +209,7 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
 - Each grade band is `sum(mean, ruleAsZero)`, and the final total can be
   `sum(computed, ruleAsZero)` when the floor is off (`membership.ts`). `ruleAsZero` is a
   `parameter` node worth 0 with no inputs. Hint: `rule_check`. The renderer shows it as a small
-  badge ("rule checked, adds nothing"), not as an addend.
+  badge (plain names per parameter key, e.g. "averaging rule applied"), not as an addend.
 - `passthrough` and `screen` nodes (suspended excess spending, small-school screens) render as a
   labeled value with their explanation, not as a formula.
 - A test must show that every rendered formula either reproduces `node.value` from its terms or

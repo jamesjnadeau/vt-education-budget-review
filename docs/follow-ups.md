@@ -56,6 +56,18 @@ names for rule badges and the step 6 rows, the Result step's reading order, and 
 | The vitest run writes and pushes to temporary bare repos under `/tmp` (tool tests, already on main). | tools tests (`trackers-weekly-*`) | Move them under a repo-local scratch folder. |
 | The plain `check:seo` fails after a build without `SITE_URL`. | `site/scripts/check-seo.mjs` | Document it (done in the plan), or make the script say why. |
 
+### From the re-review of the final fix wave (`final-rereview.md`)
+
+- Print: rows can split across pages and headings can be stranded at a page bottom (`wizard.css`, print block): add `break-inside: avoid` on rows and `break-after: avoid` on headings.
+- Print: "Go to step N" links print, but no step numbers do; hide them in print.
+- Print: law lines print folded away; open the disclosures in print.
+- In FY2025 the State's figure box is still marked required and red (already on main), which now contradicts the step bar showing no blanks (`index.astro` required marker).
+- "spending as a share of the yield" reads oddly when the number is over 1 (`steps.ts` step 6 chip name).
+- The averaging badge says "two years" as fixed text, and the floor badge says "this year" in example mode (`steps.ts` RULE_NAME).
+- "In legal words" could be "In the law's terms", which is more exact (`math-view.ts` disclosure label). Optional.
+- `wizard.css:15` comment says "at most 80%", but the height is fixed at 80dvh.
+- Two comments still call FY2025 a hold-harmless year: `site/src/pages/model/index.astro:306` and `model/src/membership.ts:529` (the second is in the engine; comment only).
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
