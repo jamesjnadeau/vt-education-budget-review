@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/franklin-northeast
+fiscal_year: 2023
+artifacts:
+  - file: berkshire_annual_report_packet_22.pdf
+    source_url: https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/4341/Fnesu/6915c877-26d5-4e6b-ac6b-f885a7cbb3a0/berkshire_annual_report_packet_22.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 077e11d9bd92a03963c029a84e82fe970014b8c489636308ac626e95f1755f80
+    bytes: 2511108
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: annual_report
+    publisher: Franklin Northeast Supervisory Union (Berkshire packet)
+    title: Berkshire annual report packet 2022, with FNESU and Northern Mountain Valley UUSD FY23 general fund budgets
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "35-page annual report and warning packet for the Tuesday, March 1, 2022 meeting. Despite the Berkshire filename, it holds the FNESU FY23 General Fund Budget and the Northern Mountain Valley UUSD FY23 General Fund Budget, with AOE 'Prior Years Comparison' forms (FY2020 to FY2023). Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 077e11d9bd92. Re-fetched and re-hashed on 2026-12-16; the hash matches."

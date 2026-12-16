@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/milton
+fiscal_year: 2026
+artifacts:
+  - file: One_Page_Informational_Doc.pdf
+    source_url: https://files-backend.assets.thrillshare.com/documents/asset/uploaded_file/5447/Mtsd/db4de30f-0b4e-41b9-bd85-e80a68798149/One_Page_Informational_Doc.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 4bee192e7f5c48815c2a0d522244824d0795cc321bdb8f9a11f9d478d148a6b1
+    bytes: 11322705
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: board_presentation
+    publisher: Milton Town School District
+    title: FY26 Proposed Budget one-pager (informational document)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "Two-page informational document for the March 4, 2025 vote: general fund expenditures $39,291,625 proposed (+7.52%), education spending per pupil $13,761 (+3.27%), tax rate impact. PDF metadata title 'Bond Planning Document & One-Pager'; the file name is One_Page_Informational_Doc.pdf. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 4bee192e7f5c. Re-fetched and re-hashed on 2026-12-16; the hash matches."
