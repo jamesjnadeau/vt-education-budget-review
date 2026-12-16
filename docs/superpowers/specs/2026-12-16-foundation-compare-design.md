@@ -207,8 +207,7 @@ silently overwrite a signed key with a different quantity. The keys: `foundation
 (15,033, FY2025 dollars); `foundation_formula.categorical_base_amount` (6,800; kept so the old figure
 isn't lost; unused by the card); `foundation_formula.weights.*` (the § 4010(d) weights above);
 `foundation_formula.supplemental_cap_share` by fiscal year (10% for 2030–2034, from Sec. 81);
-`foundation_formula.phase_in.share` (0.80, 0.60, 0.40, 0.20, then 0; Secs. 80 and 82);
-`foundation_formula.statewide_rate_assumed` (today's base homestead rate as the starting point). The price series is not a parameter; it is data.
+`foundation_formula.phase_in.share` (0.80, 0.60, 0.40, 0.20, then 0; Secs. 80 and 82; one key per year, `.fy2030` to `.fy2033`; the cap share likewise `.fy2030` to `.fy2034`). The statewide rate to assume is **not** a parameter: it is a card box that starts at today's base homestead rate (an assumption cannot be verified as law). The price series is not a parameter; it is data.
 
 ### Engine: `model/src/foundation-payment.ts` (new)
 
@@ -278,14 +277,12 @@ does not.
 
 ### The card and the slider
 
-A block inside the Result panel, after the summary and before "Show the work" (the wizard plan's Task 7
-order is billed-rate row, summary, then the work). On `main` the Result panel is: the billed-rate math box first (left column, `data-math="result"`),
+A block inside the Result panel. On `main` the Result panel is: the billed-rate math box first (left column, `data-math="result"`),
 then `#summary`, `#blockers`, the share link, then "Show the work" (`#walkthrough`). The card goes
 **after the share-link row and before "Show the work"** in the right-hand column, so the blockers stay
 next to the summary. `ModelResult` is `{ ctx, roots, billed }`, and `model-page.ts`'s `onResult`
 calls `stepRows(ctx, roots, step, blank)` for every `[data-math]` container. So the card is a
-`data-math="compare"` container, and the foundation roots are **appended to `roots`** (`stepRows` keeps
-only nodes whose tag names the step, so they do not leak into the other six boxes). The card draws rows
+`data-math="compare"` container. The foundation result rides on `ModelResult.compare` (not in `roots`: five years of same-keyed nodes would repeat rows), and `onResult` draws the box from the selected year's roots (`stepRows` keeps only nodes whose tag names the step, so nothing leaks into the other six boxes). The card draws rows
 with the wizard's formula model (`stepRows`, `FormulaRow`) under one new `StepKey`, `compare`.
 `compare` goes last in `STEP_KEYS`, after `result`, and is **not** a `WIZARD_STEPS` entry. Tests that
 must change with it (all on `main` now): `model/src/tags.test.ts:96` (pins the six keys exactly),
