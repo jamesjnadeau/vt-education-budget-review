@@ -8,7 +8,7 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
-import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
+import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, RULE_NAME, RULE_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
 import { fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
 
 const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
@@ -196,7 +196,7 @@ describe('rule checks', () => {
     const sparse = rows(example, 'sparse_small');
     expect(sparse.map((r) => r.key)).not.toContain('sparse.weighted_total');
     const beforeFloor = rowKeyed(example, 'sparse_small', 'sparse.before_floor');
-    expect(beforeFloor.badges).toEqual(['rule checked, adds nothing (whether the hold harmless floor applies)']);
+    expect(beforeFloor.badges).toEqual(['rule checked: the floor on a big drop in students is off this year (adds nothing)']);
     // The folded node and the row it folds into carry the same number.
     expect(beforeFloor.resultValue).toBe(example.result.membership.total.value);
   });
@@ -206,7 +206,7 @@ describe('rule checks', () => {
     expect(students.filter((r) => r.key.startsWith('students.band.'))).toEqual([]);
     for (const band of ['prek', 'k5', 'g68', 'g912']) {
       const mean = rowKeyed(example, 'students', `students.band_mean.${band}`);
-      expect(mean.badges).toEqual(['rule checked, adds nothing (the averaging window)']);
+      expect(mean.badges).toEqual(['rule checked: the law averages two years of counts (adds nothing)']);
     }
     // The total still points at the folded band nodes themselves.
     const total = rowKeyed(example, 'students', 'students.total');
@@ -666,6 +666,46 @@ describe('blocker targets ("Go to step N")', () => {
     expect(blockerTarget(s.ctx, s.roots, parameter.label)).toBeNull();
     expect(blockerTarget(s.ctx, s.roots, parameter.parameters[0]?.key ?? '')).toBeNull();
     expect(blockerTarget(s.ctx, s.roots, 'no such input')).toBeNull();
+  });
+});
+
+describe('rule badges and step 6 names', () => {
+  it('give every rule badge in every scenario its plain name, never the engine description', () => {
+    let seen = 0;
+    for (const s of matrix) {
+      for (const step of STEP_KEYS) {
+        for (const row of rows(s, step)) {
+          for (const badge of row.badges) {
+            seen += 1;
+            const where = `${s.name}: ${row.key}`;
+            expect(Object.values(RULE_NAME).map((name) => `rule checked: ${name} (adds nothing)`), where).toContain(badge);
+            for (const bad of ['§', 'whether the', 'membership.', '_', 'hold harmless', 'window']) expect(badge, where).not.toContain(bad);
+          }
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(100);
+  });
+
+  it('show a generic rule name, never the engine description, for a key with no plain name', () => {
+    const key = 'membership.long_term_membership_years';
+    const saved = RULE_NAME[key] as string;
+    delete RULE_NAME[key];
+    try {
+      expect(rowKeyed(scenarioNamed('FY2027 file'), 'students', 'students.band_mean.k5').badges).toEqual([
+        `rule checked: ${RULE_NAME_FALLBACK} (adds nothing)`,
+      ]);
+    } finally {
+      RULE_NAME[key] = saved;
+    }
+  });
+
+  it('gloss the State figure step\'s harder names in a word or two', () => {
+    const s = scenarioNamed('FY2027 file');
+    const names = Object.fromEntries(rows(s, 'state_figure').map((r) => [r.key, r.name]));
+    expect(names['state.threshold']).toBe('excess spending line (spending above it is "excess")');
+    expect(names['state.vs_yield']).toBe('spending as a share of the yield');
+    expect(names['state.equalized']).toBe("equalized rate (before your town's appraisal ratio)");
   });
 });
 

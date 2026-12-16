@@ -19,7 +19,17 @@ import {
   type StepKey,
 } from '@vt-budget/model';
 
-import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, LAW_NAME, LAW_NAME_FALLBACK, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
+import {
+  BOX_FOR_KEY,
+  BOX_FOR_SLOT,
+  BOX_LABEL,
+  LAW_NAME,
+  LAW_NAME_FALLBACK,
+  RULE_NAME,
+  RULE_NAME_FALLBACK,
+  SHORT_NAME,
+  WIZARD_STEPS,
+} from './steps.ts';
 
 export type Term =
   /** A number the reader typed (or left blank). */
@@ -109,7 +119,8 @@ function lawNameOf(n: CalcNode): string {
 }
 
 function ruleBadge(rule: CalcNode): string {
-  return `rule checked, adds nothing (${rule.label.replace(/ \(applied as a rule[^)]*\)$/, '')})`;
+  const key = rule.parameters[0]?.key;
+  return `rule checked: ${(key !== undefined ? RULE_NAME[key] : undefined) ?? RULE_NAME_FALLBACK} (adds nothing)`;
 }
 
 /** Each node once, every node after the nodes it rests on. */

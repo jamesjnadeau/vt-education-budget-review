@@ -210,7 +210,7 @@ describe('the math box markup', () => {
         expect(needs, `${name}: ${step}`).toHaveLength(rows.length);
         for (const line of needs) expect(line, `${name}: ${step}`).toMatch(/^[^<]* (is|are) blank$/);
         expect(html).not.toContain('not published');
-        expect(html).not.toContain('In plain words'); // the engine's explanation of a gap says "not published"
+        expect(html).not.toContain('In legal words'); // the engine's explanation of a gap says "not published"
         for (const row of rows) expect(html).not.toContain(row.explanation);
         expect(html).not.toContain('blocked:');
         expect(html).not.toContain('class="tag'); // e.g. "not computable from public data" for a blank Act 84 box
@@ -293,19 +293,21 @@ describe('the math box markup', () => {
 
   it('shows a rule check as a badge, not as an addend', () => {
     const row = rowMarkup(markup('worked example', 'students'), 'students.band_mean.k5');
-    expect(row).toContain('<span class="badge">✓ rule checked, adds nothing (the averaging window)</span>');
+    expect(row).toContain('<span class="badge">✓ rule checked: the law averages two years of counts (adds nothing)</span>');
   });
 
-  it('folds the plain-words explanation away, and keeps open the ones the reader opened', () => {
+  it('folds the engine wording away under an honest name, and keeps open the ones the reader opened', () => {
+    // The engine's explanation is legal wording: no math box anywhere calls it plain.
+    for (const s of matrix) for (const step of STEPS) expect(markup(s.name, step), `${s.name}: ${step}`).not.toContain('In plain words');
     const s = scenarioNamed('worked example');
     const rows = stepRows(s.ctx, s.roots, 'students', NONE);
     const total = rows.find((r) => r.key === 'students.total');
     const closed = mathMarkup(rows, 'students', null, NONE);
-    expect(rowMarkup(closed, 'students.total')).toContain('<details class="wizard-why"><summary>In plain words</summary>');
+    expect(rowMarkup(closed, 'students.total')).toContain('<details class="wizard-why"><summary>In legal words</summary>');
     expect(closed).not.toContain('<details class="wizard-why" open>');
     const open = mathMarkup(rows, 'students', null, new Set(['students.total']));
     expect(count(open, '<details class="wizard-why" open>')).toBe(1);
-    expect(rowMarkup(open, 'students.total')).toContain(`<details class="wizard-why" open><summary>In plain words</summary><p>${total?.explanation}</p>`);
+    expect(rowMarkup(open, 'students.total')).toContain(`<details class="wizard-why" open><summary>In legal words</summary><p>${total?.explanation}</p>`);
   });
 
   it('puts the legend for yellow, dashed and green under the rows, once', () => {

@@ -223,7 +223,7 @@ export const SHORT_NAME: Record<string, string> = {
   'spend.cla_ratio': 'appraisal ratio ÷ State adjustment',
 
   'state.average': 'State average per student',
-  'state.threshold': 'excess spending line',
+  'state.threshold': 'excess spending line (spending above it is "excess")',
   'state.capital_reserve': 'old capital reserve draws',
   'state.capital_reserve_counted': 'capital reserve counted (150%)',
   'state.bond': 'old bond payments',
@@ -232,9 +232,9 @@ export const SHORT_NAME: Record<string, string> = {
   'state.compared': 'spending compared to the line',
   'state.excess': 'excess spending',
   'state.plus_excess': 'spending plus excess',
-  'state.vs_yield': 'spending vs. the yield',
+  'state.vs_yield': 'spending as a share of the yield',
   'state.adjustment': 'spending adjustment',
-  'state.equalized': 'equalized rate',
+  'state.equalized': "equalized rate (before your town's appraisal ratio)",
   'state.act84_input': '2025 Act 84 decrease',
   'state.act84_phased': "this year's share of the Act 84 decrease",
   'state.act84_decrease': 'Act 84 decrease',
@@ -275,6 +275,21 @@ export const LAW_NAME: Record<string, string> = {
 
 /** What a law chip says when its key has no plain name. Tests hold that this never shows. */
 export const LAW_NAME_FALLBACK = 'a number from the law';
+
+/**
+ * Plain names for the rules the math checks but that add nothing, by
+ * parameter key. They show as a badge: "rule checked: <name> (adds nothing)".
+ * The engine's own label is the parameter's legal description, so a badge
+ * never shows it. The floor badge shows only in a year the floor is off (when
+ * it is on, the floor is its own row), so "off this year" is always true.
+ */
+export const RULE_NAME: Record<string, string> = {
+  'membership.long_term_membership_years': 'the law averages two years of counts',
+  'membership.hold_harmless_applies': 'the floor on a big drop in students is off this year',
+};
+
+/** What a rule badge says when its key has no plain name. Tests hold that this never shows. */
+export const RULE_NAME_FALLBACK = 'a rule from the law';
 
 /**
  * A plain sentence for a law number whose short name needs one, shown after

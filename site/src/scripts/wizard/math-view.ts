@@ -76,7 +76,7 @@ function termMarkup(term: Term, row: FormulaRow, lit: string | null): string {
       title += `. Picked by the number of people per square mile you gave. Click to go to that box.`;
       label += `. Picked by the number of people per square mile you gave: go to that box`;
     } else {
-      // A click opens the row's "In plain words", where the law line is.
+      // A click opens the row's "In legal words", where the law line is.
       attrs = ' data-law';
       title += '. Click to see it under the math.';
     }
@@ -178,7 +178,8 @@ function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: Rea
   if (row.operator === 'value') {
     words = explain === '' ? '' : `<p class="wizard-explain">${esc(row.explanation)}</p>`;
   } else if (explain !== '' || law !== '') {
-    const summary = explain !== '' ? 'In plain words' : 'From the law';
+    // The engine's explanation is legal wording, so the summary says so (the plain lines sit above it).
+    const summary = explain !== '' ? 'In legal words' : 'From the law';
     words = `<details class="wizard-why"${open.has(row.key) ? ' open' : ''}><summary>${summary}</summary>${explain}${law}</details>`;
   }
   return (
@@ -198,7 +199,7 @@ const LEGEND =
 
 /**
  * The whole math box for one step. `lit` is the id of the box that has focus
- * (its chips light up); `open` holds the row keys whose "In plain words" the
+ * (its chips light up); `open` holds the row keys whose "In legal words" the
  * reader has opened, so a redraw keeps them open.
  */
 export function mathMarkup(rows: readonly FormulaRow[], step: StepKey, lit: string | null, open: ReadonlySet<string>): string {
