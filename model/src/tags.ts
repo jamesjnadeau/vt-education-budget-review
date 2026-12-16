@@ -1,0 +1,73 @@
+/**
+ * Node tags: a side-table on the engine context that says which wizard step
+ * a calculation node belongs to, and under what key and input slot.
+ *
+ * Tags never touch a node. A node keeps its id, label, value and explanation;
+ * the table maps `node.id` to a tag, and each context has its own table.
+ */
+
+import type { CalcNode, EngineContext } from './types.ts';
+
+export type StepKey = 'students' | 'extra_weight' | 'sparse_small' | 'spending_town' | 'state_figure' | 'result';
+
+export const STEP_KEYS: readonly StepKey[] = [
+  'students',
+  'extra_weight',
+  'sparse_small',
+  'spending_town',
+  'state_figure',
+  'result',
+];
+
+export type NodeHint = 'clamped_at_0' | 'rounded' | 'rule_check';
+
+type AdmGroup = 'prek' | 'k5' | 'g68' | 'g912';
+type Period = 'earlier' | 'later';
+
+/** The form box a tagged input node stands for. */
+export type Slot =
+  | `adm.${AdmGroup}.${Period}`
+  | 'state_placed'
+  | `poverty_185.${Period}`
+  | `english_learners.${Period}`
+  | 'density'
+  | 'small_school_enrollment'
+  | 'prior_year_membership'
+  | 'spending'
+  | 'cla'
+  | 'statewide_average'
+  | 'capital_reserve'
+  | 'bond_exclusion'
+  | 'act84_decrease';
+
+export interface NodeTag {
+  readonly step: StepKey;
+  readonly key: string;
+  readonly slot?: Slot | null;
+  readonly hint?: NodeHint;
+}
+
+function sameTag(a: NodeTag, b: NodeTag): boolean {
+  return a.step === b.step && a.key === b.key && (a.slot ?? null) === (b.slot ?? null) && a.hint === b.hint;
+}
+
+/**
+ * Records `t` for `node` and returns the same node. Tagging again with an
+ * identical tag does nothing; a different tag throws, because one node
+ * belongs in one place.
+ */
+export function tag<T extends CalcNode>(ctx: EngineContext, node: T, t: NodeTag): T {
+  const existing = ctx.tags.get(node.id);
+  if (existing === undefined) {
+    ctx.tags.set(node.id, t);
+  } else if (!sameTag(existing, t)) {
+    throw new Error(
+      `node ${node.id} is already tagged ${existing.step}/${existing.key}; refusing to retag it ${t.step}/${t.key}`,
+    );
+  }
+  return node;
+}
+
+export function tagOf(ctx: EngineContext, node: CalcNode): NodeTag | undefined {
+  return ctx.tags.get(node.id);
+}

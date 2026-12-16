@@ -9,6 +9,8 @@
  * the arithmetic must never be able to drift apart.
  */
 
+import type { NodeTag } from './tags.ts';
+
 export type Unit =
   | 'usd'
   | 'usd_per_pupil'
@@ -193,4 +195,6 @@ export interface EngineContext {
   readonly parameters: ParameterSet;
   /** Monotonic counter backing node ids; ids are stable for a given traversal order. */
   nextId: () => string;
+  /** Wizard tags by node id. A side-table only: nodes themselves are never altered. */
+  readonly tags: Map<string, NodeTag>;
 }

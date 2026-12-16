@@ -32,6 +32,7 @@ export function createContext(parameters: ParameterSet): EngineContext {
   return {
     parameters,
     nextId: () => `n${++n}`,
+    tags: new Map(),
   };
 }
 
