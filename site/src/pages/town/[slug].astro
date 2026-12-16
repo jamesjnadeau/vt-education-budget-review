@@ -7,6 +7,7 @@ import registry from '../../generated/registry.json';
 import subgroups from '../../generated/adm-subgroups.json';
 import { isOutOfState, slugTail, titleCase } from '../../lib/display';
 import { ROWS, bound, count, type TownYear, type Year } from '../../lib/residents';
+import { journeyFor } from '../../lib/journey-data.ts';
 
 interface Entity {
   slug: string;
@@ -40,9 +41,17 @@ const entities = registry.entities as Entity[];
 
 const su = entities.find((e) => e.slug === town.supervisory_union) ?? null;
 const district = entities.find((e) => e.slug === town.operated_by) ?? null;
-const siblings = entities.filter(
-  (e) => e.type === 'town' && !isOutOfState(e) && e.operated_by === town.operated_by && e.slug !== town.slug,
-);
+// A town with no district on file shares a budget with no one; matching on null would list every
+// other town without a district as its "sibling".
+const siblings =
+  town.operated_by === null
+    ? []
+    : entities.filter(
+        (e) => e.type === 'town' && !isOutOfState(e) && e.operated_by === town.operated_by && e.slug !== town.slug,
+      );
+// Closed records (Underhill ID, closed 2015) have no journey page, so the link would be dead.
+const tail = town.slug.split('/')[1] ?? '';
+const hasJourney = Object.values(journeyFor(DEFAULT_YEAR).towns).some((p) => p.slug === tail);
 
 // --- Students who live here ------------------------------------------------
 // Town-of-residence ADM from the AOE records-request extract, with the small
@@ -243,5 +252,9 @@ const unusableYears = shownYears.filter((y) => y.not_published.length > 0);
       </>
     )
   }
-  <p class="journey-cta"><a href={`${base}${myHref(DEFAULT_YEAR, 'town', town.slug.split('/')[1] ?? '')}`}>See this town in your journey →</a></p>
+  {
+    hasJourney && (
+      <p class="journey-cta"><a href={`${base}${myHref(DEFAULT_YEAR, 'town', town.slug.split('/')[1] ?? '')}`}>See this town in your journey →</a></p>
+    )
+  }
 </Base>
