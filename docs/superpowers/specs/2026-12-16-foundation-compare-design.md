@@ -3,8 +3,9 @@
 Status: **draft for the owner's approval, 2026-12-16** (revised after the builder check and the
 owner's answers). Nothing is built. A few readings of the law are flagged for the owner's say
 (see "Still open").
-Builds on `docs/superpowers/specs/2026-12-16-model-wizard-design.md` and its plan (the wizard is
-partly built on `feat/model-wizard`; this branch is stacked on it).
+Builds on `docs/superpowers/specs/2026-12-16-model-wizard-design.md` and its plan. The wizard
+shipped (PR #137, squash-merged as `1859219` on `main`). This branch was rebased onto that commit
+and **reviewed against it on 2026-12-16**; section "Checked against main" lists what that changed.
 
 Sign-off worksheet for the values and readings this design rests on: `docs/foundation-signoff-worksheet.md`.
 
@@ -198,11 +199,16 @@ superseded in `docs/parameter-verification.md` (which still describes the old ba
 delete them is the builder's call, and deleting countersigned keys needs the owner's say.
 
 Keys, all `contingent: true`, each with a citation to the snapshot or Act 170 section it was read
-from: `foundation.base_amount` (15,033, FY2025 dollars); `foundation.categorical_base_amount`
-(6,800; kept so the old figure isn't lost; unused by the card); the § 4010(d) weights above;
-`foundation.supplemental_cap_share` by fiscal year (10% for 2030–2034, from Sec. 81); the phase-in
-shares (0.80, 0.60, 0.40, 0.20, then 0; Secs. 80 and 82); `foundation.statewide_rate_assumed` (today's
-base homestead rate as the starting point). The price series is not a parameter; it is data.
+from. **They use a new prefix, `foundation_formula.`, not `foundation.`.** `foundation.base_amount`
+and `foundation.statewide_homestead_rate` already exist, signed, in `fy2027.yaml` and as synthetic
+values in `model/src/testing/synthetic.ts`, and the stub `model/src/foundation.ts` reads them by
+those names. The page merges the new file into a copy of the active set, so a reused name would
+silently overwrite a signed key with a different quantity. The keys: `foundation_formula.base_amount`
+(15,033, FY2025 dollars); `foundation_formula.categorical_base_amount` (6,800; kept so the old figure
+isn't lost; unused by the card); `foundation_formula.weights.*` (the § 4010(d) weights above);
+`foundation_formula.supplemental_cap_share` by fiscal year (10% for 2030–2034, from Sec. 81);
+`foundation_formula.phase_in.share` (0.80, 0.60, 0.40, 0.20, then 0; Secs. 80 and 82);
+`foundation_formula.statewide_rate_assumed` (today's base homestead rate as the starting point). The price series is not a parameter; it is data.
 
 ### Engine: `model/src/foundation-payment.ts` (new)
 
@@ -273,11 +279,20 @@ does not.
 ### The card and the slider
 
 A block inside the Result panel, after the summary and before "Show the work" (the wizard plan's Task 7
-order is billed-rate row, summary, then the work). The foundation roots are added to `ModelResult`
-(or passed as a second roots list) so `stepRows('compare')` can find them. It draws rows with the wizard's formula model
-(`stepRows`, `FormulaRow`) under one new `StepKey`, `compare`. `compare` goes last in `STEP_KEYS`, is
-**not** one of the seven `WIZARD_STEPS` entries, and the two tests that pin the six keys
-(`model/src/tags.test.ts` and wizard Task 4's `steps.test.ts` plan) are updated.
+order is billed-rate row, summary, then the work). On `main` the Result panel is: the billed-rate math box first (left column, `data-math="result"`),
+then `#summary`, `#blockers`, the share link, then "Show the work" (`#walkthrough`). The card goes
+**after the share-link row and before "Show the work"** in the right-hand column, so the blockers stay
+next to the summary. `ModelResult` is `{ ctx, roots, billed }`, and `model-page.ts`'s `onResult`
+calls `stepRows(ctx, roots, step, blank)` for every `[data-math]` container. So the card is a
+`data-math="compare"` container, and the foundation roots are **appended to `roots`** (`stepRows` keeps
+only nodes whose tag names the step, so they do not leak into the other six boxes). The card draws rows
+with the wizard's formula model (`stepRows`, `FormulaRow`) under one new `StepKey`, `compare`.
+`compare` goes last in `STEP_KEYS`, after `result`, and is **not** a `WIZARD_STEPS` entry. Tests that
+must change with it (all on `main` now): `model/src/tags.test.ts:96` (pins the six keys exactly),
+`site/src/scripts/wizard/steps.test.ts:62` (asserts `WIZARD_STEPS` ids equal `['start', ...STEP_KEYS]`;
+change it to drop `compare`), the `STEP_KEYS` loops in `formula.test.ts` (the carried-number order
+check at lines 428–445 holds, since `compare` is last), and the expected-tags table and tree matrix in
+`tag-coverage.test.ts` / `tree-matrix.ts` (add a foundation scenario with its expected keys).
 
 The slider is a native `<input type="range">`, five stops: 2030, 2031, 2032, 2033, 2034, labeled in plain
 words ("Year 1 of 4 of the move to the new formula" … "The move is done"), keyboard-usable, with a text
@@ -363,6 +378,48 @@ not change the year picker's current-law FY2027 label (it counts only the main f
 - The engine module and a pure `foundationRows(ctx, inputs)` sit in files with no import from
   `wizard/shell.ts`; a later page passes its own boxes.
 
+## Checked against main (2026-12-16, `1859219`)
+
+The design was written while the wizard was half built. After PR #137 merged, each claim was re-read
+against `main`.
+
+**Held (checked in the code):**
+- `model/src/foundation.ts` is still an unused stub; only `index.ts` re-exports it and
+  `foundation.test.ts` calls it.
+- `billedHomesteadRate` (`tax.ts:335`) divides by the CLA ÷ statewide adjustment and tags that
+  divisor `spend.cla_ratio`. The foundation rows can carry that node as a "carried" term.
+- `MAIN_FORMULA_FILE = /fy\d{4}\.yaml$/` (`model-tool.ts:163`) keeps `fy2030-foundation.yaml` out of
+  the year picker, as `fy2030-small-sparse.yaml` already is.
+- `node.ts` still sets `range: null` on inputs and has `InputEstimate.lowerLimit`.
+- The form still has 27 ids (`steps.test.ts:70`), so a box outside the `<form>` keeps that test true.
+- `STEP_KEYS` is six keys, with `result` last; `WIZARD_STEPS` is `start` plus those six.
+
+**Changed or missing from the first draft:**
+1. **Key names collided.** The new parameters were named `foundation.*`, the same names the signed
+   keys, the synthetic example set and the stub use. Now `foundation_formula.*` (see "Parameters").
+2. **More tests pin the step keys than I listed:** `tags.test.ts:96`, `steps.test.ts:62`, the
+   `STEP_KEYS` loops in `formula.test.ts`, and the expected-tags table in `tag-coverage.test.ts`
+   (which only sees nodes reachable from the tree matrix, so the foundation needs its own scenario).
+3. **A parameter-name test covers every file in `model/parameters/`.** `formula.test.ts:766–783`
+   requires every key in every parameter file to be either a chip name in `LAW_NAME`
+   (`wizard/steps.ts`) or on its `NEVER_A_TERM` list. Every `foundation_formula.*` key the card
+   shows as a law term needs a plain name (at most 45 characters, sentence case; the test checks
+   this); keys the card never shows go on the exempt list. The old `foundation.*` keys are already
+   exempt.
+4. **The row model has no "smaller of" and no data term.** `OPERATOR` in `formula.ts` maps `max` to
+   "larger" but has no `min`; `Term` has four kinds (input, law, carried, local). The design already
+   adds both; the files to change are `wizard/formula.ts` and the chip drawing in `math-view.ts`.
+5. **Result panel layout.** Two columns: the billed-rate math box on the left; the summary, blockers
+   and share link on the right. The card's place is now stated exactly (above).
+6. **Cost per keystroke.** `docs/follow-ups.md` already lists that every keystroke redraws all six math
+   boxes (median 7.6 ms, p90 46 ms, dev build). A seventh box and five year rows add to that, so the
+   card is drawn from one engine evaluation per input change, not one per slider stop, and measured.
+7. **A wizard follow-up the card must not repeat.** `model-tool.ts:885`'s early return skips
+   `onResult`, so math boxes keep the last year's rows. The card must clear on that path.
+8. The old "wizard Task 4" and "Task 7" references are gone; the wizard is built.
+
+Not checked: the built site in a browser, or the full test run. This is a design review.
+
 ## Success tests (the designer's proposal)
 
 1. For the example inputs the card's numbers equal a hand calculation in the test (like the wizard
@@ -406,8 +463,8 @@ desktop and phone width (keyboard use, no sideways scroll). The DOM has no autom
   for it) and a "smaller of" operator and a `data` term kind (a price-series value with its source and
   "as of" quarter) in the wizard's formula model, which has neither.
 - Hold-harmless left out (it needs the prior year's weighted membership under the new weights).
-- Phase 1 engine, series and import can be built before the wizard's Result panel exists; the card
-  and slider wait for wizard Task 7.
+- The wizard is on `main`, so phase 1 can be built whole: engine, series, import, then the card and
+  slider.
 
 ## Still open (my defaults stand unless the owner says otherwise)
 

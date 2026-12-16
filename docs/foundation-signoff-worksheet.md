@@ -1,6 +1,6 @@
 # Foundation formula: sign-off worksheet
 
-Prepared 2026-12-16 for James Nadeau. **Status: DRAFT. Nothing here is signed.**
+Prepared 2026-12-16 for James Nadeau. **Status: DRAFT. Nothing here is signed.** Checked against `main` at `1859219` (wizard merged) on 2026-12-16.
 
 No parameter file has been written yet. The design (`docs/superpowers/specs/2026-12-16-foundation-compare-design.md`) is waiting for your approval, and everything below is what I would put in a new `model/parameters/fy2030-foundation.yaml`. A tick in this file means you read the quoted text. I will not write your name into any YAML until you tell me you have countersigned, and then only on the entries you ticked.
 
@@ -68,7 +68,9 @@ Sec. 18 goes on to list the conditions (page 51 of the PDF): the General Assembl
 
 `model/parameters/fy2027.yaml` line 586. Its quote is the pre-2029 § 4011(b), and the note says no point value is asserted. For the foundation payment that is the wrong section and the wrong figure.
 
-**Replacement** (sections 3.1 and 3.2): `foundation.base_amount` = 15033 from § 4001(16), and the $6,800 moves to `foundation.categorical_base_amount` so the old figure is not lost.
+**Why a new prefix.** The new keys use `foundation_formula.` so they never share a name with the signed `foundation.*` keys, the synthetic example set or the stub that reads them. The page merges parameter files, and a shared name would overwrite a signed key with a different quantity.
+
+**Replacement** (sections 3.1 and 3.2): `foundation_formula.base_amount` = 15033 from § 4001(16), and the $6,800 goes in a new key, `foundation_formula.categorical_base_amount`, so the old figure is not lost.
 
 - [ ] **I agree: leave the signed entry alone and build the card on the new keys in `fy2030-foundation.yaml`.** (The old entry then stays in `fy2027.yaml`, marked superseded in `docs/parameter-verification.md`. Nothing reads it but the unused `foundation.ts` stub.)
 - [ ] **Or: replace the signed entry in place.** This drops your 2026-08-01 signature on it, and the old value and signer go in a `structural_note`.
@@ -82,7 +84,7 @@ Sec. 18 goes on to list the conditions (page 51 of the PDF): the General Assembl
 
 Proposed keys for `model/parameters/fy2030-foundation.yaml`. Each is `contingent: true`. "Phase 1" means the compare card uses it; the rest are listed so the file is complete and nothing is silently left out.
 
-### 3.1 `foundation.base_amount` = 15033 (usd_per_pupil, FY2025 dollars) — phase 1
+### 3.1 `foundation_formula.base_amount` = 15033 (usd_per_pupil, FY2025 dollars) — phase 1
 
 - [ ] **$15,033 per pupil, adjusted from FY2025 by the NIPA deflator, rounded up.** § 4001(16):
 
@@ -102,7 +104,7 @@ Proposed keys for `model/parameters/fy2030-foundation.yaml`. Each is `contingent
 
 The engine's price series restates the $15,033 to today's dollars (section 5), so the stored value is the statutory FY2025 figure.
 
-### 3.2 `foundation.categorical_base_amount` = 6800 — not used by the card
+### 3.2 `foundation_formula.categorical_base_amount` = 6800 — not used by the card
 
 - [ ] **$6,800, adjusted for inflation, is the categorical base.** § 4011(b) and the § 4001(13) definition:
 
@@ -118,31 +120,31 @@ The engine's price series restates the $15,033 to today's dollars (section 5), s
 
 The card uses the prekindergarten weight, the poverty weight and the **lowest** English-learner weight (0.12). The rest are for the later mode. The page asks for no EL levels, newcomer or disability counts.
 
-- [ ] **`foundation.weights.prekindergarten` = −0.54** (phase 1)
+- [ ] **`foundation_formula.weights.prekindergarten` = −0.54** (phase 1)
 
 > (1) Prekindergarten weight. Each pupil included in long-term membership who is enrolled in prekindergarten shall receive an additional weighting amount of negative 0.54.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 182–183
 
-- [ ] **`foundation.weights.poverty_185_fpl` = 1.02** (phase 1; today's weight is 1.03)
+- [ ] **`foundation_formula.weights.poverty_185_fpl` = 1.02** (phase 1; today's weight is 1.03)
 
 > (2) Economic disadvantage weight. Each pupil included in long-term membership whose family is at or below 185 percent of FPL shall receive an additional weighting amount of 1.02.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 184–185
 
-- [ ] **`foundation.weights.english_learner.level_1` = 2.11, `level_2_3` = 1.41, `level_4` = 1.20, `level_5_6` = 0.12** (phase 1 uses 0.12 only, as a floor)
+- [ ] **`foundation_formula.weights.english_learner.level_1` = 2.11, `level_2_3` = 1.41, `level_4` = 1.20, `level_5_6` = 0.12** (phase 1 uses 0.12 only, as a floor)
 
 > (3) EL proficiency weights. Each EL pupil included in long-term membership shall receive an additional weighting amount, based on the EL pupil’s English language proficiency level, of: (A) 2.11, if assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20, if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 186–191
 
-- [ ] **`foundation.weights.english_learner.newcomer_slife` = 0.42** (added on top of the level weight; later mode)
+- [ ] **`foundation_formula.weights.english_learner.newcomer_slife` = 0.42** (added on top of the level weight; later mode)
 
 > (4) EL Newcomer/SLIFE weight. Each EL pupil included in long-term membership who is a Newcomer or SLIFE shall receive an additional weighting amount of 0.42.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 192–193
 
-- [ ] **`foundation.weights.special_education.category_a` = 0.79, `category_b` = 1.89, `category_c` = 2.49** (later mode)
+- [ ] **`foundation_formula.weights.special_education.category_a` = 0.79, `category_b` = 1.89, `category_c` = 2.49** (later mode)
 
 > (5) Special education weights. Each child with a disability included in long-term membership shall receive an additional weighting amount, based on the categorization of the child’s disability, of: (A) 0.79, if the disability is identified as Category A; (B) 1.89, if the disability is identified as Category B; or (C) 2.49, if the disability is identified as Category C.
 
@@ -154,7 +156,7 @@ The card uses the prekindergarten weight, the poverty weight and the **lowest** 
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 199–200
 
-### 3.4 Supplemental spending cap — phase 1 (`foundation.supplemental_cap_share`, by fiscal year)
+### 3.4 Supplemental spending cap — phase 1 (`foundation_formula.supplemental_cap_share`, by fiscal year)
 
 - [ ] **0.10 for FY2030–2034, then 0.09, 0.08, 0.07, 0.06 for FY2035–2038** (Act 170 Sec. 81); the statute's 5% applies from FY2039. The card uses 0.10.
 
@@ -172,7 +174,7 @@ The card uses the prekindergarten weight, the poverty weight and the **lowest** 
 
 `intake/vt-legislature/2026-acts/ACT170 As Enacted.txt` lines 6486–6514
 
-### 3.5 Phase-in shares — phase 1 (`foundation.phase_in.share`, by fiscal year)
+### 3.5 Phase-in shares — phase 1 (`foundation_formula.phase_in.share`, by fiscal year)
 
 - [ ] **0.80, 0.60, 0.40, 0.20 for FY2030–2033, then none.** Sec. 80(a) for the payment, Sec. 82(a) for the rate:
 
