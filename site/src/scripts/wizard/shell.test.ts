@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { initWizard, type Wizard } from './shell.ts';
+import { initWizard, type Wizard, type WizardOptions } from './shell.ts';
 
 class FakeClassList {
   private readonly names = new Set<string>();
@@ -142,10 +142,15 @@ interface Built {
   back: FakeEl;
   next: FakeEl;
   wizard: Wizard;
+  /** The step bar's box; the shell puts a list of one button per step in it. */
+  bar: FakeEl;
 }
 
+/** The step bar's buttons, in step order. */
+const barButtons = (b: Built): FakeEl[] => (b.bar.children[0]?.children ?? []).map((li) => li.children[0]!);
+
 /** A seven-step wizard in the fake DOM, mounted by the real shell. */
-function mount(): Built {
+function mount(extra: Partial<WizardOptions> = {}): Built {
   const root = new FakeEl('div', { 'data-wizard': '' });
   const stage = new FakeEl('div', { 'data-wizard-stage': '' });
   const panels = STEPS.map(() => {
@@ -163,8 +168,8 @@ function mount(): Built {
     new FakeEl('p', { 'data-wizard-where': '' }),
     next,
   );
-  const wizard = initWizard(root as unknown as HTMLElement, { steps: STEPS, required: {}, isBlank: () => false });
-  return { root, panels, back, next, wizard };
+  const wizard = initWizard(root as unknown as HTMLElement, { steps: STEPS, required: {}, isBlank: () => false, ...extra });
+  return { root, panels, back, next, wizard, bar: root.children[0]! };
 }
 
 /** The steps whose panel is on screen. */
@@ -233,5 +238,36 @@ describe('the wizard shell', () => {
       { block: 'start', behavior: 'auto' },
       { block: 'start', behavior: 'auto' },
     ]);
+  });
+
+  it('opens at a later step in place: no slide, no scroll, no focus move, no hash write', () => {
+    const b = mount({ start: 6 });
+    expect(b.wizard.current()).toBe(6);
+    expect(onScreen(b)).toEqual([6]);
+    expect(b.panels.map((p) => p.inert)).toEqual([true, true, true, true, true, true, false]);
+    for (const p of b.panels) expect(p.classList.contains('wizard-in-fwd')).toBe(false);
+    expect(b.root.scrolls).toEqual([]);
+    expect(fakeDocument.activeElement).toBeNull();
+    expect(history.replaceState).not.toHaveBeenCalled();
+    settle();
+    expect(b.root.scrolls).toEqual([]);
+  });
+
+  it('counts every step up to the opening step as visited, so the bar can go back to each', () => {
+    const b = mount({ start: 3 });
+    const buttons = barButtons(b);
+    expect(buttons.map((x) => x.dataset.state)).toEqual(['visited', 'visited', 'visited', 'current', 'ahead', 'ahead', 'ahead']);
+    expect(b.back.disabled).toBe(false);
+    buttons[1]!.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    // A step change after load scrolls as usual.
+    expect(b.root.scrolls).toHaveLength(1);
+  });
+
+  it('opens at the first step when the opening step is out of range', () => {
+    expect(mount({ start: 7 }).wizard.current()).toBe(0);
+    expect(mount({ start: -1 }).wizard.current()).toBe(0);
+    expect(mount({ start: 1.5 }).wizard.current()).toBe(0);
   });
 });

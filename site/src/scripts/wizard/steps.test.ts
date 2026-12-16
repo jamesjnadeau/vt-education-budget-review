@@ -205,9 +205,20 @@ describe('the wizard steps', () => {
     // Pre-K counts as less than one in the real years.
     expect(ask['extra_weight']).not.toMatch(/more than one/);
     expect(ask['extra_weight']).toMatch(/takes away/);
+    // Pre-K loses more than half a student, so not "a little"; the two groups are named.
+    expect(ask['extra_weight']).not.toMatch(/a little/);
+    expect(ask['extra_weight']).toMatch(/low-income homes/);
+    expect(ask['extra_weight']).toMatch(/learning English/);
+    expect(ask['extra_weight']).not.toMatch(/need more support/);
     // The weight goes by the district's density, and only some small schools get one; no threshold is named.
     expect(ask['sparse_small']).toMatch(/district/);
     expect(ask['sparse_small']).not.toMatch(/[Tt]own|\d/);
+    expect(ask['sparse_small']).toMatch(/few people per square mile/);
+    expect(ask['sparse_small']).not.toMatch(/crowded/);
+    // Spending is split over the weighted students, not the students.
+    expect(ask['spending_town']).toMatch(/per weighted student/);
+    expect(ask['state_figure']).toMatch(/per weighted student/);
+    expect(ask['state_figure']).not.toMatch(/per student/);
     // Excess spending was paused in FY2025.
     expect(ask['state_figure']).toMatch(/some years/i);
     expect(ask['state_figure']).toMatch(/paused/);

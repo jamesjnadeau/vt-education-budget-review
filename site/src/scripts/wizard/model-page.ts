@@ -1,0 +1,162 @@
+/**
+ * The what-if page as a wizard: the glue between the model island
+ * (`model-tool.ts`), the wizard shell and the math boxes. DOM only; the rules
+ * it follows are pure and tested (`boxes.ts`, `state.ts`, `math-view.ts`).
+ *
+ * Use: `const page = modelWizard(root)`, hand `page.onResult` to
+ * `initModelTool` as its `onResult` hook, then call `page.mount()`.
+ */
+
+import type { ParameterSet, StepKey } from '@vt-budget/model';
+
+import { parseMode } from '../adjusted-mode.ts';
+import type { ModelResult } from '../model-tool.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
+import { stepRows } from './formula.ts';
+import { lightChips, renderMath } from './math-view.ts';
+import { initWizard, type Wizard } from './shell.ts';
+import { openingStep } from './state.ts';
+import { WIZARD_STEPS } from './steps.ts';
+
+/** How long a Start choice shows as picked before the wizard moves on. */
+const ADVANCE_MS = 250;
+
+const ALL_BOXES = WIZARD_STEPS.flatMap((s) => s.boxes);
+
+export interface ModelWizard {
+  /** The model island's `onResult` hook: redraws every math box. */
+  onResult(result: ModelResult): void;
+  /** Builds the wizard, at the step the page's link asks for, and wires the Start choices. */
+  mount(): void;
+}
+
+export function modelWizard(root: HTMLElement): ModelWizard {
+  const form = root.querySelector<HTMLFormElement>('form');
+  const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
+  let wizard: Wizard | null = null;
+  /** The parameter set of the last result, and whether it is an adjusted mode: which boxes apply. */
+  let active: { set: ParameterSet; adjusted: boolean } | null = null;
+  /** A box to focus once the slide to its step ends. */
+  let pendingFocus: HTMLElement | null = null;
+
+  /** A box's value, or null when it is not a box or is hidden (a hidden box is never blank). */
+  function valueOf(id: string): string | null {
+    const box = document.getElementById(id);
+    if (!(box instanceof HTMLInputElement || box instanceof HTMLSelectElement)) return null;
+    if (box.hidden || box.closest('[hidden]')) return null;
+    return box.value;
+  }
+  const applies = (id: string): boolean =>
+    active === null || boxApplies(id, active.set, active.adjusted, (valueOf('small-school-name') ?? '').trim() !== '');
+  const isBlank = (id: string): boolean => blankBoxes([id], valueOf, applies).has(id);
+
+  function goToStep(step: StepKey): void {
+    const i = WIZARD_STEPS.findIndex((s) => s.id === step);
+    if (i >= 0) wizard?.go(i);
+  }
+
+  function focusBox(id: string): void {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const i = panels.indexOf(box.closest<HTMLElement>('[data-wizard-panel]') as HTMLElement);
+    if (wizard === null || i < 0 || i === wizard.current()) {
+      box.focus();
+      return;
+    }
+    pendingFocus = box;
+    wizard.go(i);
+  }
+
+  function onResult(result: ModelResult): void {
+    const mode = parseMode(modeSelect?.value);
+    active = { set: result.ctx.parameters, adjusted: mode.kind === 'live' && mode.adjusted };
+    const blank = blankBoxes(ALL_BOXES, valueOf, applies);
+    for (const container of root.querySelectorAll<HTMLElement>('[data-math]')) {
+      const step = container.dataset.math;
+      if (step === undefined || step === 'start') continue;
+      renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank), goToStep, focusBox);
+    }
+  }
+
+  /** Move on from Start once the reader can see which choice they picked. */
+  function advanceSoon(): void {
+    window.setTimeout(() => {
+      if (wizard?.current() === 0) wizard.go(1);
+    }, ADVANCE_MS);
+  }
+
+  function wireStart(): void {
+    const cards = [...root.querySelectorAll<HTMLButtonElement>('[data-start]')];
+    const districtGroup = document.getElementById('load-district-group');
+    const loadEntity = document.getElementById('load-entity') as HTMLSelectElement | null;
+    const loadYear = document.getElementById('load-year') as HTMLSelectElement | null;
+    const loadStatus = document.getElementById('load-status');
+    // The made-up figures the page starts with, so "Use the example" can put them back.
+    const defaults: Record<string, string> = {};
+    for (const id of COUNT_BOXES) {
+      const box = document.getElementById(id);
+      if (box instanceof HTMLInputElement) defaults[id] = box.defaultValue;
+    }
+    // The district picker shows once the reader picks "Load a district" (or already has a district loaded).
+    if (districtGroup && (loadEntity?.value ?? '') === '') districtGroup.hidden = true;
+
+    const fill = (values: Record<string, string>): void => {
+      for (const [id, value] of Object.entries(values)) {
+        const box = document.getElementById(id);
+        if (box instanceof HTMLInputElement) box.value = value;
+      }
+    };
+    // Code that sets a value fires no event, so tell the form, as typing would: the tool recomputes
+    // and the step bar redraws its "has blanks" marks.
+    const changed = (): void => void form?.dispatchEvent(new Event('input', { bubbles: true }));
+
+    for (const card of cards) {
+      card.setAttribute('aria-pressed', 'false');
+      card.addEventListener('click', () => {
+        for (const other of cards) other.setAttribute('aria-pressed', String(other === card));
+        const choice = card.dataset.start;
+        if (choice === 'district') {
+          if (districtGroup) districtGroup.hidden = false;
+          loadEntity?.focus();
+          return;
+        }
+        fill(startValues(choice === 'own' ? 'own' : 'example', defaults));
+        if (choice === 'example' && modeSelect && modeSelect.value !== 'example') {
+          // As if the reader picked it: the year's State figure fills in and the tool recomputes.
+          modeSelect.value = 'example';
+          modeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        } else {
+          changed();
+        }
+        advanceSoon();
+      });
+    }
+    // "Load a district" moves on once a district's year has filled the boxes (no message means it did).
+    loadYear?.addEventListener('change', () => {
+      const picked = cards.find((c) => c.dataset.start === 'district')?.getAttribute('aria-pressed') === 'true';
+      if (picked && loadYear.value !== '' && (loadStatus?.textContent ?? '') === '') advanceSoon();
+    });
+  }
+
+  function mount(): void {
+    wireStart();
+    // A box with focus lights its chips in the math boxes.
+    form?.addEventListener('focusin', (e) => {
+      lightChips(root, e.target instanceof HTMLElement && e.target.id !== '' ? e.target.id : null);
+    });
+    form?.addEventListener('focusout', () => lightChips(root, null));
+    wizard = initWizard(root, {
+      steps: WIZARD_STEPS,
+      required: Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required])),
+      isBlank,
+      start: openingStep(window.location.search, window.location.hash, WIZARD_STEPS.length),
+      onStep: (i) => {
+        if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
+        pendingFocus = null;
+      },
+    });
+  }
+
+  return { onResult, mount };
+}

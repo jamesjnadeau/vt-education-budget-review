@@ -167,6 +167,11 @@
 .wizard-panel .notice:first-child {
   margin-top: 0;
 }
+/* global.css gives .field display:flex, which beats the hidden attribute: the
+   older-year boxes showed in every year. A box a year hides stays hidden. */
+.wizard-panel .field[hidden] {
+  display: none;
+}
 
 /* Boxes on the left, the math beside them. A step whose math box is still
    empty gives the boxes the whole width. */
@@ -193,33 +198,143 @@
   display: none;
 }
 
-/* Formula terms in the math box. */
-.wizard-chip {
+/* ---- The math box ----------------------------------------------------- */
+.wizard-math-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wizard-blue);
+}
+.wizard-row {
+  padding: 0.55rem 0;
+  border-top: 1px dashed var(--wizard-blue-line);
+}
+.wizard-math-title + .wizard-row {
+  border-top: 0;
+  padding-top: 0.1rem;
+}
+.wizard-row p {
+  margin: 0;
+  max-width: none;
+}
+.wizard-row-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.wizard-eq {
+  line-height: 2.2;
+  font-variant-numeric: tabular-nums;
+}
+.wizard-math .op {
+  padding: 0 0.3rem;
+  color: var(--text-muted);
+}
+/* Term chips: c = worked out on this step, in = your number, law = from the
+   law, carry = from an earlier step, res = this row's result, na = no value. */
+.wizard-math .c {
   display: inline-block;
   padding: 0 0.5rem;
   border: 1px solid var(--wizard-blue-line);
   border-radius: 4px;
   background: var(--surface);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.7;
+  max-width: 100%;
+  text-align: left;
 }
-.wizard-chip.law {
+.wizard-math .c small {
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.wizard-math button.c {
+  cursor: pointer;
+}
+.wizard-math button.c:hover {
+  border-color: var(--wizard-blue);
+}
+.wizard-math .c.law {
   border-style: dashed;
   border-color: var(--text-muted);
   background: var(--surface-alt);
 }
-.wizard-chip.carried,
-.wizard-chip.result {
+.wizard-math .c.carry,
+.wizard-math .c.res {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
-.wizard-chip.result {
+.wizard-math .c.res {
   font-weight: 700;
 }
-.wizard-chip.lit {
+.wizard-math .c.na {
+  border-color: var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+.wizard-math .c.lit {
   border-color: var(--gold-dark);
   background: var(--wizard-lit);
   box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.wizard-math .badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+.wizard-range {
+  margin-left: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.wizard-hint,
+.wizard-estimate,
+.wizard-explain {
+  font-size: 0.85rem;
+  color: var(--text-body);
+}
+.wizard-row .wizard-need {
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--gold-soft);
+  font-size: 0.85rem;
+  color: var(--state-intake-text);
+}
+.wizard-why {
+  font-size: 0.85rem;
+}
+.wizard-why summary {
+  cursor: pointer;
+  color: var(--link);
+}
+.wizard-legend {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.wizard-legend .c {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+/* The Result step: the billed-rate row on top, then the summary and the full work. */
+.wizard-panel[data-step='result'] .wizard-cols {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wizard-panel[data-step='result'] .wizard-math {
+  order: -1;
+  position: static;
+  max-height: none;
 }
 
 /* ---- Start step choices --------------------------------------------- */
@@ -244,6 +359,10 @@
 .wizard-card:hover {
   border-color: var(--accent);
   background: var(--accent-soft);
+}
+.wizard-card[aria-pressed='true'] {
+  border-color: var(--wizard-blue);
+  background: var(--wizard-blue-soft);
 }
 .wizard-card strong {
   font-size: 1.05rem;

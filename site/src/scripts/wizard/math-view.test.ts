@@ -1,0 +1,283 @@
+import { describe, expect, it } from 'vitest';
+
+import type { StepKey } from '@vt-budget/model';
+
+import { stepRows, type FormulaRow, type Term } from './formula.ts';
+import { chipClass, mathMarkup } from './math-view.ts';
+import { WIZARD_STEPS } from './steps.ts';
+import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
+
+const matrix = treeMatrix();
+
+function scenarioNamed(name: string): MatrixScenario {
+  const found = matrix.find((s) => s.name === name);
+  if (found === undefined) throw new Error(`no scenario named ${name}`);
+  return found;
+}
+
+const NONE: ReadonlySet<string> = new Set();
+
+/** The math box's markup for one step of a scenario. */
+function markup(
+  name: string,
+  step: StepKey,
+  opts: { blank?: ReadonlySet<string>; lit?: string | null; open?: ReadonlySet<string> } = {},
+): string {
+  const s = scenarioNamed(name);
+  return mathMarkup(stepRows(s.ctx, s.roots, step, opts.blank ?? NONE), opts.lit ?? null, opts.open ?? NONE);
+}
+
+/** The markup of the one row whose node carries `key` (from its opening tag to the next row). */
+function rowMarkup(html: string, key: string): string {
+  const start = html.indexOf(`data-row="${key}"`);
+  expect(start, `row ${key}`).toBeGreaterThanOrEqual(0);
+  const next = html.indexOf('data-row="', start + 1);
+  return html.slice(start, next < 0 ? undefined : next);
+}
+
+/** Every opening tag with the attribute, whole. */
+function tagsWith(html: string, attr: string): string[] {
+  return [...html.matchAll(new RegExp(`<[a-z]+\\b[^>]*\\b${attr}[^>]*>`, 'g'))].map((m) => m[0]);
+}
+
+const count = (html: string, needle: string): number => html.split(needle).length - 1;
+
+const STEPS: readonly StepKey[] = WIZARD_STEPS.flatMap((s) => (s.id === 'start' ? [] : [s.id]));
+
+/** Every number box the "every box blank" scenarios leave empty, as the page would report them. */
+const EVERY_BOX_BLANK: ReadonlySet<string> = new Set(
+  WIZARD_STEPS.filter((s) => s.id !== 'start')
+    .flatMap((s) => s.boxes)
+    .filter((id) => id !== 'cla-town'),
+);
+
+describe('chipClass', () => {
+  const input = (value: number | null): Term => ({ kind: 'input', nodeId: 'n1', value, text: '1', name: 'a box', box: 'spending' });
+  const law = (value: number | null): Term => ({
+    kind: 'law',
+    nodeId: 'n2',
+    value,
+    text: '1',
+    name: 'a weight',
+    citation: '16 V.S.A. § 4010',
+    verified: true,
+  });
+  const carried = (value: number | null): Term => ({ kind: 'carried', nodeId: 'n3', value, text: '1', name: 'a sum', fromStep: 'students' });
+  const local = (value: number | null): Term => ({ kind: 'local', nodeId: 'n4', value, text: '1', name: 'a product' });
+
+  it('names each kind of term', () => {
+    expect(chipClass(input(3))).toBe('c in');
+    expect(chipClass(law(0.5))).toBe('c law');
+    expect(chipClass(carried(315))).toBe('c carry');
+    expect(chipClass(local(37.5))).toBe('c');
+  });
+
+  it('adds na to a term with no value, and only then', () => {
+    expect(chipClass(input(null))).toBe('c in na');
+    expect(chipClass(law(null))).toBe('c law na');
+    expect(chipClass(carried(null))).toBe('c carry na');
+    expect(chipClass(local(null))).toBe('c na');
+    // Zero is a value.
+    expect(chipClass(input(0))).toBe('c in');
+  });
+});
+
+describe('the math box markup', () => {
+  it('draws one row per formula row, with the step result in a green chip', () => {
+    const html = markup('worked example', 'students');
+    const s = scenarioNamed('worked example');
+    const rows = stepRows(s.ctx, s.roots, 'students', NONE);
+    expect(count(html, 'data-row="')).toBe(rows.length);
+    expect(rowMarkup(html, 'students.total')).toContain('<span class="c res">315.0</span>');
+  });
+
+  it('writes the four sums with their operator, and average and larger in words', () => {
+    const students = markup('worked example', 'students');
+    expect(rowMarkup(students, 'students.band_mean.prek')).toMatch(/average of <button[^>]*>10\.0<small>pre-K, older year<\/small><\/button> and <button/);
+    expect(rowMarkup(students, 'students.total')).toContain('<span class="op">+</span>');
+    const spending = markup('worked example', 'spending_town');
+    expect(rowMarkup(spending, 'spend.per_pupil')).toContain('<span class="op">÷</span>');
+    const state = markup('worked example', 'state_figure');
+    expect(rowMarkup(state, 'state.threshold')).toContain('<span class="op">×</span>');
+    expect(rowMarkup(state, 'state.excess')).toContain('<span class="op">−</span>');
+    expect(rowMarkup(state, 'state.adjustment')).toMatch(/the larger of <span class="c">0\.6977/);
+  });
+
+  it('makes each input chip a button tied to its box, lit when that box has focus', () => {
+    const plain = markup('worked example', 'students');
+    expect(tagsWith(plain, 'data-chip="prek-1"')).toHaveLength(2); // the pre-K average, and the entered total
+    for (const chip of tagsWith(plain, 'data-chip=')) expect(chip).not.toContain(' lit');
+
+    const lit = markup('worked example', 'students', { lit: 'prek-1' });
+    const litChips = tagsWith(lit, 'data-chip="prek-1"');
+    expect(litChips).toHaveLength(2);
+    for (const chip of litChips) expect(chip).toMatch(/^<button type="button" class="c in lit"/);
+    for (const chip of tagsWith(lit, 'data-chip="k5-1"')) expect(chip).toMatch(/class="c in"/);
+  });
+
+  it('makes a carried chip a button that names and goes to the step it came from', () => {
+    const html = markup('worked example', 'spending_town');
+    const [goto] = tagsWith(rowMarkup(html, 'spend.per_pupil'), 'data-goto=');
+    expect(goto).toMatch(/^<button type="button" class="c carry" data-goto="sparse_small"/);
+    expect(goto).toContain('title="Worked out on step 4: Sparse areas and small schools. Click to go back to it."');
+    expect(rowMarkup(html, 'spend.per_pupil')).toContain('483.0<small>weighted students · step 4</small>');
+  });
+
+  it('shows a law number in a dashed chip that cites the law and is not a button', () => {
+    const html = markup('FY2027 file', 'extra_weight');
+    const row = rowMarkup(html, 'weights.poverty');
+    expect(row).toMatch(/<span class="c law" title="From the law: [^"]+">1\.03<small>/);
+    expect(row).not.toContain('not verified');
+  });
+
+  it('ties the sparsity weight from the law to the density box that picks it', () => {
+    // The density box feeds no node of its own, so without this a filled density box would light nothing.
+    const row = rowMarkup(markup('worked example', 'sparse_small', { lit: 'density' }), 'sparse.weight');
+    const [chip] = tagsWith(row, 'data-chip="density"');
+    expect(chip).toMatch(/^<button type="button" class="c law lit" data-chip="density"/);
+    expect(chip).toContain('Picked by the number of people per square mile');
+    // The students counted in the same row stay a carried chip.
+    expect(tagsWith(row, 'data-goto="students"')).toHaveLength(1);
+  });
+
+  it('marks a law number that is not verified', () => {
+    const row = rowMarkup(markup('FY2027 file, poverty weight unverified', 'extra_weight'), 'weights.poverty');
+    expect(row).toContain('<span class="tag unverified">not verified</span>');
+  });
+
+  it('shows a dash and a plain Needs line on every row when every box is blank, never the engine wording', () => {
+    for (const name of ['every box blank', 'every box blank, adjusted', 'FY2027 file, every box blank']) {
+      for (const step of STEPS) {
+        const s = scenarioNamed(name);
+        const rows = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK);
+        const html = mathMarkup(rows, null, NONE);
+        expect(count(html, 'class="c res na">—</span>'), `${name}: ${step}`).toBe(rows.length);
+        const needs = [...html.matchAll(/<p class="wizard-need">Needs: ([^<]*)<\/p>/g)].map((m) => m[1] as string);
+        expect(needs, `${name}: ${step}`).toHaveLength(rows.length);
+        for (const line of needs) expect(line, `${name}: ${step}`).toMatch(/ (is|are) blank$/);
+        expect(html).not.toContain('not published');
+        expect(html).not.toContain('In plain words'); // the engine's explanation of a gap says "not published"
+        expect(html).not.toContain('blocked:');
+        expect(html).not.toContain('class="tag'); // e.g. "not computable from public data" for a blank Act 84 box
+      }
+    }
+  });
+
+  it('names the blank box on the row it stops', () => {
+    const row = rowMarkup(markup('worked example', 'spending_town', { blank: new Set(['cla']) }), 'spend.cla_ratio');
+    // A filled box stays filled: the scenario has a ratio, so no Needs line.
+    expect(row).not.toContain('Needs:');
+    const blank = scenarioNamed('every box blank');
+    const html = mathMarkup(stepRows(blank.ctx, blank.roots, 'spending_town', new Set(['spending'])), null, NONE);
+    expect(rowMarkup(html, 'spend.per_pupil')).toContain('<p class="wizard-need">Needs: Education spending is blank</p>');
+  });
+
+  it('says a box left blank that counts as none is none, not a typed 0', () => {
+    const html = markup('worked example', 'state_figure', { blank: new Set(['capital-reserve', 'bond-exclusion']) });
+    // The worked example has no capital reserve or bond figure, so no row is built on them.
+    expect(html).not.toContain('capital-reserve');
+    const bonds = markup('bonds only', 'state_figure', { blank: new Set(['capital-reserve']) });
+    expect(bonds).toContain('none entered (counted as 0)<small>');
+  });
+
+  it('shows a range as a range, and a status the way Show the work does', () => {
+    const name = 'grades 9-12 weight contingent, with a range';
+    const s = scenarioNamed(name);
+    const rows = stepRows(s.ctx, s.roots, 'extra_weight', NONE);
+    const ranged = rows.find((r) => r.key === 'weights.grade.g912');
+    expect(ranged?.rangeText).not.toBeNull();
+    const row = rowMarkup(mathMarkup(rows, null, NONE), 'weights.grade.g912');
+    expect(row).toContain(`<span class="wizard-range">range ${ranged?.rangeText}</span>`);
+    expect(row).toContain('<span class="tag contingent">contingent on legislation</span>');
+  });
+
+  it('gives an estimate its note, from the engine', () => {
+    const s = scenarioNamed('estimated inputs');
+    const rows = stepRows(s.ctx, s.roots, 'students', NONE);
+    const estimated = rows.find((r) => r.key === 'students.band_mean.prek');
+    expect(estimated?.estimated).toBe(true);
+    const row = rowMarkup(mathMarkup(rows, null, NONE), 'students.band_mean.prek');
+    expect(row).toContain('<span class="tag estimated">estimate</span>');
+    expect(row).toContain(`<p class="wizard-estimate">${estimated?.estimateNote}</p>`);
+    expect(rowMarkup(mathMarkup(rows, null, NONE), 'students.band_mean.k5')).not.toContain('estimate');
+  });
+
+  it('says what a clamp or a rounding does', () => {
+    expect(rowMarkup(markup('worked example', 'state_figure'), 'state.excess')).toContain(
+      '<p class="wizard-hint">This is never below 0. If spending is under the line, nothing is added.</p>',
+    );
+    expect(rowMarkup(markup('FY2027 file', 'state_figure'), 'state.act84_decrease')).toContain(
+      '<p class="wizard-hint">Rounded to 3 decimal places.</p>',
+    );
+  });
+
+  it('shows a rule check as a badge, not as an addend', () => {
+    const row = rowMarkup(markup('worked example', 'students'), 'students.band_mean.k5');
+    expect(row).toContain('<span class="badge">✓ rule checked, adds nothing (the averaging window)</span>');
+  });
+
+  it('folds the plain-words explanation away, and keeps open the ones the reader opened', () => {
+    const s = scenarioNamed('worked example');
+    const rows = stepRows(s.ctx, s.roots, 'students', NONE);
+    const total = rows.find((r) => r.key === 'students.total');
+    const closed = mathMarkup(rows, null, NONE);
+    expect(rowMarkup(closed, 'students.total')).toContain('<details class="wizard-why"><summary>In plain words</summary>');
+    expect(closed).not.toContain('<details class="wizard-why" open>');
+    const open = mathMarkup(rows, null, new Set(['students.total']));
+    expect(count(open, '<details class="wizard-why" open>')).toBe(1);
+    expect(rowMarkup(open, 'students.total')).toContain(`<details class="wizard-why" open><summary>In plain words</summary><p>${total?.explanation}</p>`);
+  });
+
+  it('puts the legend for yellow, dashed and green under the rows, once', () => {
+    const html = markup('worked example', 'result');
+    expect(count(html, 'class="wizard-legend"')).toBe(1);
+    expect(html.indexOf('class="wizard-legend"')).toBeGreaterThan(html.lastIndexOf('data-row="'));
+    expect(html).toContain('<span class="c in lit">yellow</span>');
+    expect(html).toContain('<span class="c law">dashed</span>');
+    expect(html).toContain('<span class="c carry">green</span>');
+  });
+
+  it('shows the billed rate on the Result step', () => {
+    const html = markup('worked example', 'result');
+    expect(count(html, 'data-row="')).toBe(1);
+    expect(rowMarkup(html, 'result.billed')).toContain('<span class="c res">$1.2500</span>');
+  });
+
+  const valueRow: FormulaRow = {
+    nodeId: 'n9',
+    key: 'state.excess',
+    name: 'excess spending <suspended>',
+    operator: 'value',
+    terms: [],
+    resultText: '$0',
+    resultValue: 0,
+    status: 'ok',
+    range: null,
+    rangeText: null,
+    estimated: false,
+    estimateNote: null,
+    badges: [],
+    hint: null,
+    needs: null,
+    explanation: 'Excess spending is paused this year, so "nothing" is added & the rate stands.',
+  };
+
+  it('draws a node with no formula as a labeled value with its explanation in view', () => {
+    const html = mathMarkup([valueRow], null, NONE);
+    const row = rowMarkup(html, 'state.excess');
+    expect(row).toContain('<span class="c res">$0</span>');
+    expect(row).not.toContain('class="op"');
+    expect(row).toContain('<p class="wizard-explain">Excess spending is paused this year, so &quot;nothing&quot; is added &amp; the rate stands.</p>');
+    expect(row).not.toContain('<details');
+  });
+
+  it('escapes every engine string', () => {
+    const html = mathMarkup([valueRow], null, NONE);
+    expect(html).toContain('Excess spending &lt;suspended&gt;');
+    expect(html).not.toContain('<suspended>');
+  });
+
+  it('says so when a step has nothing to work out', () => {
+    expect(mathMarkup([], null, NONE)).toContain('Nothing to work out on this step for the numbers you gave.');
+  });
+});

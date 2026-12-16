@@ -42,6 +42,7 @@ import {
   type AdmYear,
   type InputEstimate,
   type CalcNode,
+  type EngineContext,
   type MembershipResult,
   type NodeTag,
   type Parameter,
@@ -292,7 +293,7 @@ export function exampleParameters(): ParameterSet {
 // Four kinds of blank, four labels. The wording is doing real work: whose
 // problem a blank is differs in each case, and a reader who cannot tell them
 // apart will read every gap as our incompetence or as the State's.
-const STATUS_LABEL: Record<CalcNode['status'], string> = {
+export const STATUS_LABEL: Record<CalcNode['status'], string> = {
   ok: 'computed',
   unverified: 'blocked: parameter unverified',
   missing_input: 'blocked: figure not published',
@@ -302,7 +303,7 @@ const STATUS_LABEL: Record<CalcNode['status'], string> = {
   estimated: 'estimated (from range)',
 };
 
-const STATUS_CLASS: Record<CalcNode['status'], string> = {
+export const STATUS_CLASS: Record<CalcNode['status'], string> = {
   ok: 'ok',
   unverified: 'unverified',
   missing_input: 'missing-input',
@@ -706,11 +707,20 @@ function applyScenario(scenario: Scenario): void {
   }
 }
 
+/** What one `recompute()` worked out, for the wizard's math boxes. */
+export interface ModelResult {
+  ctx: EngineContext;
+  /** The membership roots (the weighted total and the four student-summary totals), then the billed rate. */
+  roots: CalcNode[];
+  billed: CalcNode;
+}
+
 export function initModelTool(
   liveParameters: RawParameterSet[],
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
   aoeCounts: AoeCountsData | null = null,
+  hooks: { onResult?: (r: ModelResult) => void } = {},
 ): void {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const walkthrough = document.getElementById('walkthrough');
@@ -1003,6 +1013,19 @@ export function initModelTool(
       if (adjusted) properties.adjusted = true;
       capture('model_result_viewed', properties);
     }
+
+    hooks.onResult?.({
+      ctx,
+      roots: [
+        membership.total,
+        membership.enteredHeadcountBothYears,
+        membership.gradeWeightTotal,
+        membership.demographicWeightTotal,
+        membership.allWeightsTotal,
+        rate.billedRate,
+      ],
+      billed: rate.billedRate,
+    });
   };
 
   // Offer the selected year's published statewide average, without ever

@@ -34,7 +34,7 @@ function rowKeyed(scenario: MatrixScenario, step: StepKey, key: string, blank: R
   return found[0] as FormulaRow;
 }
 
-/** The value of the node a term points at. Only `input` terms carry it; the rest are read from the tree. */
+/** The value of the node a term points at, read from the tree rather than from the term itself. */
 function termValue(byId: ReadonlyMap<string, CalcNode>, term: Term): number | null {
   const node = byId.get(term.nodeId);
   if (node === undefined) throw new Error(`term points at ${term.nodeId}, which is not in the tree`);
@@ -146,6 +146,7 @@ describe('the worked example', () => {
     expect(weight).toEqual({
       kind: 'law',
       nodeId: lawNode.id,
+      value: 0.5,
       text: '0.5',
       name: 'grades 6-8 weight',
       citation: parameter?.citation.statute,

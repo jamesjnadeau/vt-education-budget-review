@@ -14,7 +14,7 @@
  * shell follows (visited steps, bar state, the hash) are pure, in `state.ts`.
  */
 
-import { barState, hashFor, stepHasBlanks } from './state.ts';
+import { barState, hashFor, stepHasBlanks, visitedUpTo } from './state.ts';
 
 export interface WizardStep {
   id: string;
@@ -32,6 +32,12 @@ export interface WizardOptions {
   isBlank: (id: string) => boolean;
   /** Called after each slide ends, with the new step's 0-based index. */
   onStep?: (index: number) => void;
+  /**
+   * The 0-based step to open at (see `openingStep`). It is put in place with no
+   * slide, no scroll and no focus move, and every step up to it counts as
+   * visited. Out of range opens at the first step.
+   */
+  start?: number;
 }
 
 export interface Wizard {
@@ -72,10 +78,12 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     throw new Error(`wizard: ${steps.length} steps but ${panels.length} panels`);
   }
 
-  let cur = 0;
+  const start = opts.start ?? 0;
+  const opening = Number.isInteger(start) && start >= 0 && start < steps.length ? start : 0;
+  let cur = opening;
   /** The step the bar shows as current: the slide's target while a slide runs. */
-  let shown = 0;
-  const visited = new Set<number>([0]);
+  let shown = opening;
+  const visited = visitedUpTo(opening);
   let slide: { from: HTMLElement; dest: HTMLElement; to: number; timer: number; onEnd: (e: AnimationEvent) => void } | null =
     null;
 

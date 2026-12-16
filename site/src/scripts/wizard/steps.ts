@@ -51,8 +51,8 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     title: 'Some students count differently',
     bar: 'Weights',
     ask:
-      'A weight changes how much a student counts. The law adds or takes away a little weight for some grades. ' +
-      'It adds weight for students who need more support.',
+      'A weight changes how much a student counts. The law adds or takes away weight for some grades. ' +
+      'It adds weight for students from low-income homes and for students learning English.',
     boxes: ['econ', 'el', 'econ-prior', 'el-prior'],
     required: ['econ', 'el', 'econ-prior', 'el-prior'],
   },
@@ -62,7 +62,7 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     bar: 'Sparse areas',
     ask:
       'The number of people per square mile in your district picks a weight. A district with fewer people can get more. ' +
-      'A small school can get a weight too, when its district is not crowded.',
+      'A small school can get a weight too, when its district has few people per square mile.',
     boxes: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
     required: ['density', 'prior-year-membership'],
   },
@@ -70,7 +70,9 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     id: 'spending_town',
     title: 'Spending and your town',
     bar: 'Spending',
-    ask: 'How much does the district spend, and how close are town values to real sale prices?',
+    ask:
+      'How much does the district spend? The math splits it over the weighted students to get spending per weighted student. ' +
+      'And how close are town values to real sale prices?',
     boxes: ['spending', 'cla', 'cla-town'],
     required: ['spending', 'cla'],
   },
@@ -79,7 +81,7 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     title: "The State's figure",
     bar: 'State figure',
     ask:
-      'Here the State turns spending per student into a tax rate. In some years, spending far above the State average ' +
+      'Here the State turns spending per weighted student into a tax rate. In some years, spending far above the State average ' +
       '(called excess spending) adds to the rate. In other years that rule is paused.',
     boxes: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
     required: ['statewide-avg', 'act84-decrease'],

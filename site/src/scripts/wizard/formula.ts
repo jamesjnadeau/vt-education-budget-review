@@ -25,11 +25,11 @@ export type Term =
   /** A number the reader typed (or left blank). */
   | { kind: 'input'; nodeId: string; value: number | null; text: string; name: string; box: string | null }
   /** A number from the law. */
-  | { kind: 'law'; nodeId: string; text: string; name: string; citation: string; verified: boolean }
+  | { kind: 'law'; nodeId: string; value: number | null; text: string; name: string; citation: string; verified: boolean }
   /** A number worked out on an earlier step. */
-  | { kind: 'carried'; nodeId: string; text: string; name: string; fromStep: StepKey }
+  | { kind: 'carried'; nodeId: string; value: number | null; text: string; name: string; fromStep: StepKey }
   /** A number worked out on this step, in an earlier row. */
-  | { kind: 'local'; nodeId: string; text: string; name: string };
+  | { kind: 'local'; nodeId: string; value: number | null; text: string; name: string };
 
 export interface FormulaRow {
   nodeId: string;
@@ -130,10 +130,11 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
   const text = formatValue(n.value, n.unit);
   if (n.op === 'parameter') {
     const citation = n.parameters[0]?.citation;
-    return { kind: 'law', nodeId: n.id, text, name, citation: citation?.statute ?? '', verified: citation?.verified ?? false };
+    const verified = citation?.verified ?? false;
+    return { kind: 'law', nodeId: n.id, value: n.value, text, name, citation: citation?.statute ?? '', verified };
   }
-  if (tag !== undefined && tag.step !== step) return { kind: 'carried', nodeId: n.id, text, name, fromStep: tag.step };
-  return { kind: 'local', nodeId: n.id, text, name };
+  if (tag !== undefined && tag.step !== step) return { kind: 'carried', nodeId: n.id, value: n.value, text, name, fromStep: tag.step };
+  return { kind: 'local', nodeId: n.id, value: n.value, text, name };
 }
 
 /**
