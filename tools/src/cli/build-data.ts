@@ -35,6 +35,7 @@ import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/reco
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
+import { buildSourceDocuments } from '../source-documents.ts';
 import { loadChangelog } from '../changelog-git.ts';
 import { buildSuSpending } from '../su-spending.ts';
 import { buildGroupingBudgets, type BudgetInput, type GroupingInput } from '../grouping-budgets.ts';
@@ -191,6 +192,11 @@ function main(): number {
   // --- coverage ------------------------------------------------------------
   const coverage = buildCoverage(registry, { today });
   writeJson(join(PATHS.siteGenerated, 'coverage.json'), coverage);
+
+  // Every source document we hold a provenance record for, listed at the
+  // bottom of /admin/coverage/.
+  const sourceDocuments = buildSourceDocuments(registry, { today });
+  writeJson(join(PATHS.siteGenerated, 'source-documents.json'), sourceDocuments);
 
   // The /changelog page: the repository's own history, filtered to data changes.
   writeJson(join(PATHS.siteGenerated, 'changelog.json'), loadChangelog());
@@ -552,6 +558,7 @@ function main(): number {
   console.log(`  ${sus.length} active supervisory union files`);
   console.log(`  ${budgets.length} budget record(s)`);
   console.log(`  coverage: ${JSON.stringify(coverage.totals)}`);
+  console.log(`  source documents: ${JSON.stringify(sourceDocuments.totals)}`);
   console.log(`  ${parameterSets.length} parameter set(s), ${parameterSets.reduce((n, p) => n + p.unverified_count, 0)} unverified parameter(s)`);
   if (smallSparseCounts) {
     console.log(
