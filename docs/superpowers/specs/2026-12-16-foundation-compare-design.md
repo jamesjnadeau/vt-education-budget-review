@@ -46,7 +46,9 @@ are the designer's proposal.
    (now by slider, see 3); the base amount comes from the $15,033 and is shown as "at least" (now
    restated with the series, see 4); dollars always, rates only with assumptions the reader can see
    and change (the statewide part starts at today's base homestead rate; the extra district part
-   stays blank until the reader types a "yield"); the old 0.9–1.1 band is dropped.## What the law says (read from the files; re-fetch before building)
+   stays blank until the reader types a "yield"); the old 0.9–1.1 band is dropped.
+
+## What the law says (read from the files; re-fetch before building)
 
 1. **Start date: July 1, 2029 (fiscal year 2030).** Act 170 Sec. 18 changes "July 1, 2028" to
    "July 1, 2029" (Act 170 txt:2405). The newer snapshot `model/statute/2026-11-29/16-vsa-4010.txt`
