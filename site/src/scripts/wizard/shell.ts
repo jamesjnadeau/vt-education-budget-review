@@ -177,21 +177,30 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     const timer = window.setTimeout(finish, durationMs(getComputedStyle(dest).animationDuration) + FALLBACK_MS);
     slide = { from, dest, to: index, timer, onEnd };
     drawBar();
+    bringIntoView();
     // A hidden tab would hold the slide until its throttled timer fires; there is nothing to watch, so end it now.
     if (document.hidden) finish();
   }
 
-  // The wizard fills the screen from its own top edge down (CSS reads --wizard-above).
-  // Anything above it that grows or shrinks (a notice shown or hidden) moves that edge.
-  function measureAbove(): void {
-    const above = `${Math.max(0, Math.round(root.getBoundingClientRect().top + window.scrollY))}px`;
-    if (root.style.getPropertyValue('--wizard-above') !== above) root.style.setProperty('--wizard-above', above);
+  // A step change brings the whole wizard on screen (it is one screen tall), so the
+  // step bar and Back / Next are in view. The first load leaves the page where it is.
+  function bringIntoView(): void {
+    const still =
+      document.hidden ||
+      root.classList.contains('reduce') ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   }
-  new ResizeObserver(() => requestAnimationFrame(measureAbove)).observe(document.documentElement);
-  measureAbove();
 
-  back.addEventListener('click', () => go(cur - 1));
-  next.addEventListener('click', () => go(cur + 1));
+  // A Back or Next click during a slide only ends that slide: the step it lands on is the one
+  // the bar already shows as current. Working out "one back" from the step being left would
+  // skip a step (or, on the first slide, ask for step 0 and be ignored).
+  function stepBy(delta: number): void {
+    if (slide) finish();
+    else go(cur + delta);
+  }
+  back.addEventListener('click', () => stepBy(-1));
+  next.addEventListener('click', () => stepBy(1));
   // Typing can fill or empty a box, which changes the "has blanks" marks.
   root.addEventListener('input', drawBar);
   root.addEventListener('change', drawBar);

@@ -25,7 +25,10 @@ function formIds(): string[] {
   return [...form.matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
 }
 
-/** Every element id on the model page before it became a wizard (`git show d8637e7:site/src/pages/model/index.astro`). */
+/**
+ * Every element id on the model page before it became a wizard (`git show d8637e7:site/src/pages/model/index.astro`).
+ * The wizard restructure moved these and added none. A later change that adds an id on purpose adds it here too.
+ */
 const PAGE_IDS_BEFORE_WIZARD = [
   'scenario-form', 'parameter-mode', 'adjusted-notice', 'example-warning', 'load-district-group', 'load-entity',
   'load-year', 'load-status', 'prek-1', 'k5-1', 'g68-1', 'g912-1', 'fy2025-total', 'prek-2', 'k5-2', 'g68-2',
@@ -40,9 +43,12 @@ function pageIds(page: string): string[] {
   return [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
 }
 
-/** The page text of each step panel: from its `<section data-wizard-panel` to the next one (the last runs to the end). */
+/** The page text of each step panel: from its `<section data-wizard-panel` to its `</section>` (panels hold no other section). */
 function panelTexts(page: string): string[] {
-  return page.split(/<section\b[^>]*\bdata-wizard-panel\b/).slice(1);
+  return page
+    .split(/<section\b[^>]*\bdata-wizard-panel\b/)
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.indexOf('</section>')));
 }
 
 const matrix = treeMatrix();
@@ -230,5 +236,34 @@ describe('the step panels on the model page', () => {
     const ids = pageIds(page);
     expect(new Set(ids).size).toBe(ids.length);
     expect([...ids].sort()).toEqual([...PAGE_IDS_BEFORE_WIZARD].sort());
+  });
+
+  /** Where a piece of markup starts in the page; fails the test if it is missing. */
+  function at(needle: string): number {
+    const i = page.indexOf(needle);
+    expect(i, needle).toBeGreaterThanOrEqual(0);
+    return i;
+  }
+
+  it('pins the three notices above the step bar, so they show on every step', () => {
+    const bar = at('data-wizard-bar');
+    for (const id of ['adjusted-notice', 'example-warning', 'blocked-bands']) {
+      expect(at(`id="${id}"`), id).toBeLessThan(bar);
+    }
+  });
+
+  it('puts the result, its blockers, the share button and the worked steps in the Result panel', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    for (const id of ['summary', 'blockers', 'share-link', 'walkthrough']) {
+      expect(result, id).toMatch(new RegExp(`\\sid="${id}"`));
+    }
+  });
+
+  it('keeps the sources, the assumptions and the limits below the wizard', () => {
+    const wizardEnd = at('data-wizard-next');
+    expect(page.lastIndexOf('data-wizard-panel')).toBeLessThan(wizardEnd);
+    for (const heading of ['<h2>Laws and sources used</h2>', '<h2>What we assumed</h2>', '<h2>What this tool will not do</h2>']) {
+      expect(at(heading), heading).toBeGreaterThan(wizardEnd);
+    }
   });
 });

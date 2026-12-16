@@ -12,13 +12,14 @@
   --wizard-blue-soft: #f1f6fe;
   --wizard-blue-line: #b9cde6;
   --wizard-lit: #ffe27a;
-  /* The wizard fills the screen from its own top edge down. The shell sets
-     --wizard-above (its distance from the top of the page) and keeps it fresh. */
+  /* The wizard is one screen tall, whatever sits above it; on a step change the
+     shell scrolls its top into view (scroll-margin leaves a sliver of page above),
+     so the step bar and Back / Next are both on screen. */
   display: flex;
   flex-direction: column;
-  height: min(calc(100vh - var(--wizard-above, 0px) - 1rem), 64rem);
-  height: min(calc(100dvh - var(--wizard-above, 0px) - 1rem), 64rem);
-  min-height: 420px;
+  height: max(420px, calc(100vh - 1rem));
+  height: max(420px, calc(100dvh - 1rem));
+  scroll-margin-top: 0.5rem;
   margin: 1.5rem 0 2.5rem;
   border: 1px solid var(--border);
   border-top: 4px solid var(--accent);
@@ -84,6 +85,11 @@
 .wizard-bar-step:disabled {
   cursor: default;
 }
+/* The bar clips anything outside it (it scrolls sideways when narrow), so the
+   focus ring sits inside the button instead of 2px outside it. */
+.wizard-bar-step:focus-visible {
+  outline-offset: -3px;
+}
 .wizard-bar-n {
   display: inline-block;
   width: 1.35rem;
@@ -117,7 +123,7 @@
   display: block;
   margin-left: 1.65rem;
   font-size: 0.75rem;
-  color: var(--state-intake);
+  color: var(--state-intake-text);
 }
 .wizard-bar-blanks[hidden] {
   display: none;
@@ -422,7 +428,7 @@
     width: 0.5rem;
     height: 0.5rem;
     border-radius: 50%;
-    background: var(--state-intake);
+    background: var(--state-intake-text);
     font-size: 0;
   }
 }
