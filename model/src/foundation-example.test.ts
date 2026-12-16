@@ -52,24 +52,48 @@ describe('the foundation parameter file and the synthetic example set', () => {
     for (const [key, p] of real.parameters) expect(example.parameters.get(key)?.unit, key).toBe(p.unit);
   });
 
-  it('copy every real quote word for word from a statute snapshot or the Act 170 text', () => {
+  it('copy every real quote word for word from the source it cites, and the quote states the key\'s own figure', () => {
     const root = join(dirname(FOUNDATION_FILE), '..', '..');
     const flat = (s: string) => s.replace(/\s+/g, ' ').trim();
     // The Act's text file prints a page footer in the middle of Sec. 81; the quote omits it.
     const footer = /VT LEG #\d+ v\.\d+\s+No\. 170\s+Page \d+ of \d+\s+2026/g;
-    const sources = [
-      'model/statute/2026-12-16/16-vsa-4001.txt',
-      'model/statute/2026-12-16/16-vsa-4011.txt',
-      'model/statute/2026-11-29/16-vsa-4010.txt',
-      'intake/vt-legislature/2026-acts/ACT170 As Enacted.txt',
-    ].map((f) => flat(flat(readFileSync(join(root, f), 'utf8')).replace(footer, ' ')));
+    const text = (file: string) => flat(flat(readFileSync(join(root, file), 'utf8')).replace(footer, ' '));
+    const S4001 = 'model/statute/2026-12-16/16-vsa-4001.txt';
+    const S4011 = 'model/statute/2026-12-16/16-vsa-4011.txt';
+    const S4010 = 'model/statute/2026-11-29/16-vsa-4010.txt';
+    const ACT = 'intake/vt-legislature/2026-acts/ACT170 As Enacted.txt';
+    // Each key's source file and the words in its quote that carry its own figure.
+    const expected: Record<string, readonly [string, string]> = {
+      'foundation_formula.base_amount': [S4001, '$15,033.00'],
+      'foundation_formula.categorical_base_amount': [S4011, '$6,800.00'],
+      'foundation_formula.weights.prekindergarten': [S4010, 'negative 0.54'],
+      'foundation_formula.weights.poverty_185_fpl': [S4010, 'amount of 1.02'],
+      'foundation_formula.weights.english_learner.level_1': [S4010, '2.11, if assessed as Level 1'],
+      'foundation_formula.weights.english_learner.level_2_3': [S4010, '1.41, if assessed as Level 2 or 3'],
+      'foundation_formula.weights.english_learner.level_4': [S4010, '1.20, if assessed as Level 4'],
+      'foundation_formula.weights.english_learner.level_5_6': [S4010, '0.12, if assessed as Level 5 or 6'],
+      'foundation_formula.weights.english_learner.newcomer_slife': [S4010, 'amount of 0.42'],
+      'foundation_formula.weights.special_education.category_a': [S4010, '0.79, if the disability is identified as Category A'],
+      'foundation_formula.weights.special_education.category_b': [S4010, '1.89, if the disability is identified as Category B'],
+      'foundation_formula.weights.special_education.category_c': [S4010, '2.49, if the disability is identified as Category C'],
+      ...Object.fromEntries(
+        [2030, 2031, 2032, 2033, 2034].map((fy) => [
+          `foundation_formula.supplemental_cap_share.fy${fy}`,
+          [ACT, 'in fiscal years 2030–2034, 10 percent'] as const,
+        ]),
+      ),
+      'foundation_formula.phase_in.share.fy2030': [ACT, 'in fiscal year 2030, the transition gap multiplied by 0.80'],
+      'foundation_formula.phase_in.share.fy2031': [ACT, 'in fiscal year 2031, the transition gap multiplied by 0.60'],
+      'foundation_formula.phase_in.share.fy2032': [ACT, 'in fiscal year 2032, the transition gap multiplied by 0.40'],
+      'foundation_formula.phase_in.share.fy2033': [ACT, 'in fiscal year 2033, the transition gap multiplied by 0.20'],
+    };
+    expect(Object.keys(expected).sort()).toEqual([...real.parameters.keys()].sort());
     for (const p of real.parameters.values()) {
+      const [file, needle] = expected[p.key]!;
       const quote = flat(p.citation.quote ?? '');
       expect(quote.length, p.key).toBeGreaterThan(40);
-      expect(
-        sources.some((text) => text.includes(quote)),
-        `${p.key}: quote not found word for word`,
-      ).toBe(true);
+      expect(text(file).includes(quote), `${p.key}: quote not found word for word in ${file}`).toBe(true);
+      expect(quote.includes(needle), `${p.key}: quote does not contain "${needle}"`).toBe(true);
     }
   });
 
