@@ -1,0 +1,69 @@
+# Follow-ups: the what-if wizard (`/model/`)
+
+Work left after the model-wizard branch (`feat/model-wizard`), from the final whole-branch review
+(`.superpowers/sdd/model-wizard/final-review.md`, section 5), the build ledger and the task
+reviews. File and line numbers are as of the final fix wave. Nothing here changes an engine value.
+
+The four Important items from the final review are done: the State's figure in FY2025, plain
+names for rule badges and the step 6 rows, the Result step's reading order, and printing.
+
+## Before merge: owner decisions
+
+| # | Question | Where | Options |
+|---|---|---|---|
+| a | The step bar lets a reader click forward to a step they have already visited. The spec said "back only"; the plan and the shell say "visited". | `site/src/scripts/wizard/shell.ts:98` | Keep it (the spec now says so), or allow only steps before the current one. |
+| b | "Use the example" leaves the poverty, English learner, density and appraisal ratio boxes blank (the page's own example data), so every step from Weights on shows "—". The card promises "Made-up round numbers, so you can check the math by hand." | `site/src/pages/model/index.astro:84-86`; defaults in the same file's boxes | Seed 40 / 8 / 30 / 0.8 (the worked example the tests use), or reword the card. |
+| c | "Type my own" stays in example mode, so the reader's own counts are weighed with the made-up weights. | `site/src/scripts/wizard/model-page.ts:124-145` | Switch to the newest live year when "Type my own" is picked, or say so on the card. |
+| d | The wizard is a **fixed** 80% of the screen's height, not "at most" 80%. A short step on a 1400px screen sits in a 1120px box. | `site/src/styles/wizard.css:23-24` | Confirm fixed (the same height on every step, no jumping), or use `max-height` with content height. |
+| e | The example card switches the mode with a synthetic `change`, so it also fires the `parameter_mode_selected` analytics event. `model_result_viewed` can fire before the reader reaches Result. No new events were added. | `site/src/scripts/wizard/model-page.ts:138-139` | Say so in the PR body (T7 m-2), or skip the event for card clicks. |
+
+## Later
+
+| Item | File:line | Fix |
+|---|---|---|
+| A slot left `undefined` compares equal to `null`; untested (T1 m1). | `model/src/tags.ts:51` | One test. |
+| The `older` period key is lossy for an averaging window of 4 or more years (T2 m1). | `model/src/demographic-counts.ts:32-37`; `model/src/membership.ts:164-169` | Key by index when a window over 2 appears. |
+| The expected-tags table comment claims every row comes from the brief (T2 re-review m1). | `site/src/scripts/wizard/tag-coverage.test.ts:41` | Reword. |
+| No test that `recompute()` still tags the spending input (T3 m2). | `site/src/scripts/model-tool.ts:946` | A shared `spendingInput()` helper used by the page and the tree matrix. |
+| The tree matrix never passes a `cla_estimate` (T3 m6). | `site/src/scripts/wizard/tree-matrix.ts` (scenario list) | Add a scenario. |
+| The `!isRule` term filter has no synthetic unit test (T4 M-3). | `site/src/scripts/wizard/formula.ts:282` | Synthetic test. |
+| A mutation of `estimateNoteOf` that stops returning null on a missing value survives. | `site/src/scripts/wizard/formula.ts:247` | Test with estimates plus one blank box. |
+| `midSentence` would lower-case a future label that starts with "Vermont" or "English". | `site/src/scripts/wizard/formula.ts:164` | Add to its regex when such a label appears. |
+| Stale doc comments in the engine types. | `model/src/types.ts:184,198` | Update. |
+| Stale comments that call FY2025 a hold-harmless year (the floor is suspended in FY2025–FY2029). | `site/src/pages/model/index.astro:306`; `model/src/membership.ts:529` (comment only) | Reword the comments. |
+| The hash regex's strictness is not pinned (T5 m1). | `site/src/scripts/wizard/state.test.ts` | Add `#STEP-2`, `#step-02`, `#step-2/`. |
+| No test builds a real link with `shareUrl`, or checks `?est=econ` alone (T5 m2). | `site/src/scripts/wizard/state.test.ts` | Add. |
+| The wizard is empty until the script runs (T6 M-2). | `site/src/pages/model/index.astro:74` | Mark the first panel `on` in the markup. |
+| The restructure test checks Result contents only in part (T6 M-6). | `site/src/scripts/wizard/steps.test.ts` | Assert the Result contents and the sections after the wizard. |
+| The blocked-bands notice says "range box under each one" without naming the step (T6 M-10). | `site/src/scripts/adm-prefill.ts:373` (`blockedBandsText`) | Name the Students step. |
+| The "no parameter file" early return skips `onResult`, so the math boxes keep the last year's rows (T7 m-7). | `site/src/scripts/model-tool.ts:885` | Clear the boxes there. |
+| The DOM wiring is untested (T7 m-8, re-review m-B: the cards calling `resetDistrict`, the Result links). | `site/src/scripts/wizard/model-page.ts`; `site/src/scripts/model-tool.ts` (`resetDistrict`) | Accept until a DOM test environment exists. |
+| "Per student" and "per weighted student" name one quantity on step 6 (T7 m-12). | `site/src/scripts/wizard/steps.ts:166,225` vs the step 6 ask | Align the wording. |
+| The `boxes.size !== 1` guard in `blockerTarget` is untested (T7 re-review m-C). | `site/src/scripts/wizard/formula.ts:240` | Synthetic test. |
+| In example mode, a law chip reads "from the law: the example, not Vermont law", and the legend says "a number from the law" (T7 re-review m-F). | `site/src/scripts/wizard/math-view.ts:73-74,107` | Reword "from the law" in example mode. |
+| The step 6 field help says spending above 118% "raises the homestead tax rate"; in FY2025 that rule is paused. | `site/src/pages/model/index.astro:391` | Add "(except in years the rule is paused, like FY2025)". |
+| The State adjustment gloss reads as a real grand-list ratio in FY2025, where the value is 1 (no statewide adjustment until FY2026). | `site/src/scripts/wizard/steps.ts:300` (`LAW_GLOSS`) | Add a year note, or skip the gloss when the value is 1. |
+| "Weighted students before the floor" and its floor badge show in every live year, though no floor applies; step 5's chip "weighted students · step 4" lands on a step with no row of that name. | `site/src/scripts/wizard/steps.ts:214` | Name the folded row "weighted students" when the floor is off. |
+| Step 6 shows "The State's figure" twice (h2 and the first legend). | `site/src/pages/model/index.astro` (step 6 panel) | Rename the legend. |
+| The Result blocker list (already on main) says "Fill in the 'FY2026 average daily membership, prekindergarten' box"; no box carries that name. | `site/src/scripts/district-inputs.ts:171` | Use `BOX_LABEL`. |
+| The notices pinned above the step bar scroll out of view once a step change centres the wizard. | `site/src/scripts/wizard/shell.ts:200` | Scroll so the notices show, or repeat a short notice inside the wizard. |
+| The "Load a district" fieldset stays visible after "Use the example" or "Type my own". | `site/src/scripts/wizard/model-page.ts:132` | Hide it on those cards. |
+| Forced colors: the narrow-screen "has blanks" dot is a background only and disappears; the lit chip loses its yellow; the current step is marked only by bold. | `site/src/styles/wizard.css:280,566` | `@media (forced-colors: active)` rules: an outline on `.lit`, a border on the dot, an underline on the current step. |
+| No `hashchange` handling: editing the hash in place does not move the wizard. | `site/src/scripts/wizard/shell.ts` | An optional listener. |
+| Two "Show the work" labels overflow 9px at 390px and are clipped. | `site/src/styles/global.css:674` (`.step-label`) | `overflow-wrap: anywhere` on `.step-label` inside `.wizard`. |
+| About 40 tab stops before Next on steps 4 and 6. | `site/src/pages/model/index.astro:487` | A skip link, or Next before the math in tab order. |
+| Every keystroke redraws all six math boxes (median 7.6 ms, p90 46 ms in the dev build). | `site/src/scripts/wizard/model-page.ts:77` | Draw the current step's box at once and the rest later. |
+| The vitest run writes and pushes to temporary bare repos under `/tmp` (tool tests, already on main). | tools tests (`trackers-weekly-*`) | Move them under a repo-local scratch folder. |
+| The plain `check:seo` fails after a build without `SITE_URL`. | `site/scripts/check-seo.mjs` | Document it (done in the plan), or make the script say why. |
+
+## Could not verify
+
+- A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
+- A real screen reader's announcements (only the aria attributes and the live-region text were checked).
+- Real Windows High Contrast (forced colors were emulated in Chromium only).
+- That PostHog events fire (analytics are off in dev; the code paths were read instead).
+- A hidden tab mid-slide (covered in earlier walks, not repeated in the final review).
+- The bundle's effect on other pages that share the model-tool chunk (`/combiner/`).
+- Printed output on paper (print media was emulated, and a PDF was made with Chrome; nothing was printed).
+- The statute text for Act 84 Sec. 3 (nothing was fetched; the parameter files' citations stand).
+- Performance on a low-end phone.
