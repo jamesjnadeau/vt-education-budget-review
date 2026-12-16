@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import parameters from '../../generated/parameters.json';
 import registry from '../../generated/registry.json';
+import { parameterSetLabel } from '../../lib/parameter-sets.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -174,7 +175,7 @@ const counts = registry.counts as Record<string, number>;
     sets.map((set) => (
       <>
         <h3>
-          FY{set.fiscal_year} <span class="tag">{set.status}</span>
+          {parameterSetLabel(set)} <span class="tag">{set.status}</span>
         </h3>
         {set.unverified_count > 0 && (
           <div class="notice blocking">
@@ -255,8 +256,11 @@ const counts = registry.counts as Record<string, number>;
   <p>
     Act 73 of 2025 points Vermont toward a new way of funding schools: a set base amount per
     student and one statewide tax rate, set to start with the 2028 to 2029 reorganization if it takes
-    effect. The Legislature has not set the numbers yet. So those numbers are marked contingent and
-    hold no value at all, not even a placeholder or a guess. When there is a solid basis for a range,
+    effect. The Legislature has not set every number yet. Where it has not, the number is marked
+    contingent and holds no value at all, not even a placeholder or a guess. The foundation formula
+    table above is different. Its numbers hold the figures the new law states. They are marked not
+    checked, and not law yet, because the formula starts only if certain steps happen first. When
+    there is a solid basis for a range,
     like published consultant advice, they will show a range with that basis attached instead of a
     single number, and everything figured from them will be labeled contingent all the way through.
   </p>
