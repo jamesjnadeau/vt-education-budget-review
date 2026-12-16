@@ -498,10 +498,10 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   const demographicWeightTotal = tag(
     ctx,
     sum(ctx, 'Extra pupils from demographic weights', demographicWeightIncrements, 'pupils'),
-    { step: 'extra_weight', key: 'weights.demographic_total' },
+    { step: 'sparse_small', key: 'weights.demographic_total' },
   );
   const allWeightsTotal = tag(ctx, sum(ctx, 'Extra pupils from all weights', increments, 'pupils'), {
-    step: 'extra_weight',
+    step: 'sparse_small',
     key: 'weights.all_total',
   });
 

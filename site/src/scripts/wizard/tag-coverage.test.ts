@@ -120,10 +120,11 @@ function expectedTags(): Map<string, Expected> {
     label: new RegExp(`^(${FY} english learner pupils|English learner pupils)$`, 'i'),
   });
   add('weights.grade_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from grade weights') });
-  add('weights.demographic_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from demographic weights') });
-  add('weights.all_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from all weights') });
 
   // sparse_small
+  // The two weight totals include the sparsity and small-school weights, so they sit on the sparse step.
+  add('weights.demographic_total', { step: 'sparse_small', slot: null, label: exact('Extra pupils from demographic weights') });
+  add('weights.all_total', { step: 'sparse_small', slot: null, label: exact('Extra pupils from all weights') });
   add('sparse.density', { step: 'sparse_small', slot: 'density', label: exact('Persons per square mile in the district') });
   add('sparse.weight', { step: 'sparse_small', slot: null, label: exact('Additional weighting for low population density') });
   add('sparse.small_school.enrollment', {
