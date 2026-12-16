@@ -3,6 +3,10 @@ import Base from '../../layouts/Base.astro';
 import coverage from '../../generated/coverage.json';
 import { slugTail, titleCase } from '../../lib/display';
 import { coverageHref } from '../../lib/coverage-link';
+import sourceDocuments from '../../generated/source-documents.json';
+import { githubFileUrl } from '../../lib/repo-files.ts';
+import { documentName, documentTypeLabel, fyLabel, noLinkLabel } from '../../lib/source-docs.ts';
+import { CONFIG } from '../../../../tools/src/config.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -26,6 +30,22 @@ const entities = coverage.entities as Array<{ slug: string; name: string; priori
 
 const cellFor = (slug: string, year: number) =>
   cells.find((c) => c.entity === slug && c.fiscalYear === year);
+
+interface SourceDoc {
+  path: string;
+  file: string;
+  title: string | null;
+  publisher: string | null;
+  entityName: string | null;
+  fiscalYear: number | null;
+  documentType: string;
+  retrievedDate: string | null;
+  sourceUrl: string | null;
+  documentPage: string | null;
+  retrievalMethod: string;
+  heldInRepo: boolean;
+}
+const sourceGroups = sourceDocuments.groups as Array<{ id: string; label: string; documents: SourceDoc[] }>;
 
 const LABEL: Record<Cell['state'], string> = {
   normalized: 'entered and ready',
@@ -152,6 +172,86 @@ const LABEL: Record<Cell['state'], string> = {
       </div>
     )
   }
+
+  <h2 id="every-source">Every document we pull from</h2>
+  <p>
+    This is the full list of the files this site is built from: {sourceDocuments.totals.documents}
+    documents from {sourceDocuments.totals.groups} kinds of source. Each one has two links. <strong>Original</strong>
+    goes to where we got it. <strong>Our copy</strong> opens the exact file we saved on GitHub, next to a note
+    that says who got it, when, and how. If a number on this site looks wrong, this is where to check it.
+  </p>
+  <p>
+    Jump to:
+    {
+      sourceGroups.map((g, i) => (
+        <>
+          {i > 0 && ' · '}
+          <a href={`#source-${g.id}`}>{g.label}</a> ({g.documents.length})
+        </>
+      ))
+    }
+  </p>
+
+  {
+    sourceGroups.map((group) => {
+      const isSu = group.id === 'su';
+      // A "From" column that is blank in every row is just noise.
+      const showFrom = !isSu && group.documents.some((d) => d.publisher);
+      return (
+        <section class="source-group">
+          <h3 id={`source-${group.id}`}>
+            {group.label} <span class="count">({group.documents.length})</span>
+          </h3>
+          <div class="scroll-x">
+            <table class="sources">
+              <caption class="visually-hidden">{group.label}: every document, where it came from, and our saved copy</caption>
+              <thead>
+                <tr>
+                  {isSu && <th scope="col">Supervisory union</th>}
+                  {isSu && <th scope="col">Year</th>}
+                  <th scope="col">Document</th>
+                  <th scope="col">Kind</th>
+                  {showFrom && <th scope="col">From</th>}
+                  <th scope="col">Saved on</th>
+                  <th scope="col">Links</th>
+                </tr>
+              </thead>
+              <tbody>
+                {group.documents.map((d) => {
+                  const original = d.sourceUrl ?? d.documentPage;
+                  return (
+                    <tr>
+                      {isSu && <td>{d.entityName ? titleCase(d.entityName) : ''}</td>}
+                      {isSu && <td>{fyLabel(d.fiscalYear)}</td>}
+                      <th scope="row">
+                        {documentName(d)}
+                        {d.title && <span class="file">{d.file}</span>}
+                      </th>
+                      <td>{documentTypeLabel(d.documentType)}</td>
+                      {showFrom && <td>{d.publisher ?? ''}</td>}
+                      <td class="date">{d.retrievedDate ?? ''}</td>
+                      <td class="links">
+                        {original ? (
+                          <a href={original} rel="noopener">Original</a>
+                        ) : (
+                          <span class="no-link">{noLinkLabel(d.retrievalMethod)}</span>
+                        )}
+                        {d.heldInRepo ? (
+                          <a href={githubFileUrl(d.path, CONFIG.repositoryUrl)} rel="noopener">Our copy</a>
+                        ) : (
+                          <span class="no-link">We do not keep a copy</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      );
+    })
+  }
 </Base>
 
 <style>
@@ -162,5 +262,47 @@ const LABEL: Record<Cell['state'], string> = {
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+  .source-group h3 .count {
+    font-weight: normal;
+    color: var(--muted, #555);
+  }
+  table.sources {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  table.sources th,
+  table.sources td {
+    text-align: left;
+    vertical-align: top;
+    padding: 0.35rem 0.6rem;
+    border-bottom: 1px solid var(--border, #ddd);
+  }
+  table.sources thead th {
+    white-space: nowrap;
+  }
+  table.sources tbody th {
+    font-weight: normal;
+  }
+  table.sources .file {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--muted, #555);
+    word-break: break-all;
+  }
+  table.sources td.date {
+    white-space: nowrap;
+  }
+  table.sources td.links {
+    white-space: nowrap;
+  }
+  table.sources td.links a {
+    margin-right: 0.75rem;
+  }
+  table.sources .no-link {
+    white-space: normal;
+    color: var(--muted, #555);
+    margin-right: 0.75rem;
   }
 </style>
