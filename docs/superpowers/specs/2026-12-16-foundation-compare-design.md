@@ -6,6 +6,8 @@ owner's answers). Nothing is built. A few readings of the law are flagged for th
 Builds on `docs/superpowers/specs/2026-12-16-model-wizard-design.md` and its plan (the wizard is
 partly built on `feat/model-wizard`; this branch is stacked on it).
 
+Sign-off worksheet for the values and readings this design rests on: `docs/foundation-signoff-worksheet.md`.
+
 Sources. Statute quotes come from the snapshots in `model/statute/2026-07-29/` (the "effective if
 contingency met" versions of 16 V.S.A. §§ 4001, 4010, 4011 and 32 V.S.A. §§ 5401, 5402), and from
 **Act 170 of 2026**, which is on file at `intake/vt-legislature/2026-acts/ACT170 As Enacted.txt`.
