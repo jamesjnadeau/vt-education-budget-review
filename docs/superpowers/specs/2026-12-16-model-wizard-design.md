@@ -220,6 +220,12 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
 - Engine labels are full sentences and stay as they are. A short chip name comes from a `short`
   name held on the site side, keyed by tag, in plain words per AGENT.md.
 - A blocker that names an input gets a "Go to step N" link, using the slot map.
+- (Found in mockup 2.) A blank first box blocks every downstream row, and each row then shows the
+  engine's first blocker plus "and 13 more". That is noise on a step. Each step shows only the
+  blockers that trace to boxes on this step or an earlier one it carries from, and the full list
+  stays on the Result step. The engine's wording ("was not published in the source document") is
+  wrong for a box the reader left empty; the wizard says "Education spending is blank" in plain
+  words, from the slot map, not from the engine text.
 
 ### The rest of the page's parts
 
