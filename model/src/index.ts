@@ -18,6 +18,7 @@ export * from './membership.ts';
 export * from './demographic-counts.ts';
 export * from './tax.ts';
 export * from './foundation.ts';
+export * from './deflator.ts';
 export * from './scenario.ts';
 export * from './adm-resolution.ts';
 export * from './small-sparse.ts';
