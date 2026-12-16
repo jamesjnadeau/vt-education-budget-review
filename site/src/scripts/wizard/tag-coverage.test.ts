@@ -4,9 +4,6 @@ import { STEP_KEYS, tagOf, walk, type CalcNode, type NodeHint, type StepKey } fr
 
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
-/** The steps the membership nodes may land in. Later tasks widen this. */
-const MEMBERSHIP_STEPS: readonly StepKey[] = ['students', 'extra_weight', 'sparse_small'];
-
 const BANDS = ['prek', 'k5', 'g68', 'g912'] as const;
 const PERIODS = ['earlier', 'later'] as const;
 
@@ -23,6 +20,8 @@ interface Expected {
   /** `null` is "no box behind this node", for an input, and "not an input", for anything else. */
   readonly slot: string | null;
   readonly hint?: NodeHint;
+  /** An op whose node carries no hint although the key's other nodes do (the suspended `Excess spending`). */
+  readonly noHintOnOp?: CalcNode['op'];
 }
 
 /**
@@ -75,10 +74,52 @@ function expectedTags(): Map<string, Expected> {
   add('sparse.floor', { step: 'sparse_small', slot: null });
   add('sparse.rule_floor', { step: 'sparse_small', slot: null, hint: 'rule_check' });
   add('sparse.weighted_total', { step: 'sparse_small', slot: null });
+
+  // spending_town
+  add('spend.spending', { step: 'spending_town', slot: 'spending' });
+  add('spend.per_pupil', { step: 'spending_town', slot: null });
+  add('spend.cla', { step: 'spending_town', slot: 'cla' });
+  add('spend.cla_ratio', { step: 'spending_town', slot: null });
+
+  // state_figure
+  add('state.average', { step: 'state_figure', slot: 'statewide_average' });
+  add('state.threshold', { step: 'state_figure', slot: null });
+  add('state.capital_reserve', { step: 'state_figure', slot: 'capital_reserve' });
+  // The 150% product between the capital reserve box and the net adjustment; the brief's table does not name it.
+  add('state.capital_reserve_counted', { step: 'state_figure', slot: null });
+  add('state.bond', { step: 'state_figure', slot: 'bond_exclusion' });
+  add('state.net_adjustment', { step: 'state_figure', slot: null });
+  add('state.per_pupil_adjustment', { step: 'state_figure', slot: null });
+  add('state.compared', { step: 'state_figure', slot: null });
+  // The difference clamps at zero; the suspended year's `passthrough` has no hint.
+  add('state.excess', { step: 'state_figure', slot: null, hint: 'clamped_at_0', noHintOnOp: 'passthrough' });
+  add('state.plus_excess', { step: 'state_figure', slot: null });
+  add('state.vs_yield', { step: 'state_figure', slot: null });
+  add('state.adjustment', { step: 'state_figure', slot: null });
+  add('state.equalized', { step: 'state_figure', slot: null });
+  add('state.act84_input', { step: 'state_figure', slot: 'act84_decrease' });
+  add('state.act84_phased', { step: 'state_figure', slot: null });
+  add('state.act84_decrease', { step: 'state_figure', slot: null, hint: 'rounded' });
+  add('state.act84_after', { step: 'state_figure', slot: null });
+  add('state.act84_floor', { step: 'state_figure', slot: null });
+
+  // result
+  add('result.billed', { step: 'result', slot: null });
   return table;
 }
 
 const EXPECTED = expectedTags();
+
+/** The nodes under a scenario's roots that carry `key`. */
+function byKey(scenario: MatrixScenario, key: string): CalcNode[] {
+  return reachable(scenario).filter((n) => tagOf(scenario.ctx, n)?.key === key);
+}
+
+function scenarioNamed(name: string): MatrixScenario {
+  const found = matrix.find((s) => s.name === name);
+  if (found === undefined) throw new Error(`no scenario named ${name}`);
+  return found;
+}
 
 function reachable(scenario: MatrixScenario): CalcNode[] {
   const byId = new Map<string, CalcNode>();
@@ -127,7 +168,7 @@ describe('the tree matrix', () => {
   });
 });
 
-describe.each(matrix.map((s) => [s.name, s] as const))('tags on the membership tree: %s', (_name, scenario) => {
+describe.each(matrix.map((s) => [s.name, s] as const))('tags on the tree: %s', (_name, scenario) => {
   const nodes = reachable(scenario);
   const laterYear = scenario.ctx.parameters.fiscal_year;
 
@@ -141,7 +182,6 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the membership t
         continue;
       }
       if (!STEP_KEYS.includes(t.step)) problems.push(`unknown step ${t.step}: "${n.label}"`);
-      else if (!MEMBERSHIP_STEPS.includes(t.step)) problems.push(`step ${t.step} is not a membership step: "${n.label}"`);
       if (t.key === '') problems.push(`empty key: "${n.label}"`);
     }
     expect(problems).toEqual([]);
@@ -169,7 +209,8 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the membership t
         continue;
       }
       const got = { step: t.step, slot: t.slot ?? null, hint: t.hint ?? null };
-      expect(got, `${t.key} on "${n.label}"`).toEqual({ step: want.step, slot: want.slot, hint: want.hint ?? null });
+      const wantHint = want.noHintOnOp === n.op ? null : (want.hint ?? null);
+      expect(got, `${t.key} on "${n.label}"`).toEqual({ step: want.step, slot: want.slot, hint: wantHint });
     }
     expect(problems).toEqual([]);
   });
@@ -207,14 +248,13 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the membership t
 
   it('marks the rule nodes as rule checks, and only them', () => {
     const floorOn = scenario.ctx.parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
-    const byKey = (key: string): CalcNode[] => nodes.filter((n) => tagOf(scenario.ctx, n)?.key === key);
 
     // One averaging-window rule check per band.
-    expect(byKey('students.rule_window')).toHaveLength(BANDS.length);
+    expect(byKey(scenario, 'students.rule_window')).toHaveLength(BANDS.length);
     // The floor rule check exists exactly when the floor is off; the floor and its prior-year box exactly when it is on.
-    expect(byKey('sparse.rule_floor')).toHaveLength(floorOn ? 0 : 1);
-    expect(byKey('sparse.floor')).toHaveLength(floorOn ? 1 : 0);
-    expect(byKey('sparse.prior_year')).toHaveLength(floorOn ? 1 : 0);
+    expect(byKey(scenario, 'sparse.rule_floor')).toHaveLength(floorOn ? 0 : 1);
+    expect(byKey(scenario, 'sparse.floor')).toHaveLength(floorOn ? 1 : 0);
+    expect(byKey(scenario, 'sparse.prior_year')).toHaveLength(floorOn ? 1 : 0);
 
     const ruleKeys = new Set(['students.rule_window', 'sparse.rule_floor']);
     for (const n of nodes) {
@@ -225,5 +265,159 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the membership t
       expect(n.op, n.label).toBe('parameter');
       expect([0, null], n.label).toContain(n.value);
     }
+  });
+
+  it('has each tax node the year and the boxes call for, once', () => {
+    const params = scenario.ctx.parameters.parameters;
+    const suspended = params.get('tax.excess_spending_suspended')?.value === true;
+    const hasTransition = params.has('tax.transition.phase_out_share');
+    const once = [
+      'spend.spending',
+      'spend.per_pupil',
+      'spend.cla',
+      'spend.cla_ratio',
+      'state.excess',
+      'state.plus_excess',
+      'state.vs_yield',
+      'state.adjustment',
+      'state.equalized',
+      'result.billed',
+    ];
+    for (const key of once) expect(byKey(scenario, key), key).toHaveLength(1);
+
+    // A suspended year consults no threshold, no statewide average and no adjustment.
+    for (const key of ['state.average', 'state.threshold']) expect(byKey(scenario, key), key).toHaveLength(suspended ? 0 : 1);
+    // The two adjustment boxes and the compared sum come together, and only in a year that is not suspended.
+    const adjustments = ['state.capital_reserve', 'state.bond', 'state.compared'].map((key) => byKey(scenario, key).length);
+    expect(adjustments[0]).toBeLessThanOrEqual(suspended ? 0 : 1);
+    expect(adjustments).toEqual([adjustments[0], adjustments[0], adjustments[0]]);
+
+    // The Act 84 chain exists exactly in a year whose file has the transition.
+    const act84 = ['state.act84_input', 'state.act84_phased', 'state.act84_decrease', 'state.act84_after', 'state.act84_floor'];
+    for (const key of act84) expect(byKey(scenario, key), key).toHaveLength(hasTransition ? 1 : 0);
+  });
+});
+
+const nodeKeyed = (scenario: MatrixScenario, key: string): CalcNode => {
+  const found = byKey(scenario, key);
+  expect(found, `${scenario.name}: nodes keyed ${key}`).toHaveLength(1);
+  return found[0] as CalcNode;
+};
+
+describe('the tax scenarios', () => {
+  it('shows the suspended year as a value with no inputs and no hint', () => {
+    const scenario = scenarioNamed('FY2025 file');
+    expect(scenario.ctx.parameters.parameters.get('tax.excess_spending_suspended')?.value).toBe(true);
+    const excess = nodeKeyed(scenario, 'state.excess');
+    expect(excess.label).toBe('Excess spending');
+    expect(excess.op).toBe('passthrough');
+    expect(excess.inputs).toHaveLength(0);
+    expect(excess.value).toBe(0);
+    expect(tagOf(scenario.ctx, excess)?.hint).toBeUndefined();
+  });
+
+  it('marks the live excess spending difference as clamped at zero', () => {
+    const excess = nodeKeyed(scenarioNamed('worked example'), 'state.excess');
+    expect(excess.op).toBe('difference');
+    expect(tagOf(scenarioNamed('worked example').ctx, excess)?.hint).toBe('clamped_at_0');
+    // Over the threshold the difference is a real, positive amount.
+    const over = nodeKeyed(scenarioNamed('spending over the threshold'), 'state.excess');
+    expect(over.op).toBe('difference');
+    expect(over.value).toBeGreaterThan(0);
+  });
+
+  it('reads the statewide average, present and blank', () => {
+    const present = nodeKeyed(scenarioNamed('statewide average present'), 'state.average');
+    expect(present.op).toBe('input');
+    expect(present.value).toBe(20_000);
+    const blank = nodeKeyed(scenarioNamed('statewide average blank'), 'state.average');
+    expect(blank.op).toBe('input');
+    expect(blank.value).toBeNull();
+    const blankScenario = scenarioNamed('statewide average blank');
+    expect(tagOf(blankScenario.ctx, blank)?.slot).toBe('statewide_average');
+    expect(nodeKeyed(blankScenario, 'state.threshold').value).toBeNull();
+    expect(blankScenario.result.rate.billedRate.value).toBeNull();
+  });
+
+  it('adds the capital reserve and bond adjustments when either is given, and only then', () => {
+    // Without adjustments the compared figure is the per pupil spending itself.
+    const none = scenarioNamed('statewide average present');
+    for (const key of ['state.capital_reserve', 'state.bond', 'state.net_adjustment', 'state.per_pupil_adjustment', 'state.compared']) {
+      expect(byKey(none, key), key).toHaveLength(0);
+    }
+
+    // Both given: 100,000 x 1.5 less 50,000 is a net 100,000 over the weighted membership.
+    const both = scenarioNamed('capital reserve and bonds');
+    const capital = nodeKeyed(both, 'state.capital_reserve');
+    expect(capital.op).toBe('input');
+    expect(capital.value).toBe(100_000);
+    expect(tagOf(both.ctx, capital)?.slot).toBe('capital_reserve');
+    const bond = nodeKeyed(both, 'state.bond');
+    expect(bond.op).toBe('input');
+    expect(bond.value).toBe(50_000);
+    expect(tagOf(both.ctx, bond)?.slot).toBe('bond_exclusion');
+    expect(nodeKeyed(both, 'state.capital_reserve_counted').value).toBe(150_000);
+    expect(nodeKeyed(both, 'state.net_adjustment').value).toBe(100_000);
+    const perPupil = nodeKeyed(both, 'state.per_pupil_adjustment');
+    expect(perPupil.value).toBeCloseTo(100_000 / (both.result.membership.total.value as number), 9);
+    const compared = nodeKeyed(both, 'state.compared');
+    expect(compared.op).toBe('sum');
+    expect(compared.value).toBeCloseTo((both.result.perPupil.value as number) + (perPupil.value as number), 9);
+
+    // One given: the other box is built as a zero, and the 150% step only exists with a capital reserve figure.
+    const capitalOnly = scenarioNamed('capital reserve only');
+    expect(nodeKeyed(capitalOnly, 'state.bond').value).toBe(0);
+    expect(nodeKeyed(capitalOnly, 'state.capital_reserve_counted').value).toBe(150_000);
+    const bondOnly = scenarioNamed('bonds only');
+    expect(nodeKeyed(bondOnly, 'state.capital_reserve').value).toBe(0);
+    expect(byKey(bondOnly, 'state.capital_reserve_counted')).toHaveLength(0);
+    expect(nodeKeyed(bondOnly, 'state.net_adjustment').value).toBe(-50_000);
+  });
+
+  it('shows the Act 84 decrease box, typed and blank, in a year with the transition', () => {
+    const typed = scenarioNamed('FY2026 file');
+    const box = nodeKeyed(typed, 'state.act84_input');
+    expect(box.op).toBe('input');
+    expect(box.value).toBe(0.05);
+    expect(tagOf(typed.ctx, box)?.slot).toBe('act84_decrease');
+    const decrease = nodeKeyed(typed, 'state.act84_decrease');
+    expect(decrease.op).toBe('quotient');
+    expect(tagOf(typed.ctx, decrease)?.hint).toBe('rounded');
+    expect(decrease.value).not.toBeNull();
+
+    // Blank, the box is a placeholder that is not computable, and still stands for the same form box.
+    const blank = scenarioNamed('FY2026 file, Act 84 decrease blank');
+    const blankBox = nodeKeyed(blank, 'state.act84_input');
+    expect(blankBox.value).toBeNull();
+    expect(blankBox.status).toBe('not_computable');
+    expect(tagOf(blank.ctx, blankBox)?.slot).toBe('act84_decrease');
+    const blankDecrease = nodeKeyed(blank, 'state.act84_decrease');
+    expect(blankDecrease.value).toBeNull();
+    expect(tagOf(blank.ctx, blankDecrease)?.hint).toBe('rounded');
+    expect(blank.result.rate.billedRate.value).toBeNull();
+  });
+
+  it('has no Act 84 nodes in a set without the transition', () => {
+    const example = scenarioNamed('worked example');
+    expect(example.ctx.parameters.parameters.has('tax.transition.phase_out_share')).toBe(false);
+    expect(example.result.rate.transitionDecrease).toBeNull();
+    expect(byKey(example, 'state.act84_input')).toHaveLength(0);
+  });
+
+  it('keeps every value the page example shows', () => {
+    // The page's worked example: ADM 10/100/50/50 and 20/200/100/100, 40 in poverty, 8 English learners,
+    // density 30, spending 3,370,000, appraisal ratio 0.8, a statewide average of 20,000.
+    // Long-term membership: (10+20)/2 + (100+200)/2 + (50+100)/2 + (50+100)/2 = 15 + 150 + 75 + 75 = 315.
+    // Weighted: 315 + 0 + 0 + 37.5 + 75 + 20 + 4 + 31.5 = 483.
+    const { membership, perPupil, rate } = scenarioNamed('worked example').result;
+    expect(membership.longTermMembership.value).toBe(315);
+    expect(membership.total.value).toBe(483);
+    expect(perPupil.value).toBeCloseTo(3_370_000 / 483, 6);
+    expect(perPupil.value).toBeCloseTo(6977.2257, 4);
+    const scenario = scenarioNamed('worked example');
+    expect(nodeKeyed(scenario, 'state.excess').value).toBe(0);
+    expect(nodeKeyed(scenario, 'state.threshold').value).toBe(24_000);
+    expect(rate.equalizedRate.value).toBe(1);
+    expect(rate.billedRate.value).toBe(1.25);
   });
 });

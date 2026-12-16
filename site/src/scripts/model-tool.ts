@@ -35,6 +35,7 @@ import {
   input,
   isUnfilledInput,
   perWeightedPupil,
+  tag,
   toSteps,
   townRate,
   type Blocker,
@@ -42,6 +43,7 @@ import {
   type InputEstimate,
   type CalcNode,
   type MembershipResult,
+  type NodeTag,
   type Parameter,
   type ParameterSet,
   type PublishedInput,
@@ -123,6 +125,9 @@ export interface ResolvedAdmData {
 // determination on each year's parameter set. Matches the key used in the
 // fyNNNN.yaml `inputs:` blocks and the golden fixtures.
 const STATEWIDE_AVERAGE_KEY = 'statewide_average_per_pupil';
+
+/** The wizard tag on the "Education spending" box, which `recompute()` builds itself. The tree matrix uses it too. */
+export const SPENDING_INPUT_TAG: NodeTag = { step: 'spending_town', key: 'spend.spending', slot: 'spending' };
 
 export interface RawParameterSet {
   fiscal_year: number;
@@ -915,10 +920,14 @@ export function initModelTool(
     if (studentSummary) renderStudentSummary(membership, studentSummary);
 
     const spendingEstimate = estimates.get('spending');
-    const spending = input(ctx, 'Education spending', numberField('spending'), 'usd', {
-      source: 'figures entered by you in this form',
-      ...(spendingEstimate !== undefined ? { estimate: spendingEstimate } : {}),
-    });
+    const spending = tag(
+      ctx,
+      input(ctx, 'Education spending', numberField('spending'), 'usd', {
+        source: 'figures entered by you in this form',
+        ...(spendingEstimate !== undefined ? { estimate: spendingEstimate } : {}),
+      }),
+      SPENDING_INPUT_TAG,
+    );
     const perPupil = perWeightedPupil(ctx, spending, membership.total);
     const rate = townRate(
       ctx,

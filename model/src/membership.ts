@@ -672,12 +672,10 @@ export function perPupilEducationSpending(
   educationSpending: CalcNode,
   weightedMembership: CalcNode,
 ): CalcNode {
-  return quotient(
+  return tag(
     ctx,
-    'Per pupil education spending',
-    educationSpending,
-    weightedMembership,
-    'usd_per_pupil',
+    quotient(ctx, 'Per pupil education spending', educationSpending, weightedMembership, 'usd_per_pupil'),
+    { step: 'spending_town', key: 'spend.per_pupil' },
   );
 }
 

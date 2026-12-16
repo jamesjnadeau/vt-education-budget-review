@@ -1,11 +1,12 @@
 /**
  * A matrix of calculation trees for the wizard's tests.
  *
- * Each scenario builds the weighted-membership tree the way `recompute()` in
- * `model-tool.ts` does (the block that starts `const ctx = createContext(parameters)`),
- * from the same kind of parameter set, with one thing changed. The tag test
- * walks every scenario, so a node shape that only turns up in one year or one
- * combination of boxes is still checked.
+ * Each scenario builds the weighted-membership tree and the tax tree the way
+ * `recompute()` in `model-tool.ts` does (the block that starts
+ * `const ctx = createContext(parameters)`, down to `townRate`), from the same
+ * kind of parameter set, with one thing changed. The tag test walks every
+ * scenario, so a node shape that only turns up in one year or one combination
+ * of boxes is still checked.
  *
  * Test-only: it reads the parameter files from disk.
  */
@@ -18,19 +19,31 @@ import {
   createContext,
   type AdmYear,
   type CalcNode,
+  input,
+  perWeightedPupil,
+  tag,
+  townRate,
   type EngineContext,
   type MembershipInput,
+  type MembershipResult,
   type ParameterSet,
+  type TownRateResult,
 } from '@vt-budget/model';
 import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
-import { exampleParameters } from '../model-tool.ts';
+import { exampleParameters, SPENDING_INPUT_TAG } from '../model-tool.ts';
 
 export interface MatrixScenario {
   readonly name: string;
   readonly ctx: EngineContext;
-  /** The nodes the page reads from the membership result. */
+  /** The nodes the page reads: the membership roots, then the billed rate. */
   readonly roots: readonly CalcNode[];
+  /** The results the page shows, for tests that pin values. */
+  readonly result: {
+    readonly membership: MembershipResult;
+    readonly perPupil: CalcNode;
+    readonly rate: TownRateResult;
+  };
 }
 
 /** What the form's boxes hold. `null` is a blank box. */
@@ -47,6 +60,14 @@ interface Boxes {
   readonly smallSchoolName: string;
   readonly smallSchoolEnrollment: number | null;
   readonly priorYear: number | null;
+  readonly spending: number | null;
+  /** The town's common level of appraisal, as a ratio. */
+  readonly cla: number | null;
+  readonly statewideAverage: number | null;
+  readonly capitalReserve: number | null;
+  readonly bondExclusion: number | null;
+  /** Read only in a year whose parameter file has the Act 84 transition. */
+  readonly act84Decrease: number | null;
 }
 
 /** The page's made-up starting counts, plus figures for the boxes that start blank. */
@@ -60,6 +81,12 @@ const FILLED: Boxes = {
   smallSchoolName: '',
   smallSchoolEnrollment: null,
   priorYear: 300,
+  spending: 3_370_000,
+  cla: 0.8,
+  statewideAverage: 20_000,
+  capitalReserve: null,
+  bondExclusion: null,
+  act84Decrease: 0.05,
 };
 
 const BLANK: Boxes = {
@@ -72,6 +99,12 @@ const BLANK: Boxes = {
   smallSchoolName: '',
   smallSchoolEnrollment: null,
   priorYear: null,
+  spending: null,
+  cla: null,
+  statewideAverage: null,
+  capitalReserve: null,
+  bondExclusion: null,
+  act84Decrease: null,
 };
 
 function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScenario {
@@ -90,7 +123,7 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
     ...(adjusted ? { poverty_185_fpl: poverty ?? null, english_learners: english ?? null } : {}),
   });
 
-  const input: MembershipInput = {
+  const membershipInput: MembershipInput = {
     entity: 'ud/illustrative',
     adm_years: [
       year(earlierYear, boxes.earlier, boxes.povertyEarlier, boxes.englishEarlier),
@@ -108,7 +141,27 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
         : [],
     source: 'figures entered by you in this form',
   };
-  const membership = computeWeightedMembership(ctx, input);
+  const membership = computeWeightedMembership(ctx, membershipInput);
+
+  // The spending box is built in `recompute()` itself; its tag is shared with this builder.
+  const spending = tag(
+    ctx,
+    input(ctx, 'Education spending', boxes.spending, 'usd', { source: 'figures entered by you in this form' }),
+    SPENDING_INPUT_TAG,
+  );
+  const perPupil = perWeightedPupil(ctx, spending, membership.total);
+  const rate = townRate(
+    ctx,
+    perPupil,
+    { town: 'your town', cla: boxes.cla, cla_source: 'figure entered by you in this form' },
+    boxes.statewideAverage,
+    {
+      capitalReserveFivePlusYears: boxes.capitalReserve,
+      bondExclusionPreJuly2024: boxes.bondExclusion,
+      weightedMembership: membership.total,
+    },
+    { fy2025RateDecrease: boxes.act84Decrease, source: 'figure entered by you in this form' },
+  );
   return {
     name,
     ctx,
@@ -118,7 +171,9 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
       membership.gradeWeightTotal,
       membership.demographicWeightTotal,
       membership.allWeightsTotal,
+      rate.billedRate,
     ],
+    result: { membership, perPupil, rate },
   };
 }
 
@@ -142,6 +197,9 @@ function withFloorOn(set: ParameterSet): ParameterSet {
   return { ...set, parameters };
 }
 
+/** The worked example on the page: the made-up counts, with the figures its hand check uses. */
+const WORKED: Boxes = { ...FILLED, poverty: 40, english: 8, density: 30 };
+
 export function treeMatrix(): MatrixScenario[] {
   const scenarios: MatrixScenario[] = [];
   const example = exampleParameters();
@@ -155,6 +213,11 @@ export function treeMatrix(): MatrixScenario[] {
     scenarios.push(build(`FY${file.fiscalYear} file, adjusted two-year counts`, set, adjustedCounts));
     scenarios.push(build(`FY${file.fiscalYear} file, every box blank`, set, BLANK));
     scenarios.push(build(`FY${file.fiscalYear} file, floor on, prior year blank`, withFloorOn(set), { ...FILLED, priorYear: null }));
+    scenarios.push(build(`FY${file.fiscalYear} file, Act 84 decrease blank`, set, { ...FILLED, act84Decrease: null }));
+    scenarios.push(build(`FY${file.fiscalYear} file, statewide average blank`, set, { ...FILLED, statewideAverage: null }));
+    scenarios.push(
+      build(`FY${file.fiscalYear} file, capital reserve and bonds`, set, { ...FILLED, capitalReserve: 100_000, bondExclusion: 50_000 }),
+    );
   }
 
   const floorOn = withFloorOn(example);
@@ -177,6 +240,22 @@ export function treeMatrix(): MatrixScenario[] {
     build('small school, density blank', example, { ...FILLED, density: null, smallSchoolName: 'Hill School', smallSchoolEnrollment: 80 }),
   );
   scenarios.push(build('small school absent', example, FILLED));
+
+  scenarios.push(build('worked example', example, WORKED));
+  scenarios.push(build('statewide average present', example, FILLED));
+  scenarios.push(build('statewide average blank', example, { ...FILLED, statewideAverage: null }));
+  scenarios.push(build('spending over the threshold', example, { ...FILLED, spending: 20_000_000 }));
+  scenarios.push(build('capital reserve and bonds', example, { ...FILLED, capitalReserve: 100_000, bondExclusion: 50_000 }));
+  scenarios.push(build('capital reserve only', example, { ...FILLED, capitalReserve: 100_000 }));
+  scenarios.push(build('bonds only', example, { ...FILLED, bondExclusion: 50_000 }));
+  scenarios.push(
+    build('capital reserve and bonds, statewide average blank', example, {
+      ...FILLED,
+      capitalReserve: 100_000,
+      bondExclusion: 50_000,
+      statewideAverage: null,
+    }),
+  );
 
   scenarios.push(build('every box blank', example, BLANK));
   scenarios.push(build('every box blank, adjusted', example, { ...BLANK, povertyEarlier: null, englishEarlier: null }));
