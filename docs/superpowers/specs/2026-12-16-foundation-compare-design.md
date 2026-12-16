@@ -213,16 +213,22 @@ For a chosen fiscal year *t* from 2030 to 2034:
 2. **Base amount, in today's dollars** = $15,033 × (price index of the latest full fiscal year ÷ price
    index of FY2025), rounded up. Today that is FY2026: **$15,536**. The card works **in today's
    dollars throughout**. The statute restates the base to each year's own prices, but every other
-   figure in the formula (the cap, the phase-in gap) scales the same way, so in today's dollars the
-   price growth between now and 2034 cancels and **needs no forecast and no assumption box**. The
+   figure in the formula (the cap) scales the same way, so in today's dollars the price growth between
+   now and 2034 cancels for the base and the cap and **needs no forecast and no assumption box**. One
+   exception, named under item 4: the phase-in gap. The
    reader's budget is taken as already in today's dollars, and the card says so. (The statute's
    rounding up applies to each year's own figure; here it is applied once to the restated base.)
 3. **Formula payment, at least** = base × (1). Its "at least" comes from what is left out (special
    education, the newcomer weight), not from the price series.
 4. **Phase-in** (Sec. 80). Let *w* be the share for *t* (0.80, 0.60, 0.40, 0.20 for FY2030–2033; 0 for
-   FY2034). Gap = FY2025 spending restated to today's dollars (the statute's FY2030 restatement
-   cancels, as above) **minus** the formula payment. Payment for year *t* = formula payment + *w* ×
-   gap. Needs the one extra box (below).
+   FY2034). Gap = FY2025 spending restated to today's dollars (the statute restates it to FY2030 prices;
+   in today's dollars that is the same figure) **minus** the formula payment. Payment for year *t* = formula payment + *w* ×
+   gap. Needs the one extra box (below). **An approximation to name on the card:** the statute freezes
+   the gap at FY2030 prices for FY2031–2033, while the formula payment keeps rising with prices. In
+   today's dollars the gap term therefore shrinks by the price growth after FY2030. The card does not
+   shrink it. The error is *w* × gap × (price growth since FY2030); at the last five years' 4.08% a year
+   that is 2.4% of the gap in FY2031, 3.1% in FY2032 and 2.3% in FY2033 (computed). It overstates the
+   payment when the gap is positive and understates it when negative.
 5. **Statewide part of the bill** = the assumed statewide rate ÷ (CLA ÷ statewide adjustment). The
    divisor is built **once** and shared (`billedHomesteadRate` today makes its own CLA input node; the
    builder adds a way to reuse it so there is one node on the `cla` box).
@@ -249,9 +255,15 @@ For a chosen fiscal year *t* from 2030 to 2034:
 For a loaded district it is filled from `warehouse/aoe-edspend/fy2025.yaml`: that file's `districts[]`
 list (from line 3835) carries `education_spending` per `town/*` or `ud/*` entity, and the site
 already reads it (`edspend-prefill.ts`, written to `resolved-adm.json` under `spending[slug]["2025"]`
-by `build-data.ts`), so no new import is needed. If the loaded district did not exist in FY2025 (a
-merged or new district), the box stays blank with a plain note; the reader can type the old districts'
-total. Blank gives "—" and a plain "needs" line for FY2030–2033 and does not affect FY2034. The box
+by `build-data.ts`), so no new import is needed. **The owner decided (2026-12-16): sum the old districts.** For a supervisory union, or a merged
+or new district, the box is the **sum of the FY2025 education spending of the districts that
+came before it**. Today every one of the 122 districts the picker offers has a FY2025 figure above $0
+(checked in `warehouse/aoe-edspend/fy2025.yaml`), so the rule matters for supervisory-union loads and for
+merged districts the combiner builds. Guard rails, because the statute is silent on merged districts
+(Act 170 has no "predecessor" rule; searched): sum only when every predecessor has a FY2025 figure and
+the new district is made of **whole** old districts; if a town moved between districts, or any
+predecessor is missing, leave the box blank with a plain note and let the reader type it. The note says
+the figure is a sum. Blank gives "—" and a plain "needs" line for FY2030–2033 and does not affect FY2034. The box
 and the slider sit **outside** the `<form>` element, so the wizard plan's test that the step boxes
 equal the form's 27 inputs keeps holding; the box joins the share-link scenario fields, the slider
 does not.
@@ -300,6 +312,10 @@ box except the one new box and the slider, which are the card's own.
 2. "The uniform homestead property tax rate" in Sec. 82(b) is read as the statewide part alone.
 3. The FY2029 rate is not known; today's rate stands in for it.
 4. The fiscal-year price index reading above.
+6. **Merged districts.** The FY2025 spending for a merged district is the sum of its predecessors'
+   (the statute does not say; see the guard rails above).
+7. **The frozen gap.** Sec. 80(c) sets the gap once, in FY2030 prices, and applies the same gap in
+   each phase-in year (the approximation named under Engine item 4).
 5. **How the State will index a target year.** § 4001(16) and Sec. 80(c)(3) have the Secretary adjust
    "on or before November 15", when the target fiscal year's quarters cannot all be published, so the
    State must use a lag or a forecast. The card sidesteps this by working in today's dollars, but
@@ -397,8 +413,7 @@ desktop and phone width (keyboard use, no sideways scroll). The DOM has no autom
    the parameters.
 2. Which other measures should get "today's dollars" first. Default: the spending history, in a
    follow-on PR.
-3. For a district that did not exist in FY2025: the box stays blank with a note (default), or the
-   builder sums the old districts' figures.
+3. (Decided.) Old districts' FY2025 figures are summed, with the guard rails above.
 4. The card shows both phase-ins as the law writes them, so FY2030 reads mostly like today's rate.
    Default: show it as written, with one plain sentence saying why.
 
