@@ -271,6 +271,19 @@ export const LAW_NAME: Record<string, string> = {
   'tax.statewide_adjustment': 'State adjustment',
   'tax.transition.phase_out_share': "this year's share of the decrease",
   'tax.transition.rate_floor': 'lowest rate after Act 84',
+  'foundation_formula.base_amount': 'foundation base amount',
+  'foundation_formula.weights.prekindergarten': 'pre-K weight (new formula)',
+  'foundation_formula.weights.poverty_185_fpl': 'low-income weight (new formula)',
+  'foundation_formula.weights.english_learner.level_5_6': 'English learner weight (new formula)',
+  'foundation_formula.supplemental_cap_share.fy2030': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2031': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2032': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2033': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2034': 'limit on extra spending, as a share',
+  'foundation_formula.phase_in.share.fy2030': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2031': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2032': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2033': "this year's share of the move",
 };
 
 /** What a law chip says when its key has no plain name. Tests hold that this never shows. */

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { isUnfilledInput, STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
+import { exampleFoundationParameters, isUnfilledInput, STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
 import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
 import { exampleParameters } from '../model-tool.ts';
@@ -779,8 +779,22 @@ describe('law chip names', () => {
       'yield.income_dollar_equivalent',
       'foundation.base_amount',
       'foundation.statewide_homestead_rate',
+      // The foundation formula's keys (fy2030-foundation.yaml). Only the ones the card puts in the math
+      // carry a name in LAW_NAME; the rest are listed so the file is complete.
+      'foundation_formula.categorical_base_amount',
+      'foundation_formula.weights.english_learner.level_1',
+      'foundation_formula.weights.english_learner.level_2_3',
+      'foundation_formula.weights.english_learner.level_4',
+      'foundation_formula.weights.english_learner.newcomer_slife',
+      'foundation_formula.weights.special_education.category_a',
+      'foundation_formula.weights.special_education.category_b',
+      'foundation_formula.weights.special_education.category_c',
     ]);
-    const sets = [exampleParameters(), ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path))];
+    const sets = [
+      exampleParameters(),
+      exampleFoundationParameters(),
+      ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path)),
+    ];
     const keys = new Set(sets.flatMap((set) => [...set.parameters.keys()]).filter((k) => !NEVER_A_TERM.has(k)));
     expect([...keys].sort()).toEqual(Object.keys(LAW_NAME).sort());
     for (const key of Object.keys(LAW_GLOSS)) expect(Object.keys(LAW_NAME), key).toContain(key);
