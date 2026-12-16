@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/rutland-city
+fiscal_year: 2024
+artifacts:
+  - file: FINAL-Voter-Brochure-FY24-Budget-Feb-16-2023_To-Printer-V2.pdf
+    source_url: https://resources.finalsite.net/images/v1681895933/rutlandcitypublicschoolscom/jv1mkvhxtkrehcup15mq/FINAL-Voter-Brochure-FY24-Budget-Feb-16-2023_To-Printer-V2.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: e99e8d4d3b034c2b0b6a6a024d7f911107c531592977bce2f99e4995367406fe
+    bytes: 652725
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: other
+    publisher: Rutland City Public Schools
+    title: FY24 Budget Voter Brochure (February 16, 2023)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "Two-page voter brochure for the March 7, 2023 vote with ballot language, tax and cost-savings summary. A summary, not a line-item budget. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix e99e8d4d3b03. Re-fetched and re-hashed on 2026-12-16; the hash matches."

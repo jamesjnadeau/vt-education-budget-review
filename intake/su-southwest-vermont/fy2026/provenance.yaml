@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/southwest-vermont
+fiscal_year: 2026
+artifacts:
+  - file: 141032-59d9fb94-90b1-4d79-9986-05dcec18df5b.pdf
+    source_url: https://4.files.edl.io/4065/03/18/25/141032-59d9fb94-90b1-4d79-9986-05dcec18df5b.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 25017d4555c38cb48e23db78817f5f95d19760588621c4adc394e4a6081af643
+    bytes: 162273
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: spreadsheet
+    publisher: Southwest Vermont Supervisory Union
+    title: SVSU FY26 Assessment Structure / budget line-item schedule (final budget approved 12/17/24)
+    published_date: 2025-01-03
+    document_page: null
+    supersedes: null
+    note: "Two-page schedule headed 'FY26 Assessment Structure (Final Budget (Approved 12/17/24)) Updated 01/03/2025', built on the FY26 LTW ADM preliminary field from AOE (12/20/24). This is the supervisory union's own budget schedule. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 25017d4555c3. Re-fetched and re-hashed on 2026-12-16; the hash matches."

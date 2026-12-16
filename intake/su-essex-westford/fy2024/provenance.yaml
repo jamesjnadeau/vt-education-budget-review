@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/essex-westford
+fiscal_year: 2024
+artifacts:
+  - file: 2023_EWSD_Annual_Report.pdf
+    source_url: https://core-docs.s3.amazonaws.com/documents/asset/uploaded_file/3564/EWSD/2878281/2023_EWSD_Annual_Report.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 4c994c0a814730c3c0ca930c495a9aa081c892bcfb9afa7c9cc5793513e4c947
+    bytes: 6593191
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: annual_report
+    publisher: Essex Westford School District
+    title: 2022-23 Annual Report, with FY24 Budget at a Glance
+    published_date: null
+    document_page: https://www.ewsd.org/budget
+    supersedes: null
+    note: "Nine-page annual report published for the March 2023 vote. Page 2 is 'FY'24 budget at a glance' (total proposed $90,796,463). Summary pages, not a line-item budget. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 4c994c0a8147. Re-fetched and re-hashed on 2026-12-16; the hash matches."

@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/orleans-central
+fiscal_year: 2024
+artifacts:
+  - file: ocsu_2022-23_final.pdf
+    source_url: https://irp.cdn-website.com/2728571a/files/uploaded/ocsu_2022-23_final.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: d22f3ff8c9aa87d9cfac76c42ba9fa308e0a7fe1bf9288d491c812f1328a5dd5
+    bytes: 638843
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: annual_report
+    publisher: Orleans Central Supervisory Union
+    title: OCSU Annual Report 2022-2023 (December 7, 2022 board packet), with FY24 proposed program budgets
+    published_date: 2022-12-07
+    document_page: null
+    supersedes: null
+    note: "31-page annual report dated December 7, 2022. The issue filed it as FY2023, but the budget tables carry columns 2020-21, 2021-22, 2022-23 (budget) and 2023-24 (PROPOSED), and the agenda asks the board to approve the FY24 program budgets. So the proposed budget in it is FY2024's, and it is filed under fy2024. It also holds the FY23 budget as the prior-year column. File name is ocsu_2022-23_final.pdf. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix d22f3ff8c9aa. Re-fetched and re-hashed on 2026-12-16; the hash matches."

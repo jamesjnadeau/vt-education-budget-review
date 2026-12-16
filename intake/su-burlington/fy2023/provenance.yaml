@@ -1,0 +1,34 @@
+schema_version: "1.0"
+entity: su/burlington
+fiscal_year: 2023
+artifacts:
+  - file: FY23-Budget-One-Pager-Final-2.1.22.pdf
+    source_url: https://www.bsdvt.org/wp-content/uploads/2022/02/FY23-Budget-One-Pager-Final-2.1.22.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 2ff7a7f59b24b2ddc79b7b5c1b1522003882cf21520189733c747a85355ae4f2
+    bytes: 470396
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: board_presentation
+    publisher: Burlington School District
+    title: FY23 Proposed Budget One-Pager (Town Meeting Day)
+    published_date: null
+    document_page: https://www.bsdvt.org/budget
+    supersedes: null
+    note: "Two-page one-pager for the March 1, 2022 vote: ballot language ($98,232,381 proposed), tax impact and budget summary. PDF metadata title 'FY23 Budget One Pager Final 2.2.22'. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 (full). Re-fetched and re-hashed on 2026-12-16; the hash matches."
+  - file: FY23-Preliminary-Budget-Assumptions-20211207.pdf
+    source_url: https://www.bsdvt.org/wp-content/uploads/2022/01/FY23-Preliminary-Budget-Assumptions-20211207.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 734a0cf5cddb6c79e220566bd63d863cfab414a2a8c7a51b89b82a9a8b9a3739
+    bytes: 91735
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: other
+    publisher: Burlington School District
+    title: FY23 Preliminary Budget Assumptions (memo, Dec 7, 2021)
+    published_date: 2021-12-07
+    document_page: null
+    supersedes: null
+    note: "One-page memo from the Superintendent to the Board of School Commissioners dated 12/07/2021. Lists percentage assumptions (health insurance, retirement, utilities and so on) that drive the FY23 budget. It carries no dollar budget totals, so it is context, not the budget itself. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 (full). Re-fetched and re-hashed on 2026-12-16; the hash matches."

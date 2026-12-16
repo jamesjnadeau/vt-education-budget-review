@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/southwest-vermont
+fiscal_year: 2025
+artifacts:
+  - file: 175927-00b9d90e-889a-4d18-a8ca-dcdfc7c01625.pdf
+    source_url: https://4.files.edl.io/536d/02/14/24/175927-00b9d90e-889a-4d18-a8ca-dcdfc7c01625.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: e4c9e2d714d3e80b103136ae22876778fe5fc11b65cb7111dd718b8d498d6aab
+    bytes: 1656599
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: spreadsheet
+    publisher: Southwest Vermont Union Elementary School District
+    title: SVUESD Expenditures by Budget Category (Actual FY21 to FY23, Budget FY24 and FY25)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "21-page expenditure schedule for SVUESD, a district inside the supervisory union. PDF created January 16, 2024. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix e4c9e2d714d3. Re-fetched and re-hashed on 2026-12-16; the hash matches."

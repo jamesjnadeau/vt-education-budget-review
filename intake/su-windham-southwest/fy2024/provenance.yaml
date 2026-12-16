@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/windham-southwest
+fiscal_year: 2024
+artifacts:
+  - file: Full-Halifax-Annual-Report.pdf
+    source_url: https://halifaxvt.com/wp-content/uploads/2023/03/Full-Halifax-Annual-Report.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: c22d5c96de5e60699c411495a6de8cf2738c4caff72f54943f4f676bdab8167d
+    bytes: 1388593
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: annual_report
+    publisher: Halifax School District
+    title: Halifax School District Annual Report 2023 (March 7, 2023 vote)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "26-page annual report for the March 7, 2023 Australian-ballot vote. Includes the Halifax FY2024 proposed budget ($2,084,485) and a financial summary of Windham Southwest Supervisory Union. Halifax is one district inside the SU. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix c22d5c96de5e. Re-fetched and re-hashed on 2026-12-16; the hash matches."
