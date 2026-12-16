@@ -25,7 +25,8 @@ success tests below are the designer's proposal, not the owner's.
 2. Slide animation: `fadeInRightBig` in, `fadeOutLeftBig` out (going forward).
 3. Math sits **beside** the boxes (mockup layout B), not under them.
 4. Slide time is **1 second**.
-5. The wizard's **height follows the screen height**.
+5. The wizard's **height follows the screen height**. (Later owner change: the box is a fixed 80% of
+   the screen's height, `80dvh`, so its top and bottom edges both show; see "Built differently".)
 6. Approach 1 (below): formulas are drawn from the engine's own calculation tree.
 
 ## Goals
@@ -66,7 +67,9 @@ success tests below are the designer's proposal, not the owner's.
 - The tool already needs JavaScript. No no-JS fallback is added.
 - Existing behavior to keep: the year picker and example mode; "Load a district" prefill with
   per-field source labels; the "use suggestion" checkboxes; the adjusted-FY2026 inputs; the
-  hold-harmless prior-year box (shown only where it applies); estimate ranges; the share link
+  hold-harmless prior-year box (shown only where it applies; no live year applies it today:
+  fy2025, fy2026 and fy2027 all set `membership.hold_harmless_applies: false`, so the box shows only
+  in tests that switch the floor on); estimate ranges; the share link
   (`share-link.ts`); analytics events.
 - Test environment is `environment: 'node'` (no DOM). Logic that needs testing must live in pure
   modules.
@@ -114,7 +117,7 @@ success tests below are the designer's proposal, not the owner's.
 | 1 | Start (a choice) | `parameter-mode`, `load-entity`, `load-year` | none; picks the year and how to fill the boxes |
 | 2 | Students | `prek-1…g912-2`, `state-placed` | each grade group's two-year average, then long-term membership (the sum) |
 | 3 | Counting some students extra | `econ`, `el`, `econ-prior`, `el-prior` (adjusted year only) | grade weights (law chips), poverty and English-learner products |
-| 4 | Sparse areas and small schools | `density`, `small-school-name`, `small-school-enrollment`, `prior-year-membership` (floor years only) | sparsity weight, small-school weight, weighted membership before and after the floor |
+| 4 | Sparse areas and small schools | `density`, `small-school-name`, `small-school-enrollment`, `prior-year-membership` (floor years only; no live year today) | sparsity weight, small-school weight, the demographic and all-weights totals (they include the sparsity weight), weighted membership before and after the floor |
 | 5 | Spending and your town | `spending`, `cla`, `cla-town` | per pupil spending; appraisal ratio over the statewide adjustment |
 | 6 | The State's figure and adjustments | `statewide-avg`, `capital-reserve`, `bond-exclusion`, `act84-decrease` | excess spending threshold, excess spending, the spending adjustment (spending relative to the yield, with its floor), the equalized rate, and the Act 84 chain (phased decrease, subtraction, floor) |
 | 7 | Result | none | headline: the billed-rate formula (equalized rate ÷ the statewide adjustment), tagged `result`; then the existing result summary, blockers, full "Show the work", share link |
@@ -125,7 +128,8 @@ success tests below are the designer's proposal, not the owner's.
 
 Step 1 is the "choices" step. Proposal: three cards (load a district / use the example numbers /
 type my own) plus the year. "Use the example" sets the existing example mode. Every other step has
-its choices as the boxes themselves, plus optional-group toggles where the field is optional.
+its choices as the boxes themselves. (Optional-group toggles were not built: the optional groups are
+plain fieldsets marked "(optional)"; see "Built differently".)
 
 ### Step tags in the engine
 
@@ -167,16 +171,19 @@ A component plus a small script, with no knowledge of the what-if tool:
 
 - A list of steps, each with an id, title, a one-line plain question, and a panel element.
 - A step bar (shows done / current / ahead), Back and Next. Next is never blocked by a blank box.
-  Step bar clicks go back to steps already visited.
+  Step bar clicks go to any step already visited (back, or forward again to a visited step; the plan
+  and the build allow both).
 - **Motion.** Forward: the leaving panel gets `fadeOutLeftBig`, the arriving panel gets
   `fadeInRightBig`. Back: the mirror images. Duration `1s` (the owner's pick), set through one CSS
   variable. The wizard box clips overflow. Under `prefers-reduced-motion: reduce`, swap panels with a
   short crossfade (about 150 ms). `global.css` has no fade to copy: its only reduced-motion block
   (near line 1254) just turns off the FAQ arrow transition.
-- **Height.** The wizard fills the space from its top edge to the bottom of the screen, using
-  `100dvh` so a phone's browser bars and keyboard are handled, with a minimum height so it never
-  collapses. The step bar and Back/Next stay in view; the step's own area scrolls when it is
-  taller than the space.
+- **Height.** The wizard is a fixed 80% of the screen's height (`height: 80vh; height: 80dvh`, the
+  owner's rule), with no minimum: on a 480px window it is 384px. A step change scrolls the box to the
+  middle of the screen (`block: 'center'`), so its top and bottom edges show with a margin; a page
+  load never scrolls. The step bar and Back/Next stay in view; the step's own area scrolls inside
+  the box when it is taller than the space. (`dvh` follows the browser's toolbars, not the on-screen
+  keyboard.) On paper there is no box: every step prints in order (`@media print`).
 - **Narrow screens.** The math drops under the boxes below about 760px (the mockup does this).
 - **Accessibility.** The off-screen panels are `inert`; after a slide, focus moves to the new
   step's heading; a polite live region says "Step 3 of 7: …"; the animation end is detected with
@@ -214,18 +221,30 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
   box feeds an input node. The site holds the map slot → box id. Node ids and labels are not used
   for this. Some boxes feed several nodes (`enteredHeadcountBothYears` repeats the eight grade
   boxes; in adjusted mode `econ` and `econ-prior` reach the weight through demographic-count
-  nodes), so one box can light several terms.
+  nodes), so one box can light several terms. Two placeholder inputs have no slot because the
+  density box feeds no node of its own (the engine reads the band straight from the figure): the
+  sparsity weight (`sparse.weight`) and the small-school weight the engine builds only while the
+  density is unknown (`sparse.small_school.weight`). The site maps both to the `density` box by tag
+  key (`BOX_FOR_KEY`), and the sparsity weight's law chip stands for the density box too
+  (`PICKED_BY`), so a filled density box lights a chip.
 - A blank box that the engine turns into a 0 input (for example a blank capital reserve, which
   `tax.ts` makes an input worth 0) shows as "none entered (counted as 0)", not as a typed 0.
 - Engine labels are full sentences and stay as they are. A short chip name comes from a `short`
-  name held on the site side, keyed by tag, in plain words per AGENT.md.
-- A blocker that names an input gets a "Go to step N" link, using the slot map.
+  name held on the site side, keyed by tag, in plain words per AGENT.md. Numbers from the law and
+  rule badges are named the same way, keyed by parameter key (`LAW_NAME`, `RULE_NAME`); the
+  engine's parameter description never shows. The engine's explanation shows folded away under "In
+  legal words", because it is legal wording, not plain words.
+- A blocker that names an input gets a "Go to step N" link, using the slot map. Built for both the
+  Result step's blocker list and each step's Needs line (a named box on another step); a test fills
+  each linked box and checks the blocker clears.
 - (Found in mockup 2.) A blank first box blocks every downstream row, and each row then shows the
   engine's first blocker plus "and 13 more". That is noise on a step. Each step shows only the
   blockers that trace to boxes on this step or an earlier one it carries from, and the full list
   stays on the Result step. The engine's wording ("was not published in the source document") is
   wrong for a box the reader left empty; the wizard says "Education spending is blank" in plain
-  words, from the slot map, not from the engine text.
+  words, from the slot map, not from the engine text. As built, the line names several boxes:
+  "A is blank", "A and b are blank", "A, b and c are blank", "A, b, c and N more are blank", this
+  step's boxes first, then in wizard order.
 
 ### The rest of the page's parts
 
@@ -240,7 +259,11 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
   and absent; Act 84 present and absent; suspended excess spending; capital reserve and bond
   adjustments. The tags are optional on the engine side, so trees built by `combine.ts`,
   `small-sparse.ts` and `scenario.ts` stay valid untagged.
-- The step bar's "done" means "visited", with a small "has blanks" marker. It never blocks.
+- The step bar's "done" means "visited", with a small "has blanks" marker. It never blocks. As
+  built, a box counts toward the marker only where it takes part in the year's math: the Act 84 box
+  only with the transition, last year's membership only with the floor, the older-year counts only
+  in an adjusted mode, the small school's enrollment only when a school is named, and the State's
+  figure only when the year does not pause excess spending (FY2025 pauses it).
 - Browser Back leaves the page, as it does today. The step is kept in the URL hash (`#step-3`)
   with `history.replaceState`, so a step can be linked and a reload returns to it. No history
   entries are added and values are not kept.
@@ -272,7 +295,9 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
   every form input id maps to exactly one step; shown number equals `node.value`.
 - Repo checks (from `AGENT.md` and notes): root `npm run typecheck`, `npx vitest run`,
   `cd site && npm run build && npm run check`; `npm run build:data` if generated data is touched;
-  `npm run check:seo` in `site/`.
+  `npm run check:seo` in `site/`. (`check:seo` in production mode needs `SITE_URL` set for the
+  build as well: `SITE_URL=… npm run build` then `SITE_URL=… npm run check:seo`; after a plain
+  build, use `npm run check:seo -- --preview`.)
 - A real-browser walk-through (the DOM has no automated tests): forward, back, jump, narrow width,
   reduce motion, hidden tab mid-slide.
 
@@ -293,7 +318,7 @@ reader types. "Load a district" fills from the district. Mockup 2 shows the firs
   Credit Animate.css in a code comment as the design source. If the owner prefers the real
   package, it is `npm install animate.css` and the license text must ship with it.
 - 2000px slide distance, to match `…Big`. The wizard box clips it.
-- Step-bar clicks go back only. Next is never blocked.
+- Step-bar clicks go to visited steps (back, or forward again to a visited one). Next is never blocked.
 - A shared link opens at the Result step when it carries scenario fields (exact rule above).
 - The wizard shell is generic so Combine districts can reuse it; no combiner changes now.
 - No automated DOM tests added (the repo has no DOM test environment); logic goes in pure modules.
@@ -306,3 +331,26 @@ reader types. "Load a district" fills from the district. Mockup 2 shows the firs
 Which node-tagging mechanism; the exact formula DOM and CSS; the height math and the CSS for the
 step bar; copy for step titles and questions (5th-grade level); where the shell lives
 (`site/src/components/` and `site/src/scripts/`); the order of work and commit sizes.
+
+## Built differently from this design
+
+What the build does that this design did not say, and why. The design's intent stands; these are
+the departures, each approved by the owner or by a review ruling.
+
+| Departure | Why |
+|---|---|
+| Wizard height is a fixed 80% of the screen (`80dvh`, `80vh` fallback), with no minimum and no `100dvh` fill. A step change centres the box. | Owner change: at full height the box's top and bottom were cut off. Whether "fixed" or "at most" 80% is meant is still for the owner to confirm. |
+| Step-bar clicks go to any visited step, forward too. | The plan and the shell say "visited". The owner can still choose back-only. |
+| Optional-group toggles were not built. | The optional groups (capital reserve, bonds, small school) are plain fieldsets marked "(optional)"; a blank there counts as none. |
+| `weights.demographic_total` and `weights.all_total` belong to step 4 (`sparse_small`), not step 3. | They include the sparsity and small-school weights, and a carried number must come from an earlier step. |
+| `FormulaRow` carries `status`, `range`, `rangeText`, `estimated`, `estimateNote` and `blankBoxes`. | The design asks for unverified, estimated, contingent and range states on each row; the plan's interface left them out. |
+| The Needs line names several boxes ("A, b and c are blank", "… and N more"), this step's first. | It reads better than one box at a time; ruling "list-form needs line". |
+| Two slot-less placeholders map to the density box by tag key (`BOX_FOR_KEY`), and the sparsity law chip stands for the density box (`PICKED_BY`). | The engine reads the density band straight from the figure, so no node carries the density box's slot; the engine was not to change. |
+| Law numbers and rule badges are named by parameter key (`LAW_NAME`, `RULE_NAME`, `LAW_GLOSS`); the engine's explanation is folded away under "In legal words". | The engine's parameter descriptions and explanations are statute or developer wording; AGENT.md asks for plain words. |
+| "Has blanks" counts a box only where it takes part in the year's math (Act 84, prior-year floor, older-year counts, a named small school, the State's figure in years that do not pause excess spending). | A box the year never reads cannot leave the rate blank. |
+| No live year shows the hold-harmless prior-year box. | fy2025, fy2026 and fy2027 all set `membership.hold_harmless_applies: false`: the floor under 16 V.S.A. § 4010(e) is suspended in fiscal years 2025–2029 (2022 Acts and Resolves No. 127, Sec. 8(b)). The design and plan called FY2025 a floor year. |
+| The Start cards clear any loaded district before filling (picker, notes, suggestions, estimates). | Otherwise a loaded district's numbers and "from … budget" notes stayed beside the example's made-up counts. |
+| `initModelTool` takes an `onResult` hook and returns `{ resetDistrict }`. New files: `boxes.ts`, `district-reset.ts`, `model-page.ts`, `math-view.ts`. | The page glue needed the tree on every recompute and a way to forget a district, without moving the tool's code. |
+| The Result step's math box comes first in the markup. | Reading order for keyboard and screen readers (it had been moved up by CSS only). |
+| Printing shows every step in order with its math box below (`@media print`). | The 80% box clipped a printout to one step. |
+| `check:seo` in production mode needs `SITE_URL` at build time too (or `--preview`). | The sitemap and canonical links are written at build. |
