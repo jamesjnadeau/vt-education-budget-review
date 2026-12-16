@@ -1,8 +1,8 @@
 # Foundation formula in the what-if tool — design
 
-Status: **draft for the owner's approval, 2026-12-16** (revised after the builder check). Nothing is
-built. Three questions are open for the owner (see "Open for the owner"); the design below follows
-my recommended answer to each and marks where.
+Status: **draft for the owner's approval, 2026-12-16** (revised after the builder check and the
+owner's answers). Nothing is built. A few readings of the law are flagged for the owner's say
+(see "Still open").
 Builds on `docs/superpowers/specs/2026-12-16-model-wizard-design.md` and its plan (the wizard is
 partly built on `feat/model-wizard`; this branch is stacked on it).
 
@@ -34,11 +34,19 @@ are the designer's proposal.
 
 1. Approach B: ship the compare card first, the selectable mode second; keep a separate page possible
    (call it C) for later.
-2. The phase-1 card uses **the boxes the page already asks for**, not a second input group. What the
-   page can't know is left out and named, so the payment it shows is an **"at least"** figure. The
-   full set of counts belongs to phase 2.
-
-## What the law says (read from the files; re-fetch before building)
+2. The phase-1 card uses **the boxes the page already asks for**, not a second input group, plus the
+   one extra box the phase-in needs (below). What the page can't know is left out and named, so the
+   payment it shows is an **"at least"** figure. The full set of counts belongs to phase 2.
+3. **A slider over the phase-in**, so a reader can see how the numbers change from year to year as
+   the move to the new formula happens (FY2030 to FY2034).
+4. **Add the government price series** (BEA's state and local deflator) as a shared asset, so dollar
+   figures can be restated in "today's dollars", first for the foundation base amount, and later in
+   other measures on the site.
+5. "Defaults" to the three earlier questions: the card models the formula with the FY2030–2034 cap
+   (now by slider, see 3); the base amount comes from the $15,033 and is shown as "at least" (now
+   restated with the series, see 4); dollars always, rates only with assumptions the reader can see
+   and change (the statewide part starts at today's base homestead rate; the extra district part
+   stays blank until the reader types a "yield"); the old 0.9–1.1 band is dropped.## What the law says (read from the files; re-fetch before building)
 
 1. **Start date: July 1, 2029 (fiscal year 2030).** Act 170 Sec. 18 changes "July 1, 2028" to
    "July 1, 2029" (Act 170 txt:2405). The newer snapshot `model/statute/2026-11-29/16-vsa-4010.txt`
@@ -81,13 +89,17 @@ are the designer's proposal.
    payment and its homestead rate equal the formula's figure **plus a share of a "transition gap"**
    (0.80, 0.60, 0.40, 0.20). The gap is the district's FY2025 spending (inflated) minus its formula
    payment, for the payment; and the district's FY2029 homestead rate minus the uniform FY2030 rate,
-   for the rate. So the first four years are mostly the old numbers. The page cannot compute the gap
-   (it has no FY2025 spending or FY2029 rate for a district).
+   for the rate. So the first four years are mostly the old numbers. The page has neither figure, so the design adds
+   one box (FY2025 spending, prefilled from AOE where on file) and uses today's rate as a labeled
+   stand-in for the FY2029 rate.
 
 ## Goals
 
-- For the reader's current inputs, show what the foundation formula's own arithmetic gives **once the
-  phase-in is over (fiscal year 2034, the first year without it)**, next to the current-law rate.
+- For the reader's current inputs, show what the foundation formula gives next to the current-law
+  rate, **year by year through the phase-in (FY2030 to FY2034)** with a slider, opening on FY2034
+  (the first year without the phase-in, which needs the fewest inputs).
+- Restate dollar figures in "today's dollars" from a published price series, and keep that series a
+  shared piece other pages can use.
 - Every number in the card comes from the engine's calculation tree and shows its source, as the
   wizard promises. No second copy of the math.
 - Say plainly what is left out and which way each omission pushes the answer.
@@ -98,10 +110,10 @@ are the designer's proposal.
 
 - No change to current-law values, parameters, goldens or any existing node.
 - Not modeled in phase 1, and each named on the card with the direction it pushes: special education
-  counts and the newcomer weight (raise the payment); the hold-harmless floor; the FY2030–2033
-  phase-in (Secs. 80 and 82); the small and sparse school grants; legacy debt and construction costs
+  counts and the newcomer weight (raise the payment); the hold-harmless floor; the tuition
+  rule for the phase-in years (Sec. 80(b)); the small and sparse school grants; legacy debt and construction costs
   (outside the cap); the income-based homestead exemption; categorical grants; transportation.
-- No statewide grand list data; no price-index projection.
+- No statewide grand list data; no forecast of prices beyond what the reader types in.
 - Not building the selectable mode or the separate page in phase 1.
 
 ## Anti-goals
@@ -122,88 +134,168 @@ are the designer's proposal.
 - **C. A separate `/model/foundation/` page.** Wanted later. Phase 1 keeps the engine module and the
   card renderer independent of the wizard so C is a new page, not a rewrite.
 
-## Design, phase 1: the compare card
+## Design, phase 1: the price series, the card, the slider
+
+### The price series (a new shared asset)
+
+- **Source.** BEA National Income and Product Accounts, Table 1.1.9 "Implicit Price Deflators for
+  Gross Domestic Product", line 26 "State and local" (series A829RD), index 2017=100, seasonally
+  adjusted, quarterly 1947Q1 to 2026Q3 (published 2026-11-25). Direct file:
+  `https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx`, sheet `T10109-Q`
+  (about 4 MB; fetched during this design to check, not saved in the repo). This is the series the
+  statute names in § 4001(16): "NIPA implicit price deflator for state and local government
+  consumption expenditures and gross investment". FRED mirrors it as `A829RD3Q086SBEA` and the
+  2026Q3 value matches (142.997); use BEA directly, not FRED, because FRED marks its graphs
+  copyrighted. BEA says its site content "is in the public domain and may be used or reproduced
+  without specific permission", and asks for the credit "Source: U.S. Bureau of Economic Analysis"
+  (`https://www.bea.gov/help/faq/147`). Use that credit wherever the series is shown.
+- **Where it lives**, following the repo's import pattern (`edspend:import`, `weighting:import`):
+  `intake/bea-deflator/<date>/Section1All_xls.xlsx` with its hash and a source note;
+  `npm run deflator:import` writes `warehouse/bea-deflator/state-local-deflator.yaml` (the quarterly
+  values and provenance; "do not hand-edit"); a pure module `model/src/deflator.ts`; generated JSON
+  for the site through `npm run build:data`. Refresh by re-running the import when BEA publishes
+  (quarterly, with revisions; the next release FRED lists is 2026-12-23).
+- **The module**: `fiscalYearIndex(series, fy)`, `latestFullFiscalYear(series)`,
+  `restate(amount, fromFY, toFY, series, assumedGrowth)`. A **fiscal year** is Vermont's, July to
+  June, and its index is the average of its four quarters; incomplete years return null.
+  "Today's dollars" means the **latest full fiscal year**, and moves when BEA publishes more.
+- **Computed from the file today** (script, quarterly sheet): FY2025 = 132.00075; FY2026 = 136.416
+  (July 2025 to June 2026, all four quarters published); FY2027 has only 2026Q3, so it is not
+  complete. FY2026 ÷ FY2025 = 1.03345, so **$15,033 becomes $15,536** (rounded up, as the statute
+  says) in FY2026 dollars. FY2021 to FY2026 grew 4.08% a year, shown as context for an assumption,
+  never as a default. For comparison, BEA's calendar-year 2025 value is 133.31.
+- **Reading, flagged.** The statute says "from fiscal year 2025 through the fiscal year" and does not
+  say how a fiscal year's index is formed. My reading is the July–June average of the four
+  quarters. The alternatives (BEA's calendar-year value, or federal fiscal years) differ by about 1%
+  for FY2025. The reading goes in the parameter note, and the owner countersigns it like the other
+  readings.
+- **Other measures.** The module restates any dollar series. Candidates I found: the per-pupil
+  spending history (`site/src/components/SpendingHistory.astro`); the economics section may also
+  carry dollar series (not checked). Default: a **follow-on PR** adds a "today's dollars" toggle to
+  the spending history as the pilot; this build only delivers the series, the module and the
+  foundation use.
 
 ### Parameters
 
 New file `model/parameters/fy2030-foundation.yaml`, the same pattern as `fy2030-small-sparse.yaml`
 (the year picker already ignores suffixed files via `MAIN_FORMULA_FILE` in `model-tool.ts`). The
 page merges its keys into a copy of the active parameter set, so one engine context serves both
-systems. The statewide adjustment and the yields come from the year the reader picked, and the card
-says so. `fy2027.yaml` and `foundation.ts` stay as they are; the old `foundation.*` keys there are
-marked superseded in `docs/parameter-verification.md` (which still describes the old base). Whether to
+systems. The statewide adjustment comes from the year the reader picked, and the card says so.
+`fy2027.yaml` and `foundation.ts` stay as they are; the old `foundation.*` keys there are marked
+superseded in `docs/parameter-verification.md` (which still describes the old base). Whether to
 delete them is the builder's call, and deleting countersigned keys needs the owner's say.
 
-Keys, all `contingent: true`, each with a citation to the snapshot or Act 170 section it was read from:
-`foundation.base_amount` (15,033, FY2025 dollars, treated as the **lowest** the amount can be);
-`foundation.categorical_base_amount` (6,800; kept so the old figure isn't lost; unused by the card);
-the § 4010(d) weights above; `foundation.supplemental_cap_share` (0.10, the FY2030–2034 figure, with
-the schedule in the note); `foundation.statewide_rate_assumed` (see Open for the owner).
+Keys, all `contingent: true`, each with a citation to the snapshot or Act 170 section it was read
+from: `foundation.base_amount` (15,033, FY2025 dollars); `foundation.categorical_base_amount`
+(6,800; kept so the old figure isn't lost; unused by the card); the § 4010(d) weights above;
+`foundation.supplemental_cap_share` by fiscal year (10% for 2030–2034, from Sec. 81); the phase-in
+shares (0.80, 0.60, 0.40, 0.20, then 0; Secs. 80 and 82); `foundation.statewide_rate_assumed` (today's
+base homestead rate as the starting point). The price series is not a parameter; it is data.
 
 ### Engine: `model/src/foundation-payment.ts` (new)
 
+For a chosen fiscal year *t* from 2030 to 2034:
+
 1. **Foundation weighted membership, at least** = long-term membership (the existing node) + prek
-   pupils × −0.54 + poverty count × 1.02 + English-learner count × 0.12 (the **lowest** EL weight, the
-   page doesn't ask for levels). No grade, sparsity or small-school weights. Special education and the
-   newcomer weight are left out, so this is a lower bound.
-2. **Foundation payment, at least** = base amount (the lower limit, $15,033) × (1). Because the real
-   base is inflated from FY2025, it is higher still.
-3. **Statewide part of the bill** = the assumed statewide rate ÷ (CLA ÷ statewide adjustment). The
+   pupils × −0.54 + poverty count × 1.02 + English-learner count × 0.12 (the **lowest** EL weight; the
+   page doesn't ask for levels). No grade, sparsity or small-school weights. Special education and
+   the newcomer weight are left out, so this is a lower bound.
+2. **Base amount for year *t*** = $15,033 × (price index of FY*t* ÷ price index of FY2025), rounded up.
+   For a year the series doesn't cover, the index continues from the latest full year at the
+   **assumed yearly price growth**, which the reader can change and which starts at **0%**. At 0% the
+   base is the lowest it can be, so the figure is "at least".
+3. **Formula payment, at least** = base *t* × (1).
+4. **Phase-in** (Sec. 80). Let *w* be the share for *t* (0.80, 0.60, 0.40, 0.20 for FY2030–2033; 0 for
+   FY2034). Gap = FY2025 spending, restated to FY2030 prices, **minus** the FY2030 formula payment.
+   Payment for year *t* = formula payment *t* + *w* × gap. Needs the one extra box (below).
+5. **Statewide part of the bill** = the assumed statewide rate ÷ (CLA ÷ statewide adjustment). The
    divisor is built **once** and shared (`billedHomesteadRate` today makes its own CLA input node; the
    builder adds a way to reuse it so there is one node on the `cla` box).
-4. **Supplemental spending** = the lesser of (the greater of 0 and (the education spending box −
-   payment)) and (cap share × base amount × long-term membership). The spending box is today's
-   budget, used as a labeled stand-in (the statute's "education spending" is repealed at the switch).
-   If the budget is over what the cap allows, the card shows the capped amount and says "this is more
-   than the law lets voters approve; construction costs and old building debt are not counted in the
-   cap". Both the payment and the base are lower bounds, so supplemental spending reads as **at most**.
-5. **Supplemental rate** = (supplemental spending ÷ long-term membership) ÷ the supplemental yield ÷
-   the shared divisor. Shown only when the reader supplies a yield (Open for the owner, Q3).
-6. **Foundation-system billed rate** = (3) + (5), beside the current-law billed rate and the
-   difference; shown when both parts can be computed.
+6. **Supplemental spending** = the lesser of (the greater of 0 and (the education spending box −
+   payment for year *t*)) and (cap share × base *t* × long-term membership). The spending box is
+   today's budget, a labeled stand-in. In FY2030–2033 Sec. 80 says "Notwithstanding 4001(17)" the
+   payment includes the phase-in adjustment, so supplemental spending is measured above that. If the
+   budget is over the cap, show the capped amount and "this is more than the law lets voters approve;
+   construction costs and old building debt are not counted in the cap". Because the payment is a
+   lower bound, supplemental spending reads as **at most**.
+7. **Supplemental rate** = (supplemental spending ÷ long-term membership) ÷ the supplemental yield ÷
+   the shared divisor. Shown only when the reader supplies a yield.
+8. **Phase-in on the rate** (Sec. 82): rate for year *t* = statewide part + supplemental part +
+   *w* × (rate gap), where rate gap = the district's FY2029 homestead rate **minus** the uniform
+   FY2030 rate without a phase-in (the statewide part). The page has no FY2029 rate; it uses **the
+   rate under today's rules** (the existing billed-rate node) as a labeled stand-in.
+9. **Foundation-system billed rate** beside the current-law billed rate and the difference.
 
-### The card
+**One extra box**, only used for FY2030–2033: "Your district's education spending in FY2025".
+For a loaded district it is filled from `warehouse/aoe-edspend/fy2025.yaml` where that file carries it
+(it carries a statewide FY2025 education spending total of $1,880,641,427; whether it carries a
+per-district or per-town figure that maps to the page's loaded district is for the builder to check);
+otherwise blank. Blank gives "—" and a plain "needs" line for FY2030–2033 and does not affect FY2034.
+
+### The card and the slider
 
 A block inside the Result panel, below the current rate. It draws rows with the wizard's formula model
 (`stepRows`, `FormulaRow`) under one new `StepKey`, `compare`. `compare` goes last in `STEP_KEYS`, is
 **not** one of the seven `WIZARD_STEPS` entries, and the two tests that pin the six keys
-(`model/src/tags.test.ts` and wizard Task 4's `steps.test.ts` plan) are updated. Text sketch (words
-placeholder, numbers not real):
+(`model/src/tags.test.ts` and wizard Task 4's `steps.test.ts` plan) are updated.
+
+The slider is a native `<input type="range">`, five stops: 2030, 2031, 2032, 2033, 2034, labeled in plain
+words ("Year 1 of 4 of the move to the new formula" … "The move is done"), keyboard-usable, with a text
+line that says the same, and it opens on 2034. Below it, a five-row strip shows the rate and the
+payment for **every** year, so the change is visible without sliding. A line under the strip says the
+cap keeps falling (9% in 2035 down to 5% from 2039) and the price level keeps rising. Text sketch
+(words placeholder, numbers not real):
 
 ```
-How the foundation formula would work once its phase-in ends   (not law yet; Act 73 as Act 170 changed it)
+How the foundation formula would work    (not law yet; Act 73 as Act 170 changed it)
+  Year:  2030 ─ 2031 ─ 2032 ─ 2033 ─ ●2034      "The move is done"
   The State would pay your district at least  $P     you plan to spend $S
   Spending above that, at most                $E     (law limit: $L)
   The statewide part of your rate             $a.aa  (if the statewide rate is $R: you can change this)
   Your district's extra part                  $c.cc  (needs a "yield"; type one to see it)
   Today's rules  $X.XX      Foundation formula  $A.AA     Difference  $D.DD
-  Left out: special education and newcomer counts (would raise the payment), the four-year phase-in,
-  the small and sparse school grants, building debt, and the homestead income exemption.
+  Year by year:  2030 $…   2031 $…   2032 $…   2033 $…   2034 $…
+  Prices are in FY2026 dollars (Source: U.S. Bureau of Economic Analysis). Left out: special education
+  and newcomer counts (would raise the payment), small and sparse school grants, building debt, the
+  homestead income exemption, the hold-harmless floor.
 ```
 
-Blank boxes give "—" with the plain "needs" lines the wizard uses. Nothing in the card writes to a box.
+Blank boxes give "—" with the plain "needs" lines the wizard uses. Nothing in the card writes to a
+box except the one new box and the slider, which are the card's own.
 
-### Ranges and "at least"
+### Readings of the law this needs (flagged for the owner)
+
+1. Sec. 82 adds the rate adjustment to "the homestead property tax rate imposed pursuant to 32 V.S.A.
+   § 5402". § 5402(f), the supplemental tax, is part of § 5402, so the design adds it to the
+   district's total rate (statewide part plus supplemental part). If the adjustment applies only to
+   the statewide part, the design changes.
+2. "The uniform homestead property tax rate" in Sec. 82(b) is read as the statewide part alone.
+3. The FY2029 rate is not known; today's rate stands in for it.
+4. The fiscal-year price index reading above.
+
+The builder re-reads Secs. 80–82 against the text and writes each reading into the parameter notes.
+
+### "At least", ranges and the unverified rule
 
 Phase 1 has **no ranged inputs**: the base, the EL weight and the cap are single numbers, each chosen to
-be the lowest the law allows, so the card's direction comes from the words "at least" and "at most".
-`input()` in `node.ts` always sets `range: null` and the parameter schema requires a numeric `high`, so
-an open-ended "at least" cannot be stored as a range. The builder adds a way to mark a parameter as a
-lower limit (the existing `InputEstimate.lowerLimit` is on inputs only) and a test that the card's
-labels follow it. If a later change adds ranged inputs, `node.ts`'s corner evaluation is exact only when
-no ranged input feeds the result twice; a test comparing against a full sweep stays in the plan.
-
-### Re-signing and the unverified-parameter rule
+be the lowest the law allows (the base rises with the reader's price-growth assumption), so the card's
+direction comes from the words "at least" and "at most". `input()` in `node.ts` always sets
+`range: null` and the parameter schema requires a numeric `high`, so an open-ended "at least" cannot be
+stored as a range. The builder adds a way to mark a parameter as a lower limit (the existing
+`InputEstimate.lowerLimit` is on inputs only), with a test that the card's labels follow it. If a later
+change adds ranged inputs, `node.ts`'s corner evaluation is exact only when no ranged input feeds the
+result twice; a test against a full sweep stays in the plan.
 
 New parameters carry `citation.verified: false` until the owner countersigns them (via
-`scripts/signoff-worksheet.mjs`, skill `vt-parameter-signoff`). The card must show **no number** while any
-parameter under it is unverified. Watch for: `node.ts` (lines 185–196) deliberately lets a parameter with
-a null value and a range **with a central value** carry an estimate even when unverified. So do not store
-these as ranged-with-central estimates; use the lower-limit mark above. A test must show that flipping any
-one parameter to unverified blanks the card. Live modes therefore show "not checked yet" until the
-owner signs; example mode (needs SYNTHETIC foundation parameters, the same way `exampleParameters` has
-for the rest) shows numbers now. Adding the new file does not change the year picker's current-law
-FY2027 label (it counts only the main file).
+`scripts/signoff-worksheet.mjs`, skill `vt-parameter-signoff`). The card must show **no number** while
+any parameter under it is unverified. Watch for: `node.ts` (lines 185–196) lets a parameter with a null
+value and a range **with a central value** carry an estimate even when unverified, so do not store
+these as ranged-with-central estimates. A test must show that flipping any one parameter to unverified
+blanks the card. Live modes therefore show "not checked yet" until the owner signs; example mode
+(needs SYNTHETIC foundation parameters and a synthetic price series, the same way `exampleParameters`
+works for the rest) shows numbers now. The price series is data from a public agency, not a
+parameter; it is shown with its BEA source and the quarter it runs through. Adding the new file does
+not change the year picker's current-law FY2027 label (it counts only the main file).
 
 ## Design, phase 2: the selectable mode (outline; its own plan later)
 
@@ -211,8 +303,8 @@ FY2027 label (it counts only the main file).
   steps change: prek and K-12 counts, poverty, EL by level, newcomers, disability by category. Spending
   becomes optional (the supplemental part). The same engine module; the card becomes the main result,
   with current law as its compare. "Load a district" fills what AOE publishes and leaves the rest
-  blank. Whether to model the FY2030–2033 phase-in is decided then (it needs FY2025 spending and the
-  FY2029 rate). Unions and towns in more than one district: one district and the page's one CLA box,
+  blank. The phase-in slider is already in phase 1; phase 2 can replace the FY2029-rate stand-in with a
+  reader-typed FY2029 rate. Unions and towns in more than one district: one district and the page's one CLA box,
   with a note, until phase 2 (the supplemental tax is set per district then billed at each member
   town's CLA; § 5402(e) blending is repealed at the switch).
 
@@ -224,49 +316,52 @@ FY2027 label (it counts only the main file).
 ## Success tests (the designer's proposal)
 
 1. For the example inputs the card's numbers equal a hand calculation in the test (like the wizard
-   plan's 315 / 483 pins): the payment, the cap, the no-supplemental case and the over-the-cap case.
-2. Every card number traces to a node.
-3. Current-law outputs and all existing goldens are unchanged.
-4. With any foundation parameter unverified, the card shows no number.
-5. Every omission above is named on the card in plain words, with its direction.
+   plan's 315 / 483 pins): the payment, the cap, the no-supplemental case and the over-the-cap case,
+   at slider 2034.
+2. The phase-in: at stops 2030–2033 the payment equals formula payment + share × gap, with the shares
+   0.80 / 0.60 / 0.40 / 0.20, checked by hand in the test; at 2034 it equals the formula payment.
+3. The price series: `fiscalYearIndex` returns 132.00075 for FY2025 and 136.416 for FY2026 from the
+   stored quarterly data (the values computed above); FY2027 returns null; `restate` rounds up
+   ($15,033 → $15,536); the import reproduces the BEA 2026Q3 value 142.997.
+4. Every card number traces to a node, and the price series' source and last quarter are shown.
+5. Current-law outputs and all existing goldens are unchanged.
+6. With any foundation parameter unverified, the card shows no number.
+7. Every omission above is named on the card in plain words, with its direction.
 
 ## Tests and checks the builder runs
 
 Root `npm run typecheck`, `npx vitest run`, `cd site && npm run build && npm run check && npm run
-check:seo`; `npm run build:data` if generated data changes; a real-browser look at desktop and phone
-width. The DOM has no automated tests (repo convention).
+check:seo`; `npm run build:data` if generated data changes; `npm run deflator:import` against the saved BEA file; a real-browser look at the card and the slider at
+desktop and phone width (keyboard use, no sideways scroll). The DOM has no automated tests (repo convention).
 
 ## Calls I made (the owner can overrule any)
 
-- The card models the formula once the phase-in is over, with the FY2030–2034 cap (10%). It names the
-  phase-in as left out. (This is Q1's recommended answer.)
+- The slider opens on 2034 (fewest inputs); reading earlier years needs the FY2025 spending box.
+- A five-year strip under the slider, so the change shows without sliding.
 - Re-fetch the statute snapshots for §§ 4001, 4011, 5401 and 5402 with `npm run vt:fetch -- <url> --out
   <dir>`, and cite Act 170 Secs. 77, 80, 81 and 82 directly, before drafting the worksheet. The
   countersignature stays the owner's.
+- The price series comes from BEA directly (public domain; FRED is not used); a Vermont fiscal year
+  is the July–June average of four quarters; "today's dollars" is the latest full fiscal year.
+- Price growth after the latest full year is a reader-set assumption that starts at 0%.
+- Other measures use the series in a follow-on PR (a spending-history toggle as the pilot), not in this
+  build.
 - Parameters in `fy2030-foundation.yaml`; `fy2027.yaml` untouched.
-- Spending box = today's budget, as a labeled stand-in for the payment's comparator.
+- Spending box = today's budget, a labeled stand-in for the payment's comparator.
 - Over the cap: show the capped amount and a plain line.
 - One new `StepKey` (`compare`); no new wizard step. Both tests that pin the six keys change.
 - The shared divisor, and a lower-limit mark on parameters, are small engine additions with tests; no
   existing value changes.
 - Hold-harmless left out (it needs the prior year's weighted membership under the new weights).
-- Phase 1 engine pieces can be built before the wizard's Result panel exists; the card itself waits for
-  wizard Task 7.
+- Phase 1 engine, series and import can be built before the wizard's Result panel exists; the card
+  and slider wait for wizard Task 7.
 
-## Open for the owner (recommended answers; the design above follows them)
+## Still open (my defaults stand unless the owner says otherwise)
 
-1. **Which law and year does the card model?** Recommended: the formula once the phase-in ends (first
-   year FY2034, cap 10%), with the phase-in named as left out. Otherwise: FY2030, which needs a
-   district's FY2025 spending and FY2029 rate the page doesn't have.
-2. **The base amount.** Recommended: $15,033 in FY2025 dollars as a lower limit ("at least"); no
-   price-index projection in phase 1. The BEA deflator is not in the repo.
-3. **Rates.** Recommended: always show dollars (the payment, the spending above it, the legal limit).
-   Show rates only with an assumption the reader can change: the statewide part starts at **today's
-   base homestead rate** (`tax.homestead_base_rate`, in law today) and is labeled as a what-if; the
-   supplemental part starts **blank** until the reader types a "yield". Drop the old 0.9–1.1 band: its
-   basis was set against the wrong base amount, and a seed from today's property yield would be the
-   wrong kind of number (today's is per weighted pupil, statewide; the foundation yield is per
-   unweighted pupil in the lowest-capacity district).
+1. The four readings listed under "Readings of the law this needs". The owner countersigns them with
+   the parameters.
+2. Which other measures should get "today's dollars" first. Default: the spending history, in a
+   follow-on PR.
 
 ## What's left to the builder
 
