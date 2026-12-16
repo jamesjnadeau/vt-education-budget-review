@@ -59,6 +59,7 @@ describe('chipClass', () => {
     value,
     text: '1',
     name: 'a weight',
+    key: null,
     citation: '16 V.S.A. § 4010',
     verified: true,
   });
@@ -161,6 +162,14 @@ describe('the math box markup', () => {
         }
       }
     }
+  });
+
+  it('explains the State adjustment in plain words on its Law line', () => {
+    const row = rowMarkup(markup('FY2027 file', 'spending_town'), 'spend.cla_ratio');
+    expect(row).toContain(
+      'Law: State adjustment (0.7033) comes from 32 V.S.A. § 5401(17) (Vermont law, title 32, section 5401). ' +
+        "The State adjustment is all towns' property values on the tax lists, divided by what the same property is worth at market value.</p>",
+    );
   });
 
   it('glosses a Vermont statute citation in plain words', () => {

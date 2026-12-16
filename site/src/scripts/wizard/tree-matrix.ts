@@ -47,10 +47,68 @@ export interface MatrixScenario {
     readonly perPupil: CalcNode;
     readonly rate: TownRateResult;
   };
+  /** What the scenario was built from, so a test can build it again with one box changed. */
+  readonly parameters: ParameterSet;
+  readonly boxes: Boxes;
+}
+
+/** The scenario built again from its parameter set and `boxes`. */
+export function rebuild(scenario: MatrixScenario, boxes: Boxes): MatrixScenario {
+  return build(scenario.name, scenario.parameters, boxes);
+}
+
+/**
+ * `boxes` with the form box `id` filled with a plausible number, as a reader
+ * typing it would leave it: the figure from the filled scenario, and no
+ * "use suggestion" estimate on it. The small school's enrollment also names
+ * the school, since the form weighs no unnamed school.
+ */
+export function fillBox(boxes: Boxes, id: string): Boxes {
+  const estimates = new Map(boxes.estimates ?? []);
+  estimates.delete(id);
+  const out = { ...boxes, estimates };
+  const band = /^(prek|k5|g68|g912)-([12])$/.exec(id);
+  if (band) {
+    const key = band[1] as keyof Boxes['earlier'];
+    const year = band[2] === '1' ? 'earlier' : 'later';
+    return { ...out, [year]: { ...boxes[year], [key]: FILLED[year][key] } };
+  }
+  switch (id) {
+    case 'state-placed':
+      return { ...out, statePlaced: FILLED.statePlaced };
+    case 'econ':
+      return { ...out, poverty: FILLED.poverty };
+    case 'el':
+      return { ...out, english: FILLED.english };
+    case 'econ-prior':
+      return { ...out, povertyEarlier: 25 };
+    case 'el-prior':
+      return { ...out, englishEarlier: 4 };
+    case 'density':
+      return { ...out, density: FILLED.density };
+    case 'small-school-enrollment':
+      return { ...out, smallSchoolName: boxes.smallSchoolName || 'Hill School', smallSchoolEnrollment: 80 };
+    case 'prior-year-membership':
+      return { ...out, priorYear: FILLED.priorYear };
+    case 'spending':
+      return { ...out, spending: FILLED.spending };
+    case 'cla':
+      return { ...out, cla: FILLED.cla };
+    case 'statewide-avg':
+      return { ...out, statewideAverage: FILLED.statewideAverage };
+    case 'capital-reserve':
+      return { ...out, capitalReserve: 100_000 };
+    case 'bond-exclusion':
+      return { ...out, bondExclusion: 50_000 };
+    case 'act84-decrease':
+      return { ...out, act84Decrease: FILLED.act84Decrease };
+    default:
+      throw new Error(`fillBox: no number box ${id}`);
+  }
 }
 
 /** What the form's boxes hold. `null` is a blank box. */
-interface Boxes {
+export interface Boxes {
   readonly earlier: { readonly prek: number | null; readonly k5: number | null; readonly g68: number | null; readonly g912: number | null };
   readonly later: { readonly prek: number | null; readonly k5: number | null; readonly g68: number | null; readonly g912: number | null };
   readonly statePlaced: number | null;
@@ -204,6 +262,8 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
       rate.billedRate,
     ],
     result: { membership, perPupil, rate },
+    parameters,
+    boxes,
   };
 }
 

@@ -25,7 +25,7 @@ export type Term =
   /** A number the reader typed (or left blank). */
   | { kind: 'input'; nodeId: string; value: number | null; text: string; name: string; box: string | null }
   /** A number from the law. */
-  | { kind: 'law'; nodeId: string; value: number | null; text: string; name: string; citation: string; verified: boolean }
+  | { kind: 'law'; nodeId: string; value: number | null; text: string; name: string; key: string | null; citation: string; verified: boolean }
   /** A number worked out on an earlier step. */
   | { kind: 'carried'; nodeId: string; value: number | null; text: string; name: string; fromStep: StepKey }
   /** A number worked out on this step, in an earlier row. */
@@ -132,7 +132,8 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
   if (n.op === 'parameter') {
     const citation = n.parameters[0]?.citation;
     const verified = citation?.verified ?? false;
-    return { kind: 'law', nodeId: n.id, value: n.value, text, name: lawNameOf(n), citation: citation?.statute ?? '', verified };
+    const key = n.parameters[0]?.key ?? null;
+    return { kind: 'law', nodeId: n.id, value: n.value, text, name: lawNameOf(n), key, citation: citation?.statute ?? '', verified };
   }
   const name = nameOf(ctx, n);
   if (n.op === 'input') {

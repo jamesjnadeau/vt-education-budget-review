@@ -157,7 +157,7 @@ describe('the wizard steps', () => {
   });
 
   it('maps the two box-less placeholders to the box they stand in for', () => {
-    expect(BOX_FOR_KEY).toEqual({ 'sparse.weight': 'density', 'sparse.small_school.weight': 'small-school-enrollment' });
+    expect(BOX_FOR_KEY).toEqual({ 'sparse.weight': 'density', 'sparse.small_school.weight': 'density' });
     // Each key is, in some scenario, an input node with no slot: the placeholder the density box decides.
     for (const key of Object.keys(BOX_FOR_KEY)) {
       const placeholders = matrix.flatMap((s) => {

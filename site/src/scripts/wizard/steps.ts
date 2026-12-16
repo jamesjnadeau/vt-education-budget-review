@@ -127,11 +127,13 @@ export const BOX_FOR_SLOT: Record<Slot, string> = {
  * input feeds nothing (the sparsity band is read straight from the figure), so
  * the density box reaches the tree only through these placeholders: the sparsity
  * weight when the band is "none" or the box is blank, and the small-school
- * weight when there is no school to weigh.
+ * weight, which the engine builds only while the density is unknown (it cannot
+ * tell whether the district is sparse enough for a small-school weight). Both
+ * clear when the density box is filled, so both point at it.
  */
 export const BOX_FOR_KEY: Record<string, string> = {
   'sparse.weight': 'density',
-  'sparse.small_school.weight': 'small-school-enrollment',
+  'sparse.small_school.weight': 'density',
 };
 
 /** Plain names for the form boxes, for lines like "Education spending is blank". */
@@ -253,14 +255,14 @@ export const LAW_NAME: Record<string, string> = {
   'weights.grade.9_through_12': 'grades 9–12 weight',
   'weights.poverty_185_fpl': 'low-income weight',
   'weights.english_learner': 'English learner weight',
-  'weights.sparsity.density_under_36': 'weight for under 36 per square mile',
-  'weights.sparsity.density_36_to_55': 'weight for 36 to 55 per square mile',
-  'weights.sparsity.density_55_to_100': 'weight for 55 to 100 per square mile',
+  'weights.sparsity.density_under_36': 'weight for under 36 people per square mile',
+  'weights.sparsity.density_36_to_55': 'weight for 36 to 55 people per square mile',
+  'weights.sparsity.density_55_to_100': 'weight for 55 to 100 people per square mile',
   'weights.small_school.enrollment_under_100': 'small school weight, under 100',
   'weights.small_school.enrollment_100_to_250': 'small school weight, 100 to 250',
   'membership.hold_harmless_floor': 'lowest share of last year allowed',
-  'tax.excess_spending_threshold_ratio': 'how many times the State average',
-  'tax.excess_spending_capital_reserve_multiplier': 'how much old reserve draws count',
+  'tax.excess_spending_threshold_ratio': 'how many times the State average per student',
+  'tax.excess_spending_capital_reserve_multiplier': 'how much old capital reserve draws count',
   'tax.homestead_base_rate': 'base tax rate',
   'tax.spending_adjustment_floor': 'lowest spending adjustment',
   'yield.property_dollar_equivalent': 'yield (spending for a $1.00 rate)',
@@ -271,3 +273,14 @@ export const LAW_NAME: Record<string, string> = {
 
 /** What a law chip says when its key has no plain name. Tests hold that this never shows. */
 export const LAW_NAME_FALLBACK = 'a number from the law';
+
+/**
+ * A plain sentence for a law number whose short name needs one, shown after
+ * its "Law:" line. From the definition the parameter file quotes (32 V.S.A.
+ * § 5401(17): the aggregate grand list of all towns over the aggregate
+ * equalized grand list).
+ */
+export const LAW_GLOSS: Record<string, string> = {
+  'tax.statewide_adjustment':
+    "The State adjustment is all towns' property values on the tax lists, divided by what the same property is worth at market value.",
+};

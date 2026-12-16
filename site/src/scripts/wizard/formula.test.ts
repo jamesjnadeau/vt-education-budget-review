@@ -8,8 +8,8 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
-import { LAW_NAME, LAW_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
-import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
+import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
+import { fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
 
 const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
 
@@ -156,6 +156,7 @@ describe('the worked example', () => {
       value: 0.5,
       text: '0.5',
       name: 'grades 6–8 weight',
+      key: 'weights.grade.6_through_8',
       citation: parameter?.citation.statute,
       verified: parameter?.citation.verified,
     });
@@ -298,10 +299,10 @@ describe('blank boxes', () => {
     expect(rowKeyed(s, 'students', 'students.band_mean.prek', EVERY_BOX_BLANK).needs).toBe(
       'Pre-K count for the older year and pre-K count for the newer year are blank',
     );
-    // Per pupil spending rests on 14 blank boxes (spending, the 8 grade boxes, State-placed, the two count
-    // boxes, density and the small school's enrollment), so it names three, its own step's first, and counts the rest.
+    // Per pupil spending rests on 13 blank boxes (spending, the 8 grade boxes, State-placed, the two count
+    // boxes and density), so it names three, its own step's first, and counts the rest.
     expect(rowKeyed(s, 'spending_town', 'spend.per_pupil', EVERY_BOX_BLANK).needs).toBe(
-      'Education spending, pre-K count for the older year, K–5 count for the older year and 11 more are blank',
+      'Education spending, pre-K count for the older year, K–5 count for the older year and 10 more are blank',
     );
     expect(rowKeyed(s, 'spending_town', 'spend.cla_ratio', EVERY_BOX_BLANK).needs).toBe('Common level of appraisal is blank');
   });
@@ -354,11 +355,13 @@ describe('blank boxes', () => {
     expect(typed).toMatchObject({ value: 0, text: '$0' });
   });
 
-  it('traces a blank density box through the sparsity placeholder', () => {
+  it('traces a blank density box through the sparsity and small-school placeholders', () => {
     const s = scenarioNamed('sparsity none, density blank');
     const before = rowKeyed(s, 'sparse_small', 'sparse.before_floor', new Set(['density', 'small-school-enrollment']));
     expect(before.resultValue).toBeNull();
-    expect(before.needs).toBe('People per square mile and small school enrollment are blank');
+    // The small-school placeholder stands for the unknown density too, not for the enrollment box.
+    expect(before.needs).toBe('People per square mile is blank');
+    expect(before.blankBoxes).toEqual(['density']);
     const sparsity = before.terms.find((t) => t.kind === 'input' && t.box === 'density');
     expect(sparsity).toMatchObject({ kind: 'input', value: null, text: '—', name: 'extra for sparse areas' });
   });
@@ -553,6 +556,21 @@ describe('row status, ranges and estimates', () => {
 describe('blocker targets ("Go to step N")', () => {
   const stepIndexOf = (id: StepKey): number => WIZARD_STEPS.findIndex((s) => s.id === id);
 
+  /** The boxes a scenario leaves blank, by form id (a box a scenario leaves out, like an older-year count outside the adjusted mode, is not blank). */
+  function blankOf(b: Boxes): Set<string> {
+    const boxes: [string, number | null | undefined][] = [
+      ['prek-1', b.earlier.prek], ['k5-1', b.earlier.k5], ['g68-1', b.earlier.g68], ['g912-1', b.earlier.g912],
+      ['prek-2', b.later.prek], ['k5-2', b.later.k5], ['g68-2', b.later.g68], ['g912-2', b.later.g912],
+      ['state-placed', b.statePlaced], ['econ', b.poverty], ['el', b.english],
+      ['econ-prior', b.povertyEarlier], ['el-prior', b.englishEarlier], ['density', b.density],
+      ['small-school-enrollment', b.smallSchoolName === '' ? undefined : b.smallSchoolEnrollment],
+      ['prior-year-membership', b.priorYear], ['spending', b.spending], ['cla', b.cla],
+      ['statewide-avg', b.statewideAverage], ['capital-reserve', b.capitalReserve],
+      ['bond-exclusion', b.bondExclusion], ['act84-decrease', b.act84Decrease],
+    ];
+    return new Set(boxes.filter(([, v]) => v === null).map(([id]) => id));
+  }
+
   /** The label of the one input node fed by `slot`. */
   function labelOfSlot(scenario: MatrixScenario, slot: string): string {
     const found = [...nodesById(scenario).values()].filter((n) => n.op === 'input' && tagOf(scenario.ctx, n)?.slot === slot);
@@ -591,6 +609,55 @@ describe('blocker targets ("Go to step N")', () => {
     expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'adm.k5.earlier'))).toEqual({ stepIndex: stepIndexOf('students'), box: 'k5-1' });
     expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'poverty_185.later'))).toEqual({ stepIndex: stepIndexOf('extra_weight'), box: 'econ' });
     expect(blockerTarget(s.ctx, s.roots, labelOfSlot(s, 'act84_decrease'))).toEqual({ stepIndex: stepIndexOf('state_figure'), box: 'act84-decrease' });
+  });
+
+  it('links every blocker to a box that clears it: filling that box makes the blocker go away', () => {
+    const checked = new Map<string, number>();
+    for (const s of matrix) {
+      for (const b of s.result.rate.billedRate.blockers) {
+        const target = blockerTarget(s.ctx, s.roots, b.ref);
+        if (target === null) continue;
+        const after = rebuild(s, fillBox(s.boxes, target.box));
+        const still = after.result.rate.billedRate.blockers.filter((x) => x.ref === b.ref);
+        expect(still, `${s.name}: "${b.ref}" -> ${target.box}`).toEqual([]);
+        checked.set(target.box, (checked.get(target.box) ?? 0) + 1);
+      }
+    }
+    // Every number box a blocker can name was checked, the density placeholders included.
+    expect([...checked.keys()].sort()).toEqual(
+      [
+        'prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'state-placed',
+        'econ', 'el', 'econ-prior', 'el-prior', 'density', 'prior-year-membership',
+        'spending', 'cla', 'statewide-avg', 'act84-decrease',
+      ].sort(),
+    );
+    // The small-school weight's blocker exists only while density is unknown: it is linked to density.
+    const s = scenarioNamed('small school, density blank');
+    const small = s.result.rate.billedRate.blockers.find((b) => b.ref === 'Additional weighting for small schools');
+    expect(blockerTarget(s.ctx, s.roots, small?.ref ?? '')).toEqual({ stepIndex: stepIndexOf('sparse_small'), box: 'density' });
+  });
+
+  it('names on each Needs line only boxes the row in fact needs: filling one clears the blockers it caused', () => {
+    for (const s of matrix) {
+      const blank = blankOf(s.boxes);
+      if (blank.size === 0) continue;
+      const byId = nodesById(s);
+      for (const step of STEP_KEYS) {
+        for (const row of rows(s, step, blank)) {
+          const blockers = byId.get(row.nodeId)?.blockers ?? [];
+          for (const box of row.blankBoxes) {
+            // The row's blockers this box causes: there must be one, and filling the box must clear them all.
+            const caused = blockers.filter((b) => blockerTarget(s.ctx, s.roots, b.ref)?.box === box).map((b) => b.ref);
+            expect(caused.length, `${s.name}: ${row.key} names ${box}`).toBeGreaterThan(0);
+            const after = rebuild(s, fillBox(s.boxes, box));
+            const less = new Set([...blank].filter((b) => b !== box));
+            const again = rows(after, step, less).find((r) => r.key === row.key);
+            const left = again === undefined ? [] : (nodesById(after).get(again.nodeId)?.blockers ?? []).map((b) => b.ref);
+            expect(left.filter((ref) => caused.includes(ref)), `${s.name}: ${row.key} names ${box}`).toEqual([]);
+          }
+        }
+      }
+    }
   });
 
   it('gives no target for a ref that is not an input, or not in the tree', () => {
@@ -676,5 +743,6 @@ describe('law chip names', () => {
     const sets = [exampleParameters(), ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path))];
     const keys = new Set(sets.flatMap((set) => [...set.parameters.keys()]).filter((k) => !NEVER_A_TERM.has(k)));
     expect([...keys].sort()).toEqual(Object.keys(LAW_NAME).sort());
+    for (const key of Object.keys(LAW_GLOSS)) expect(Object.keys(LAW_NAME), key).toContain(key);
   });
 });

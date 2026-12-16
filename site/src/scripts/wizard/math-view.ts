@@ -15,7 +15,7 @@ import type { StepKey } from '@vt-budget/model';
 
 import { STATUS_CLASS, STATUS_LABEL } from '../model-tool.ts';
 import { blankBoxesLine, type FormulaRow, type Term } from './formula.ts';
-import { BOX_LABEL, WIZARD_STEPS } from './steps.ts';
+import { BOX_LABEL, LAW_GLOSS, WIZARD_STEPS } from './steps.ts';
 
 const STEP_OF_BOX = new Map(WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)));
 
@@ -115,7 +115,7 @@ function lawLines(row: FormulaRow): string {
     .map((t) =>
       t.kind === 'law'
         ? `<p class="wizard-law" tabindex="-1">Law: ${esc(t.name)} (${esc(t.text)}) comes from ${esc(citationText(t.citation))}` +
-          `${t.verified ? '' : ' (not verified yet)'}.</p>`
+          `${t.verified ? '' : ' (not verified yet)'}.${t.key !== null && LAW_GLOSS[t.key] ? ` ${esc(LAW_GLOSS[t.key] as string)}` : ''}</p>`
         : '',
     )
     .join('');
