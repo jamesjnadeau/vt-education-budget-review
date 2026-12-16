@@ -1,0 +1,227 @@
+/**
+ * The what-if wizard's steps, and the maps that tie the engine's tagged nodes
+ * to the form's boxes and to short, plain names.
+ *
+ * Pure data: no DOM. The step order is the engine's `STEP_KEYS` after a Start
+ * step that holds the year and the "how to fill the boxes" choice.
+ */
+
+import type { Slot, StepKey } from '@vt-budget/model';
+
+export interface StepDef {
+  id: StepKey | 'start';
+  title: string;
+  /** The step's name on the step bar. */
+  bar: string;
+  /** One plain question under the title. */
+  ask: string;
+  /** The form boxes (by id) shown on this step. Every form box is on exactly one step. */
+  boxes: string[];
+  /** The boxes whose blank state gives the step a "has blanks" marker. Never an optional or sometimes-hidden box. */
+  required: string[];
+}
+
+const GRADE_BOXES = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
+
+export const WIZARD_STEPS: readonly StepDef[] = [
+  {
+    id: 'start',
+    title: 'Start',
+    bar: 'Start',
+    ask: 'Pick how you want to begin. You can change every number later.',
+    boxes: ['parameter-mode', 'load-entity', 'load-year'],
+    required: [],
+  },
+  {
+    id: 'students',
+    title: 'Students',
+    bar: 'Students',
+    ask: 'How many students are in each grade group? Use the average for each school year.',
+    boxes: [...GRADE_BOXES, 'state-placed'],
+    required: [...GRADE_BOXES],
+  },
+  {
+    id: 'extra_weight',
+    title: 'Some students count extra',
+    bar: 'Extra weight',
+    ask: 'Some students cost more to teach, so the law counts each one as more than one.',
+    boxes: ['econ', 'el', 'econ-prior', 'el-prior'],
+    required: ['econ', 'el'],
+  },
+  {
+    id: 'sparse_small',
+    title: 'Sparse areas and small schools',
+    bar: 'Sparse areas',
+    ask: 'Towns with few people per square mile, and very small schools, get extra weight too.',
+    boxes: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
+    required: ['density'],
+  },
+  {
+    id: 'spending_town',
+    title: 'Spending and your town',
+    bar: 'Spending',
+    ask: 'How much does the district spend, and how close are town values to real sale prices?',
+    boxes: ['spending', 'cla', 'cla-town'],
+    required: ['spending', 'cla'],
+  },
+  {
+    id: 'state_figure',
+    title: "The State's figure",
+    bar: 'State figure',
+    ask: 'Spending far above the State average adds to the tax rate. Here is where that is worked out.',
+    boxes: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
+    required: ['statewide-avg'],
+  },
+  {
+    id: 'result',
+    title: 'Result',
+    bar: 'Result',
+    ask: 'Every number you gave, and what it turned into.',
+    boxes: [],
+    required: [],
+  },
+];
+
+/** The form box behind each input slot. The `-1` grade boxes are the older year, `-2` the newer. */
+export const BOX_FOR_SLOT: Record<Slot, string> = {
+  'adm.prek.earlier': 'prek-1',
+  'adm.k5.earlier': 'k5-1',
+  'adm.g68.earlier': 'g68-1',
+  'adm.g912.earlier': 'g912-1',
+  'adm.prek.later': 'prek-2',
+  'adm.k5.later': 'k5-2',
+  'adm.g68.later': 'g68-2',
+  'adm.g912.later': 'g912-2',
+  state_placed: 'state-placed',
+  'poverty_185.earlier': 'econ-prior',
+  'poverty_185.later': 'econ',
+  'english_learners.earlier': 'el-prior',
+  'english_learners.later': 'el',
+  density: 'density',
+  small_school_enrollment: 'small-school-enrollment',
+  prior_year_membership: 'prior-year-membership',
+  spending: 'spending',
+  cla: 'cla',
+  statewide_average: 'statewide-avg',
+  capital_reserve: 'capital-reserve',
+  bond_exclusion: 'bond-exclusion',
+  act84_decrease: 'act84-decrease',
+};
+
+/**
+ * Boxes for the two placeholder inputs that have no slot. The engine's density
+ * input feeds nothing (the sparsity band is read straight from the figure), so
+ * the density box reaches the tree only through these placeholders: the sparsity
+ * weight when the band is "none" or the box is blank, and the small-school
+ * weight when there is no school to weigh.
+ */
+export const BOX_FOR_KEY: Record<string, string> = {
+  'sparse.weight': 'density',
+  'sparse.small_school.weight': 'small-school-enrollment',
+};
+
+/** Plain names for the form boxes, for lines like "Education spending is blank". */
+export const BOX_LABEL: Record<string, string> = {
+  'parameter-mode': 'Which numbers to use',
+  'load-entity': 'District to load',
+  'load-year': 'Budget year to load',
+  'prek-1': 'Pre-K count for the older year',
+  'k5-1': 'K–5 count for the older year',
+  'g68-1': 'Grades 6–8 count for the older year',
+  'g912-1': 'Grades 9–12 count for the older year',
+  'prek-2': 'Pre-K count for the newer year',
+  'k5-2': 'K–5 count for the newer year',
+  'g68-2': 'Grades 6–8 count for the newer year',
+  'g912-2': 'Grades 9–12 count for the newer year',
+  'state-placed': 'State-placed students',
+  econ: 'Students in low-income homes',
+  el: 'Students learning English',
+  'econ-prior': 'Students in low-income homes for the older year',
+  'el-prior': 'Students learning English for the older year',
+  density: 'People per square mile',
+  'small-school-name': 'Small school name',
+  'small-school-enrollment': 'Small school enrollment',
+  'prior-year-membership': "Last year's membership",
+  spending: 'Education spending',
+  cla: 'Common level of appraisal',
+  'cla-town': 'Town for the common level of appraisal',
+  'statewide-avg': 'Statewide average spending per student',
+  'capital-reserve': 'Old capital reserve draws',
+  'bond-exclusion': 'Old bond payments',
+  'act84-decrease': 'Act 84 rate decrease',
+};
+
+const BANDS = { prek: 'pre-K', k5: 'K–5', g68: 'grades 6–8', g912: 'grades 9–12' } as const;
+const PERIODS = { earlier: 'older year', later: 'newer year' } as const;
+
+function perBandNames(): Record<string, string> {
+  const names: Record<string, string> = {};
+  for (const [band, words] of Object.entries(BANDS)) {
+    for (const [period, year] of Object.entries(PERIODS)) {
+      // The two input families for one grade box (the band average's and the entered total's) share a name.
+      names[`students.adm.${band}.${period}`] = `${words}, ${year}`;
+      names[`students.adm_average.${band}.${period}`] = `${words}, ${year}`;
+    }
+    names[`students.band_mean.${band}`] = `${words} average`;
+    names[`students.band.${band}`] = `${words} students`;
+    names[`weights.grade.${band}`] = `extra for ${words}`;
+  }
+  return names;
+}
+
+/** Short chip names, by tag key. Engine labels are full sentences; these are the plain words a chip shows. */
+export const SHORT_NAME: Record<string, string> = {
+  ...perBandNames(),
+  'students.rule_window': 'averaging rule',
+  'students.state_placed': 'State-placed students',
+  'students.total': 'students counted',
+  'students.entered': 'students entered, both years',
+
+  'weights.poverty': 'extra for low-income homes',
+  'weights.english': 'extra for English learners',
+  'weights.poverty_count': 'students in low-income homes, two-year average',
+  'weights.english_count': 'students learning English, two-year average',
+  'weights.poverty_185.earlier': 'students in low-income homes, older year',
+  'weights.poverty_185.later': 'students in low-income homes',
+  'weights.english_learners.earlier': 'students learning English, older year',
+  'weights.english_learners.later': 'students learning English',
+  'weights.grade_total': 'extra from grade weights',
+  'weights.demographic_total': 'extra from other weights',
+  'weights.all_total': 'all extra',
+
+  'sparse.density': 'people per square mile',
+  'sparse.weight': 'extra for sparse areas',
+  'sparse.small_school.enrollment': 'small school enrollment',
+  'sparse.small_school.weight': 'extra for small schools',
+  'sparse.before_floor': 'weighted students before the floor',
+  'sparse.prior_year': "last year's weighted students",
+  'sparse.floor': 'lowest count allowed (the floor)',
+  'sparse.rule_floor': 'floor rule',
+  'sparse.weighted_total': 'weighted students',
+
+  'spend.spending': 'education spending',
+  'spend.per_pupil': 'spending per weighted student',
+  'spend.cla': 'your appraisal ratio',
+  'spend.cla_ratio': 'appraisal ratio ÷ State adjustment',
+
+  'state.average': 'State average per student',
+  'state.threshold': 'excess spending line',
+  'state.capital_reserve': 'old capital reserve draws',
+  'state.capital_reserve_counted': 'capital reserve counted (150%)',
+  'state.bond': 'old bond payments',
+  'state.net_adjustment': 'net adjustment',
+  'state.per_pupil_adjustment': 'adjustment per weighted student',
+  'state.compared': 'spending compared to the line',
+  'state.excess': 'excess spending',
+  'state.plus_excess': 'spending plus excess',
+  'state.vs_yield': 'spending vs. the yield',
+  'state.adjustment': 'spending adjustment',
+  'state.equalized': 'equalized rate',
+  'state.act84_input': '2025 Act 84 decrease',
+  'state.act84_phased': "this year's share of the Act 84 decrease",
+  'state.act84_decrease': 'Act 84 decrease',
+  'state.act84_after': 'rate less the Act 84 decrease',
+  'state.act84_floor': 'rate after Act 84',
+
+  'result.billed': 'your tax rate as billed',
+};
