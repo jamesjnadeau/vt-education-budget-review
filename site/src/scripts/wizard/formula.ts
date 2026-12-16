@@ -6,7 +6,18 @@
  * with the engine. Pure: no DOM. The page draws the rows (Task 7).
  */
 
-import { formatValue, tagOf, type CalcNode, type EngineContext, type NodeHint, type NodeTag, type StepKey } from '@vt-budget/model';
+import {
+  formatRange,
+  formatValue,
+  tagOf,
+  type Blocker,
+  type CalcNode,
+  type EngineContext,
+  type NodeHint,
+  type NodeStatus,
+  type NodeTag,
+  type StepKey,
+} from '@vt-budget/model';
 
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 
@@ -15,7 +26,7 @@ export type Term =
   | { kind: 'input'; nodeId: string; value: number | null; text: string; name: string; box: string | null }
   /** A number from the law. */
   | { kind: 'law'; nodeId: string; text: string; name: string; citation: string; verified: boolean }
-  /** A number worked out on another step. */
+  /** A number worked out on an earlier step. */
   | { kind: 'carried'; nodeId: string; text: string; name: string; fromStep: StepKey }
   /** A number worked out on this step, in an earlier row. */
   | { kind: 'local'; nodeId: string; text: string; name: string };
@@ -28,12 +39,25 @@ export interface FormulaRow {
   terms: Term[];
   resultText: string;
   resultValue: number | null;
+  /** The node's own status, as "Show the work" shows it. */
+  status: NodeStatus;
+  /** The node's low/high band (downstream of a parameter with a range), or null. */
+  range: { readonly low: number; readonly high: number } | null;
+  /** `range` formatted in the node's unit, or null. */
+  rangeText: string | null;
+  /** True when the value stands but rests on an estimate (a suggested box, or a weight from a range). */
+  estimated: boolean;
+  /** The engine's sentence for the first estimate under the value; null when `estimated` is false. */
+  estimateNote: string | null;
   badges: string[];
   hint: NodeHint | null;
   /** Why the result is missing, in plain words; null when there is a result. */
   needs: string | null;
   explanation: string;
 }
+
+/** The blocker kinds that label a value as an estimate (as the engine's own status rule reads them). */
+const ESTIMATE_KINDS: ReadonlySet<Blocker['kind']> = new Set(['estimated_parameter', 'estimated_input', 'lower_limit_input']);
 
 const OPERATOR: Partial<Record<CalcNode['op'], FormulaRow['operator']>> = {
   sum: '+',
@@ -112,8 +136,24 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
   return { kind: 'local', nodeId: n.id, text, name };
 }
 
-/** "A is blank", "A and B are blank", "A, B and C are blank", "A, B, C and 4 more are blank". */
-function blankLine(labels: readonly string[]): string {
+/**
+ * A box label as it reads after the first item of a list: lower-case first
+ * letter, unless the label starts with a short form ("K–5", "FY2026") or a
+ * name ("Act 84", "State-placed", where the State is the State of Vermont).
+ */
+function midSentence(label: string): string {
+  return /^(FY|Act \d|State\b|[A-Z][A-Z0-9–-])/.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1);
+}
+
+/**
+ * The line naming blank boxes, in the order given: "A is blank", "A and b are
+ * blank", "A, b and c are blank", "A, b, c and 4 more are blank".
+ */
+export function blankBoxesLine(boxes: readonly string[]): string {
+  const labels = boxes.map((box, i) => {
+    const label = BOX_LABEL[box] ?? box;
+    return i === 0 ? label : midSentence(label);
+  });
   if (labels.length === 1) return `${labels[0]} is blank`;
   const shown = labels.slice(0, 3);
   const more = labels.length - shown.length;
@@ -123,9 +163,10 @@ function blankLine(labels: readonly string[]): string {
 }
 
 /**
- * Why a node has no value. A blank box the node rests on is named in plain
- * words (this step's boxes first, then in wizard order); only when no blank box
- * explains it does the engine's own first reason show.
+ * Why a node has no value. A blank box is named only when the node rests on
+ * an input from that box that is itself missing (a blank box the engine counts
+ * as 0 blocks nothing), this step's boxes first, then in wizard order. When no
+ * blank box explains it, the engine's own first reason shows.
  */
 function needsFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): string | null {
   if (n.value !== null) return null;
@@ -134,7 +175,7 @@ function needsFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Re
   const visit = (m: CalcNode): void => {
     if (seen.has(m.id)) return;
     seen.add(m.id);
-    if (m.op === 'input') {
+    if (m.op === 'input' && m.value === null) {
       const box = boxOf(tagOf(ctx, m));
       if (box !== null && blankBoxes.has(box)) blank.add(box);
     }
@@ -143,7 +184,13 @@ function needsFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Re
   visit(n);
   if (blank.size === 0) return n.blockers[0]?.detail ?? null;
   const rank = (box: string): number => (STEP_OF_BOX.get(box) === step ? 0 : BOX_ORDER.length) + BOX_ORDER.indexOf(box);
-  return blankLine([...blank].sort((a, b) => rank(a) - rank(b)).map((box) => BOX_LABEL[box] ?? box));
+  return blankBoxesLine([...blank].sort((a, b) => rank(a) - rank(b)));
+}
+
+/** The engine's sentence for the first estimate under a value that stands; null otherwise. */
+function estimateNoteOf(n: CalcNode): string | null {
+  if (n.value === null) return null;
+  return n.blockers.find((b) => ESTIMATE_KINDS.has(b.kind))?.detail ?? null;
 }
 
 export function stepRows(
@@ -169,6 +216,7 @@ export function stepRows(
     const tag = tagOf(ctx, n);
     if (tag?.step !== step || !isComputed(n) || foldInto(ctx, n) !== null) continue;
     const operator = OPERATOR[n.op] ?? 'value';
+    const estimateNote = estimateNoteOf(n);
     rows.push({
       nodeId: n.id,
       key: tag.key,
@@ -177,6 +225,11 @@ export function stepRows(
       terms: operator === 'value' ? [] : n.inputs.filter((i) => !isRule(ctx, i)).map((i) => termFor(ctx, i, step, blankBoxes)),
       resultText: formatValue(n.value, n.unit),
       resultValue: n.value,
+      status: n.status,
+      range: n.range,
+      rangeText: formatRange(n.range, n.unit),
+      estimated: estimateNote !== null,
+      estimateNote,
       badges: badges.get(n.id) ?? [],
       hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' ? tag.hint : null,
       needs: needsFor(ctx, n, step, blankBoxes),

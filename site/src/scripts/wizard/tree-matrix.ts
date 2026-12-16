@@ -20,17 +20,20 @@ import {
   type AdmYear,
   type CalcNode,
   input,
+  type InputEstimate,
   perWeightedPupil,
   tag,
   townRate,
   type EngineContext,
   type MembershipInput,
   type MembershipResult,
+  type Parameter,
   type ParameterSet,
   type TownRateResult,
 } from '@vt-budget/model';
 import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
+import { districtInputEstimates } from '../district-inputs.ts';
 import { exampleParameters, SPENDING_INPUT_TAG } from '../model-tool.ts';
 
 export interface MatrixScenario {
@@ -68,6 +71,8 @@ interface Boxes {
   readonly bondExclusion: number | null;
   /** Read only in a year whose parameter file has the Act 84 transition. */
   readonly act84Decrease: number | null;
+  /** Boxes filled from a "use suggestion" checkbox, by form id, as `recompute()` keeps them. */
+  readonly estimates?: ReadonlyMap<string, InputEstimate>;
 }
 
 /** The page's made-up starting counts, plus figures for the boxes that start blank. */
@@ -114,26 +119,48 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
   const adjusted = boxes.povertyEarlier !== undefined || boxes.englishEarlier !== undefined;
   const floorApplies = parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
 
-  const year = (fiscal_year: number, b: Boxes['earlier'], poverty?: number | null, english?: number | null): AdmYear => ({
+  // As in `recompute()`: band estimates by box (`prek-1` ... `g912-2`), district ones by `districtInputEstimates`.
+  const estimates = boxes.estimates ?? new Map<string, InputEstimate>();
+  const BAND_FIELD = { prekindergarten: 'prek', kindergarten_through_5: 'k5', grades_6_through_8: 'g68', grades_9_through_12: 'g912' };
+  const bandEstimates = (slot: '1' | '2'): NonNullable<AdmYear['estimates']> => {
+    const out: Record<string, InputEstimate> = {};
+    for (const [band, prefix] of Object.entries(BAND_FIELD)) {
+      const estimate = estimates.get(`${prefix}-${slot}`);
+      if (estimate !== undefined) out[band] = estimate;
+    }
+    return out;
+  };
+  const districtEstimates = districtInputEstimates(estimates);
+  const spendingEstimate = estimates.get('spending');
+
+  const year = (
+    fiscal_year: number,
+    slot: '1' | '2',
+    b: Boxes['earlier'],
+    poverty?: number | null,
+    english?: number | null,
+  ): AdmYear => ({
     fiscal_year,
     prekindergarten: b.prek,
     kindergarten_through_5: b.k5,
     grades_6_through_8: b.g68,
     grades_9_through_12: b.g912,
+    estimates: bandEstimates(slot),
     ...(adjusted ? { poverty_185_fpl: poverty ?? null, english_learners: english ?? null } : {}),
   });
 
   const membershipInput: MembershipInput = {
     entity: 'ud/illustrative',
     adm_years: [
-      year(earlierYear, boxes.earlier, boxes.povertyEarlier, boxes.englishEarlier),
-      year(laterYear, boxes.later, boxes.poverty, boxes.english),
+      year(earlierYear, '1', boxes.earlier, boxes.povertyEarlier, boxes.englishEarlier),
+      year(laterYear, '2', boxes.later, boxes.poverty, boxes.english),
     ],
     state_placed_fte: boxes.statePlaced,
     poverty_185_fpl: boxes.poverty,
     english_learners: boxes.english,
     demographic_count_method: 'two_year',
     persons_per_square_mile: boxes.density,
+    estimates: districtEstimates.membership,
     prior_year_weighted_membership: floorApplies ? boxes.priorYear : null,
     small_schools:
       boxes.smallSchoolName !== ''
@@ -146,14 +173,17 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
   // The spending box is built in `recompute()` itself; its tag is shared with this builder.
   const spending = tag(
     ctx,
-    input(ctx, 'Education spending', boxes.spending, 'usd', { source: 'figures entered by you in this form' }),
+    input(ctx, 'Education spending', boxes.spending, 'usd', {
+      source: 'figures entered by you in this form',
+      ...(spendingEstimate !== undefined ? { estimate: spendingEstimate } : {}),
+    }),
     SPENDING_INPUT_TAG,
   );
   const perPupil = perWeightedPupil(ctx, spending, membership.total);
   const rate = townRate(
     ctx,
     perPupil,
-    { town: 'your town', cla: boxes.cla, cla_source: 'figure entered by you in this form' },
+    { town: 'your town', cla: boxes.cla, cla_source: 'figure entered by you in this form', cla_estimate: districtEstimates.cla },
     boxes.statewideAverage,
     {
       capitalReserveFivePlusYears: boxes.capitalReserve,
@@ -197,6 +227,15 @@ function withFloorOn(set: ParameterSet): ParameterSet {
   return { ...set, parameters };
 }
 
+/** A copy of the set with one parameter changed: how a set looks when that figure is unverified, estimated or contingent. */
+function withParameter(set: ParameterSet, key: string, change: (p: Parameter) => Parameter): ParameterSet {
+  const p = set.parameters.get(key);
+  if (p === undefined) throw new Error(`no ${key} in the FY${set.fiscal_year} set`);
+  const parameters = new Map(set.parameters);
+  parameters.set(key, change(p));
+  return { ...set, parameters };
+}
+
 /** The worked example on the page: the made-up counts, with the figures its hand check uses. */
 const WORKED: Boxes = { ...FILLED, poverty: 40, english: 8, density: 30 };
 
@@ -207,7 +246,8 @@ export function treeMatrix(): MatrixScenario[] {
 
   scenarios.push(build('example set', example, FILLED));
 
-  for (const file of listParameterFiles(PARAMETERS_DIR).sort((a, b) => a.fiscalYear - b.fiscalYear)) {
+  const files = listParameterFiles(PARAMETERS_DIR).sort((a, b) => a.fiscalYear - b.fiscalYear);
+  for (const file of files) {
     const set = loadParameterFile(file.path);
     scenarios.push(build(`FY${file.fiscalYear} file`, set, FILLED));
     scenarios.push(build(`FY${file.fiscalYear} file, adjusted two-year counts`, set, adjustedCounts));
@@ -259,6 +299,65 @@ export function treeMatrix(): MatrixScenario[] {
 
   scenarios.push(build('every box blank', example, BLANK));
   scenarios.push(build('every box blank, adjusted', example, { ...BLANK, povertyEarlier: null, englishEarlier: null }));
+
+  // One box blank at a time, for the boxes a step marks as needed.
+  scenarios.push(build('State-placed students blank', example, { ...FILLED, statePlaced: null }));
+  scenarios.push(build('adjusted, older-year poverty count blank', example, { ...adjustedCounts, povertyEarlier: null }));
+  scenarios.push(build('adjusted, older-year English learner count blank', example, { ...adjustedCounts, englishEarlier: null }));
+  scenarios.push(build('bonds only, statewide average blank', example, { ...FILLED, bondExclusion: 50_000, statewideAverage: null }));
+
+  // No real year file has an unverified figure on the what-if path, so one is marked so on a copy.
+  const fy2027 = files.find((f) => f.fiscalYear === 2027);
+  if (fy2027 === undefined) throw new Error('no FY2027 parameter file');
+  scenarios.push(
+    build(
+      'FY2027 file, poverty weight unverified',
+      withParameter(loadParameterFile(fy2027.path), 'weights.poverty_185_fpl', (p) => ({
+        ...p,
+        citation: { ...p.citation, verified: false },
+      })),
+      FILLED,
+    ),
+  );
+
+  // Boxes filled from "use suggestion": two grade boxes, the poverty count, and spending as a lower limit.
+  scenarios.push(
+    build('estimated inputs', example, {
+      ...WORKED,
+      estimates: new Map<string, InputEstimate>([
+        ['prek-1', { how: 'the middle of the published range' }],
+        ['prek-2', { how: 'the middle of the published range' }],
+        ['econ', { how: 'the share of last year applied to this year' }],
+        ['spending', { how: 'the published spending floor', lowerLimit: true }],
+      ]),
+    }),
+  );
+
+  // A weight from a range with no published figure: computed from the range's middle, labeled an estimate.
+  scenarios.push(
+    build(
+      'English learner weight estimated from a range',
+      withParameter(example, 'weights.english_learner', (p) => ({
+        ...p,
+        value: null,
+        range: { low: 0.4, high: 0.6, central: 0.5, basis: 'a made-up range for the test' },
+      })),
+      WORKED,
+    ),
+  );
+
+  // A weight that rests on a bill not yet passed, with a range: every number built on it carries a range.
+  scenarios.push(
+    build(
+      'grades 9-12 weight contingent, with a range',
+      withParameter(example, 'weights.grade.9_through_12', (p) => ({
+        ...p,
+        contingent: true,
+        range: { low: 0.9, high: 1.1, central: null, basis: 'a made-up range for the test' },
+      })),
+      WORKED,
+    ),
+  );
 
   return scenarios;
 }

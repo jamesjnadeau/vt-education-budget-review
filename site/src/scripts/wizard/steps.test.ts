@@ -65,20 +65,37 @@ describe('the wizard steps', () => {
     });
   });
 
-  it('marks only boxes of the same step as required, and never an optional or sometimes-hidden box', () => {
+  it('marks as needed only boxes of the same step whose blank stops the rate, and never an optional box', () => {
     for (const s of WIZARD_STEPS) {
       for (const id of s.required) expect(s.boxes, `${s.id} requires ${id}`).toContain(id);
     }
     const required = Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required]));
     expect(required).toEqual({
       start: [],
-      students: ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'],
-      extra_weight: ['econ', 'el'],
-      sparse_small: ['density'],
+      students: ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'state-placed'],
+      extra_weight: ['econ', 'el', 'econ-prior', 'el-prior'],
+      sparse_small: ['density', 'prior-year-membership'],
       spending_town: ['spending', 'cla'],
-      state_figure: ['statewide-avg'],
+      state_figure: ['statewide-avg', 'act84-decrease'],
       result: [],
     });
+  });
+
+  // Each of these boxes is needed only on some pages (State-placed always shows; the others show in some years).
+  // Left blank where it shows, it alone leaves the billed rate blank.
+  it.each([
+    ['state-placed', 'State-placed students blank'],
+    ['econ-prior', 'adjusted, older-year poverty count blank'],
+    ['el-prior', 'adjusted, older-year English learner count blank'],
+    ['prior-year-membership', 'floor on, prior year blank'],
+    ['act84-decrease', 'FY2026 file, Act 84 decrease blank'],
+    ['act84-decrease', 'FY2027 file, Act 84 decrease blank'],
+  ])('%s blank (%s) leaves the billed rate blank', (box, name) => {
+    const scenario = matrix.find((s) => s.name === name);
+    expect(scenario, name).toBeDefined();
+    expect(scenario?.result.rate.billedRate.value).toBeNull();
+    expect(allBoxes).toContain(box);
+    expect(WIZARD_STEPS.flatMap((s) => s.required)).toContain(box);
   });
 
   it('maps every slot the engine records to one form box, and no other slot', () => {
@@ -86,14 +103,31 @@ describe('the wizard steps', () => {
     const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
     expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
     for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
-    // A few by hand, so the map cannot be shuffled without a failure here.
-    expect(BOX_FOR_SLOT['adm.prek.earlier']).toBe('prek-1');
-    expect(BOX_FOR_SLOT['adm.k5.later']).toBe('k5-2');
-    expect(BOX_FOR_SLOT['poverty_185.later']).toBe('econ');
-    expect(BOX_FOR_SLOT['poverty_185.earlier']).toBe('econ-prior');
-    expect(BOX_FOR_SLOT['english_learners.earlier']).toBe('el-prior');
-    expect(BOX_FOR_SLOT['statewide_average']).toBe('statewide-avg');
-    expect(BOX_FOR_SLOT['prior_year_membership']).toBe('prior-year-membership');
+    // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
+    expect(BOX_FOR_SLOT).toEqual({
+      'adm.prek.earlier': 'prek-1',
+      'adm.k5.earlier': 'k5-1',
+      'adm.g68.earlier': 'g68-1',
+      'adm.g912.earlier': 'g912-1',
+      'adm.prek.later': 'prek-2',
+      'adm.k5.later': 'k5-2',
+      'adm.g68.later': 'g68-2',
+      'adm.g912.later': 'g912-2',
+      state_placed: 'state-placed',
+      'poverty_185.earlier': 'econ-prior',
+      'poverty_185.later': 'econ',
+      'english_learners.earlier': 'el-prior',
+      'english_learners.later': 'el',
+      density: 'density',
+      small_school_enrollment: 'small-school-enrollment',
+      prior_year_membership: 'prior-year-membership',
+      spending: 'spending',
+      cla: 'cla',
+      statewide_average: 'statewide-avg',
+      capital_reserve: 'capital-reserve',
+      bond_exclusion: 'bond-exclusion',
+      act84_decrease: 'act84-decrease',
+    });
   });
 
   it('maps the two box-less placeholders to the box they stand in for', () => {
@@ -126,7 +160,31 @@ describe('the wizard steps', () => {
     expect(Object.keys(SHORT_NAME).sort()).toEqual([...keys].sort());
     expect(SHORT_NAME['students.total']).toBe('students counted');
     expect(SHORT_NAME['students.adm_average.k5.later']).toBe(SHORT_NAME['students.adm.k5.later']);
-    expect(SHORT_NAME['weights.grade.g912']).toBe('extra for grades 9–12');
     expect(SHORT_NAME['result.billed']).toBe('your tax rate as billed');
+  });
+
+  // Real year files give pre-K a weight below 0 (it counts as less than one), so no grade name may say "extra".
+  it('names the grade weights without saying they add', () => {
+    expect(SHORT_NAME['weights.grade.prek']).toBe('change for pre-K');
+    expect(SHORT_NAME['weights.grade.g912']).toBe('change for grades 9–12');
+    expect(SHORT_NAME['weights.grade_total']).toBe('change from grade weights');
+    expect(SHORT_NAME['weights.all_total']).toBe('change from all weights');
+    for (const key of ['prek', 'k5', 'g68', 'g912'].map((b) => `weights.grade.${b}`)) {
+      expect(SHORT_NAME[key], key).not.toMatch(/extra|more/);
+    }
+  });
+
+  it('asks each question without claiming more than the law says', () => {
+    const ask = Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.ask]));
+    // Pre-K counts as less than one in the real years.
+    expect(ask['extra_weight']).not.toMatch(/more than one/);
+    expect(ask['extra_weight']).toMatch(/takes away/);
+    // The weight goes by the district's density, and only some small schools get one; no threshold is named.
+    expect(ask['sparse_small']).toMatch(/district/);
+    expect(ask['sparse_small']).not.toMatch(/[Tt]own|\d/);
+    // Excess spending was paused in FY2025.
+    expect(ask['state_figure']).toMatch(/some years/i);
+    expect(ask['state_figure']).toMatch(/paused/);
+    expect(ask['state_figure']).toMatch(/excess spending/);
   });
 });

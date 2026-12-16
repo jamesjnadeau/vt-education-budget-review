@@ -17,7 +17,13 @@ export interface StepDef {
   ask: string;
   /** The form boxes (by id) shown on this step. Every form box is on exactly one step. */
   boxes: string[];
-  /** The boxes whose blank state gives the step a "has blanks" marker. Never an optional or sometimes-hidden box. */
+  /**
+   * The boxes whose blank state gives the step a "has blanks" marker: each one,
+   * left blank where it shows, leaves the tax rate blank. Optional boxes (blank
+   * counts as none) are never listed. Some listed boxes show only in some years
+   * (`econ-prior`, `el-prior`, `prior-year-membership`, `act84-decrease`), so the
+   * caller's `isBlank` must treat a hidden box as not blank.
+   */
   required: string[];
 }
 
@@ -38,23 +44,27 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     bar: 'Students',
     ask: 'How many students are in each grade group? Use the average for each school year.',
     boxes: [...GRADE_BOXES, 'state-placed'],
-    required: [...GRADE_BOXES],
+    required: [...GRADE_BOXES, 'state-placed'],
   },
   {
     id: 'extra_weight',
-    title: 'Some students count extra',
-    bar: 'Extra weight',
-    ask: 'Some students cost more to teach, so the law counts each one as more than one.',
+    title: 'Some students count differently',
+    bar: 'Weights',
+    ask:
+      'A weight changes how much a student counts. The law adds or takes away a little weight for some grades. ' +
+      'It adds weight for students who need more support.',
     boxes: ['econ', 'el', 'econ-prior', 'el-prior'],
-    required: ['econ', 'el'],
+    required: ['econ', 'el', 'econ-prior', 'el-prior'],
   },
   {
     id: 'sparse_small',
     title: 'Sparse areas and small schools',
     bar: 'Sparse areas',
-    ask: 'Towns with few people per square mile, and very small schools, get extra weight too.',
+    ask:
+      'The number of people per square mile in your district picks a weight. A district with fewer people can get more. ' +
+      'A small school can get a weight too, when its district is not crowded.',
     boxes: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
-    required: ['density'],
+    required: ['density', 'prior-year-membership'],
   },
   {
     id: 'spending_town',
@@ -68,9 +78,11 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     id: 'state_figure',
     title: "The State's figure",
     bar: 'State figure',
-    ask: 'Spending far above the State average adds to the tax rate. Here is where that is worked out.',
+    ask:
+      'Here the State turns spending per student into a tax rate. In some years, spending far above the State average ' +
+      '(called excess spending) adds to the rate. In other years that rule is paused.',
     boxes: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
-    required: ['statewide-avg'],
+    required: ['statewide-avg', 'act84-decrease'],
   },
   {
     id: 'result',
@@ -164,7 +176,7 @@ function perBandNames(): Record<string, string> {
     }
     names[`students.band_mean.${band}`] = `${words} average`;
     names[`students.band.${band}`] = `${words} students`;
-    names[`weights.grade.${band}`] = `extra for ${words}`;
+    names[`weights.grade.${band}`] = `change for ${words}`;
   }
   return names;
 }
@@ -185,9 +197,9 @@ export const SHORT_NAME: Record<string, string> = {
   'weights.poverty_185.later': 'students in low-income homes',
   'weights.english_learners.earlier': 'students learning English, older year',
   'weights.english_learners.later': 'students learning English',
-  'weights.grade_total': 'extra from grade weights',
+  'weights.grade_total': 'change from grade weights',
   'weights.demographic_total': 'extra from other weights',
-  'weights.all_total': 'all extra',
+  'weights.all_total': 'change from all weights',
 
   'sparse.density': 'people per square mile',
   'sparse.weight': 'extra for sparse areas',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
 
-import { stepRows, type FormulaRow, type Term } from './formula.ts';
+import { blankBoxesLine, stepRows, type FormulaRow, type Term } from './formula.ts';
 import { WIZARD_STEPS } from './steps.ts';
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -288,14 +288,44 @@ describe('blank boxes', () => {
   it('names the two boxes behind a grade average, and leads with this step\'s own box', () => {
     const s = scenarioNamed('every box blank');
     expect(rowKeyed(s, 'students', 'students.band_mean.prek', EVERY_BOX_BLANK).needs).toBe(
-      'Pre-K count for the older year and Pre-K count for the newer year are blank',
+      'Pre-K count for the older year and pre-K count for the newer year are blank',
     );
     // Per pupil spending rests on 14 blank boxes (spending, the 8 grade boxes, State-placed, the two count
     // boxes, density and the small school's enrollment), so it names three, its own step's first, and counts the rest.
     expect(rowKeyed(s, 'spending_town', 'spend.per_pupil', EVERY_BOX_BLANK).needs).toBe(
-      'Education spending, Pre-K count for the older year, K–5 count for the older year and 11 more are blank',
+      'Education spending, pre-K count for the older year, K–5 count for the older year and 11 more are blank',
     );
     expect(rowKeyed(s, 'spending_town', 'spend.cla_ratio', EVERY_BOX_BLANK).needs).toBe('Common level of appraisal is blank');
+  });
+
+  it('lower-cases every label but the first, unless it starts with a short form or a name', () => {
+    expect(blankBoxesLine(['cla', 'statewide-avg'])).toBe(
+      'Common level of appraisal and statewide average spending per student are blank',
+    );
+    expect(blankBoxesLine(['statewide-avg', 'state-placed', 'k5-2'])).toBe(
+      'Statewide average spending per student, State-placed students and K–5 count for the newer year are blank',
+    );
+    expect(blankBoxesLine(['spending', 'act84-decrease', 'prek-1', 'econ', 'el'])).toBe(
+      'Education spending, Act 84 rate decrease, pre-K count for the older year and 2 more are blank',
+    );
+    expect(blankBoxesLine(['density'])).toBe('People per square mile is blank');
+  });
+
+  it('never names a blank box the engine counted as 0', () => {
+    // Capital reserve blank (counted as 0 beside the bond payments) and the statewide average blank:
+    // only the statewide average stops the numbers.
+    const s = scenarioNamed('bonds only, statewide average blank');
+    const blank = new Set(['capital-reserve', 'statewide-avg']);
+    for (const key of ['state.excess', 'state.plus_excess', 'state.equalized']) {
+      const row = rowKeyed(s, 'state_figure', key, blank);
+      expect(row.resultValue, key).toBeNull();
+      expect(row.needs, key).toBe('Statewide average spending per student is blank');
+    }
+    const net = rowKeyed(s, 'state_figure', 'state.net_adjustment', blank);
+    expect(net.terms.find((t) => t.kind === 'input' && t.box === 'capital-reserve')).toMatchObject({
+      value: 0,
+      text: 'none entered (counted as 0)',
+    });
   });
 
   it('falls back to the engine\'s reason when no blank box explains a missing number', () => {
@@ -320,7 +350,7 @@ describe('blank boxes', () => {
     const s = scenarioNamed('sparsity none, density blank');
     const before = rowKeyed(s, 'sparse_small', 'sparse.before_floor', new Set(['density', 'small-school-enrollment']));
     expect(before.resultValue).toBeNull();
-    expect(before.needs).toBe('People per square mile and Small school enrollment are blank');
+    expect(before.needs).toBe('People per square mile and small school enrollment are blank');
     const sparsity = before.terms.find((t) => t.kind === 'input' && t.box === 'density');
     expect(sparsity).toMatchObject({ kind: 'input', value: null, text: '—', name: 'extra for sparse areas' });
   });
@@ -382,5 +412,132 @@ describe('the tree shapes the review asks about', () => {
     expect(decrease.operator).toBe('÷');
     expect(decrease.hint).toBe('rounded');
     expect(decrease.resultValue).toBe(0.055);
+  });
+});
+
+describe('carried numbers', () => {
+  it('only ever carry a number back from an earlier step', () => {
+    let carried = 0;
+    for (const s of matrix) {
+      for (const step of STEP_KEYS) {
+        for (const row of rows(s, step)) {
+          for (const term of row.terms) {
+            if (term.kind !== 'carried') continue;
+            carried += 1;
+            expect(STEP_KEYS.indexOf(term.fromStep), `${s.name}: ${step} ${row.key} carries ${term.name}`).toBeLessThan(
+              STEP_KEYS.indexOf(step),
+            );
+          }
+        }
+      }
+    }
+    expect(carried).toBeGreaterThan(matrix.length * 5);
+  });
+
+  it('keeps the weight totals that include the sparsity weight on the sparse-areas step', () => {
+    // 20 poverty + 4 English learners + 31.5 sparsity = 55.5; with the grade weights' 112.5, 168.
+    const example = scenarioNamed('worked example');
+    expect(rows(example, 'extra_weight').map((r) => r.key)).not.toContain('weights.demographic_total');
+    const demographic = rowKeyed(example, 'sparse_small', 'weights.demographic_total');
+    expect(demographic.terms.map((t) => [t.kind, t.text])).toEqual([
+      ['carried', '20.0'],
+      ['carried', '4.0'],
+      ['local', '31.5'],
+    ]);
+    expect(demographic.resultValue).toBe(55.5);
+    expect(rowKeyed(example, 'sparse_small', 'weights.all_total').resultValue).toBe(168);
+  });
+});
+
+describe('row status, ranges and estimates', () => {
+  it('marks every row of the worked example settled', () => {
+    const example = scenarioNamed('worked example');
+    for (const step of STEP_KEYS) {
+      for (const row of rows(example, step)) {
+        expect(row, row.key).toMatchObject({ status: 'ok', range: null, rangeText: null, estimated: false, estimateNote: null });
+      }
+    }
+  });
+
+  it('shows an unverified weight as unverified, with its law chip unchecked', () => {
+    const s = scenarioNamed('FY2027 file, poverty weight unverified');
+    const poverty = rowKeyed(s, 'extra_weight', 'weights.poverty');
+    expect(poverty.status).toBe('unverified');
+    expect(poverty.resultValue).toBeNull();
+    expect(poverty.resultText).toBe('—');
+    const law = poverty.terms[1] as Term;
+    expect(law).toMatchObject({ kind: 'law', verified: false, citation: '16 V.S.A. § 4010(d)(2)' });
+    // No blank box is to blame, so the engine's own reason shows.
+    expect(poverty.needs).toBe(
+      'additional weight for pupils whose family is at or below 185 percent of the Federal Poverty Level ' +
+        '(16 V.S.A. § 4010(d)(2)) has not been verified against current statute text.',
+    );
+    expect(rowKeyed(s, 'result', 'result.billed').status).toBe('unverified');
+    // A checked weight in the same tree stays checked.
+    const english = rowKeyed(s, 'extra_weight', 'weights.english');
+    expect(english.status).toBe('ok');
+    expect(english.terms[1]).toMatchObject({ kind: 'law', verified: true });
+  });
+
+  it('labels rows built on a suggested box as estimates, and says how', () => {
+    const s = scenarioNamed('estimated inputs');
+    // (10 + 20) / 2 = 15, both boxes from a suggestion
+    const prek = rowKeyed(s, 'students', 'students.band_mean.prek');
+    expect(prek).toMatchObject({
+      status: 'estimated',
+      estimated: true,
+      estimateNote: 'FY2026 average daily membership, prekindergarten is an estimate: the middle of the published range.',
+      resultValue: 15,
+      range: null,
+    });
+    expect(rowKeyed(s, 'students', 'students.band_mean.k5')).toMatchObject({ status: 'ok', estimated: false, estimateNote: null });
+    // 40 x 0.5 = 20
+    expect(rowKeyed(s, 'extra_weight', 'weights.poverty')).toMatchObject({
+      estimated: true,
+      estimateNote: 'Pupils whose family is at or below 185 percent of FPL is an estimate: the share of last year applied to this year.',
+      resultValue: 20,
+    });
+    // Spending is the first input of the per-pupil row, so its lower-limit note comes first.
+    const perPupil = rowKeyed(s, 'spending_town', 'spend.per_pupil');
+    expect(perPupil.estimated).toBe(true);
+    expect(perPupil.estimateNote).toBe(
+      'Education spending is a lower limit, so the real number may be higher: the published spending floor.',
+    );
+    expect(perPupil.resultValue).toBeCloseTo(6977.2257, 4);
+  });
+
+  it('labels a weight taken from a range as an estimate, with the range carried up', () => {
+    const s = scenarioNamed('English learner weight estimated from a range');
+    // 8 x 0.5 = 4, from 8 x 0.4 = 3.2 to 8 x 0.6 = 4.8
+    const english = rowKeyed(s, 'extra_weight', 'weights.english');
+    expect(english.status).toBe('estimated');
+    expect(english.estimated).toBe(true);
+    expect(english.estimateNote).toMatch(/^the English learner weight \(.+\) is carried as an estimate from a stated range;/);
+    expect(english.resultValue).toBe(4);
+    expect(english.range?.low).toBeCloseTo(3.2, 9);
+    expect(english.range?.high).toBeCloseTo(4.8, 9);
+    expect(english.rangeText).toBe('3.2–4.8');
+    // 483 weighted students, 0.8 either side.
+    const weighted = rowKeyed(s, 'sparse_small', 'sparse.before_floor');
+    expect(weighted.range?.low).toBeCloseTo(482.2, 9);
+    expect(weighted.range?.high).toBeCloseTo(483.8, 9);
+  });
+
+  it('shows a weight that rests on a bill not yet passed as contingent, with a range', () => {
+    const s = scenarioNamed('grades 9-12 weight contingent, with a range');
+    // 75 x 1 = 75, from 75 x 0.9 = 67.5 to 75 x 1.1 = 82.5
+    const g912 = rowKeyed(s, 'extra_weight', 'weights.grade.g912');
+    expect(g912).toMatchObject({ status: 'contingent', estimated: false, estimateNote: null, resultValue: 75 });
+    expect(g912.range?.low).toBeCloseTo(67.5, 9);
+    expect(g912.range?.high).toBeCloseTo(82.5, 9);
+    expect(g912.rangeText).toBe('67.5–82.5');
+    // 483 weighted students, 7.5 either side.
+    const weighted = rowKeyed(s, 'sparse_small', 'sparse.before_floor');
+    expect(weighted.status).toBe('contingent');
+    expect(weighted.range?.low).toBeCloseTo(475.5, 9);
+    expect(weighted.range?.high).toBeCloseTo(490.5, 9);
+    expect(rowKeyed(s, 'result', 'result.billed').range).not.toBeNull();
+    // A row the contingent weight does not reach has no range.
+    expect(rowKeyed(s, 'extra_weight', 'weights.grade.g68')).toMatchObject({ status: 'ok', range: null });
   });
 });
