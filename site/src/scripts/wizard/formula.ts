@@ -19,7 +19,7 @@ import {
   type StepKey,
 } from '@vt-budget/model';
 
-import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
+import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, LAW_NAME, LAW_NAME_FALLBACK, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 
 export type Term =
   /** A number the reader typed (or left blank). */
@@ -100,6 +100,12 @@ function nameOf(ctx: EngineContext, n: CalcNode): string {
   return (key !== undefined ? SHORT_NAME[key] : undefined) ?? n.label.replace(/^the /, '');
 }
 
+/** A law number's plain name, by its parameter key. Never the engine's description, which is legal or developer text. */
+function lawNameOf(n: CalcNode): string {
+  const key = n.parameters[0]?.key;
+  return (key !== undefined ? LAW_NAME[key] : undefined) ?? LAW_NAME_FALLBACK;
+}
+
 function ruleBadge(rule: CalcNode): string {
   return `rule checked, adds nothing (${rule.label.replace(/ \(applied as a rule[^)]*\)$/, '')})`;
 }
@@ -120,18 +126,17 @@ function inputsFirst(roots: readonly CalcNode[]): CalcNode[] {
 
 function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): Term {
   const tag = tagOf(ctx, n);
-  const name = nameOf(ctx, n);
-  if (n.op === 'input') {
-    const box = boxOf(tag);
-    const text =
-      n.value === 0 && box !== null && blankBoxes.has(box) ? 'none entered (counted as 0)' : formatValue(n.value, n.unit);
-    return { kind: 'input', nodeId: n.id, value: n.value, text, name, box };
-  }
   const text = formatValue(n.value, n.unit);
   if (n.op === 'parameter') {
     const citation = n.parameters[0]?.citation;
     const verified = citation?.verified ?? false;
-    return { kind: 'law', nodeId: n.id, value: n.value, text, name, citation: citation?.statute ?? '', verified };
+    return { kind: 'law', nodeId: n.id, value: n.value, text, name: lawNameOf(n), citation: citation?.statute ?? '', verified };
+  }
+  const name = nameOf(ctx, n);
+  if (n.op === 'input') {
+    const box = boxOf(tag);
+    const shown = n.value === 0 && box !== null && blankBoxes.has(box) ? 'none entered (counted as 0)' : text;
+    return { kind: 'input', nodeId: n.id, value: n.value, text: shown, name, box };
   }
   if (tag !== undefined && tag.step !== step) return { kind: 'carried', nodeId: n.id, value: n.value, text, name, fromStep: tag.step };
   return { kind: 'local', nodeId: n.id, value: n.value, text, name };

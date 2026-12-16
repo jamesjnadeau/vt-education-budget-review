@@ -239,3 +239,35 @@ export const SHORT_NAME: Record<string, string> = {
 
   'result.billed': 'your tax rate as billed',
 };
+
+/**
+ * Short chip names for the numbers from the law, by parameter key. The
+ * engine's own description of a parameter is a long legal phrase (and
+ * sometimes a note for developers), so a law chip never shows it. Every key
+ * that can be a term in a year's math has a name here; a test holds that.
+ */
+export const LAW_NAME: Record<string, string> = {
+  'weights.grade.prekindergarten': 'pre-K weight',
+  'weights.grade.kindergarten_through_5': 'K–5 weight',
+  'weights.grade.6_through_8': 'grades 6–8 weight',
+  'weights.grade.9_through_12': 'grades 9–12 weight',
+  'weights.poverty_185_fpl': 'low-income weight',
+  'weights.english_learner': 'English learner weight',
+  'weights.sparsity.density_under_36': 'weight for under 36 per square mile',
+  'weights.sparsity.density_36_to_55': 'weight for 36 to 55 per square mile',
+  'weights.sparsity.density_55_to_100': 'weight for 55 to 100 per square mile',
+  'weights.small_school.enrollment_under_100': 'small school weight, under 100',
+  'weights.small_school.enrollment_100_to_250': 'small school weight, 100 to 250',
+  'membership.hold_harmless_floor': 'lowest share of last year allowed',
+  'tax.excess_spending_threshold_ratio': 'how many times the State average',
+  'tax.excess_spending_capital_reserve_multiplier': 'how much old reserve draws count',
+  'tax.homestead_base_rate': 'base tax rate',
+  'tax.spending_adjustment_floor': 'lowest spending adjustment',
+  'yield.property_dollar_equivalent': 'yield (spending for a $1.00 rate)',
+  'tax.statewide_adjustment': 'State adjustment',
+  'tax.transition.phase_out_share': "this year's share of the decrease",
+  'tax.transition.rate_floor': 'lowest rate after Act 84',
+};
+
+/** What a law chip says when its key has no plain name. Tests hold that this never shows. */
+export const LAW_NAME_FALLBACK = 'a number from the law';

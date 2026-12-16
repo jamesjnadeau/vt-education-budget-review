@@ -1,10 +1,17 @@
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import { STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
+import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
+import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, stepRows, type FormulaRow, type Term } from './formula.ts';
-import { WIZARD_STEPS } from './steps.ts';
+import { LAW_NAME, LAW_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
+
+const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
 
 const matrix = treeMatrix();
 
@@ -148,7 +155,7 @@ describe('the worked example', () => {
       nodeId: lawNode.id,
       value: 0.5,
       text: '0.5',
-      name: 'grades 6-8 weight',
+      name: 'grades 6–8 weight',
       citation: parameter?.citation.statute,
       verified: parameter?.citation.verified,
     });
@@ -540,5 +547,69 @@ describe('row status, ranges and estimates', () => {
     expect(rowKeyed(s, 'result', 'result.billed').range).not.toBeNull();
     // A row the contingent weight does not reach has no range.
     expect(rowKeyed(s, 'extra_weight', 'weights.grade.g68')).toMatchObject({ status: 'ok', range: null });
+  });
+});
+
+describe('law chip names', () => {
+  /** Every law term on every step of every scenario, with the parameter key behind it. */
+  function lawTerms(): { scenario: string; key: string | undefined; term: Extract<Term, { kind: 'law' }> }[] {
+    const out: { scenario: string; key: string | undefined; term: Extract<Term, { kind: 'law' }> }[] = [];
+    for (const s of matrix) {
+      const byId = nodesById(s);
+      for (const step of STEP_KEYS) {
+        for (const row of rows(s, step)) {
+          for (const term of row.terms) {
+            if (term.kind !== 'law') continue;
+            out.push({ scenario: s.name, key: byId.get(term.nodeId)?.parameters[0]?.key, term });
+          }
+        }
+      }
+    }
+    return out;
+  }
+
+  it('give every law term in every scenario its plain name, never the engine description', () => {
+    const terms = lawTerms();
+    // The real years and the example both put weights and tax figures on the page.
+    expect(terms.filter((t) => t.scenario.startsWith('FY2027')).length).toBeGreaterThan(10);
+    expect(terms.filter((t) => t.scenario === 'example set').length).toBeGreaterThan(10);
+    for (const { scenario, key, term } of terms) {
+      const where = `${scenario}: ${key}`;
+      expect(key, where).toBeDefined();
+      expect(LAW_NAME[key as string], where).toBeDefined();
+      expect(term.name, where).toBe(LAW_NAME[key as string]);
+      expect(term.name, where).not.toBe(LAW_NAME_FALLBACK);
+    }
+  });
+
+  it('keep every plain law name short and free of file paths, code names and statute marks', () => {
+    for (const [key, name] of Object.entries(LAW_NAME)) {
+      for (const bad of ['membership.', '.ts', '§', ' -- ', 'V.S.A.']) expect(name, key).not.toContain(bad);
+      expect(name.length, key).toBeLessThanOrEqual(45);
+      // Sentence case like every other chip name: no capital after the first word but names (K, English, State, Act).
+      for (const word of name.split(' ').slice(1)) expect(word, `${key}: ${name}`).toMatch(/^([a-z0-9$(]|K–|English|State|Act)/);
+    }
+  });
+
+  it('name every parameter a year file or the example set can put in the math', () => {
+    // Parameters that are never a law term: the State average is a box; the averaging window and the
+    // floor switch are rule checks (badges); the density ceiling only gates the small-school weight;
+    // the FY2025 switch that pauses excess spending is read directly (the row is then a labeled value);
+    // the rest feed other tools (nonhomestead and income rates, the foundation formula).
+    const NEVER_A_TERM = new Set([
+      'statewide_average_per_pupil',
+      'membership.long_term_membership_years',
+      'membership.hold_harmless_applies',
+      'weights.small_school.density_ceiling',
+      'tax.excess_spending_suspended',
+      'tax.nonhomestead_base_rate',
+      'tax.income_percentage_target',
+      'yield.income_dollar_equivalent',
+      'foundation.base_amount',
+      'foundation.statewide_homestead_rate',
+    ]);
+    const sets = [exampleParameters(), ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path))];
+    const keys = new Set(sets.flatMap((set) => [...set.parameters.keys()]).filter((k) => !NEVER_A_TERM.has(k)));
+    expect([...keys].sort()).toEqual(Object.keys(LAW_NAME).sort());
   });
 });
