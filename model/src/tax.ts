@@ -48,7 +48,12 @@ import {
   sum,
 } from './node.ts';
 import type { InputEstimate } from './node.ts';
+import { tag, type NodeTag } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
+
+/** Where a tax node belongs in the wizard: the step it is shown on, and the key that names it. */
+const stateNode = (key: string): NodeTag => ({ step: 'state_figure', key });
+const spendingNode = (key: string): NodeTag => ({ step: 'spending_town', key });
 
 export interface TownTaxInput {
   readonly town: string;
@@ -139,50 +144,54 @@ function comparedSpending(
   // Capital reserve add-on: 150% of >5yr draws. The multiplier parameter is read
   // only when there is a capital reserve amount, so a year without the parameter
   // (or a district with no such draw) never trips a missing-parameter error.
-  const capResAmount = input(
+  const capResAmount = tag(
     ctx,
-    'Capital reserve fund draws more than five years old',
-    hasCapRes ? capRes : 0,
-    'usd',
-    { source: 'figures entered by you in this form' },
+    input(ctx, 'Capital reserve fund draws more than five years old', hasCapRes ? capRes : 0, 'usd', {
+      source: 'figures entered by you in this form',
+    }),
+    { ...stateNode('state.capital_reserve'), slot: 'capital_reserve' },
   );
   const capResAddon = hasCapRes
-    ? product(
+    ? tag(
         ctx,
-        'Capital reserve amount counted toward excess spending (150%)',
-        capResAmount,
-        parameterNode(ctx, 'tax.excess_spending_capital_reserve_multiplier', 'multiplier'),
-        'usd',
+        product(
+          ctx,
+          'Capital reserve amount counted toward excess spending (150%)',
+          capResAmount,
+          parameterNode(ctx, 'tax.excess_spending_capital_reserve_multiplier', 'multiplier'),
+          'usd',
+        ),
+        stateNode('state.capital_reserve_counted'),
       )
     : capResAmount;
 
-  const bondExclusion = input(
+  const bondExclusion = tag(
     ctx,
-    'Principal and interest on bonds approved before July 1, 2024',
-    hasBond ? bond : 0,
-    'usd',
-    { source: 'figures entered by you in this form' },
+    input(ctx, 'Principal and interest on bonds approved before July 1, 2024', hasBond ? bond : 0, 'usd', {
+      source: 'figures entered by you in this form',
+    }),
+    { ...stateNode('state.bond'), slot: 'bond_exclusion' },
   );
 
-  const netAdjustment = difference(
+  const netAdjustment = tag(
     ctx,
-    'Net adjustment to education spending for the excess spending test',
-    capResAddon,
-    bondExclusion,
-    'usd',
+    difference(ctx, 'Net adjustment to education spending for the excess spending test', capResAddon, bondExclusion, 'usd'),
+    stateNode('state.net_adjustment'),
   );
-  const perPupilAdjustment = quotient(
+  const perPupilAdjustment = tag(
     ctx,
-    'Per pupil adjustment for the excess spending test',
-    netAdjustment,
-    membership,
-    'usd_per_pupil',
+    quotient(ctx, 'Per pupil adjustment for the excess spending test', netAdjustment, membership, 'usd_per_pupil'),
+    stateNode('state.per_pupil_adjustment'),
   );
-  return sum(
+  return tag(
     ctx,
-    'Per pupil spending compared to the excess spending threshold',
-    [perPupilSpending, perPupilAdjustment],
-    'usd_per_pupil',
+    sum(
+      ctx,
+      'Per pupil spending compared to the excess spending threshold',
+      [perPupilSpending, perPupilAdjustment],
+      'usd_per_pupil',
+    ),
+    stateNode('state.compared'),
   );
 }
 
@@ -214,34 +223,40 @@ export function excessSpending(
     const cite = suspension.citation.session_law
       ? `${suspension.citation.session_law}`
       : suspension.citation.statute;
-    return derive(ctx, {
-      op: 'passthrough',
-      label: 'Excess spending',
-      unit: 'usd_per_pupil',
-      inputs: [],
-      parameters: [suspension],
-      compute: () => 0,
-      explain: () =>
-        `The excess spending penalty is suspended this fiscal year (${cite}), so nothing is ` +
-        `added, however much the district spends per pupil.`,
-    });
+    return tag(
+      ctx,
+      derive(ctx, {
+        op: 'passthrough',
+        label: 'Excess spending',
+        unit: 'usd_per_pupil',
+        inputs: [],
+        parameters: [suspension],
+        compute: () => 0,
+        explain: () =>
+          `The excess spending penalty is suspended this fiscal year (${cite}), so nothing is ` +
+          `added, however much the district spends per pupil.`,
+      }),
+      stateNode('state.excess'),
+    );
   }
 
   const threshold = parameterNode(ctx, 'tax.excess_spending_threshold_ratio', 'ratio');
-  const average = input(
+  const average = tag(
     ctx,
-    'Statewide average district per pupil education spending, increased by inflation',
-    statewideAveragePerPupil,
-    'usd_per_pupil',
-    { source: 'Secretary of Education, determined on or before November 15' },
+    input(
+      ctx,
+      'Statewide average district per pupil education spending, increased by inflation',
+      statewideAveragePerPupil,
+      'usd_per_pupil',
+      { source: 'Secretary of Education, determined on or before November 15' },
+    ),
+    { ...stateNode('state.average'), slot: 'statewide_average' },
   );
 
-  const thresholdAmount = product(
+  const thresholdAmount = tag(
     ctx,
-    'Excess spending threshold',
-    average,
-    threshold,
-    'usd_per_pupil',
+    product(ctx, 'Excess spending threshold', average, threshold, 'usd_per_pupil'),
+    stateNode('state.threshold'),
   );
 
   const compared = comparedSpending(ctx, perPupilSpending, adjustments);
@@ -250,19 +265,23 @@ export function excessSpending(
   // blocker on either side -- a missing statewide average, or the unverified
   // capital-reserve multiplier -- propagates and the walkthrough says which one,
   // instead of a bare em dash with no reason.
-  return derive(ctx, {
-    op: 'difference',
-    label: 'Excess spending',
-    unit: 'usd_per_pupil',
-    inputs: [compared, thresholdAmount],
-    compute: (ops) => Math.max(0, (ops[0] as number) - (ops[1] as number)),
-    explain: (value) =>
-      value === 0
-        ? 'This district is at or below the excess spending threshold, so nothing is added.'
-        : `Excess spending is ${formatValue(value, 'usd_per_pupil')} -- the amount by which the ` +
-          `compared per pupil spending exceeds the threshold. It is added to the numerator of the ` +
-          `spending adjustment, which is what makes crossing the threshold a cliff edge.`,
-  });
+  return tag(
+    ctx,
+    derive(ctx, {
+      op: 'difference',
+      label: 'Excess spending',
+      unit: 'usd_per_pupil',
+      inputs: [compared, thresholdAmount],
+      compute: (ops) => Math.max(0, (ops[0] as number) - (ops[1] as number)),
+      explain: (value) =>
+        value === 0
+          ? 'This district is at or below the excess spending threshold, so nothing is added.'
+          : `Excess spending is ${formatValue(value, 'usd_per_pupil')} -- the amount by which the ` +
+            `compared per pupil spending exceeds the threshold. It is added to the numerator of the ` +
+            `spending adjustment, which is what makes crossing the threshold a cliff edge.`,
+    }),
+    { ...stateNode('state.excess'), hint: 'clamped_at_0' },
+  );
 }
 
 /**
@@ -273,23 +292,24 @@ export function spendingAdjustment(
   perPupilSpending: CalcNode,
   excess: CalcNode,
 ): CalcNode {
-  const numerator = sum(
+  const numerator = tag(
     ctx,
-    'Per pupil education spending plus excess spending',
-    [perPupilSpending, excess],
-    'usd_per_pupil',
+    sum(ctx, 'Per pupil education spending plus excess spending', [perPupilSpending, excess], 'usd_per_pupil'),
+    stateNode('state.plus_excess'),
   );
   const propertyYield = parameterNode(ctx, 'yield.property_dollar_equivalent', 'usd_per_pupil');
-  const ratio = quotient(
+  const ratio = tag(
     ctx,
-    'Spending relative to the property dollar equivalent yield',
-    numerator,
-    propertyYield,
-    'ratio',
+    quotient(ctx, 'Spending relative to the property dollar equivalent yield', numerator, propertyYield, 'ratio'),
+    stateNode('state.vs_yield'),
   );
   const floor = parameterNode(ctx, 'tax.spending_adjustment_floor', 'ratio');
 
-  return greaterOf(ctx, 'Education property tax spending adjustment', ratio, floor, 'ratio');
+  return tag(
+    ctx,
+    greaterOf(ctx, 'Education property tax spending adjustment', ratio, floor, 'ratio'),
+    stateNode('state.adjustment'),
+  );
 }
 
 /**
@@ -297,7 +317,11 @@ export function spendingAdjustment(
  */
 export function equalizedHomesteadRate(ctx: EngineContext, adjustment: CalcNode): CalcNode {
   const base = parameterNode(ctx, 'tax.homestead_base_rate', 'rate_per_100');
-  return product(ctx, 'Equalized homestead education tax rate', base, adjustment, 'rate_per_100');
+  return tag(
+    ctx,
+    product(ctx, 'Equalized homestead education tax rate', base, adjustment, 'rate_per_100'),
+    stateNode('state.equalized'),
+  );
 }
 
 /**
@@ -313,29 +337,29 @@ export function billedHomesteadRate(
   equalizedRate: CalcNode,
   town: TownTaxInput,
 ): CalcNode {
-  const cla = input(ctx, `${town.town} common level of appraisal`, town.cla, 'ratio', {
-    source: town.cla_source,
-    estimate: town.cla_estimate,
-    notes: [
-      'The CLA restates a town’s locally assessed values against fair market value. ' +
-        'A town whose assessments have fallen behind the market has a CLA below 1.0, ' +
-        'which raises its billed rate even when district spending is unchanged.',
-    ],
-  });
-  const statewide = parameterNode(ctx, 'tax.statewide_adjustment', 'ratio');
-  const divisor = quotient(
+  const cla = tag(
     ctx,
-    `${town.town} common level of appraisal over the statewide adjustment`,
-    cla,
-    statewide,
-    'ratio',
+    input(ctx, `${town.town} common level of appraisal`, town.cla, 'ratio', {
+      source: town.cla_source,
+      estimate: town.cla_estimate,
+      notes: [
+        'The CLA restates a town’s locally assessed values against fair market value. ' +
+          'A town whose assessments have fallen behind the market has a CLA below 1.0, ' +
+          'which raises its billed rate even when district spending is unchanged.',
+      ],
+    }),
+    { ...spendingNode('spend.cla'), slot: 'cla' },
   );
-  return quotient(
+  const statewide = parameterNode(ctx, 'tax.statewide_adjustment', 'ratio');
+  const divisor = tag(
     ctx,
-    `${town.town} homestead education tax rate as billed`,
-    equalizedRate,
-    divisor,
-    'rate_per_100',
+    quotient(ctx, `${town.town} common level of appraisal over the statewide adjustment`, cla, statewide, 'ratio'),
+    spendingNode('spend.cla_ratio'),
+  );
+  return tag(
+    ctx,
+    quotient(ctx, `${town.town} homestead education tax rate as billed`, equalizedRate, divisor, 'rate_per_100'),
+    { step: 'result', key: 'result.billed' },
   );
 }
 
@@ -359,30 +383,44 @@ export function transitionRate(
   if (!ctx.parameters.parameters.has('tax.transition.phase_out_share')) return null;
 
   const supplied = transition.fy2025RateDecrease;
+  // Blank or typed, this is the one form box, so both shapes carry its slot.
+  const act84Box: NodeTag = { ...stateNode('state.act84_input'), slot: 'act84_decrease' };
   const fy2025 =
     supplied === undefined || supplied === null
-      ? notComputable(
+      ? tag(
           ctx,
-          'Fiscal year 2025 Act 84 homestead rate decrease',
-          'rate_per_100',
-          'requires_certification',
-          'The district’s fiscal year 2025 Act 84 decrease was not supplied. It comes from the ' +
-            'Agency of Education’s Act 84 tax rate discount worksheet; a district not listed there ' +
-            'receives none, which is entered as 0.',
+          notComputable(
+            ctx,
+            'Fiscal year 2025 Act 84 homestead rate decrease',
+            'rate_per_100',
+            'requires_certification',
+            'The district’s fiscal year 2025 Act 84 decrease was not supplied. It comes from the ' +
+              'Agency of Education’s Act 84 tax rate discount worksheet; a district not listed there ' +
+              'receives none, which is entered as 0.',
+          ),
+          act84Box,
         )
-      : input(ctx, 'Fiscal year 2025 Act 84 homestead rate decrease', supplied, 'rate_per_100', {
-          source: transition.source ?? 'figures entered by you in this form',
-        });
+      : tag(
+          ctx,
+          input(ctx, 'Fiscal year 2025 Act 84 homestead rate decrease', supplied, 'rate_per_100', {
+            source: transition.source ?? 'figures entered by you in this form',
+          }),
+          act84Box,
+        );
 
-  const phased = product(
+  const phased = tag(
     ctx,
-    'Act 84 decrease phased in for this year',
-    fy2025,
-    parameterNode(ctx, 'tax.transition.phase_out_share', 'ratio'),
-    'rate_per_100',
+    product(
+      ctx,
+      'Act 84 decrease phased in for this year',
+      fy2025,
+      parameterNode(ctx, 'tax.transition.phase_out_share', 'ratio'),
+      'rate_per_100',
+    ),
+    stateNode('state.act84_phased'),
   );
   const statewide = parameterNode(ctx, 'tax.statewide_adjustment', 'ratio');
-  const decrease = derive(ctx, {
+  const roundedDecrease = derive(ctx, {
     op: 'quotient',
     label: 'Act 84 transition decrease to the equalized homestead rate',
     unit: 'rate_per_100',
@@ -402,19 +440,22 @@ export function transitionRate(
         'Department of Taxes’ published rates; that rounding is an observed convention, not statute.',
     ],
   });
-  const reduced = difference(
+  const decrease = tag(ctx, roundedDecrease, { ...stateNode('state.act84_decrease'), hint: 'rounded' });
+  const reduced = tag(
     ctx,
-    'Equalized homestead rate less the Act 84 decrease',
-    equalizedRate,
-    decrease,
-    'rate_per_100',
+    difference(ctx, 'Equalized homestead rate less the Act 84 decrease', equalizedRate, decrease, 'rate_per_100'),
+    stateNode('state.act84_after'),
   );
-  const rate = greaterOf(
+  const rate = tag(
     ctx,
-    'Equalized homestead education tax rate after the Act 84 transition',
-    reduced,
-    parameterNode(ctx, 'tax.transition.rate_floor', 'rate_per_100'),
-    'rate_per_100',
+    greaterOf(
+      ctx,
+      'Equalized homestead education tax rate after the Act 84 transition',
+      reduced,
+      parameterNode(ctx, 'tax.transition.rate_floor', 'rate_per_100'),
+      'rate_per_100',
+    ),
+    stateNode('state.act84_floor'),
   );
   return { decrease, rate };
 }

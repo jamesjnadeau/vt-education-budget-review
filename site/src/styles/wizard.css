@@ -1,0 +1,637 @@
+/* The step-by-step wizard (site/src/scripts/wizard/shell.ts): step bar, a stage
+   of panels that slide left to right, Back / Next, and the math box beside the
+   boxes. Colors come from global.css; the math box adds one blue of its own.
+
+   The slide is modelled on Animate.css's fadeInRightBig / fadeOutLeftBig and
+   their mirrors (https://animate.style, by Daniel Eden). The keyframes below are
+   written fresh, not copied: Animate.css is under the Hippocratic License 2.1. */
+
+.wizard {
+  --wizard-slide: 1s;
+  --wizard-blue: #1a4f8b;
+  --wizard-blue-soft: #f1f6fe;
+  --wizard-blue-line: #b9cde6;
+  --wizard-lit: #ffe27a;
+  /* The wizard is at most 80% of the screen tall (the owner's rule: at full
+     height its top and bottom were cut off). On a step change the shell centres
+     it, so the step bar and Back / Next both show, with a margin above and
+     below. A step taller than the box scrolls inside its panel. No floor: on a
+     480px window the box is 384px and a panel still scrolls (checked down to a
+     320px window). */
+  display: flex;
+  flex-direction: column;
+  height: 80vh;
+  height: 80dvh;
+  margin: 1.5rem 0 2.5rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+/* The form holds the stage, so its boxes keep feeding the tool's one input listener. */
+.wizard > form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* ---- Step bar -------------------------------------------------------- */
+.wizard-bar {
+  flex: none;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+.wizard-bar-list {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wizard-bar-list > li {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+}
+.wizard-bar-step {
+  width: 100%;
+  padding: 0.55rem 0.5rem 0.45rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+}
+.wizard-bar-step:hover {
+  background: none;
+  border-color: transparent;
+}
+.wizard-bar-step[data-state='visited'] {
+  color: var(--text);
+}
+.wizard-bar-step[data-state='visited']:hover {
+  background: var(--accent-soft);
+}
+.wizard-bar-step[data-state='current'] {
+  border-bottom-color: var(--wizard-blue);
+  color: var(--text);
+  font-weight: 700;
+  cursor: default;
+}
+.wizard-bar-step:disabled {
+  cursor: default;
+}
+/* The bar clips anything outside it (it scrolls sideways when narrow), so the
+   focus ring sits inside the button instead of 2px outside it. */
+.wizard-bar-step:focus-visible {
+  outline-offset: -3px;
+}
+.wizard-bar-n {
+  display: inline-block;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.3rem;
+  border-radius: 50%;
+  background: var(--border);
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  line-height: 1.35rem;
+  text-align: center;
+  vertical-align: middle;
+}
+.wizard-bar-step[data-state='visited'] .wizard-bar-n {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.wizard-bar-step[data-state='current'] .wizard-bar-n {
+  background: var(--wizard-blue);
+  color: #ffffff;
+}
+.wizard-bar-name {
+  display: inline-block;
+  max-width: calc(100% - 1.8rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.wizard-bar-blanks {
+  display: block;
+  margin-left: 1.65rem;
+  font-size: 0.75rem;
+  color: var(--state-intake-text);
+}
+.wizard-bar-blanks[hidden] {
+  display: none;
+}
+
+/* ---- Stage and panels ------------------------------------------------ */
+/* The stage clips the 2000px slide, so no sideways scrollbar ever shows. Its
+   size comes from the column, not its content, so it can be a size container
+   the math box measures itself against (100cqh). */
+.wizard-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  container-type: size;
+}
+.wizard-panel {
+  position: absolute;
+  inset: 0;
+  display: none;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 1.25rem 1.4rem 1.5rem;
+}
+.wizard-panel.on {
+  display: block;
+}
+.wizard-panel > h2 {
+  margin: 0 0 0.25rem;
+}
+.wizard-panel > h2:focus {
+  outline: none;
+}
+.wizard-ask {
+  margin: 0 0 1rem;
+  max-width: var(--measure);
+  color: var(--text-body);
+}
+.wizard-panel .field-group:first-child,
+.wizard-panel .controls:first-child,
+.wizard-panel .notice:first-child {
+  margin-top: 0;
+}
+/* global.css gives .field display:flex, which beats the hidden attribute: the
+   older-year boxes showed in every year. A box a year hides stays hidden. */
+.wizard-panel .field[hidden] {
+  display: none;
+}
+
+/* Boxes on the left, the math beside them. A step whose math box is still
+   empty gives the boxes the whole width. */
+.wizard-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+.wizard-cols:has(> .wizard-math:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wizard-math {
+  position: sticky;
+  top: 0;
+  max-height: 70vh;
+  max-height: calc(100cqh - 2.75rem);
+  overflow-y: auto;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--wizard-blue-line);
+  background: var(--wizard-blue-soft);
+}
+.wizard-math:empty {
+  display: none;
+}
+
+/* ---- The math box ----------------------------------------------------- */
+.wizard-math-title {
+  margin: 0 0 0.5rem;
+  font-family: var(--font);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--wizard-blue);
+}
+.wizard-row {
+  padding: 0.55rem 0;
+  border-top: 1px dashed var(--wizard-blue-line);
+}
+.wizard-math-title + .wizard-row {
+  border-top: 0;
+  padding-top: 0.1rem;
+}
+.wizard-row p {
+  margin: 0;
+  max-width: none;
+}
+.wizard-row-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.wizard-eq {
+  line-height: 2.2;
+  font-variant-numeric: tabular-nums;
+}
+.wizard-math .op {
+  padding: 0 0.3rem;
+  color: var(--text-muted);
+}
+/* Term chips: c = worked out on this step, in = your number, law = from the
+   law, carry = from an earlier step, res = this row's result, na = no value. */
+.wizard-math .c {
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid var(--wizard-blue-line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  line-height: 1.7;
+  max-width: 100%;
+  text-align: left;
+}
+.wizard-math .c small {
+  margin-left: 0.3rem;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+.wizard-math button.c {
+  cursor: pointer;
+}
+.wizard-math button.c:hover {
+  border-color: var(--wizard-blue);
+}
+.wizard-math .c.law {
+  border-style: dashed;
+  border-color: var(--text-muted);
+  background: var(--surface-alt);
+}
+.wizard-math .c.carry,
+.wizard-math .c.res {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wizard-math .c.res {
+  font-weight: 700;
+}
+.wizard-math .c.na {
+  border-color: var(--border);
+  background: var(--surface-alt);
+  color: var(--text-muted);
+}
+.wizard-math .c.lit {
+  border-color: var(--gold-dark);
+  background: var(--wizard-lit);
+  box-shadow: 0 0 0 3px var(--gold-soft);
+}
+.wizard-math .badge {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  background: var(--surface);
+  font-size: 0.75rem;
+  line-height: 1.7;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+.wizard-range {
+  margin-left: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.wizard-hint,
+.wizard-estimate,
+.wizard-explain {
+  font-size: 0.85rem;
+  color: var(--text-body);
+}
+.wizard-row .wizard-need {
+  margin-top: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  background: var(--gold-soft);
+  font-size: 0.85rem;
+  color: var(--state-intake-text);
+}
+.wizard-why {
+  font-size: 0.85rem;
+}
+.wizard-why summary {
+  cursor: pointer;
+  color: var(--link);
+}
+.wizard-law {
+  margin-top: 0.25rem;
+}
+/* "Go to step N" on a Needs line and on the Result step's list of what is missing. */
+.wizard .wizard-goto {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.wizard .wizard-goto:hover {
+  background: none;
+  color: var(--link-hover);
+}
+.wizard-legend {
+  margin: 0.6rem 0 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.wizard-legend .c {
+  padding: 0 0.35rem;
+  font-size: 0.75rem;
+}
+
+/* The Result step: one column. Its math box (the billed-rate row) comes first in
+   the markup, so it leads in reading order too; then the summary and the full work. */
+.wizard-panel[data-step='result'] .wizard-cols {
+  grid-template-columns: minmax(0, 1fr);
+}
+.wizard-panel[data-step='result'] .wizard-math {
+  position: static;
+  max-height: none;
+}
+
+/* ---- Start step choices --------------------------------------------- */
+.wizard-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin: 0 0 1.25rem;
+}
+.wizard-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+}
+.wizard-card:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.wizard-card[aria-pressed='true'] {
+  border-color: var(--wizard-blue);
+  background: var(--wizard-blue-soft);
+}
+.wizard-card strong {
+  font-size: 1.05rem;
+}
+.wizard-card span {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+/* ---- Back / Next ----------------------------------------------------- */
+.wizard-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--surface-alt);
+}
+.wizard-where {
+  flex: 1;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+.wizard-back {
+  background: var(--surface);
+  color: var(--accent);
+}
+.wizard-back:hover {
+  color: var(--accent-text);
+}
+.wizard-foot button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  background: var(--surface);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* ---- Motion ---------------------------------------------------------- */
+@keyframes wizard-in-from-right {
+  from {
+    opacity: 0;
+    transform: translate3d(2000px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wizard-out-to-left {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-2000px, 0, 0);
+  }
+}
+@keyframes wizard-in-from-left {
+  from {
+    opacity: 0;
+    transform: translate3d(-2000px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes wizard-out-to-right {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(2000px, 0, 0);
+  }
+}
+@keyframes wizard-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes wizard-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.wizard-in-fwd {
+  animation: wizard-in-from-right var(--wizard-slide) both;
+}
+.wizard-out-fwd {
+  animation: wizard-out-to-left var(--wizard-slide) both;
+}
+.wizard-in-back {
+  animation: wizard-in-from-left var(--wizard-slide) both;
+}
+.wizard-out-back {
+  animation: wizard-out-to-right var(--wizard-slide) both;
+}
+
+/* Reduced motion: a short crossfade, never a slide. The .reduce class does the
+   same for anyone testing without changing the system setting. */
+.wizard.reduce {
+  --wizard-slide: 150ms;
+}
+.wizard.reduce .wizard-in-fwd,
+.wizard.reduce .wizard-in-back {
+  animation-name: wizard-fade-in;
+}
+.wizard.reduce .wizard-out-fwd,
+.wizard.reduce .wizard-out-back {
+  animation-name: wizard-fade-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wizard {
+    --wizard-slide: 150ms;
+  }
+  .wizard .wizard-in-fwd,
+  .wizard .wizard-in-back {
+    animation-name: wizard-fade-in;
+  }
+  .wizard .wizard-out-fwd,
+  .wizard .wizard-out-back {
+    animation-name: wizard-fade-out;
+  }
+}
+
+/* ---- Narrow screens -------------------------------------------------- */
+@media (max-width: 760px) {
+  .wizard-cols,
+  .wizard-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wizard-math {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+  .wizard-panel {
+    padding: 1rem 0.9rem 1.25rem;
+  }
+  .wizard-panel > h2 {
+    font-size: 1.4rem;
+  }
+  .wizard-bar-step {
+    padding: 0.5rem 0.2rem 0.4rem;
+    text-align: center;
+  }
+  .wizard-bar-n {
+    margin-right: 0;
+  }
+  .wizard-bar-name {
+    display: none;
+  }
+  .wizard-foot {
+    gap: 0.5rem;
+    padding: 0.5rem 0.6rem;
+  }
+  .wizard-foot button {
+    padding: 0.5rem 0.8rem;
+  }
+  /* One line; the live region still reads the whole step name. */
+  .wizard-where {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+  /* "has blanks" shrinks to a dot; the button's label still says it. */
+  .wizard-bar-blanks {
+    margin: 0.15rem auto 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--state-intake-text);
+    font-size: 0;
+  }
+}
+
+/* ---- Print ------------------------------------------------------------ */
+/* On paper there is no slide: every step prints, one after another, each with
+   its boxes and then its math box, ending with the Result step's summary,
+   blockers and "Show the work". The step bar, Back / Next and the Start cards
+   are for the screen only. A box a year hides stays hidden ([hidden] rules
+   above still apply). */
+@media print {
+  /* Block, not flex: as a flex column with no height, the form's 0 basis would
+     fold the whole wizard to nothing and the steps would print over the page. */
+  .wizard {
+    display: block;
+    height: auto;
+    overflow: visible;
+    border: 0;
+  }
+  .wizard > form {
+    display: block;
+  }
+  .wizard-stage {
+    overflow: visible;
+    container-type: normal;
+  }
+  .wizard-panel {
+    position: static;
+    display: block;
+    overflow: visible;
+    animation: none;
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .wizard-bar,
+  .wizard-foot,
+  .wizard-cards {
+    display: none;
+  }
+  .wizard-cols {
+    display: block;
+  }
+  .wizard-math {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    margin-top: 0.75rem;
+    break-inside: avoid-page;
+  }
+}
+
+/* ---- Folded text above and below the wizard (the /model/ page only) ---- */
+/* The text around the wizard is folded under the site's .notice-more details,
+   so on a phone the wizard starts high on the screen. The colours stay as
+   .notice-more has them; this only makes each summary a thumb-sized target.
+   The focus ring comes from global.css (summary:focus-visible). */
+.model-page .notice-more > summary {
+  display: list-item;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  line-height: 1.5;
+}
+.model-page .notice-more > .lede {
+  margin-top: 0;
+}

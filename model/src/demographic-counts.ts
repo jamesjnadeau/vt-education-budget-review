@@ -10,6 +10,7 @@
  */
 
 import { derive, input, mean, parameterNode } from './node.ts';
+import { tag } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
 
 export type DemographicCountMethod = 'single_year' | 'two_year';
@@ -27,6 +28,25 @@ function windowYears(ctx: EngineContext): number | null {
   return typeof v === 'number' ? v : null;
 }
 
+/** Where a year sits among the years being averaged: the newest is `later`, the one before it `earlier`. */
+export type YearPeriod = 'earlier' | 'later' | 'older';
+
+/** The period of the `index`th of `count` years, oldest first. */
+export function yearPeriod(index: number, count: number): YearPeriod {
+  const fromNewest = count - 1 - index;
+  return fromNewest === 0 ? 'later' : fromNewest === 1 ? 'earlier' : 'older';
+}
+
+/** How one kind of count is tagged: the key stem for its year inputs, its slot stem, and the key of the count itself. */
+interface CountTags {
+  readonly yearKey: string;
+  readonly slot: 'poverty_185' | 'english_learners';
+  readonly countKey: string;
+}
+
+const POVERTY_TAGS: CountTags = { yearKey: 'weights.poverty_185', slot: 'poverty_185', countKey: 'weights.poverty_count' };
+const ENGLISH_TAGS: CountTags = { yearKey: 'weights.english_learners', slot: 'english_learners', countKey: 'weights.english_count' };
+
 function oneCount(
   ctx: EngineContext,
   years: readonly DemographicYear[],
@@ -34,29 +54,54 @@ function oneCount(
   noun: string,
   method: DemographicCountMethod,
   source: string,
+  tags: CountTags,
 ): CalcNode {
+  const count = { step: 'extra_weight', key: tags.countKey, slot: null } as const;
   const newest = years[years.length - 1];
   if (!newest) {
-    return input(ctx, `${noun}, no years supplied`, null, 'pupils', {
-      notes: [`No years of ${noun.toLowerCase()} counts were supplied.`],
-    });
+    return tag(
+      ctx,
+      input(ctx, `${noun}, no years supplied`, null, 'pupils', {
+        notes: [`No years of ${noun.toLowerCase()} counts were supplied.`],
+      }),
+      count,
+    );
   }
   if (method === 'single_year') {
-    return input(ctx, `${noun}, FY${newest.fiscal_year} only (how AOE worked it out)`, pick(newest), 'pupils', { source });
+    return tag(
+      ctx,
+      input(ctx, `${noun}, FY${newest.fiscal_year} only (how AOE worked it out)`, pick(newest), 'pupils', { source }),
+      { step: 'extra_weight', key: `${tags.yearKey}.later`, slot: `${tags.slot}.later` },
+    );
   }
   const declared = windowYears(ctx);
   const window = Math.max(1, declared ?? years.length);
   const selected = years.slice(-window);
   if (selected.length < window) {
-    return input(ctx, `${noun}, average of ${window} years`, null, 'pupils', {
-      notes: [
-        `The statute averages ${noun.toLowerCase()} over ${window} years, but only ${selected.length} ` +
-          `${selected.length === 1 ? 'year was' : 'years were'} supplied. The engine will not substitute a single year.`,
-      ],
-    });
+    return tag(
+      ctx,
+      input(ctx, `${noun}, average of ${window} years`, null, 'pupils', {
+        notes: [
+          `The statute averages ${noun.toLowerCase()} over ${window} years, but only ${selected.length} ` +
+            `${selected.length === 1 ? 'year was' : 'years were'} supplied. The engine will not substitute a single year.`,
+        ],
+      }),
+      count,
+    );
   }
-  const nodes = selected.map((y) => input(ctx, `FY${y.fiscal_year} ${noun.toLowerCase()}`, pick(y), 'pupils', { source }));
-  return mean(ctx, `${noun}, average of ${selected.map((y) => `FY${y.fiscal_year}`).join(' and ')}`, nodes, 'pupils');
+  const nodes = selected.map((y, i) => {
+    const period = yearPeriod(i, selected.length);
+    return tag(ctx, input(ctx, `FY${y.fiscal_year} ${noun.toLowerCase()}`, pick(y), 'pupils', { source }), {
+      step: 'extra_weight',
+      key: `${tags.yearKey}.${period}`,
+      slot: period === 'older' ? null : `${tags.slot}.${period}`,
+    });
+  });
+  return tag(
+    ctx,
+    mean(ctx, `${noun}, average of ${selected.map((y) => `FY${y.fiscal_year}`).join(' and ')}`, nodes, 'pupils'),
+    count,
+  );
 }
 
 /**
@@ -71,8 +116,8 @@ export function demographicCounts(
   source: string,
 ): { poverty: CalcNode; englishLearners: CalcNode } {
   return {
-    poverty: oneCount(ctx, years, (y) => y.poverty_185_fpl, 'Pupils in poverty', method, source),
-    englishLearners: oneCount(ctx, years, (y) => y.english_learners, 'English learner pupils', method, source),
+    poverty: oneCount(ctx, years, (y) => y.poverty_185_fpl, 'Pupils in poverty', method, source, POVERTY_TAGS),
+    englishLearners: oneCount(ctx, years, (y) => y.english_learners, 'English learner pupils', method, source, ENGLISH_TAGS),
   };
 }
 

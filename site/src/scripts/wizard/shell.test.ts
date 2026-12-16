@@ -1,0 +1,273 @@
+// The real shell.ts on a small fake DOM: vitest runs in node here, with no jsdom or happy-dom,
+// so this fake carries only what the shell touches (classes, data attributes, listeners, focus).
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { initWizard, type Wizard, type WizardOptions } from './shell.ts';
+
+class FakeClassList {
+  private readonly names = new Set<string>();
+  add(...names: string[]): void {
+    for (const n of names) this.names.add(n);
+  }
+  remove(...names: string[]): void {
+    for (const n of names) this.names.delete(n);
+  }
+  toggle(name: string, on?: boolean): boolean {
+    const want = on ?? !this.names.has(name);
+    if (want) this.names.add(name);
+    else this.names.delete(name);
+    return want;
+  }
+  contains(name: string): boolean {
+    return this.names.has(name);
+  }
+}
+
+type Listener = (e: { target: unknown }) => void;
+
+class FakeEl {
+  readonly classList = new FakeClassList();
+  readonly dataset: Record<string, string> = {};
+  readonly children: FakeEl[] = [];
+  readonly attrs: Record<string, string>;
+  private readonly listeners: Record<string, Listener[]> = {};
+  inert = false;
+  disabled = false;
+  hidden = false;
+  textContent = '';
+  scrollTop = 0;
+  type = '';
+  readonly scrolls: ScrollIntoViewOptions[] = [];
+
+  constructor(
+    readonly tag: string,
+    attrs: Record<string, string> = {},
+  ) {
+    this.attrs = { ...attrs };
+  }
+  set className(v: string) {
+    this.classList.add(...v.split(' '));
+  }
+  setAttribute(k: string, v: string): void {
+    this.attrs[k] = v;
+  }
+  removeAttribute(k: string): void {
+    delete this.attrs[k];
+  }
+  getAttribute(k: string): string | null {
+    return this.attrs[k] ?? null;
+  }
+  append(...kids: FakeEl[]): void {
+    this.children.push(...kids);
+  }
+  replaceChildren(...kids: FakeEl[]): void {
+    this.children.length = 0;
+    this.append(...kids);
+  }
+  addEventListener(type: string, f: Listener): void {
+    (this.listeners[type] ??= []).push(f);
+  }
+  removeEventListener(type: string, f: Listener): void {
+    this.listeners[type] = (this.listeners[type] ?? []).filter((x) => x !== f);
+  }
+  dispatch(type: string): void {
+    for (const f of [...(this.listeners[type] ?? [])]) f({ target: this });
+  }
+  /** A click as a browser does it: a disabled button gets none. */
+  click(): void {
+    if (!this.disabled) this.dispatch('click');
+  }
+  focus(): void {
+    fakeDocument.activeElement = this;
+  }
+  scrollIntoView(options: ScrollIntoViewOptions): void {
+    this.scrolls.push(options);
+  }
+  private all(): FakeEl[] {
+    return [this, ...this.children.flatMap((c) => c.all())];
+  }
+  private matches(selector: string): boolean {
+    const attr = /^\[([a-z-]+)\]$/.exec(selector);
+    return attr ? attr[1]! in this.attrs : this.tag === selector;
+  }
+  querySelector(selector: string): FakeEl | null {
+    return this.all().slice(1).find((e) => e.matches(selector)) ?? null;
+  }
+  querySelectorAll(selector: string): FakeEl[] {
+    const direct = selector.startsWith(':scope > ');
+    const plain = selector.replace(':scope > ', '');
+    return (direct ? this.children : this.all().slice(1)).filter((e) => e.matches(plain));
+  }
+}
+
+const fakeDocument = {
+  hidden: false,
+  activeElement: null as FakeEl | null,
+  listeners: {} as Record<string, (() => void)[]>,
+  createElement: (tag: string) => new FakeEl(tag),
+  addEventListener(type: string, f: () => void) {
+    (this.listeners[type] ??= []).push(f);
+  },
+};
+
+let reducedMotion = false;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  fakeDocument.hidden = false;
+  fakeDocument.activeElement = null;
+  fakeDocument.listeners = {};
+  reducedMotion = false;
+  vi.stubGlobal('document', fakeDocument);
+  vi.stubGlobal('window', {
+    setTimeout: (f: () => void, ms: number) => setTimeout(f, ms),
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+    matchMedia: (query: string) => ({ matches: reducedMotion && query.includes('reduce') }),
+  });
+  vi.stubGlobal('history', { state: null, replaceState: vi.fn() });
+  vi.stubGlobal('getComputedStyle', () => ({ animationDuration: '1s' }));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+const STEPS = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, bar: `B${i}`, ask: `A${i}` }));
+
+interface Built {
+  root: FakeEl;
+  panels: FakeEl[];
+  back: FakeEl;
+  next: FakeEl;
+  wizard: Wizard;
+  /** The step bar's box; the shell puts a list of one button per step in it. */
+  bar: FakeEl;
+}
+
+/** The step bar's buttons, in step order. */
+const barButtons = (b: Built): FakeEl[] => (b.bar.children[0]?.children ?? []).map((li) => li.children[0]!);
+
+/** A seven-step wizard in the fake DOM, mounted by the real shell. */
+function mount(extra: Partial<WizardOptions> = {}): Built {
+  const root = new FakeEl('div', { 'data-wizard': '' });
+  const stage = new FakeEl('div', { 'data-wizard-stage': '' });
+  const panels = STEPS.map(() => {
+    const panel = new FakeEl('section', { 'data-wizard-panel': '' });
+    panel.append(new FakeEl('h2'));
+    return panel;
+  });
+  stage.append(...panels);
+  const back = new FakeEl('button', { 'data-wizard-back': '' });
+  const next = new FakeEl('button', { 'data-wizard-next': '' });
+  root.append(
+    new FakeEl('nav', { 'data-wizard-bar': '' }),
+    stage,
+    back,
+    new FakeEl('p', { 'data-wizard-where': '' }),
+    next,
+  );
+  const wizard = initWizard(root as unknown as HTMLElement, { steps: STEPS, required: {}, isBlank: () => false, ...extra });
+  return { root, panels, back, next, wizard, bar: root.children[0]! };
+}
+
+/** The steps whose panel is on screen. */
+const onScreen = (b: Built) => b.panels.flatMap((p, i) => (p.classList.contains('on') ? [i] : []));
+
+/** Let every slide run to its end. */
+const settle = () => vi.advanceTimersByTime(5000);
+
+describe('the wizard shell', () => {
+  it('moves exactly one step on a double click of Next', () => {
+    const b = mount();
+    b.next.click();
+    vi.advanceTimersByTime(120);
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    expect(onScreen(b)).toEqual([1]);
+  });
+
+  it('lands on the step the bar shows when Back is clicked during a forward slide', () => {
+    const b = mount();
+    b.wizard.go(2);
+    settle();
+    b.next.click(); // sliding from step 3 to step 4; the bar already shows step 4
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(3);
+    expect(onScreen(b)).toEqual([3]);
+  });
+
+  it('ends the first slide when Back is clicked during it, though the slide started on step 1', () => {
+    const b = mount();
+    b.next.click(); // sliding from step 1 to step 2
+    expect(b.back.disabled).toBe(false);
+    b.back.click();
+    expect(b.wizard.current()).toBe(1);
+    expect(onScreen(b)).toEqual([1]);
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+
+  it('lands on the step the bar shows when Next is clicked during a back slide', () => {
+    const b = mount();
+    b.wizard.go(3);
+    settle();
+    b.back.click(); // sliding from step 4 to step 3
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(2);
+    expect(onScreen(b)).toEqual([2]);
+  });
+
+  it('centres the wizard on screen on a step change (top and bottom edge in view), never at load', () => {
+    const b = mount();
+    expect(b.root.scrolls).toEqual([]);
+    b.next.click();
+    expect(b.root.scrolls).toEqual([{ block: 'center', behavior: 'smooth' }]);
+    settle();
+    reducedMotion = true;
+    b.next.click();
+    settle();
+    reducedMotion = false;
+    fakeDocument.hidden = true;
+    b.back.click();
+    expect(b.root.scrolls.slice(1)).toEqual([
+      { block: 'center', behavior: 'auto' },
+      { block: 'center', behavior: 'auto' },
+    ]);
+  });
+
+  it('opens at a later step in place: no slide, no scroll, no focus move, no hash write', () => {
+    const b = mount({ start: 6 });
+    expect(b.wizard.current()).toBe(6);
+    expect(onScreen(b)).toEqual([6]);
+    expect(b.panels.map((p) => p.inert)).toEqual([true, true, true, true, true, true, false]);
+    for (const p of b.panels) expect(p.classList.contains('wizard-in-fwd')).toBe(false);
+    expect(b.root.scrolls).toEqual([]);
+    expect(fakeDocument.activeElement).toBeNull();
+    expect(history.replaceState).not.toHaveBeenCalled();
+    settle();
+    expect(b.root.scrolls).toEqual([]);
+  });
+
+  it('counts every step up to the opening step as visited, so the bar can go back to each', () => {
+    const b = mount({ start: 3 });
+    const buttons = barButtons(b);
+    expect(buttons.map((x) => x.dataset.state)).toEqual(['visited', 'visited', 'visited', 'current', 'ahead', 'ahead', 'ahead']);
+    expect(b.back.disabled).toBe(false);
+    buttons[1]!.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    // A step change after load scrolls as usual.
+    expect(b.root.scrolls).toHaveLength(1);
+  });
+
+  it('opens at the first step when the opening step is out of range', () => {
+    expect(mount({ start: 7 }).wizard.current()).toBe(0);
+    expect(mount({ start: -1 }).wizard.current()).toBe(0);
+    expect(mount({ start: 1.5 }).wizard.current()).toBe(0);
+  });
+});

@@ -1,0 +1,454 @@
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { STEP_KEYS, walk, type CalcNode } from '@vt-budget/model';
+
+import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
+import { treeMatrix } from './tree-matrix.ts';
+
+const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'pages', 'model', 'index.astro');
+
+/**
+ * The ids of the boxes and pickers in the what-if form, in page order: every
+ * `<input>` and `<select>` with an id between `<form id="scenario-form">` and
+ * `</form>`. The "use suggestion" checkboxes have no id, so they drop out.
+ */
+function formIds(): string[] {
+  const page = readFileSync(PAGE, 'utf8');
+  const start = page.indexOf('<form id="scenario-form">');
+  const end = page.indexOf('</form>', start);
+  if (start < 0 || end < 0) throw new Error('no scenario form in the model page');
+  const form = page.slice(start, end);
+  return [...form.matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+/**
+ * Every element id on the model page before it became a wizard (`git show d8637e7:site/src/pages/model/index.astro`).
+ * The wizard restructure moved these and added none. A later change that adds an id on purpose adds it here too.
+ */
+const PAGE_IDS_BEFORE_WIZARD = [
+  'scenario-form', 'parameter-mode', 'adjusted-notice', 'example-warning', 'load-district-group', 'load-entity',
+  'load-year', 'load-status', 'prek-1', 'k5-1', 'g68-1', 'g912-1', 'fy2025-total', 'prek-2', 'k5-2', 'g68-2',
+  'g912-2', 'fy2026-total', 'prior-year-group', 'prior-year-membership', 'state-placed', 'econ', 'el',
+  'econ-prior', 'el-prior', 'density', 'small-school-name', 'small-school-enrollment', 'student-summary',
+  'spending', 'cla', 'cla-town', 'capital-reserve', 'bond-exclusion', 'act84-decrease', 'statewide-avg',
+  'share-link', 'share-status', 'blocked-bands', 'summary', 'blockers', 'walkthrough', 'citations', 'assumptions',
+];
+
+/** Every `id="…"` attribute in a page's text, in order, repeats kept. */
+function pageIds(page: string): string[] {
+  return [...page.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+/** The page text of each step panel: from its `<section data-wizard-panel` to its `</section>` (panels hold no other section). */
+function panelTexts(page: string): string[] {
+  return page
+    .split(/<section\b[^>]*\bdata-wizard-panel\b/)
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.indexOf('</section>')));
+}
+
+const matrix = treeMatrix();
+const allBoxes = WIZARD_STEPS.flatMap((s) => s.boxes);
+
+/** Every tag a scenario records, reachable from its roots or not (the density input is not). */
+const everyTag = matrix.flatMap((s) => [...s.ctx.tags.values()]);
+
+describe('the wizard steps', () => {
+  it('has seven steps: start, then the six tagged steps in order', () => {
+    expect(WIZARD_STEPS.map((s) => s.id)).toEqual(['start', ...STEP_KEYS]);
+    for (const s of WIZARD_STEPS) {
+      expect(s.title, s.id).not.toBe('');
+      expect(s.bar, s.id).not.toBe('');
+      expect(s.ask, s.id).not.toBe('');
+    }
+  });
+
+  it('reads the 27 form ids from the page', () => {
+    const ids = formIds();
+    expect(ids).toHaveLength(27);
+    expect(new Set(ids).size).toBe(27);
+  });
+
+  it('puts every form box in exactly one step', () => {
+    expect(new Set(allBoxes).size).toBe(allBoxes.length);
+    expect([...allBoxes].sort()).toEqual([...formIds()].sort());
+  });
+
+  it('places the boxes as the spec table does', () => {
+    const boxesOf = Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.boxes]));
+    expect(boxesOf).toEqual({
+      start: ['parameter-mode', 'load-entity', 'load-year'],
+      students: ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'state-placed'],
+      extra_weight: ['econ', 'el', 'econ-prior', 'el-prior'],
+      sparse_small: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
+      spending_town: ['spending', 'cla', 'cla-town'],
+      state_figure: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
+      result: [],
+    });
+  });
+
+  it('marks as needed only boxes of the same step whose blank stops the rate, and never an optional box', () => {
+    for (const s of WIZARD_STEPS) {
+      for (const id of s.required) expect(s.boxes, `${s.id} requires ${id}`).toContain(id);
+    }
+    const required = Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required]));
+    expect(required).toEqual({
+      start: [],
+      students: ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'state-placed'],
+      extra_weight: ['econ', 'el', 'econ-prior', 'el-prior'],
+      sparse_small: ['density', 'prior-year-membership'],
+      spending_town: ['spending', 'cla'],
+      state_figure: ['statewide-avg', 'act84-decrease'],
+      result: [],
+    });
+  });
+
+  // Each of these boxes is needed only on some pages (State-placed always shows; the others show in some years).
+  // Left blank where it shows, it alone leaves the billed rate blank.
+  it.each([
+    ['state-placed', 'State-placed students blank'],
+    ['econ-prior', 'adjusted, older-year poverty count blank'],
+    ['el-prior', 'adjusted, older-year English learner count blank'],
+    ['prior-year-membership', 'floor on, prior year blank'],
+    ['act84-decrease', 'FY2026 file, Act 84 decrease blank'],
+    ['act84-decrease', 'FY2027 file, Act 84 decrease blank'],
+  ])('%s blank (%s) leaves the billed rate blank', (box, name) => {
+    const scenario = matrix.find((s) => s.name === name);
+    expect(scenario, name).toBeDefined();
+    expect(scenario?.result.rate.billedRate.value).toBeNull();
+    expect(allBoxes).toContain(box);
+    expect(WIZARD_STEPS.flatMap((s) => s.required)).toContain(box);
+  });
+
+  it('maps every slot the engine records to one form box, and no other slot', () => {
+    const ids = new Set(formIds());
+    const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
+    expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
+    for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
+    // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
+    expect(BOX_FOR_SLOT).toEqual({
+      'adm.prek.earlier': 'prek-1',
+      'adm.k5.earlier': 'k5-1',
+      'adm.g68.earlier': 'g68-1',
+      'adm.g912.earlier': 'g912-1',
+      'adm.prek.later': 'prek-2',
+      'adm.k5.later': 'k5-2',
+      'adm.g68.later': 'g68-2',
+      'adm.g912.later': 'g912-2',
+      state_placed: 'state-placed',
+      'poverty_185.earlier': 'econ-prior',
+      'poverty_185.later': 'econ',
+      'english_learners.earlier': 'el-prior',
+      'english_learners.later': 'el',
+      density: 'density',
+      small_school_enrollment: 'small-school-enrollment',
+      prior_year_membership: 'prior-year-membership',
+      spending: 'spending',
+      cla: 'cla',
+      statewide_average: 'statewide-avg',
+      capital_reserve: 'capital-reserve',
+      bond_exclusion: 'bond-exclusion',
+      act84_decrease: 'act84-decrease',
+    });
+  });
+
+  it('maps the two box-less placeholders to the box they stand in for', () => {
+    expect(BOX_FOR_KEY).toEqual({ 'sparse.weight': 'density', 'sparse.small_school.weight': 'density' });
+    // Each key is, in some scenario, an input node with no slot: the placeholder the density box decides.
+    for (const key of Object.keys(BOX_FOR_KEY)) {
+      const placeholders = matrix.flatMap((s) => {
+        const found: CalcNode[] = [];
+        for (const root of s.roots) {
+          walk(root, (n) => {
+            const t = s.ctx.tags.get(n.id);
+            if (n.op === 'input' && t?.key === key && (t.slot ?? null) === null) found.push(n);
+          });
+        }
+        return found;
+      });
+      expect(placeholders.length, key).toBeGreaterThan(0);
+    }
+  });
+
+  it('has a plain label for every form box', () => {
+    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds()].sort());
+    expect(BOX_LABEL['spending']).toBe('Education spending');
+    expect(BOX_LABEL['prior-year-membership']).toBe("Last year's membership");
+    for (const [id, label] of Object.entries(BOX_LABEL)) expect(label, id).toMatch(/^\S.*\S$/);
+  });
+
+  it('has a short name for every tag key the engine records, and for no other key', () => {
+    const keys = new Set(everyTag.map((t) => t.key));
+    expect(Object.keys(SHORT_NAME).sort()).toEqual([...keys].sort());
+    expect(SHORT_NAME['students.total']).toBe('students counted');
+    expect(SHORT_NAME['students.adm_average.k5.later']).toBe(SHORT_NAME['students.adm.k5.later']);
+    expect(SHORT_NAME['result.billed']).toBe('your tax rate as billed');
+  });
+
+  // Real year files give pre-K a weight below 0 (it counts as less than one), so no grade name may say "extra".
+  it('names the grade weights without saying they add', () => {
+    expect(SHORT_NAME['weights.grade.prek']).toBe('change for pre-K');
+    expect(SHORT_NAME['weights.grade.g912']).toBe('change for grades 9–12');
+    expect(SHORT_NAME['weights.grade_total']).toBe('change from grade weights');
+    expect(SHORT_NAME['weights.all_total']).toBe('change from all weights');
+    for (const key of ['prek', 'k5', 'g68', 'g912'].map((b) => `weights.grade.${b}`)) {
+      expect(SHORT_NAME[key], key).not.toMatch(/extra|more/);
+    }
+  });
+
+  it('asks each question without claiming more than the law says', () => {
+    const ask = Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.ask]));
+    // Pre-K counts as less than one in the real years.
+    expect(ask['extra_weight']).not.toMatch(/more than one/);
+    expect(ask['extra_weight']).toMatch(/takes away/);
+    // Pre-K loses more than half a student, so not "a little"; the two groups are named.
+    expect(ask['extra_weight']).not.toMatch(/a little/);
+    expect(ask['extra_weight']).toMatch(/low-income homes/);
+    expect(ask['extra_weight']).toMatch(/learning English/);
+    expect(ask['extra_weight']).not.toMatch(/need more support/);
+    // The weight goes by the district's density, and only some small schools get one; no threshold is named.
+    expect(ask['sparse_small']).toMatch(/district/);
+    expect(ask['sparse_small']).not.toMatch(/[Tt]own|\d/);
+    expect(ask['sparse_small']).toMatch(/few people per square mile/);
+    expect(ask['sparse_small']).not.toMatch(/crowded/);
+    // Spending is split over the weighted students, not the students.
+    expect(ask['spending_town']).toMatch(/per weighted student/);
+    expect(ask['state_figure']).toMatch(/per weighted student/);
+    expect(ask['state_figure']).not.toMatch(/per student/);
+    // Excess spending was paused in FY2025.
+    expect(ask['state_figure']).toMatch(/some years/i);
+    expect(ask['state_figure']).toMatch(/paused/);
+    expect(ask['state_figure']).toMatch(/excess spending/);
+  });
+});
+
+describe('the step panels on the model page', () => {
+  const page = readFileSync(PAGE, 'utf8');
+
+  it('has one panel per step, seven in all', () => {
+    expect(panelTexts(page)).toHaveLength(7);
+    expect(WIZARD_STEPS).toHaveLength(7);
+  });
+
+  it("puts every box inside its own step's panel, with that step's math box", () => {
+    const panels = panelTexts(page);
+    WIZARD_STEPS.forEach((step, i) => {
+      const panel = panels[i] ?? '';
+      expect(panel, step.id).toContain(`data-math="${step.id}"`);
+      for (const box of step.boxes) expect(panel, `${step.id} holds ${box}`).toMatch(new RegExp(`\\sid="${box}"`));
+    });
+  });
+
+  it('keeps every id the page had before the wizard, each one once, and adds none', () => {
+    const ids = pageIds(page);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect([...ids].sort()).toEqual([...PAGE_IDS_BEFORE_WIZARD].sort());
+  });
+
+  /** Where a piece of markup starts in the page; fails the test if it is missing. */
+  function at(needle: string): number {
+    const i = page.indexOf(needle);
+    expect(i, needle).toBeGreaterThanOrEqual(0);
+    return i;
+  }
+
+  it('pins the three notices above the step bar, so they show on every step', () => {
+    const bar = at('data-wizard-bar');
+    for (const id of ['adjusted-notice', 'example-warning', 'blocked-bands']) {
+      expect(at(`id="${id}"`), id).toBeLessThan(bar);
+    }
+  });
+
+  it('puts the result, its blockers, the share button and the worked steps in the Result panel', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    for (const id of ['summary', 'blockers', 'share-link', 'walkthrough']) {
+      expect(result, id).toMatch(new RegExp(`\\sid="${id}"`));
+    }
+  });
+
+  it('reads the tax rate first on the Result step: its math box comes before everything else in the panel', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    const math = result.indexOf('data-math="result"');
+    expect(math).toBeGreaterThanOrEqual(0);
+    const firstControl = result.search(/<(button|input|select|textarea)\b/);
+    expect(firstControl).toBeGreaterThanOrEqual(0);
+    expect(math).toBeLessThan(firstControl);
+    expect(math).toBeLessThan(result.indexOf('id="summary"'));
+    expect(math).toBeLessThan(result.indexOf('id="walkthrough"'));
+    // Source order is the reading order: no CSS reorders it.
+    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    expect(css).not.toMatch(/\border\s*:/);
+  });
+
+  it('keeps the sources, the assumptions and the limits below the wizard', () => {
+    const wizardEnd = at('data-wizard-next');
+    expect(page.lastIndexOf('data-wizard-panel')).toBeLessThan(wizardEnd);
+    for (const heading of ['<h2>Laws and sources used</h2>', '<h2>What we assumed</h2>', '<h2>What this tool will not do</h2>']) {
+      expect(at(heading), heading).toBeGreaterThan(wizardEnd);
+    }
+  });
+});
+
+describe('the text above and below the wizard folds away', () => {
+  const page = readFileSync(PAGE, 'utf8');
+
+  /** Every `<details class="notice-more">` in the page (they never nest): its opening tag, its text, and where it sits. */
+  const folds = [...page.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)].map((m) => ({
+    attrs: m[1] ?? '',
+    body: m[2] ?? '',
+    start: m.index ?? -1,
+    end: (m.index ?? -1) + m[0].length,
+  }));
+  /** The fold that holds `needle`; fails the test if none does. */
+  function foldWith(needle: string) {
+    const found = folds.filter((f) => f.body.includes(needle));
+    expect(found, needle).toHaveLength(1);
+    return found[0]!;
+  }
+  const wizardEnd = page.indexOf('data-wizard-next');
+
+  it('has six folds: the lede, the two notices, and the three sections below the wizard', () => {
+    expect(folds).toHaveLength(6);
+  });
+
+  it('closes every fold by default, on every screen size', () => {
+    for (const f of folds) {
+      expect(f.attrs).toMatch(/\bclass="notice-more"/);
+      expect(f.attrs).not.toMatch(/\bopen\b/);
+    }
+  });
+
+  it('puts the lede inside a fold named "About this tool"', () => {
+    const f = foldWith('class="lede"');
+    expect(f.body).toMatch(/<summary>About this tool<\/summary>/);
+    expect(f.body).toContain('Combine districts');
+    expect(f.end).toBeLessThan(page.indexOf('data-wizard-bar'));
+  });
+
+  it("keeps each notice's headline outside its fold, ahead of it, with the paragraph inside", () => {
+    for (const [id, headline] of [
+      ['adjusted-notice', 'This is not the rate the State set'],
+      ['example-warning', "These are not Vermont's real pupil weights"],
+    ] as const) {
+      const notice = page.indexOf(`id="${id}"`);
+      const head = page.indexOf(`<strong>${headline}</strong>`, notice);
+      expect(head, id).toBeGreaterThan(notice);
+      const f = folds.find((x) => x.start > notice);
+      expect(f, id).toBeDefined();
+      expect(head, `${id} headline sits before its fold`).toBeLessThan(f!.start);
+      expect(f!.body, id).toMatch(/<summary>show more information<\/summary>\s*<p>/);
+      expect(f!.body, id).not.toContain('<strong>');
+      // Nothing else sits between the headline and the fold.
+      expect(page.slice(head + `<strong>${headline}</strong>`.length, f!.start).trim(), id).toBe('');
+    }
+  });
+
+  it('keeps the blocked-bands notice as it was, outside any fold', () => {
+    const at = page.indexOf('id="blocked-bands"');
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(folds.some((f) => f.start < at && at < f.end)).toBe(false);
+  });
+
+  it('holds the JS-filled sources and assumptions lists inside closed folds below the wizard', () => {
+    for (const id of ['citations', 'assumptions']) {
+      const f = foldWith(`id="${id}"`);
+      expect(f.attrs, id).not.toMatch(/\bopen\b/);
+      expect(f.start, id).toBeGreaterThan(wizardEnd);
+    }
+    expect(foldWith('id="assumptions"').body).toContain('The guesses this what-if starts with');
+  });
+
+  it('keeps the three headings after the wizard, outside every fold, each followed by its own fold', () => {
+    const sections = [
+      ['Laws and sources used', 'id="citations"'],
+      ['What we assumed', 'id="assumptions"'],
+      ['What this tool will not do', 'It does not rank what-ifs'],
+    ] as const;
+    for (const [heading, inside] of sections) {
+      const h = page.indexOf(`<h2>${heading}</h2>`);
+      expect(h, heading).toBeGreaterThan(wizardEnd);
+      expect(folds.some((f) => f.start < h && h < f.end), `${heading} is not folded`).toBe(false);
+      const f = foldWith(inside);
+      expect(f.start, heading).toBeGreaterThan(h);
+      expect(page.slice(h + `<h2>${heading}</h2>`.length, f.start).trim(), `${heading} leads straight into its fold`).toBe('');
+      expect(f.body, heading).toMatch(/<summary>[^<]+<\/summary>/);
+    }
+    // Both paragraphs of "will not do" sit in the one fold.
+    expect(foldWith('It does not rank what-ifs').body).toContain('Some things are left out on purpose');
+  });
+
+  it('opens every fold for print and puts each back after, in one handler', () => {
+    expect(page).toMatch(/addEventListener\('beforeprint'/);
+    expect(page).toMatch(/addEventListener\('afterprint'/);
+    expect(page).toContain('main details.notice-more');
+  });
+
+  it('sizes the fold summaries for a thumb, in wizard.css and only under the page wrapper', () => {
+    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    expect(css).toMatch(/\.model-page \.notice-more > summary \{[^}]*min-height: 44px/);
+    const global = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'global.css'), 'utf8');
+    expect(global).not.toContain('model-page');
+  });
+});
+
+describe('the wizard box size', () => {
+  const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+
+  /** The declarations of the first rule whose selector is exactly `selector`. */
+  function rule(selector: string): string[] {
+    const start = css.indexOf(`\n${selector} {`);
+    expect(start, selector).toBeGreaterThanOrEqual(0);
+    const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+    return body
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split(';')
+      .map((d) => d.trim())
+      .filter((d) => d !== '');
+  }
+
+  // The owner's rule: the box is at most 80% of the screen's height, so its top and bottom both
+  // show (at full height they were cut off). It beats any floor: 80% of a 480px window is 384px.
+  it('is 80% of the screen tall, with a vh line for browsers without dvh, and no floor', () => {
+    const heights = rule('.wizard').filter((d) => /^(min-|max-)?height\s*:/.test(d));
+    expect(heights).toEqual(['height: 80vh', 'height: 80dvh']);
+  });
+
+  it('scrolls a tall step inside its panel, so the step bar and Back / Next stay in the box', () => {
+    expect(rule('.wizard')).toContain('overflow: hidden');
+    expect(rule('.wizard-panel')).toContain('overflow-y: auto');
+  });
+
+  /** The declarations of each rule inside `@media print`, by selector list. */
+  function printRules(): Map<string, string[]> {
+    const start = css.indexOf('@media print {');
+    expect(start, '@media print').toBeGreaterThanOrEqual(0);
+    // The block ends at the first line that is a lone closing brace.
+    const end = css.indexOf('\n}', start);
+    const block = css.slice(css.indexOf('{', start) + 1, end).replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = new Map<string, string[]>();
+    for (const m of block.matchAll(/([^{}]+)\{([^}]*)\}/g)) {
+      const decls = (m[2] as string).split(';').map((d) => d.replace(/\s+/g, ' ').trim()).filter((d) => d !== '');
+      for (const selector of (m[1] as string).split(',').map((s) => s.trim())) rules.set(selector, [...(rules.get(selector) ?? []), ...decls]);
+    }
+    return rules;
+  }
+
+  it('prints every step one after another: no fixed height, no slide, no step bar or Back / Next', () => {
+    const print = printRules();
+    expect(print.get('.wizard')).toEqual(expect.arrayContaining(['display: block', 'height: auto', 'overflow: visible']));
+    expect(print.get('.wizard > form')).toEqual(expect.arrayContaining(['display: block']));
+    expect(print.get('.wizard-stage')).toEqual(expect.arrayContaining(['overflow: visible', 'container-type: normal']));
+    // Every panel shows, in place, whole, whatever step the reader was on.
+    expect(print.get('.wizard-panel')).toEqual(
+      expect.arrayContaining(['position: static', 'display: block', 'overflow: visible', 'animation: none']),
+    );
+    for (const nav of ['.wizard-bar', '.wizard-foot', '.wizard-cards']) expect(print.get(nav), nav).toContain('display: none');
+    // The math box goes under its boxes, whole.
+    expect(print.get('.wizard-cols')).toContain('display: block');
+    expect(print.get('.wizard-math')).toEqual(expect.arrayContaining(['position: static', 'max-height: none', 'overflow: visible']));
+  });
+});

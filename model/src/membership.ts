@@ -51,8 +51,9 @@
  * the answer genuinely is not known.
  */
 
-import { demographicCounts, type DemographicCountMethod } from './demographic-counts.ts';
+import { demographicCounts, yearPeriod, type DemographicCountMethod, type YearPeriod } from './demographic-counts.ts';
 import { applyWeight, greaterOf, input, mean, parameterNode, quotient, sum, type InputEstimate } from './node.ts';
+import { tag, type NodeTag, type StepKey } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
 
 /** Average daily membership by grade band, EXCLUDING State-placed students. */
@@ -140,16 +141,34 @@ export interface MembershipResult {
 
 type Band = 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
 
-const BANDS: ReadonlyArray<{ readonly key: Band; readonly label: string; readonly weight: string }> = [
-  { key: 'prekindergarten', label: 'prekindergarten', weight: 'weights.grade.prekindergarten' },
+/** The short band names the node tags use. */
+type BandShort = 'prek' | 'k5' | 'g68' | 'g912';
+
+const BANDS: ReadonlyArray<{
+  readonly key: Band;
+  readonly short: BandShort;
+  readonly label: string;
+  readonly weight: string;
+}> = [
+  { key: 'prekindergarten', short: 'prek', label: 'prekindergarten', weight: 'weights.grade.prekindergarten' },
   {
     key: 'kindergarten_through_5',
+    short: 'k5',
     label: 'kindergarten through grade five',
     weight: 'weights.grade.kindergarten_through_5',
   },
-  { key: 'grades_6_through_8', label: 'grades six through eight', weight: 'weights.grade.6_through_8' },
-  { key: 'grades_9_through_12', label: 'grades nine through 12', weight: 'weights.grade.9_through_12' },
+  { key: 'grades_6_through_8', short: 'g68', label: 'grades six through eight', weight: 'weights.grade.6_through_8' },
+  { key: 'grades_9_through_12', short: 'g912', label: 'grades nine through 12', weight: 'weights.grade.9_through_12' },
 ];
+
+/** Tags one year's ADM input: the key says which band and year, the slot says which box (none for years older than the pair of boxes). */
+function admTag(short: BandShort, period: YearPeriod, keyStem: string): NodeTag {
+  return {
+    step: 'students',
+    key: `${keyStem}.${short}.${period}`,
+    slot: period === 'older' ? null : `adm.${short}.${period}`,
+  };
+}
 
 /**
  * Two-year average of a grade band's average daily membership.
@@ -158,33 +177,49 @@ const BANDS: ReadonlyArray<{ readonly key: Band; readonly label: string; readonl
  * is a YAML edit. An unverified window blocks the average, because averaging
  * over the wrong number of years is simply the wrong number.
  */
-function bandLongTermMembership(ctx: EngineContext, data: MembershipInput, band: Band, label: string): CalcNode {
+function bandLongTermMembership(ctx: EngineContext, data: MembershipInput, bandInfo: (typeof BANDS)[number]): CalcNode {
+  const { key: band, short, label } = bandInfo;
   const windowParam = ctx.parameters.parameters.get('membership.long_term_membership_years');
   const declared = typeof windowParam?.value === 'number' ? windowParam.value : null;
   const rule = parameterNode(ctx, 'membership.long_term_membership_years', 'years');
 
   const selected = data.adm_years.slice(-Math.max(1, declared ?? data.adm_years.length));
-  const years = selected.map((y) =>
-    input(ctx, `FY${y.fiscal_year} average daily membership, ${label}`, y[band], 'pupils', {
-      source: data.source,
-      estimate: y.estimates?.[band],
-    }),
+  const years = selected.map((y, i) =>
+    tag(
+      ctx,
+      input(ctx, `FY${y.fiscal_year} average daily membership, ${label}`, y[band], 'pupils', {
+        source: data.source,
+        estimate: y.estimates?.[band],
+      }),
+      admTag(short, yearPeriod(i, selected.length), 'students.adm_average'),
+    ),
   );
 
   if (years.length === 0) {
-    return input(ctx, `Long-term membership, ${label}`, null, 'pupils', {
-      notes: ['No years of average daily membership were supplied for this district.'],
-    });
+    return tag(
+      ctx,
+      input(ctx, `Long-term membership, ${label}`, null, 'pupils', {
+        notes: ['No years of average daily membership were supplied for this district.'],
+      }),
+      { step: 'students', key: `students.band.${short}`, slot: null },
+    );
   }
 
-  const averaged = mean(ctx, `Long-term membership, ${label}`, years, 'pupils');
+  const averaged = tag(ctx, mean(ctx, `Long-term membership, ${label}`, years, 'pupils'), {
+    step: 'students',
+    key: `students.band_mean.${short}`,
+  });
 
   // Fold the rule's own verification status in without changing the arithmetic.
-  return sum(
+  return tag(
     ctx,
-    `Long-term membership under the statutory averaging rule, ${label}`,
-    [averaged, ruleAsZero(ctx, rule)],
-    'pupils',
+    sum(
+      ctx,
+      `Long-term membership under the statutory averaging rule, ${label}`,
+      [averaged, ruleAsZero(ctx, rule, { step: 'students', key: 'students.rule_window' })],
+      'pupils',
+    ),
+    { step: 'students', key: `students.band.${short}` },
   );
 }
 
@@ -195,17 +230,24 @@ function bandLongTermMembership(ctx: EngineContext, data: MembershipInput, band:
  * well established and still have no numeric value, as a boolean switch like
  * `hold_harmless_applies` does. Testing the value instead would read `false` as
  * "unknown" and null out the whole calculation.
+ *
+ * The copy gets its own tag (as a rule check), because it is the copy that
+ * sits in the tree.
  */
-function ruleAsZero(ctx: EngineContext, node: CalcNode): CalcNode {
+function ruleAsZero(ctx: EngineContext, node: CalcNode, where: { readonly step: StepKey; readonly key: string }): CalcNode {
   const blocked = node.blockers.some((b) => b.kind !== 'contingent_parameter');
-  return {
-    ...node,
-    id: ctx.nextId(),
-    label: `${node.label} (applied as a rule, contributing no pupils)`,
-    value: blocked ? null : 0,
-    unit: 'pupils',
-    inputs: [],
-  };
+  return tag(
+    ctx,
+    {
+      ...node,
+      id: ctx.nextId(),
+      label: `${node.label} (applied as a rule, contributing no pupils)`,
+      value: blocked ? null : 0,
+      unit: 'pupils',
+      inputs: [],
+    },
+    { ...where, hint: 'rule_check' },
+  );
 }
 
 /** § 4010(d)(4): the density band a district falls in, or null if none applies. */
@@ -229,28 +271,25 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   // --- Long-term membership, § 4001(7) -------------------------------------
   const bandMemberships = new Map<Band, CalcNode>();
   for (const band of BANDS) {
-    bandMemberships.set(band.key, bandLongTermMembership(ctx, data, band.key, band.label));
+    bandMemberships.set(band.key, bandLongTermMembership(ctx, data, band));
   }
 
-  const statePlaced = input(
+  const statePlaced = tag(
     ctx,
-    'State-placed students, full-time equivalent, most recent year',
-    data.state_placed_fte,
-    'pupils',
-    {
+    input(ctx, 'State-placed students, full-time equivalent, most recent year', data.state_placed_fte, 'pupils', {
       source: data.source,
       notes: [
         'State-placed students are excluded from the two-year average and added at ' +
           'their most recent year’s count, per 16 V.S.A. § 4001(7)(B).',
       ],
-    },
+    }),
+    { step: 'students', key: 'students.state_placed', slot: 'state_placed' },
   );
 
-  const longTermMembership = sum(
+  const longTermMembership = tag(
     ctx,
-    'Long-term membership',
-    [...bandMemberships.values(), statePlaced],
-    'pupils',
+    sum(ctx, 'Long-term membership', [...bandMemberships.values(), statePlaced], 'pupils'),
+    { step: 'students', key: 'students.total' },
   );
 
   // --- Weights, § 4010(d). Every one is an ADDITIONAL amount. --------------
@@ -261,7 +300,10 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
     const membership = bandMemberships.get(band.key);
     if (!membership) continue;
     gradeWeightIncrements.push(
-      applyWeight(ctx, `Additional weighting for ${band.label}`, membership, band.weight, 'pupils'),
+      tag(ctx, applyWeight(ctx, `Additional weighting for ${band.label}`, membership, band.weight, 'pupils'), {
+        step: 'extra_weight',
+        key: `weights.grade.${band.short}`,
+      }),
     );
   }
 
@@ -283,63 +325,84 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
     : null;
 
   demographicWeightIncrements.push(
-    applyWeight(
+    tag(
       ctx,
-      'Additional weighting for pupils at or below 185 percent of the federal poverty level',
-      counts?.poverty ??
-        input(
-          ctx,
-          'Pupils whose family is at or below 185 percent of FPL',
-          data.poverty_185_fpl,
-          'pupils',
-          { source: data.source, estimate: data.estimates?.poverty_185_fpl },
-        ),
-      'weights.poverty_185_fpl',
-      'pupils',
+      applyWeight(
+        ctx,
+        'Additional weighting for pupils at or below 185 percent of the federal poverty level',
+        counts?.poverty ??
+          tag(
+            ctx,
+            input(ctx, 'Pupils whose family is at or below 185 percent of FPL', data.poverty_185_fpl, 'pupils', {
+              source: data.source,
+              estimate: data.estimates?.poverty_185_fpl,
+            }),
+            { step: 'extra_weight', key: 'weights.poverty_185.later', slot: 'poverty_185.later' },
+          ),
+        'weights.poverty_185_fpl',
+        'pupils',
+      ),
+      { step: 'extra_weight', key: 'weights.poverty' },
     ),
   );
 
   demographicWeightIncrements.push(
-    applyWeight(
+    tag(
       ctx,
-      'Additional weighting for English learner pupils',
-      counts?.englishLearners ??
-        input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
-          source: data.source,
-          estimate: data.estimates?.english_learners,
-        }),
-      'weights.english_learner',
-      'pupils',
+      applyWeight(
+        ctx,
+        'Additional weighting for English learner pupils',
+        counts?.englishLearners ??
+          tag(
+            ctx,
+            input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
+              source: data.source,
+              estimate: data.estimates?.english_learners,
+            }),
+            { step: 'extra_weight', key: 'weights.english_learners.later', slot: 'english_learners.later' },
+          ),
+        'weights.english_learner',
+        'pupils',
+      ),
+      { step: 'extra_weight', key: 'weights.english' },
     ),
   );
 
   // Sparsity applies to every pupil in a qualifying district, not a subset.
-  const density = input(
+  const density = tag(
     ctx,
-    'Persons per square mile in the district',
-    data.persons_per_square_mile,
-    'count',
-    { source: data.source, estimate: data.estimates?.persons_per_square_mile },
+    input(ctx, 'Persons per square mile in the district', data.persons_per_square_mile, 'count', {
+      source: data.source,
+      estimate: data.estimates?.persons_per_square_mile,
+    }),
+    { step: 'sparse_small', key: 'sparse.density', slot: 'density' },
   );
   const band = sparsityBand(data.persons_per_square_mile);
   if (band) {
     demographicWeightIncrements.push(
-      applyWeight(ctx, 'Additional weighting for low population density', longTermMembership, band, 'pupils'),
+      tag(ctx, applyWeight(ctx, 'Additional weighting for low population density', longTermMembership, band, 'pupils'), {
+        step: 'sparse_small',
+        key: 'sparse.weight',
+      }),
     );
   } else {
     demographicWeightIncrements.push(
-      input(
+      tag(
         ctx,
-        'Additional weighting for low population density',
-        data.persons_per_square_mile === null ? null : 0,
-        'pupils',
-        {
-          source: 'computed from district population density',
-          notes:
-            data.persons_per_square_mile === null
-              ? ['District population density was not supplied, so the sparsity weight cannot be determined.']
-              : ['This district is at or above 100 persons per square mile, so no sparsity weight applies.'],
-        },
+        input(
+          ctx,
+          'Additional weighting for low population density',
+          data.persons_per_square_mile === null ? null : 0,
+          'pupils',
+          {
+            source: 'computed from district population density',
+            notes:
+              data.persons_per_square_mile === null
+                ? ['District population density was not supplied, so the sparsity weight cannot be determined.']
+                : ['This district is at or above 100 persons per square mile, so no sparsity weight applies.'],
+          },
+        ),
+        { step: 'sparse_small', key: 'sparse.weight', slot: null },
       ),
     );
   }
@@ -356,30 +419,38 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
       const tier = smallSchoolTier(school.average_two_year_enrollment);
       if (!tier) continue;
       demographicWeightIncrements.push(
-        applyWeight(
+        tag(
           ctx,
-          `Additional weighting for the small school ${school.name}`,
-          input(
+          applyWeight(
             ctx,
-            `${school.name} average two-year enrollment`,
-            school.average_two_year_enrollment,
+            `Additional weighting for the small school ${school.name}`,
+            tag(
+              ctx,
+              input(ctx, `${school.name} average two-year enrollment`, school.average_two_year_enrollment, 'pupils', {
+                source: data.source,
+              }),
+              { step: 'sparse_small', key: 'sparse.small_school.enrollment', slot: 'small_school_enrollment' },
+            ),
+            tier,
             'pupils',
-            { source: data.source },
           ),
-          tier,
-          'pupils',
+          { step: 'sparse_small', key: 'sparse.small_school.weight' },
         ),
       );
     }
   } else if (eligibleForSmallSchool === null) {
     demographicWeightIncrements.push(
-      input(ctx, 'Additional weighting for small schools', null, 'pupils', {
-        notes: [
-          'District population density was not supplied, so small school eligibility ' +
-            'cannot be determined. The weight applies only where the district has 55 or ' +
-            'fewer persons per square mile.',
-        ],
-      }),
+      tag(
+        ctx,
+        input(ctx, 'Additional weighting for small schools', null, 'pupils', {
+          notes: [
+            'District population density was not supplied, so small school eligibility ' +
+              'cannot be determined. The weight applies only where the district has 55 or ' +
+              'fewer persons per square mile.',
+          ],
+        }),
+        { step: 'sparse_small', key: 'sparse.small_school.weight', slot: null },
+      ),
     );
   }
 
@@ -391,29 +462,48 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   const windowParam = ctx.parameters.parameters.get('membership.long_term_membership_years');
   const declaredWindow = typeof windowParam?.value === 'number' ? windowParam.value : null;
   const windowYears = data.adm_years.slice(-Math.max(1, declaredWindow ?? data.adm_years.length));
-  const enteredHeadcountBothYears = sum(
+  const enteredHeadcountBothYears = tag(
     ctx,
-    'Students entered across the averaged years',
-    windowYears.flatMap((y) =>
-      BANDS.map((b) => input(ctx, `FY${y.fiscal_year} ${b.label}`, y[b.key], 'pupils', { source: data.source })),
+    sum(
+      ctx,
+      'Students entered across the averaged years',
+      windowYears.flatMap((y, i) =>
+        BANDS.map((b) =>
+          tag(
+            ctx,
+            input(ctx, `FY${y.fiscal_year} ${b.label}`, y[b.key], 'pupils', { source: data.source }),
+            admTag(b.short, yearPeriod(i, windowYears.length), 'students.adm'),
+          ),
+        ),
+      ),
+      'pupils',
     ),
-    'pupils',
+    { step: 'students', key: 'students.entered' },
   );
 
   // --- § 4010(d)(6) --------------------------------------------------------
-  const beforeHoldHarmless = sum(
+  const beforeHoldHarmless = tag(
     ctx,
-    'Weighted long-term membership before the hold harmless floor',
-    [longTermMembership, ...increments],
-    'pupils',
+    sum(ctx, 'Weighted long-term membership before the hold harmless floor', [longTermMembership, ...increments], 'pupils'),
+    { step: 'sparse_small', key: 'sparse.before_floor' },
   );
 
   // --- § 4010(e) hold harmless ---------------------------------------------
   const { floor, total } = applyHoldHarmless(ctx, beforeHoldHarmless, data);
 
-  const gradeWeightTotal = sum(ctx, 'Extra pupils from grade weights', gradeWeightIncrements, 'pupils');
-  const demographicWeightTotal = sum(ctx, 'Extra pupils from demographic weights', demographicWeightIncrements, 'pupils');
-  const allWeightsTotal = sum(ctx, 'Extra pupils from all weights', increments, 'pupils');
+  const gradeWeightTotal = tag(ctx, sum(ctx, 'Extra pupils from grade weights', gradeWeightIncrements, 'pupils'), {
+    step: 'extra_weight',
+    key: 'weights.grade_total',
+  });
+  const demographicWeightTotal = tag(
+    ctx,
+    sum(ctx, 'Extra pupils from demographic weights', demographicWeightIncrements, 'pupils'),
+    { step: 'sparse_small', key: 'weights.demographic_total' },
+  );
+  const allWeightsTotal = tag(ctx, sum(ctx, 'Extra pupils from all weights', increments, 'pupils'), {
+    step: 'sparse_small',
+    key: 'weights.all_total',
+  });
 
   return {
     longTermMembership,
@@ -458,36 +548,43 @@ function applyHoldHarmless(
     // final figure, and carry the parameter's own verification status.
     return {
       floor: null,
-      total: sum(ctx, 'Weighted long-term membership', [computed, ruleAsZero(ctx, applies)], 'pupils'),
+      total: tag(
+        ctx,
+        sum(
+          ctx,
+          'Weighted long-term membership',
+          [computed, ruleAsZero(ctx, applies, { step: 'sparse_small', key: 'sparse.rule_floor' })],
+          'pupils',
+        ),
+        { step: 'sparse_small', key: 'sparse.weighted_total' },
+      ),
     };
   }
 
-  const prior = input(
+  const prior = tag(
     ctx,
-    'Weighted long-term membership in the previous year',
-    data.prior_year_weighted_membership ?? null,
-    'pupils',
-    {
+    input(ctx, 'Weighted long-term membership in the previous year', data.prior_year_weighted_membership ?? null, 'pupils', {
       source: data.source,
       notes: [
         'The hold harmless floor is in force this year, so the previous year’s ' +
           'figure is required. Without it the floor cannot be tested, and a floor ' +
           'that silently fails to bind is indistinguishable from one that does not exist.',
       ],
-    },
+    }),
+    { step: 'sparse_small', key: 'sparse.prior_year', slot: 'prior_year_membership' },
   );
 
-  const floor = applyWeight(
-    ctx,
-    'Hold harmless floor',
-    prior,
-    'membership.hold_harmless_floor',
-    'pupils',
-  );
+  const floor = tag(ctx, applyWeight(ctx, 'Hold harmless floor', prior, 'membership.hold_harmless_floor', 'pupils'), {
+    step: 'sparse_small',
+    key: 'sparse.floor',
+  });
 
   return {
     floor,
-    total: greaterOf(ctx, 'Weighted long-term membership', computed, floor, 'pupils'),
+    total: tag(ctx, greaterOf(ctx, 'Weighted long-term membership', computed, floor, 'pupils'), {
+      step: 'sparse_small',
+      key: 'sparse.weighted_total',
+    }),
   };
 }
 
@@ -575,12 +672,10 @@ export function perPupilEducationSpending(
   educationSpending: CalcNode,
   weightedMembership: CalcNode,
 ): CalcNode {
-  return quotient(
+  return tag(
     ctx,
-    'Per pupil education spending',
-    educationSpending,
-    weightedMembership,
-    'usd_per_pupil',
+    quotient(ctx, 'Per pupil education spending', educationSpending, weightedMembership, 'usd_per_pupil'),
+    { step: 'spending_town', key: 'spend.per_pupil' },
   );
 }
 

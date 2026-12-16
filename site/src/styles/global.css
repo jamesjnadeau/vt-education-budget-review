@@ -38,6 +38,9 @@
      borrow another's; the captions and this palette have to agree. */
   --state-normalized: #2f7d4f;
   --state-intake: #b8860b;
+  /* The intake gold, darkened for small text and small marks on light greys
+     (5.8:1 on --surface-alt; --state-intake itself is under 3:1 there). */
+  --state-intake-text: #7a5600;
   --state-missing: #a33a2a;
   --state-absent: #8a8a82;
   /* Deliberately not a red. A determination the State has not yet made is
