@@ -278,3 +278,31 @@ describe('the step panels on the model page', () => {
     }
   });
 });
+
+describe('the wizard box size', () => {
+  const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+
+  /** The declarations of the first rule whose selector is exactly `selector`. */
+  function rule(selector: string): string[] {
+    const start = css.indexOf(`\n${selector} {`);
+    expect(start, selector).toBeGreaterThanOrEqual(0);
+    const body = css.slice(css.indexOf('{', start) + 1, css.indexOf('}', start));
+    return body
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .split(';')
+      .map((d) => d.trim())
+      .filter((d) => d !== '');
+  }
+
+  // The owner's rule: the box is at most 80% of the screen's height, so its top and bottom both
+  // show (at full height they were cut off). It beats any floor: 80% of a 480px window is 384px.
+  it('is 80% of the screen tall, with a vh line for browsers without dvh, and no floor', () => {
+    const heights = rule('.wizard').filter((d) => /^(min-|max-)?height\s*:/.test(d));
+    expect(heights).toEqual(['height: 80vh', 'height: 80dvh']);
+  });
+
+  it('scrolls a tall step inside its panel, so the step bar and Back / Next stay in the box', () => {
+    expect(rule('.wizard')).toContain('overflow: hidden');
+    expect(rule('.wizard-panel')).toContain('overflow-y: auto');
+  });
+});

@@ -222,11 +222,11 @@ describe('the wizard shell', () => {
     expect(onScreen(b)).toEqual([2]);
   });
 
-  it('scrolls the wizard into view on a step change, never at load', () => {
+  it('centres the wizard on screen on a step change (top and bottom edge in view), never at load', () => {
     const b = mount();
     expect(b.root.scrolls).toEqual([]);
     b.next.click();
-    expect(b.root.scrolls).toEqual([{ block: 'start', behavior: 'smooth' }]);
+    expect(b.root.scrolls).toEqual([{ block: 'center', behavior: 'smooth' }]);
     settle();
     reducedMotion = true;
     b.next.click();
@@ -235,8 +235,8 @@ describe('the wizard shell', () => {
     fakeDocument.hidden = true;
     b.back.click();
     expect(b.root.scrolls.slice(1)).toEqual([
-      { block: 'start', behavior: 'auto' },
-      { block: 'start', behavior: 'auto' },
+      { block: 'center', behavior: 'auto' },
+      { block: 'center', behavior: 'auto' },
     ]);
   });
 

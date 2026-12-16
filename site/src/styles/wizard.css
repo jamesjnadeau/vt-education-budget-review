@@ -12,14 +12,16 @@
   --wizard-blue-soft: #f1f6fe;
   --wizard-blue-line: #b9cde6;
   --wizard-lit: #ffe27a;
-  /* The wizard is one screen tall, whatever sits above it; on a step change the
-     shell scrolls its top into view (scroll-margin leaves a sliver of page above),
-     so the step bar and Back / Next are both on screen. */
+  /* The wizard is at most 80% of the screen tall (the owner's rule: at full
+     height its top and bottom were cut off). On a step change the shell centres
+     it, so the step bar and Back / Next both show, with a margin above and
+     below. A step taller than the box scrolls inside its panel. No floor: on a
+     480px window the box is 384px and a panel still scrolls (checked down to a
+     320px window). */
   display: flex;
   flex-direction: column;
-  height: max(420px, calc(100vh - 1rem));
-  height: max(420px, calc(100dvh - 1rem));
-  scroll-margin-top: 0.5rem;
+  height: 80vh;
+  height: 80dvh;
   margin: 1.5rem 0 2.5rem;
   border: 1px solid var(--border);
   border-top: 4px solid var(--accent);
