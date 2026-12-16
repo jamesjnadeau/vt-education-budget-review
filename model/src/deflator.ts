@@ -87,5 +87,6 @@ export function restate(
   const to = fiscalYearIndex(series, toFY);
   if (from === null || to === null || from === 0) return null;
   const out = (amount * to) / from;
-  return opts?.roundUp ? Math.ceil(out - 1e-9) : out;
+  // `+ 0` turns -0 into 0 (ceil of a tiny negative number is -0, which prints as "-0").
+  return opts?.roundUp ? Math.ceil(out - 1e-9) + 0 : out;
 }

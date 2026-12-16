@@ -91,6 +91,19 @@ describe('latestFullFiscalYear', () => {
     expect(latestFullFiscalYear(inline({}))).toBeNull();
     expect(latestFullFiscalYear(inline({ '2025Q3': 1, '2025Q4': 1, '2026Q1': 1 }))).toBeNull();
   });
+
+  it('is 2025 when the last quarter is Q1 (2026Q1) or Q4 (2025Q4)', () => {
+    const upTo = (last: string) =>
+      inline(Object.fromEntries(Object.entries(SMALL.quarters).filter(([k]) => k <= last)));
+    expect(latestFullFiscalYear(upTo('2026Q1'))).toBe(2025);
+    expect(latestFullFiscalYear(upTo('2025Q4'))).toBe(2025);
+  });
+
+  it('skips a year with a gap quarter and falls back to the last whole year', () => {
+    // 2026Q3 exists, but FY2026 lacks 2026Q1, so FY2025 is the latest full year.
+    const { '2026Q1': _gap, ...rest } = SMALL.quarters;
+    expect(latestFullFiscalYear(inline(rest))).toBe(2025);
+  });
 });
 
 describe('restate', () => {
@@ -121,6 +134,36 @@ describe('restate', () => {
     expect(restate(63, 2025, 2025, real, { roundUp: true })).toBe(63);
     // A real fraction still rounds up.
     expect(restate(63.5, 2025, 2025, real, { roundUp: true })).toBe(64);
+  });
+
+  it('rounds a small fraction UP, never to the nearest (63.2 is 64, not 63)', () => {
+    const real = loadReal();
+    expect(restate(63.2, 2025, 2025, real, { roundUp: true })).toBe(64);
+    expect(restate(63.01, 2025, 2025, real, { roundUp: true })).toBe(64);
+    // Inline: 100 in FY2025 dollars at ratio 1.1 is 110.00000000000001 or so; 101 is 111.1.
+    const flat = inline({
+      '2024Q3': 100, '2024Q4': 100, '2025Q1': 100, '2025Q2': 100,
+      '2025Q3': 110, '2025Q4': 110, '2026Q1': 110, '2026Q2': 110,
+    });
+    expect(restate(101, 2025, 2026, flat, { roundUp: true })).toBe(112);
+  });
+
+  it('pins the noise guard: above float noise (1e-13), below a real fraction (1e-3)', () => {
+    const real = loadReal();
+    // 15889 × idx ÷ idx exceeds 15889 by one float step (about 1.8e-12). A guard of 1e-13 is
+    // lost in rounding at this size and would give 15890. (1e-12 happens to absorb it.)
+    const raw = restate(15889, 2025, 2025, real);
+    expect(raw).toBeGreaterThan(15889);
+    expect(raw! - 15889).toBeLessThan(1e-9);
+    expect(restate(15889, 2025, 2025, real, { roundUp: true })).toBe(15889);
+    // A true fraction of one millionth must still round up (a guard of 1e-3 would not).
+    expect(restate(63.000001, 2025, 2025, real, { roundUp: true })).toBe(64);
+  });
+
+  it('returns a plain 0, not -0, for a zero amount', () => {
+    const real = loadReal();
+    expect(restate(0, 2025, 2026, real, { roundUp: true })).toBe(0); // toBe uses Object.is
+    expect(restate(0, 2025, 2026, real)).toBe(0);
   });
 });
 
