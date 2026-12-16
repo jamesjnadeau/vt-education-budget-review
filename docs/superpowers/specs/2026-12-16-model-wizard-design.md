@@ -1,8 +1,8 @@
 # What-if tool as a step-by-step wizard — design
 
-Status: draft for the owner's approval. Nothing is built.
+Status: **approved by the owner, 2026-12-16.** Nothing is built.
 Page: `/model/` (`site/src/pages/model/index.astro`, driven by `site/src/scripts/model-tool.ts`).
-Mockup the owner reacted to: `/workspace/scratch/wizard-mockups/.superpowers/brainstorm/66648-1797430006/content/wizard-flow.html` (layout and motion only; its numbers and "0.5 example weight" chips are made up).
+Mockups the owner reacted to (layout and motion): mockup 1 `/workspace/scratch/wizard-mockups/.superpowers/brainstorm/66648-1797430006/content/wizard-flow.html` (hand-typed numbers; its "0.5 example weight" chips are made up) and mockup 2 `.../wizard-v2.html` (runs the real engine on example numbers; sorts nodes into steps by label as a throwaway shortcut; its engine bundle `engine.js` sits beside it).
 
 ## Intent
 
@@ -276,14 +276,12 @@ is wrong for several nodes, so the renderer needs a display hint carried by the 
 - A real-browser walk-through (the DOM has no automated tests): forward, back, jump, narrow width,
   reduce motion, hidden tab mid-slide.
 
-## Open question for the owner
+## Owner decision on the start choices
 
-**What do "Use the example" and "Type my own" do to the boxes?** Today the page opens with
-made-up numbers already in the boxes (grade counts 10/100/50/50 and 20/200/100/100, spending
-$3,370,000), and "example" mode also swaps the law's weights for made-up ones. Designer's default
-until answered: "Use the example" = example mode with the made-up counts; "Type my own" = clear
-the made-up counts, so each formula shows "—" with a plain reason until the reader types; "Load a
-district" fills from the district. Asked of the owner in chat.
+**Decided by the owner (2026-12-16):** "Use the example" = example mode with the made-up counts
+(today's page opens with grade counts 10/100/50/50 and 20/200/100/100 and spending $3,370,000).
+"Type my own" = clear the made-up counts, so each formula shows "—" with a plain reason until the
+reader types. "Load a district" fills from the district. Mockup 2 shows the first two.
 
 ## Calls I made (the owner can overrule any of these)
 
