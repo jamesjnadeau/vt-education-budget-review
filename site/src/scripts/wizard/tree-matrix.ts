@@ -83,7 +83,7 @@ const FILLED: Boxes = {
   priorYear: 300,
   spending: 3_370_000,
   cla: 0.8,
-  statewideAverage: 20_000,
+  statewideAverage: exampleParameters().inputs.get('statewide_average_per_pupil')?.value ?? null,
   capitalReserve: null,
   bondExclusion: null,
   act84Decrease: 0.05,

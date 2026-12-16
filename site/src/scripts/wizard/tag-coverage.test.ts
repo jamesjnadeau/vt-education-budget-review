@@ -19,14 +19,24 @@ interface Expected {
   readonly step: StepKey;
   /** `null` is "no box behind this node", for an input, and "not an input", for anything else. */
   readonly slot: string | null;
+  /**
+   * The whole label of every node the key may sit on, anchored at both ends. Written from the engine's
+   * label strings, and so that no two keys that sit side by side in the tree can match each other's node.
+   */
+  readonly label: RegExp;
   readonly hint?: NodeHint;
   /** An op whose node carries no hint although the key's other nodes do (the suspended `Excess spending`). */
   readonly noHintOnOp?: CalcNode['op'];
 }
 
+/** A pattern for exactly this label, with the town name or fiscal year left to the caller's wildcards. */
+const exact = (label: string): RegExp => new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`);
+const FY = 'FY\\d{4}';
+
 /**
  * What each key must carry, written out from the brief's tag table
- * (step / key / slot / hint), with the per-band and per-period keys expanded.
+ * (step / key / slot / hint), with the per-band and per-period keys expanded,
+ * and the label the engine gives the node each key names.
  */
 function expectedTags(): Map<string, Expected> {
   const table = new Map<string, Expected>();
@@ -37,74 +47,211 @@ function expectedTags(): Map<string, Expected> {
 
   // students
   for (const b of BANDS) {
+    const words = BAND_WORDS[b];
     for (const p of PERIODS) {
       // `FY<y> <band>` inputs behind the entered-headcount total, and the inputs behind each band's average.
-      add(`students.adm.${b}.${p}`, { step: 'students', slot: `adm.${b}.${p}` });
-      add(`students.adm_average.${b}.${p}`, { step: 'students', slot: `adm.${b}.${p}` });
+      add(`students.adm.${b}.${p}`, { step: 'students', slot: `adm.${b}.${p}`, label: new RegExp(`^${FY} ${words}$`) });
+      add(`students.adm_average.${b}.${p}`, {
+        step: 'students',
+        slot: `adm.${b}.${p}`,
+        label: new RegExp(`^${FY} average daily membership, ${words}$`),
+      });
     }
-    add(`students.band_mean.${b}`, { step: 'students', slot: null });
-    add(`students.band.${b}`, { step: 'students', slot: null });
+    add(`students.band_mean.${b}`, { step: 'students', slot: null, label: exact(`Long-term membership, ${words}`) });
+    add(`students.band.${b}`, {
+      step: 'students',
+      slot: null,
+      label: exact(`Long-term membership under the statutory averaging rule, ${words}`),
+    });
   }
-  add('students.rule_window', { step: 'students', slot: null, hint: 'rule_check' });
-  add('students.state_placed', { step: 'students', slot: 'state_placed' });
-  add('students.total', { step: 'students', slot: null });
-  add('students.entered', { step: 'students', slot: null });
+  add('students.rule_window', {
+    step: 'students',
+    slot: null,
+    hint: 'rule_check',
+    label: /^(the averaging window|number of school years averaged into long-term membership) \(applied as a rule, contributing no pupils\)$/,
+  });
+  add('students.state_placed', {
+    step: 'students',
+    slot: 'state_placed',
+    label: exact('State-placed students, full-time equivalent, most recent year'),
+  });
+  add('students.total', { step: 'students', slot: null, label: exact('Long-term membership') });
+  add('students.entered', { step: 'students', slot: null, label: exact('Students entered across the averaged years') });
 
   // extra_weight
-  for (const b of BANDS) add(`weights.grade.${b}`, { step: 'extra_weight', slot: null });
-  add('weights.poverty', { step: 'extra_weight', slot: null });
-  add('weights.english', { step: 'extra_weight', slot: null });
-  add('weights.poverty_count', { step: 'extra_weight', slot: null });
-  add('weights.english_count', { step: 'extra_weight', slot: null });
-  for (const p of PERIODS) {
-    add(`weights.poverty_185.${p}`, { step: 'extra_weight', slot: `poverty_185.${p}` });
-    add(`weights.english_learners.${p}`, { step: 'extra_weight', slot: `english_learners.${p}` });
+  for (const b of BANDS) {
+    add(`weights.grade.${b}`, { step: 'extra_weight', slot: null, label: exact(`Additional weighting for ${BAND_WORDS[b]}`) });
   }
-  add('weights.grade_total', { step: 'extra_weight', slot: null });
-  add('weights.demographic_total', { step: 'extra_weight', slot: null });
-  add('weights.all_total', { step: 'extra_weight', slot: null });
+  add('weights.poverty', {
+    step: 'extra_weight',
+    slot: null,
+    label: exact('Additional weighting for pupils at or below 185 percent of the federal poverty level'),
+  });
+  add('weights.english', { step: 'extra_weight', slot: null, label: exact('Additional weighting for English learner pupils') });
+  add('weights.poverty_count', {
+    step: 'extra_weight',
+    slot: null,
+    label: new RegExp(`^Pupils in poverty, average of ${FY} and ${FY}$`),
+  });
+  add('weights.english_count', {
+    step: 'extra_weight',
+    slot: null,
+    label: new RegExp(`^English learner pupils, average of ${FY} and ${FY}$`),
+  });
+  // The later year's box reads as the bare phrase in a year with no earlier-year box, and as `FY<y> ...` otherwise.
+  add('weights.poverty_185.earlier', {
+    step: 'extra_weight',
+    slot: 'poverty_185.earlier',
+    label: new RegExp(`^${FY} pupils in poverty$`),
+  });
+  add('weights.poverty_185.later', {
+    step: 'extra_weight',
+    slot: 'poverty_185.later',
+    label: new RegExp(`^(${FY} pupils in poverty|Pupils whose family is at or below 185 percent of FPL)$`),
+  });
+  add('weights.english_learners.earlier', {
+    step: 'extra_weight',
+    slot: 'english_learners.earlier',
+    label: new RegExp(`^${FY} english learner pupils$`, 'i'),
+  });
+  add('weights.english_learners.later', {
+    step: 'extra_weight',
+    slot: 'english_learners.later',
+    label: new RegExp(`^(${FY} english learner pupils|English learner pupils)$`, 'i'),
+  });
+  add('weights.grade_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from grade weights') });
+  add('weights.demographic_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from demographic weights') });
+  add('weights.all_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from all weights') });
 
   // sparse_small
-  add('sparse.density', { step: 'sparse_small', slot: 'density' });
-  add('sparse.weight', { step: 'sparse_small', slot: null });
-  add('sparse.small_school.enrollment', { step: 'sparse_small', slot: 'small_school_enrollment' });
-  add('sparse.small_school.weight', { step: 'sparse_small', slot: null });
-  add('sparse.before_floor', { step: 'sparse_small', slot: null });
-  add('sparse.prior_year', { step: 'sparse_small', slot: 'prior_year_membership' });
-  add('sparse.floor', { step: 'sparse_small', slot: null });
-  add('sparse.rule_floor', { step: 'sparse_small', slot: null, hint: 'rule_check' });
-  add('sparse.weighted_total', { step: 'sparse_small', slot: null });
+  add('sparse.density', { step: 'sparse_small', slot: 'density', label: exact('Persons per square mile in the district') });
+  add('sparse.weight', { step: 'sparse_small', slot: null, label: exact('Additional weighting for low population density') });
+  add('sparse.small_school.enrollment', {
+    step: 'sparse_small',
+    slot: 'small_school_enrollment',
+    label: /^.+ average two-year enrollment$/,
+  });
+  add('sparse.small_school.weight', {
+    step: 'sparse_small',
+    slot: null,
+    label: /^Additional weighting for (small schools|the small school .+)$/,
+  });
+  add('sparse.before_floor', {
+    step: 'sparse_small',
+    slot: null,
+    label: exact('Weighted long-term membership before the hold harmless floor'),
+  });
+  add('sparse.prior_year', {
+    step: 'sparse_small',
+    slot: 'prior_year_membership',
+    label: exact('Weighted long-term membership in the previous year'),
+  });
+  add('sparse.floor', { step: 'sparse_small', slot: null, label: exact('Hold harmless floor') });
+  add('sparse.rule_floor', {
+    step: 'sparse_small',
+    slot: null,
+    hint: 'rule_check',
+    label: /^whether the hold harmless floor( under § 4010\(e\))? applies( in this fiscal year)? \(applied as a rule, contributing no pupils\)$/,
+  });
+  add('sparse.weighted_total', { step: 'sparse_small', slot: null, label: exact('Weighted long-term membership') });
 
   // spending_town
-  add('spend.spending', { step: 'spending_town', slot: 'spending' });
-  add('spend.per_pupil', { step: 'spending_town', slot: null });
-  add('spend.cla', { step: 'spending_town', slot: 'cla' });
-  add('spend.cla_ratio', { step: 'spending_town', slot: null });
+  add('spend.spending', { step: 'spending_town', slot: 'spending', label: exact('Education spending') });
+  add('spend.per_pupil', { step: 'spending_town', slot: null, label: exact('Per pupil education spending') });
+  add('spend.cla', { step: 'spending_town', slot: 'cla', label: /^.+ common level of appraisal$/ });
+  add('spend.cla_ratio', {
+    step: 'spending_town',
+    slot: null,
+    label: /^.+ common level of appraisal over the statewide adjustment$/,
+  });
 
   // state_figure
-  add('state.average', { step: 'state_figure', slot: 'statewide_average' });
-  add('state.threshold', { step: 'state_figure', slot: null });
-  add('state.capital_reserve', { step: 'state_figure', slot: 'capital_reserve' });
+  add('state.average', {
+    step: 'state_figure',
+    slot: 'statewide_average',
+    label: exact('Statewide average district per pupil education spending, increased by inflation'),
+  });
+  add('state.threshold', { step: 'state_figure', slot: null, label: exact('Excess spending threshold') });
+  add('state.capital_reserve', {
+    step: 'state_figure',
+    slot: 'capital_reserve',
+    label: exact('Capital reserve fund draws more than five years old'),
+  });
   // The 150% product between the capital reserve box and the net adjustment; the brief's table does not name it.
-  add('state.capital_reserve_counted', { step: 'state_figure', slot: null });
-  add('state.bond', { step: 'state_figure', slot: 'bond_exclusion' });
-  add('state.net_adjustment', { step: 'state_figure', slot: null });
-  add('state.per_pupil_adjustment', { step: 'state_figure', slot: null });
-  add('state.compared', { step: 'state_figure', slot: null });
+  add('state.capital_reserve_counted', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Capital reserve amount counted toward excess spending (150%)'),
+  });
+  add('state.bond', {
+    step: 'state_figure',
+    slot: 'bond_exclusion',
+    label: exact('Principal and interest on bonds approved before July 1, 2024'),
+  });
+  add('state.net_adjustment', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Net adjustment to education spending for the excess spending test'),
+  });
+  add('state.per_pupil_adjustment', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Per pupil adjustment for the excess spending test'),
+  });
+  add('state.compared', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Per pupil spending compared to the excess spending threshold'),
+  });
   // The difference clamps at zero; the suspended year's `passthrough` has no hint.
-  add('state.excess', { step: 'state_figure', slot: null, hint: 'clamped_at_0', noHintOnOp: 'passthrough' });
-  add('state.plus_excess', { step: 'state_figure', slot: null });
-  add('state.vs_yield', { step: 'state_figure', slot: null });
-  add('state.adjustment', { step: 'state_figure', slot: null });
-  add('state.equalized', { step: 'state_figure', slot: null });
-  add('state.act84_input', { step: 'state_figure', slot: 'act84_decrease' });
-  add('state.act84_phased', { step: 'state_figure', slot: null });
-  add('state.act84_decrease', { step: 'state_figure', slot: null, hint: 'rounded' });
-  add('state.act84_after', { step: 'state_figure', slot: null });
-  add('state.act84_floor', { step: 'state_figure', slot: null });
+  add('state.excess', {
+    step: 'state_figure',
+    slot: null,
+    hint: 'clamped_at_0',
+    noHintOnOp: 'passthrough',
+    label: exact('Excess spending'),
+  });
+  add('state.plus_excess', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Per pupil education spending plus excess spending'),
+  });
+  add('state.vs_yield', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Spending relative to the property dollar equivalent yield'),
+  });
+  add('state.adjustment', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Education property tax spending adjustment'),
+  });
+  add('state.equalized', { step: 'state_figure', slot: null, label: exact('Equalized homestead education tax rate') });
+  add('state.act84_input', {
+    step: 'state_figure',
+    slot: 'act84_decrease',
+    label: exact('Fiscal year 2025 Act 84 homestead rate decrease'),
+  });
+  add('state.act84_phased', { step: 'state_figure', slot: null, label: exact('Act 84 decrease phased in for this year') });
+  add('state.act84_decrease', {
+    step: 'state_figure',
+    slot: null,
+    hint: 'rounded',
+    label: exact('Act 84 transition decrease to the equalized homestead rate'),
+  });
+  add('state.act84_after', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Equalized homestead rate less the Act 84 decrease'),
+  });
+  add('state.act84_floor', {
+    step: 'state_figure',
+    slot: null,
+    label: exact('Equalized homestead education tax rate after the Act 84 transition'),
+  });
 
   // result
-  add('result.billed', { step: 'result', slot: null });
+  add('result.billed', { step: 'result', slot: null, label: /^.+ homestead education tax rate as billed$/ });
   return table;
 }
 
@@ -211,6 +358,7 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the tree: %s', (
       const got = { step: t.step, slot: t.slot ?? null, hint: t.hint ?? null };
       const wantHint = want.noHintOnOp === n.op ? null : (want.hint ?? null);
       expect(got, `${t.key} on "${n.label}"`).toEqual({ step: want.step, slot: want.slot, hint: wantHint });
+      expect(n.label, `${t.key} is on a node labelled "${n.label}"`).toMatch(want.label);
     }
     expect(problems).toEqual([]);
   });
