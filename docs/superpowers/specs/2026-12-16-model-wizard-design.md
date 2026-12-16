@@ -75,10 +75,12 @@ success tests below are the designer's proposal, not the owner's.
 
 ## Facts about the code today (checked against `origin/main` 6a4ce4a)
 
-- The form has 27 inputs and selects (by id) in 9 fieldsets. The engine island finds them by id
-  (`getElementById`), so grouping them into step panels does not need engine changes.
-- `recompute()` builds the tree with three calls: `computeWeightedMembership`,
-  `perWeightedPupil`, `townRate`. The page keeps handles only to the tree's top nodes.
+- The form has 27 inputs and selects (by id) and 9 fieldsets. 23 of the 27 sit inside fieldsets;
+  `parameter-mode`, `spending`, `cla` and `cla-town` sit in plain `.controls` divs. The engine
+  island finds them by id (`getElementById`), so grouping them into step panels does not need
+  engine changes.
+- `recompute()` builds the tree with `computeWeightedMembership`, an `input()` call for spending,
+  `perWeightedPupil`, and `townRate`. The page keeps handles only to the tree's top nodes.
 - A `CalcNode` has `op`, `label`, `value`, `unit`, `inputs`, `parameters` (with citation),
   `status`, `blockers`, `notes`, `range` (`model/src/types.ts`).
 - Node ids (`n1`, `n2`, …) come from a counter, so they depend on traversal order. They are not
@@ -89,7 +91,9 @@ success tests below are the designer's proposal, not the owner's.
   input 14, mean 4, difference 1. The tree reuses nodes (a node can appear under several
   parents), so the renderer must handle a node shown more than once.
 - Ops the renderer must handle: `input`, `parameter`, `sum`, `difference`, `product`, `quotient`,
-  `weighted_sum`, `mean`, `max` and any others in the `Op` union.
+  `mean`, `max`, `passthrough` (`node.ts`, `tax.ts`) and `screen` (`small-sparse.ts`). `weighted_sum`
+  is in the `Op` union but nothing builds it today. Some nodes are not their plain op (see
+  "Formula renderer: nodes that are not plain arithmetic").
 
 ## Approaches considered
 
@@ -112,8 +116,8 @@ success tests below are the designer's proposal, not the owner's.
 | 3 | Counting some students extra | `econ`, `el`, `econ-prior`, `el-prior` (adjusted year only) | grade weights (law chips), poverty and English-learner products |
 | 4 | Sparse areas and small schools | `density`, `small-school-name`, `small-school-enrollment`, `prior-year-membership` (floor years only) | sparsity weight, small-school weight, weighted membership before and after the floor |
 | 5 | Spending and your town | `spending`, `cla`, `cla-town` | per pupil spending; appraisal ratio over the statewide adjustment |
-| 6 | The State's figure and adjustments | `statewide-avg`, `capital-reserve`, `bond-exclusion`, `act84-decrease` | excess spending threshold, excess spending, spending relative to the yield |
-| 7 | Result | none | the existing result summary, blockers, full "Show the work", share link |
+| 6 | The State's figure and adjustments | `statewide-avg`, `capital-reserve`, `bond-exclusion`, `act84-decrease` | excess spending threshold, excess spending, the spending adjustment (spending relative to the yield, with its floor), the equalized rate, and the Act 84 chain (phased decrease, subtraction, floor) |
+| 7 | Result | none | headline: the billed-rate formula (equalized rate ÷ the statewide adjustment), tagged `result`; then the existing result summary, blockers, full "Show the work", share link |
 
 `state-placed` moves into step 2 because the engine adds it into the long-term membership sum
 (`n26` in the probe tree) with the four grade groups. Laws and sources, "What we assumed", and
@@ -166,8 +170,9 @@ A component plus a small script, with no knowledge of the what-if tool:
   Step bar clicks go back to steps already visited.
 - **Motion.** Forward: the leaving panel gets `fadeOutLeftBig`, the arriving panel gets
   `fadeInRightBig`. Back: the mirror images. Duration `1s` (the owner's pick), set through one CSS
-  variable. The wizard box clips overflow. Under `prefers-reduced-motion: reduce`, use a plain fade
-  (match the pattern at `global.css` near line 1254).
+  variable. The wizard box clips overflow. Under `prefers-reduced-motion: reduce`, swap panels with a
+  short crossfade (about 150 ms). `global.css` has no fade to copy: its only reduced-motion block
+  (near line 1254) just turns off the FAQ arrow transition.
 - **Height.** The wizard fills the space from its top edge to the bottom of the screen, using
   `100dvh` so a phone's browser bars and keyboard are handled, with a minimum height so it never
   collapses. The step bar and Back/Next stay in view; the step's own area scrolls when it is
@@ -185,6 +190,63 @@ A component plus a small script, with no knowledge of the what-if tool:
 The plain, calm look of the current site. Math box: light blue panel; term "lights up" on box
 focus; dashed chips for numbers from the law; green for results. These match the mockup and can be
 tuned during the build.
+
+### Formula renderer: nodes that are not plain arithmetic
+
+(From the builder check; each point verified in the repo.) The rule "terms are the node's inputs"
+is wrong for several nodes, so the renderer needs a display hint carried by the same tagging path:
+
+- Excess spending is a `difference` clamped at 0 (`tax.ts`, `Math.max(0, a - b)`). Hint:
+  `clamped_at_0`. The formula reads "a − b, but never below 0".
+- The Act 84 decrease is a `quotient` rounded to 3 decimal places. Hint: `rounded`.
+- Each grade band is `sum(mean, ruleAsZero)`, and the final total can be
+  `sum(computed, ruleAsZero)` when the floor is off (`membership.ts`). `ruleAsZero` is a
+  `parameter` node worth 0 with no inputs. Hint: `rule_check`. The renderer shows it as a small
+  badge ("rule checked, adds nothing"), not as an addend.
+- `passthrough` and `screen` nodes (suspended excess spending, small-school screens) render as a
+  labeled value with their explanation, not as a formula.
+- A test must show that every rendered formula either reproduces `node.value` from its terms or
+  carries a hint that explains the difference.
+
+### Linking terms to boxes, labels, and blockers
+
+- A second optional tag, a **slot** name (for example `students.k5.later_year`), says which form
+  box feeds an input node. The site holds the map slot → box id. Node ids and labels are not used
+  for this. Some boxes feed several nodes (`enteredHeadcountBothYears` repeats the eight grade
+  boxes; in adjusted mode `econ` and `econ-prior` reach the weight through demographic-count
+  nodes), so one box can light several terms.
+- A blank box that the engine turns into a 0 input (for example a blank capital reserve, which
+  `tax.ts` makes an input worth 0) shows as "none entered (counted as 0)", not as a typed 0.
+- Engine labels are full sentences and stay as they are. A short chip name comes from a `short`
+  name held on the site side, keyed by tag, in plain words per AGENT.md.
+- A blocker that names an input gets a "Go to step N" link, using the slot map.
+
+### The rest of the page's parts
+
+- Notices (`example-warning`, `adjusted-notice`, `blocked-bands`) are pinned above the step bar so
+  they show on every step.
+- `#student-summary` and the two year-total lines stay with the students steps (2 to 4; the
+  builder places them where they read best). Its four nodes (`gradeWeightTotal`,
+  `demographicWeightTotal`, `allWeightsTotal`, `enteredHeadcountBothYears`) are not under the
+  billed-rate tree, so they are tagged explicitly and the tag test walks them too.
+- The tag test runs over a matrix of tree shapes, not one tree: the example set and each real
+  year file; floor on and off; adjusted two-year counts; sparsity by band; small school present
+  and absent; Act 84 present and absent; suspended excess spending; capital reserve and bond
+  adjustments. The tags are optional on the engine side, so trees built by `combine.ts`,
+  `small-sparse.ts` and `scenario.ts` stay valid untagged.
+- The step bar's "done" means "visited", with a small "has blanks" marker. It never blocks.
+- Browser Back leaves the page, as it does today. The step is kept in the URL hash (`#step-3`)
+  with `history.replaceState`, so a step can be linked and a reload returns to it. No history
+  entries are added and values are not kept.
+- A link opens at the Result step only when it carries at least one scenario field besides
+  `mode=`; all steps then count as visited. Links with other params (such as `?su=`) open at
+  step 1, as they do today.
+- The `model_result_viewed` analytics event keeps its trigger (first non-null billed rate). In the
+  wizard that can happen at step 6, before the Result step shows. No new events. The change in
+  meaning is noted in the PR.
+- Step 1's cards only choose which existing controls to show. The three controls (`parameter-mode`,
+  `load-entity`, `load-year`) and their current coupling stay as they are. "FY2026 adjusted" stays
+  an option in the year list and changes the fields in steps 3 and 4.
 
 ## Success tests (the designer's proposal)
 
@@ -208,6 +270,15 @@ tuned during the build.
 - A real-browser walk-through (the DOM has no automated tests): forward, back, jump, narrow width,
   reduce motion, hidden tab mid-slide.
 
+## Open question for the owner
+
+**What do "Use the example" and "Type my own" do to the boxes?** Today the page opens with
+made-up numbers already in the boxes (grade counts 10/100/50/50 and 20/200/100/100, spending
+$3,370,000), and "example" mode also swaps the law's weights for made-up ones. Designer's default
+until answered: "Use the example" = example mode with the made-up counts; "Type my own" = clear
+the made-up counts, so each formula shows "—" with a plain reason until the reader types; "Load a
+district" fills from the district. Asked of the owner in chat.
+
 ## Calls I made (the owner can overrule any of these)
 
 - Seven steps, not five (the real form has more fields). The step list above is mine.
@@ -219,9 +290,12 @@ tuned during the build.
   package, it is `npm install animate.css` and the license text must ship with it.
 - 2000px slide distance, to match `…Big`. The wizard box clips it.
 - Step-bar clicks go back only. Next is never blocked.
-- A shared link opens at the Result step.
+- A shared link opens at the Result step when it carries scenario fields (exact rule above).
 - The wizard shell is generic so Combine districts can reuse it; no combiner changes now.
 - No automated DOM tests added (the repo has no DOM test environment); logic goes in pure modules.
+- The builder-check settlements above (step ownership of the rate nodes, display hints, slot tag,
+  short chip names, notices pinned, "done" means visited, hash for the step, when a link opens at
+  Result, analytics unchanged, 150 ms reduced-motion crossfade, step 1 keeps the existing controls).
 
 ## What's left to the builder
 
