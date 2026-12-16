@@ -293,6 +293,108 @@ describe('the step panels on the model page', () => {
   });
 });
 
+describe('the text above and below the wizard folds away', () => {
+  const page = readFileSync(PAGE, 'utf8');
+
+  /** Every `<details class="notice-more">` in the page (they never nest): its opening tag, its text, and where it sits. */
+  const folds = [...page.matchAll(/<details\b([^>]*)>([\s\S]*?)<\/details>/g)].map((m) => ({
+    attrs: m[1] ?? '',
+    body: m[2] ?? '',
+    start: m.index ?? -1,
+    end: (m.index ?? -1) + m[0].length,
+  }));
+  /** The fold that holds `needle`; fails the test if none does. */
+  function foldWith(needle: string) {
+    const found = folds.filter((f) => f.body.includes(needle));
+    expect(found, needle).toHaveLength(1);
+    return found[0]!;
+  }
+  const wizardEnd = page.indexOf('data-wizard-next');
+
+  it('has six folds: the lede, the two notices, and the three sections below the wizard', () => {
+    expect(folds).toHaveLength(6);
+  });
+
+  it('closes every fold by default, on every screen size', () => {
+    for (const f of folds) {
+      expect(f.attrs).toMatch(/\bclass="notice-more"/);
+      expect(f.attrs).not.toMatch(/\bopen\b/);
+    }
+  });
+
+  it('puts the lede inside a fold named "About this tool"', () => {
+    const f = foldWith('class="lede"');
+    expect(f.body).toMatch(/<summary>About this tool<\/summary>/);
+    expect(f.body).toContain('Combine districts');
+    expect(f.end).toBeLessThan(page.indexOf('data-wizard-bar'));
+  });
+
+  it("keeps each notice's headline outside its fold, ahead of it, with the paragraph inside", () => {
+    for (const [id, headline] of [
+      ['adjusted-notice', 'This is not the rate the State set'],
+      ['example-warning', "These are not Vermont's real pupil weights"],
+    ] as const) {
+      const notice = page.indexOf(`id="${id}"`);
+      const head = page.indexOf(`<strong>${headline}</strong>`, notice);
+      expect(head, id).toBeGreaterThan(notice);
+      const f = folds.find((x) => x.start > notice);
+      expect(f, id).toBeDefined();
+      expect(head, `${id} headline sits before its fold`).toBeLessThan(f!.start);
+      expect(f!.body, id).toMatch(/<summary>show more information<\/summary>\s*<p>/);
+      expect(f!.body, id).not.toContain('<strong>');
+      // Nothing else sits between the headline and the fold.
+      expect(page.slice(head + `<strong>${headline}</strong>`.length, f!.start).trim(), id).toBe('');
+    }
+  });
+
+  it('keeps the blocked-bands notice as it was, outside any fold', () => {
+    const at = page.indexOf('id="blocked-bands"');
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(folds.some((f) => f.start < at && at < f.end)).toBe(false);
+  });
+
+  it('holds the JS-filled sources and assumptions lists inside closed folds below the wizard', () => {
+    for (const id of ['citations', 'assumptions']) {
+      const f = foldWith(`id="${id}"`);
+      expect(f.attrs, id).not.toMatch(/\bopen\b/);
+      expect(f.start, id).toBeGreaterThan(wizardEnd);
+    }
+    expect(foldWith('id="assumptions"').body).toContain('The guesses this what-if starts with');
+  });
+
+  it('keeps the three headings after the wizard, outside every fold, each followed by its own fold', () => {
+    const sections = [
+      ['Laws and sources used', 'id="citations"'],
+      ['What we assumed', 'id="assumptions"'],
+      ['What this tool will not do', 'It does not rank what-ifs'],
+    ] as const;
+    for (const [heading, inside] of sections) {
+      const h = page.indexOf(`<h2>${heading}</h2>`);
+      expect(h, heading).toBeGreaterThan(wizardEnd);
+      expect(folds.some((f) => f.start < h && h < f.end), `${heading} is not folded`).toBe(false);
+      const f = foldWith(inside);
+      expect(f.start, heading).toBeGreaterThan(h);
+      expect(page.slice(h + `<h2>${heading}</h2>`.length, f.start).trim(), `${heading} leads straight into its fold`).toBe('');
+      expect(f.body, heading).toMatch(/<summary>[^<]+<\/summary>/);
+    }
+    // Both paragraphs of "will not do" sit in the one fold.
+    expect(foldWith('It does not rank what-ifs').body).toContain('Some things are left out on purpose');
+  });
+
+  it('opens every fold for print and puts each back after, in one handler', () => {
+    expect(page).toMatch(/addEventListener\('beforeprint'/);
+    expect(page).toMatch(/addEventListener\('afterprint'/);
+    expect(page).toContain('main details.notice-more');
+  });
+
+  it('sizes the fold summaries for a thumb, in wizard.css and only under the page wrapper', () => {
+    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    expect(css).toMatch(/\.model-page \.notice-more > summary \{[^}]*min-height: 44px/);
+    const global = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'global.css'), 'utf8');
+    expect(global).not.toContain('model-page');
+  });
+});
+
 describe('the wizard box size', () => {
   const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
 

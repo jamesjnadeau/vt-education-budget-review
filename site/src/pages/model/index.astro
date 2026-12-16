@@ -32,35 +32,46 @@ const result = step('result');
   title="What-if tool | Vermont School Budgets"
   description="Try out what merging or closing schools would do to school spending and home tax rates, with every step of the math shown and sourced."
 >
+  <div class="model-page">
   <h1>What-if tool</h1>
-  <p class="lede">
-    See every step of the math behind a district's student count and tax rate, with a source for
-    each one. Change a number and watch every step change with it. To pool two or more districts
-    and compare each town's rate, use <a href={`${base}/combiner/`}>Combine districts</a>.
-  </p>
+  <!-- The text above and below the wizard is folded away, so the wizard starts high on a phone. -->
+  <details class="notice-more">
+    <summary>About this tool</summary>
+    <p class="lede">
+      See every step of the math behind a district's student count and tax rate, with a source for
+      each one. Change a number and watch every step change with it. To pool two or more districts
+      and compare each town's rate, use <a href={`${base}/combiner/`}>Combine districts</a>.
+    </p>
+  </details>
 
   <!-- These notices sit outside the steps, so they show on every step. -->
   <div class="wizard-notices">
     <div id="adjusted-notice" class="notice" hidden>
       <strong>This is not the rate the State set</strong>
-      <p>
-        This works out FY2026 the way the law says: the count of students from families with low
-        incomes, and the count of students learning English, are each the average of two years.
-        The State used only one year. Put the counts for both years in the boxes on the
-        “{weights.bar}” step. To see what this may mean for every town, read{' '}
-        <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/ltwadm-error/`}>the FY2026 count mistake</a>.
-      </p>
+      <details class="notice-more">
+        <summary>show more information</summary>
+        <p>
+          This works out FY2026 the way the law says: the count of students from families with low
+          incomes, and the count of students learning English, are each the average of two years.
+          The State used only one year. Put the counts for both years in the boxes on the
+          “{weights.bar}” step. To see what this may mean for every town, read{' '}
+          <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/ltwadm-error/`}>the FY2026 count mistake</a>.
+        </p>
+      </details>
     </div>
 
     <div id="example-warning" class="notice" hidden>
       <strong>These are not Vermont's real pupil weights</strong>
-      <p>
-        The numbers in this mode are made-up round numbers, like a high-school weight of exactly 2
-        or a low-income weight of exactly 0.5. They are picked so you can check the math by hand.
-        They show how the math works, not what the real answer is. Every number below is labeled
-        "SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law." If you copy a number
-        out of this mode, the label says what it is.
-      </p>
+      <details class="notice-more">
+        <summary>show more information</summary>
+        <p>
+          The numbers in this mode are made-up round numbers, like a high-school weight of exactly 2
+          or a low-income weight of exactly 0.5. They are picked so you can check the math by hand.
+          They show how the math works, not what the real answer is. Every number below is labeled
+          "SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law." If you copy a number
+          out of this mode, the label says what it is.
+        </p>
+      </details>
     </div>
 
     <p id="blocked-bands" class="notice" hidden></p>
@@ -492,28 +503,38 @@ const result = step('result');
   </div>
 
   <h2>Laws and sources used</h2>
-  <div id="citations"></div>
+  <details class="notice-more">
+    <summary>Show the laws and sources</summary>
+    <div id="citations"></div>
+  </details>
 
   <h2>What we assumed</h2>
-  <p>
-    The guesses this what-if starts with, and why each one starts where it does. You can change
-    every one. When schools combine, the tool assumes <em>no</em> cuts by default. Any cut you
-    see is one you chose.
-  </p>
-  <div id="assumptions"></div>
+  <details class="notice-more">
+    <summary>Show what we assumed</summary>
+    <p>
+      The guesses this what-if starts with, and why each one starts where it does. You can change
+      every one. When schools combine, the tool assumes <em>no</em> cuts by default. Any cut you
+      see is one you chose.
+    </p>
+    <div id="assumptions"></div>
+  </details>
 
   <h2>What this tool will not do</h2>
-  <p>
-    It does not rank what-ifs, score them, or call any result a "saving." Changes are shown as
-    plus-or-minus numbers, both ways. You can set busing costs to go up as well as down, because
-    combining schools often makes bus routes longer. A tool that only let that number go down
-    would build in an answer.
-  </p>
-  <p>
-    Some things are left out on purpose and are not part of the math: one-time moving costs,
-    building aid, old-debt perks, and exact bus-route planning. If a job is assumed to be combined
-    but no salary is given, the tool reports the effect as unknown. It does not report zero.
-  </p>
+  <details class="notice-more">
+    <summary>Show what this tool leaves out</summary>
+    <p>
+      It does not rank what-ifs, score them, or call any result a "saving." Changes are shown as
+      plus-or-minus numbers, both ways. You can set busing costs to go up as well as down, because
+      combining schools often makes bus routes longer. A tool that only let that number go down
+      would build in an answer.
+    </p>
+    <p>
+      Some things are left out on purpose and are not part of the math: one-time moving costs,
+      building aid, old-debt perks, and exact bus-route planning. If a job is assumed to be combined
+      but no salary is given, the tool reports the effect as unknown. It does not report zero.
+    </p>
+  </details>
+  </div>
 </Base>
 
 <script define:vars={{ liveParameters, resolvedAdmData, combinerData, aoeCountsData }}>
@@ -521,6 +542,21 @@ const result = step('result');
   window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
   window.__VT_COMBINER__ = JSON.parse(combinerData);
   window.__VT_AOE_COUNTS__ = JSON.parse(aoeCountsData);
+</script>
+
+<script is:inline>
+  // Folded text prints closed, so open every fold for print and put each one back after.
+  (() => {
+    let before = [];
+    window.addEventListener('beforeprint', () => {
+      before = [...document.querySelectorAll('main details.notice-more')].map((d) => [d, d.open]);
+      for (const [d] of before) d.open = true;
+    });
+    window.addEventListener('afterprint', () => {
+      for (const [d, wasOpen] of before) d.open = wasOpen;
+      before = [];
+    });
+  })();
 </script>
 
 <script>

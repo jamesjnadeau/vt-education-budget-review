@@ -619,3 +619,19 @@
     break-inside: avoid-page;
   }
 }
+
+/* ---- Folded text above and below the wizard (the /model/ page only) ---- */
+/* The text around the wizard is folded under the site's .notice-more details,
+   so on a phone the wizard starts high on the screen. The colours stay as
+   .notice-more has them; this only makes each summary a thumb-sized target.
+   The focus ring comes from global.css (summary:focus-visible). */
+.model-page .notice-more > summary {
+  display: list-item;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  line-height: 1.5;
+}
+.model-page .notice-more > .lede {
+  margin-top: 0;
+}
