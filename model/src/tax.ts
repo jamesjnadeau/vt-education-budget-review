@@ -72,6 +72,8 @@ export interface TownRateResult {
   /** The Act 84 decrease, per $100 of equalized value; null when the year has no transition. */
   readonly transitionDecrease: CalcNode | null;
   readonly billedRate: CalcNode;
+  /** The town's CLA divided by the statewide adjustment: the divisor inside `billedRate`. */
+  readonly claDivisor: CalcNode;
 }
 
 /**
@@ -337,6 +339,15 @@ export function billedHomesteadRate(
   equalizedRate: CalcNode,
   town: TownTaxInput,
 ): CalcNode {
+  return billedHomesteadRateParts(ctx, equalizedRate, town).billed;
+}
+
+/** `billedHomesteadRate` plus the CLA divisor it divides by, so a caller can show or reuse that node. */
+function billedHomesteadRateParts(
+  ctx: EngineContext,
+  equalizedRate: CalcNode,
+  town: TownTaxInput,
+): { billed: CalcNode; divisor: CalcNode } {
   const cla = tag(
     ctx,
     input(ctx, `${town.town} common level of appraisal`, town.cla, 'ratio', {
@@ -356,11 +367,14 @@ export function billedHomesteadRate(
     quotient(ctx, `${town.town} common level of appraisal over the statewide adjustment`, cla, statewide, 'ratio'),
     spendingNode('spend.cla_ratio'),
   );
-  return tag(
-    ctx,
-    quotient(ctx, `${town.town} homestead education tax rate as billed`, equalizedRate, divisor, 'rate_per_100'),
-    { step: 'result', key: 'result.billed' },
-  );
+  return {
+    billed: tag(
+      ctx,
+      quotient(ctx, `${town.town} homestead education tax rate as billed`, equalizedRate, divisor, 'rate_per_100'),
+      { step: 'result', key: 'result.billed' },
+    ),
+    divisor,
+  };
 }
 
 /**
@@ -473,12 +487,14 @@ export function townRate(
   const beforeTransition = equalizedHomesteadRate(ctx, adjustment);
   const transitioned = transitionRate(ctx, beforeTransition, transition);
   const equalizedRate = transitioned?.rate ?? beforeTransition;
+  const { billed, divisor } = billedHomesteadRateParts(ctx, equalizedRate, town);
   return {
     town: town.town,
     spendingAdjustment: adjustment,
     equalizedRate,
     transitionDecrease: transitioned?.decrease ?? null,
-    billedRate: billedHomesteadRate(ctx, equalizedRate, town),
+    billedRate: billed,
+    claDivisor: divisor,
   };
 }
 

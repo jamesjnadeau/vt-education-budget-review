@@ -114,6 +114,12 @@ export interface MembershipInput {
 
 export interface MembershipResult {
   readonly longTermMembership: CalcNode;
+  /** The prekindergarten band's long-term membership: the node its weight increment is built on. */
+  readonly prekindergartenMembership: CalcNode;
+  /** The poverty count its weight is applied to (two-year average when counts are per year, else the single input). */
+  readonly povertyCount: CalcNode;
+  /** The English learner count its weight is applied to (same choice as `povertyCount`). */
+  readonly englishLearnerCount: CalcNode;
   /** Each statutory weight, expressed as the pupils it adds. */
   readonly increments: readonly CalcNode[];
   /** The four § 4010(d)(1) grade-band increments: prek, K-5, 6-8, 9-12. */
@@ -293,6 +299,8 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   );
 
   // --- Weights, § 4010(d). Every one is an ADDITIONAL amount. --------------
+  const prekindergartenMembership = bandMemberships.get('prekindergarten');
+  if (!prekindergartenMembership) throw new Error('The prekindergarten band has no long-term membership node.');
   // Grade-band weights, § 4010(d)(1), kept as their own group so the site can
   // show grade weighting apart from the demographic and district weights.
   const gradeWeightIncrements: CalcNode[] = [];
@@ -324,21 +332,23 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
       )
     : null;
 
+  const povertyCount =
+    counts?.poverty ??
+    tag(
+      ctx,
+      input(ctx, 'Pupils whose family is at or below 185 percent of FPL', data.poverty_185_fpl, 'pupils', {
+        source: data.source,
+        estimate: data.estimates?.poverty_185_fpl,
+      }),
+      { step: 'extra_weight', key: 'weights.poverty_185.later', slot: 'poverty_185.later' },
+    );
   demographicWeightIncrements.push(
     tag(
       ctx,
       applyWeight(
         ctx,
         'Additional weighting for pupils at or below 185 percent of the federal poverty level',
-        counts?.poverty ??
-          tag(
-            ctx,
-            input(ctx, 'Pupils whose family is at or below 185 percent of FPL', data.poverty_185_fpl, 'pupils', {
-              source: data.source,
-              estimate: data.estimates?.poverty_185_fpl,
-            }),
-            { step: 'extra_weight', key: 'weights.poverty_185.later', slot: 'poverty_185.later' },
-          ),
+        povertyCount,
         'weights.poverty_185_fpl',
         'pupils',
       ),
@@ -346,21 +356,23 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
     ),
   );
 
+  const englishLearnerCount =
+    counts?.englishLearners ??
+    tag(
+      ctx,
+      input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
+        source: data.source,
+        estimate: data.estimates?.english_learners,
+      }),
+      { step: 'extra_weight', key: 'weights.english_learners.later', slot: 'english_learners.later' },
+    );
   demographicWeightIncrements.push(
     tag(
       ctx,
       applyWeight(
         ctx,
         'Additional weighting for English learner pupils',
-        counts?.englishLearners ??
-          tag(
-            ctx,
-            input(ctx, 'English learner pupils', data.english_learners, 'pupils', {
-              source: data.source,
-              estimate: data.estimates?.english_learners,
-            }),
-            { step: 'extra_weight', key: 'weights.english_learners.later', slot: 'english_learners.later' },
-          ),
+        englishLearnerCount,
         'weights.english_learner',
         'pupils',
       ),
@@ -507,6 +519,9 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
 
   return {
     longTermMembership,
+    prekindergartenMembership,
+    povertyCount,
+    englishLearnerCount,
     increments,
     gradeWeightIncrements,
     demographicWeightIncrements,

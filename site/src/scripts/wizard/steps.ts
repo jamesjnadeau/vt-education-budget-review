@@ -122,6 +122,9 @@ export const BOX_FOR_SLOT: Record<Slot, string> = {
   capital_reserve: 'capital-reserve',
   bond_exclusion: 'bond-exclusion',
   act84_decrease: 'act84-decrease',
+  fy2025_spending: 'fy2025-spending',
+  statewide_rate: 'foundation-rate',
+  supplemental_yield: 'foundation-yield',
 };
 
 /**

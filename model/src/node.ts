@@ -692,6 +692,24 @@ export function greaterOf(
   });
 }
 
+export function lesserOf(
+  ctx: EngineContext,
+  label: string,
+  a: CalcNode,
+  b: CalcNode,
+  unit: Unit,
+): CalcNode {
+  return make(ctx, {
+    op: 'min',
+    label,
+    unit,
+    inputs: [a, b],
+    compute: ([x, y]) => Math.min(x as number, y as number),
+    explain: (value, ops) =>
+      `${label} is ${formatValue(value, unit)}, the lesser of ${describe(ops[0], unit)} and ${describe(ops[1], unit)}.`,
+  });
+}
+
 // --------------------------------------------------------------------------
 // Explanation helpers
 // --------------------------------------------------------------------------

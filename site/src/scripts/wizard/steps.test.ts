@@ -59,7 +59,7 @@ const everyTag = matrix.flatMap((s) => [...s.ctx.tags.values()]);
 
 describe('the wizard steps', () => {
   it('has seven steps: start, then the six tagged steps in order', () => {
-    expect(WIZARD_STEPS.map((s) => s.id)).toEqual(['start', ...STEP_KEYS]);
+    expect(WIZARD_STEPS.map((s) => s.id)).toEqual(['start', ...STEP_KEYS.filter((k) => k !== 'compare')]);
     for (const s of WIZARD_STEPS) {
       expect(s.title, s.id).not.toBe('');
       expect(s.bar, s.id).not.toBe('');
@@ -126,11 +126,16 @@ describe('the wizard steps', () => {
 
   it('maps every slot the engine records to one form box, and no other slot', () => {
     const ids = new Set(formIds());
-    const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
-    expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
-    for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
+    // The three compare-card slots have no tagged node yet (Task 5) and their boxes sit
+    // outside the form (Task 7), so they are checked apart from the form-box slots.
+    const cardSlots = { fy2025_spending: 'fy2025-spending', statewide_rate: 'foundation-rate', supplemental_yield: 'foundation-yield' };
+    const { fy2025_spending, statewide_rate, supplemental_yield, ...formSlots } = BOX_FOR_SLOT;
+    expect({ fy2025_spending, statewide_rate, supplemental_yield }).toEqual(cardSlots);
+    const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot && !(t.slot in cardSlots) ? [t.slot] : [])));
+    expect(Object.keys(formSlots).sort()).toEqual([...slotsSeen].sort());
+    for (const [slot, box] of Object.entries(formSlots)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
     // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
-    expect(BOX_FOR_SLOT).toEqual({
+    expect(formSlots).toEqual({
       'adm.prek.earlier': 'prek-1',
       'adm.k5.earlier': 'k5-1',
       'adm.g68.earlier': 'g68-1',
