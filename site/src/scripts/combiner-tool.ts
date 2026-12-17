@@ -473,13 +473,23 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       announce(resultStatus(plan, null));
       return;
     }
-    if (plan.kind === 'blocked' || plan.kind === 'input') {
-      result.append(notice(plan.message, plan.items, true));
+    if (plan.kind === 'input') {
+      result.append(
+        notice(
+          plan.message,
+          plan.items.map((item) => item.text),
+          true,
+        ),
+      );
       announce(resultStatus(plan, null));
       return;
     }
     const outcome = runCombiner(params, plan.members, plan.options);
     announce(resultStatus(plan, outcome));
+    if (plan.leftOut.length > 0) {
+      const names = plan.leftOut.map((l) => l.name).join(', ');
+      result.append(el('p', 'combiner-message', `Left out: ${names}. The State has not published all their student counts.`));
+    }
     renderSummary(outcome, result);
     renderTowns(outcome, result);
     renderRegister(outcome, result);
