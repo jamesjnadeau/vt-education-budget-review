@@ -40,10 +40,12 @@ export interface WizardOptions {
    */
   start?: number;
   /**
-   * Asked on every forward move (Next, a click on a later bar step, `go` to a later step) with the
-   * 0-based step being left. False keeps the wizard where it is: nothing slides, nothing is marked
-   * visited, and the shell says nothing (the page owns any message). Back and a click on an earlier
-   * step are never asked. Without it, every move is allowed.
+   * Asked on every forward move (Next, a click on a later bar step, `go` to a later step). A move
+   * from step `cur` to step `index` needs `canLeave(k)` true for every step `k` from `cur` up to
+   * but not including `index`, asked in order and stopping at the first false (so a jump over
+   * several steps cannot pass a closed gate). False keeps the wizard where it is: nothing slides,
+   * nothing is marked visited, and the shell says nothing (the page owns any message). Back and a
+   * click on an earlier step are never asked. Without it, every move is allowed.
    */
   canLeave?: (from: number) => boolean;
 }
@@ -176,7 +178,9 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     if (slide) finish();
     if (index === cur) return;
     const forward = index > cur;
-    if (forward && opts.canLeave && !opts.canLeave(cur)) return;
+    if (forward && opts.canLeave) {
+      for (let k = cur; k < index; k++) if (!opts.canLeave(k)) return;
+    }
     const from = panels[cur]!;
     const dest = panels[index]!;
     visited.add(index);

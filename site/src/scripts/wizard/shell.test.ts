@@ -452,3 +452,50 @@ describe('the wizard shell: canLeave', () => {
     expect(b.wizard.current()).toBe(1);
   });
 });
+
+describe('the wizard shell: canLeave on a jump over several steps', () => {
+  it('refuses a jump from step 1 to a later visited step when the gate at step 2 is closed, and stops asking there', () => {
+    const asked: number[] = [];
+    const b = mount({
+      start: 5,
+      canLeave: (k) => (asked.push(k), k !== 1),
+    });
+    barButtons(b)[0]!.click(); // back to step 1: never asked
+    settle();
+    expect(b.wizard.current()).toBe(0);
+    expect(asked).toEqual([]);
+    barButtons(b)[3]!.click(); // visited, but step 2's gate is closed
+    settle();
+    expect(b.wizard.current()).toBe(0);
+    expect(onScreen(b)).toEqual([0]);
+    expect(asked).toEqual([0, 1]); // stopped at the first false: steps 3 and on were not asked
+    b.wizard.go(5);
+    settle();
+    expect(b.wizard.current()).toBe(0);
+  });
+
+  it('allows that jump when every gate in the range is open, asking each step it passes', () => {
+    const asked: number[] = [];
+    const b = mount({ start: 5, canLeave: (k) => (asked.push(k), k < 3) });
+    barButtons(b)[0]!.click();
+    settle();
+    barButtons(b)[3]!.click(); // steps 1, 2 and 3 must say yes; the gate at step 4 is not asked
+    settle();
+    expect(asked).toEqual([0, 1, 2]);
+    expect(b.wizard.current()).toBe(3);
+    expect(onScreen(b)).toEqual([3]);
+    b.wizard.go(5); // step 4's gate is closed
+    settle();
+    expect(b.wizard.current()).toBe(3);
+  });
+
+  it('allows one Next from step 1 when canLeave(0) is true, even if canLeave(1) is false', () => {
+    const b = mount({ canLeave: (k) => k === 0 });
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+});
