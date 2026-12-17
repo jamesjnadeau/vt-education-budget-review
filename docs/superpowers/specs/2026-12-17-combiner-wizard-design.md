@@ -1,6 +1,6 @@
 # Combine districts as a step-by-step wizard — design
 
-Status: **draft, 2026-12-17 (revised the same day: the owner chose approach B). Not approved. Nothing is built.**
+Status: **draft, 2026-12-17 (revised the same day: the owner chose approach B, then asked for a town picker on all three pages). Not approved. Nothing is built.**
 Page: `/combiner/` (`site/src/pages/combiner/index.astro`, driven by `site/src/scripts/combiner-tool.ts`).
 Branch: `feat/combiner-wizard`, cut from `origin/main` `cbbeb3b`. Builds on the what-if wizard
 (`docs/superpowers/specs/2026-12-16-model-wizard-design.md`, PR #137) and the foundation card
@@ -35,6 +35,19 @@ tests below are the designer's proposal.
 6. Build **approach B**: the wizard with a formula strip beside each step's boxes, drawn from the
    engine's tagged nodes, as on `/model/`. (The owner first said A, with B later. After I reported
    that B is cheaper than I had said, the owner chose B now.)
+7. **A town picker, on all three pages.** Being able to select and view several towns is wanted on
+   the combiner and on `/model/` and `/model/foundation/`. The owner picked option A for what
+   "view" means: a rate table with a row per ticked town, and each formula strip shows one town at a
+   time through a tab per ticked town (not side-by-side columns). See "Multi-town view (shared)".
+
+## Phases
+
+- **Phase 1: the combiner wizard** (steps, strips, step 9) **and the shared town picker and
+  per-town view**, built first on the combiner, where several towns already exist.
+- **Phase 2: adopt the picker on `/model/` and `/model/foundation/`.** Its own branch and PR.
+  Phase 1 leaves both pages unchanged; phase 2 changes them only by what "Multi-town view" says.
+
+The plan the next skill writes has these two phases, each cut into tasks that can merge alone.
 
 ## Goals
 
@@ -53,7 +66,7 @@ tests below are the designer's proposal.
 ## Non-goals
 
 - Any engine value, parameter, weight, citation or sign-off change.
-- Years other than FY2026 (the year picker keeps its present rule).
+- Years other than FY2026 on the combiner (the year picker keeps its present rule).
 - New data sources, saved accounts, or new estimates.
 - Making the foundation numbers more accurate than the card's "Left out of these numbers" list says.
 
@@ -177,9 +190,10 @@ Calls I made (the owner can change them):
   district's student count beside its name and a pooled total line, so a reader sees where the sums
   come from (my call, small). The pooled spending is a real sum node over the members (up to 16); its
   row shows the members' terms in a fold: "sum of 3 districts" opens to the three terms.
-- **Per-town rows.** The tax rows (steps 6 to 8) repeat per town, each with its own CLA. A strip
-  shows one town at a time, with a "Show the math for: [town]" select that defaults to the first town
-  (my call; the Result table above already lists every town).
+- **Per-town rows.** The steps whose math depends on a town (`spending_town`, `state_figure`,
+  `result`, `compare`) repeat per town, each with its own CLA. Those strips show one town at a time,
+  with a tab per ticked town (a select instead of tabs above five ticked towns; my call). Steps
+  3 to 5 are district-wide and have no tabs. The town picker below says which towns are ticked.
 - **Tags to add** (values, ids, labels, explanations and statuses must not change): the member and
   pooled spending nodes and the consolidation factor (step `spending_town`), and the pooled
   small-school sums (`sparse_small`). Existing tests (`combine.test.ts`, goldens) pass unchanged,
@@ -208,6 +222,45 @@ Calls I made (the owner can change them):
   already flags the inline JSON cost on `/model/` (+50 KB) and `/combiner/` (+38.9 KB). The builder
   inlines only the quarters the step needs.
 
+### Multi-town view (shared by all three pages)
+
+One small module pair, built in phase 1 and reused in phase 2: a **picker** (which towns are
+ticked) and a **per-town view** (the rate table and the strips' tabs). Pure state in
+`wizard/town-picker.ts` (tested without a DOM); the markup and wiring are shared.
+
+- **Picker.** A checklist of towns, each with its CLA, with "all" and "none". Every town that can be
+  worked out starts ticked (my call). A town with no published CLA is listed, unticked, with the
+  reason in one sentence. At least one town stays ticked.
+- **Rate table.** One row per ticked town: the town, its CLA, the billed rate, and the signed
+  difference where a comparison exists (combiner: pooled vs each member; `/model/`: today vs new
+  formula on the compare step). On the combiner this is today's Result table, so it keeps its content.
+- **Strip tabs.** One tab per ticked town on the four town-dependent steps; the first ticked town
+  is open. Typing in a box updates every town's numbers.
+- **On the combiner (phase 1).** The towns are the picked districts' towns. With a big group
+  (the biggest study group has 16 districts) the picker can list dozens of towns; it sits under a
+  fold ("Which towns do you want to see?"), and the table lists the ticked ones.
+- **On `/model/` and `/model/foundation/` (phase 2).** Where it shows: on the Spending step, in
+  place of the hidden `cla-town` dropdown. Facts: 60 of the 131 districts have two or more towns
+  (71 have one; the most is 11), computed from the page's data. Today a loaded district with
+  several towns asks the reader to "Pick your town" and copies that one town's CLA into the single
+  `cla` box. With the picker:
+  - A district with one town works as today; the picker is hidden.
+  - A district with several towns shows the picker. With one town ticked, the `cla` box fills as it
+    does today. With several ticked, the `cla` box reads "each town's own value" and is read-only;
+    the table shows each town's CLA. (My call. A reader who wants a CLA of their own unticks all
+    but one town and types in the box, as now.)
+  - "Type my own" and example mode have no towns: no picker, the single `cla` box, no change.
+  - The engine already works out a rate per town (`townRate` takes the town's CLA divisor), and the
+    foundation builder takes one divisor and one rate, so phase 2 runs the tax chain and the
+    foundation builder once per ticked town on the district's own membership and spending, as the
+    combiner does for its pooled district.
+  - The Result step gains the rate table. The compare step (foundation) gains the per-town table
+    that step 9 has on the combiner, with **today's rate for real** (a loaded district has all its
+    inputs), not "if combined".
+  - The share link gains one `towns` field (the ticked slugs). A link without it opens as it does
+    today. Unknown slugs are ignored with a note, as unknown districts are on the combiner.
+  - `district-reset.ts` and the Start cards clear the picker with the rest of the district parts.
+
 ### Wiring
 
 - Opening step on load: a valid `#step-N` wins. A link carrying only the year opens at Start. A
@@ -230,7 +283,12 @@ Calls I made (the owner can change them):
   back to its step.
 - Opening a group with left-out districts shows, on Check, the count left out and a reason for each.
 - With the same inputs, the Result step's per-town rates equal today's page's (compare by test).
-- The built `/model/` and `/model/foundation/` pages are unchanged.
+- After phase 1, the built `/model/` and `/model/foundation/` pages are unchanged. After phase 2,
+  they differ only by the picker and the per-town rows, and a link with no `towns` field gives the
+  same numbers as before for the same inputs (compare by test, on a one-town district and on a
+  several-town district with one town ticked).
+- On a district with several towns, ticking every town gives the same rate for each town as ticking
+  that town alone.
 - With the tags added, every `runCombiner` value, label and status equals what it was before, for the
   same inputs (compare by test), and each formula row's result equals its node's value.
 
