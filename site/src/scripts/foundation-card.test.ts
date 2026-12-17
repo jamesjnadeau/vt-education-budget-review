@@ -600,6 +600,23 @@ describe('cardModel: the real, signed file', () => {
       expect(cardModel(build({ foundationSet: real, series }), year, NOTHING_BLANK).blocked, String(year)).toBe('none');
     }
   });
+
+  it('says what is missing in plain words when the student counts are blank, never the contingency text', () => {
+    const { series } = realOrExampleSeries();
+    const real = loadParameterFile(FOUNDATION_FILE);
+    const gradeBoxes = ['prek-1', 'prek-2', 'k5-1', 'k5-2', 'g68-1', 'g68-2', 'g912-1', 'g912-2'];
+    for (const blank of [NOTHING_BLANK, new Set(gradeBoxes)]) {
+      for (const year of FOUNDATION_YEARS) {
+        const model = cardModel(build({ foundationSet: real, series, ltm: null }), year, blank);
+        for (const l of model.lines) {
+          expect(l.needs ?? '', `${l.id} ${year}`).not.toMatch(/legislation|enacted|contingent|source document|published/i);
+        }
+        const limit = line(model, 'limit');
+        expect(limit.text, String(year)).toBe('—');
+        expect(limit.needs, String(year)).not.toBeNull();
+      }
+    }
+  });
 });
 
 describe('cardModel: the math box note', () => {

@@ -121,6 +121,8 @@ const MATH_NOTE_NO_SERIES = 'The math shows up here once the price series is bac
  * A blank one is named in plain words under every line built on the payment.
  */
 const STUDENT_COUNT_BOXES: readonly string[] = ['prek-1', 'prek-2', 'econ', 'econ-prior', 'el', 'el-prior'];
+/** The grade-count boxes that make up long-term membership, under the limit line. */
+const MEMBERSHIP_BOXES: readonly string[] = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
 
 /**
  * Plain words for the engine's own "why there is no number" texts. The engine's
@@ -132,7 +134,8 @@ function plainNeed(detail: string): string {
   if (/^Long-term membership was not published/i.test(detail)) return STUDENTS_NEEDS;
   if (/non-finite result|division by zero/i.test(detail)) return ONE_STUDENT_NEEDS;
   if (/was not published/i.test(detail)) return EARLIER_STEP_NEEDS;
-  return detail;
+  // Any other engine sentence (a contingency, a rule number) is not for a reader: ask for the blank boxes instead.
+  return EARLIER_STEP_NEEDS;
 }
 
 /** What the card leaves out, and which way each leaves the figures. The tail names the figure it moves. */
@@ -278,7 +281,7 @@ export function cardModel(
       undefined,
       overCap ? OVER_CAP_NOTE : null,
     ),
-    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, [])),
+    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, MEMBERSHIP_BOXES)),
     line(
       'statewide_part',
       'The statewide part of your rate, an assumption',
