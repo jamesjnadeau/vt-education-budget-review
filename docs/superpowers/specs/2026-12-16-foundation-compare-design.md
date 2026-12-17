@@ -1,8 +1,9 @@
 # Foundation formula in the what-if tool — design
 
-Status: **draft for the owner's approval, 2026-12-16** (revised after the builder check and the
-owner's answers). Nothing is built. A few readings of the law are flagged for the owner's say
-(see "Still open").
+Status: **phase 1 is built on branch `design/foundation-compare`, 2026-12-17.** The parameters are
+unverified (the owner has not countersigned), the branch is not merged and not pushed. The design
+below is the 2026-12-16 draft (revised after the builder check and the owner's
+answers). A few readings of the law are flagged for the owner's say (see "Still open").
 Builds on `docs/superpowers/specs/2026-12-16-model-wizard-design.md` and its plan. The wizard
 shipped (PR #137, squash-merged as `1859219` on `main`). This branch was rebased onto that commit
 and **reviewed against it on 2026-12-16**; section "Checked against main" lists what that changed.

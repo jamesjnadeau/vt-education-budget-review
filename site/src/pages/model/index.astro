@@ -6,6 +6,7 @@ import combiner from '../../generated/combiner.json';
 import aoeCounts from '../../generated/aoe-counts.json';
 import deflator from '../../generated/deflator.json';
 import { WIZARD_STEPS, type StepDef } from '../../scripts/wizard/steps.ts';
+import { OMISSION_FACTS } from '../../scripts/foundation-card.ts';
 import '../../styles/wizard.css';
 import '../../styles/foundation-card.css';
 
@@ -591,6 +592,18 @@ const result = step('result');
   <details class="notice-more">
     <summary>Show the laws and sources</summary>
     <div id="citations"></div>
+    <h3>Laws behind the new-formula card (not law yet)</h3>
+    <p>
+      These laws are for the card at the end of the Result step. Act 170 passed. But the new formula
+      starts only if a condition is met first. Until then, it is not law.
+    </p>
+    <ul>
+      <li>2026 Acts and Resolves No. 170, Sec. 77: what counts as extra spending above the State payment.</li>
+      <li>2026 Acts and Resolves No. 170, Secs. 80 to 82: the four-year phase-in, the limit, and the homestead rate step.</li>
+      <li>16 V.S.A. § 4001(16) and (17): the base amount, and the payment built from it.</li>
+      <li>16 V.S.A. § 4010(d): how each kind of student is weighted.</li>
+      <li>32 V.S.A. § 5402(f): the tax on extra spending above the State payment.</li>
+    </ul>
   </details>
 
   <h2>What we assumed</h2>
@@ -602,6 +615,12 @@ const result = step('result');
       see is one you chose.
     </p>
     <div id="assumptions"></div>
+    <h3>What the new-formula card assumes</h3>
+    <ul>
+      <li>Your budget today stands in for the budget the State payment is compared with.</li>
+      <li>Your rate today stands in for your rate in FY2029.</li>
+      <li>The statewide rate is the one you type. When we can, we start the box with today's base rate.</li>
+    </ul>
   </details>
 
   <h2>What this tool will not do</h2>
@@ -618,6 +637,10 @@ const result = step('result');
       building aid, old-debt perks, and exact bus-route planning. If a job is assumed to be combined
       but no salary is given, the tool reports the effect as unknown. It does not report zero.
     </p>
+    <p>The new-formula card at the end of the Result step leaves these out:</p>
+    <ul>
+      {OMISSION_FACTS.map((o) => <li>{o.text}</li>)}
+    </ul>
   </details>
   </div>
 </Base>
