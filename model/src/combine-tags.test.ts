@@ -19,7 +19,7 @@ import { describe, expect, it } from 'vitest';
 
 import { A, B, OPTIONS, SCENARIOS, type CombinerScenario } from './combine.fixtures.ts';
 import { runCombiner, type CombinerMember, type CombinerResult } from './combine.ts';
-import type { MembershipResult } from './membership.ts';
+import type { MembershipResult, SmallSchool } from './membership.ts';
 import { walk } from './node.ts';
 import { STEP_KEYS, tagOf, type NodeHint, type Slot, type StepKey } from './tags.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
@@ -53,6 +53,20 @@ const BAND_WORDS: Record<(typeof BANDS)[number], string> = {
 
 /** The keys whose label names the town, one node per town. */
 const PER_TOWN_KEYS = new Set(['spend.cla', 'spend.cla_ratio', 'result.billed']);
+
+/**
+ * The one key `membership.ts` puts on two labels: the small-school weight is
+ * `Additional weighting for small schools` (a blank input) where the district's
+ * density is blank, and per school where it is typed. On the page every member's
+ * density is blank and the pool's is a box, so one combiner result holds both.
+ * Both labels are pinned here, for the scenarios' one school.
+ */
+const TWO_LABEL_KEYS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  [
+    'sparse.small_school.weight',
+    new Set(['Additional weighting for small schools', 'Additional weighting for the small school Hilltop School']),
+  ],
+]);
 
 const MEMBER_PREFIX = 'spend.member.';
 const BLANK_SCHOOL_PREFIX = 'sparse.blank_school.';
@@ -108,7 +122,7 @@ function fixedTable(): Map<string, Expected> {
   add('weights.all_total', 'sparse_small', null, exact('Extra pupils from all weights'));
   add('sparse.weight', 'sparse_small', null, exact('Additional weighting for low population density'));
   add('sparse.small_school.enrollment', 'sparse_small', 'small_school_enrollment', /^.+ average two-year enrollment$/);
-  add('sparse.small_school.weight', 'sparse_small', null, /^Additional weighting for the small school .+$/);
+  add('sparse.small_school.weight', 'sparse_small', null, /^Additional weighting for (small schools|the small school .+)$/);
   add('sparse.before_floor', 'sparse_small', null, exact('Weighted long-term membership before the hold harmless floor'));
   add(
     'sparse.rule_floor',
@@ -197,6 +211,17 @@ const withBlankSchool = (m: CombinerMember): CombinerMember => ({
 
 const unpublished = SCENARIOS.unpublishedCounts as CombinerScenario;
 
+/**
+ * The page's own member shape (`toMember` in `site/src/scripts/combiner-view.ts`): a member's own
+ * density is never published, so it is blank. The pooled density is the page's box.
+ */
+const asOnThePage = (m: CombinerMember, school: SmallSchool | null = null): CombinerMember => ({
+  ...m,
+  membership: { ...m.membership, persons_per_square_mile: null, small_schools: school === null ? [] : [school] },
+});
+const TYPED_SCHOOL: SmallSchool = { name: 'Hilltop School', average_two_year_enrollment: 80 };
+const pageMembers = (): CombinerMember[] => [asOnThePage(A()), asOnThePage(B(), TYPED_SCHOOL)];
+
 /** The parity scenarios do not have these; the spec's matrix asks for them. */
 const EXTRA: Record<string, CombinerScenario> = {
   blankSmallSchool: {
@@ -206,6 +231,14 @@ const EXTRA: Record<string, CombinerScenario> = {
   estimatesTicked: {
     members: unpublished.members,
     opts: { ...unpublished.opts, pooled_inputs_estimated: { poverty_185_fpl: true, english_learners: true } },
+  },
+  pageShape: {
+    members: pageMembers(),
+    opts: { ...OPTIONS, pooled_persons_per_square_mile: 40 },
+  },
+  pageShapeNoDensity: {
+    members: pageMembers(),
+    opts: { ...OPTIONS, pooled_persons_per_square_mile: null },
   },
 };
 
@@ -300,7 +333,13 @@ const runNamed = (name: string): Run => {
 
 describe('the combiner tag matrix', () => {
   it('walks every parity scenario, and the spec matrix cases they lack', () => {
-    expect(RUNS.map((r) => r.name)).toEqual([...Object.keys(SCENARIOS), 'blankSmallSchool', 'estimatesTicked']);
+    expect(RUNS.map((r) => r.name)).toEqual([
+      ...Object.keys(SCENARIOS),
+      'blankSmallSchool',
+      'estimatesTicked',
+      'pageShape',
+      'pageShapeNoDensity',
+    ]);
     for (const r of RUNS) {
       expect(r.nodes.length, r.name).toBeGreaterThan(50);
       expect(r.pooledTowns.length, r.name).toBeGreaterThan(0);
@@ -374,14 +413,19 @@ describe.each(RUNS.map((r) => [r.name, r] as const))('tags on the combiner trees
     expect(problems).toEqual([]);
   });
 
-  it('uses one key for one label, apart from the per-town keys, whose label names their town', () => {
+  it('uses one key for one label, apart from the per-town keys and the pinned two-label key', () => {
     const labelsByKey = new Map<string, Set<string>>();
     for (const n of r.nodes) {
       const key = keyOf(r, n);
       if (key === undefined || PER_TOWN_KEYS.has(key)) continue;
       labelsByKey.set(key, (labelsByKey.get(key) ?? new Set<string>()).add(n.label));
     }
-    const shared = [...labelsByKey].filter(([, labels]) => labels.size > 1).map(([key, labels]) => `${key}: ${[...labels].join(' | ')}`);
+    const shared = [...labelsByKey]
+      .filter(([key, labels]) => {
+        const pinned = TWO_LABEL_KEYS.get(key);
+        return pinned === undefined ? labels.size > 1 : [...labels].some((l) => !pinned.has(l));
+      })
+      .map(([key, labels]) => `${key}: ${[...labels].join(' | ')}`);
     expect(shared).toEqual([]);
 
     const wrongTown: string[] = [];
@@ -546,5 +590,39 @@ describe('a small school with a blank enrollment', () => {
         'sparse.weighted_total',
       ]);
     }
+  });
+});
+
+describe('the page shape: every member density blank, the pooled density a box', () => {
+  /** The node under `sparse.small_school.weight` in a district's demographic weights, or undefined. */
+  const smallSchoolWeight = (r: Run, m: MembershipResult): CalcNode | undefined =>
+    m.demographicWeightIncrements.find((n) => keyOf(r, n) === 'sparse.small_school.weight');
+
+  it('keys the small-school weight under both pinned labels in one result when the pool is sparse', () => {
+    const r = runNamed('pageShape');
+    const pooled = smallSchoolWeight(r, r.result.pooled.membership);
+    expect(pooled?.label).toBe('Additional weighting for the small school Hilltop School');
+    expect(pooled?.op).not.toBe('input');
+    for (const m of r.result.members) {
+      const own = smallSchoolWeight(r, m.membership);
+      expect(own?.label, m.entity).toBe('Additional weighting for small schools');
+      expect(own?.op, m.entity).toBe('input');
+      expect(own?.value, m.entity).toBeNull();
+      expect(tagOf(r.result.ctx, own as CalcNode), m.entity).toEqual({
+        step: 'sparse_small',
+        key: 'sparse.small_school.weight',
+        slot: null,
+      });
+    }
+    // Both labels sit in the walked trees, one per tree.
+    const labels = new Set(r.nodes.filter((n) => keyOf(r, n) === 'sparse.small_school.weight').map((n) => n.label));
+    expect([...labels].sort()).toEqual([...(TWO_LABEL_KEYS.get('sparse.small_school.weight') ?? [])].sort());
+  });
+
+  it('keys only the blank-density label when the pooled density is blank too', () => {
+    const r = runNamed('pageShapeNoDensity');
+    const labels = new Set(r.nodes.filter((n) => keyOf(r, n) === 'sparse.small_school.weight').map((n) => n.label));
+    expect([...labels]).toEqual(['Additional weighting for small schools']);
+    expect(smallSchoolWeight(r, r.result.pooled.membership)?.op).toBe('input');
   });
 });
