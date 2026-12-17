@@ -266,19 +266,14 @@ describe('the wizard steps', () => {
     expect(ask['state_figure']).toMatch(/excess spending/);
   });
 
-  it('names the compare step in plain words: a look ahead, not law yet, and not needed', () => {
+  it('names the compare step for what it is: the foundation formula, and that it is not law yet', () => {
     const compare = WIZARD_STEPS.find((s) => s.id === 'compare');
     expect(compare).toBeDefined();
-    expect(compare?.title).toBe('The new formula');
+    expect(compare?.title).toBe('How the foundation formula would work');
     expect(compare?.bar).toBe('New formula');
-    expect(compare?.title).not.toMatch(/foundation|Act \d/i);
-    // One sentence: it says it looks ahead, that the formula is not law yet, and that the step is not needed.
+    // Two sentences: the first says the formula is not law yet, the second says which law it follows.
     const ask = compare?.ask ?? '';
-    expect(ask.match(/[.!?](\s|$)/g)).toHaveLength(1);
-    expect(ask).toMatch(/looks? ahead/);
-    expect(ask).toMatch(/not law yet/);
-    expect(ask).toMatch(/do not have to/);
-    expect(ask).not.toMatch(/\d/);
+    expect(ask).toBe('This is not law yet. It follows Act 73 as Act 170 changed it.');
     // Like Result, it holds no form box and needs none.
     expect(compare?.boxes).toEqual([]);
     expect(compare?.required).toEqual([]);

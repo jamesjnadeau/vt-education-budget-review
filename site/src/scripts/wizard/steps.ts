@@ -102,9 +102,9 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     // The compare card's boxes sit on this step's panel, outside the form, so they are not in `boxes`
     // (that list is the form's 27 boxes); see COMPARE_BOXES.
     id: 'compare',
-    title: 'The new formula',
+    title: 'How the foundation formula would work',
     bar: 'New formula',
-    ask: 'This step looks ahead to a new formula that is not law yet, so you do not have to use it.',
+    ask: 'This is not law yet. It follows Act 73 as Act 170 changed it.',
     boxes: [],
     required: [],
   },

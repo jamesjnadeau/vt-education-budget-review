@@ -7,7 +7,7 @@
  *
  * Markup contract, all inside the card root (`#foundation-card`):
  * - `#foundation-year`: the year slider (`<input type="range">`, 2030 to 2034);
- * - text boxes `[data-card-not-law]`, `[data-card-top]`, `[data-card-year-words]`,
+ * - text boxes `[data-card-top]`, `[data-card-year-words]`,
  *   `[data-card-phase-in]`, `[data-card-today]`, `[data-card-foundation]`,
  *   `[data-card-rate-unit]`, `[data-card-math-note]`, `[data-card-dollars]`,
  *   `[data-card-cap]`;
@@ -133,7 +133,6 @@ export function renderFoundationCard(
     slider.oninput = () => onYear(yearFromSlider(slider.value));
   }
 
-  say(root, 'not-law', model.notLawNote);
   say(root, 'top', model.topLine);
   say(root, 'year-words', model.yearWords);
   say(root, 'phase-in', showsPhaseInNote(model.year) ? model.phaseInNote : null);

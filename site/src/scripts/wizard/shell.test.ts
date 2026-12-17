@@ -303,7 +303,7 @@ describe('the wizard shell', () => {
     settle();
     expect(b.wizard.current()).toBe(7);
     expect(onScreen(b)).toEqual([7]);
-    expect(b.where.textContent).toBe('Step 8 of 8: The new formula');
+    expect(b.where.textContent).toBe('Step 8 of 8: How the foundation formula would work');
     expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '#step-8');
     expect(b.next.disabled).toBe(true);
     expect(b.back.disabled).toBe(false);

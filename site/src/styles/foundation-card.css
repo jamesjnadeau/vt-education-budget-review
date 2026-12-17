@@ -21,14 +21,6 @@
 .foundation-card [hidden] {
   display: none;
 }
-.foundation-card > h3 {
-  margin-top: 0;
-}
-.foundation-not-law {
-  margin: 0 0 0.75rem;
-  font-weight: 600;
-  color: var(--state-intake-text);
-}
 .foundation-card .foundation-top {
   margin: 0.75rem 0;
 }
