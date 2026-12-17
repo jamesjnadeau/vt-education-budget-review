@@ -746,6 +746,25 @@ dl.facts dd {
 #student-summary dl.facts {
   margin-top: 0.5rem;
 }
+/* This summary sits in the narrow left column of the wizard. Sized to its
+   content, the long labels ("Demographic weights (poverty, ...)") took the
+   whole row and squeezed each value into a one-character-wide column. A fixed
+   value column keeps the numbers whole and lines up every section. */
+@media (min-width: 641px) {
+  #student-summary dl.facts {
+    grid-template-columns: minmax(0, 1fr) 10.5rem;
+  }
+}
+#student-summary dl.facts dd {
+  overflow-wrap: normal;
+}
+#student-summary .tag {
+  white-space: normal;
+}
+.fact-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
 
 /* ---- Forms ---------------------------------------------------------- */
 select,
