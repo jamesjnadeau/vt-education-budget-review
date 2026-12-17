@@ -1,6 +1,6 @@
 # Foundation Formula Best Guess: its own page, and the "Funding & Taxes" rename
 
-Status: DRAFT for the owner's approval. Written 2026-12-17 on branch `design/foundation-page` (cut from `design/foundation-compare` at `87f13e8`, with `origin/main` `312b49f` merged in at `5e5915e`). Nothing is pushed. Revised once after a builder check (see "Review log").
+Status: APPROVED by the owner 2026-12-17. Written 2026-12-17 on branch `design/foundation-page` (cut from `design/foundation-compare` at `87f13e8`, with `origin/main` `312b49f` merged in at `5e5915e`). Nothing is pushed. Revised once after a builder check (see "Review log").
 
 ## Intent
 
