@@ -10,8 +10,12 @@
 
 import type { Slot, StepKey } from '@vt-budget/model';
 
-export interface StepDef {
-  id: StepKey | 'start';
+/**
+ * `Id` is `string` for a page's own list; the engine's list is `StepDef<StepKey | 'start'>`
+ * (see `WIZARD_STEPS`), so code that needs an engine step key still gets one.
+ */
+export interface StepDef<Id extends string = string> {
+  id: Id;
   title: string;
   /** The step's name on the step bar. */
   bar: string;
@@ -33,7 +37,7 @@ export interface StepDef {
 
 const GRADE_BOXES = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
 
-export const WIZARD_STEPS: readonly StepDef[] = [
+export const WIZARD_STEPS: readonly StepDef<StepKey | 'start'>[] = [
   {
     id: 'start',
     title: 'Start',

@@ -8,15 +8,13 @@
  * gets the full list. Pure data: no DOM.
  */
 
-import type { StepKey } from '@vt-budget/model';
-
 import { EXTRA_BOXES } from './boxes.ts';
 import { COMPARE_BOXES, WIZARD_STEPS, type StepDef } from './steps.ts';
 
 export type PageId = 'funding_taxes' | 'foundation_best_guess';
 
 export interface StepSet {
-  readonly page: PageId;
+  readonly page: string;
   readonly steps: readonly StepDef[];
   /** The step ids, in order. */
   readonly ids: readonly string[];
@@ -27,11 +25,11 @@ export interface StepSet {
   /** `boxes` plus the compare card's boxes, for listing blank boxes in order. */
   readonly boxOrder: readonly string[];
   /** The step each box is on. The compare card's boxes are on `compare`. */
-  readonly stepOfBox: ReadonlyMap<string, StepKey | 'start'>;
+  readonly stepOfBox: ReadonlyMap<string, string>;
   /** The 1-based position of the step on the page; 0 when the page does not have it. */
-  numberOf(step: StepKey | 'start'): number;
+  numberOf(step: string): number;
   /** The step's title; `''` when the page does not have the step. */
-  titleOf(step: StepKey | 'start'): string;
+  titleOf(step: string): string;
 }
 
 /** The ids each page drops from the full list. */
@@ -40,23 +38,40 @@ const DROPPED: Record<PageId, readonly string[]> = {
   foundation_best_guess: ['result'],
 };
 
-function build(page: PageId): StepSet {
-  const steps = WIZARD_STEPS.filter((s) => !DROPPED[page].includes(s.id));
+/**
+ * A step set from a page's own step list. `compareBoxes` sit on the step whose
+ * id is `compare`, outside the form, so a page that passes any must have that step.
+ */
+export function makeStepSet(input: {
+  page: string;
+  steps: readonly StepDef[];
+  compareBoxes: readonly string[];
+  extraBoxes: readonly string[];
+}): StepSet {
+  const { page, steps, compareBoxes, extraBoxes } = input;
+  if (compareBoxes.length > 0 && !steps.some((s) => s.id === 'compare')) {
+    throw new Error(`makeStepSet: page "${page}" has compare boxes but no compare step`);
+  }
   const boxes = steps.flatMap((s) => s.boxes);
   return {
     page,
     steps,
     ids: steps.map((s) => s.id),
     boxes,
-    allBoxes: [...boxes, ...EXTRA_BOXES],
-    boxOrder: [...boxes, ...COMPARE_BOXES],
-    stepOfBox: new Map<string, StepKey | 'start'>([
+    allBoxes: [...boxes, ...extraBoxes],
+    boxOrder: [...boxes, ...compareBoxes],
+    stepOfBox: new Map<string, string>([
       ...steps.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)),
-      ...COMPARE_BOXES.map((box) => [box, 'compare'] as const),
+      ...compareBoxes.map((box) => [box, 'compare'] as const),
     ]),
     numberOf: (step) => steps.findIndex((s) => s.id === step) + 1,
     titleOf: (step) => steps.find((s) => s.id === step)?.title ?? '',
   };
+}
+
+function build(page: PageId): StepSet {
+  const steps = WIZARD_STEPS.filter((s) => !DROPPED[page].includes(s.id));
+  return makeStepSet({ page, steps, compareBoxes: COMPARE_BOXES, extraBoxes: EXTRA_BOXES });
 }
 
 const SETS: Record<PageId, StepSet> = {

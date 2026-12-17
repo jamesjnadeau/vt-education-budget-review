@@ -16,6 +16,7 @@ import resolvedAdm from '../generated/resolved-adm.json';
 import combiner from '../generated/combiner.json';
 import aoeCounts from '../generated/aoe-counts.json';
 import deflator from '../generated/deflator.json';
+import type { StepKey } from '@vt-budget/model';
 import type { StepDef } from '../scripts/wizard/steps.ts';
 import { pageIdOf, stepSetFor, type PageId, type StepSet } from '../scripts/wizard/page-steps.ts';
 import { OMISSION_FACTS } from '../scripts/foundation-card.ts';
@@ -44,7 +45,7 @@ const aoeCountsData = JSON.stringify(aoeCounts);
 const deflatorData = JSON.stringify(deflator);
 
 /** A wizard step's words (title, question, bar name), by step id, from this page's step list. */
-function step(id: StepDef['id']): StepDef {
+function step(id: StepKey | 'start'): StepDef {
   const found = stepSet.steps.find((s) => s.id === id);
   if (!found) throw new Error(`no wizard step ${id} on page ${page}`);
   return found;
