@@ -152,6 +152,7 @@ import {
 } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
+import { withWizardPage, type EventProperties } from './wizard/event-page.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
@@ -565,11 +566,12 @@ export function initCombinerTool(
     update();
   });
 
-  // posthog is absent when analytics is not enabled for this build.
-  const capture = (event: string, properties: Record<string, string | number | boolean>): void => {
+  // posthog is absent when analytics is not enabled for this build. Every event carries the
+  // wizard's page id (`combiner`), as the /model/ pages' events carry theirs.
+  const capture = (event: string, properties: EventProperties): void => {
     (
-      window as Window & { posthog?: { capture: (e: string, p?: Record<string, string | number | boolean>) => void } }
-    ).posthog?.capture(event, properties);
+      window as Window & { posthog?: { capture: (e: string, p?: EventProperties) => void } }
+    ).posthog?.capture(event, withWizardPage(properties, root.dataset.page));
   };
 
   // --- Estimates for lower-income students and English learners -----------

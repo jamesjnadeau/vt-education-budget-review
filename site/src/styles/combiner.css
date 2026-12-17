@@ -107,3 +107,21 @@ details.combiner-math > summary {
 .combiner-next-note:not(:empty) {
   margin-top: 0.35rem;
 }
+
+/* Print: wizard.css prints every step one after another (as on /model/) and hides the town tabs.
+   Here, only for /combiner/: each strip and the step 9 card name the town they show (the open
+   tab, or the select), and the lists used only to pick districts and towns stay off the paper.
+   The group tray, the Result table and the card's town table list what was picked and ticked. */
+@media print {
+  .wizard[data-page='combiner'] .wizard-tabs:not([hidden]) {
+    display: block;
+  }
+  .wizard[data-page='combiner'] .wizard-tab:not([aria-selected='true']) {
+    display: none;
+  }
+  .combiner-chooser,
+  .combiner-pick-main,
+  .combiner-town-picker {
+    display: none;
+  }
+}
