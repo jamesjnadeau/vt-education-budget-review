@@ -18,6 +18,7 @@ import {
   shareUrl,
   type Scenario,
 } from './share-link.ts';
+import { openingStep } from './wizard/state.ts';
 
 describe('SHARE_FIELDS', () => {
   it('leads with the parameter-mode selector', () => {
@@ -145,5 +146,51 @@ describe('estimated fields', () => {
   it('round-trips through shareUrl', () => {
     const url = shareUrl('https://example.org/model', { spending: '5' }, new Set(['spending']));
     expect(decodeEstimated(new URL(url).search)).toEqual(new Set(['spending']));
+  });
+});
+
+describe('the foundation card boxes', () => {
+  const card: Scenario = {
+    'parameter-mode': 'example',
+    spending: '14000000',
+    'fy2025-spending': '12000000',
+    'foundation-rate': '1.1',
+    'foundation-yield': '10000',
+  };
+
+  it('are the last three shared fields', () => {
+    expect(SHARE_FIELDS.slice(-3)).toEqual([
+      { id: 'fy2025-spending', param: 'fy2025_spending' },
+      { id: 'foundation-rate', param: 'foundation_rate' },
+      { id: 'foundation-yield', param: 'foundation_yield' },
+    ]);
+  });
+
+  it('round-trip through a link', () => {
+    const query = encodeScenario(card);
+    expect(query).toBe(
+      'mode=example&spending=14000000&fy2025_spending=12000000&foundation_rate=1.1&foundation_yield=10000',
+    );
+    expect(decodeScenario(query)).toEqual(card);
+    expect(decodeScenario(new URL(shareUrl('https://example.org/model/', card)).search)).toEqual(card);
+  });
+
+  it('leave a blank card box out of the link', () => {
+    expect(encodeScenario({ ...card, 'foundation-yield': '' })).not.toContain('foundation_yield');
+  });
+
+  it('keep an estimate mark on a card box', () => {
+    const query = encodeScenario(card, new Set(['foundation-rate']));
+    expect(decodeEstimated(query)).toEqual(new Set(['foundation-rate']));
+  });
+
+  it('decode a link that carries only the FY2025 box', () => {
+    expect(decodeScenario('?fy2025_spending=12000000')).toEqual({ 'fy2025-spending': '12000000' });
+  });
+
+  it('open at the last step for a link with only a card box', () => {
+    for (const query of ['?fy2025_spending=12000000', '?foundation_rate=1.1', '?foundation_yield=10000']) {
+      expect(openingStep(query, '', 7), query).toBe(6);
+    }
   });
 });

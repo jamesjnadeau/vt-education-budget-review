@@ -60,6 +60,10 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'bond-exclusion', param: 'bond_exclusion' },
   { id: 'act84-decrease', param: 'act84_decrease' },
   { id: 'statewide-avg', param: 'statewide_avg' },
+  // The foundation compare card's three boxes (outside the form; see EXTRA_BOXES in wizard/boxes.ts).
+  { id: 'fy2025-spending', param: 'fy2025_spending' },
+  { id: 'foundation-rate', param: 'foundation_rate' },
+  { id: 'foundation-yield', param: 'foundation_yield' },
 ];
 
 /**

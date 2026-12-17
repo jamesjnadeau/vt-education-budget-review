@@ -1,0 +1,495 @@
+/**
+ * The card model, on the engine's pinned scenario (model/src/foundation-payment.test.ts):
+ * SYNTHETIC parameters and price series, spending 14,000,000, FY2025 spending
+ * 12,000,000, yield 10,000, assumed statewide rate 1.00, CLA 0.9.
+ *
+ *   payment 12,947,000 (2034); extra spending 1,053,000; limit 1,100,000;
+ *   statewide part $1.11; strip payments 13,149,400 / 13,098,800 / 13,048,200 /
+ *   12,997,600 / 12,947,000.
+ */
+
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  FOUNDATION_YEARS,
+  buildFoundation,
+  createContext,
+  exampleDeflator,
+  exampleFoundationParameters,
+  input,
+  mergeParameterSets,
+  parameterNode,
+  quotient,
+  type CalcNode,
+  type DeflatorRecord,
+  type FoundationBoxValues,
+  type FoundationResult,
+  type FoundationYear,
+  type ParameterSet,
+} from '@vt-budget/model';
+import { loadParameterFile } from '@vt-budget/model/parameters';
+
+import { SLIDER_WORDS, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
+
+const FOUNDATION_FILE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  '..',
+  'model',
+  'parameters',
+  'fy2030-foundation.yaml',
+);
+
+/** The one page parameter the card's divisor reads; everything else is the example set. */
+function pageParameters(): ParameterSet {
+  return {
+    fiscal_year: 2027,
+    status: 'draft',
+    note: null,
+    parameters: new Map([
+      [
+        'tax.statewide_adjustment',
+        {
+          key: 'tax.statewide_adjustment',
+          value: 1,
+          unit: 'ratio',
+          description: 'the statewide adjustment',
+          citation: {
+            statute: 'SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law',
+            session_law: null,
+            source_url: null,
+            quote: null,
+            verified: true,
+            verified_date: '2000-01-01',
+            verified_by: 'test fixture',
+          },
+          applies_to: null,
+          range: null,
+          contingent: false,
+          is_law: true,
+          structural_note: null,
+        },
+      ],
+    ]),
+    inputs: new Map(),
+  };
+}
+
+interface Scenario {
+  spending: number;
+  boxes: FoundationBoxValues;
+  series: DeflatorRecord | null;
+  foundationSet: ParameterSet;
+}
+
+function build(over: Partial<Scenario> = {}): FoundationResult {
+  const s: Scenario = {
+    spending: 14_000_000,
+    boxes: { fy2025Spending: 12_000_000, statewideRate: 1.0, supplementalYield: 10_000 },
+    series: exampleDeflator(),
+    foundationSet: exampleFoundationParameters(),
+    ...over,
+  };
+  const ctx = createContext(mergeParameterSets(pageParameters(), s.foundationSet));
+  const ltm = input(ctx, 'Long-term membership', 1000, 'pupils');
+  const prek = input(ctx, 'Prekindergarten membership', 50, 'pupils');
+  const poverty = input(ctx, 'Poverty count', 200, 'pupils');
+  const el = input(ctx, 'English learners', 20, 'pupils');
+  const spending = input(ctx, 'Education spending', s.spending, 'usd');
+  const cla = input(ctx, 'Town common level of appraisal', 0.9, 'ratio');
+  const adjustment = parameterNode(ctx, 'tax.statewide_adjustment', 'ratio');
+  const divisor = quotient(ctx, 'CLA over the statewide adjustment', cla, adjustment, 'ratio');
+  const currentEqualized = input(ctx, 'Equalized homestead rate', 1.2, 'rate_per_100');
+  const currentBilled = quotient(ctx, 'Billed homestead rate', currentEqualized, divisor, 'rate_per_100');
+  return buildFoundation(ctx, {
+    longTermMembership: ltm,
+    prekindergartenMembership: prek,
+    povertyCount: poverty,
+    englishLearnerCount: el,
+    spending,
+    claDivisor: divisor,
+    currentEqualizedRate: currentEqualized,
+    currentBilledRate: currentBilled,
+    boxes: s.boxes,
+    series: s.series,
+  });
+}
+
+const NOTHING_BLANK: ReadonlySet<string> = new Set();
+
+function line(model: CardModel, id: CardLine['id']): CardLine {
+  const found = model.lines.find((l) => l.id === id);
+  if (found === undefined) throw new Error(`no ${id} line`);
+  return found;
+}
+
+/** The set with one key marked unverified. */
+function withUnverified(key: string): ParameterSet {
+  const set = exampleFoundationParameters();
+  const params = new Map(set.parameters);
+  const p = params.get(key);
+  if (!p) throw new Error(`no ${key} in the example set`);
+  params.set(key, { ...p, citation: { ...p.citation, verified: false } });
+  return { ...set, parameters: params };
+}
+
+/** Every string anywhere in a value (keys are not read). */
+function strings(value: unknown, out: string[] = []): string[] {
+  if (typeof value === 'string') out.push(value);
+  else if (Array.isArray(value)) for (const v of value) strings(v, out);
+  else if (value !== null && typeof value === 'object') for (const v of Object.values(value)) strings(v, out);
+  return out;
+}
+
+describe('cardModel: the pinned scenario', () => {
+  const result = build();
+  const model = cardModel(result, 2034, NOTHING_BLANK);
+
+  it('is not blocked and reads the selected year', () => {
+    expect(model.blocked).toBe('none');
+    expect(model.year).toBe(2034);
+    expect(model.yearWords).toBe(SLIDER_WORDS[2034]);
+  });
+
+  it('shows the payment as "at least"', () => {
+    const payment = line(model, 'payment');
+    expect(payment.text).toBe('$12,947,000');
+    expect(payment.direction).toBe('at_least');
+    expect(payment.needs).toBeNull();
+  });
+
+  it('shows extra spending as "at most" below the limit, and the limit as "at least"', () => {
+    const extra = line(model, 'extra_spending');
+    expect(extra.text).toBe('$1,053,000');
+    expect(extra.direction).toBe('at_most');
+    const limit = line(model, 'limit');
+    expect(limit.text).toBe('$1,100,000');
+    expect(limit.direction).toBe('at_least');
+  });
+
+  it('shows the statewide part as an assumption, per $100', () => {
+    const part = line(model, 'statewide_part');
+    expect(part.text).toBe('$1.1111');
+    expect(part.direction).toBe('assumption');
+    const extra = line(model, 'extra_part');
+    expect(extra.text).toBe('$0.1170');
+    expect(extra.direction).toBe('assumption');
+  });
+
+  it('compares the rates', () => {
+    expect(model.todayText).toBe('$1.3333');
+    expect(model.foundationText).toBe('$1.2281');
+    expect(model.differenceText).toBe('$0.1052 less');
+    const compare = line(model, 'compare');
+    expect(compare.text).toBe(model.differenceText);
+    expect(compare.direction).toBe('assumption');
+  });
+
+  it('lists every line once, in card order', () => {
+    expect(model.lines.map((l) => l.id)).toEqual([
+      'payment',
+      'extra_spending',
+      'limit',
+      'statewide_part',
+      'extra_part',
+      'compare',
+    ]);
+  });
+
+  it('has a strip with all five years, whatever year is selected', () => {
+    expect(model.strip.map((s) => s.year)).toEqual([2030, 2031, 2032, 2033, 2034]);
+    expect(model.strip.map((s) => s.paymentText)).toEqual([
+      '$13,149,400',
+      '$13,098,800',
+      '$13,048,200',
+      '$12,997,600',
+      '$12,947,000',
+    ]);
+    expect(model.strip.map((s) => s.rateText)).toEqual(['$1.3834', '$1.3446', '$1.3058', '$1.2669', '$1.2281']);
+    const early = cardModel(result, 2030, NOTHING_BLANK);
+    expect(early.strip).toEqual(model.strip);
+  });
+
+  it('reads each year from its own nodes', () => {
+    const early = cardModel(result, 2030, NOTHING_BLANK);
+    expect(early.year).toBe(2030);
+    expect(early.yearWords).toBe(SLIDER_WORDS[2030]);
+    expect(line(early, 'payment').text).toBe('$13,149,400');
+    expect(line(early, 'extra_spending').text).toBe('$850,600');
+    expect(early.foundationText).toBe('$1.3834');
+    expect(early.differenceText).toBe('$0.0501 more');
+  });
+
+  it('has plain words for the five slider stops', () => {
+    expect(SLIDER_WORDS).toEqual({
+      2030: 'Year 1 of 4 of the move to the new formula',
+      2031: 'Year 2 of 4 of the move to the new formula',
+      2032: 'Year 3 of 4 of the move to the new formula',
+      2033: 'Year 4 of 4 of the move to the new formula',
+      2034: 'The move is done',
+    });
+  });
+
+  it('says every foundation figure is not law yet, and that the limit keeps falling', () => {
+    expect(model.notLawNote).toBe('This is not law yet. It follows Act 73 as Act 170 changed it.');
+    expect(model.capNote).toMatch(/9%/);
+    expect(model.capNote).toMatch(/2035/);
+    expect(model.capNote).toMatch(/5%/);
+    expect(model.capNote).toMatch(/2039/);
+  });
+
+  it('names the dollars and credits the price series', () => {
+    expect(model.dollarsNote).toMatch(/FY2026 dollars/);
+    expect(model.dollarsNote).toMatch(/2026/);
+  });
+
+  it('says in one sentence that the early years are mostly today’s rate', () => {
+    expect(model.phaseInNote).toMatch(/today’s rate/);
+    expect(model.phaseInNote).toMatch(/80%/);
+    expect(model.phaseInNote).toMatch(/20%/);
+  });
+});
+
+describe('cardModel: the example mode', () => {
+  it('says the figures are made-up examples instead of crediting BEA', () => {
+    const real = cardModel(build(), 2034, NOTHING_BLANK);
+    expect(real.dollarsNote).toMatch(/Source: U\.S\. Bureau of Economic Analysis/);
+    const example = cardModel(build(), 2034, NOTHING_BLANK, { example: true });
+    expect(example.dollarsNote).toMatch(/made-up examples/);
+    expect(example.dollarsNote).not.toMatch(/Bureau of Economic Analysis/);
+  });
+});
+
+describe('cardModel: over the limit', () => {
+  const model = cardModel(build({ spending: 15_000_000 }), 2034, NOTHING_BLANK);
+
+  it('says the amount is capped and reads "at least"', () => {
+    const extra = line(model, 'extra_spending');
+    expect(extra.direction).toBe('at_least');
+    expect(extra.text).toBe('$1,100,000');
+    expect(`${extra.label} ${extra.text}`).toMatch(/capped/i);
+  });
+
+  it('does not say "capped" when spending is under the limit', () => {
+    const under = line(cardModel(build(), 2034, NOTHING_BLANK), 'extra_spending');
+    expect(under.label).not.toMatch(/capped/i);
+  });
+});
+
+describe('cardModel: blank boxes', () => {
+  const result = build({ boxes: { fy2025Spending: null, statewideRate: 1.0, supplementalYield: 10_000 } });
+  const blank = new Set(['fy2025-spending']);
+
+  it('gives a dash and names the FY2025 box in the years that need it', () => {
+    const model = cardModel(result, 2030, blank);
+    const payment = line(model, 'payment');
+    expect(payment.text).toBe('—');
+    expect(payment.needs).toMatch(/FY2025/);
+    expect(payment.needs).toMatch(/blank/);
+    expect(model.strip[0]?.paymentText).toBe('—');
+    expect(model.strip[4]?.paymentText).toBe('$12,947,000');
+  });
+
+  it('leaves 2034 alone, since the payment stands alone then', () => {
+    const model = cardModel(result, 2034, blank);
+    expect(line(model, 'payment').text).toBe('$12,947,000');
+    expect(line(model, 'payment').needs).toBeNull();
+    expect(line(model, 'compare').text).not.toBe('—');
+  });
+
+  it('names a blank rate box under the statewide part', () => {
+    const noRate = build({ boxes: { fy2025Spending: 12_000_000, statewideRate: null, supplementalYield: 10_000 } });
+    const model = cardModel(noRate, 2034, new Set(['foundation-rate']));
+    const part = line(model, 'statewide_part');
+    expect(part.text).toBe('—');
+    expect(part.needs).toMatch(/Statewide tax rate to assume/);
+  });
+
+  it('asks for a yield above 0 under the extra part, blank or not', () => {
+    for (const supplementalYield of [null, 0, -5]) {
+      const noYield = build({ boxes: { fy2025Spending: 12_000_000, statewideRate: 1.0, supplementalYield } });
+      for (const blankSet of [new Set(['foundation-yield']), NOTHING_BLANK]) {
+        const model = cardModel(noYield, 2034, blankSet);
+        const extra = line(model, 'extra_part');
+        expect(extra.text, `yield ${supplementalYield}`).toBe('—');
+        expect(extra.needs, `yield ${supplementalYield}`).toMatch(/type a yield above 0/i);
+        // The parts that do not rest on the yield still show.
+        expect(line(model, 'payment').text).toBe('$12,947,000');
+        expect(line(model, 'statewide_part').text).toBe('$1.1111');
+        expect(model.foundationText).toBe('—');
+        expect(model.differenceText).toBe('—');
+        expect(line(model, 'compare').text).toBe('—');
+      }
+    }
+  });
+});
+
+describe('cardModel: nothing to show without a student count', () => {
+  it('gives dashes, never NaN or Infinity', () => {
+    const ctxResult = (() => {
+      // Zero long-term membership: the cap is 0 and the per-pupil figures have no divisor.
+      const ctx = createContext(mergeParameterSets(pageParameters(), exampleFoundationParameters()));
+      const zero = (label: string): CalcNode => input(ctx, label, 0, 'pupils');
+      const cla = input(ctx, 'CLA', 0.9, 'ratio');
+      const divisor = quotient(ctx, 'divisor', cla, parameterNode(ctx, 'tax.statewide_adjustment', 'ratio'), 'ratio');
+      const eq = input(ctx, 'Equalized', 1.2, 'rate_per_100');
+      return buildFoundation(ctx, {
+        longTermMembership: zero('ltm'),
+        prekindergartenMembership: zero('prek'),
+        povertyCount: zero('poverty'),
+        englishLearnerCount: zero('el'),
+        spending: input(ctx, 'Education spending', 14_000_000, 'usd'),
+        claDivisor: divisor,
+        currentEqualizedRate: eq,
+        currentBilledRate: quotient(ctx, 'Billed', eq, divisor, 'rate_per_100'),
+        boxes: { fy2025Spending: 12_000_000, statewideRate: 1, supplementalYield: 10_000 },
+        series: exampleDeflator(),
+      });
+    })();
+    const model = cardModel(ctxResult, 2034, NOTHING_BLANK);
+    for (const text of strings(model)) {
+      expect(text).not.toMatch(/NaN|Infinity|undefined|null/);
+    }
+    expect(line(model, 'extra_part').text).toBe('—');
+  });
+});
+
+describe('cardModel: the unverified rule', () => {
+  function expectNoNumbers(model: CardModel): void {
+    expect(model.blocked).toBe('unverified');
+    expect(model.lines.length).toBeGreaterThan(0);
+    for (const l of model.lines) {
+      expect(l.text, l.id).toBe('—');
+      expect(l.needs, l.id).toBeNull();
+      expect(`${l.label} ${l.text}`, l.id).not.toMatch(/\d/);
+    }
+    for (const s of model.strip) {
+      expect(s.paymentText).toBe('—');
+      expect(s.rateText).toBe('—');
+    }
+    expect(model.todayText).toBe('—');
+    expect(model.foundationText).toBe('—');
+    expect(model.differenceText).toBe('—');
+    expect(model.topLine).toBe('These numbers are not checked yet.');
+  }
+
+  it('shows no digit in any line with the real, unverified file', () => {
+    const real = loadParameterFile(FOUNDATION_FILE);
+    const model = cardModel(build({ foundationSet: real }), 2034, NOTHING_BLANK);
+    expectNoNumbers(model);
+    for (const year of FOUNDATION_YEARS) expectNoNumbers(cardModel(build({ foundationSet: real }), year, NOTHING_BLANK));
+  });
+
+  it('shows no number while only one year’s cap share is unverified, whatever year is selected', () => {
+    // 2031's cap share is not under 2034's nodes, but the strip draws every year.
+    const result = build({ foundationSet: withUnverified('foundation_formula.supplemental_cap_share.fy2031') });
+    expect(result.years[2034].payment.value).not.toBeNull();
+    expectNoNumbers(cardModel(result, 2034, NOTHING_BLANK));
+    expectNoNumbers(cardModel(result, 2031, NOTHING_BLANK));
+  });
+
+  it('shows no number while one weight is unverified', () => {
+    const result = build({ foundationSet: withUnverified('foundation_formula.weights.poverty_185_fpl') });
+    expectNoNumbers(cardModel(result, 2034, NOTHING_BLANK));
+  });
+
+  it('puts the unverified rule ahead of a missing series', () => {
+    const real = loadParameterFile(FOUNDATION_FILE);
+    expect(cardModel(build({ foundationSet: real, series: null }), 2034, NOTHING_BLANK).blocked).toBe('unverified');
+  });
+});
+
+describe('cardModel: no price series', () => {
+  const model = cardModel(build({ series: null }), 2034, NOTHING_BLANK);
+
+  it('shows dashes and says the series is missing', () => {
+    expect(model.blocked).toBe('no_series');
+    for (const l of model.lines) expect(l.text, l.id).toBe('—');
+    for (const s of model.strip) {
+      expect(s.paymentText).toBe('—');
+      expect(s.rateText).toBe('—');
+    }
+    expect(model.topLine).toMatch(/price series is missing/i);
+  });
+
+  it('is blocked when the series has no full year after FY2024 either', () => {
+    const base = exampleDeflator();
+    const early = { ...base, quarters: { '2024Q3': 100, '2024Q4': 100, '2025Q1': 100 } };
+    expect(cardModel(build({ series: early }), 2034, NOTHING_BLANK).blocked).toBe('no_series');
+  });
+});
+
+describe('cardModel: a point range is not a range', () => {
+  function withRange(result: FoundationResult, range: { low: number; high: number } | null): FoundationResult {
+    const y = result.years[2034];
+    const payment: CalcNode = { ...y.payment, range };
+    return { ...result, years: { ...result.years, 2034: { ...y, payment } } };
+  }
+
+  it('shows no "(range …)" text when low equals high', () => {
+    const model = cardModel(withRange(build(), { low: 12_947_000, high: 12_947_000 }), 2034, NOTHING_BLANK);
+    expect(line(model, 'payment').text).toBe('$12,947,000');
+    expect(strings(model).some((s) => /range/i.test(s))).toBe(false);
+  });
+
+  it('shows the band when low and high differ', () => {
+    const model = cardModel(withRange(build(), { low: 12_000_000, high: 13_000_000 }), 2034, NOTHING_BLANK);
+    expect(line(model, 'payment').text).toBe('$12,947,000 (range $12,000,000–$13,000,000)');
+  });
+});
+
+describe('cardModel: what is left out', () => {
+  const model = cardModel(build(), 2034, NOTHING_BLANK);
+
+  it('lists six omissions, each with its direction', () => {
+    expect(model.omissions).toHaveLength(6);
+    for (const o of model.omissions) expect(o, o).toMatch(/at least|at most|assumption/);
+  });
+
+  it('names the left-out things in plain words', () => {
+    const joined = model.omissions.join('\n');
+    for (const piece of [
+      'special education and newcomer counts (would raise the payment)',
+      'the floor that protects a district whose students fell by a lot',
+      'small and sparse school grants',
+      'old building debt and building costs (outside the limit)',
+      'the income-based homestead exemption',
+      'tuition rules for the first four years',
+    ]) {
+      expect(joined).toContain(piece);
+    }
+  });
+});
+
+describe('cardModel: reading level', () => {
+  const BANNED = ['utilize', 'approximately', 'thereby', 'pursuant', 'aggregate', 'savings'];
+
+  function everyModel(): CardModel[] {
+    const models: CardModel[] = [];
+    const real = loadParameterFile(FOUNDATION_FILE);
+    const results: Array<[FoundationResult, ReadonlySet<string>, boolean]> = [
+      [build(), NOTHING_BLANK, false],
+      [build(), NOTHING_BLANK, true],
+      [build({ spending: 15_000_000 }), NOTHING_BLANK, false],
+      [build({ boxes: { fy2025Spending: null, statewideRate: null, supplementalYield: null } }), new Set(['fy2025-spending', 'foundation-rate', 'foundation-yield']), false],
+      [build({ series: null }), NOTHING_BLANK, false],
+      [build({ foundationSet: real }), NOTHING_BLANK, false],
+    ];
+    for (const [result, blank, example] of results) {
+      for (const year of FOUNDATION_YEARS) models.push(cardModel(result, year as FoundationYear, blank, { example }));
+    }
+    return models;
+  }
+
+  it('uses none of the words the site avoids, in any string of any card', () => {
+    for (const model of everyModel()) {
+      for (const text of strings(model)) {
+        for (const word of BANNED) expect(text.toLowerCase(), `"${word}" in: ${text}`).not.toContain(word);
+      }
+    }
+  });
+});
