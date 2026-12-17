@@ -25,7 +25,8 @@ const ADVANCE_MS = 250;
 
 /**
  * Every box a math box or the compare card can name as blank: the wizard's
- * boxes, then the compare card's three boxes (which sit on no step).
+ * form boxes, then the compare card's three boxes (on the compare step's
+ * panel, outside the form, so in no step's `boxes` list).
  */
 export const ALL_BOXES: readonly string[] = [...WIZARD_STEPS.flatMap((s) => s.boxes), ...EXTRA_BOXES];
 
@@ -49,7 +50,7 @@ export function modelWizard(root: HTMLElement): ModelWizard {
   let active: { set: ParameterSet; adjusted: boolean } | null = null;
   /** A box to focus once the slide to its step ends. */
   let pendingFocus: HTMLElement | null = null;
-  /** The compare card (outside the form, in the Result panel), its year slider, and the result it was drawn from. */
+  /** The compare card (outside the form, on the last step, after Result), its year slider, and the result it was drawn from. */
   const card = document.getElementById('foundation-card');
   const slider = document.getElementById('foundation-year') as HTMLInputElement | null;
   let last: ModelResult | null = null;
@@ -215,7 +216,7 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       steps: WIZARD_STEPS,
       required: Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required])),
       isBlank,
-      start: openingStep(window.location.search, window.location.hash, WIZARD_STEPS.length),
+      start: openingStep(window.location.search, window.location.hash, WIZARD_STEPS.map((s) => s.id)),
       onStep: (i) => {
         if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
         pendingFocus = null;

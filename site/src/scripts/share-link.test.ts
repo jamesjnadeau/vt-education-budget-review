@@ -19,6 +19,7 @@ import {
   type Scenario,
 } from './share-link.ts';
 import { openingStep } from './wizard/state.ts';
+import { WIZARD_STEPS } from './wizard/steps.ts';
 
 describe('SHARE_FIELDS', () => {
   it('leads with the parameter-mode selector', () => {
@@ -188,9 +189,11 @@ describe('the foundation card boxes', () => {
     expect(decodeScenario('?fy2025_spending=12000000')).toEqual({ 'fy2025-spending': '12000000' });
   });
 
-  it('open at the last step for a link with only a card box', () => {
+  it('open at the compare step (step 8, after Result) for a link with only a card box', () => {
+    const ids = WIZARD_STEPS.map((s) => s.id);
     for (const query of ['?fy2025_spending=12000000', '?foundation_rate=1.1', '?foundation_yield=10000']) {
-      expect(openingStep(query, '', 7), query).toBe(6);
+      expect(openingStep(query, '', ids), query).toBe(7);
     }
+    expect(ids[7]).toBe('compare');
   });
 });

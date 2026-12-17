@@ -86,7 +86,7 @@ const OPERATOR: Partial<Record<CalcNode['op'], FormulaRow['operator']>> = {
 
 /** Form boxes in wizard order, then the compare card's boxes, for listing blank boxes. */
 const BOX_ORDER = [...WIZARD_STEPS.flatMap((s) => s.boxes), ...COMPARE_BOXES];
-/** The step each box is on. The compare card's boxes are on `compare`, which is not a numbered wizard step. */
+/** The step each box is on. The compare card's boxes are on `compare`, the last wizard step, though in no step's `boxes` list. */
 const STEP_OF_BOX = new Map<string, StepKey | 'start'>([
   ...WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)),
   ...COMPARE_BOXES.map((box) => [box, 'compare'] as const),

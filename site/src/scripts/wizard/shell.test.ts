@@ -4,6 +4,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { initWizard, type Wizard, type WizardOptions } from './shell.ts';
+import { WIZARD_STEPS } from './steps.ts';
 
 class FakeClassList {
   private readonly names = new Set<string>();
@@ -134,7 +135,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const STEPS = Array.from({ length: 7 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, bar: `B${i}`, ask: `A${i}` }));
+/** Eight steps, as on /model/ (Start, five box steps, Result, then the compare step). */
+const STEPS = Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, bar: `B${i}`, ask: `A${i}` }));
 
 interface Built {
   root: FakeEl;
@@ -144,16 +146,21 @@ interface Built {
   wizard: Wizard;
   /** The step bar's box; the shell puts a list of one button per step in it. */
   bar: FakeEl;
+  /** The live region that reads "Step N of M: title". */
+  where: FakeEl;
 }
 
 /** The step bar's buttons, in step order. */
 const barButtons = (b: Built): FakeEl[] => (b.bar.children[0]?.children ?? []).map((li) => li.children[0]!);
 
-/** A seven-step wizard in the fake DOM, mounted by the real shell. The first `formHolds` panels sit in a form inside the stage. */
+/**
+ * An eight-step wizard in the fake DOM (or one panel per step of `extra.steps`), mounted by the real shell.
+ * The first `formHolds` panels sit in a form inside the stage.
+ */
 function mount(extra: Partial<WizardOptions> = {}, formHolds = 0): Built {
   const root = new FakeEl('div', { 'data-wizard': '' });
   const stage = new FakeEl('div', { 'data-wizard-stage': '' });
-  const panels = STEPS.map(() => {
+  const panels = (extra.steps ?? STEPS).map(() => {
     const panel = new FakeEl('section', { 'data-wizard-panel': '' });
     panel.append(new FakeEl('h2'));
     return panel;
@@ -167,15 +174,10 @@ function mount(extra: Partial<WizardOptions> = {}, formHolds = 0): Built {
   }
   const back = new FakeEl('button', { 'data-wizard-back': '' });
   const next = new FakeEl('button', { 'data-wizard-next': '' });
-  root.append(
-    new FakeEl('nav', { 'data-wizard-bar': '' }),
-    stage,
-    back,
-    new FakeEl('p', { 'data-wizard-where': '' }),
-    next,
-  );
+  const where = new FakeEl('p', { 'data-wizard-where': '' });
+  root.append(new FakeEl('nav', { 'data-wizard-bar': '' }), stage, back, where, next);
   const wizard = initWizard(root as unknown as HTMLElement, { steps: STEPS, required: {}, isBlank: () => false, ...extra });
-  return { root, panels, back, next, wizard, bar: root.children[0]! };
+  return { root, panels, back, next, wizard, bar: root.children[0]!, where };
 }
 
 /** The steps whose panel is on screen. */
@@ -247,10 +249,10 @@ describe('the wizard shell', () => {
   });
 
   it('opens at a later step in place: no slide, no scroll, no focus move, no hash write', () => {
-    const b = mount({ start: 6 });
-    expect(b.wizard.current()).toBe(6);
-    expect(onScreen(b)).toEqual([6]);
-    expect(b.panels.map((p) => p.inert)).toEqual([true, true, true, true, true, true, false]);
+    const b = mount({ start: 7 });
+    expect(b.wizard.current()).toBe(7);
+    expect(onScreen(b)).toEqual([7]);
+    expect(b.panels.map((p) => p.inert)).toEqual([true, true, true, true, true, true, true, false]);
     for (const p of b.panels) expect(p.classList.contains('wizard-in-fwd')).toBe(false);
     expect(b.root.scrolls).toEqual([]);
     expect(fakeDocument.activeElement).toBeNull();
@@ -262,7 +264,7 @@ describe('the wizard shell', () => {
   it('counts every step up to the opening step as visited, so the bar can go back to each', () => {
     const b = mount({ start: 3 });
     const buttons = barButtons(b);
-    expect(buttons.map((x) => x.dataset.state)).toEqual(['visited', 'visited', 'visited', 'current', 'ahead', 'ahead', 'ahead']);
+    expect(buttons.map((x) => x.dataset.state)).toEqual(['visited', 'visited', 'visited', 'current', 'ahead', 'ahead', 'ahead', 'ahead']);
     expect(b.back.disabled).toBe(false);
     buttons[1]!.click();
     settle();
@@ -272,20 +274,49 @@ describe('the wizard shell', () => {
   });
 
   it('opens at the first step when the opening step is out of range', () => {
-    expect(mount({ start: 7 }).wizard.current()).toBe(0);
+    expect(mount({ start: 8 }).wizard.current()).toBe(0);
     expect(mount({ start: -1 }).wizard.current()).toBe(0);
     expect(mount({ start: 1.5 }).wizard.current()).toBe(0);
   });
 
-  // On /model/ the form holds the first six panels and the Result panel (with the compare card) sits after it.
+  // On /model/ the form holds the first six panels; the Result panel and then the compare step's panel sit after it.
   it('finds the panels a form inside the stage holds, and the panels after it, in step order', () => {
     const b = mount({}, 6);
-    b.wizard.go(6);
+    b.wizard.go(7);
     settle();
-    expect(b.wizard.current()).toBe(6);
+    expect(b.wizard.current()).toBe(7);
+    expect(onScreen(b)).toEqual([7]);
+    b.back.click();
+    settle();
     expect(onScreen(b)).toEqual([6]);
     b.back.click();
     settle();
     expect(onScreen(b)).toEqual([5]);
+  });
+
+  // The real /model/ steps: Result is no longer the end, so Next goes on from it to the look-ahead step, where it stops.
+  it('on the /model/ steps, goes Next from Result to the compare step, stops there, and goes Back to Result', () => {
+    const b = mount({ steps: WIZARD_STEPS, start: WIZARD_STEPS.findIndex((s) => s.id === 'result') }, 6);
+    expect(b.where.textContent).toBe('Step 7 of 8: Result');
+    expect(b.next.disabled).toBe(false);
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(7);
+    expect(onScreen(b)).toEqual([7]);
+    expect(b.where.textContent).toBe('Step 8 of 8: The new formula');
+    expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '#step-8');
+    expect(b.next.disabled).toBe(true);
+    expect(b.back.disabled).toBe(false);
+    expect(barButtons(b).map((x) => x.getAttribute('aria-label'))[7]).toBe('Step 8: New formula');
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(7);
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(6);
+    expect(onScreen(b)).toEqual([6]);
+    expect(b.where.textContent).toBe('Step 7 of 8: Result');
+    expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '#step-7');
+    expect(b.next.disabled).toBe(false);
   });
 });

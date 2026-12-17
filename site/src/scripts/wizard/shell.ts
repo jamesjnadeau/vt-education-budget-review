@@ -9,7 +9,7 @@
  *   in step order (as its children, or inside a `<form>` in it; panels never
  *   nest), each with an `<h2 tabindex="-1">` (focused after a slide);
  * - `[data-wizard-back]`, `[data-wizard-next]` (buttons);
- * - `[data-wizard-where]`: a polite live region that reads "Step 3 of 7: …".
+ * - `[data-wizard-where]`: a polite live region that reads "Step 3 of 8: …".
  *
  * The motion is in `wizard.css` (`.wizard-in-fwd` and friends). The rules the
  * shell follows (visited steps, bar state, the hash) are pure, in `state.ts`.
@@ -75,7 +75,7 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
   const next = part<HTMLButtonElement>(root, '[data-wizard-next]');
   const where = part(root, '[data-wizard-where]');
   // Panels are the stage's children, or a form's inside it: on /model/ the form holds the
-  // steps whose boxes feed the tool, and the Result panel sits after it, outside the form.
+  // steps whose boxes feed the tool, and the Result and compare panels sit after it, outside the form.
   const panels = [...stage.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   if (panels.length !== steps.length) {
     throw new Error(`wizard: ${steps.length} steps but ${panels.length} panels`);

@@ -63,8 +63,9 @@ const allBoxes = WIZARD_STEPS.flatMap((s) => s.boxes);
 const everyTag = matrix.flatMap((s) => [...s.ctx.tags.values()]);
 
 describe('the wizard steps', () => {
-  it('has seven steps: start, then the six tagged steps in order', () => {
-    expect(WIZARD_STEPS.map((s) => s.id)).toEqual(['start', ...STEP_KEYS.filter((k) => k !== 'compare')]);
+  it('has eight steps: start, then the seven tagged steps in order, the compare step last, after Result', () => {
+    expect(WIZARD_STEPS.map((s) => s.id)).toEqual(['start', ...STEP_KEYS]);
+    expect(WIZARD_STEPS.map((s) => s.id).slice(-2)).toEqual(['result', 'compare']);
     for (const s of WIZARD_STEPS) {
       expect(s.title, s.id).not.toBe('');
       expect(s.bar, s.id).not.toBe('');
@@ -100,6 +101,7 @@ describe('the wizard steps', () => {
       spending_town: ['spending', 'cla', 'cla-town'],
       state_figure: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
       result: [],
+      compare: [],
     });
   });
 
@@ -116,6 +118,7 @@ describe('the wizard steps', () => {
       spending_town: ['spending', 'cla'],
       state_figure: ['statewide-avg', 'act84-decrease'],
       result: [],
+      compare: [],
     });
   });
 
@@ -262,14 +265,34 @@ describe('the wizard steps', () => {
     expect(ask['state_figure']).toMatch(/paused/);
     expect(ask['state_figure']).toMatch(/excess spending/);
   });
+
+  it('names the compare step in plain words: a look ahead, not law yet, and not needed', () => {
+    const compare = WIZARD_STEPS.find((s) => s.id === 'compare');
+    expect(compare).toBeDefined();
+    expect(compare?.title).toBe('The new formula');
+    expect(compare?.bar).toBe('New formula');
+    expect(compare?.title).not.toMatch(/foundation|Act \d/i);
+    // One sentence: it says it looks ahead, that the formula is not law yet, and that the step is not needed.
+    const ask = compare?.ask ?? '';
+    expect(ask.match(/[.!?](\s|$)/g)).toHaveLength(1);
+    expect(ask).toMatch(/looks? ahead/);
+    expect(ask).toMatch(/not law yet/);
+    expect(ask).toMatch(/do not have to/);
+    expect(ask).not.toMatch(/\d/);
+    // Like Result, it holds no form box and needs none.
+    expect(compare?.boxes).toEqual([]);
+    expect(compare?.required).toEqual([]);
+  });
 });
 
 describe('the step panels on the model page', () => {
   const page = readFileSync(PAGE, 'utf8');
 
-  it('has one panel per step, seven in all', () => {
-    expect(panelTexts(page)).toHaveLength(7);
-    expect(WIZARD_STEPS).toHaveLength(7);
+  it('has one panel per step, eight in all, each marked with its step id in step order', () => {
+    expect(panelTexts(page)).toHaveLength(8);
+    expect(WIZARD_STEPS).toHaveLength(8);
+    const order = [...page.matchAll(/<section\b[^>]*\bdata-wizard-panel\b[^>]*\bdata-step="([^"]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(WIZARD_STEPS.map((s) => s.id));
   });
 
   it("puts every box inside its own step's panel, with that step's math box", () => {
@@ -308,15 +331,39 @@ describe('the step panels on the model page', () => {
     }
   });
 
-  it('puts the compare card in the Result panel, after the share button and before "Show the work", outside the form', () => {
-    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
-    const card = result.indexOf('id="foundation-card"');
-    expect(card).toBeGreaterThan(result.indexOf('id="share-link"'));
-    expect(card).toBeLessThan(result.indexOf('<h3>Show the work</h3>'));
-    expect(result.indexOf('data-math="compare"')).toBeGreaterThan(card);
-    // The Result panel comes after the form closes, so none of its controls belong to the form.
+  it('puts the compare card on its own last step, after the Result panel, outside the form', () => {
+    const panels = panelTexts(page);
+    const compare = panels[WIZARD_STEPS.findIndex((s) => s.id === 'compare')] ?? '';
+    const card = compare.indexOf('id="foundation-card"');
+    expect(card).toBeGreaterThanOrEqual(0);
+    for (const id of CARD_CONTROLS) expect(compare, id).toMatch(new RegExp(`\\sid="${id}"`));
+    expect(compare.indexOf('data-math="compare"')).toBeGreaterThan(card);
+    // The Result and compare panels come after the form closes, so none of their controls belong to the form.
     expect(at('data-step="result"')).toBeGreaterThan(at('</form>'));
+    expect(at('data-step="compare"')).toBeGreaterThan(at('data-step="result"'));
+    expect(page.lastIndexOf('data-wizard-panel')).toBe(page.indexOf('data-wizard-panel data-step="compare"'));
     expect(page.indexOf('<form id="scenario-form">')).toBeLessThan(at('data-step="start"'));
+  });
+
+  it('keeps the Result panel free of the card: no card part, only one plain line pointing to the next step, at its end', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    for (const part of ['foundation-card', 'data-math="compare"', 'data-card-', 'data-fy2025-source', ...CARD_CONTROLS]) {
+      expect(result, part).not.toContain(part);
+    }
+    const pointer = 'Want to look ahead? The next step shows what the new formula might do.';
+    expect(result.split(pointer)).toHaveLength(2);
+    // It closes the panel: after the summary, the blockers and "Show the work".
+    expect(result.indexOf(pointer)).toBeGreaterThan(result.indexOf('id="walkthrough"'));
+  });
+
+  it("keeps the compare math box static and full height on its own step, as it was in the Result panel", () => {
+    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) =>
+      (m[1] as string).split(',').map((x) => x.trim()).includes(".wizard-panel[data-step='compare'] .wizard-math"),
+    );
+    expect(rule).toBeDefined();
+    expect(rule?.[2]).toMatch(/position:\s*static/);
+    expect(rule?.[2]).toMatch(/max-height:\s*none/);
   });
 
   it('reads the tax rate first on the Result step: its math box comes before everything else in the panel', () => {

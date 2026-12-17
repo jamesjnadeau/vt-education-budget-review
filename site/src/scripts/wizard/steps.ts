@@ -3,7 +3,9 @@
  * to the form's boxes and to short, plain names.
  *
  * Pure data: no DOM. The step order is the engine's `STEP_KEYS` after a Start
- * step that holds the year and the "how to fill the boxes" choice.
+ * step that holds the year and the "how to fill the boxes" choice. The last
+ * step, `compare`, comes after Result: a look ahead at the new formula, not
+ * needed for the rate.
  */
 
 import type { Slot, StepKey } from '@vt-budget/model';
@@ -96,6 +98,16 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     boxes: [],
     required: [],
   },
+  {
+    // The compare card's boxes sit on this step's panel, outside the form, so they are not in `boxes`
+    // (that list is the form's 27 boxes); see COMPARE_BOXES.
+    id: 'compare',
+    title: 'The new formula',
+    bar: 'New formula',
+    ask: 'This step looks ahead to a new formula that is not law yet, so you do not have to use it.',
+    boxes: [],
+    required: [],
+  },
 ];
 
 /** The form box behind each input slot. The `-1` grade boxes are the older year, `-2` the newer. */
@@ -170,17 +182,18 @@ export const BOX_LABEL: Record<string, string> = {
   'capital-reserve': 'Old capital reserve draws',
   'bond-exclusion': 'Old bond payments',
   'act84-decrease': 'Act 84 rate decrease',
-  // The compare card's boxes sit outside the form, on no numbered step (see COMPARE_BOXES).
+  // The compare card's boxes sit outside the form, on the compare step (see COMPARE_BOXES).
   'fy2025-spending': "Your district's education spending in FY2025",
   'foundation-rate': 'Statewide tax rate to assume',
   'foundation-yield': 'Yield for extra spending',
 };
 
 /**
- * The compare card's three boxes, in the order the card shows them. They are
- * outside the `<form>` and on no wizard step (the compare step is not in
- * `WIZARD_STEPS`), so nothing indexes the step list with them; a row that
- * names a blank one never offers a "Go to step N" link.
+ * The compare card's three boxes, in the order the card shows them. They sit
+ * on the compare step's panel (the last step), outside the `<form>`, so they
+ * are in no step's `boxes` list (that list is the form's boxes). A row on
+ * another step that names a blank one links to the compare step; on the
+ * compare step itself it gets no "Go to step N" link.
  */
 export const COMPARE_BOXES: readonly string[] = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
 

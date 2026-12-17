@@ -19,8 +19,9 @@ export const COUNT_BOXES: readonly string[] = [
 /**
  * The foundation compare card's own boxes: the district's FY2025 spending, the
  * statewide rate to assume and the yield for extra spending. They sit outside
- * the `<form>` and on no wizard step (so `WIZARD_STEPS[].boxes`, and the
- * blank-box set built from it, never hold them), and "Type my own" does not
+ * the `<form>`, on the compare step's panel, but in no step's `boxes` list (so
+ * `WIZARD_STEPS[].boxes`, and the blank-box set built from it, never hold
+ * them), and "Type my own" does not
  * clear them. The share link carries them (`SHARE_FIELDS`).
  */
 export const EXTRA_BOXES: readonly string[] = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];

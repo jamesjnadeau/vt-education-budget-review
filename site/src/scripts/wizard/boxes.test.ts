@@ -50,7 +50,7 @@ function applying(set: ParameterSet, mode: string): string[] {
 }
 
 describe('the compare card boxes', () => {
-  it('are outside the form: not count boxes and on no wizard step', () => {
+  it('are outside the form: not count boxes and in no step\'s boxes list (they show on the compare step)', () => {
     expect(EXTRA_BOXES).toEqual(['fy2025-spending', 'foundation-rate', 'foundation-yield']);
     const onSteps = WIZARD_STEPS.flatMap((s) => s.boxes);
     for (const id of EXTRA_BOXES) {

@@ -496,6 +496,18 @@ describe('the compare box: hints and words', () => {
     expect(rowMarkup(compareMarkup(scenarioNamed('foundation card, card boxes blank'), 2034, CARD_BOXES), 'compare.payment')).not.toContain('Needs:');
   });
 
+  // The card's boxes are on the compare step (step 8): a row drawn on another step that named one would link there.
+  it('links a blank card box to step 8, the compare step, from any other step', () => {
+    const s = scenarioNamed('foundation card, card boxes blank');
+    if (s.compare === null) throw new Error('no compare tree');
+    const rows = stepRows(s.ctx, s.compare.rootsFor(2030), 'compare', CARD_BOXES);
+    const elsewhere = rowMarkup(mathMarkup(rows, 'result', null, NONE), 'compare.payment');
+    expect(elsewhere).toContain(
+      `<button type="button" class="wizard-goto" data-goto-box="fy2025-spending" aria-label="Go to step 8, the box “Your district's education spending in FY2025”">Go to step 8</button>`,
+    );
+    expect(WIZARD_STEPS[7]?.id).toBe('compare');
+  });
+
   it('lights the chip of the card box that has focus', () => {
     const lit = compareMarkup(filled, 2030, NONE, 'fy2025-spending');
     const chips = [...lit.matchAll(/<button[^>]*data-chip="fy2025-spending"[^>]*>/g)].map((m) => m[0]);

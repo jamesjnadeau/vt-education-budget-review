@@ -15,9 +15,13 @@ import type { StepKey } from '@vt-budget/model';
 
 import { STATUS_CLASS, STATUS_LABEL } from '../model-tool.ts';
 import { blankBoxesLine, type FormulaRow, type Term } from './formula.ts';
-import { BOX_LABEL, LAW_GLOSS, WIZARD_STEPS } from './steps.ts';
+import { BOX_LABEL, COMPARE_BOXES, LAW_GLOSS, WIZARD_STEPS } from './steps.ts';
 
-const STEP_OF_BOX = new Map(WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)));
+/** The step each box is on: the form's boxes by their step, the compare card's boxes on the compare step. */
+const STEP_OF_BOX = new Map<string, StepKey | 'start'>([
+  ...WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)),
+  ...COMPARE_BOXES.map((box) => [box, 'compare'] as const),
+]);
 
 const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', carried: 'c carry', local: 'c', data: 'c data' };
 

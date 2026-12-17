@@ -1,5 +1,5 @@
 /* The foundation compare card on /model/ (site/src/scripts/foundation-card-view.ts).
-   It sits in the Result panel, after the share button, so it scrolls with the
+   It sits on its own last step, after Result, so it scrolls with the
    panel inside the wizard's fixed-height box (wizard.css: .wizard is 80% of the
    screen tall and .wizard-panel scrolls). Nothing here sets a width wider than
    its column, so at 390px there is no sideways scroll: the strip table is the
@@ -141,8 +141,8 @@
   border: 0;
 }
 
-/* The compare math box sits in the one-column Result panel; wizard.css already
-   makes the Result panel's math boxes static and full height. */
+/* The compare math box sits in the card on the compare step; wizard.css makes
+   that step's math box static and full height (as the Result step's is). */
 .foundation-card .wizard-math {
   margin-top: 1rem;
 }

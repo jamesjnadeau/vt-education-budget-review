@@ -1,61 +1,92 @@
 import { describe, expect, it } from 'vitest';
 
 import { barState, hashFor, openingStep, stepHasBlanks, visitedUpTo } from './state.ts';
+import { WIZARD_STEPS } from './steps.ts';
 
-const COUNT = 7;
+/** The what-if page's step ids, in order: Result is step 7 and the compare step (the look ahead) is step 8, the last. */
+const IDS = WIZARD_STEPS.map((s) => s.id);
+const COUNT = IDS.length;
 const LAST = COUNT - 1;
+const RESULT = IDS.indexOf('result');
+const COMPARE = IDS.indexOf('compare');
 
 describe('openingStep: which step a link opens at', () => {
+  it('knows the page has eight steps, Result seventh and the compare step last', () => {
+    expect(COUNT).toBe(8);
+    expect(RESULT).toBe(6);
+    expect(COMPARE).toBe(LAST);
+  });
+
   it('opens at the start for an empty search and an empty hash', () => {
-    expect(openingStep('', '', COUNT)).toBe(0);
-    expect(openingStep('?', '#', COUNT)).toBe(0);
+    expect(openingStep('', '', IDS)).toBe(0);
+    expect(openingStep('?', '#', IDS)).toBe(0);
   });
 
   it('opens at the start when only the year/example choice is in the link', () => {
-    expect(openingStep('?mode=2026', '', COUNT)).toBe(0);
+    expect(openingStep('?mode=2026', '', IDS)).toBe(0);
   });
 
-  it('opens at the result when any other scenario field is in the link', () => {
-    expect(openingStep('?mode=2026&spending=100', '', COUNT)).toBe(LAST);
-    expect(openingStep('?spending=100', '', COUNT)).toBe(LAST);
+  it('opens at the result (not the last step) when any form field is in the link', () => {
+    expect(openingStep('?mode=2026&spending=100', '', IDS)).toBe(RESULT);
+    expect(openingStep('?spending=100', '', IDS)).toBe(RESULT);
+  });
+
+  it('opens at the compare step when the link carries only card boxes (with or without the mode)', () => {
+    for (const query of ['?fy2025_spending=12000000', '?foundation_rate=1.1', '?foundation_yield=10000', '?mode=example&foundation_yield=10000&foundation_rate=1.1']) {
+      expect(openingStep(query, '', IDS), query).toBe(COMPARE);
+    }
+  });
+
+  it('opens at the result when the link carries a form field as well as card boxes', () => {
+    expect(openingStep('?spending=100&foundation_yield=10000', '', IDS)).toBe(RESULT);
+    expect(openingStep('?mode=example&k5_1=40&fy2025_spending=12000000', '', IDS)).toBe(RESULT);
+  });
+
+  it('opens a card-only link at the result, or else the last step, on a page with no compare step', () => {
+    expect(openingStep('?foundation_yield=10000', '', IDS.slice(0, -1))).toBe(RESULT);
+    expect(openingStep('?spending=100', '', ['start', 'a', 'b'])).toBe(2);
   });
 
   it('opens at the start when the link has only unknown params', () => {
-    expect(openingStep('?su=abc', '', COUNT)).toBe(0);
-    expect(openingStep('?utm_source=x&su=abc', '', COUNT)).toBe(0);
+    expect(openingStep('?su=abc', '', IDS)).toBe(0);
+    expect(openingStep('?utm_source=x&su=abc', '', IDS)).toBe(0);
   });
 
   it('opens at the start when the link has only a mode and unknown params', () => {
-    expect(openingStep('?mode=2026&su=abc', '', COUNT)).toBe(0);
+    expect(openingStep('?mode=2026&su=abc', '', IDS)).toBe(0);
   });
 
   it('ignores a scenario field that is blank', () => {
-    expect(openingStep('?spending=', '', COUNT)).toBe(0);
+    expect(openingStep('?spending=', '', IDS)).toBe(0);
+    expect(openingStep('?foundation_yield=', '', IDS)).toBe(0);
   });
 
   it('lets a valid #step-N win over the search, in both directions', () => {
-    expect(openingStep('?spending=100', '#step-2', COUNT)).toBe(1);
-    expect(openingStep('?mode=2026', '#step-5', COUNT)).toBe(4);
-    expect(openingStep('', '#step-7', COUNT)).toBe(LAST);
-    expect(openingStep('', '#step-1', COUNT)).toBe(0);
+    expect(openingStep('?spending=100', '#step-2', IDS)).toBe(1);
+    expect(openingStep('?foundation_yield=10000', '#step-7', IDS)).toBe(RESULT);
+    expect(openingStep('?mode=2026', '#step-5', IDS)).toBe(4);
+    expect(openingStep('', '#step-8', IDS)).toBe(LAST);
+    expect(openingStep('', '#step-1', IDS)).toBe(0);
   });
 
-  it('maps #step-2 to index 1 with seven steps', () => {
-    expect(openingStep('', '#step-2', 7)).toBe(1);
+  it('maps #step-2 to index 1 with eight steps', () => {
+    expect(openingStep('', '#step-2', IDS)).toBe(1);
   });
 
   it('ignores #step-0, #step-9 (past the end) and #step-x, falling back to the search rule', () => {
     for (const hash of ['#step-0', '#step-9', '#step-x', '#step-', '#step--1', '#step-1.5', '#step-2x', '#other']) {
-      expect(openingStep('', hash, COUNT), `${hash} with no search`).toBe(0);
-      expect(openingStep('?spending=100', hash, COUNT), `${hash} with a scenario`).toBe(LAST);
+      expect(openingStep('', hash, IDS), `${hash} with no search`).toBe(0);
+      expect(openingStep('?spending=100', hash, IDS), `${hash} with a scenario`).toBe(RESULT);
+      expect(openingStep('?foundation_rate=1.1', hash, IDS), `${hash} with only a card box`).toBe(COMPARE);
     }
   });
 
   it('does not crash with a single step', () => {
-    expect(openingStep('', '', 1)).toBe(0);
-    expect(openingStep('?spending=100', '', 1)).toBe(0);
-    expect(openingStep('', '#step-1', 1)).toBe(0);
-    expect(openingStep('', '#step-2', 1)).toBe(0);
+    expect(openingStep('', '', ['start'])).toBe(0);
+    expect(openingStep('?spending=100', '', ['start'])).toBe(0);
+    expect(openingStep('?foundation_rate=1.1', '', ['start'])).toBe(0);
+    expect(openingStep('', '#step-1', ['start'])).toBe(0);
+    expect(openingStep('', '#step-2', ['start'])).toBe(0);
   });
 });
 
@@ -117,9 +148,10 @@ describe('hashFor', () => {
     expect(hashFor(0)).toBe('#step-1');
     expect(hashFor(2)).toBe('#step-3');
     expect(hashFor(6)).toBe('#step-7');
+    expect(hashFor(7)).toBe('#step-8');
   });
 
   it('round-trips through openingStep', () => {
-    for (let i = 0; i < COUNT; i++) expect(openingStep('', hashFor(i), COUNT)).toBe(i);
+    for (let i = 0; i < COUNT; i++) expect(openingStep('', hashFor(i), IDS)).toBe(i);
   });
 });
