@@ -8,10 +8,14 @@
  * input ids of every node) is in `__snapshots__/combine-parity.<scenario>.txt`.
  */
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import { SCENARIOS, snapshotOf, treeLinesOf } from './combine.fixtures.ts';
-import { runCombiner } from './index.ts';
+import { exampleFoundationParameters, mergeParameterSets, runCombiner } from './index.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
 const params = () => syntheticParameters({ transition: true });
@@ -530,4 +534,30 @@ describe('runCombiner parity pin', () => {
     `);
     await expect(treeLinesOf(result).join('\n') + '\n').toMatchFileSnapshot(treeFile('unpublishedCounts'));
   });
+});
+
+/**
+ * Step 9 of the combiner needs the foundation set merged into the parameters
+ * `runCombiner` gets (`buildFoundation` reads `foundation_formula.*` through the
+ * same context). The merge adds keys the combiner never reads, so every record
+ * above must come out the same with it: the headline records, and the tree files.
+ */
+describe('runCombiner parity pin, with the foundation set merged', () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const merged = () => mergeParameterSets(params(), exampleFoundationParameters());
+
+  it('really merges: the foundation keys are in the set the combiner runs on', () => {
+    expect(merged().parameters.has('foundation_formula.base_amount')).toBe(true);
+    expect(params().parameters.has('foundation_formula.base_amount')).toBe(false);
+  });
+
+  for (const name of Object.keys(SCENARIOS)) {
+    it(`${name}: the same records and the same tree file`, () => {
+      const scenario = SCENARIOS[name]!;
+      const withSet = runCombiner(merged(), scenario.members, scenario.opts);
+      expect(snapshotOf(withSet)).toEqual(snapshotOf(runScenario(name)));
+      const file = readFileSync(join(here, treeFile(name)), 'utf8');
+      expect(treeLinesOf(withSet).join('\n') + '\n').toBe(file);
+    });
+  }
 });
