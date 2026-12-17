@@ -170,7 +170,19 @@ export const BOX_LABEL: Record<string, string> = {
   'capital-reserve': 'Old capital reserve draws',
   'bond-exclusion': 'Old bond payments',
   'act84-decrease': 'Act 84 rate decrease',
+  // The compare card's boxes sit outside the form, on no numbered step (see COMPARE_BOXES).
+  'fy2025-spending': "Your district's education spending in FY2025",
+  'foundation-rate': 'Statewide tax rate to assume',
+  'foundation-yield': 'Yield for extra spending',
 };
+
+/**
+ * The compare card's three boxes, in the order the card shows them. They are
+ * outside the `<form>` and on no wizard step (the compare step is not in
+ * `WIZARD_STEPS`), so nothing indexes the step list with them; a row that
+ * names a blank one never offers a "Go to step N" link.
+ */
+export const COMPARE_BOXES: readonly string[] = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
 
 const BANDS = { prek: 'pre-K', k5: 'K–5', g68: 'grades 6–8', g912: 'grades 9–12' } as const;
 const PERIODS = { earlier: 'older year', later: 'newer year' } as const;
@@ -245,6 +257,35 @@ export const SHORT_NAME: Record<string, string> = {
   'state.act84_floor': 'rate after Act 84',
 
   'result.billed': 'your tax rate as billed',
+
+  // The compare step: the foundation formula, one name per key (the same key in every year).
+  'compare.price_ratio': 'price change since FY2025',
+  'compare.base_today': "base amount per pupil, in today's dollars",
+  'compare.prek_weighted': 'pre-K students, weighted',
+  'compare.poverty_weighted': 'students in low-income homes, weighted',
+  'compare.english_weighted': 'English learners, weighted',
+  'compare.weighted_membership': 'weighted students, new formula',
+  'compare.formula_payment': 'formula payment',
+  'compare.fy2025_spending': 'your FY2025 spending',
+  'compare.fy2025_spending_today': "FY2025 spending in today's dollars",
+  'compare.gap': 'gap between FY2025 spending and the formula payment',
+  'compare.statewide_rate': 'statewide tax rate you assumed',
+  'compare.supplemental_yield': 'yield for extra spending',
+  'compare.statewide_part_billed': 'statewide part of the rate, as billed',
+  'compare.rate_gap': "today's rate above the statewide rate",
+  'compare.phase_in_amount': "this year's share of the gap",
+  'compare.payment': 'payment from the State',
+  'compare.cap_per_pupil': 'limit on extra spending per pupil',
+  'compare.cap': 'limit on extra spending',
+  'compare.excess': 'spending above the payment',
+  'compare.supplemental': 'extra spending voters approve',
+  'compare.supplemental_per_pupil': 'extra spending per pupil',
+  'compare.extra_part_equalized': 'extra part of the rate',
+  'compare.extra_part_billed': 'extra part of the rate, as billed',
+  'compare.rate_phase_in': "share of today's rate kept",
+  'compare.equalized_rate': "new-formula rate (before your town's appraisal ratio)",
+  'compare.billed_rate': 'new-formula rate, as billed',
+  'compare.difference': "change from today's rate",
 };
 
 /**

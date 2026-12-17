@@ -19,7 +19,7 @@ import { BOX_LABEL, LAW_GLOSS, WIZARD_STEPS } from './steps.ts';
 
 const STEP_OF_BOX = new Map(WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)));
 
-const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', carried: 'c carry', local: 'c' };
+const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', carried: 'c carry', local: 'c', data: 'c data' };
 
 /** The chip's classes: its kind, plus `na` when it has no value. */
 export function chipClass(term: Term): string {
@@ -37,6 +37,7 @@ const PICKED_BY: Record<string, string> = { 'sparse.weight': 'density' };
 const HINT_TEXT: Partial<Record<NonNullable<FormulaRow['hint']>, string>> = {
   clamped_at_0: 'This is never below 0. If spending is under the line, nothing is added.',
   rounded: 'Rounded to 3 decimal places.',
+  rounded_up: 'Rounded up to a whole dollar, as the law says.',
 };
 
 /** Statuses the row shows with a Show-the-work tag. A blank box has its Needs line instead; an estimate has its own tag. */
@@ -80,6 +81,10 @@ function termMarkup(term: Term, row: FormulaRow, lit: string | null): string {
       attrs = ' data-law';
       title += '. Click to see it under the math.';
     }
+  } else if (term.kind === 'data') {
+    // A figure from a public series: shown with its source, never a button (it is not the reader's box,
+    // not the law, and not a step to go back to). The row's "Source:" line repeats the credit as text.
+    title = term.source === '' ? 'From a public source. The numbers are not there right now.' : `From a public source: ${term.source}`;
   } else if (term.kind === 'carried') {
     const n = stepNumber(term.fromStep);
     attrs = ` data-goto="${esc(term.fromStep)}"`;
@@ -92,7 +97,7 @@ function termMarkup(term: Term, row: FormulaRow, lit: string | null): string {
   const chip =
     attrs !== ''
       ? `<button type="button" class="${cls}"${attrs}${titled} aria-label="${esc(label)}">${inner}</button>`
-      : `<span class="${cls}">${inner}</span>`;
+      : `<span class="${cls}"${titled}>${inner}</span>`;
   const unverified = term.kind === 'law' && !term.verified ? ' <span class="tag unverified">not verified</span>' : '';
   return chip + unverified;
 }
@@ -118,6 +123,13 @@ function lawLines(row: FormulaRow): string {
           `${t.verified ? '' : ' (not verified yet)'}.${t.key !== null && LAW_GLOSS[t.key] ? ` ${esc(LAW_GLOSS[t.key] as string)}` : ''}</p>`
         : '',
     )
+    .join('');
+}
+
+/** One "Source:" line per figure from a public series in the row, so the credit reads without a mouse. */
+function dataLines(row: FormulaRow): string {
+  return [...new Set(row.terms.flatMap((t) => (t.kind === 'data' && t.source !== '' ? [t.source] : [])))]
+    .map((source) => `<p class="wizard-data">Source: ${esc(source)}.</p>`)
     .join('');
 }
 
@@ -149,6 +161,8 @@ function bodyMarkup(row: FormulaRow, lit: string | null): string {
       return `average of ${inWords(terms)}<span class="op">=</span>`;
     case 'larger':
       return `the larger of ${inWords(terms)}<span class="op">=</span>`;
+    case 'smaller':
+      return `the smaller of ${inWords(terms)}<span class="op">=</span>`;
     default:
       return `${terms.join(`<span class="op">${row.operator}</span>`)}<span class="op">=</span>`;
   }
@@ -168,6 +182,7 @@ function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: Rea
   const lines = [
     row.hint !== null && HINT_TEXT[row.hint] !== undefined ? `<p class="wizard-hint">${HINT_TEXT[row.hint]}</p>` : '',
     row.estimateNote !== null ? `<p class="wizard-estimate">${esc(row.estimateNote)}</p>` : '',
+    dataLines(row),
     needsMarkup(row, step),
   ].join('');
   // A row with no value has its Needs line instead of the engine's explanation, which calls a

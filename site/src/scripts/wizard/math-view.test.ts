@@ -1,11 +1,16 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import type { StepKey } from '@vt-budget/model';
+import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
+
+import { exampleDeflator, type DeflatorRecord, type StepKey } from '@vt-budget/model';
 
 import { stepRows, type FormulaRow, type Term } from './formula.ts';
 import { chipClass, citationText, mathMarkup } from './math-view.ts';
 import { WIZARD_STEPS } from './steps.ts';
-import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
+import { buildScenario, rebuild, treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
 const matrix = treeMatrix();
 
@@ -364,5 +369,176 @@ describe('the math box markup', () => {
 
   it('says so when a step has nothing to work out', () => {
     expect(mathMarkup([], 'sparse_small', null, NONE)).toContain('Nothing to work out on this step for the numbers you gave.');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The compare box: the foundation formula's rows for one year.
+// ---------------------------------------------------------------------------
+
+type CompareYear = 2030 | 2031 | 2032 | 2033 | 2034;
+const CARD_BOXES: ReadonlySet<string> = new Set(['fy2025-spending', 'foundation-rate', 'foundation-yield']);
+const COMPARE_YEARS: readonly CompareYear[] = [2030, 2031, 2032, 2033, 2034];
+
+/** The compare box's markup for one year of a foundation scenario (the page draws `compare.rootsFor(year)`). */
+function compareMarkup(s: MatrixScenario, year: CompareYear, blank: ReadonlySet<string> = NONE, lit: string | null = null): string {
+  if (s.compare === null) throw new Error(`${s.name} has no compare tree`);
+  return mathMarkup(stepRows(s.ctx, s.compare.rootsFor(year), 'compare', blank), 'compare', lit, NONE);
+}
+
+function realSeries(): DeflatorRecord {
+  const file = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'warehouse', 'bea-deflator', 'state-local-deflator.yaml');
+  return parseYaml(readFileSync(file, 'utf8')) as DeflatorRecord;
+}
+
+/** The filled foundation scenario, built again with another price series. */
+function withSeries(series: DeflatorRecord | null): MatrixScenario {
+  const filled = scenarioNamed('foundation card, filled');
+  return buildScenario('filled, other series', filled.parameters, filled.boxes, {
+    boxes: (filled.foundation as NonNullable<MatrixScenario['foundation']>).boxes,
+    series,
+  });
+}
+
+describe('the compare box: the smaller-of operator', () => {
+  const filled = scenarioNamed('foundation card, filled');
+
+  it('reads "the smaller of A and B =" for the cap row, in words and not as a symbol', () => {
+    const row = rowMarkup(compareMarkup(filled, 2030), 'compare.supplemental');
+    expect(row).toMatch(/the smaller of <span class="c">[^<]*<small>spending above the payment<\/small><\/span> and <span class="c">[^<]*<small>limit on extra spending<\/small><\/span><span class="op">=<\/span>/);
+    expect(count(row, 'smaller of')).toBe(1);
+    expect(row).not.toContain('<span class="op">smaller</span>');
+    // The larger-of row keeps its own words.
+    expect(row).not.toContain('the larger of');
+  });
+
+  it('draws the sums and products of the rest of the box with their symbols', () => {
+    const html = compareMarkup(filled, 2030);
+    expect(rowMarkup(html, 'compare.payment')).toContain('<span class="op">+</span>');
+    expect(rowMarkup(html, 'compare.formula_payment')).toContain('<span class="op">×</span>');
+    expect(rowMarkup(html, 'compare.gap')).toContain('<span class="op">−</span>');
+    expect(rowMarkup(html, 'compare.billed_rate')).toContain('<span class="op">÷</span>');
+  });
+});
+
+describe('the compare box: the data chip', () => {
+  /** The one data chip of the base row, whole. */
+  function dataChip(html: string): string {
+    const chips = [...rowMarkup(html, 'compare.base_today').matchAll(/<[a-z]+ class="c data[^"]*"[^>]*>/g)].map((m) => m[0]);
+    expect(chips).toHaveLength(1);
+    return chips[0] as string;
+  }
+
+  it('is a span with its source in its title, not a button, and not tied to a box or a step', () => {
+    const chip = dataChip(compareMarkup(withSeries(realSeries()), 2030));
+    expect(chip).toMatch(/^<span class="c data" title="From a public source: U\.S\. Bureau of Economic Analysis, NIPA Table 1\.1\.9 line 26, FY2025 to FY2026 \(through 2026Q3\)"/);
+    for (const attr of ['data-chip', 'data-goto', 'data-law', 'aria-label', 'tabindex']) expect(chip, attr).not.toContain(attr);
+    const html = compareMarkup(withSeries(realSeries()), 2030);
+    expect(rowMarkup(html, 'compare.base_today')).toContain('1.0334<small>price change since FY2025</small></span>');
+    // Not a button anywhere in the row for the price change.
+    expect(rowMarkup(html, 'compare.base_today')).not.toMatch(/<button[^>]*>1\.0334/);
+  });
+
+  it('prints the source as a line in the row, so it reads without a mouse', () => {
+    const html = compareMarkup(withSeries(realSeries()), 2030);
+    const line = '<p class="wizard-data">Source: U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, FY2025 to FY2026 (through 2026Q3).</p>';
+    expect(rowMarkup(html, 'compare.base_today')).toContain(line);
+    expect(rowMarkup(html, 'compare.fy2025_spending_today')).toContain(line);
+    // A row with no price change has no source line.
+    expect(rowMarkup(html, 'compare.formula_payment')).not.toContain('wizard-data');
+  });
+
+  it('shows the example series as SYNTHETIC, never as BEA data', () => {
+    const html = compareMarkup(scenarioNamed('foundation card, filled'), 2030);
+    expect(dataChip(html)).toContain('title="From a public source: SYNTHETIC example series. Not BEA data.');
+    expect(html).not.toContain('Bureau of Economic Analysis');
+  });
+
+  it('is dimmed with no value and says the series is not there, when the series is missing', () => {
+    const html = compareMarkup(scenarioNamed('foundation card, price series missing'), 2030);
+    const chip = dataChip(html);
+    expect(chip).toMatch(/^<span class="c data na" title="From a public source\. The numbers are not there right now\."/);
+    expect(rowMarkup(html, 'compare.base_today')).not.toContain('wizard-data');
+  });
+
+  it('escapes the source', () => {
+    const hostile = { ...exampleDeflator(), credit: 'SYNTHETIC <b>"x"</b> & more.' };
+    const html = compareMarkup(withSeries(hostile), 2030);
+    expect(html).not.toContain('<b>');
+    expect(dataChip(html)).toContain('SYNTHETIC &lt;b&gt;&quot;x&quot;&lt;/b&gt; &amp; more.');
+  });
+
+  it('has its own chip class, and na when it has no value', () => {
+    const data = (value: number | null): Term => ({ kind: 'data', nodeId: 'n5', value, text: '1.1000', name: 'price change', source: 'a table' });
+    expect(chipClass(data(1.1))).toBe('c data');
+    expect(chipClass(data(null))).toBe('c data na');
+  });
+});
+
+describe('the compare box: hints and words', () => {
+  const filled = scenarioNamed('foundation card, filled');
+
+  it('says what rounding up does, on the two rows that round up and nowhere else', () => {
+    const html = compareMarkup(filled, 2030);
+    const words = '<p class="wizard-hint">Rounded up to a whole dollar, as the law says.</p>';
+    expect(rowMarkup(html, 'compare.base_today')).toContain(words);
+    expect(rowMarkup(html, 'compare.fy2025_spending_today')).toContain(words);
+    expect(count(html, 'Rounded up to a whole dollar')).toBe(2);
+    expect(rowMarkup(html, 'compare.excess')).toContain('This is never below 0.');
+  });
+
+  it('shows a plain Needs line on a row that rests on a blank card box, with no "Go to step" link', () => {
+    const html = compareMarkup(scenarioNamed('foundation card, card boxes blank'), 2030, CARD_BOXES);
+    const row = rowMarkup(html, 'compare.payment');
+    expect(row).toContain("Needs: Your district's education spending in FY2025 is blank</p>");
+    expect(html).not.toContain('Go to step');
+    expect(html).not.toContain('data-goto-box');
+    expect(rowMarkup(compareMarkup(scenarioNamed('foundation card, card boxes blank'), 2034, CARD_BOXES), 'compare.payment')).not.toContain('Needs:');
+  });
+
+  it('lights the chip of the card box that has focus', () => {
+    const lit = compareMarkup(filled, 2030, NONE, 'fy2025-spending');
+    const chips = [...lit.matchAll(/<button[^>]*data-chip="fy2025-spending"[^>]*>/g)].map((m) => m[0]);
+    expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) expect(chip).toContain('class="c in lit"');
+    expect(chips[0]).toContain("Your district's education spending in FY2025");
+  });
+});
+
+describe('the compare box: "step N" links for numbers carried in from the wizard steps', () => {
+  const filled = scenarioNamed('foundation card, filled');
+  const adjusted = rebuild(filled, { ...filled.boxes, povertyEarlier: 25, englishEarlier: 4 });
+  const stepN = (id: StepKey): number => WIZARD_STEPS.findIndex((s) => s.id === id) + 1;
+
+  it.each([
+    [filled, 2034, 'compare.weighted_membership', 'students', 'students counted'],
+    [filled, 2034, 'compare.cap', 'students', 'students counted'],
+    [adjusted, 2034, 'compare.poverty_weighted', 'extra_weight', 'students in low-income homes, two-year average'],
+    [adjusted, 2034, 'compare.english_weighted', 'extra_weight', 'students learning English, two-year average'],
+    [filled, 2034, 'compare.statewide_part_billed', 'spending_town', 'appraisal ratio ÷ State adjustment'],
+    [filled, 2030, 'compare.rate_gap', 'state_figure', "equalized rate (before your town's appraisal ratio)"],
+    [filled, 2030, 'compare.difference', 'result', 'your tax rate as billed'],
+  ] as const)('case %# draws a chip that goes back to the step the number came from', (scenario, year, key, from, name) => {
+    const n = stepN(from);
+    expect(n).toBeGreaterThan(1);
+    const row = rowMarkup(compareMarkup(scenario, year), key);
+    const [chip] = tagsWith(row, `data-goto="${from}"`);
+    expect(chip, `${key} has a chip going to ${from}`).toBeDefined();
+    expect(chip).toContain(`title="Worked out on step ${n}: ${WIZARD_STEPS[n - 1]?.title}. Click to go back to it."`);
+    expect(chip).toContain(`go back to step ${n}"`);
+    expect(row).toContain(`<small>${name} · step ${n}</small>`);
+  });
+
+  it('never writes step 0, an undefined step or a link to the compare step, in any foundation scenario and year', () => {
+    for (const s of matrix.filter((m) => m.compare !== null)) {
+      for (const year of COMPARE_YEARS) {
+        const html = compareMarkup(s, year, CARD_BOXES);
+        expect(html, `${s.name} ${year}`).not.toMatch(/step 0\b|step NaN|undefined|data-goto="compare"|data-goto="start"/);
+        for (const m of html.matchAll(/data-goto="([^"]+)"/g)) {
+          expect(WIZARD_STEPS.map((w) => w.id), `${s.name} ${year}: ${m[1]}`).toContain(m[1]);
+        }
+        for (const m of html.matchAll(/ · step (\d+)</g)) expect(Number(m[1])).toBeGreaterThan(1);
+      }
+    }
   });
 });

@@ -264,6 +264,13 @@
   border-color: var(--text-muted);
   background: var(--surface-alt);
 }
+/* A figure from a public data series (the price change): dotted, to tell it from a law number. */
+.wizard-math .c.data {
+  border-style: dotted;
+  border-color: var(--text-muted);
+  background: var(--surface-alt);
+  cursor: help;
+}
 .wizard-math .c.carry,
 .wizard-math .c.res {
   border-color: var(--accent);
@@ -301,6 +308,7 @@
 }
 .wizard-hint,
 .wizard-estimate,
+.wizard-data,
 .wizard-explain {
   font-size: 0.85rem;
   color: var(--text-body);

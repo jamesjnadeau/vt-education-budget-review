@@ -179,11 +179,33 @@ describe('the wizard steps', () => {
     }
   });
 
-  it('has a plain label for every form box', () => {
-    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds()].sort());
+  it('has a plain label for every form box, and for the three compare-card boxes outside the form', () => {
+    const cardBoxes = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
+    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds(), ...cardBoxes].sort());
     expect(BOX_LABEL['spending']).toBe('Education spending');
     expect(BOX_LABEL['prior-year-membership']).toBe("Last year's membership");
+    expect(BOX_LABEL['fy2025-spending']).toBe("Your district's education spending in FY2025");
+    expect(BOX_LABEL['foundation-rate']).toBe('Statewide tax rate to assume');
+    expect(BOX_LABEL['foundation-yield']).toBe('Yield for extra spending');
+    // The card boxes sit outside the form, on no step, but each slot's box has a label.
+    for (const box of cardBoxes) expect(allBoxes, box).not.toContain(box);
+    for (const box of Object.values(BOX_FOR_SLOT)) expect(BOX_LABEL[box], box).toBeDefined();
     for (const [id, label] of Object.entries(BOX_LABEL)) expect(label, id).toMatch(/^\S.*\S$/);
+  });
+
+  it('names every compare key the engine records in plain words, and none of them is a sentence from the engine', () => {
+    const compareKeys = [...new Set(everyTag.filter((t) => t.step === 'compare').map((t) => t.key))];
+    expect(compareKeys.length).toBe(27);
+    for (const key of compareKeys) {
+      const name = SHORT_NAME[key];
+      expect(name, key).toBeDefined();
+      expect(name, key).toMatch(/^\S.*\S$/);
+      expect(name, key).not.toMatch(/compare\.|_/);
+      expect(name?.length, key).toBeLessThanOrEqual(60);
+    }
+    // Keys with a different meaning have a different name, so two chips on one row never read the same.
+    const names = compareKeys.map((k) => SHORT_NAME[k]);
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it('has a short name for every tag key the engine records, and for no other key', () => {

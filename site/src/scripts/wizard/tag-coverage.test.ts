@@ -253,6 +253,55 @@ function expectedTags(): Map<string, Expected> {
 
   // result
   add('result.billed', { step: 'result', slot: null, label: /^.+ homestead education tax rate as billed$/ });
+
+  // compare: the foundation formula's card (model/src/foundation-payment.ts). Each key is the same in every
+  // year FY2030 to FY2034. Labels are written out from that file; the apostrophes are the curly ones it uses.
+  // The price change is data, not a box: an input with no slot, as the weights' placeholder inputs have none.
+  add('compare.price_ratio', {
+    step: 'compare',
+    slot: null,
+    hint: 'data',
+    label: /^Price change from FY2025 to (FY\d{4}|the latest full year)$/,
+  });
+  add('compare.base_today', { step: 'compare', slot: null, hint: 'rounded_up', label: exact('Base amount per pupil, in today’s dollars') });
+  add('compare.prek_weighted', { step: 'compare', slot: null, label: exact('Prekindergarten pupils, weighted') });
+  add('compare.poverty_weighted', { step: 'compare', slot: null, label: exact('Pupils from low-income families, weighted') });
+  add('compare.english_weighted', { step: 'compare', slot: null, label: exact('English learners, weighted at the lowest level') });
+  add('compare.weighted_membership', { step: 'compare', slot: null, label: exact('Weighted pupils under the new formula') });
+  add('compare.formula_payment', { step: 'compare', slot: null, label: exact('Formula payment') });
+  add('compare.fy2025_spending', {
+    step: 'compare',
+    slot: 'fy2025_spending',
+    label: exact('Your district’s education spending in FY2025'),
+  });
+  add('compare.fy2025_spending_today', {
+    step: 'compare',
+    slot: null,
+    hint: 'rounded_up',
+    label: exact('FY2025 education spending, in today’s dollars'),
+  });
+  add('compare.gap', { step: 'compare', slot: null, label: exact('Gap between FY2025 spending and the formula payment') });
+  add('compare.statewide_rate', { step: 'compare', slot: 'statewide_rate', label: exact('Statewide tax rate to assume') });
+  add('compare.supplemental_yield', { step: 'compare', slot: 'supplemental_yield', label: exact('Yield for extra spending') });
+  add('compare.statewide_part_billed', { step: 'compare', slot: null, label: exact('Statewide part of the rate, as billed') });
+  add('compare.rate_gap', { step: 'compare', slot: null, label: exact('Today’s rate above the statewide rate') });
+  add('compare.phase_in_amount', { step: 'compare', slot: null, label: exact('Share of the gap added this year') });
+  add('compare.payment', { step: 'compare', slot: null, label: exact('Payment from the State') });
+  add('compare.cap_per_pupil', { step: 'compare', slot: null, label: exact('Limit on extra spending per pupil') });
+  add('compare.cap', { step: 'compare', slot: null, label: exact('Limit on extra spending') });
+  add('compare.excess', { step: 'compare', slot: null, hint: 'clamped_at_0', label: exact('Spending above the payment') });
+  add('compare.supplemental', { step: 'compare', slot: null, label: exact('Extra spending voters approve') });
+  add('compare.supplemental_per_pupil', { step: 'compare', slot: null, label: exact('Extra spending per pupil') });
+  add('compare.extra_part_equalized', { step: 'compare', slot: null, label: exact('Extra part of the rate') });
+  add('compare.extra_part_billed', { step: 'compare', slot: null, label: exact('Extra part of the rate, as billed') });
+  add('compare.rate_phase_in', { step: 'compare', slot: null, label: exact('Share of today’s rate kept this year') });
+  add('compare.equalized_rate', {
+    step: 'compare',
+    slot: null,
+    label: exact('Rate under the new formula, before your town’s appraisal ratio'),
+  });
+  add('compare.billed_rate', { step: 'compare', slot: null, label: exact('Rate under the new formula, as billed') });
+  add('compare.difference', { step: 'compare', slot: null, label: exact('Change from today’s rate') });
   return table;
 }
 
@@ -341,7 +390,8 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the tree: %s', (
       if (n.op !== 'input') continue;
       const t = tagOf(scenario.ctx, n);
       if (t === undefined) continue; // reported by the test above
-      if (t.slot === undefined) problems.push(`no slot on "${n.label}" (${t.key})`);
+      // A `data` input (the price change) is a figure from a public series, not a box: it has no slot to name.
+      if (t.slot === undefined && t.hint !== 'data') problems.push(`no slot on "${n.label}" (${t.key})`);
     }
     expect(problems).toEqual([]);
   });
@@ -568,5 +618,70 @@ describe('the tax scenarios', () => {
     expect(nodeKeyed(scenario, 'state.threshold').value).toBe(24_000);
     expect(rate.equalizedRate.value).toBe(1);
     expect(rate.billedRate.value).toBe(1.25);
+  });
+});
+
+describe('the foundation scenarios', () => {
+  const compareKeys = [...EXPECTED.keys()].filter((k) => k.startsWith('compare.'));
+  const filled = scenarioNamed('foundation card, filled');
+
+  it('lists the 27 compare keys the engine builds, by hand', () => {
+    expect(compareKeys).toHaveLength(27);
+    expect(EXPECTED.get('compare.cap')?.label.test('Limit on extra spending')).toBe(true);
+    // Two keys that sit side by side cannot match each other's label.
+    expect(EXPECTED.get('compare.cap')?.label.test('Limit on extra spending per pupil')).toBe(false);
+    expect(EXPECTED.get('compare.extra_part_equalized')?.label.test('Extra part of the rate, as billed')).toBe(false);
+  });
+
+  it('only the foundation scenarios carry a compare tree, and each year draws from its own roots', () => {
+    expect(matrix.filter((s) => s.compare !== null).map((s) => s.name)).toEqual([
+      'foundation card, filled',
+      'foundation card, card boxes blank',
+      'foundation card, price series missing',
+    ]);
+    const compare = filled.compare;
+    if (compare === null) throw new Error('no compare tree');
+    for (const year of [2030, 2031, 2032, 2033, 2034] as const) {
+      const roots = compare.rootsFor(year);
+      expect(roots.length, String(year)).toBeGreaterThan(8);
+      for (const root of roots) expect(tagOf(filled.ctx, root)?.step, `${year}: ${root.label}`).toBe('compare');
+    }
+  });
+
+  it('produces every expected compare key in the filled scenario, and tags nothing else compare', () => {
+    const seen = new Set(
+      reachable(filled)
+        .map((n) => tagOf(filled.ctx, n)?.key)
+        .filter((k): k is string => k !== undefined && k.startsWith('compare.')),
+    );
+    expect([...seen].sort()).toEqual([...compareKeys].sort());
+  });
+
+  it('puts the three card boxes behind their slots, with the typed values', () => {
+    const bySlot = (slot: string): CalcNode[] =>
+      reachable(filled).filter((n) => n.op === 'input' && tagOf(filled.ctx, n)?.slot === slot);
+    expect(bySlot('fy2025_spending').map((n) => [tagOf(filled.ctx, n)?.key, n.value])).toEqual([['compare.fy2025_spending', 3_000_000]]);
+    expect(bySlot('statewide_rate').map((n) => [tagOf(filled.ctx, n)?.key, n.value])).toEqual([['compare.statewide_rate', 1]]);
+    expect(bySlot('supplemental_yield').map((n) => [tagOf(filled.ctx, n)?.key, n.value])).toEqual([['compare.supplemental_yield', 10_000]]);
+  });
+
+  it('tags the price change as data: an input with no slot, and no other node as data', () => {
+    for (const s of matrix.filter((m) => m.compare !== null)) {
+      const data = reachable(s).filter((n) => tagOf(s.ctx, n)?.hint === 'data');
+      expect(data.map((n) => [n.op, tagOf(s.ctx, n)?.key, tagOf(s.ctx, n)?.slot]), s.name).toEqual([['input', 'compare.price_ratio', undefined]]);
+    }
+  });
+
+  it('puts the rounded-up and clamp hints only on the nodes that round up or clamp', () => {
+    for (const s of matrix.filter((m) => m.compare !== null)) {
+      const hinted = new Map<string, Set<string>>();
+      for (const n of reachable(s)) {
+        const t = tagOf(s.ctx, n);
+        if (t?.step !== 'compare' || t.hint === undefined) continue;
+        hinted.set(t.hint, (hinted.get(t.hint) ?? new Set()).add(t.key));
+      }
+      expect([...(hinted.get('rounded_up') ?? [])].sort(), s.name).toEqual(['compare.base_today', 'compare.fy2025_spending_today']);
+      expect([...(hinted.get('clamped_at_0') ?? [])], s.name).toEqual(['compare.excess']);
+    }
   });
 });
