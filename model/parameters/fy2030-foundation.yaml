@@ -1,0 +1,832 @@
+schema_version: "1.0"
+fiscal_year: 2030
+status: draft
+
+# ---------------------------------------------------------------------------
+# Foundation formula parameters (Act 73 of 2025 as Act 170 of 2026 changed it).
+#
+# SIGNED 2026-12-17 by James Nadeau, on the boxes he ticked in
+# docs/foundation-signoff-worksheet.md (all 21 entries). Each carries
+# verified: true, verified_date: "2026-12-17", verified_by: James Nadeau and
+# contingent: true. The readings the worksheet flags (R1-R10, the July 1, 2029
+# start conditions, the phase-in shares, the 10% cap through FY2034) are his to
+# stand behind; the quotes were checked against the snapshots by script. The
+# file stays status: draft (no golden fixtures cover it). With every entry
+# verified the engine computes from these values in the live modes and the
+# foundation compare card shows numbers there, labeled "not law yet". Example
+# mode uses the SYNTHETIC set in model/src/foundation-example.ts, which has
+# exactly these keys.
+#
+# WHY A NEW PREFIX. Keys start with foundation_formula. so they never share a
+# name with the signed foundation.* keys in fy2027.yaml (the page merges
+# parameter files, and mergeParameterSets throws on a shared key). The signed
+# foundation.base_amount cites 16 V.S.A. § 4011(b), the categorical base
+# ($6,800). The foundation payment uses the § 4001(16) base amount, $15,033,
+# so the two quantities have separate keys here.
+#
+# WHEN THE LAW STARTS. Act 170 Sec. 18 changes the Act 73 Sec. 70(f)(1) date
+# from July 1, 2028 to July 1, 2029. Sec. 86(6) puts Secs. 77 and 80-82 on the
+# same date, under the same conditions: the General Assembly must receive the
+# foundation formula report and the merger facilitator report and enact
+# legislation on the listed topics. None of that is checked here, so every
+# entry is contingent and the card says "not law yet".
+#
+# THE RANGE BLOCKS. parse.ts refuses a contingent parameter that carries a
+# point value and no range. The law fixes every figure below, so each range is
+# one point (low = high = the value) with a basis that says why. It is not an
+# uncertainty band.
+#
+# QUOTES are copied word for word from the snapshots named in the worksheet
+# (model/statute/2026-12-16/, model/statute/2026-11-29/16-vsa-4010.txt and
+# intake/vt-legislature/2026-acts/ACT170 As Enacted.txt) with line breaks and
+# page footers removed. Sec. 80 (a) is quoted without (b) and (c); the
+# transition gap definition is in (c)(3).
+# ---------------------------------------------------------------------------
+
+note: >-
+  Foundation formula parameters under 16 V.S.A. §§ 4001(16), 4010(d) and 4011(b)
+  as they read when the formula starts (July 1, 2029, if the Act 73 Sec. 70(f)(1)
+  conditions are met), and the Act 170 of 2026 transition rules (Secs. 80 to 82).
+  All unverified and contingent. See docs/foundation-signoff-worksheet.md.
+
+parameters:
+  foundation_formula.base_amount:
+    value: 15033
+    unit: usd_per_pupil
+    description: the foundation base amount per pupil, in fiscal year 2025 dollars
+    applies_to: all school districts, once the formula starts
+    contingent: true
+    range:
+      low: 15033
+      high: 15033
+      central: 15033
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4001(16) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04001"
+      quote: >-
+        [Subdivision (16) effective July 1, 2029 if contingency met.] (16)
+        “Base amount” means a per pupil cost-factor amount of $15,033.00,
+        which shall be adjusted for inflation annually on or before November
+        15 by the Secretary of Education. As used in this subdivision,
+        “adjusted for inflation” means adjusting the base dollar amount by the
+        National Income and Product Accounts (NIPA) implicit price deflator
+        for state and local government consumption expenditures and gross
+        investment published by the U.S. Department of Commerce, Bureau of
+        Economic Analysis, from fiscal year 2025 through the fiscal year for
+        which the amount is being determined, and rounding upward to the
+        nearest whole dollar amount.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      The stored value is the statutory figure in fiscal year 2025 dollars.
+      The statute adjusts it each year by the NIPA price series and rounds up
+      to a whole dollar. The compare card restates it to the latest full
+      fiscal year's dollars with the BEA series (model/src/deflator.ts) and
+      works in today's dollars. Worksheet readings R1 and R7 (unsigned) cover
+      how a fiscal year index is formed. This key replaces the
+      foundation.base_amount entry in fy2027.yaml for the card; that entry
+      cites § 4011(b) and is left as signed.
+
+  foundation_formula.categorical_base_amount:
+    value: 6800
+    unit: usd_per_pupil
+    description: the categorical base amount per pupil
+    applies_to: categorical grants under Title 16
+    contingent: true
+    range:
+      low: 6800
+      high: 6800
+      central: 6800
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4011(b) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04011"
+      quote: >-
+        [Subsection (b) effective July 1, 2029 if contingency met; see also
+        subsection (b) effective until contingency met, set out above.] (b)
+        For each fiscal year, the categorical base amount shall be $6,800.00,
+        which shall be adjusted for inflation annually on or before November
+        15 by the Secretary of Education. As used in this subsection,
+        “adjusted for inflation” means adjusting the categorical base dollar
+        amount by the National Income and Product Accounts (NIPA) implicit
+        price deflator for state and local government consumption expenditures
+        and gross investment published by the U.S. Department of Commerce,
+        Bureau of Economic Analysis, from fiscal year 2005 through the fiscal
+        year for which the amount is being determined, and rounding upward to
+        the nearest whole dollar amount.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Not used by the compare card. Kept so the $6,800 in the signed
+      foundation.base_amount entry in fy2027.yaml is not lost. It is adjusted
+      from fiscal year 2005, not 2025. § 4001(13) defines the term and points
+      to § 4011.
+
+  foundation_formula.weights.prekindergarten:
+    value: -0.54
+    unit: multiplier
+    description: the prekindergarten weight under the new formula
+    applies_to: each pupil in long-term membership enrolled in prekindergarten
+    contingent: true
+    range:
+      low: -0.54
+      high: -0.54
+      central: -0.54
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(1) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (1) Prekindergarten weight. Each pupil included in long-term
+        membership who is enrolled in prekindergarten shall receive an
+        additional weighting amount of negative 0.54.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+
+  foundation_formula.weights.poverty_185_fpl:
+    value: 1.02
+    unit: multiplier
+    description: the economic disadvantage weight under the new formula
+    applies_to: each pupil in long-term membership at or below 185 percent of FPL
+    contingent: true
+    range:
+      low: 1.02
+      high: 1.02
+      central: 1.02
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(2) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (2) Economic disadvantage weight. Each pupil included in long-term
+        membership whose family is at or below 185 percent of FPL shall
+        receive an additional weighting amount of 1.02.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+
+  foundation_formula.weights.english_learner.level_1:
+    value: 2.11
+    unit: multiplier
+    description: the English learner weight for pupils assessed at Level 1
+    applies_to: each English learner in long-term membership
+    contingent: true
+    range:
+      low: 2.11
+      high: 2.11
+      central: 2.11
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(3)(A) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (3) EL proficiency weights. Each EL pupil included in long-term
+        membership shall receive an additional weighting amount, based on the
+        EL pupil’s English language proficiency level, of: (A) 2.11, if
+        assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20,
+        if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+
+  foundation_formula.weights.english_learner.level_2_3:
+    value: 1.41
+    unit: multiplier
+    description: the English learner weight for pupils assessed at Level 2 or 3
+    applies_to: each English learner in long-term membership
+    contingent: true
+    range:
+      low: 1.41
+      high: 1.41
+      central: 1.41
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(3)(B) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (3) EL proficiency weights. Each EL pupil included in long-term
+        membership shall receive an additional weighting amount, based on the
+        EL pupil’s English language proficiency level, of: (A) 2.11, if
+        assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20,
+        if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+
+  foundation_formula.weights.english_learner.level_4:
+    value: 1.2
+    unit: multiplier
+    description: the English learner weight for pupils assessed at Level 4
+    applies_to: each English learner in long-term membership
+    contingent: true
+    range:
+      low: 1.2
+      high: 1.2
+      central: 1.2
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(3)(C) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (3) EL proficiency weights. Each EL pupil included in long-term
+        membership shall receive an additional weighting amount, based on the
+        EL pupil’s English language proficiency level, of: (A) 2.11, if
+        assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20,
+        if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+
+  foundation_formula.weights.english_learner.level_5_6:
+    value: 0.12
+    unit: multiplier
+    description: the English learner weight for pupils assessed at Level 5 or 6
+    applies_to: each English learner in long-term membership
+    contingent: true
+    range:
+      low: 0.12
+      high: 0.12
+      central: 0.12
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(3)(D) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (3) EL proficiency weights. Each EL pupil included in long-term
+        membership shall receive an additional weighting amount, based on the
+        EL pupil’s English language proficiency level, of: (A) 2.11, if
+        assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20,
+        if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      The compare card counts every English learner at this lowest weight
+      because the page asks for no proficiency level, so its payment reads "at
+      least" (worksheet reading R9).
+
+  foundation_formula.weights.english_learner.newcomer_slife:
+    value: 0.42
+    unit: multiplier
+    description: the added weight for English learners who are Newcomer or SLIFE
+    applies_to: each English learner who is a Newcomer or SLIFE
+    contingent: true
+    range:
+      low: 0.42
+      high: 0.42
+      central: 0.42
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(4) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (4) EL Newcomer/SLIFE weight. Each EL pupil included in long-term
+        membership who is a Newcomer or SLIFE shall receive an additional
+        weighting amount of 0.42.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Added on top of the proficiency-level weight. Not used by the compare
+      card.
+
+  foundation_formula.weights.special_education.category_a:
+    value: 0.79
+    unit: multiplier
+    description: the special education weight for Category A
+    applies_to: each child with a disability in long-term membership
+    contingent: true
+    range:
+      low: 0.79
+      high: 0.79
+      central: 0.79
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)(A) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (5) Special education weights. Each child with a disability included
+        in long-term membership shall receive an additional weighting amount,
+        based on the categorization of the child’s disability, of: (A) 0.79,
+        if the disability is identified as Category A; (B) 1.89, if the
+        disability is identified as Category B; or (C) 2.49, if the disability
+        is identified as Category C.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Not used by the compare card: the page asks for no special education
+      counts.
+
+  foundation_formula.weights.special_education.category_b:
+    value: 1.89
+    unit: multiplier
+    description: the special education weight for Category B
+    applies_to: each child with a disability in long-term membership
+    contingent: true
+    range:
+      low: 1.89
+      high: 1.89
+      central: 1.89
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)(B) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (5) Special education weights. Each child with a disability included
+        in long-term membership shall receive an additional weighting amount,
+        based on the categorization of the child’s disability, of: (A) 0.79,
+        if the disability is identified as Category A; (B) 1.89, if the
+        disability is identified as Category B; or (C) 2.49, if the disability
+        is identified as Category C.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Not used by the compare card: the page asks for no special education
+      counts.
+
+  foundation_formula.weights.special_education.category_c:
+    value: 2.49
+    unit: multiplier
+    description: the special education weight for Category C
+    applies_to: each child with a disability in long-term membership
+    contingent: true
+    range:
+      low: 2.49
+      high: 2.49
+      central: 2.49
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)(C) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (5) Special education weights. Each child with a disability included
+        in long-term membership shall receive an additional weighting amount,
+        based on the categorization of the child’s disability, of: (A) 0.79,
+        if the disability is identified as Category A; (B) 1.89, if the
+        disability is identified as Category B; or (C) 2.49, if the disability
+        is identified as Category C.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Not used by the compare card: the page asks for no special education
+      counts.
+
+  foundation_formula.supplemental_cap_share.fy2030:
+    value: 0.1
+    unit: ratio
+    description: the cap on supplemental district spending in fiscal year 2030, as a share of base amount times long-term membership
+    applies_to: each school district other than an interstate school district
+    contingent: true
+    range:
+      low: 0.1
+      high: 0.1
+      central: 0.1
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 81(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS
+        2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal
+        years 2030–2038, the voters of a school district other than an
+        interstate school district shall not approve spending in excess of the
+        following percentage of the product of the base amount, as defined in
+        16 V.S.A. § 4001(16), and the school district’s long-term membership,
+        as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10
+        percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036,
+        8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year
+        2038, 6 percent.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 81 sets 10 percent for fiscal years 2030 to 2034, then 9, 8, 7 and
+      6 percent for fiscal years 2035 to 2038. Only 2030 to 2034 are stored,
+      the card's window. The cap is a share of the product of the base amount
+      and long-term membership. Worksheet reading R5: supplemental spending is
+      measured above the payment including the phase-in adjustment.
+
+  foundation_formula.supplemental_cap_share.fy2031:
+    value: 0.1
+    unit: ratio
+    description: the cap on supplemental district spending in fiscal year 2031, as a share of base amount times long-term membership
+    applies_to: each school district other than an interstate school district
+    contingent: true
+    range:
+      low: 0.1
+      high: 0.1
+      central: 0.1
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 81(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS
+        2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal
+        years 2030–2038, the voters of a school district other than an
+        interstate school district shall not approve spending in excess of the
+        following percentage of the product of the base amount, as defined in
+        16 V.S.A. § 4001(16), and the school district’s long-term membership,
+        as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10
+        percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036,
+        8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year
+        2038, 6 percent.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 81 sets 10 percent for fiscal years 2030 to 2034, then 9, 8, 7 and
+      6 percent for fiscal years 2035 to 2038. Only 2030 to 2034 are stored,
+      the card's window. The cap is a share of the product of the base amount
+      and long-term membership. Worksheet reading R5: supplemental spending is
+      measured above the payment including the phase-in adjustment.
+
+  foundation_formula.supplemental_cap_share.fy2032:
+    value: 0.1
+    unit: ratio
+    description: the cap on supplemental district spending in fiscal year 2032, as a share of base amount times long-term membership
+    applies_to: each school district other than an interstate school district
+    contingent: true
+    range:
+      low: 0.1
+      high: 0.1
+      central: 0.1
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 81(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS
+        2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal
+        years 2030–2038, the voters of a school district other than an
+        interstate school district shall not approve spending in excess of the
+        following percentage of the product of the base amount, as defined in
+        16 V.S.A. § 4001(16), and the school district’s long-term membership,
+        as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10
+        percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036,
+        8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year
+        2038, 6 percent.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 81 sets 10 percent for fiscal years 2030 to 2034, then 9, 8, 7 and
+      6 percent for fiscal years 2035 to 2038. Only 2030 to 2034 are stored,
+      the card's window. The cap is a share of the product of the base amount
+      and long-term membership. Worksheet reading R5: supplemental spending is
+      measured above the payment including the phase-in adjustment.
+
+  foundation_formula.supplemental_cap_share.fy2033:
+    value: 0.1
+    unit: ratio
+    description: the cap on supplemental district spending in fiscal year 2033, as a share of base amount times long-term membership
+    applies_to: each school district other than an interstate school district
+    contingent: true
+    range:
+      low: 0.1
+      high: 0.1
+      central: 0.1
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 81(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS
+        2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal
+        years 2030–2038, the voters of a school district other than an
+        interstate school district shall not approve spending in excess of the
+        following percentage of the product of the base amount, as defined in
+        16 V.S.A. § 4001(16), and the school district’s long-term membership,
+        as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10
+        percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036,
+        8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year
+        2038, 6 percent.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 81 sets 10 percent for fiscal years 2030 to 2034, then 9, 8, 7 and
+      6 percent for fiscal years 2035 to 2038. Only 2030 to 2034 are stored,
+      the card's window. The cap is a share of the product of the base amount
+      and long-term membership. Worksheet reading R5: supplemental spending is
+      measured above the payment including the phase-in adjustment.
+
+  foundation_formula.supplemental_cap_share.fy2034:
+    value: 0.1
+    unit: ratio
+    description: the cap on supplemental district spending in fiscal year 2034, as a share of base amount times long-term membership
+    applies_to: each school district other than an interstate school district
+    contingent: true
+    range:
+      low: 0.1
+      high: 0.1
+      central: 0.1
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 81(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS
+        2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal
+        years 2030–2038, the voters of a school district other than an
+        interstate school district shall not approve spending in excess of the
+        following percentage of the product of the base amount, as defined in
+        16 V.S.A. § 4001(16), and the school district’s long-term membership,
+        as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10
+        percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036,
+        8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year
+        2038, 6 percent.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 81 sets 10 percent for fiscal years 2030 to 2034, then 9, 8, 7 and
+      6 percent for fiscal years 2035 to 2038. Only 2030 to 2034 are stored,
+      the card's window. The cap is a share of the product of the base amount
+      and long-term membership. Worksheet reading R5: supplemental spending is
+      measured above the payment including the phase-in adjustment.
+
+  foundation_formula.phase_in.share.fy2030:
+    value: 0.8
+    unit: ratio
+    description: the share of the transition gap added in fiscal year 2030
+    applies_to: each school district
+    contingent: true
+    range:
+      low: 0.8
+      high: 0.8
+      central: 0.8
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(1)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 80. EDUCATIONAL OPPORTUNITY PAYMENTS; TUITION; TRANSITION; FISCAL
+        YEARS 2030–2033 (a) Notwithstanding 16 V.S.A. § 4001(17), in each of
+        fiscal years 2030– 2033, the educational opportunity payment for a
+        school district shall equal the educational opportunity payment for
+        the school district as calculated pursuant to 16 V.S.A. § 4010(f) plus
+        a yearly adjustment equal to: (1) in fiscal year 2030, the transition
+        gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
+        multiplied by 0.60; (3) in fiscal year 2032, the transition gap
+        multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
+        multiplied by 0.20.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 80(a) adds the transition gap times this share to the educational
+      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      the homestead rate (worksheet readings R2 and R3: the rate adjustment
+      rides on the total rate, and the uniform rate is the statewide part
+      alone). Fiscal year 2034 has no share: the formula payment stands alone.
+      Worksheet reading R4: the statute sets the gap once at fiscal year 2030
+      prices; the card works in today's dollars and does not shrink the gap
+      for later price growth.
+
+  foundation_formula.phase_in.share.fy2031:
+    value: 0.6
+    unit: ratio
+    description: the share of the transition gap added in fiscal year 2031
+    applies_to: each school district
+    contingent: true
+    range:
+      low: 0.6
+      high: 0.6
+      central: 0.6
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(2)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 80. EDUCATIONAL OPPORTUNITY PAYMENTS; TUITION; TRANSITION; FISCAL
+        YEARS 2030–2033 (a) Notwithstanding 16 V.S.A. § 4001(17), in each of
+        fiscal years 2030– 2033, the educational opportunity payment for a
+        school district shall equal the educational opportunity payment for
+        the school district as calculated pursuant to 16 V.S.A. § 4010(f) plus
+        a yearly adjustment equal to: (1) in fiscal year 2030, the transition
+        gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
+        multiplied by 0.60; (3) in fiscal year 2032, the transition gap
+        multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
+        multiplied by 0.20.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 80(a) adds the transition gap times this share to the educational
+      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      the homestead rate (worksheet readings R2 and R3: the rate adjustment
+      rides on the total rate, and the uniform rate is the statewide part
+      alone). Fiscal year 2034 has no share: the formula payment stands alone.
+      Worksheet reading R4: the statute sets the gap once at fiscal year 2030
+      prices; the card works in today's dollars and does not shrink the gap
+      for later price growth.
+
+  foundation_formula.phase_in.share.fy2032:
+    value: 0.4
+    unit: ratio
+    description: the share of the transition gap added in fiscal year 2032
+    applies_to: each school district
+    contingent: true
+    range:
+      low: 0.4
+      high: 0.4
+      central: 0.4
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(3)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 80. EDUCATIONAL OPPORTUNITY PAYMENTS; TUITION; TRANSITION; FISCAL
+        YEARS 2030–2033 (a) Notwithstanding 16 V.S.A. § 4001(17), in each of
+        fiscal years 2030– 2033, the educational opportunity payment for a
+        school district shall equal the educational opportunity payment for
+        the school district as calculated pursuant to 16 V.S.A. § 4010(f) plus
+        a yearly adjustment equal to: (1) in fiscal year 2030, the transition
+        gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
+        multiplied by 0.60; (3) in fiscal year 2032, the transition gap
+        multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
+        multiplied by 0.20.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 80(a) adds the transition gap times this share to the educational
+      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      the homestead rate (worksheet readings R2 and R3: the rate adjustment
+      rides on the total rate, and the uniform rate is the statewide part
+      alone). Fiscal year 2034 has no share: the formula payment stands alone.
+      Worksheet reading R4: the statute sets the gap once at fiscal year 2030
+      prices; the card works in today's dollars and does not shrink the gap
+      for later price growth.
+
+  foundation_formula.phase_in.share.fy2033:
+    value: 0.2
+    unit: ratio
+    description: the share of the transition gap added in fiscal year 2033
+    applies_to: each school district
+    contingent: true
+    range:
+      low: 0.2
+      high: 0.2
+      central: 0.2
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    citation:
+      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(4)"
+      session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
+      quote: >-
+        Sec. 80. EDUCATIONAL OPPORTUNITY PAYMENTS; TUITION; TRANSITION; FISCAL
+        YEARS 2030–2033 (a) Notwithstanding 16 V.S.A. § 4001(17), in each of
+        fiscal years 2030– 2033, the educational opportunity payment for a
+        school district shall equal the educational opportunity payment for
+        the school district as calculated pursuant to 16 V.S.A. § 4010(f) plus
+        a yearly adjustment equal to: (1) in fiscal year 2030, the transition
+        gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
+        multiplied by 0.60; (3) in fiscal year 2032, the transition gap
+        multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
+        multiplied by 0.20.
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
+    structural_note: >-
+      Sec. 80(a) adds the transition gap times this share to the educational
+      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      the homestead rate (worksheet readings R2 and R3: the rate adjustment
+      rides on the total rate, and the uniform rate is the statewide part
+      alone). Fiscal year 2034 has no share: the formula payment stands alone.
+      Worksheet reading R4: the statute sets the gap once at fiscal year 2030
+      prices; the card works in today's dollars and does not shrink the gap
+      for later price growth.

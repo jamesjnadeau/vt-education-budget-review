@@ -1,0 +1,195 @@
+/* The foundation compare card on /model/ (site/src/scripts/foundation-card-view.ts).
+   It sits on its own last step, after Result, so it scrolls with the
+   panel inside the wizard's fixed-height box (wizard.css: .wizard is 80% of the
+   screen tall and .wizard-panel scrolls). Nothing here sets a width wider than
+   its column, so at 390px there is no sideways scroll: the strip table is the
+   only wide part and it scrolls inside its own box. Colors come from global.css. */
+
+.foundation-card {
+  position: relative;
+  margin: 1.75rem 0;
+  padding: 1rem 1.1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  background: var(--surface);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* global.css gives .field and .notice a display that beats the hidden attribute. */
+.foundation-card[hidden],
+.foundation-card [hidden] {
+  display: none;
+}
+.foundation-card .foundation-top {
+  margin: 0.75rem 0;
+}
+
+/* ---- The year slider ---------------------------------------------------- */
+.foundation-year {
+  margin: 1rem 0;
+}
+.foundation-year label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.foundation-year input[type='range'] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  margin: 0.25rem 0 0;
+  accent-color: var(--accent);
+}
+.foundation-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.foundation-year-words {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+}
+
+/* ---- The three boxes ----------------------------------------------------- */
+.foundation-boxes {
+  margin: 1rem 0;
+  /* Labels line up at the top, whatever their length (global .controls aligns to the end). */
+  align-items: start;
+}
+.foundation-boxes .field {
+  flex: 1 1 14rem;
+}
+.foundation-boxes input {
+  box-sizing: border-box;
+  max-width: 100%;
+}
+
+/* ---- The lines and the rates --------------------------------------------- */
+.foundation-lines,
+.foundation-rates {
+  margin: 1rem 0 0;
+}
+.foundation-line,
+.foundation-rates > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--border);
+}
+.foundation-line dt,
+.foundation-rates dt {
+  font-weight: 600;
+}
+.foundation-line dd,
+.foundation-rates dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.foundation-number {
+  font-weight: 700;
+}
+.foundation-direction {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.foundation-needs {
+  margin: 0.25rem 0 0;
+  padding: 0.15rem 0.5rem;
+  background: var(--gold-soft);
+  font-size: 0.85rem;
+  color: var(--state-intake-text);
+}
+.foundation-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.85rem;
+}
+.foundation-rates > div:last-child {
+  border-bottom: 1px solid var(--border);
+}
+.foundation-small {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-body);
+}
+.foundation-math-note {
+  margin-top: 1rem;
+  font-style: italic;
+}
+/* The live region: read by screen readers, not shown (the same words are on the card). */
+.foundation-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The compare math box sits in the card on the compare step; wizard.css makes
+   that step's math box static and full height (as the Result step's is). */
+.foundation-card .wizard-math {
+  margin-top: 1rem;
+}
+
+/* ---- The year-by-year strip --------------------------------------------- */
+.foundation-strip-box {
+  margin: 1rem 0 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.foundation-strip caption {
+  text-align: left;
+  font-weight: 700;
+  padding-bottom: 0.35rem;
+}
+.foundation-strip td {
+  font-variant-numeric: tabular-nums;
+}
+.foundation-strip tr.on th,
+.foundation-strip tr.on td {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+/* ---- What is left out ---------------------------------------------------- */
+.foundation-left-out {
+  margin: 1rem 0 0.25rem;
+  font-weight: 600;
+}
+.foundation-omissions {
+  margin: 0;
+  padding-left: 1.25rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 760px) {
+  .foundation-card {
+    padding: 0.85rem 0.75rem;
+  }
+  .foundation-line,
+  .foundation-rates > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foundation-strip th,
+  .foundation-strip td {
+    padding: 0.45rem 0.4rem;
+  }
+}
+
+@media print {
+  .foundation-year input[type='range'],
+  .foundation-ticks {
+    display: none;
+  }
+  .foundation-strip-box {
+    overflow: visible;
+  }
+}

@@ -1,5 +1,5 @@
 /**
- * Scenario <-> URL translation for the what-if tool's shareable links.
+ * Scenario <-> URL translation for Funding & Taxes' shareable links.
  *
  * Every field on the what-if form is a value the reader is supposing about a
  * district, so a shareable link is just those values written into the URL. This
@@ -35,7 +35,7 @@ export interface ShareField {
 
 // The order here is the order params appear in the URL. parameter-mode leads so
 // the fiscal year / example choice is the first thing a reader sees in the link.
-// Every id below is an existing element id in site/src/pages/model/index.astro.
+// Every id below is an existing element id in site/src/components/ModelWizardPage.astro.
 export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'parameter-mode', param: 'mode' },
   { id: 'prek-1', param: 'prek1' },
@@ -60,6 +60,10 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'bond-exclusion', param: 'bond_exclusion' },
   { id: 'act84-decrease', param: 'act84_decrease' },
   { id: 'statewide-avg', param: 'statewide_avg' },
+  // The foundation compare card's three boxes (outside the form; see EXTRA_BOXES in wizard/boxes.ts).
+  { id: 'fy2025-spending', param: 'fy2025_spending' },
+  { id: 'foundation-rate', param: 'foundation_rate' },
+  { id: 'foundation-yield', param: 'foundation_yield' },
 ];
 
 /**

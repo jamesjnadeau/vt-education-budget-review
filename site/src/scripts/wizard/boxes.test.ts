@@ -9,14 +9,14 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { parseMode } from '../adjusted-mode.ts';
 import { exampleParameters } from '../model-tool.ts';
-import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, EXTRA_BOXES, startValues } from './boxes.ts';
 import { stepHasBlanks } from './state.ts';
-import { WIZARD_STEPS } from './steps.ts';
+import { COMPARE_BOXES, WIZARD_STEPS } from './steps.ts';
 import { treeMatrix } from './tree-matrix.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PARAMETERS_DIR = join(HERE, '..', '..', '..', '..', 'model', 'parameters');
-const PAGE = join(HERE, '..', '..', 'pages', 'model', 'index.astro');
+const PAGE = join(HERE, '..', '..', 'components', 'ModelWizardPage.astro');
 
 function yearSet(year: number): ParameterSet {
   const file = listParameterFiles(PARAMETERS_DIR).find((f) => f.fiscalYear === year);
@@ -48,6 +48,21 @@ function applying(set: ParameterSet, mode: string): string[] {
   const m = parseMode(mode);
   return YEAR_ONLY.filter((id) => boxApplies(id, set, m.kind === 'live' && m.adjusted));
 }
+
+describe('the compare card boxes', () => {
+  it('are outside the form: not count boxes and in no step\'s boxes list (they show on the compare step)', () => {
+    expect(EXTRA_BOXES).toEqual(['fy2025-spending', 'foundation-rate', 'foundation-yield']);
+    const onSteps = WIZARD_STEPS.flatMap((s) => s.boxes);
+    for (const id of EXTRA_BOXES) {
+      expect(COUNT_BOXES, id).not.toContain(id);
+      expect(onSteps, id).not.toContain(id);
+    }
+  });
+
+  it('are the boxes the compare rows name', () => {
+    expect(EXTRA_BOXES).toEqual([...COMPARE_BOXES]);
+  });
+});
 
 describe('the count boxes', () => {
   it('are the eight grade boxes, State-placed, the two group counts, density, spending and the appraisal ratio', () => {

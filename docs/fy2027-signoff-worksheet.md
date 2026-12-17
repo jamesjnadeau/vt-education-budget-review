@@ -17,6 +17,8 @@ James Nadeau ticked 24 boxes and committed "Sign off on what I can for now" (`39
 
 **Still not signed off:** `tax.excess_spending_capital_reserve_multiplier`, `foundation.base_amount`, `foundation.statewide_homestead_rate` (unticked; their 2026-08 signatures are untouched and the findings above stand).
 
+**Update 2026-12-17:** the owner removed `foundation.base_amount` and `foundation.statewide_homestead_rate` from `fy2027.yaml` (see `docs/foundation-signoff-worksheet.md`, section 2). The two entries below are kept as the record of what was removed; the file now has 25 parameters, all verified.
+
 **`status` stays `draft`.** No awaiting entries remain, but `model/goldens/` has no FY2027 fixtures, and the gate in `model/src/goldens.test.ts` requires them before `status: verified`.
 
 ## Review log (2026-11-28)

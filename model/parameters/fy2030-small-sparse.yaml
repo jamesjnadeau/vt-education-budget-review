@@ -35,14 +35,16 @@ status: draft
 # Conflating the two would be the verification doc's error in reverse: treating a
 # proposal as law rather than a summary as statute.
 #
-# WHY THE FRAMEWORK VALUES ARE STILL UNVERIFIED
+# WHICH FRAMEWORK VALUES ARE SIGNED
 #
-# They are quoted from the committee's presentation, which is the right source.
-# But that presentation is not yet a hashed intake artifact --
-# education.vermont.gov returns 403 to automated clients, so it needs a manual
-# save into intake/sbe/2025-12-17-small-sparse-framework/. Under README rule 2
-# that distinction is the whole point, so they stay verified: false and the
-# engine declines to compute from them. See that directory's README.
+# They are quoted from the committee's presentation, which is the right source
+# and is now a hashed intake artifact (intake/sbe/2025-12-17-small-sparse-framework/,
+# SHA-256 in provenance.yaml). On 2026-12-17 James Nadeau signed the ten framework
+# entries he ticked in docs/small-sparse-framework-signoff-worksheet.md. A signature
+# there says the quote is in the committee's presentation and the file records it
+# faithfully; the committee's criteria are still proposed, not adopted, not law.
+# The two framework.open_questions.* entries are still verified: false: he did not
+# tick them, and the engine still declines to compute from them.
 #
 # THE CITATION OF RECORD IS THE ACT, NOT THE CODIFIED SECTION
 #
@@ -542,13 +544,14 @@ parameters:
       session_law: null
       source_url: "https://education.vermont.gov/document/sbe-agenda-item-j-2-12-17-2025"
       quote: "A school qualifies if"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       Each criterion is framed this way, so they read as independent sufficient
-      paths rather than as a checklist to be scored. Unverified because the
-      presentation is not yet a hashed intake artifact.
+      paths rather than as a checklist to be scored. The presentation is a hashed
+      intake artifact now; whether "disjunctive" is the committee's meaning is a
+      reading (worksheet F1), signed by the owner on 2026-12-17.
 
   framework.organizing_principle:
     value: null
@@ -570,9 +573,9 @@ parameters:
         because of geography or isolation". Ineligible side: "Schools that are
         small/sparse due to local organizational decisions, preferences, or
         policy choices".
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       Carries no value: it is the framing the criteria hang off, quoted so a
       reader can see the line the committee drew between circumstance and choice.
@@ -588,9 +591,9 @@ parameters:
       session_law: null
       source_url: "https://education.vermont.gov/document/sbe-agenda-item-j-2-12-17-2025"
       quote: "45 minutes for elementary students"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
 
   framework.criteria.travel_time_or_distance.travel_time_one_way_minutes.grades_7_12:
     value: 60
@@ -603,9 +606,9 @@ parameters:
       session_law: null
       source_url: "https://education.vermont.gov/document/sbe-agenda-item-j-2-12-17-2025"
       quote: "60 minutes for grades 7–12"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       The thresholds split at grade 7 and the framework says nothing about a K-8
       or K-12 school, of which Vermont has many. The engine applies the stricter
@@ -632,9 +635,9 @@ parameters:
       session_law: null
       source_url: "https://education.vermont.gov/document/sbe-agenda-item-j-2-12-17-2025"
       quote: "Road miles to the nearest school of the same grade span exceed 10–15 miles, depending on terrain."
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       A range with an undefined basis, and it keeps a range rather than becoming
       a point value, exactly as the verification checklist prescribes for the JFO
@@ -658,9 +661,9 @@ parameters:
         union or AOE. Examples given: "Bus routes requiring travel over roads
         closed in winter"; "Mountain passes that cause 60+ minute detours"; "Only
         one road in/out of town (\"single ingress\") prone to closures".
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       Terminal: not computable from public data, and correctly so. Single ingress
       is arguably detectable from a road network, but detecting a candidate is
@@ -686,9 +689,9 @@ parameters:
         access, especially students with disabilities who require special
         education services and other students whose learning needs cannot be met
         by nearby non-public schools".
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       Requires a local model: building capacity and project estimates are local
       and not published statewide. The second limb also depends on
@@ -710,9 +713,9 @@ parameters:
         enrollment that would support a viable larger school, even with
         consolidation. Rationale given: "Provides flexibility in places where
         schools may temporarily fall below 100 students."
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       CONSEQUENCE FOR THE UI. This criterion decouples eligibility from current
       headcount: a school above the enrollment threshold today is not thereby
@@ -746,9 +749,9 @@ parameters:
         or major facility expansions elsewhere in the school's existing district
         or nearby district where students would be reassigned, imposing a
         material tax burden on the community."
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       Requires a local model. The quoted limbs contain the phrase "projected
       savings from closure"; the word appears in this repository only inside that
@@ -770,9 +773,9 @@ parameters:
         small/sparse by necessity annually, on a timeline that aligns with
         district budgeting and annual town meeting decisions", with the rules
         folded into the Education Quality Standards.
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-17"
+      verified_by: James Nadeau
     structural_note: >-
       No rules exist and no determinations have been published. The determination
       status is `undetermined` for every school in Vermont as of this file's

@@ -39,8 +39,10 @@ rather than unfinished work:
 | `yield.property_dollar_equivalent` | **Now set**: $9,401 by 2026 Acts No. 169 Sec. 1(1) (signed June 18, 2026, FY2027 only). See `docs/yield-year-signoff-worksheet.md`. |
 | `yield.income_dollar_equivalent` | **Now set**: $12,960 by 2026 Acts No. 169 Sec. 1(2). |
 | `tax.statewide_adjustment` | Published annually by the Department of Taxes. Not yet published for FY2027. |
-| `foundation.base_amount` | Contingent on Act 73. The $6,800.00 statutory base is fixed but the FY2027 amount depends on a price index not applied here. |
-| `foundation.statewide_homestead_rate` | Contingent, and to be adopted each year by act of the General Assembly. |
+| `foundation.base_amount` | **Removed** from `fy2027.yaml` on 2026-12-17 at the owner's direction. It held the § 4011(b) categorical base ($6,800 to $7,000), not the foundation base. The § 4001(16) base, $15,033, is `foundation_formula.base_amount` in `fy2030-foundation.yaml`. |
+| `foundation.statewide_homestead_rate` | **Removed** from `fy2027.yaml` on 2026-12-17 at the owner's direction. The statewide rate is set each year by act of the General Assembly; the compare card takes it from a box the reader fills in. |
+
+The foundation compare card reads `foundation_formula.base_amount` and a what-if rate box (see "The foundation formula keys" below).
 
 **The file is still `status: draft`, and the reason matters.** The retrieval and
 transcription were automated. Nobody has yet read `model/statute/2026-07-29/` against
@@ -148,6 +150,29 @@ downstream. That is this document's own rule running backwards, and it is just a
    reading and for the golden tests, but never the citation of record. AOE publishes
    the state's interpretation; the site's position is independent verification of it,
    which requires reading the same source they did.
+
+## The foundation formula keys
+
+`model/parameters/fy2030-foundation.yaml` holds 21 keys, all prefixed `foundation_formula.`:
+the § 4001(16) base amount ($15,033, fiscal year 2025 dollars), the categorical base ($6,800),
+the § 4010(d) weights, the supplemental spending cap share for FY2030–2034 (Act 170 Sec. 81)
+and the phase-in shares for FY2030–2033 (Act 170 Sec. 80).
+
+**All 21 are signed** (2026-12-17, James Nadeau, on the entries he ticked in the worksheet).
+Each has `verified: true`, `verified_date: "2026-12-17"`, `verified_by: James Nadeau` and
+`contingent: true`. The worksheet is `docs/foundation-signoff-worksheet.md`: it lists every quote
+with its file and line numbers, and the readings (R1–R10) the statute leaves open, which are the
+owner's to stand behind. The file stays `status: draft` (no golden fixtures). The live modes now
+show foundation numbers on the model page, labeled "not law yet"; example mode uses the SYNTHETIC
+set in `model/src/foundation-example.ts`, which has exactly these keys.
+
+Two things to know when reading the file:
+
+- Every entry carries a `range` with `low` = `high` = the value. `parse.ts` refuses a
+  contingent parameter that has a point value and no range, and the law fixes each of these
+  figures, so the range is one point with a basis that says so. It is not an uncertainty band.
+- The page merges parameter files with `mergeParameterSets`, which throws when two files share
+  a key. That is why the keys have their own prefix and do not reuse `foundation.*`.
 
 ## The recurring checklist
 

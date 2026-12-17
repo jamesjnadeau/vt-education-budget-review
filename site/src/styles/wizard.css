@@ -12,29 +12,26 @@
   --wizard-blue-soft: #f1f6fe;
   --wizard-blue-line: #b9cde6;
   --wizard-lit: #ffe27a;
-  /* The wizard is at most 80% of the screen tall (the owner's rule: at full
-     height its top and bottom were cut off). On a step change the shell centres
-     it, so the step bar and Back / Next both show, with a margin above and
-     below. A step taller than the box scrolls inside its panel. No floor: on a
-     480px window the box is 384px and a panel still scrolls (checked down to a
-     320px window). */
+  /* EXPERIMENT (owner asked to try it): no fixed height. The wizard grows with the
+     step and the page scrolls; before, it was 80vh tall and each panel scrolled
+     inside it (the owner's rule: at full height its top and bottom were cut off).
+     On a step change the shell scrolls the wizard's top into view. */
   display: flex;
   flex-direction: column;
-  height: 80vh;
-  height: 80dvh;
   margin: 1.5rem 0 2.5rem;
   border: 1px solid var(--border);
   border-top: 4px solid var(--accent);
   background: var(--surface);
-  overflow: hidden;
+  overflow: clip;
 }
 
-/* The form holds the stage, so its boxes keep feeding the tool's one input listener. */
-.wizard > form {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
+/* The stage sits straight in the wizard's column. The form inside it holds the
+   first six panels, so their boxes keep feeding the tool's one input listener;
+   the Result panel and then the compare step's panel (with the compare card)
+   follow the form, outside it. The form is a plain block: every panel is placed
+   against the stage, not the form. */
+.wizard-stage > form {
+  display: block;
 }
 
 /* ---- Step bar -------------------------------------------------------- */
@@ -137,18 +134,20 @@
    the math box measures itself against (100cqh). */
 .wizard-stage {
   position: relative;
-  flex: 1 1 0;
-  min-height: 0;
-  overflow: hidden;
-  container-type: size;
+  flex: none;
+  overflow-x: clip;
 }
 .wizard-panel {
-  position: absolute;
-  inset: 0;
+  position: static;
   display: none;
-  overflow-x: hidden;
-  overflow-y: auto;
   padding: 1.25rem 1.4rem 1.5rem;
+}
+/* The panel that is leaving lies on top of the one arriving, so the arriving
+   panel sets the stage height and nothing jumps while they slide. */
+.wizard-panel.wizard-out-fwd,
+.wizard-panel.wizard-out-back {
+  position: absolute;
+  inset: 0 0 auto 0;
 }
 .wizard-panel.on {
   display: block;
@@ -189,9 +188,6 @@
 .wizard-math {
   position: sticky;
   top: 0;
-  max-height: 70vh;
-  max-height: calc(100cqh - 2.75rem);
-  overflow-y: auto;
   padding: 0.85rem 1rem;
   border: 1px solid var(--wizard-blue-line);
   background: var(--wizard-blue-soft);
@@ -264,6 +260,13 @@
   border-color: var(--text-muted);
   background: var(--surface-alt);
 }
+/* A figure from a public data series (the price change): dotted, to tell it from a law number. */
+.wizard-math .c.data {
+  border-style: dotted;
+  border-color: var(--text-muted);
+  background: var(--surface-alt);
+  cursor: help;
+}
 .wizard-math .c.carry,
 .wizard-math .c.res {
   border-color: var(--accent);
@@ -301,6 +304,7 @@
 }
 .wizard-hint,
 .wizard-estimate,
+.wizard-data,
 .wizard-explain {
   font-size: 0.85rem;
   color: var(--text-body);
@@ -349,13 +353,21 @@
 }
 
 /* The Result step: one column. Its math box (the billed-rate row) comes first in
-   the markup, so it leads in reading order too; then the summary and the full work. */
+   the markup, so it leads in reading order too; then the summary and the full work.
+   The compare step (after Result) is one column too: its math box sits inside the
+   compare card and scrolls with the panel, as it did when the card was on Result. */
 .wizard-panel[data-step='result'] .wizard-cols {
   grid-template-columns: minmax(0, 1fr);
 }
-.wizard-panel[data-step='result'] .wizard-math {
+.wizard-panel[data-step='result'] .wizard-math,
+.wizard-panel[data-step='compare'] .wizard-math {
   position: static;
   max-height: none;
+}
+/* The Result step's last line, which points on to the compare step. */
+.wizard-next-hint {
+  margin: 1.5rem 0 0;
+  font-weight: 600;
 }
 
 /* ---- Start step choices --------------------------------------------- */
@@ -575,12 +587,12 @@
 
 /* ---- Print ------------------------------------------------------------ */
 /* On paper there is no slide: every step prints, one after another, each with
-   its boxes and then its math box, ending with the Result step's summary,
-   blockers and "Show the work". The step bar, Back / Next and the Start cards
+   its boxes and then its math box, then the Result step's summary, blockers and
+   "Show the work", and last the compare step with its card. The step bar, Back / Next and the Start cards
    are for the screen only. A box a year hides stays hidden ([hidden] rules
    above still apply). */
 @media print {
-  /* Block, not flex: as a flex column with no height, the form's 0 basis would
+  /* Block, not flex: as a flex column with no height, the stage's 0 basis would
      fold the whole wizard to nothing and the steps would print over the page. */
   .wizard {
     display: block;
@@ -588,7 +600,7 @@
     overflow: visible;
     border: 0;
   }
-  .wizard > form {
+  .wizard-stage > form {
     display: block;
   }
   .wizard-stage {

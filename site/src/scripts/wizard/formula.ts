@@ -19,6 +19,7 @@ import {
   type StepKey,
 } from '@vt-budget/model';
 
+import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
 import {
   BOX_FOR_KEY,
   BOX_FOR_SLOT,
@@ -28,7 +29,6 @@ import {
   RULE_NAME,
   RULE_NAME_FALLBACK,
   SHORT_NAME,
-  WIZARD_STEPS,
 } from './steps.ts';
 
 export type Term =
@@ -39,13 +39,15 @@ export type Term =
   /** A number worked out on an earlier step. */
   | { kind: 'carried'; nodeId: string; value: number | null; text: string; name: string; fromStep: StepKey }
   /** A number worked out on this step, in an earlier row. */
-  | { kind: 'local'; nodeId: string; value: number | null; text: string; name: string };
+  | { kind: 'local'; nodeId: string; value: number | null; text: string; name: string }
+  /** A figure from a public data series (the price change). `source` is the series' own credit; empty when the number is missing. */
+  | { kind: 'data'; nodeId: string; value: number | null; text: string; name: string; source: string };
 
 export interface FormulaRow {
   nodeId: string;
   key: string;
   name: string;
-  operator: '+' | '−' | '×' | '÷' | 'average' | 'larger' | 'value';
+  operator: '+' | '−' | '×' | '÷' | 'average' | 'larger' | 'smaller' | 'value';
   terms: Term[];
   resultText: string;
   resultValue: number | null;
@@ -78,11 +80,8 @@ const OPERATOR: Partial<Record<CalcNode['op'], FormulaRow['operator']>> = {
   quotient: '÷',
   mean: 'average',
   max: 'larger',
+  min: 'smaller',
 };
-
-/** Form boxes in wizard order, for listing blank boxes. */
-const BOX_ORDER = WIZARD_STEPS.flatMap((s) => s.boxes);
-const STEP_OF_BOX = new Map(WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)));
 
 const isComputed = (n: CalcNode): boolean => n.op !== 'input' && n.op !== 'parameter';
 
@@ -137,6 +136,19 @@ function inputsFirst(roots: readonly CalcNode[]): CalcNode[] {
   return out;
 }
 
+/**
+ * The source an `input()` node was given. The node keeps no field for it: `input()` writes it into the
+ * explanation as " Source: <source>." (after the value, before any estimate note) and only beside a number.
+ * A node with no value dropped its source, so this returns '' for it.
+ */
+function sourceOf(n: CalcNode): string {
+  const at = n.explanation.indexOf(' Source: ');
+  if (at < 0) return '';
+  return n.explanation
+    .slice(at + ' Source: '.length)
+    .replace(/\.( This is (a lower limit|an estimate)\b.*)?$/s, '');
+}
+
 function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): Term {
   const tag = tagOf(ctx, n);
   const text = formatValue(n.value, n.unit);
@@ -147,6 +159,9 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
     return { kind: 'law', nodeId: n.id, value: n.value, text, name: lawNameOf(n), key, citation: citation?.statute ?? '', verified };
   }
   const name = nameOf(ctx, n);
+  if (tag?.hint === 'data') {
+    return { kind: 'data', nodeId: n.id, value: n.value, text, name, source: sourceOf(n) };
+  }
   if (n.op === 'input') {
     const box = boxOf(tag);
     const shown = n.value === 0 && box !== null && blankBoxes.has(box) ? 'none entered (counted as 0)' : text;
@@ -192,7 +207,7 @@ export function blankBoxesLine(
  * itself missing (a blank box the engine counts as 0 blocks nothing), this
  * step's boxes first, then in wizard order.
  */
-function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): string[] {
+function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>, set: StepSet): string[] {
   if (n.value !== null) return [];
   const blank = new Set<string>();
   const seen = new Set<string>();
@@ -206,7 +221,7 @@ function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBo
     for (const i of m.inputs) visit(i);
   };
   visit(n);
-  const rank = (box: string): number => (STEP_OF_BOX.get(box) === step ? 0 : BOX_ORDER.length) + BOX_ORDER.indexOf(box);
+  const rank = (box: string): number => (set.stepOfBox.get(box) === step ? 0 : set.boxOrder.length) + set.boxOrder.indexOf(box);
   return [...blank].sort((a, b) => rank(a) - rank(b));
 }
 
@@ -230,7 +245,12 @@ export interface BlockerTarget {
  * parameter, a sum), or inputs fed by different boxes, so a link never goes to
  * the wrong box.
  */
-export function blockerTarget(ctx: EngineContext, roots: readonly CalcNode[], ref: string): BlockerTarget | null {
+export function blockerTarget(
+  ctx: EngineContext,
+  roots: readonly CalcNode[],
+  ref: string,
+  set: StepSet = FULL_STEP_SET,
+): BlockerTarget | null {
   const boxes = new Set<string>();
   for (const n of inputsFirst(roots)) {
     if (n.op !== 'input' || !(n.label === ref || n.blockers.some((b) => b.ref === ref))) continue;
@@ -239,7 +259,7 @@ export function blockerTarget(ctx: EngineContext, roots: readonly CalcNode[], re
   }
   if (boxes.size !== 1) return null;
   const box = [...boxes][0] as string;
-  const stepIndex = WIZARD_STEPS.findIndex((s) => s.boxes.includes(box));
+  const stepIndex = set.steps.findIndex((s) => s.boxes.includes(box));
   return stepIndex < 0 ? null : { stepIndex, box };
 }
 
@@ -254,6 +274,7 @@ export function stepRows(
   roots: readonly CalcNode[],
   step: StepKey,
   blankBoxes: ReadonlySet<string>,
+  set: StepSet = FULL_STEP_SET,
 ): FormulaRow[] {
   const nodes = inputsFirst(roots);
 
@@ -273,7 +294,10 @@ export function stepRows(
     if (tag?.step !== step || !isComputed(n) || foldInto(ctx, n) !== null) continue;
     const operator = OPERATOR[n.op] ?? 'value';
     const estimateNote = estimateNoteOf(n);
-    const blank = blankBoxesUnder(ctx, n, step, blankBoxes);
+    const blank = blankBoxesUnder(ctx, n, step, blankBoxes, set);
+    // A range with low = high is a point, not a band (the foundation parameters carry one-point ranges
+    // because the parser needs a range on a contingent value), so the row shows no range for it.
+    const range = n.range !== null && n.range.low !== n.range.high ? n.range : null;
     rows.push({
       nodeId: n.id,
       key: tag.key,
@@ -283,12 +307,12 @@ export function stepRows(
       resultText: formatValue(n.value, n.unit),
       resultValue: n.value,
       status: n.status,
-      range: n.range,
-      rangeText: formatRange(n.range, n.unit),
+      range,
+      rangeText: formatRange(range, n.unit),
       estimated: estimateNote !== null,
       estimateNote,
       badges: badges.get(n.id) ?? [],
-      hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' ? tag.hint : null,
+      hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' || tag.hint === 'rounded_up' ? tag.hint : null,
       needs: needsFor(n, blank),
       blankBoxes: blank,
       explanation: n.explanation,

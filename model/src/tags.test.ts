@@ -93,6 +93,14 @@ describe('node tags', () => {
   });
 
   it('lists the step keys in wizard order', () => {
-    expect(STEP_KEYS).toEqual(['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure', 'result']);
+    expect(STEP_KEYS).toEqual([
+      'students',
+      'extra_weight',
+      'sparse_small',
+      'spending_town',
+      'state_figure',
+      'result',
+      'compare',
+    ]);
   });
 });

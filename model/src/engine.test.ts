@@ -8,6 +8,7 @@ import {
   defaultAssumptions,
   excessSpending,
   input,
+  lesserOf,
   parseParameterSet,
   perPupilEducationSpending,
   runScenario,
@@ -17,8 +18,10 @@ import {
   toSteps,
   townRate,
   unverifiedParameters,
+  walk,
 } from './index.ts';
 import type { MembershipInput } from './membership.ts';
+import type { CalcNode } from './types.ts';
 import type { DistrictBudget } from './scenario.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
@@ -732,5 +735,92 @@ describe('the Act 84 transition decrease', () => {
     const result = townRate(c, perPupil, town, 10_000, {}, { fy2025RateDecrease: 0.13 });
 
     expect(result.billedRate.status).toBe('unverified');
+  });
+});
+
+describe('lesserOf', () => {
+  const lesser = (a: number | null, b: number | null) => {
+    const c = createContext(syntheticParameters());
+    return lesserOf(c, 'Smaller figure', input(c, 'A', a, 'usd'), input(c, 'B', b, 'usd'), 'usd');
+  };
+
+  it('takes the smaller of 3 and 5, in either order', () => {
+    expect(lesser(3, 5).value).toBe(3);
+    expect(lesser(5, 3).value).toBe(3);
+  });
+
+  it('is a min node and says "the lesser of" in its explanation', () => {
+    const node = lesser(3, 5);
+    expect(node.op).toBe('min');
+    expect(node.explanation).toContain('the lesser of');
+  });
+
+  it('is blocked when either input is blocked', () => {
+    expect(lesser(null, 5).value).toBeNull();
+    expect(lesser(null, 5).status).toBe('missing_input');
+    expect(lesser(3, null).value).toBeNull();
+    expect(lesser(3, null).status).toBe('missing_input');
+  });
+});
+
+describe('nodes exposed on the membership result', () => {
+  const idsUnder = (root: CalcNode): Set<string> => {
+    const found = new Set<string>();
+    walk(root, (n) => found.add(n.id));
+    return found;
+  };
+  const inputIds = (n: CalcNode | undefined) => (n?.inputs ?? []).map((i) => i.id);
+
+  it('exposes the prekindergarten long-term membership node the weight is built on', () => {
+    const ctx = createContext(syntheticParameters());
+    const result = computeWeightedMembership(ctx, DISTRICT);
+    expect(result.prekindergartenMembership.value).toBe(15);
+    expect(result.prekindergartenMembership.id).not.toBe(result.longTermMembership.id);
+    expect(idsUnder(result.total).has(result.prekindergartenMembership.id)).toBe(true);
+    expect(idsUnder(result.longTermMembership).has(result.prekindergartenMembership.id)).toBe(true);
+    // The prekindergarten weight increment reads this very node.
+    expect(inputIds(result.gradeWeightIncrements[0])).toContain(result.prekindergartenMembership.id);
+    expect(result.longTermMembership.value).toBe(310);
+  });
+
+  it('exposes the single poverty and English learner inputs when counts are not per year', () => {
+    const ctx = createContext(syntheticParameters());
+    const result = computeWeightedMembership(ctx, DISTRICT);
+    expect(result.povertyCount.value).toBe(40);
+    expect(result.englishLearnerCount.value).toBe(8);
+    expect(idsUnder(result.total).has(result.povertyCount.id)).toBe(true);
+    expect(idsUnder(result.total).has(result.englishLearnerCount.id)).toBe(true);
+    expect(inputIds(result.demographicWeightIncrements[0])).toContain(result.povertyCount.id);
+    expect(inputIds(result.demographicWeightIncrements[1])).toContain(result.englishLearnerCount.id);
+  });
+
+  it('exposes the two-year average counts when counts are per year', () => {
+    const ctx = createContext(syntheticParameters());
+    const result = computeWeightedMembership(ctx, {
+      ...DISTRICT,
+      poverty_185_fpl: null,
+      english_learners: null,
+      adm_years: [
+        { ...DISTRICT.adm_years[0]!, poverty_185_fpl: 30, english_learners: 4 },
+        { ...DISTRICT.adm_years[1]!, poverty_185_fpl: 50, english_learners: 12 },
+      ],
+    });
+    expect(result.povertyCount.value).toBe(40);
+    expect(result.englishLearnerCount.value).toBe(8);
+    expect(idsUnder(result.total).has(result.povertyCount.id)).toBe(true);
+    expect(idsUnder(result.total).has(result.englishLearnerCount.id)).toBe(true);
+    expect(inputIds(result.demographicWeightIncrements[0])).toContain(result.povertyCount.id);
+    expect(inputIds(result.demographicWeightIncrements[1])).toContain(result.englishLearnerCount.id);
+  });
+});
+
+describe('the CLA divisor on the town rate', () => {
+  it('is the second input of the billed rate, tagged spend.cla_ratio', () => {
+    const c = createContext(syntheticParameters());
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 0.8, cla_source: 'test' }, 10_000);
+    expect(result.claDivisor).toBe(result.billedRate.inputs[1]);
+    expect(c.tags.get(result.claDivisor.id)?.key).toBe('spend.cla_ratio');
+    expect(result.claDivisor.value).toBeCloseTo(0.8, 10);
   });
 });

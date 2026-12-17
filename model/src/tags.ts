@@ -8,7 +8,14 @@
 
 import type { CalcNode, EngineContext } from './types.ts';
 
-export type StepKey = 'students' | 'extra_weight' | 'sparse_small' | 'spending_town' | 'state_figure' | 'result';
+export type StepKey =
+  | 'students'
+  | 'extra_weight'
+  | 'sparse_small'
+  | 'spending_town'
+  | 'state_figure'
+  | 'result'
+  | 'compare';
 
 export const STEP_KEYS: readonly StepKey[] = [
   'students',
@@ -17,9 +24,10 @@ export const STEP_KEYS: readonly StepKey[] = [
   'spending_town',
   'state_figure',
   'result',
+  'compare',
 ];
 
-export type NodeHint = 'clamped_at_0' | 'rounded' | 'rule_check';
+export type NodeHint = 'clamped_at_0' | 'rounded' | 'rule_check' | 'data' | 'rounded_up';
 
 type AdmGroup = 'prek' | 'k5' | 'g68' | 'g912';
 type Period = 'earlier' | 'later';
@@ -38,7 +46,10 @@ export type Slot =
   | 'statewide_average'
   | 'capital_reserve'
   | 'bond_exclusion'
-  | 'act84_decrease';
+  | 'act84_decrease'
+  | 'fy2025_spending'
+  | 'statewide_rate'
+  | 'supplemental_yield';
 
 export interface NodeTag {
   readonly step: StepKey;

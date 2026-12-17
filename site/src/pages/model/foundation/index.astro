@@ -1,0 +1,38 @@
+---
+import ModelWizardPage from '../../../components/ModelWizardPage.astro';
+
+// The wizard of /model/ without its Result step: the last step is the foundation card. This page
+// fills all three of the shared page's slots; an empty slot would show /model/'s merger text.
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<ModelWizardPage
+  page="foundation_best_guess"
+  title="Foundation Formula Best Guess | Vermont School Budgets"
+  description="Our best guess at what Vermont's new school funding formula might mean for one district's money and home tax rate. It is not law yet, and it leaves a lot out."
+  h1="Foundation Formula Best Guess"
+>
+  <Fragment slot="intro">
+    <p class="lede">
+      This page is our best guess at how the new way of paying for schools might work for one
+      district. The new way is called the foundation formula. It is not law yet. Lawmakers still have
+      to pass more laws before it can start.
+    </p>
+    <p>
+      Our guess leaves a lot out, so the real numbers will be different. Answer one step at a time, or
+      load a district to fill in the boxes for you. The last step shows the guess. To see your tax rate
+      under today's law, step by step, use <a href={`${base}/model/`}>Funding &amp; Taxes</a>.
+    </p>
+  </Fragment>
+
+  <p slot="assumptions-intro">
+    The table below lists the starting guesses behind these numbers, and why each one starts where
+    it does. The row about combining schools does not apply here, because this page has no way to
+    combine schools. The guesses the new-formula card makes come last.
+  </p>
+
+  <p slot="limits">
+    This page will not tell you what your tax bill will be. It shows a guess about a plan that is not
+    law yet. The list below shows what the guess leaves out.
+  </p>
+</ModelWizardPage>

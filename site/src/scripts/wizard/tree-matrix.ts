@@ -6,7 +6,8 @@
  * `const ctx = createContext(parameters)`, down to `townRate`), from the same
  * kind of parameter set, with one thing changed. The tag test walks every
  * scenario, so a node shape that only turns up in one year or one combination
- * of boxes is still checked.
+ * of boxes is still checked. The three `foundation card` scenarios also build
+ * the compare card on top (`buildFoundation`), as `recompute()` will.
  *
  * Test-only: it reads the parameter files from disk.
  */
@@ -15,10 +16,18 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  buildFoundation,
   computeWeightedMembership,
   createContext,
+  exampleDeflator,
+  exampleFoundationParameters,
+  FOUNDATION_YEARS,
+  mergeParameterSets,
   type AdmYear,
   type CalcNode,
+  type DeflatorRecord,
+  type FoundationBoxValues,
+  type FoundationResult,
   input,
   type InputEstimate,
   perWeightedPupil,
@@ -50,11 +59,25 @@ export interface MatrixScenario {
   /** What the scenario was built from, so a test can build it again with one box changed. */
   readonly parameters: ParameterSet;
   readonly boxes: Boxes;
+  /**
+   * The foundation formula's tree on top of the page's nodes (every year, FY2030 to FY2034), or null for a
+   * scenario that has none. When it is set, `roots` also holds the roots of every year, so a walk from
+   * `roots` reaches the `compare` nodes; ask `compare.rootsFor(year)` for one year's box.
+   */
+  readonly compare: FoundationResult | null;
+  /** The card boxes and price series the foundation tree was built from, or null. */
+  readonly foundation: FoundationSetup | null;
+}
+
+/** What the compare card adds to a scenario: its three boxes and the price series. */
+export interface FoundationSetup {
+  readonly boxes: FoundationBoxValues;
+  readonly series: DeflatorRecord | null;
 }
 
 /** The scenario built again from its parameter set and `boxes`. */
 export function rebuild(scenario: MatrixScenario, boxes: Boxes): MatrixScenario {
-  return build(scenario.name, scenario.parameters, boxes);
+  return build(scenario.name, scenario.parameters, boxes, scenario.foundation ?? undefined);
 }
 
 /**
@@ -170,7 +193,7 @@ const BLANK: Boxes = {
   act84Decrease: null,
 };
 
-function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScenario {
+function build(name: string, parameters: ParameterSet, boxes: Boxes, foundation?: FoundationSetup): MatrixScenario {
   const ctx = createContext(parameters);
   const laterYear = parameters.fiscal_year;
   const earlierYear = laterYear - 1;
@@ -250,6 +273,22 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
     },
     { fy2025RateDecrease: boxes.act84Decrease, source: 'figure entered by you in this form' },
   );
+  // The compare card, as `recompute()` will build it: from the page's own nodes and the card's boxes.
+  const compare =
+    foundation === undefined
+      ? null
+      : buildFoundation(ctx, {
+          longTermMembership: membership.longTermMembership,
+          prekindergartenMembership: membership.prekindergartenMembership,
+          povertyCount: membership.povertyCount,
+          englishLearnerCount: membership.englishLearnerCount,
+          spending,
+          claDivisor: rate.claDivisor,
+          currentEqualizedRate: rate.equalizedRate,
+          currentBilledRate: rate.billedRate,
+          boxes: foundation.boxes,
+          series: foundation.series,
+        });
   return {
     name,
     ctx,
@@ -260,14 +299,20 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes): MatrixScen
       membership.demographicWeightTotal,
       membership.allWeightsTotal,
       rate.billedRate,
+      ...(compare === null ? [] : FOUNDATION_YEARS.flatMap((y) => compare.rootsFor(y))),
     ],
     result: { membership, perPupil, rate },
     parameters,
     boxes,
+    compare,
+    foundation: foundation ?? null,
   };
 }
 
 const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
+
+/** One scenario from any parameter set, boxes and compare-card setup, for a test that needs a shape the matrix has not got. */
+export const buildScenario = build;
 
 /** A copy of the set with the hold harmless floor switched on (the example set has no floor figure, so it gets one). */
 function withFloorOn(set: ParameterSet): ParameterSet {
@@ -356,6 +401,21 @@ export function treeMatrix(): MatrixScenario[] {
       statewideAverage: null,
     }),
   );
+
+  // The foundation formula's compare card, on the example set joined to the SYNTHETIC foundation parameters.
+  // Spending 4,000,000 sits above the formula payment (about 3.7 million), so the extra part is capped in the
+  // early years and under the cap in FY2034.
+  const withFoundation = mergeParameterSets(example, exampleFoundationParameters());
+  const cardBoxes: FoundationBoxValues = { fy2025Spending: 3_000_000, statewideRate: 1, supplementalYield: 10_000 };
+  const cardFilled: Boxes = { ...FILLED, spending: 4_000_000 };
+  scenarios.push(build('foundation card, filled', withFoundation, cardFilled, { boxes: cardBoxes, series: exampleDeflator() }));
+  scenarios.push(
+    build('foundation card, card boxes blank', withFoundation, cardFilled, {
+      boxes: { fy2025Spending: null, statewideRate: null, supplementalYield: null },
+      series: exampleDeflator(),
+    }),
+  );
+  scenarios.push(build('foundation card, price series missing', withFoundation, cardFilled, { boxes: cardBoxes, series: null }));
 
   scenarios.push(build('every box blank', example, BLANK));
   scenarios.push(build('every box blank, adjusted', example, { ...BLANK, povertyEarlier: null, englishEarlier: null }));

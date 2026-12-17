@@ -1,0 +1,24 @@
+schema_version: "1.0"
+entity: source/bea-deflator
+fiscal_year: 2027
+artifacts:
+  - file: Section1All_xls.xlsx
+    source_url: https://apps.bea.gov/national/Release/XLS/Survey/Section1All_xls.xlsx
+    retrieved_date: "2026-12-16"
+    retrieval_method: http-fetch
+    sha256: 008f9eddb59cba97aea260db0faeeb22eaacc54cc09f842c075b0e593d18b1d4
+    bytes: 4133229
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau"
+    publisher: U.S. Bureau of Economic Analysis
+    title: National Income and Product Accounts, Section 1 workbook (State and local price index)
+    published_date: "2026-11-25"
+    document_type: spreadsheet
+    note: >-
+      U.S. Bureau of Economic Analysis, National Income and Product Accounts,
+      Section 1 workbook (data published 2026-11-25). The series used is NIPA
+      Table 1.1.9 "Implicit Price Deflators for Gross Domestic Product", line 26
+      "State and local" (A829RD), index 2017=100, sheet T10109-Q (quarterly).
+      BEA content is in the public domain and may be reproduced without specific
+      permission (https://www.bea.gov/help/faq/147). Credit line:
+      "Source: U.S. Bureau of Economic Analysis".

@@ -359,6 +359,12 @@ function main(): number {
       continue;
     }
 
+    if (relative.startsWith('warehouse/bea-deflator/')) {
+      // A price series, not a budget record: it names no entity, so there are no registry refs.
+      findings.push(...schemaFindings('bea-deflator', data, file));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/aoe-act84/')) {
       findings.push(...schemaFindings('act84', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));

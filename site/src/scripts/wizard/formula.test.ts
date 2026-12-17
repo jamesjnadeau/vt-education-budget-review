@@ -1,17 +1,33 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 
-import { isUnfilledInput, STEP_KEYS, tagOf, walk, type CalcNode, type StepKey } from '@vt-budget/model';
+import {
+  exampleDeflator,
+  exampleFoundationParameters,
+  isUnfilledInput,
+  mergeParameterSets,
+  STEP_KEYS,
+  tagOf,
+  walk,
+  type CalcNode,
+  type DeflatorRecord,
+  type ParameterSet,
+  type StepKey,
+} from '@vt-budget/model';
 import { listParameterFiles, loadParameterFile } from '@vt-budget/model/parameters';
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
+import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
 import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, RULE_NAME, RULE_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
-import { fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
+import { buildScenario, fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
 
 const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
+const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
 
 const matrix = treeMatrix();
 
@@ -63,6 +79,8 @@ function recombine(operator: FormulaRow['operator'], values: readonly number[]):
       return values.reduce((a, b) => a + b, 0) / values.length;
     case 'larger':
       return Math.max(...values);
+    case 'smaller':
+      return Math.min(...values);
     case 'value':
       throw new Error('a value row has no terms to recombine');
   }
@@ -254,6 +272,10 @@ describe.each(matrix.map((s) => [s.name, s] as const))('every row recombines: %s
           expect(Math.abs(Math.max(0, raw) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
         } else if (row.hint === 'rounded') {
           expect(Math.abs(Math.round(raw * 1000) / 1000 - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
+        } else if (row.hint === 'rounded_up') {
+          // Up to a whole dollar, ignoring float noise (12,000,000 x 1.1 is a hair over 13,200,000).
+          expect(Math.abs(Math.ceil(raw - Math.max(1e-9, Math.abs(raw) * 1e-12)) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
+          expect(row.resultValue, row.key).toBe(Math.floor(row.resultValue));
         } else {
           expect(Math.abs(raw - row.resultValue), `${row.key}: ${raw} vs ${row.resultValue}`).toBeLessThanOrEqual(1e-9);
         }
@@ -547,7 +569,13 @@ describe('row status, ranges and estimates', () => {
     expect(weighted.status).toBe('contingent');
     expect(weighted.range?.low).toBeCloseTo(475.5, 9);
     expect(weighted.range?.high).toBeCloseTo(490.5, 9);
-    expect(rowKeyed(s, 'result', 'result.billed').range).not.toBeNull();
+    // The billed rate does not move across the band (spending is under the excess line, so the equalized
+    // rate is the base rate either way): the band is a point, and a point is no range.
+    const billed = rowKeyed(s, 'result', 'result.billed');
+    const billedNode = nodesById(s).get(billed.nodeId) as CalcNode;
+    expect(billedNode.range).not.toBeNull();
+    expect(billedNode.range?.low).toBe(billedNode.range?.high);
+    expect(billed).toMatchObject({ range: null, rangeText: null });
     // A row the contingent weight does not reach has no range.
     expect(rowKeyed(s, 'extra_weight', 'weights.grade.g68')).toMatchObject({ status: 'ok', range: null });
   });
@@ -779,10 +807,449 @@ describe('law chip names', () => {
       'yield.income_dollar_equivalent',
       'foundation.base_amount',
       'foundation.statewide_homestead_rate',
+      // The foundation formula's keys (fy2030-foundation.yaml). Only the ones the card puts in the math
+      // carry a name in LAW_NAME; the rest are listed so the file is complete.
+      'foundation_formula.categorical_base_amount',
+      'foundation_formula.weights.english_learner.level_1',
+      'foundation_formula.weights.english_learner.level_2_3',
+      'foundation_formula.weights.english_learner.level_4',
+      'foundation_formula.weights.english_learner.newcomer_slife',
+      'foundation_formula.weights.special_education.category_a',
+      'foundation_formula.weights.special_education.category_b',
+      'foundation_formula.weights.special_education.category_c',
     ]);
-    const sets = [exampleParameters(), ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path))];
+    const sets = [
+      exampleParameters(),
+      exampleFoundationParameters(),
+      ...listParameterFiles(PARAMETERS_DIR).map((f) => loadParameterFile(f.path)),
+    ];
     const keys = new Set(sets.flatMap((set) => [...set.parameters.keys()]).filter((k) => !NEVER_A_TERM.has(k)));
     expect([...keys].sort()).toEqual(Object.keys(LAW_NAME).sort());
     for (const key of Object.keys(LAW_GLOSS)) expect(Object.keys(LAW_NAME), key).toContain(key);
   });
 });
+
+// ---------------------------------------------------------------------------
+// The compare step: the foundation formula's card, drawn one year at a time.
+// ---------------------------------------------------------------------------
+
+type CompareYear = 2030 | 2031 | 2032 | 2033 | 2034;
+
+/** The rows of the compare box for one year of a foundation scenario, as the page draws them. */
+function compareRows(s: MatrixScenario, year: CompareYear, blank: ReadonlySet<string> = NONE): FormulaRow[] {
+  if (s.compare === null) throw new Error(`${s.name} has no compare tree`);
+  return stepRows(s.ctx, s.compare.rootsFor(year), 'compare', blank);
+}
+
+function compareRow(s: MatrixScenario, year: CompareYear, key: string, blank: ReadonlySet<string> = NONE): FormulaRow {
+  const found = compareRows(s, year, blank).filter((r) => r.key === key);
+  expect(found, `${s.name} ${year}: compare rows keyed ${key}`).toHaveLength(1);
+  return found[0] as FormulaRow;
+}
+
+const CARD_BOXES = ['fy2025-spending', 'foundation-rate', 'foundation-yield'] as const;
+const ALL_CARD_BOXES: ReadonlySet<string> = new Set(CARD_BOXES);
+
+/** The real BEA record, as the warehouse stores it (a tracked file, so a missing file is a failure). */
+function realSeries(): DeflatorRecord {
+  return parseYaml(readFileSync(join(REPO_ROOT, 'warehouse', 'bea-deflator', 'state-local-deflator.yaml'), 'utf8')) as DeflatorRecord;
+}
+
+/** The compare card of the filled scenario, built again with another price series. */
+function filledWithSeries(series: DeflatorRecord | null): MatrixScenario {
+  const filled = scenarioNamed('foundation card, filled');
+  return buildScenario('filled, other series', filled.parameters, filled.boxes, {
+    boxes: (filled.foundation as NonNullable<MatrixScenario['foundation']>).boxes,
+    series,
+  });
+}
+
+describe('the compare step rows', () => {
+  const filled = scenarioNamed('foundation card, filled');
+
+  it('draws one row per computed compare node, FY2030 to FY2033, with the operator the node was built with', () => {
+    const rows = compareRows(filled, 2030);
+    expect(rows.map((r) => [r.key, r.operator]).sort()).toEqual(
+      [
+        ['compare.base_today', '×'],
+        ['compare.prek_weighted', '×'],
+        ['compare.poverty_weighted', '×'],
+        ['compare.english_weighted', '×'],
+        ['compare.weighted_membership', '+'],
+        ['compare.formula_payment', '×'],
+        ['compare.fy2025_spending_today', '×'],
+        ['compare.gap', '−'],
+        ['compare.phase_in_amount', '×'],
+        ['compare.payment', '+'],
+        ['compare.cap_per_pupil', '×'],
+        ['compare.cap', '×'],
+        ['compare.excess', '−'],
+        ['compare.supplemental', 'smaller'],
+        ['compare.supplemental_per_pupil', '÷'],
+        ['compare.extra_part_equalized', '÷'],
+        ['compare.extra_part_billed', '÷'],
+        ['compare.statewide_part_billed', '÷'],
+        ['compare.rate_gap', '−'],
+        ['compare.rate_phase_in', '×'],
+        ['compare.equalized_rate', '+'],
+        ['compare.billed_rate', '÷'],
+        ['compare.difference', '−'],
+      ].sort(),
+    );
+    // One row per node, and one node per row: no row twice.
+    expect(new Set(rows.map((r) => r.nodeId)).size).toBe(rows.length);
+    expect(rows.every((r) => tagOf(filled.ctx, nodesById(filled).get(r.nodeId) as CalcNode)?.step === 'compare')).toBe(true);
+  });
+
+  it('draws FY2034 without the phase-in rows, and its payment is a labeled value', () => {
+    const rows = compareRows(filled, 2034);
+    const keys = rows.map((r) => r.key);
+    for (const gone of ['fy2025_spending_today', 'gap', 'phase_in_amount', 'rate_gap', 'rate_phase_in']) {
+      expect(keys, gone).not.toContain(`compare.${gone}`);
+    }
+    expect(keys).toHaveLength(18);
+    // The formula payment stands alone: the payment is the same node under a new name, so it has no sum to show.
+    const payment = compareRow(filled, 2034, 'compare.payment');
+    expect(payment.operator).toBe('value');
+    expect(payment.terms).toEqual([]);
+    expect(payment.resultValue).toBe(compareRow(filled, 2034, 'compare.formula_payment').resultValue);
+    expect(compareRow(filled, 2034, 'compare.equalized_rate').terms.map((t) => t.name)).toEqual([
+      'statewide tax rate you assumed',
+      'extra part of the rate',
+    ]);
+  });
+
+  it('makes the cap row "smaller": the lesser of the spending above the payment and the limit', () => {
+    for (const year of [2030, 2034] as const) {
+      const row = compareRow(filled, year, 'compare.supplemental');
+      expect(row.operator).toBe('smaller');
+      expect(row.terms.map((t) => [t.kind, t.name])).toEqual([
+        ['local', 'spending above the payment'],
+        ['local', 'limit on extra spending'],
+      ]);
+      const values = row.terms.map((t) => t.value as number);
+      expect(row.resultValue).toBe(Math.min(...values));
+    }
+    // Over the cap in FY2030 (the limit wins) and under it in FY2034 (the spending above the payment wins).
+    const early = compareRow(filled, 2030, 'compare.supplemental');
+    expect(early.resultValue).toBe(early.terms[1]?.value);
+    const late = compareRow(filled, 2034, 'compare.supplemental');
+    expect(late.resultValue).toBe(late.terms[0]?.value);
+    expect(early.resultValue).not.toBe(early.terms[0]?.value);
+  });
+
+  it('carries the hints: rounded up on the base and FY2025 spending, clamped at 0 on the spending above the payment', () => {
+    expect(compareRow(filled, 2030, 'compare.base_today').hint).toBe('rounded_up');
+    expect(compareRow(filled, 2030, 'compare.fy2025_spending_today').hint).toBe('rounded_up');
+    expect(compareRow(filled, 2030, 'compare.excess').hint).toBe('clamped_at_0');
+    for (const r of compareRows(filled, 2030)) {
+      if (!['compare.base_today', 'compare.fy2025_spending_today', 'compare.excess'].includes(r.key)) expect(r.hint, r.key).toBeNull();
+    }
+    // The base is the base amount from the law times the price change, up to a whole dollar: 10,000 x 1.1.
+    const base = compareRow(filled, 2030, 'compare.base_today');
+    expect(base.terms.map((t) => [t.kind, t.name])).toEqual([
+      ['law', 'foundation base amount'],
+      ['data', 'price change since FY2025'],
+    ]);
+    expect(base.resultValue).toBe(11_000);
+  });
+
+  it('draws a term worked out on an earlier step as carried, with the step it came from', () => {
+    const from = (row: FormulaRow): Record<string, StepKey> =>
+      Object.fromEntries(row.terms.flatMap((t) => (t.kind === 'carried' ? [[t.name, t.fromStep] as const] : [])));
+    // The weighted pupils carry the students counted (step: students) and the weighted pre-K pupils start from the pre-K band.
+    expect(from(compareRow(filled, 2034, 'compare.weighted_membership'))).toEqual({ 'students counted': 'students' });
+    expect(from(compareRow(filled, 2034, 'compare.prek_weighted'))).toEqual({ 'pre-K students': 'students' });
+    expect(compareRow(filled, 2034, 'compare.cap').terms.map((t) => [t.kind, t.name])).toEqual([
+      ['local', 'limit on extra spending per pupil'],
+      ['carried', 'students counted'],
+    ]);
+    // The appraisal ratio divisor comes from the spending step, today's rate from the State's figure, the billed rate from the result.
+    expect(from(compareRow(filled, 2034, 'compare.statewide_part_billed'))).toEqual({ 'appraisal ratio ÷ State adjustment': 'spending_town' });
+    expect(from(compareRow(filled, 2030, 'compare.rate_gap'))).toEqual({ "equalized rate (before your town's appraisal ratio)": 'state_figure' });
+    expect(from(compareRow(filled, 2030, 'compare.difference'))).toEqual({ 'your tax rate as billed': 'result' });
+    // Counts of students in poverty and English learners: typed boxes with one year's count, carried averages with two.
+    expect(compareRow(filled, 2034, 'compare.poverty_weighted').terms.map((t) => [t.kind, t.kind === 'input' ? t.box : null])).toEqual([
+      ['input', 'econ'],
+      ['law', null],
+    ]);
+    const adjusted = rebuild(filled, { ...filled.boxes, povertyEarlier: 25, englishEarlier: 4 });
+    expect(from(compareRow(adjusted, 2034, 'compare.poverty_weighted'))).toEqual({ 'students in low-income homes, two-year average': 'extra_weight' });
+    expect(from(compareRow(adjusted, 2034, 'compare.english_weighted'))).toEqual({ 'students learning English, two-year average': 'extra_weight' });
+  });
+
+  it('never draws a carried term from the compare step itself, or from a later step', () => {
+    for (const s of matrix.filter((m) => m.compare !== null)) {
+      for (const year of [2030, 2031, 2032, 2033, 2034] as const) {
+        for (const row of compareRows(s, year)) {
+          for (const term of row.terms) {
+            if (term.kind === 'carried') expect(term.fromStep, `${s.name} ${year} ${row.key}`).not.toBe('compare');
+          }
+        }
+      }
+    }
+  });
+
+  it('draws the three card boxes as inputs tied to their boxes, with the typed values', () => {
+    const inputOf = (row: FormulaRow, box: string): Extract<Term, { kind: 'input' }> | undefined =>
+      row.terms.find((t): t is Extract<Term, { kind: 'input' }> => t.kind === 'input' && t.box === box);
+    expect(inputOf(compareRow(filled, 2030, 'compare.fy2025_spending_today'), 'fy2025-spending')).toMatchObject({
+      value: 3_000_000,
+      name: 'your FY2025 spending',
+    });
+    expect(inputOf(compareRow(filled, 2030, 'compare.rate_gap'), 'foundation-rate')).toMatchObject({ value: 1, name: 'statewide tax rate you assumed' });
+    expect(inputOf(compareRow(filled, 2030, 'compare.extra_part_equalized'), 'foundation-yield')).toMatchObject({
+      value: 10_000,
+      name: 'yield for extra spending',
+    });
+  });
+});
+
+describe('the data term (the price change)', () => {
+  const dataOf = (s: MatrixScenario): Extract<Term, { kind: 'data' }> => {
+    const term = compareRow(s, 2030, 'compare.base_today').terms.find((t) => t.kind === 'data');
+    if (term?.kind !== 'data') throw new Error('no data term on the base row');
+    return term;
+  };
+
+  it('takes the real BEA series source word for word, and credits BEA', () => {
+    const term = dataOf(filledWithSeries(realSeries()));
+    expect(term.source).toBe('U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, FY2025 to FY2026 (through 2026Q3)');
+    expect(term.source).toContain('Bureau of Economic Analysis');
+    expect(term.source).not.toContain('SYNTHETIC');
+    // 136.416 / 132.00075
+    expect(term.value).toBeCloseTo(136.416 / 132.00075, 6);
+    expect(term.text).toBe('1.0334');
+    expect(term.name).toBe('price change since FY2025');
+  });
+
+  it('shows the example series as an example, never as BEA data', () => {
+    const term = dataOf(filledWithSeries(exampleDeflator()));
+    expect(term.source).toBe('SYNTHETIC example series. Not BEA data. FY2025 to FY2026 (through 2026Q3)');
+    expect(term.source).not.toContain('Bureau of Economic Analysis');
+    expect(term.value).toBeCloseTo(1.1, 12);
+  });
+
+  it('has no value and no source when the series is missing', () => {
+    const missing = scenarioNamed('foundation card, price series missing');
+    const term = dataOf(missing);
+    expect(term.value).toBeNull();
+    expect(term.text).toBe('—');
+    // An input with no value drops its source (input() keeps it only beside a number).
+    expect(term.source).toBe('');
+    expect(compareRow(missing, 2030, 'compare.base_today').resultValue).toBeNull();
+  });
+
+  it('is the only data term in the compare box, and draws as a data term in every row that uses the price change', () => {
+    const filled = scenarioNamed('foundation card, filled');
+    const kinds = compareRows(filled, 2030).flatMap((r) => r.terms.filter((t) => t.kind === 'data').map(() => r.key));
+    expect(kinds.sort()).toEqual(['compare.base_today', 'compare.fy2025_spending_today']);
+  });
+});
+
+describe('the compare step needs', () => {
+  const blank = scenarioNamed('foundation card, card boxes blank');
+  const filled = scenarioNamed('foundation card, filled');
+
+  it('names the FY2025 spending box on the FY2030 payment row, and nothing on FY2034', () => {
+    const row = compareRow(blank, 2030, 'compare.payment', ALL_CARD_BOXES);
+    expect(row.resultValue).toBeNull();
+    expect(row.blankBoxes).toEqual(['fy2025-spending']);
+    expect(row.needs).toBe("Your district's education spending in FY2025 is blank");
+    const last = compareRow(blank, 2034, 'compare.payment', ALL_CARD_BOXES);
+    expect(last.resultValue).toBe(compareRow(blank, 2034, 'compare.formula_payment', ALL_CARD_BOXES).resultValue);
+    expect(last.resultValue).not.toBeNull();
+    expect(last.needs).toBeNull();
+    expect(last.blankBoxes).toEqual([]);
+    // Typed, the box needs nothing.
+    expect(compareRow(filled, 2030, 'compare.payment', NONE).needs).toBeNull();
+  });
+
+  it('lists the card boxes in the card order, and only the ones the row rests on', () => {
+    // The FY2030 billed rate rests on all three boxes; the FY2034 one does not need the FY2025 spending.
+    const early = compareRow(blank, 2030, 'compare.billed_rate', ALL_CARD_BOXES);
+    expect(early.blankBoxes).toEqual([...CARD_BOXES]);
+    expect(early.needs).toBe(
+      "Your district's education spending in FY2025, statewide tax rate to assume and yield for extra spending are blank",
+    );
+    const late = compareRow(blank, 2034, 'compare.billed_rate', ALL_CARD_BOXES);
+    expect(late.blankBoxes).toEqual(['foundation-rate', 'foundation-yield']);
+    expect(late.needs).toBe('Statewide tax rate to assume and yield for extra spending are blank');
+    // A box that is not blank is not named.
+    const rateOnly = compareRow(blank, 2034, 'compare.statewide_part_billed', new Set(['foundation-rate']));
+    expect(rateOnly.blankBoxes).toEqual(['foundation-rate']);
+  });
+
+  it('puts the compare card boxes ahead of every wizard box on a compare row', () => {
+    // The rank sorts the box of the row's own step first; a card box is on the compare step, not on a numbered one.
+    const everything = new Set([...ALL_CARD_BOXES, 'spending', 'cla']);
+    const row = compareRow(blank, 2030, 'compare.billed_rate', everything);
+    expect(row.blankBoxes.slice(0, 3)).toEqual([...CARD_BOXES]);
+  });
+
+  it('explains why a row has no value when the price series is missing and no box is blank', () => {
+    const missing = scenarioNamed('foundation card, price series missing');
+    const row = compareRow(missing, 2030, 'compare.base_today', NONE);
+    expect(row.resultValue).toBeNull();
+    expect(row.blankBoxes).toEqual([]);
+    expect(row.needs).not.toBeNull();
+  });
+});
+
+describe('a degenerate range on the compare step is no range', () => {
+  /** The example foundation set with `keys` carrying a one-point range, as fy2030-foundation.yaml gives every figure. */
+  function withPointRanges(): ParameterSet {
+    const set = exampleFoundationParameters();
+    const parameters = new Map(set.parameters);
+    for (const [key, p] of parameters) {
+      const value = p.value as number;
+      parameters.set(key, {
+        ...p,
+        range: { low: value, high: value, central: value, basis: 'The law fixes this figure, so the range is one point.' },
+      });
+    }
+    return { ...set, parameters };
+  }
+
+  it('shows range null and rangeText null on a row built from a one-point range', () => {
+    const filled = scenarioNamed('foundation card, filled');
+    const s = buildScenario('point ranges', mergeParameterSets(exampleParameters(), withPointRanges()), filled.boxes, filled.foundation ?? undefined);
+    const byId = nodesById(s);
+    let withRange = 0;
+    for (const year of [2030, 2034] as const) {
+      for (const row of compareRows(s, year)) {
+        const node = byId.get(row.nodeId) as CalcNode;
+        if (node.range !== null) {
+          // The engine's node still carries the band; it is a point, so the row says no range.
+          withRange += 1;
+          expect(node.range.low, row.key).toBe(node.range.high);
+        }
+        expect(row.range, `${year} ${row.key}`).toBeNull();
+        expect(row.rangeText, `${year} ${row.key}`).toBeNull();
+      }
+    }
+    // The test is not vacuous: the base row rests on a one-point parameter, so its node does carry a (degenerate) band.
+    expect(withRange).toBeGreaterThan(10);
+    expect((byId.get(compareRow(s, 2030, 'compare.base_today').nodeId) as CalcNode).range).not.toBeNull();
+  });
+
+  it('keeps a real range: a row under a ranged weight still shows it', () => {
+    const s = scenarioNamed('grades 9-12 weight contingent, with a range');
+    const ranged = STEP_KEYS.flatMap((step) => rows(s, step)).filter((r) => r.range !== null);
+    expect(ranged.length).toBeGreaterThan(0);
+    for (const row of ranged) {
+      expect(row.range?.low, row.key).toBeLessThan(row.range?.high as number);
+      expect(row.rangeText, row.key).not.toBeNull();
+    }
+  });
+});
+
+describe('the step set argument', () => {
+  const NEW = stepSetFor('foundation_best_guess');
+  /** A page whose first step is gone: every later step's index drops by one. */
+  const WITHOUT_START: StepSet = { ...FULL_STEP_SET, steps: FULL_STEP_SET.steps.filter((s) => s.id !== 'start') };
+  const SCENARIOS = ['every box blank', 'every box blank, adjusted', 'FY2027 file, every box blank', 'FY2025 file, every box blank'];
+
+  /** Every (ref, box) pair the full set can send to a box: one per input node that names one. */
+  function targetsOf(name: string): { ref: string; full: NonNullable<ReturnType<typeof blockerTarget>> }[] {
+    const s = scenarioNamed(name);
+    const found: { ref: string; full: NonNullable<ReturnType<typeof blockerTarget>> }[] = [];
+    for (const n of nodesById(s).values()) {
+      if (n.op !== 'input') continue;
+      const full = blockerTarget(s.ctx, s.roots, n.label);
+      if (full !== null) found.push({ ref: n.label, full });
+    }
+    return found;
+  }
+
+  it('sends every box on the new page to the same box and step index as the full page', () => {
+    const reached = new Set<string>();
+    for (const name of SCENARIOS) {
+      const s = scenarioNamed(name);
+      for (const { ref, full } of targetsOf(name)) {
+        const forNew = blockerTarget(s.ctx, s.roots, ref, NEW);
+        expect(forNew, `${name}: ${ref}`).toEqual(full);
+        expect(NEW.ids[forNew?.stepIndex ?? -1], `${name}: ${ref}`).toBe(FULL_STEP_SET.ids[full.stepIndex]);
+        expect(NEW.steps[forNew?.stepIndex ?? -1]?.boxes, `${name}: ${ref}`).toContain(forNew?.box);
+        reached.add(full.box);
+      }
+    }
+    // Not vacuous: the scenarios reach most of the page's boxes (every box that a blocker can name).
+    expect(reached.size).toBeGreaterThan(15);
+    for (const box of reached) expect(NEW.boxes, box).toContain(box);
+  });
+
+  it('gives the same answers with no set argument as with the full set', () => {
+    for (const name of SCENARIOS) {
+      const s = scenarioNamed(name);
+      for (const { ref, full } of targetsOf(name)) {
+        expect(blockerTarget(s.ctx, s.roots, ref, FULL_STEP_SET), `${name}: ${ref}`).toEqual(full);
+      }
+      for (const step of STEP_KEYS) {
+        expect(stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK, FULL_STEP_SET), `${name}: ${step}`).toEqual(
+          stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK),
+        );
+      }
+    }
+  });
+
+  it('reads the step index from the set it is given', () => {
+    // The new page only loses its last step, so it cannot tell a set from the full list; a page without
+    // its first step can: every index is one less.
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const ref = labelOfInputSlot(s, 'spending');
+    expect(blockerTarget(s.ctx, s.roots, ref)).toEqual({ stepIndex: FULL_STEP_SET.ids.indexOf('spending_town'), box: 'spending' });
+    expect(blockerTarget(s.ctx, s.roots, ref, WITHOUT_START)).toEqual({
+      stepIndex: FULL_STEP_SET.ids.indexOf('spending_town') - 1,
+      box: 'spending',
+    });
+    expect(blockerTarget(s.ctx, s.roots, ref, NEW)).toEqual({ stepIndex: NEW.ids.indexOf('spending_town'), box: 'spending' });
+  });
+
+  it('returns no target for a box the set has no step for', () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const noSpending: StepSet = { ...FULL_STEP_SET, steps: FULL_STEP_SET.steps.filter((st) => st.id !== 'spending_town') };
+    expect(blockerTarget(s.ctx, s.roots, labelOfInputSlot(s, 'spending'), noSpending)).toBeNull();
+  });
+
+  it('ranks blank boxes by the set: this step first, then the page order, with the same lists on the full and new page', () => {
+    const s = scenarioNamed('every box blank');
+    for (const step of STEP_KEYS) {
+      for (const set of [FULL_STEP_SET, NEW]) {
+        const forSet = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK, set);
+        const full = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK);
+        expect(forSet.map((r) => r.blankBoxes), `${set.page}: ${step}`).toEqual(full.map((r) => r.blankBoxes));
+      }
+    }
+  });
+
+  /** The blank boxes of the spending row, as one step's set lists them. */
+  function perPupilBlank(set?: StepSet): string[] {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const row = stepRows(s.ctx, s.roots, 'spending_town', EVERY_BOX_BLANK, set).find((r) => r.key === 'spend.per_pupil');
+    return (row as FormulaRow).blankBoxes;
+  }
+
+  it("puts a row's own step's blank boxes first, by the set's step of a box", () => {
+    expect(perPupilBlank().slice(0, 3)).toEqual(['spending', 'prek-1', 'k5-1']);
+    // Move the pre-K box onto this step: it ranks with `spending`, in page order (it comes first there).
+    const moved: StepSet = { ...FULL_STEP_SET, stepOfBox: new Map([...FULL_STEP_SET.stepOfBox, ['prek-1', 'spending_town' as StepKey]]) };
+    expect(perPupilBlank(moved).slice(0, 3)).toEqual(['prek-1', 'spending', 'k5-1']);
+  });
+
+  it("lists the other blank boxes in the set's own page order", () => {
+    // The step's own box leads; the rest follow the set's order, so a reversed order reverses them.
+    const reversed: StepSet = { ...FULL_STEP_SET, boxOrder: [...FULL_STEP_SET.boxOrder].reverse() };
+    const rest = perPupilBlank().slice(1);
+    expect(rest.length).toBeGreaterThan(2);
+    expect(perPupilBlank(reversed)[0]).toBe('spending');
+    expect(perPupilBlank(reversed).slice(1)).toEqual([...rest].reverse());
+  });
+});
+
+/** The label of the one input node fed by `slot`. */
+function labelOfInputSlot(scenario: MatrixScenario, slot: string): string {
+  const found = [...nodesById(scenario).values()].filter((n) => n.op === 'input' && tagOf(scenario.ctx, n)?.slot === slot);
+  expect(found.length, slot).toBeGreaterThan(0);
+  return (found[0] as CalcNode).label;
+}

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { clearDistrictForm, DISTRICT_LINES, DISTRICT_NOTES, DISTRICT_ONLY_BOXES, type ResetDocument } from './district-reset.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const PAGE = readFileSync(join(HERE, '..', '..', 'pages', 'model', 'index.astro'), 'utf8');
+const PAGE = readFileSync(join(HERE, '..', '..', 'components', 'ModelWizardPage.astro'), 'utf8');
 const TOOL = readFileSync(join(HERE, '..', 'model-tool.ts'), 'utf8');
 
 /** Just enough of an element for the reset: value, text, hidden, checked, option count, child lookup. */

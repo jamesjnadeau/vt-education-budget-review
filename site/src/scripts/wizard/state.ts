@@ -5,6 +5,7 @@
  */
 
 import { decodeScenario } from '../share-link.ts';
+import { COMPARE_BOXES } from './steps.ts';
 
 /** The scenario field that picks the year or the example. A link with only this opens at Start. */
 const MODE_FIELD = 'parameter-mode';
@@ -13,19 +14,28 @@ const MODE_FIELD = 'parameter-mode';
 const STEP_HASH = /^#step-([1-9]\d*)$/;
 
 /**
- * The 0-based step a page load opens at. A valid `#step-N` (1..stepCount) wins.
- * Otherwise a link carrying any scenario field besides the mode opens at the
- * last step (the result); anything else opens at the first.
+ * The 0-based step a page load opens at, given the step ids in order. A valid
+ * `#step-N` (1..number of steps) wins. Otherwise, by the scenario fields the
+ * link carries besides the mode:
+ * - none: the first step;
+ * - only the compare card's boxes: the compare step (the look ahead after
+ *   Result), when the page has one;
+ * - any other field: the Result step (or the last step, if there is no Result).
  */
-export function openingStep(search: string, hash: string, stepCount: number): number {
+export function openingStep(search: string, hash: string, stepIds: readonly string[]): number {
+  const stepCount = stepIds.length;
   const last = Math.max(stepCount - 1, 0);
   const fromHash = STEP_HASH.exec(hash);
   if (fromHash) {
     const n = Number(fromHash[1]);
     if (n <= stepCount) return n - 1;
   }
-  const carriesScenario = Object.keys(decodeScenario(search)).some((id) => id !== MODE_FIELD);
-  return carriesScenario ? last : 0;
+  const fields = Object.keys(decodeScenario(search)).filter((id) => id !== MODE_FIELD);
+  if (fields.length === 0) return 0;
+  const compare = stepIds.indexOf('compare');
+  if (compare >= 0 && fields.every((id) => COMPARE_BOXES.includes(id))) return compare;
+  const result = stepIds.indexOf('result');
+  return result >= 0 ? result : last;
 }
 
 /** Every step from the first through the opening step counts as visited. */

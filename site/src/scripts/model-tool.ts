@@ -26,10 +26,14 @@
  */
 
 import {
+  buildFoundation,
   collectParameters,
   computeWeightedMembership,
   createContext,
   defaultAssumptions,
+  exampleDeflator,
+  exampleFoundationParameters,
+  mergeParameterSets,
   formatRange,
   formatValue,
   input,
@@ -42,7 +46,10 @@ import {
   type AdmYear,
   type InputEstimate,
   type CalcNode,
+  type DeflatorRecord,
   type EngineContext,
+  type FoundationBoxValues,
+  type FoundationResult,
   type MembershipResult,
   type NodeTag,
   type Parameter,
@@ -78,7 +85,7 @@ import {
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
-import { liveModeOptions, modeAfterLoad, parseMode } from './adjusted-mode.ts';
+import { liveModeOptions, modeAfterLoad, parseMode, type Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import {
   LOWER_LIMIT_PARAM,
@@ -88,8 +95,10 @@ import {
   shareUrl,
   type Scenario,
 } from './share-link.ts';
+import { fy2025SpendingFill } from './foundation-prefill.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
+import { EXTRA_BOXES } from './wizard/boxes.ts';
 import { clearDistrictForm, DISTRICT_ONLY_BOXES } from './wizard/district-reset.ts';
 
 // resolved-adm.json (Task 5's output) is a build artifact under
@@ -155,7 +164,7 @@ export function publishedStatewideAverage(set: RawParameterSet | undefined): num
   return entry?.value ?? null;
 }
 
-// The what-if tool drives the main pupil-weighting and tax-rate formula, whose
+// Funding & Taxes drives the main pupil-weighting and tax-rate formula, whose
 // parameter files are named fyNNNN.yaml, one per fiscal year. Suffixed variants
 // (e.g. fy2030-small-sparse.yaml) parameterise their own tools and pages, so
 // they are not offered here even though the build bundles them into the same
@@ -190,6 +199,101 @@ export function toParameterSet(raw: RawParameterSet): ParameterSet {
     parameters: new Map(raw.parameters.map((p) => [p.key, p])),
     inputs: new Map((raw.inputs ?? []).map((i) => [i.key, i])),
   };
+}
+
+// --------------------------------------------------------------------------
+// The foundation compare card's seams (pure; the DOM glue below calls them)
+// --------------------------------------------------------------------------
+
+/** The foundation formula's parameter file, kept out of the year picker by `liveSets`. */
+export const FOUNDATION_FILE = /(?:^|\/)fy2030-foundation\.yaml$/;
+
+/** The foundation set among the build's parameter sets, or null when the build has none. */
+export function foundationSetOf(sets: readonly RawParameterSet[]): RawParameterSet | null {
+  return sets.find((s) => s.file !== undefined && FOUNDATION_FILE.test(s.file)) ?? null;
+}
+
+/** A box's text as a number: null when blank, only spaces or not a finite number. */
+function boxNumber(text: string | null): number | null {
+  if (text === null || text.trim() === '') return null;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : null;
+}
+
+/**
+ * The three card boxes as the engine takes them. `read` gives a box's text, or
+ * null when the box is not on the page. The statewide rate starts at the year's
+ * base homestead rate: a blank rate box means "use that". A yield of 0 or less
+ * is passed on as typed, so the engine can say "type a yield above 0".
+ */
+export function foundationBoxValues(read: (id: string) => string | null, baseRate: number | null): FoundationBoxValues {
+  return {
+    fy2025Spending: boxNumber(read('fy2025-spending')),
+    statewideRate: boxNumber(read('foundation-rate')) ?? baseRate,
+    supplementalYield: boxNumber(read('foundation-yield')),
+  };
+}
+
+/**
+ * The parameter set the page computes with when the card is shown (the page's
+ * set joined to the foundation set) and the price series the card restates
+ * dollars with. Example mode uses the SYNTHETIC set and series; a live mode
+ * uses the foundation file and the generated BEA series. Null in a live mode
+ * with no foundation file, which hides the card. A key in both sets throws
+ * (`mergeParameterSets`): one quantity must never silently replace another.
+ */
+export function foundationFor(
+  parameters: ParameterSet,
+  foundationSet: RawParameterSet | null,
+  example: boolean,
+  series: DeflatorRecord | null = null,
+): { parameters: ParameterSet; series: DeflatorRecord | null } | null {
+  if (example) return { parameters: mergeParameterSets(parameters, exampleFoundationParameters()), series: exampleDeflator() };
+  if (foundationSet === null) return null;
+  return { parameters: mergeParameterSets(parameters, toParameterSet(foundationSet)), series };
+}
+
+/**
+ * `foundationFor`, but a clash between the two sets (a future key in both)
+ * never stops the page: it warns, naming the key, and gives null, so the card
+ * hides and every current-law number still renders.
+ */
+export function foundationOrNull(
+  parameters: ParameterSet,
+  foundationSet: RawParameterSet | null,
+  example: boolean,
+  series: DeflatorRecord | null,
+  warn: (message: string) => void = (m) => console.warn(m),
+): { parameters: ParameterSet; series: DeflatorRecord | null } | null {
+  try {
+    return foundationFor(parameters, foundationSet, example, series);
+  } catch (e) {
+    warn(`Foundation compare card left out: ${e instanceof Error ? e.message : String(e)}`);
+    return null;
+  }
+}
+
+/** True when the page has nothing to compute with (the "no parameter file" early return): the card must clear. */
+export function shouldClearCard(parameters: ParameterSet): boolean {
+  return parameters.parameters.size === 0;
+}
+
+/**
+ * The set's homestead base rate, which the card's statewide rate box starts at.
+ * Null when it has no number or is not checked yet: an unchecked figure must not
+ * pass into the card as if the reader had typed it (the box then stays blank).
+ */
+export function homesteadBaseRate(parameters: ParameterSet): number | null {
+  const p = parameters.parameters.get('tax.homestead_base_rate');
+  if (p === undefined || p.citation.verified !== true) return null;
+  return typeof p.value === 'number' && Number.isFinite(p.value) ? p.value : null;
+}
+
+/** The selected mode's base homestead rate: the example set's, or the live year file's; null when there is none. */
+export function yearBaseRate(mode: Mode, liveParameters: readonly RawParameterSet[]): number | null {
+  if (mode.kind === 'example') return homesteadBaseRate(exampleParameters());
+  const set = liveParameters.find((p) => p.fiscal_year === mode.year && (p.file === undefined || MAIN_FORMULA_FILE.test(p.file)));
+  return set === undefined ? null : homesteadBaseRate(toParameterSet(set));
 }
 
 const SYNTHETIC_CITATION = {
@@ -714,6 +818,18 @@ export interface ModelResult {
   /** The membership roots (the weighted total and the four student-summary totals), then the billed rate. */
   roots: CalcNode[];
   billed: CalcNode;
+  /**
+   * The foundation compare card's tree, FY2030 to FY2034, built on the same
+   * context; null when there is no foundation set (the card hides). Its roots
+   * are not in `roots`: five years of same-keyed nodes would repeat rows.
+   */
+  compare: FoundationResult | null;
+}
+
+/** The foundation parameter file and the BEA price series, as the page hands them in. */
+export interface FoundationData {
+  set: RawParameterSet | null;
+  series: DeflatorRecord | null;
 }
 
 /** What the page can ask of the tool after it starts. */
@@ -727,7 +843,8 @@ export function initModelTool(
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
   aoeCounts: AoeCountsData | null = null,
-  hooks: { onResult?: (r: ModelResult) => void } = {},
+  hooks: { onResult?: (r: ModelResult) => void; onClear?: () => void } = {},
+  foundation: FoundationData = { set: null, series: null },
 ): ModelTool {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const walkthrough = document.getElementById('walkthrough');
@@ -745,6 +862,9 @@ export function initModelTool(
   if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
 
   type PostHogProperties = Record<string, string | number | boolean>;
+  // Which wizard page sent the event (`/model/` and `/model/foundation/` send the same events);
+  // left off on a page without a wizard page id.
+  const wizardPage = document.querySelector<HTMLElement>('[data-wizard]')?.dataset.page;
   // posthog is absent when analytics is not enabled for this build (or the
   // script is blocked), so every call goes through this null-safe wrapper.
   const capture = (event: string, properties?: PostHogProperties): void => {
@@ -752,7 +872,7 @@ export function initModelTool(
       window as Window & {
         posthog?: { capture: (event: string, properties?: PostHogProperties) => void };
       }
-    ).posthog?.capture(event, properties);
+    ).posthog?.capture(event, wizardPage ? { ...properties, page: wizardPage } : properties);
   };
 
   renderAssumptions(assumptions);
@@ -879,14 +999,20 @@ export function initModelTool(
       parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
     if (priorYearGroup) priorYearGroup.hidden = !floorApplies;
 
-    if (parameters.parameters.size === 0) {
+    if (shouldClearCard(parameters)) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
       summary.textContent = 'No parameter file is available to compute with.';
+      // The compare card must not keep the last year's numbers.
+      hooks.onClear?.();
       return;
     }
 
-    const ctx = createContext(parameters);
+    // With a foundation set, the context reads both sets (the page's keys are
+    // unchanged; the foundation keys are added beside them), so the card's
+    // nodes and the page's nodes share one context.
+    const withFoundation = foundationOrNull(parameters, foundation.set, useExample, foundation.series);
+    const ctx = createContext(withFoundation?.parameters ?? parameters);
 
     const smallSchoolName = textField('small-school-name');
     const smallSchoolEnrollment = numberField('small-school-enrollment');
@@ -1021,6 +1147,24 @@ export function initModelTool(
       capture('model_result_viewed', properties);
     }
 
+    // The compare card: the foundation formula on the page's own nodes and the card's three boxes.
+    // Nothing above reads it, so no current-law number changes with it.
+    const compare =
+      withFoundation === null
+        ? null
+        : buildFoundation(ctx, {
+            longTermMembership: membership.longTermMembership,
+            prekindergartenMembership: membership.prekindergartenMembership,
+            povertyCount: membership.povertyCount,
+            englishLearnerCount: membership.englishLearnerCount,
+            spending,
+            claDivisor: rate.claDivisor,
+            currentEqualizedRate: rate.equalizedRate,
+            currentBilledRate: rate.billedRate,
+            boxes: foundationBoxValues(textField, homesteadBaseRate(parameters)),
+            series: withFoundation.series,
+          });
+
     hooks.onResult?.({
       ctx,
       roots: [
@@ -1032,6 +1176,7 @@ export function initModelTool(
         rate.billedRate,
       ],
       billed: rate.billedRate,
+      compare,
     });
   };
 
@@ -1059,6 +1204,32 @@ export function initModelTool(
     }
   };
 
+  // The compare card's statewide rate box starts at the selected year's base
+  // homestead rate, by the same rule as the statewide average: a blank box, or
+  // one still holding the last fill, follows the year; a rate the reader typed
+  // (or a shared link carried) stays. Only where the card can show.
+  const foundationRateField = document.getElementById('foundation-rate') as HTMLInputElement | null;
+  let lastFoundationRateAutofill: number | null = null;
+  const applyFoundationRatePrefill = (): void => {
+    if (!foundationRateField) return;
+    const m = parseMode(modeSelect?.value);
+    if (m.kind !== 'example' && foundation.set === null) return;
+    const result = nextStatewideAverage(
+      yearBaseRate(m, liveParameters),
+      foundationRateField.value,
+      lastFoundationRateAutofill,
+    );
+    if (result !== null) {
+      foundationRateField.value = result.field;
+      lastFoundationRateAutofill = result.autofilled;
+    }
+  };
+  /** Every box the selected year fills: the statewide average and the card's statewide rate. */
+  const applyYearPrefills = (): void => {
+    applyStatewidePrefill();
+    applyFoundationRatePrefill();
+  };
+
   // Load-a-district ADM prefill. Unlike statewide-avg (which starts blank), the
   // eight grade inputs ship with non-blank illustrative defaults (prek-1=10,
   // k5-1=100, ...) so a first-time visitor sees a complete walkthrough. That
@@ -1077,7 +1248,7 @@ export function initModelTool(
   const admFieldIds = Object.values(BAND_FIELD).flatMap((prefix) => [`${prefix}-1`, `${prefix}-2`]);
   const userEditedAdm = new Set<string>();
   const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
-  for (const id of [...admFieldIds, 'spending', 'act84-decrease', ...DISTRICT_INPUT_IDS]) {
+  for (const id of [...admFieldIds, 'spending', 'act84-decrease', 'fy2025-spending', ...DISTRICT_INPUT_IDS]) {
     document.getElementById(id)?.addEventListener('input', () => userEditedAdm.add(id));
   }
 
@@ -1226,6 +1397,17 @@ export function initModelTool(
     }
   };
 
+  // The compare card's FY2025 spending box, like the spending field: AOE's
+  // FY2025 figure fills it on a district load, and a value the user typed is kept.
+  const fillFy2025Spending = (entity: string): void => {
+    const field = document.getElementById('fy2025-spending') as HTMLInputElement | null;
+    const note = document.querySelector<HTMLElement>('[data-fy2025-source]');
+    if (!field || userEditedAdm.has('fy2025-spending')) return;
+    const fill = fy2025SpendingFill(spendingByEntity[entity]?.['2025']);
+    field.value = fill.value;
+    if (note) note.textContent = fill.note;
+  };
+
   // The Act 84 decrease, like the spending field: a value the user typed is
   // kept. The field is cleared for a year whose parameter set has no
   // transition, so a figure never stays behind where it does not apply.
@@ -1293,11 +1475,12 @@ export function initModelTool(
     const nextMode = modeSelect ? modeAfterLoad(plan.mode, modeSelect.value) : plan.mode;
     if (modeSelect && modeSelect.value !== nextMode) {
       modeSelect.value = nextMode;
-      applyStatewidePrefill();
+      applyYearPrefills();
     }
     fillBandRow(plan.earlier, '1');
     fillBandRow(plan.later, '2');
     fillSpending(plan.spending, plan.spendingHistory, Number(plan.mode));
+    fillFy2025Spending(entity);
     fillAct84((resolvedAdmData.act84 ?? {})[entity], plan.mode);
     applyDistrictInputs(entity);
     const aoeRow = plan.spending;
@@ -1337,6 +1520,13 @@ export function initModelTool(
     const loaded = clearDistrictForm(document);
     for (const id of [...admFieldIds, 'spending', ...DISTRICT_INPUT_IDS]) setSuggestion(id, undefined);
     if (loaded) for (const id of DISTRICT_ONLY_BOXES) estimates.delete(id);
+    // The card's FY2025 box was the loaded district's AOE figure: it goes with the district (a typed one stays).
+    if (loaded && !userEditedAdm.has('fy2025-spending')) {
+      const field = document.getElementById('fy2025-spending') as HTMLInputElement | null;
+      if (field) field.value = '';
+      const note = document.querySelector<HTMLElement>('[data-fy2025-source]');
+      if (note) note.textContent = '';
+    }
     userEditedAdm.clear();
     admPlan = { kind: 'none' };
     districtPlans = null;
@@ -1346,8 +1536,15 @@ export function initModelTool(
   };
 
   document.getElementById('scenario-form')?.addEventListener('input', recompute);
+  // The compare card's three boxes sit outside the form, so each tells the tool
+  // itself. The card's year slider does not: it only redraws the card.
+  for (const id of EXTRA_BOXES) {
+    document.getElementById(id)?.addEventListener('input', recompute);
+  }
   modeSelect?.addEventListener('change', () => {
-    applyStatewidePrefill();
+    // The compare card clears first; recompute() draws it again for the new mode, or leaves it clear.
+    hooks.onClear?.();
+    applyYearPrefills();
     // The poverty and English learner suggestions depend on the mode (AOE
     // counts in FY2026 and FY2026 adjusted), so a loaded district's are redone.
     // Numbers the reader typed stay (see fieldAction).
@@ -1412,7 +1609,7 @@ export function initModelTool(
     estimates.set(id, { how: 'a lower limit carried in the shared link', lowerLimit: true });
   }
 
-  applyStatewidePrefill();
+  applyYearPrefills();
   recompute();
   return { resetDistrict };
 }

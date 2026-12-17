@@ -1,7 +1,7 @@
 /**
  * Combiner choices <-> URL, for the combiner page's shareable links.
  *
- * Same design rules as share-link.ts (the what-if tool's links), all enforced by
+ * Same design rules as share-link.ts (Funding & Taxes' links), all enforced by
  * combiner-share.test.ts:
  *   - Only non-empty values are encoded. A blank field is left out of the URL, so
  *     a shared link never asserts a value the sharer did not enter.

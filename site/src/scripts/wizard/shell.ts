@@ -1,14 +1,15 @@
 /**
  * A step-by-step wizard shell: a step bar, a stage of panels that slide left
- * to right, and Back / Next. It knows nothing about the what-if tool, so the
+ * to right, and Back / Next. It knows nothing about Funding & Taxes, so the
  * Combine districts page can reuse it.
  *
  * Markup contract, all inside `root`:
  * - `[data-wizard-bar]`: an empty box the shell fills with one button per step;
  * - `[data-wizard-stage]` holding one `<section data-wizard-panel>` per step,
- *   in step order, each with an `<h2 tabindex="-1">` (focused after a slide);
+ *   in step order (as its children, or inside a `<form>` in it; panels never
+ *   nest), each with an `<h2 tabindex="-1">` (focused after a slide);
  * - `[data-wizard-back]`, `[data-wizard-next]` (buttons);
- * - `[data-wizard-where]`: a polite live region that reads "Step 3 of 7: …".
+ * - `[data-wizard-where]`: a polite live region that reads "Step 3 of 8: …".
  *
  * The motion is in `wizard.css` (`.wizard-in-fwd` and friends). The rules the
  * shell follows (visited steps, bar state, the hash) are pure, in `state.ts`.
@@ -73,7 +74,9 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
   const back = part<HTMLButtonElement>(root, '[data-wizard-back]');
   const next = part<HTMLButtonElement>(root, '[data-wizard-next]');
   const where = part(root, '[data-wizard-where]');
-  const panels = [...stage.querySelectorAll<HTMLElement>(':scope > [data-wizard-panel]')];
+  // Panels are the stage's children, or a form's inside it: on /model/ the form holds the
+  // steps whose boxes feed the tool, and the Result and compare panels sit after it, outside the form.
+  const panels = [...stage.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   if (panels.length !== steps.length) {
     throw new Error(`wizard: ${steps.length} steps but ${panels.length} panels`);
   }
@@ -190,14 +193,15 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     if (document.hidden) finish();
   }
 
-  // A step change centres the wizard on screen (it is 80% of the screen tall), so its top and
-  // bottom edge, with the step bar and Back / Next, are in view. The first load leaves the page where it is.
+  // A step change scrolls the top of the wizard (the step bar) to the top of the screen. The wizard
+  // has no fixed height now, so a tall step runs on below it and the page scrolls.
+  // The first load leaves the page where it is.
   function bringIntoView(): void {
     const still =
       document.hidden ||
       root.classList.contains('reduce') ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   }
 
   // A Back or Next click during a slide only ends that slide: the step it lands on is the one

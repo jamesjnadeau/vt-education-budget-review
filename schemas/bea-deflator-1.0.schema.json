@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:bea-deflator:1.0",
+  "title": "BEA state and local price deflator, quarterly",
+  "description": "A transcription of NIPA Table 1.1.9, line 26 (State and local, A829RD) from the BEA Section 1 workbook, sheet T10109-Q. One index value per calendar quarter. The model averages four quarters into a Vermont fiscal year (July to June). BEA content is public domain; the credit line is shown wherever the series is shown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "series", "released", "credit", "quarters"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "type": "string", "pattern": "^intake/[^/]+(/[^/]+)*/[^/]+$" },
+    "series": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "table", "name", "base"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "table": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "base": { "type": "string", "minLength": 1 }
+      }
+    },
+    "released": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "credit": { "type": "string", "minLength": 1 },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "quarters": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^\\d{4}Q[1-4]$" },
+      "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }
+    }
+  }
+}

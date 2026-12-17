@@ -3,7 +3,9 @@
  * to the form's boxes and to short, plain names.
  *
  * Pure data: no DOM. The step order is the engine's `STEP_KEYS` after a Start
- * step that holds the year and the "how to fill the boxes" choice.
+ * step that holds the year and the "how to fill the boxes" choice. The last
+ * step, `compare`, comes after Result: a look ahead at the new formula, not
+ * needed for the rate.
  */
 
 import type { Slot, StepKey } from '@vt-budget/model';
@@ -96,6 +98,16 @@ export const WIZARD_STEPS: readonly StepDef[] = [
     boxes: [],
     required: [],
   },
+  {
+    // The compare card's boxes sit on this step's panel, outside the form, so they are not in `boxes`
+    // (that list is the form's 27 boxes); see COMPARE_BOXES.
+    id: 'compare',
+    title: 'How the foundation formula would work',
+    bar: 'New formula',
+    ask: 'This is not law yet. It follows Act 73 as Act 170 changed it.',
+    boxes: [],
+    required: [],
+  },
 ];
 
 /** The form box behind each input slot. The `-1` grade boxes are the older year, `-2` the newer. */
@@ -122,6 +134,9 @@ export const BOX_FOR_SLOT: Record<Slot, string> = {
   capital_reserve: 'capital-reserve',
   bond_exclusion: 'bond-exclusion',
   act84_decrease: 'act84-decrease',
+  fy2025_spending: 'fy2025-spending',
+  statewide_rate: 'foundation-rate',
+  supplemental_yield: 'foundation-yield',
 };
 
 /**
@@ -167,7 +182,20 @@ export const BOX_LABEL: Record<string, string> = {
   'capital-reserve': 'Old capital reserve draws',
   'bond-exclusion': 'Old bond payments',
   'act84-decrease': 'Act 84 rate decrease',
+  // The compare card's boxes sit outside the form, on the compare step (see COMPARE_BOXES).
+  'fy2025-spending': "Your district's education spending in FY2025",
+  'foundation-rate': 'Statewide tax rate to assume',
+  'foundation-yield': 'Yield for extra spending',
 };
+
+/**
+ * The compare card's three boxes, in the order the card shows them. They sit
+ * on the compare step's panel (the last step), outside the `<form>`, so they
+ * are in no step's `boxes` list (that list is the form's boxes). A row on
+ * another step that names a blank one links to the compare step; on the
+ * compare step itself it gets no "Go to step N" link.
+ */
+export const COMPARE_BOXES: readonly string[] = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
 
 const BANDS = { prek: 'pre-K', k5: 'K–5', g68: 'grades 6–8', g912: 'grades 9–12' } as const;
 const PERIODS = { earlier: 'older year', later: 'newer year' } as const;
@@ -242,6 +270,35 @@ export const SHORT_NAME: Record<string, string> = {
   'state.act84_floor': 'rate after Act 84',
 
   'result.billed': 'your tax rate as billed',
+
+  // The compare step: the foundation formula, one name per key (the same key in every year).
+  'compare.price_ratio': 'price change since FY2025',
+  'compare.base_today': "base amount per pupil, in today's dollars",
+  'compare.prek_weighted': 'pre-K students, weighted',
+  'compare.poverty_weighted': 'students in low-income homes, weighted',
+  'compare.english_weighted': 'English learners, weighted',
+  'compare.weighted_membership': 'weighted students, new formula',
+  'compare.formula_payment': 'formula payment',
+  'compare.fy2025_spending': 'your FY2025 spending',
+  'compare.fy2025_spending_today': "FY2025 spending in today's dollars",
+  'compare.gap': 'gap between FY2025 spending and the formula payment',
+  'compare.statewide_rate': 'statewide tax rate you assumed',
+  'compare.supplemental_yield': 'yield for extra spending',
+  'compare.statewide_part_billed': 'statewide part of the rate, as billed',
+  'compare.rate_gap': "today's rate above the statewide rate",
+  'compare.phase_in_amount': "this year's share of the gap",
+  'compare.payment': 'payment from the State',
+  'compare.cap_per_pupil': 'limit on extra spending per pupil',
+  'compare.cap': 'limit on extra spending',
+  'compare.excess': 'spending above the payment',
+  'compare.supplemental': 'extra spending voters approve',
+  'compare.supplemental_per_pupil': 'extra spending per pupil',
+  'compare.extra_part_equalized': 'extra part of the rate',
+  'compare.extra_part_billed': 'extra part of the rate, as billed',
+  'compare.rate_phase_in': "share of the gap kept this year",
+  'compare.equalized_rate': "new-formula rate (before your town's appraisal ratio)",
+  'compare.billed_rate': 'new-formula rate, as billed',
+  'compare.difference': "change from today's rate",
 };
 
 /**
@@ -271,6 +328,19 @@ export const LAW_NAME: Record<string, string> = {
   'tax.statewide_adjustment': 'State adjustment',
   'tax.transition.phase_out_share': "this year's share of the decrease",
   'tax.transition.rate_floor': 'lowest rate after Act 84',
+  'foundation_formula.base_amount': 'foundation base amount',
+  'foundation_formula.weights.prekindergarten': 'pre-K weight (new formula)',
+  'foundation_formula.weights.poverty_185_fpl': 'low-income weight (new formula)',
+  'foundation_formula.weights.english_learner.level_5_6': 'English learner weight (new formula)',
+  'foundation_formula.supplemental_cap_share.fy2030': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2031': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2032': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2033': 'limit on extra spending, as a share',
+  'foundation_formula.supplemental_cap_share.fy2034': 'limit on extra spending, as a share',
+  'foundation_formula.phase_in.share.fy2030': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2031': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2032': "this year's share of the move",
+  'foundation_formula.phase_in.share.fy2033': "this year's share of the move",
 };
 
 /** What a law chip says when its key has no plain name. Tests hold that this never shows. */

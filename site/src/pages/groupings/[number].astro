@@ -347,8 +347,8 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
       </dl>
       <p style="color:var(--text-muted)">
         At the default consolidation factor of 1.0 the change is {formatValue(result.delta.value, 'usd')} by
-        design: the tool assumes no consolidation you did not choose. Adjust the factor in the
-        <a href={`${base}/model/`}>what-if tool</a> to see movement in either direction.
+        design: the tool assumes no consolidation you did not choose. Adjust the factor in{' '}
+        <a href={`${base}/model/`}>Funding & Taxes</a> to see movement in either direction.
       </p>
 
       {pupilMeasures.includes('long_term_weighted_adm') && (
