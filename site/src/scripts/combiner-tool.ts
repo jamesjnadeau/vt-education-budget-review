@@ -28,10 +28,31 @@
  * Steps 3 to 8 draw a formula strip beside their boxes with the wizard's own math view
  * (renderMath), from the engine's tagged nodes; the spending and result strips show one
  * town at a time, by tab. Which tree and which town are decided in combiner-strips.ts.
+ *
+ * Result's town table lists the ticked towns (and every town that can't be shown, with its
+ * reason); step 9 draws the foundation card for the open tab's town and a row per ticked town.
+ * Which rows, the FY2025 box and the left-out line are decided in combiner-result.ts.
  */
 
-import { formatValue, runCombiner, type CalcNode, type CombinerResult, type CombinerTownRow, type StepKey } from '@vt-budget/model';
+import {
+  formatValue,
+  runCombiner,
+  type CalcNode,
+  type CombinerResult,
+  type CombinerTownRow,
+  type DeflatorRecord,
+  type FoundationYear,
+  type StepKey,
+} from '@vt-budget/model';
 
+import type { PrefillSpending } from './adm-prefill.ts';
+import {
+  COMBINER_CARD_LABELS,
+  COMBINER_CARD_OPTIONS,
+  combinerFy2025,
+  foundationForTowns,
+  type CombinerFoundation,
+} from './combiner-foundation.ts';
 import {
   MEANING_TEXT,
   canLeaveDistricts,
@@ -64,6 +85,18 @@ import {
   type GroupRow,
   type SuRow,
 } from './combiner-groups.ts';
+import {
+  cardBuild,
+  combinerBoxValues,
+  compareRows,
+  fy2025Fill,
+  fy2025LinkNote,
+  leftOutLine,
+  linkedValue,
+  resultRows,
+  shownTownsText,
+  type PickOrigin,
+} from './combiner-result.ts';
 import {
   SUPPORTED_YEARS,
   combinerOpeningStep,
@@ -110,7 +143,11 @@ import {
   resultStatus,
   type CombinerData,
 } from './combiner-view.ts';
+import { cardModel } from './foundation-card.ts';
+import { clearFoundationCard, renderFoundationCard, yearFromSlider } from './foundation-card-view.ts';
+import { foundationOrNull, foundationSetOf } from './foundation-params.ts';
 import {
+  homesteadBaseRate,
   liveSets,
   publishedStatewideAverage,
   renderWalkthrough,
@@ -121,6 +158,7 @@ import {
 } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
+import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
 import { activeTown, setAll, toggleTick } from './wizard/town-picker.ts';
@@ -269,7 +307,17 @@ function fillList<T>(parts: ListParts | null, all: readonly T[], noun: 'district
   parts.more.hidden = line === null;
 }
 
-export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData): void {
+/** What step 9 needs that the page hands in from its generated files: FY2025 spending per district, and the price series. */
+export interface CombinerFoundationData {
+  spending: Readonly<Record<string, Readonly<Record<string, PrefillSpending>>>>;
+  series: DeflatorRecord | null;
+}
+
+export function initCombinerTool(
+  rawSets: RawParameterSet[],
+  data: CombinerData,
+  foundationData: CombinerFoundationData = { spending: {}, series: null },
+): void {
   const form = byId<HTMLFormElement>('combiner-form');
   const result = byId<HTMLElement>('combiner-result');
   if (!form || !result) return;
@@ -277,6 +325,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   const live = liveSets(rawSets);
   const knownSlugs = new Set(Object.keys(data.districts));
   let picked: string[] = [];
+  /** The study group or union whose "Use" button set the picks, for the left-out line (pickOrigin). */
+  let pressed: PickOrigin | null = null;
   // The boxes filled from the picks read these, never `picked`: the result runs
   // on the districts that can be combined, so they must describe the same ones.
   const readyNow = (): string[] => readyPicks(picked, data);
@@ -321,8 +371,9 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   }
 
   /** "Use this group" / "Use these": every member (Check lists the ones that can't be combined), then step 2. */
-  function useAll(slugs: readonly string[]): void {
+  function useAll(slugs: readonly string[], origin: PickOrigin): void {
     if (search) search.value = '';
+    pressed = origin;
     setPicks([...slugs]);
     nav.go(1);
   }
@@ -352,7 +403,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     const li = rowItem(row.name, [row.names], !row.canRun);
     li.append(meter(row), el('span', 'combiner-count', readyCountText(row)));
     const { use, parts } = useButton('Use this group', `Use this group: ${row.name}`, cantRunText(row), `combiner-group-${row.number}-why`);
-    use.addEventListener('click', () => useAll(row.memberSlugs));
+    use.addEventListener('click', () => useAll(row.memberSlugs, { kind: 'group', number: row.number }));
     li.append(...parts);
     return li;
   }
@@ -369,7 +420,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     const li = rowItem(row.name, [], why !== null);
     li.append(meter(row), el('span', 'combiner-count', readyCountText(row)));
     const { use, parts } = useButton('Use these', `Use these: ${row.name}`, why, `combiner-${row.slug.replace(/[^a-z0-9]+/gi, '-')}-why`);
-    use.addEventListener('click', () => useAll(row.districts));
+    use.addEventListener('click', () => useAll(row.districts, { kind: 'union', slug: row.slug }));
     li.append(...parts);
     return li;
   }
@@ -606,8 +657,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
-    // Each is linked when it is not blank. (Task 14 links the FY2025 box only when the visitor changed it from the sum.)
+    // Each is linked when it is not blank; the FY2025 box and the statewide rate only when they differ
+    // from what the page fills in (the members' sum, the base rate).
     for (const [key, id] of COMPARE_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
+    state.fy2025 = linkedValue(state.fy2025 ?? '', fy2025Sum()?.value ?? null);
+    state.frate = linkedValue(state.frate ?? '', baseRate);
     return state;
   }
 
@@ -623,6 +677,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       if (input && value !== '') input.value = value;
     }
     if (state.density !== '') densityTouched = true;
+    // A linked FY2025 figure is the sharer's own: it stays as the picks change.
+    if ((state.fy2025 ?? '') !== '') fy2025Touched = true;
     const pc = subgroupChecks.get('poverty');
     const ec = subgroupChecks.get('el');
     if (pc && state.povertyEstimate) pc.checked = true;
@@ -633,7 +689,28 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
 
   // --- Result ---------------------------------------------------------------
   const parameterSet = live.find((s) => s.fiscal_year === data.fiscal_year);
-  const params = parameterSet ? toParameterSet(parameterSet) : null;
+  const yearParams = parameterSet ? toParameterSet(parameterSet) : null;
+  // Step 9's foundation builds read the foundation set through the result's own context, so the
+  // combiner runs on the year's set joined to it (combiner-foundation.ts). Joining adds keys only:
+  // no current-law number changes. With no foundation set (or a clash) the card is left out.
+  const params =
+    yearParams === null ? null : (foundationOrNull(yearParams, foundationSetOf(rawSets), false, foundationData.series)?.parameters ?? yearParams);
+  /** The statewide rate box starts at the year's base homestead rate, as on /model/. */
+  const baseRate = yearParams === null ? null : homesteadBaseRate(yearParams);
+
+  // --- Step 9's FY2025 box ------------------------------------------------------
+  // It starts at the members' AOE figures added up (only when each has one) and follows the picks
+  // until the visitor types in it, or opens a link that carries a figure.
+  const card = byId<HTMLElement>('combiner-foundation-card');
+  const fy2025Box = byId<HTMLInputElement>('combiner-fy2025');
+  const fy2025Note = card?.querySelector<HTMLElement>('[data-fy2025-source]') ?? null;
+  let fy2025Touched = false;
+  const fy2025Sum = (): { value: number; note: string } | null => combinerFy2025(readyNow(), foundationData.spending);
+  function renderFy2025(): void {
+    const fill = fy2025Fill(fy2025Touched, fy2025Sum());
+    if (fy2025Box && fill.value !== null) fy2025Box.value = fill.value;
+    setText(fy2025Note, fill.note);
+  }
 
   const admScaleLine = byId<HTMLElement>('combiner-adm-scale');
   function update(): void {
@@ -641,6 +718,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     renderSchoolList();
     renderDensity();
     renderSubgroupEstimates();
+    renderFy2025();
     if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data));
     renderResult();
     drawStrips();
@@ -668,6 +746,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   /** Every town listed by the last result that ran: a town new to the list starts ticked (carryTicks). */
   let known = new Set<string>();
   let openTown: string | null = null;
+  /** Step 9's builds, one per town, on the last result that ran and the card's boxes; null while it did not run. */
+  let found: CombinerFoundation | null = null;
   /** A box to focus once the slide to its step ends. */
   let pendingFocus: HTMLElement | null = null;
 
@@ -696,22 +776,24 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     nav.go(i);
   }
 
-  /** The plan did not run: no towns to list (the ticks stay for when it runs again). */
+  /** The plan did not run: no towns to list (the ticks stay for when it runs again), no step 9. */
   function setNoRun(next: Exclude<StripSource, { kind: 'ran' }>): void {
     source = next;
     towns = [];
+    found = null;
   }
 
-  /** The plan ran: list its towns, carrying the ticks over. */
+  /** The plan ran: list its towns, carrying the ticks over, and build step 9 on it. */
   function setRan(result: CombinerResult): void {
     const listed = pickerTowns(result, data);
     ticks = carryTicks(ticks, known, listed);
     known = new Set(listed.map((t) => t.slug));
     towns = listed;
     source = { kind: 'ran', result, noTown: noTownText(listed) ?? '' };
+    buildStep9();
   }
 
-  /** Every strip, tab strip and the picker, from `source`, for the open town. */
+  /** Every strip, tab strip and the picker, from `source`, for the open town; then the Result table, step 9 and the left-out lines. */
   function drawStrips(): void {
     // While the plan does not run there are no towns: the open town waits for it to run again.
     if (source.kind === 'ran') openTown = activeTown(ticks, towns, openTown);
@@ -729,6 +811,9 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       picker.hidden = towns.length === 0;
       pickerBody.innerHTML = pickerMarkup(towns, ticks);
     }
+    drawTownTable();
+    drawStep9();
+    drawLeftOut();
   }
 
   function drawTabs(): void {
@@ -738,7 +823,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       const step = holder.dataset.tabs;
       if (!isTabStep(step)) continue;
       const isList = view !== null && view.style === 'tabs';
-      holder.innerHTML = tabHolderMarkup(step, view, none, panelId(step));
+      // On Result the table below says why no town can be shown, so the tab holder does not say it too.
+      holder.innerHTML = tabHolderMarkup(step, view, step === 'result' ? null : none, panelId(step));
       holder.hidden = holder.innerHTML === '';
       if (isList) {
         holder.setAttribute('role', 'tablist');
@@ -747,8 +833,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
         holder.removeAttribute('role');
         holder.removeAttribute('aria-label');
       }
-      // The card (step 9) is drawn by the card itself; here only the strips are tab panels.
-      const panel = step === 'compare' ? null : byId<HTMLElement>(panelId(step));
+      // Each tab strip shows one panel: a step's formula strip, or on step 9 the card.
+      const panel = byId<HTMLElement>(panelId(step));
       if (panel && view !== null && view.style === 'tabs') {
         panel.setAttribute('role', 'tabpanel');
         panel.setAttribute('aria-labelledby', tabId(step, view.towns.findIndex((t) => t.slug === view.active)));
@@ -809,6 +895,128 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     pickerBody.querySelector<HTMLElement>(`[data-towns-all="${all}"]`)?.focus();
   });
 
+  // --- Step 9: the new formula ------------------------------------------------------
+  // The card is drawn from the open tab's town (the payment, limit and gap are the same for every
+  // town); the table under its two rates has one row per ticked town. A tab, a tick or the year
+  // slider redraws; only the card's boxes and a new result rebuild.
+  const slider = byId<HTMLInputElement>('combiner-foundation-year');
+  const compareTowns = byId<HTMLElement>('combiner-compare-towns');
+  const readCardBox = (id: string): string | null => byId<HTMLInputElement>(id)?.value ?? null;
+
+  function buildStep9(): void {
+    found = source.kind === 'ran' ? foundationForTowns(source.result, { boxes: combinerBoxValues(readCardBox, baseRate), series: foundationData.series }) : null;
+  }
+
+  function drawStep9(): void {
+    if (!card) return;
+    const build = source.kind === 'ran' && found !== null ? cardBuild(found, openTown) : null;
+    if (source.kind !== 'ran' || found === null || build === null) {
+      clearFoundationCard(card);
+      if (compareTowns) {
+        compareTowns.replaceChildren();
+        compareTowns.hidden = true;
+      }
+      return;
+    }
+    // Show the card before reading the boxes: a box inside a hidden card is never blank.
+    card.hidden = false;
+    const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
+    const year = yearFromSlider(slider?.value ?? '');
+    const model = cardModel(build, year, blank, COMBINER_CARD_OPTIONS);
+    const { ctx } = source.result;
+    // The view looks for /model/'s slider by its id; this card's slider is wired below.
+    renderFoundationCard(
+      card,
+      model,
+      () => drawStep9(),
+      (box) => renderMath(box, stepRows(ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, maps), goToStep, focusBox, COMBINER_STEP_SET, maps),
+    );
+    slider?.setAttribute('aria-valuetext', `${model.year}: ${model.yearWords}`);
+    drawCompareTowns(source.result, found, year);
+  }
+
+  /** Step 9's per-town table: each ticked town's rate if combined, under today's rules and under the new formula. */
+  function drawCompareTowns(outcome: CombinerResult, foundation: CombinerFoundation, year: FoundationYear): void {
+    if (!compareTowns) return;
+    const rows = compareRows(outcome, foundation, year, ticks);
+    compareTowns.hidden = rows.length === 0;
+    if (rows.length === 0) {
+      compareTowns.replaceChildren();
+      return;
+    }
+    const wrap = el('div', 'scroll-x');
+    const table = el('table', 'combiner-towns');
+    table.append(el('caption', undefined, `Each town in ${year}`));
+    const head = el('tr');
+    for (const [text, numeric] of [
+      ['Town', false],
+      ['Common level of appraisal', true],
+      [COMBINER_CARD_LABELS.todayRate, true],
+      [COMBINER_CARD_LABELS.foundationRate, true],
+      [COMBINER_CARD_LABELS.changeFromToday, false],
+    ] as const) {
+      const th = el('th', numeric ? 'numeric' : undefined, text);
+      th.scope = 'col';
+      head.append(th);
+    }
+    table.appendChild(el('thead')).append(head);
+    const body = el('tbody');
+    for (const row of rows) {
+      const tr = el('tr');
+      const name = el('th', undefined, nameOf(row.town, data));
+      name.scope = 'row';
+      tr.append(
+        name,
+        el('td', 'numeric', row.cla),
+        el('td', 'numeric', row.combinedTodayText),
+        el('td', 'numeric', row.combinedFoundationText),
+        el('td', 'combiner-change', row.differenceText),
+      );
+      body.append(tr);
+    }
+    table.append(body);
+    wrap.append(table);
+    compareTowns.replaceChildren(
+      wrap,
+      el(
+        'p',
+        'field-help',
+        'Both rates are for the districts combined. This page can’t work out a town’s rate today. The State does ' +
+          'not publish all the counts it needs. The towns shown are the ones ticked in “Which towns do you want to see?” on the Result step.',
+      ),
+    );
+  }
+
+  // The card's boxes and its year slider sit outside the form: a box rebuilds step 9, the slider only redraws it.
+  card?.addEventListener('input', (event) => {
+    if (event.target === slider) {
+      drawStep9();
+      return;
+    }
+    if (event.target === fy2025Box) {
+      fy2025Touched = true;
+      renderFy2025();
+    }
+    buildStep9();
+    drawStep9();
+  });
+  // A card box with focus lights its chips in the math box (as on /model/).
+  card?.addEventListener('focusin', (event) => {
+    lightChips(root, event.target instanceof HTMLInputElement && event.target.id !== '' ? event.target.id : null);
+  });
+  card?.addEventListener('focusout', () => lightChips(root, null));
+
+  // --- The left-out lines (Result and step 9) -------------------------------------
+  const leftOutLines = [byId<HTMLElement>('combiner-left-out'), byId<HTMLElement>('combiner-left-out-card')];
+  function drawLeftOut(): void {
+    const text = source.kind === 'ran' ? leftOutLine(picked, data, pressed) : null;
+    for (const line of leftOutLines) {
+      if (!line) continue;
+      setText(line, text ?? '');
+      line.hidden = text === null;
+    }
+  }
+
   // The result is rebuilt on every keystroke, so it is not a live region. This
   // one line is, and it changes only when the counts it gives change.
   const resultStatusLine = byId<HTMLElement>('combiner-result-status');
@@ -851,7 +1059,6 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     announce(resultStatus(plan, outcome));
     if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
     renderSummary(outcome, result);
-    renderTowns(outcome, result);
     renderRegister(outcome, result);
   }
 
@@ -984,13 +1191,23 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     }
   }
 
+  // The Result table: the ticked towns, and every town that can't be shown with its reason
+  // (resultRows). It sits under the town picker; a tick redraws it without recomputing.
+  const townsHolder = byId<HTMLElement>('combiner-towns');
+  function drawTownTable(): void {
+    if (!townsHolder) return;
+    if (source.kind !== 'ran') townsHolder.replaceChildren();
+    else renderTowns(source.result, townsHolder);
+  }
+
   function renderTowns(outcome: CombinerResult, container: HTMLElement): void {
-    container.append(el('h3', undefined, 'Each town’s home tax rate'));
+    const parts: HTMLElement[] = [el('h3', undefined, 'Each town’s home tax rate')];
+    const shown = resultRows(outcome.towns, towns, ticks);
     // In this build no member has its own population density, so no town has a
     // rate today and there is no change to show. The columns for them appear
-    // only when some town has one, and only then is the change explained.
-    const anyToday = outcome.towns.some((r) => r.today !== null);
-    container.append(
+    // only when some town shown has one, and only then is the change explained.
+    const anyToday = shown.some((r) => r.today !== null);
+    parts.push(
       el(
         'p',
         undefined,
@@ -1002,7 +1219,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
             : 'The rate today is not worked out for any of these towns, so no change is shown.'),
       ),
     );
-    container.append(
+    parts.push(
       el(
         'p',
         'combiner-rate-warning',
@@ -1010,6 +1227,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
           'figures move the rate a lot. They cannot be compared with the rate the State published.',
       ),
     );
+    // No town can be shown: why, once (the rows below each keep their own reason).
+    const none = noTownText(towns);
+    if (none !== null) parts.push(el('p', 'field-help', none));
+    const showing = shownTownsText(shown.length, outcome.towns.length);
+    if (showing !== null) parts.push(el('p', 'field-help', showing));
     const wrap = el('div', 'scroll-x');
     const table = el('table', 'combiner-towns');
     const head = el('tr');
@@ -1035,7 +1257,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       fold.append(el('p', 'field-help', plainText(text, data)));
       return fold;
     };
-    for (const row of outcome.towns) {
+    for (const row of shown) {
       const tr = el('tr');
       const town = el('th', undefined, nameOf(row.town, data));
       town.scope = 'row';
@@ -1069,7 +1291,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     }
     table.append(body);
     wrap.append(table);
-    container.append(wrap);
+    container.replaceChildren(...parts, wrap);
   }
 
   function renderRegister(outcome: CombinerResult, container: HTMLElement): void {
@@ -1123,6 +1345,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     if (unknown) notices.push(() => linkNotice(unknown, true));
     const figures = linkFigureNote(decoded.state, publishedStatewideAverage(parameterSet));
     if (figures) notices.push(() => linkNotice(figures, false));
+    const ownFy2025 = fy2025LinkNote(decoded.state.fy2025, fy2025Sum()?.value ?? null);
+    if (ownFy2025) notices.push(() => notice(ownFy2025, [], false));
     const ignoredYear = decoded.ignoredYear;
     if (ignoredYear !== null) {
       notices.push(() =>
@@ -1145,6 +1369,12 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   if (avgInput) {
     const next = nextStatewideAverage(publishedStatewideAverage(parameterSet), avgInput.value, null);
     if (next) avgInput.value = next.field;
+  }
+  // Step 9's statewide rate starts at the year's base homestead rate, as on /model/ (a linked rate stays).
+  const frateInput = byId<HTMLInputElement>('combiner-frate');
+  if (frateInput) {
+    const next = nextStatewideAverage(baseRate, frateInput.value, null);
+    if (next) frateInput.value = next.field;
   }
 
   // The search boxes, the switch and the pickers sit outside the form, and the Check step holds

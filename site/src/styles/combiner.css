@@ -29,6 +29,22 @@
   white-space: normal;
   min-width: 18rem;
 }
+/* Step 9's per-town table sits inside the card, which breaks long words anywhere. In its scroll box
+   the table keeps whole words and numbers, and scrolls sideways on a phone instead. */
+.combiner-compare-towns table {
+  overflow-wrap: normal;
+}
+.combiner-compare-towns td,
+.combiner-compare-towns th[scope='row'] {
+  white-space: nowrap;
+}
+.combiner-compare-towns th[scope='col'] {
+  min-width: 7rem;
+}
+.combiner-compare-towns caption {
+  text-align: left;
+  font-weight: 600;
+}
 .combiner-math-row > td {
   padding-top: 0;
 }

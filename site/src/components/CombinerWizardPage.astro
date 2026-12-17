@@ -440,6 +440,7 @@ const WHY_BLANK = [
             goes up when the combined district spends more than the State pays. The State sets it each year.
             Type one to see the combined district's extra part of the rate.
           </Fragment>
+          <div slot="towns" id="combiner-compare-towns" class="combiner-compare-towns" hidden></div>
         </FoundationCard>
       </section>
     </div>
@@ -493,5 +494,6 @@ const WHY_BLANK = [
   initCombinerTool(
     window.__VT_PARAMETERS__ ?? [],
     window.__VT_COMBINER__ ?? { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
+    { spending: window.__VT_RESOLVED_ADM__?.spending ?? {}, series: window.__VT_DEFLATOR__ ?? null },
   );
 </script>

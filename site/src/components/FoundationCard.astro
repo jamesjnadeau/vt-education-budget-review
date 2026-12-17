@@ -10,6 +10,8 @@
  * - `fy2025-label`: the FY2025 spending box's label.
  * - `fy2025-help`: the help under that box.
  * - `yield-help`: the help under the yield box.
+ * One slot adds content and its fallback is empty: `towns`, after the two rates (Combine districts puts
+ * its per-town table there). Left empty it writes nothing.
  */
 
 interface Props {
@@ -88,7 +90,7 @@ const {
               <div><dt>{todayLabel}</dt><dd data-card-today></dd></div>
               <div><dt>{foundationLabel}</dt><dd data-card-foundation></dd></div>
             </dl>
-            <p class="foundation-small" data-card-rate-unit></p>
+            <p class="foundation-small" data-card-rate-unit></p><slot name="towns"></slot>
 
             <div class="wizard-math" data-math="compare"></div>
             <p class="foundation-small foundation-math-note" data-card-math-note hidden></p>

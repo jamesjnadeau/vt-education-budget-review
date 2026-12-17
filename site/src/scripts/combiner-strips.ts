@@ -223,7 +223,7 @@ export function pickerMarkup(towns: readonly PickerTown[], ticks: ReadonlySet<st
     );
   });
   return (
-    '<p class="field-help">Tick a town to see its numbers on the Spending and Result steps. At least one town stays ticked.</p>' +
+    '<p class="field-help">Tick a town to see its numbers in the table below and on the Spending, Result and new formula steps. At least one town stays ticked.</p>' +
     '<p class="combiner-town-all"><button type="button" data-towns-all="on">Select all</button> ' +
     '<button type="button" data-towns-all="off">Select none</button></p>' +
     `<ul class="combiner-town-list">${items.join('')}</ul>`
