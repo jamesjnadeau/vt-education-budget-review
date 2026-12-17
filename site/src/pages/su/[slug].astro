@@ -179,7 +179,8 @@ const missingMembershipInputs = admGaps.entries.filter((e) => !e.supplied);
 const blockReasons = admGaps.weighted_membership_blocked_because;
 
 // 2. Spending. The numerator of per-pupil spending is education spending, which
-//    comes from this SU's own budget documents.
+//    comes from AOE's published figures and this SU's own budget documents
+//    (AOE wins on a year both have; see tools/src/su-spending.ts).
 // The chart spans every year any SU has a figure for, so each page shares one axis.
 const spendingPoints =
   (suSpending as Record<string, { fiscal_year: number; education_spending: number; status: string }[]>)[
@@ -451,13 +452,14 @@ const homesteadRows = Object.entries(homesteadYears)
   </div>
 
   <div class="notice blocking">
-    <strong>Spending per weighted pupil: needs education spending</strong>
+    <strong>Spending per weighted pupil: needs spending from the budget documents</strong>
     <details class="notice-more">
       <summary>show more information</summary>
       <p>
         This divides a district's education spending by the weighted membership above, so it is
-        blocked by that figure and by the spending itself. Education spending comes from the budget
-        documents listed earlier on this page:{' '}
+        blocked by that figure and by the spending itself. The chart above shows the figures the
+        Agency of Education published. This calculation waits for spending we have read from the
+        budget documents listed earlier on this page:{' '}
         {normalizedYears === 0
           ? `none of the ${cells.length} fiscal years tracked here are normalized yet`
           : `${normalizedYears} of ${cells.length} fiscal years are normalized`}.
