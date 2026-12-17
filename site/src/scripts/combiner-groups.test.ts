@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { checkSummary, districtRows, groupRows, suRows } from './combiner-groups.ts';
+import { cantRunText, checkSummary, districtRows, groupRows, suRows, type GroupRow } from './combiner-groups.ts';
 import { admScale, nameOf, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
@@ -148,6 +148,32 @@ describe('groupRows (synthetic)', () => {
 
   it('is empty when the data has no groups', () => {
     expect(groupRows({ ...FIXTURE, groupings: [] })).toEqual([]);
+  });
+});
+
+describe('cantRunText', () => {
+  const row = (ready: number, total: number): GroupRow => ({
+    number: 1,
+    name: 'Group 1',
+    total,
+    ready,
+    canRun: ready >= 2,
+    names: '',
+    memberSlugs: [],
+  });
+
+  it('says nothing for a group that can run', () => {
+    expect(cantRunText(row(2, 2))).toBeNull();
+    expect(cantRunText(row(7, 9))).toBeNull();
+  });
+
+  it('says why a group cannot run, with how many it has, in words for none and one', () => {
+    expect(cantRunText(row(0, 3))).toBe('Needs two or more districts that can be combined. This group has none.');
+    expect(cantRunText(row(1, 1))).toBe('Needs two or more districts that can be combined. This group has one.');
+  });
+
+  it('follows canRun, not the count alone', () => {
+    expect(cantRunText({ ...row(3, 3), canRun: false })).toBe('Needs two or more districts that can be combined. This group has 3.');
   });
 });
 

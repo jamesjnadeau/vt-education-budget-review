@@ -8,6 +8,7 @@
  * and every key a combiner tree can carry has a plain name.
  */
 
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -766,5 +767,15 @@ describe('the pooled spending row', () => {
     const two = runNamed('twoDistrictPool');
     const twoRows = stepRows(two.ctx, [two.result.pooled.spending], 'spending_town', new Set(), COMBINER_STEP_SET, COMBINER_MAPS);
     expect(twoRows.find((row) => row.key === 'spend.pooled_base')?.foldNoun).toBeUndefined();
+  });
+});
+
+describe('the combiner page', () => {
+  // Task 8 left this one to the page's task: the page did not exist yet.
+  it('has every box of COMBINER_STEPS as an element id in CombinerWizardPage.astro', () => {
+    const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'CombinerWizardPage.astro'), 'utf8');
+    const boxes = COMBINER_STEPS.flatMap((s) => s.boxes);
+    expect(boxes.length).toBeGreaterThan(0);
+    for (const id of boxes) expect(page, id).toMatch(new RegExp(`\\sid="${id}"`));
   });
 });

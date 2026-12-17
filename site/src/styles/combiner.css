@@ -1,0 +1,46 @@
+/* The Combine districts page (/combiner/): the wizard's styles and the foundation card's, then the
+   old Result's parts that combiner-tool.ts draws into #combiner-result.
+
+   The two shared files come in by @import, not by an import in the page component. Vite writes
+   them into this file, so /combiner/ gets a stylesheet of its own and the what-if pages keep
+   theirs exactly as built before (an import from both pages would move the shared rules into a
+   new shared file and change the /model/ pages' <link>). */
+@import './wizard.css';
+@import './foundation-card.css';
+
+.combiner-rate-warning {
+  font-weight: 600;
+}
+.combiner-message {
+  font-weight: 600;
+}
+.combiner-towns td,
+.combiner-towns th {
+  vertical-align: top;
+}
+.combiner-towns td.combiner-change {
+  white-space: nowrap;
+}
+.combiner-towns td.combiner-change .combiner-why > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.combiner-towns td.combiner-change .field-help {
+  white-space: normal;
+  min-width: 18rem;
+}
+.combiner-math-row > td {
+  padding-top: 0;
+}
+details.combiner-math > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.combiner-members .combiner-pooled-row th,
+.combiner-members .combiner-pooled-row td {
+  font-weight: 700;
+}
+.combiner-assumptions li,
+.combiner-blockers li {
+  margin: 0.4rem 0;
+}

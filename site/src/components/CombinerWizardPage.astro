@@ -1,0 +1,485 @@
+---
+/**
+ * The Combine districts page (/combiner/): a nine-step wizard over the combiner island
+ * (scripts/combiner-tool.ts). The steps, their titles and their questions come from
+ * COMBINER_STEPS (scripts/combiner-steps.ts); this file holds the boxes, the containers the
+ * island fills, and the text around the wizard.
+ *
+ * Steps 1 and 2 (Start, Your districts) sit before the form: their search boxes, pickers and tray
+ * are not form boxes, so typing in them never reruns the result. The year on Start belongs to the
+ * form through its `form` attribute. The form holds steps 3 to 7, whose boxes feed the island's one
+ * input listener. Result and the new-formula step follow the form, as on /model/.
+ *
+ * The page file (pages/combiner/index.astro) passes only the "About this tool" text, in the `intro`
+ * slot. Generated JSON is imported only here and handed to the island through window globals: the
+ * parameter sets (the foundation set among them), the combiner's data, the FY2025 spending of the
+ * 131 districts and the price series from FY2025 on (the step-9 card reads no more than that).
+ */
+import Base from '../layouts/Base.astro';
+import FoundationCard from './FoundationCard.astro';
+import combiner from '../generated/combiner.json';
+import parameters from '../generated/parameters.json';
+import resolvedAdm from '../generated/resolved-adm.json';
+import deflator from '../generated/deflator.json';
+import type { DeflatorRecord } from '@vt-budget/model';
+import type { PrefillSpending } from '../scripts/adm-prefill.ts';
+import { COMBINER_STEPS } from '../scripts/combiner-steps.ts';
+import { COMBINER_CARD_LABELS } from '../scripts/combiner-foundation.ts';
+import { fy2025Slice, trimDeflator } from '../scripts/foundation-data.ts';
+import type { StepDef } from '../scripts/wizard/steps.ts';
+import '../styles/combiner.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const liveParameters = JSON.stringify(parameters);
+const combinerData = JSON.stringify(combiner);
+const spending = (resolvedAdm as { spending?: Record<string, Record<string, PrefillSpending>> }).spending ?? {};
+const resolvedAdmData = JSON.stringify({ entities: {}, spending: fy2025Slice(spending, Object.keys(combiner.districts)) });
+const deflatorData = JSON.stringify(trimDeflator(deflator as DeflatorRecord, 2025));
+
+/** A step's words (title, question), by step id, from COMBINER_STEPS. */
+function step(id: string): StepDef {
+  const found = COMBINER_STEPS.find((s) => s.id === id);
+  if (!found) throw new Error(`CombinerWizardPage: no combiner step ${id}`);
+  return found;
+}
+const start = step('start');
+const districts = step('districts');
+const students = step('students');
+const weights = step('extra_weight');
+const sparse = step('sparse_small');
+const spendingStep = step('spending_town');
+const stateFigure = step('state_figure');
+const result = step('result');
+const compare = step('compare');
+
+const groupCount = combiner.groupings.length;
+const suCount = Object.keys(combiner.sus).length;
+const blockedCount = Object.values(combiner.districts).filter((d) => d.blockers.length > 0).length;
+
+/** "Why are some boxes blank?": the old notice's part about unpublished figures, shown on steps 3 to 5. */
+const WHY_BLANK = [
+  "For now, this page shows one thing: each town's rate if the districts were combined. It cannot show the " +
+    "rate today, or the change, yet. The State does not publish each district's own population density. It also " +
+    "does not publish each district's own count of state-placed students, students from lower-income homes, or " +
+    'English learners. The math for the rate today needs them, so this page does not show the rate today or the ' +
+    'change. It can offer labeled estimates for two of them (lower-income students and English learners), built ' +
+    "from the State's town-level counts. State-placed students are still yours to enter.",
+  'The “if combined” rate is what this tool shows. To see it, enter those figures for all the districts ' +
+    'together, in the boxes below, or tick “Use estimate” where it is offered. An estimate is not a published ' +
+    'figure, and the result depends heavily on it.',
+];
+---
+
+<Base
+  title="Combine districts | Vermont School Budgets"
+  description="Pick two or more Vermont school districts, pool them into one, and see each town's home tax rate if they were combined, with every step of the math shown."
+>
+  <div class="combiner-page">
+  <h1>Combine districts</h1>
+  <!-- The text above the wizard is folded away, so the wizard starts high on a phone (as on /model/). -->
+  <details class="notice-more">
+    <summary>About this tool</summary>
+    <slot name="intro" />
+  </details>
+
+  <div class="wizard" data-wizard data-page="combiner">
+    <nav class="wizard-bar" data-wizard-bar aria-label="Steps"></nav>
+
+    <div class="wizard-stage" data-wizard-stage>
+      <section class="wizard-panel" data-wizard-panel data-step="start">
+        <h2 tabindex="-1">{start.title}</h2>
+        <p class="wizard-ask">{start.ask}</p>
+        <div class="wizard-cards">
+          <button type="button" class="wizard-card" data-start="group">
+            <strong>A merger study group</strong>
+            <span>One of the {groupCount} groups of districts that study joining into larger ones.</span>
+          </button>
+          <button type="button" class="wizard-card" data-start="su">
+            <strong>A supervisory union</strong>
+            <span>Districts that already share one central office.</span>
+          </button>
+          <button type="button" class="wizard-card" data-start="own">
+            <strong>I'll pick them myself</strong>
+            <span>Start with none and add the ones you want.</span>
+          </button>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <label for="combiner-year">Fiscal year</label>
+            <!-- Outside the form's element, but one of its boxes: the form attribute ties it in. -->
+            <select id="combiner-year" form="combiner-form"></select>
+          </div>
+        </div>
+        <p class="field-help">
+          Only FY2026 can be run for now. It is the only year with each town's common level of
+          appraisal in this build. Other years show here but cannot be picked.
+        </p>
+
+        <!-- One chooser per card. The island shows the one for the card picked. -->
+        <div class="combiner-chooser" data-chooser="group" hidden>
+          <h3>Pick a merger study group</h3>
+          <p class="field-help">
+            Act 170 of 2026 put districts into groups that study joining into larger ones. These are
+            the {groupCount} groups on the state's final list, as updated on November 12, 2026. Picking a group fills in
+            its districts. You can then add or take out districts. To read more,
+            see <a href={`${base}/groupings/`}>merger study groups</a>. Some groups have districts that can't
+            be combined yet, because the State withheld some of their student counts. For example,
+            Slate Valley's union district can't be combined yet for that reason.
+          </p>
+          <div id="combiner-group-list" class="combiner-rows"></div>
+        </div>
+        <div class="combiner-chooser" data-chooser="su" hidden>
+          <h3>Pick a supervisory union</h3>
+          <label for="combiner-su-search">Search the {suCount} supervisory unions</label>
+          <input id="combiner-su-search" class="combiner-search" type="search" autocomplete="off" />
+          <div id="combiner-su-list" class="combiner-rows"></div>
+        </div>
+        <div class="combiner-chooser" data-chooser="own" hidden>
+          <p>Starting with none. On the next step, you add the districts one at a time.</p>
+        </div>
+      </section>
+
+      <section class="wizard-panel" data-wizard-panel data-step="districts">
+        <h2 tabindex="-1">{districts.title}</h2>
+        <p class="wizard-ask">{districts.ask}</p>
+        <div class="combiner-pick">
+          <div class="combiner-pick-main">
+            <label for="combiner-search">Search by district or supervisory union</label>
+            <input id="combiner-search" type="search" class="combiner-search" autocomplete="off" />
+            <label class="combiner-switch"><input type="checkbox" id="combiner-show-blocked" /> Also show the {blockedCount} districts that can't be combined yet</label>
+            <p class="field-help">Each district that can't be combined yet says why.</p>
+            <div id="combiner-district-list" class="combiner-rows"></div>
+          </div>
+          <aside class="combiner-tray-box" aria-labelledby="combiner-tray-heading">
+            <h3 id="combiner-tray-heading">Your group</h3>
+            <div id="combiner-tray">
+              <p class="combiner-need">Pick at least two districts that can be combined.</p>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- The form holds steps 3 to 7, whose boxes feed the island's one input listener. -->
+      <form id="combiner-form">
+        <section class="wizard-panel" data-wizard-panel data-step="students">
+          <h2 tabindex="-1">{students.title}</h2>
+          <p class="wizard-ask">{students.ask}</p>
+          <div class="wizard-cols">
+            <div class="wizard-boxes">
+              <div id="combiner-check" class="combiner-check"></div>
+              <details class="notice-more combiner-why-blank">
+                <summary>Why are some boxes blank?</summary>
+                {WHY_BLANK.map((p) => <p>{p}</p>)}
+              </details>
+              <fieldset class="field-group">
+                <legend>State-placed students</legend>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-state-placed">State-placed students, a number of students</label>
+                    <input id="combiner-state-placed" type="number" min="0" step="any" />
+                    <small class="field-help">
+                      No published per-district figure. Enter the total number for all the districts
+                      together, not a percent, or leave blank.
+                    </small>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="wizard-math" data-math="students"></div>
+          </div>
+        </section>
+
+        <section class="wizard-panel" data-wizard-panel data-step="extra_weight">
+          <h2 tabindex="-1">{weights.title}</h2>
+          <p class="wizard-ask">{weights.ask}</p>
+          <div class="wizard-cols">
+            <div class="wizard-boxes">
+              <details class="notice-more combiner-why-blank">
+                <summary>Why are some boxes blank?</summary>
+                {WHY_BLANK.map((p) => <p>{p}</p>)}
+              </details>
+              <fieldset class="field-group">
+                <legend>Figures the State does not publish</legend>
+                <p class="field-help">
+                  Each of these changes how students are counted. Leave a box blank and the result names it
+                  as missing. The page can estimate two of them (lower-income students and English learners)
+                  if you tick “Use estimate.” Whatever goes in a box, the result depends heavily on it.
+                </p>
+                <p class="field-help">
+                  These boxes take a number of students, not a percent.
+                </p>
+                <p id="combiner-adm-scale" class="field-help"></p>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-poverty">Students from lower-income homes, a number of students</label>
+                    <input id="combiner-poverty" type="number" min="0" step="any" />
+                    <small class="field-help">
+                      Students at or below 185% of the federal poverty level. No published per-district
+                      figure. Enter the total number for all the districts together, not a percent, or leave
+                      blank.
+                    </small>
+                    <label class="use-suggestion" id="combiner-poverty-use" hidden><input type="checkbox" /> <span>Use estimate</span></label>
+                    <small id="combiner-poverty-note" class="field-help"></small>
+                  </div>
+                  <div class="field">
+                    <label for="combiner-el">English learners, a number of students</label>
+                    <input id="combiner-el" type="number" min="0" step="any" />
+                    <small class="field-help">
+                      No published per-district figure. Enter the total number for all the districts
+                      together, not a percent, or leave blank.
+                    </small>
+                    <label class="use-suggestion" id="combiner-el-use" hidden><input type="checkbox" /> <span>Use estimate</span></label>
+                    <small id="combiner-el-note" class="field-help"></small>
+                  </div>
+                </div>
+              </fieldset>
+            </div>
+            <div class="wizard-math" data-math="extra_weight"></div>
+          </div>
+        </section>
+
+        <section class="wizard-panel" data-wizard-panel data-step="sparse_small">
+          <h2 tabindex="-1">{sparse.title}</h2>
+          <p class="wizard-ask">{sparse.ask}</p>
+          <div class="wizard-cols">
+            <div class="wizard-boxes">
+              <details class="notice-more combiner-why-blank">
+                <summary>Why are some boxes blank?</summary>
+                {WHY_BLANK.map((p) => <p>{p}</p>)}
+              </details>
+              <fieldset class="field-group">
+                <legend>How spread out people are</legend>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-density">Population density, people per square mile</label>
+                    <input id="combiner-density" type="number" min="0" step="any" />
+                    <small class="field-help">
+                      How spread out people are (the law calls this sparsity), for the combined district.
+                      It starts from the Census figure for the towns you picked. You can change it.
+                    </small>
+                    <small id="combiner-density-note" class="field-help"></small>
+                    <button type="button" id="combiner-density-use" class="combiner-remove" hidden>Use the Census figure</button>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="field-group">
+                <legend>A small school (optional)</legend>
+                <p class="field-help">
+                  A very small school can add to the student count. Leave these blank if none of the schools
+                  is small. If you name one, also say which district it is in.
+                </p>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-school">School name</label>
+                    <input id="combiner-school" type="text" />
+                  </div>
+                  <div class="field">
+                    <label for="combiner-enrollment">Average enrollment over two years, a number of students</label>
+                    <input id="combiner-enrollment" type="number" min="0" step="any" />
+                  </div>
+                  <div class="field">
+                    <label for="combiner-school-in">In which district</label>
+                    <select id="combiner-school-in"></select>
+                  </div>
+                </div>
+                <div id="combiner-school-list"></div>
+              </fieldset>
+            </div>
+            <div class="wizard-math" data-math="sparse_small"></div>
+          </div>
+        </section>
+
+        <section class="wizard-panel" data-wizard-panel data-step="spending_town">
+          <h2 tabindex="-1">{spendingStep.title}</h2>
+          <p class="wizard-ask">{spendingStep.ask}</p>
+          <div class="wizard-tabs" data-tabs="spending_town" hidden></div>
+          <div class="wizard-cols">
+            <div class="wizard-boxes">
+              <fieldset class="field-group">
+                <legend>Spending</legend>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-factor">Spending factor</label>
+                    <input id="combiner-factor" type="number" min="0" step="any" />
+                  </div>
+                </div>
+                <p class="field-help">
+                  1 means the combined district spends the same total as the districts spend now. 0.95 means
+                  5% less, and 1.05 means 5% more. It starts at 1, so any change in spending is one you chose.
+                </p>
+              </fieldset>
+            </div>
+            <div class="wizard-math" data-math="spending_town"></div>
+          </div>
+        </section>
+
+        <section class="wizard-panel" data-wizard-panel data-step="state_figure">
+          <h2 tabindex="-1">{stateFigure.title}</h2>
+          <p class="wizard-ask">{stateFigure.ask}</p>
+          <div class="wizard-cols">
+            <div class="wizard-boxes">
+              <fieldset class="field-group">
+                <legend>Statewide average</legend>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-avg">Statewide average spending per weighted student, dollars</label>
+                    <input id="combiner-avg" type="number" min="0" step="any" />
+                  </div>
+                </div>
+                <p class="field-help">
+                  Filled in from the State's published FY2026 figure. You can change it.
+                </p>
+              </fieldset>
+
+              <fieldset class="field-group">
+                <legend>Act 84 decrease (an assumption)</legend>
+                <div class="controls">
+                  <div class="field">
+                    <label for="combiner-act84">Pooled Act 84 decrease, dollars per $100</label>
+                    <input id="combiner-act84" type="number" min="0" step="any" />
+                  </div>
+                </div>
+                <p class="field-help">
+                  Act 84 of 2024 gives some districts a short-term cut in their tax rate. The cut shrinks each
+                  year until 2029. For “today,” each district's own cut is used. No one has said what cut a
+                  combined district would get, so this starts at 0. This is a guess, not a published figure.
+                  Enter it in dollars per $100 of property value (13 cents is 0.13).
+                </p>
+              </fieldset>
+            </div>
+            <div class="wizard-math" data-math="state_figure"></div>
+          </div>
+        </section>
+      </form>
+
+      <section class="wizard-panel" data-wizard-panel data-step="result">
+        <h2 tabindex="-1">{result.title}</h2>
+        <p class="wizard-ask">{result.ask}</p>
+        <div class="wizard-tabs" data-tabs="result" hidden></div>
+        <div class="wizard-cols">
+          <!-- The tax rate first: the math box leads the panel in reading order, as on /model/. -->
+          <div class="wizard-math" data-math="result"></div>
+          <div class="wizard-boxes">
+            <div id="combiner-link-notes"></div>
+
+            <div class="notice">
+              <strong>Read this before you use the numbers</strong>
+              <p>
+                This page's math does not match the rate the State published for every district. For 47 of
+                the 97 districts that serve a single town, the published rate is lower than the one this math
+                gives. So do not compare the “if combined” rate with the published rate. The table does not
+                show the published rate beside it for that reason.
+              </p>
+              <p>
+                The law's numbers this page uses for FY2026 were checked against the text of the law. A
+                person has not yet signed off on that check.
+              </p>
+            </div>
+
+            <p id="combiner-left-out" hidden></p>
+            <p id="combiner-result-status" class="field-help" role="status"></p>
+
+            <details id="combiner-town-picker" class="combiner-town-picker" hidden>
+              <summary>Which towns do you want to see?</summary>
+            </details>
+            <div id="combiner-towns"></div>
+
+            <div class="share-tools">
+              <button type="button" id="combiner-share">Copy shareable link</button>
+              <span id="combiner-share-status" class="share-status" role="status" aria-live="polite"></span>
+            </div>
+
+            <h3>Show the work</h3>
+            <p>
+              Every step of the math, in order, with what it did and why. This is the tool's own work shown
+              directly, so it cannot drift away from the real math.
+            </p>
+            <div id="combiner-result"></div>
+
+            <p class="wizard-next-hint">Want to look ahead? The next step shows what the new formula might do.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- The last step: a look ahead at the new formula (not law yet). The card is outside the form. -->
+      <section class="wizard-panel" data-wizard-panel data-step="compare">
+        <h2 tabindex="-1">{compare.title}</h2>
+        <p class="wizard-ask">{compare.ask}</p>
+        <p id="combiner-left-out-card" hidden></p>
+        <div class="wizard-tabs" data-tabs="compare" hidden></div>
+        <FoundationCard
+          id="combiner-foundation-card"
+          fy2025Id="combiner-fy2025"
+          rateId="combiner-frate"
+          yieldId="combiner-fyield"
+          yearId="combiner-foundation-year"
+          todayLabel={COMBINER_CARD_LABELS.todayRate}
+          foundationLabel={COMBINER_CARD_LABELS.foundationRate}
+          stripRateHeader="Rate if combined, as billed, an assumption"
+        >
+          <Fragment slot="fy2025-label">Combined education spending in FY2025 ($)</Fragment>
+          <Fragment slot="fy2025-help">
+            The move to the new formula starts from what the districts spent in FY2025, added up. This box
+            matters only for 2030 to 2033, the years of the move. In 2034 the new formula stands alone. When
+            every district has an FY2025 figure, this box starts at their total. You can change it.
+          </Fragment>
+          <Fragment slot="yield-help">
+            The yield is how many dollars a $1.00 tax rate raises for each student. It tells how much the rate
+            goes up when the combined district spends more than the State pays. The State sets it each year.
+            Type one to see the combined district's extra part of the rate.
+          </Fragment>
+        </FoundationCard>
+      </section>
+    </div>
+
+    <div class="wizard-foot">
+      <button type="button" class="wizard-back" data-wizard-back><span aria-hidden="true">←</span> Back</button>
+      <p class="wizard-where" data-wizard-where role="status" aria-live="polite"></p>
+      <button type="button" class="wizard-next" data-wizard-next>Next <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+
+  <h2>What this tool will not do</h2>
+  <details class="notice-more">
+    <summary>Show what this tool leaves out</summary>
+    <p>
+      It does not rank groupings, score them, or call any result a “saving.” A rate that goes up and
+      a rate that goes down are shown the same way, with a plus or minus sign and plain words. It
+      does not pick a “best” grouping. It will not fill in a figure the State does not publish. Any
+      such figure on this page was entered by a person, and the result depends heavily on it.
+    </p>
+  </details>
+  </div>
+</Base>
+
+<script define:vars={{ liveParameters, combinerData, resolvedAdmData, deflatorData }}>
+  window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
+  window.__VT_COMBINER__ = JSON.parse(combinerData);
+  window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
+  window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+</script>
+
+<script is:inline>
+  // Folded text prints closed, so open every fold for print and put each one back after.
+  (() => {
+    let before = [];
+    window.addEventListener('beforeprint', () => {
+      before = [...document.querySelectorAll('main details.notice-more')].map((d) => [d, d.open]);
+      for (const [d] of before) d.open = true;
+    });
+    window.addEventListener('afterprint', () => {
+      for (const [d, wasOpen] of before) d.open = wasOpen;
+      before = [];
+    });
+  })();
+</script>
+
+<script>
+  import { initCombinerTool } from '../scripts/combiner-tool';
+  initCombinerTool(
+    window.__VT_PARAMETERS__ ?? [],
+    window.__VT_COMBINER__ ?? { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
+  );
+</script>

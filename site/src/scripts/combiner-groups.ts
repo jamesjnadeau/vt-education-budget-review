@@ -91,6 +91,13 @@ export function groupRows(data: CombinerData): GroupRow[] {
   );
 }
 
+/** Why a study group can't run, in one sentence; null when it can. */
+export function cantRunText(row: GroupRow): string | null {
+  if (row.canRun) return null;
+  const has = row.ready === 0 ? 'none' : row.ready === 1 ? 'one' : String(row.ready);
+  return `Needs two or more districts that can be combined. This group has ${has}.`;
+}
+
 function matches(query: string, ...texts: string[]): boolean {
   const q = query.trim().toLowerCase();
   return q === '' || texts.some((t) => t.toLowerCase().includes(q));

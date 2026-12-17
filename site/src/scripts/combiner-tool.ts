@@ -150,6 +150,9 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       yearSelect.append(option);
     }
     yearSelect.value = String(data.fiscal_year);
+    // The year sits on the Start step, before the form's element (it is tied to the form by its
+    // `form` attribute), so its change does not reach the form's listener below.
+    yearSelect.addEventListener('change', () => update());
   }
 
   // --- Act 170 groupings ---------------------------------------------------
