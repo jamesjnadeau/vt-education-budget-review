@@ -92,7 +92,8 @@ The plan the next skill writes has these two phases, each cut into tasks that ca
 - Tests run in a node environment with no DOM: logic that needs tests lives in pure modules.
 - Generated JSON is imported only in `.astro` frontmatter and handed to the island on window globals
   (see the note in `model-tool.ts`).
-- `/model/`'s wizard must behave as before. Its built page must not change.
+- Phase 1 leaves `/model/` and `/model/foundation/` as they are (their built pages do not change).
+  Phase 2 changes them only as "Multi-town view" says.
 - The foundation parameters are signed (all 21 entries in `model/parameters/fy2030-foundation.yaml`
   carry `verified: true`, signed 2026-12-17; counted by script), so the step shows numbers, labeled "not law yet".
 
