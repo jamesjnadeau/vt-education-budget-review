@@ -20,16 +20,18 @@ import {
   parameterNode,
   quotient,
   type DeflatorRecord,
+  type FoundationResult,
   type ParameterSet,
 } from '@vt-budget/model';
 import { loadParameterFile } from '@vt-budget/model/parameters';
 
-import { DASH, DIRECTION_WORDS, cardModel } from './foundation-card.ts';
-import { directionShown, showsPhaseInNote, yearFromSlider } from './foundation-card-view.ts';
+import { DASH, DIRECTION_WORDS, cardModel, type CardModel } from './foundation-card.ts';
+import { announceText, directionShown, showsCompareMath, showsPhaseInNote, yearFromSlider } from './foundation-card-view.ts';
 import {
   exampleParameters,
   foundationBoxValues,
   foundationFor,
+  foundationOrNull,
   foundationSetOf,
   homesteadBaseRate,
   shouldClearCard,
@@ -37,6 +39,7 @@ import {
   yearBaseRate,
   type RawParameterSet,
 } from './model-tool.ts';
+import { SHARE_FIELDS } from './share-link.ts';
 import { EXTRA_BOXES, blankBoxes } from './wizard/boxes.ts';
 import { ALL_BOXES } from './wizard/model-page.ts';
 import { WIZARD_STEPS } from './wizard/steps.ts';
@@ -65,6 +68,26 @@ const EMPTY: ParameterSet = { fiscal_year: 2027, status: 'draft', note: null, pa
 
 /** A stand-in for the generated series: the page passes it through untouched in a live mode. */
 const GENERATED: DeflatorRecord = { ...exampleDeflator(), credit: 'Source: U.S. Bureau of Economic Analysis' };
+
+/** The foundation tree on a fixed district (1000 students, $14M spending, FY2025 $12M, yield 10,000, CLA 0.9). */
+function resultOn(parameters: ParameterSet, series: DeflatorRecord | null): FoundationResult {
+  const ctx = createContext(parameters);
+  const cla = input(ctx, 'Town common level of appraisal', 0.9, 'ratio');
+  const divisor = quotient(ctx, 'CLA over the statewide adjustment', cla, parameterNode(ctx, 'tax.statewide_adjustment', 'ratio'), 'ratio');
+  const equalized = input(ctx, 'Equalized homestead rate', 1.2, 'rate_per_100');
+  return buildFoundation(ctx, {
+    longTermMembership: input(ctx, 'Long-term membership', 1000, 'pupils'),
+    prekindergartenMembership: input(ctx, 'Prekindergarten membership', 50, 'pupils'),
+    povertyCount: input(ctx, 'Poverty count', 200, 'pupils'),
+    englishLearnerCount: input(ctx, 'English learners', 20, 'pupils'),
+    spending: input(ctx, 'Education spending', 14_000_000, 'usd'),
+    claDivisor: divisor,
+    currentEqualizedRate: equalized,
+    currentBilledRate: quotient(ctx, 'Billed homestead rate', equalized, divisor, 'rate_per_100'),
+    boxes: foundationBoxValues(reader({ 'fy2025-spending': '12000000', 'foundation-yield': '10000' }), 1.0),
+    series,
+  });
+}
 
 describe('foundationBoxValues', () => {
   it('reads the three card boxes as numbers', () => {
@@ -217,6 +240,52 @@ describe('the blank set the math boxes and the card are drawn with', () => {
   });
 });
 
+describe('foundationOrNull', () => {
+  it('gives null and warns, naming the key, when the foundation set clashes with the page set, so current law still runs', () => {
+    const page = exampleParameters();
+    const clash: RawParameterSet = { fiscal_year: 2030, status: 'draft', note: null, parameters: [page.parameters.get('tax.homestead_base_rate')!] };
+    const warnings: string[] = [];
+    expect(foundationOrNull(page, clash, false, GENERATED, (m) => warnings.push(m))).toBeNull();
+    expect(warnings).toHaveLength(1);
+    expect(warnings[0]).toMatch(/tax\.homestead_base_rate/);
+  });
+
+  it('passes a clean join straight through, with no warning', () => {
+    const warnings: string[] = [];
+    const found = foundationOrNull(exampleParameters(), null, true, GENERATED, (m) => warnings.push(m));
+    expect(found?.series).toEqual(exampleDeflator());
+    expect(warnings).toEqual([]);
+  });
+});
+
+describe('the card view decisions', () => {
+  const blockedModel = (): CardModel => {
+    const found = foundationFor(exampleParameters(), rawFile('fy2030-foundation.yaml'), false, exampleDeflator())!;
+    return cardModel(resultOn(found.parameters, found.series), 2034, new Set(), { example: false });
+  };
+  const openModel = (year: 2030 | 2034 = 2034): CardModel => {
+    const found = foundationFor(exampleParameters(), null, true)!;
+    return cardModel(resultOn(found.parameters, found.series), year, new Set(), { example: true });
+  };
+
+  it('hides the compare math box while the card is blocked, and shows it otherwise', () => {
+    expect(blockedModel().blocked).toBe('unverified');
+    expect(showsCompareMath(blockedModel())).toBe(false);
+    expect(showsCompareMath(openModel())).toBe(true);
+  });
+
+  it('announces only the year words and the change line', () => {
+    const open = openModel(2030);
+    const change = open.lines.find((l) => l.id === 'compare')!;
+    expect(announceText(open)).toBe(`${open.yearWords}. ${change.label}: ${change.text}.`);
+    const blocked = blockedModel();
+    expect(announceText(blocked)).toBe(`${blocked.yearWords}. Change from today’s rate, an assumption: —.`);
+    // Nothing else on the card is read out.
+    const payment = open.lines.find((l) => l.id === 'payment')!;
+    expect(announceText(open)).not.toContain(payment.text);
+  });
+});
+
 describe('yearFromSlider', () => {
   it('reads each of the five stops', () => {
     for (const y of [2030, 2031, 2032, 2033, 2034] as const) expect(yearFromSlider(String(y))).toBe(y);
@@ -275,6 +344,34 @@ describe('the card view helpers', () => {
 });
 
 describe('the page data the card reads', () => {
+  it('is not fooled by file order: small-sparse listed first is still not the foundation file', () => {
+    const sets = [rawFile('fy2030-small-sparse.yaml'), rawFile('fy2027.yaml'), rawFile('fy2030-foundation.yaml')];
+    expect(foundationSetOf(sets)?.file).toBe('model/parameters/fy2030-foundation.yaml');
+    expect(foundationSetOf([rawFile('fy2030-small-sparse.yaml'), rawFile('fy2027.yaml')])).toBeNull();
+  });
+
+  it('reads the base rate as it is (not a stand-in 1), and gives null while the rate is unverified', () => {
+    const base = exampleParameters().parameters.get('tax.homestead_base_rate')!;
+    const withRate = (p: typeof base): ParameterSet => {
+      const parameters = new Map(exampleParameters().parameters);
+      parameters.set('tax.homestead_base_rate', p);
+      return { ...exampleParameters(), parameters };
+    };
+    expect(homesteadBaseRate(withRate({ ...base, value: 0.95 }))).toBe(0.95);
+    expect(homesteadBaseRate(withRate({ ...base, value: 1.37 }))).toBe(1.37);
+    expect(homesteadBaseRate(withRate({ ...base, value: 0.95, citation: { ...base.citation, verified: false } }))).toBeNull();
+    const raw: RawParameterSet = { fiscal_year: 2027, status: 'draft', note: null, parameters: [{ ...base, value: 1.21 }], file: 'model/parameters/fy2027.yaml' };
+    expect(yearBaseRate({ kind: 'live', year: 2027, adjusted: false }, [raw])).toBe(1.21);
+    const unchecked: RawParameterSet = { ...raw, parameters: [{ ...base, value: 1.21, citation: { ...base.citation, verified: false } }] };
+    expect(yearBaseRate({ kind: 'live', year: 2027, adjusted: false }, [unchecked])).toBeNull();
+  });
+
+  it('never carries the year slider in a shared link; it does carry the three card boxes', () => {
+    const ids = SHARE_FIELDS.map((f) => f.id);
+    expect(ids).not.toContain('foundation-year');
+    for (const id of EXTRA_BOXES) expect(ids).toContain(id);
+  });
+
   it('finds the foundation file among the build sets, and nothing when it is not there', () => {
     const sets = [rawFile('fy2027.yaml'), rawFile('fy2030-foundation.yaml'), rawFile('fy2030-small-sparse.yaml')];
     expect(foundationSetOf(sets)?.file).toBe('model/parameters/fy2030-foundation.yaml');

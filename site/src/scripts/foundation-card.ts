@@ -60,9 +60,16 @@ export interface CardModel {
   /** The one plain sentence on the early years being mostly today's rate. */
   phaseInNote: string;
   omissions: string[];
-  /** What the rate lines' numbers are in; the view prints it under the rates. */
+  /** What the rate lines' numbers are in; the view prints it under the rates. Empty while blocked. */
   rateUnitNote: string;
+  /** How the limit keeps falling after 2034; empty while blocked (it holds law figures). */
   capNote: string;
+  /**
+   * The one plain line shown in place of the compare math box while the card
+   * is blocked (the box would show figures the card must not); null when the
+   * math box shows.
+   */
+  mathNote: string | null;
   notLawNote: string;
 }
 
@@ -101,17 +108,30 @@ const YIELD_NEEDS =
   'Type a yield above 0 (the dollars a $1.00 tax rate raises for each student) to see this.';
 const STUDENTS_NEEDS = 'We need your student counts. Fill in the boxes on the Students step.';
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
+const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
 const OVER_CAP_NOTE =
   'This is more than the law lets voters approve. Construction costs and old building debt are not counted in the cap.';
+/** In place of the math box while the card is blocked: the box would show figures the card must not. */
+const MATH_NOTE_UNVERIFIED = 'The math shows up here once these numbers are checked.';
+const MATH_NOTE_NO_SERIES = 'The math shows up here once the price series is back.';
+
+/**
+ * The student-count boxes the formula payment rests on: pre-K (both years),
+ * then the low-income and English learner counts (newer year, then older).
+ * A blank one is named in plain words under every line built on the payment.
+ */
+const STUDENT_COUNT_BOXES: readonly string[] = ['prek-1', 'prek-2', 'econ', 'econ-prior', 'el', 'el-prior'];
 
 /**
  * Plain words for the engine's own "why there is no number" texts. The engine's
- * text stays as it is; the card maps the three it can meet.
+ * text stays as it is; the card maps the ones it can meet, and never shows the
+ * engine's "… was not published in the source document." sentence.
  */
 function plainNeed(detail: string): string {
   if (/yield above 0/i.test(detail)) return YIELD_NEEDS;
   if (/^Long-term membership was not published/i.test(detail)) return STUDENTS_NEEDS;
   if (/non-finite result|division by zero/i.test(detail)) return ONE_STUDENT_NEEDS;
+  if (/was not published/i.test(detail)) return EARLIER_STEP_NEEDS;
   return detail;
 }
 
@@ -223,6 +243,8 @@ export function cardModel(
     return detail === undefined ? null : plainNeed(detail);
   };
   const phaseInBox = year === 2034 ? [] : ['fy2025-spending'];
+  /** The boxes under the formula payment: the FY2025 box in the years of the move, then the student counts. */
+  const paymentBoxes = [...phaseInBox, ...STUDENT_COUNT_BOXES];
   const line = (
     id: CardLine['id'],
     label: string,
@@ -242,17 +264,17 @@ export function cardModel(
   });
 
   const yieldNeeds = y.extraPartBilled.blockers.some((b) => /yield above 0/i.test(b.detail)) ? YIELD_NEEDS : null;
-  const compareNeeds = needsFor(y.billedRate, [...phaseInBox, 'spending', 'foundation-rate', 'cla']);
+  const compareNeeds = needsFor(y.billedRate, [...paymentBoxes, 'spending', 'foundation-rate', 'cla']);
 
   const lines: CardLine[] = [
-    line('payment', 'The State would pay your district at least', y.payment, 'usd', 'at_least', needsFor(y.payment, phaseInBox)),
+    line('payment', 'The State would pay your district at least', y.payment, 'usd', 'at_least', needsFor(y.payment, paymentBoxes)),
     line(
       'extra_spending',
       overCap ? 'Spending above that is capped by the limit, at least' : 'Spending above that, at most',
       y.supplemental,
       'usd',
       overCap ? 'at_least' : 'at_most',
-      needsFor(y.supplemental, [...phaseInBox, 'spending']),
+      needsFor(y.supplemental, [...paymentBoxes, 'spending']),
       undefined,
       overCap ? OVER_CAP_NOTE : null,
     ),
@@ -271,7 +293,7 @@ export function cardModel(
       y.extraPartBilled,
       'rate_per_100',
       'assumption',
-      yieldNeeds ?? needsFor(y.extraPartBilled, [...phaseInBox, 'spending', 'cla']),
+      yieldNeeds ?? needsFor(y.extraPartBilled, [...paymentBoxes, 'spending', 'cla']),
     ),
     line(
       'compare',
@@ -301,8 +323,10 @@ export function cardModel(
     dollarsNote: closed ? '' : dollarsNote(result, options.example === true),
     phaseInNote: phaseInNote(result, !closed),
     omissions: OMISSION_FACTS.map((o) => o.text),
-    rateUnitNote: RATE_UNIT_NOTE,
-    capNote: CAP_NOTE,
+    // A blocked card shows no figure: no unit line for rates it does not show, no cap percentages or years.
+    rateUnitNote: closed ? '' : RATE_UNIT_NOTE,
+    capNote: closed ? '' : CAP_NOTE,
+    mathNote: blocked === 'unverified' ? MATH_NOTE_UNVERIFIED : blocked === 'no_series' ? MATH_NOTE_NO_SERIES : null,
     notLawNote: NOT_LAW_NOTE,
   };
 }

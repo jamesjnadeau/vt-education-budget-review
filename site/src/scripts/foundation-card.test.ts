@@ -83,6 +83,8 @@ interface Scenario {
   spending: number | null;
   /** Long-term membership; null is a blank (unpublished) count. */
   ltm: number | null;
+  /** The poverty count; null is a blank box. */
+  poverty: number | null;
   boxes: FoundationBoxValues;
   series: DeflatorRecord | null;
   foundationSet: ParameterSet;
@@ -92,6 +94,7 @@ function build(over: Partial<Scenario> = {}): FoundationResult {
   const s: Scenario = {
     spending: 14_000_000,
     ltm: 1000,
+    poverty: 200,
     boxes: { fy2025Spending: 12_000_000, statewideRate: 1.0, supplementalYield: 10_000 },
     series: exampleDeflator(),
     foundationSet: exampleFoundationParameters(),
@@ -100,7 +103,7 @@ function build(over: Partial<Scenario> = {}): FoundationResult {
   const ctx = createContext(mergeParameterSets(pageParameters(), s.foundationSet));
   const ltm = input(ctx, 'Long-term membership', s.ltm, 'pupils');
   const prek = input(ctx, 'Prekindergarten membership', 50, 'pupils');
-  const poverty = input(ctx, 'Poverty count', 200, 'pupils');
+  const poverty = input(ctx, 'Pupils whose family is at or below 185 percent of FPL', s.poverty, 'pupils');
   const el = input(ctx, 'English learners', 20, 'pupils');
   const spending = input(ctx, 'Education spending', s.spending, 'usd');
   const cla = input(ctx, 'Town common level of appraisal', 0.9, 'ratio');
@@ -362,6 +365,31 @@ describe('cardModel: blank education spending', () => {
 });
 
 describe('cardModel: the engine’s texts in plain words', () => {
+  it('names a blank student-count box in plain words, never the engine sentence', () => {
+    for (const year of [2030, 2034] as const) {
+      const model = cardModel(build({ poverty: null }), year, new Set(['econ']));
+      const dashed = model.lines.filter((l) => l.text === '—');
+      expect(dashed.map((l) => l.id).sort()).toEqual(['compare', 'extra_part', 'extra_spending', 'payment']);
+      for (const l of dashed) {
+        expect(l.needs, l.id).toBe('Students in low-income homes is blank');
+        expect(l.needs, l.id).not.toMatch(/source document|published|FPL/i);
+      }
+    }
+  });
+
+  it('names the older-year and English learner boxes too, when they are the blank ones', () => {
+    const model = cardModel(build({ poverty: null }), 2034, new Set(['econ-prior', 'el']));
+    expect(line(model, 'payment').needs).toBe('Students in low-income homes for the older year and students learning English are blank');
+  });
+
+  it('falls back to a plain line when the engine says a figure was not published and no blank box explains it', () => {
+    const model = cardModel(build({ poverty: null }), 2034, NOTHING_BLANK);
+    for (const id of ['payment', 'extra_spending', 'extra_part', 'compare'] as const) {
+      expect(line(model, id).needs, id).toBe('We need a number from an earlier step. Fill in the blank boxes there.');
+    }
+    for (const text of strings(model)) expect(text).not.toMatch(/source document|was not published/i);
+  });
+
   it('asks for the student counts when long-term membership is blank', () => {
     const model = cardModel(build({ ltm: null }), 2034, NOTHING_BLANK);
     const asked = model.lines.filter((l) => l.text === '—');
@@ -510,6 +538,37 @@ describe('cardModel: the unverified rule', () => {
   it('puts the unverified rule ahead of a missing series', () => {
     const real = loadParameterFile(FOUNDATION_FILE);
     expect(cardModel(build({ foundationSet: real, series: null }), 2034, NOTHING_BLANK).blocked).toBe('unverified');
+  });
+
+  it('hides the math and every figure: no foundation number in any line, strip entry, note or dollars note', () => {
+    const real = loadParameterFile(FOUNDATION_FILE);
+    for (const year of FOUNDATION_YEARS) {
+      const model = cardModel(build({ foundationSet: real }), year, NOTHING_BLANK);
+      expect(model.mathNote).toBe('The math shows up here once these numbers are checked.');
+      expect(model.capNote).toBe('');
+      expect(model.dollarsNote).toBe('');
+      // Allowed digits: the slider's year words ("Year 1 of 4"), the strip's year labels and "Act 73 … Act 170".
+      const { yearWords: _w, notLawNote: _n, year: _y, strip, ...rest } = model;
+      for (const text of strings(rest)) expect(text).not.toMatch(/\d/);
+      for (const s of strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
+    }
+  });
+});
+
+describe('cardModel: the math box note', () => {
+  it('shows the math (no note) and the falling limit when nothing is blocked', () => {
+    const model = cardModel(build(), 2034, NOTHING_BLANK);
+    expect(model.mathNote).toBeNull();
+    expect(model.capNote).toMatch(/9%.*2035.*5% from 2039/);
+  });
+
+  it('says the math waits for the price series when the series is missing, with no cap figure', () => {
+    const model = cardModel(build({ series: null }), 2034, NOTHING_BLANK);
+    expect(model.mathNote).toBe('The math shows up here once the price series is back.');
+    expect(model.capNote).toBe('');
+    const { yearWords: _w, notLawNote: _n, year: _y, strip, ...rest } = model;
+    for (const text of strings(rest)) expect(text).not.toMatch(/\d/);
+    for (const s of strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
   });
 });
 

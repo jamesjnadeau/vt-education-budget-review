@@ -6,6 +6,7 @@
    only wide part and it scrolls inside its own box. Colors come from global.css. */
 
 .foundation-card {
+  position: relative;
   margin: 1.75rem 0;
   padding: 1rem 1.1rem 1.1rem;
   border: 1px solid var(--border);
@@ -122,6 +123,22 @@
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
   color: var(--text-body);
+}
+.foundation-math-note {
+  margin-top: 1rem;
+  font-style: italic;
+}
+/* The live region: read by screen readers, not shown (the same words are on the card). */
+.foundation-announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* The compare math box sits in the one-column Result panel; wizard.css already

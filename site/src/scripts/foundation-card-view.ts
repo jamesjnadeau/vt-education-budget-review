@@ -9,9 +9,11 @@
  * - `#foundation-year`: the year slider (`<input type="range">`, 2030 to 2034);
  * - text boxes `[data-card-not-law]`, `[data-card-top]`, `[data-card-year-words]`,
  *   `[data-card-phase-in]`, `[data-card-today]`, `[data-card-foundation]`,
- *   `[data-card-difference]`, `[data-card-rate-unit]`, `[data-card-dollars]`,
+ *   `[data-card-rate-unit]`, `[data-card-math-note]`, `[data-card-dollars]`,
  *   `[data-card-cap]`;
- * - `[data-card-lines]`: a polite live region the lines are drawn into;
+ * - `[data-card-announce]`: the polite live region (screen readers only); it
+ *   reads the year words and the change line, and only when they change;
+ * - `[data-card-lines]`: the box the lines are drawn into (not a live region);
  * - `[data-card-strip]`: the strip table's `<tbody>` (caption and heads are markup);
  * - `[data-card-omissions]`: a `<ul>`.
  * The `data-math="compare"` box inside the card is drawn by the wizard's math view.
@@ -42,6 +44,25 @@ export function directionShown(line: Pick<CardLine, 'label' | 'direction'>): str
 /** The phase-in sentence shows under the slider in the four years of the move, not once it is done. */
 export function showsPhaseInNote(year: FoundationYear): boolean {
   return year !== 2034;
+}
+
+/**
+ * Whether the compare math box shows. While the card is blocked it would show
+ * foundation figures the card itself hides (a statewide part, the price change),
+ * so the box is hidden and the model's `mathNote` stands in its place.
+ */
+export function showsCompareMath(model: Pick<CardModel, 'blocked'>): boolean {
+  return model.blocked === 'none';
+}
+
+/**
+ * The one sentence the card's polite live region reads: the year words and the
+ * change line, nothing else, so a keystroke or a slider step is not followed by
+ * the whole card read aloud.
+ */
+export function announceText(model: Pick<CardModel, 'yearWords' | 'lines'>): string {
+  const change = model.lines.find((l) => l.id === 'compare');
+  return change === undefined ? `${model.yearWords}.` : `${model.yearWords}. ${change.label}: ${change.text}.`;
 }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -92,10 +113,16 @@ function stripRow(model: CardModel, row: CardModel['strip'][number]): HTMLTableR
 
 /**
  * Draw the card. `onYear` runs when the reader moves the slider; it should
- * redraw from the last result, never recompute. Safe to call on every result:
- * the slider keeps one handler.
+ * redraw from the last result, never recompute. `drawMath` draws the compare
+ * math box; it is called only while the box shows (`showsCompareMath`). Safe to
+ * call on every result: the slider keeps one handler.
  */
-export function renderFoundationCard(root: HTMLElement, model: CardModel, onYear: (y: FoundationYear) => void): void {
+export function renderFoundationCard(
+  root: HTMLElement,
+  model: CardModel,
+  onYear: (y: FoundationYear) => void,
+  drawMath: (box: HTMLElement) => void,
+): void {
   root.hidden = false;
   root.dataset.blocked = model.blocked;
 
@@ -111,6 +138,11 @@ export function renderFoundationCard(root: HTMLElement, model: CardModel, onYear
   say(root, 'year-words', model.yearWords);
   say(root, 'phase-in', showsPhaseInNote(model.year) ? model.phaseInNote : null);
 
+  // The live region reads only when its sentence changes.
+  const announce = part(root, 'announce');
+  const sentence = announceText(model);
+  if (announce && announce.textContent !== sentence) announce.textContent = sentence;
+
   const lines = part(root, 'lines');
   if (lines) {
     const dl = el('dl', 'foundation-lines');
@@ -120,8 +152,19 @@ export function renderFoundationCard(root: HTMLElement, model: CardModel, onYear
 
   say(root, 'today', model.todayText);
   say(root, 'foundation', model.foundationText);
-  say(root, 'difference', model.differenceText);
   say(root, 'rate-unit', model.rateUnitNote);
+
+  const mathBox = root.querySelector<HTMLElement>('[data-math="compare"]');
+  if (mathBox) {
+    if (showsCompareMath(model)) {
+      mathBox.hidden = false;
+      drawMath(mathBox);
+    } else {
+      mathBox.replaceChildren();
+      mathBox.hidden = true;
+    }
+  }
+  say(root, 'math-note', model.mathNote);
 
   part(root, 'strip')?.replaceChildren(...model.strip.map((row) => stripRow(model, row)));
   say(root, 'dollars', model.dollarsNote);
@@ -134,7 +177,12 @@ export function renderFoundationCard(root: HTMLElement, model: CardModel, onYear
 export function clearFoundationCard(root: HTMLElement): void {
   root.hidden = true;
   delete root.dataset.blocked;
-  for (const name of ['top', 'year-words', 'phase-in', 'today', 'foundation', 'difference', 'dollars']) say(root, name, null);
+  for (const name of ['top', 'year-words', 'phase-in', 'today', 'foundation', 'rate-unit', 'math-note', 'dollars', 'cap']) {
+    say(root, name, null);
+  }
+  // The live region stays in place (never hidden), so it is there to read the next change.
+  const announce = part(root, 'announce');
+  if (announce) announce.textContent = '';
   for (const name of ['lines', 'strip']) part(root, name)?.replaceChildren();
   root.querySelector<HTMLElement>('[data-math="compare"]')?.replaceChildren();
 }

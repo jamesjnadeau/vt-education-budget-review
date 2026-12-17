@@ -514,8 +514,9 @@ const result = step('result');
                     <input id="fy2025-spending" type="number" min="0" step="1000" value="" />
                     <small class="adm-source" data-fy2025-source></small>
                     <p class="field-help">
-                      The move to the new formula starts from what your district spent in FY2025. Loading a
-                      district fills this in. You can change it.
+                      The move to the new formula starts from what your district spent in FY2025. This box
+                      matters only for 2030 to 2033, the years of the move. In 2034 the new formula stands
+                      alone. Loading a district fills this in. You can change it.
                     </p>
                   </div>
                   <div class="field">
@@ -523,7 +524,8 @@ const result = step('result');
                     <input id="foundation-rate" type="number" min="0" step="0.01" value="" />
                     <p class="field-help">
                       Under the new formula, every town starts with one statewide tax rate. No one knows yet what
-                      it will be. This box starts at today's base rate. You can change it.
+                      it will be. This box starts at today's base rate: the home tax rate the law sets each year
+                      before each town's spending changes it. You can change it.
                     </p>
                   </div>
                   <div class="field">
@@ -537,15 +539,16 @@ const result = step('result');
                   </div>
                 </div>
 
-                <div class="foundation-lines-box" data-card-lines aria-live="polite"></div>
+                <p class="foundation-announce" data-card-announce aria-live="polite"></p>
+                <div class="foundation-lines-box" data-card-lines></div>
                 <dl class="foundation-rates">
                   <div><dt>Your rate as billed today</dt><dd data-card-today></dd></div>
                   <div><dt>Your rate under the new formula, an assumption</dt><dd data-card-foundation></dd></div>
-                  <div><dt>Change</dt><dd data-card-difference></dd></div>
                 </dl>
                 <p class="foundation-small" data-card-rate-unit></p>
 
                 <div class="wizard-math" data-math="compare"></div>
+                <p class="foundation-small foundation-math-note" data-card-math-note hidden></p>
 
                 <div class="foundation-strip-box">
                   <table class="foundation-strip">

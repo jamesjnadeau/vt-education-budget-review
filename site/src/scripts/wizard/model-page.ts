@@ -114,10 +114,15 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       return;
     }
     const year = yearFromSlider(slider?.value ?? '');
-    const mathBox = card.querySelector<HTMLElement>('[data-math="compare"]');
-    if (mathBox) renderMath(mathBox, stepRows(last.ctx, compare.rootsFor(year), 'compare', blank), goToStep, focusBox);
     const example = parseMode(modeSelect?.value).kind === 'example';
-    renderFoundationCard(card, cardModel(compare, year, blank, { example }), () => drawCard());
+    const { ctx } = last;
+    // The view draws the math box only while the card is not blocked (showsCompareMath).
+    renderFoundationCard(
+      card,
+      cardModel(compare, year, blank, { example }),
+      () => drawCard(),
+      (box) => renderMath(box, stepRows(ctx, compare.rootsFor(year), 'compare', blank), goToStep, focusBox),
+    );
   }
 
   function onClear(): void {

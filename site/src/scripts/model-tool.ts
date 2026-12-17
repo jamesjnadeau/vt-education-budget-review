@@ -253,15 +253,40 @@ export function foundationFor(
   return { parameters: mergeParameterSets(parameters, toParameterSet(foundationSet)), series };
 }
 
+/**
+ * `foundationFor`, but a clash between the two sets (a future key in both)
+ * never stops the page: it warns, naming the key, and gives null, so the card
+ * hides and every current-law number still renders.
+ */
+export function foundationOrNull(
+  parameters: ParameterSet,
+  foundationSet: RawParameterSet | null,
+  example: boolean,
+  series: DeflatorRecord | null,
+  warn: (message: string) => void = (m) => console.warn(m),
+): { parameters: ParameterSet; series: DeflatorRecord | null } | null {
+  try {
+    return foundationFor(parameters, foundationSet, example, series);
+  } catch (e) {
+    warn(`Foundation compare card left out: ${e instanceof Error ? e.message : String(e)}`);
+    return null;
+  }
+}
+
 /** True when the page has nothing to compute with (the "no parameter file" early return): the card must clear. */
 export function shouldClearCard(parameters: ParameterSet): boolean {
   return parameters.parameters.size === 0;
 }
 
-/** The set's homestead base rate, which the card's statewide rate box starts at; null when it has no number. */
+/**
+ * The set's homestead base rate, which the card's statewide rate box starts at.
+ * Null when it has no number or is not checked yet: an unchecked figure must not
+ * pass into the card as if the reader had typed it (the box then stays blank).
+ */
 export function homesteadBaseRate(parameters: ParameterSet): number | null {
-  const value = parameters.parameters.get('tax.homestead_base_rate')?.value;
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+  const p = parameters.parameters.get('tax.homestead_base_rate');
+  if (p === undefined || p.citation.verified !== true) return null;
+  return typeof p.value === 'number' && Number.isFinite(p.value) ? p.value : null;
 }
 
 /** The selected mode's base homestead rate: the example set's, or the live year file's; null when there is none. */
@@ -983,7 +1008,7 @@ export function initModelTool(
     // With a foundation set, the context reads both sets (the page's keys are
     // unchanged; the foundation keys are added beside them), so the card's
     // nodes and the page's nodes share one context.
-    const withFoundation = foundationFor(parameters, foundation.set, useExample, foundation.series);
+    const withFoundation = foundationOrNull(parameters, foundation.set, useExample, foundation.series);
     const ctx = createContext(withFoundation?.parameters ?? parameters);
 
     const smallSchoolName = textField('small-school-name');
