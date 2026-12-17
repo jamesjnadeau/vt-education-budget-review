@@ -13,6 +13,20 @@ const MODE_FIELD = 'parameter-mode';
 /** `#step-N` with N a plain positive whole number (1-based). */
 const STEP_HASH = /^#step-([1-9]\d*)$/;
 
+/** What a page can change about how a link picks its opening step. Each default is the what-if page's. */
+export interface OpeningOptions {
+  /** The scenario fields a link carries, from its query string. Default: the keys of `decodeScenario(search)`. */
+  fieldsOf?: (search: string) => string[];
+  /** The field that picks the year or the example; a link with only this opens at the first step. Default `'parameter-mode'`. */
+  modeField?: string;
+  /** The id of the step a link with fields opens at. Default `'result'`. */
+  resultId?: string;
+  /** The id of the step a link with only card boxes opens at. Default `'compare'`. */
+  compareId?: string;
+  /** The boxes that belong to that step. Default `COMPARE_BOXES`. */
+  compareBoxes?: readonly string[];
+}
+
 /**
  * The 0-based step a page load opens at, given the step ids in order. A valid
  * `#step-N` (1..number of steps) wins. Otherwise, by the scenario fields the
@@ -21,8 +35,23 @@ const STEP_HASH = /^#step-([1-9]\d*)$/;
  * - only the compare card's boxes: the compare step (the look ahead after
  *   Result), when the page has one;
  * - any other field: the Result step (or the last step, if there is no Result).
+ *
+ * `opts` changes where the fields, the mode, the Result and the compare step
+ * come from; with none, this is the what-if page's rule.
  */
-export function openingStep(search: string, hash: string, stepIds: readonly string[]): number {
+export function openingStep(
+  search: string,
+  hash: string,
+  stepIds: readonly string[],
+  opts: OpeningOptions = {},
+): number {
+  const {
+    fieldsOf = (query: string) => Object.keys(decodeScenario(query)),
+    modeField = MODE_FIELD,
+    resultId = 'result',
+    compareId = 'compare',
+    compareBoxes = COMPARE_BOXES,
+  } = opts;
   const stepCount = stepIds.length;
   const last = Math.max(stepCount - 1, 0);
   const fromHash = STEP_HASH.exec(hash);
@@ -30,11 +59,11 @@ export function openingStep(search: string, hash: string, stepIds: readonly stri
     const n = Number(fromHash[1]);
     if (n <= stepCount) return n - 1;
   }
-  const fields = Object.keys(decodeScenario(search)).filter((id) => id !== MODE_FIELD);
+  const fields = fieldsOf(search).filter((id) => id !== modeField);
   if (fields.length === 0) return 0;
-  const compare = stepIds.indexOf('compare');
-  if (compare >= 0 && fields.every((id) => COMPARE_BOXES.includes(id))) return compare;
-  const result = stepIds.indexOf('result');
+  const compare = stepIds.indexOf(compareId);
+  if (compare >= 0 && fields.every((id) => compareBoxes.includes(id))) return compare;
+  const result = stepIds.indexOf(resultId);
   return result >= 0 ? result : last;
 }
 
