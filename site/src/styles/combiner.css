@@ -44,3 +44,32 @@ details.combiner-math > summary {
 .combiner-blockers li {
   margin: 0.4rem 0;
 }
+
+/* Steps 1 to 3, drawn by combiner-tool.ts: the lists of groups, unions and districts and the tray
+   are plain lists of .combiner-row (wizard.css), with smaller buttons than a page's main button. */
+.combiner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.combiner-row > button,
+.combiner-go-back {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9rem;
+}
+/* A group or union that can't run: the button looks off, and the sentence under it says why. */
+.combiner-row > button:disabled {
+  cursor: default;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.combiner-list-status {
+  margin: 0.25rem 0 0;
+}
+.combiner-pooled {
+  font-weight: 700;
+}
+.combiner-check .notice-more {
+  margin: 0.5rem 0;
+}

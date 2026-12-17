@@ -91,11 +91,20 @@ export function groupRows(data: CombinerData): GroupRow[] {
   );
 }
 
+/** "Needs two or more … This group has one.": why a group or union can't run. */
+function needsTwoText(ready: number, noun: 'group' | 'union'): string {
+  const has = ready === 0 ? 'none' : ready === 1 ? 'one' : String(ready);
+  return `Needs two or more districts that can be combined. This ${noun} has ${has}.`;
+}
+
 /** Why a study group can't run, in one sentence; null when it can. */
 export function cantRunText(row: GroupRow): string | null {
-  if (row.canRun) return null;
-  const has = row.ready === 0 ? 'none' : row.ready === 1 ? 'one' : String(row.ready);
-  return `Needs two or more districts that can be combined. This group has ${has}.`;
+  return row.canRun ? null : needsTwoText(row.ready, 'group');
+}
+
+/** Why a supervisory union's districts can't run on their own, in one sentence; null when they can. */
+export function suCantRunText(row: SuRow): string | null {
+  return row.ready >= MIN_READY ? null : needsTwoText(row.ready, 'union');
 }
 
 function matches(query: string, ...texts: string[]): boolean {
@@ -159,4 +168,120 @@ export function checkSummary(pickedSlugs: string[], data: CombinerData): CheckSu
     })),
     pooledStudents: admScale(ready, data)?.students ?? null,
   };
+}
+
+// --- Steps 1 to 3: the island's decisions and words -------------------------
+
+/** How many rows a search list draws before "N more: keep typing", so a 131-row list stays light on a phone. */
+export const LIST_LIMIT = 50;
+
+/** The Check step's fold under the left-out list (the spec's words). */
+export const MEANING_TEXT =
+  'The tool counts students by grade group. For these districts the State left some of the counts out. ' +
+  'We do not guess them. When the State publishes them, these districts can join.';
+
+const NEED_TWO = 'Pick at least two districts that can be combined.';
+
+/** "1 district" / "3 districts". */
+function count(n: number, singular: string, plural = `${singular}s`): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
+/** Step 2's Next gate: true once the picks hold two or more districts that can be combined. */
+export function canLeaveDistricts(picked: readonly string[], data: CombinerData): boolean {
+  return readyPicks([...new Set(picked)], data).length >= MIN_READY;
+}
+
+/**
+ * Add / Take out: a picked district comes out (even one that can't be combined, which a group or a
+ * link can carry in); an unpicked one goes on the end only if it can be combined. Returns a new list.
+ */
+export function togglePick(picked: readonly string[], slug: string, data: CombinerData): string[] {
+  if (picked.includes(slug)) return picked.filter((s) => s !== slug);
+  return readyPicks([slug], data).length > 0 ? [...picked, slug] : [...picked];
+}
+
+/** The rows a list draws, and how many it leaves for the visitor to reach by typing. */
+export function firstRows<T>(rows: readonly T[], limit = LIST_LIMIT): { shown: T[]; more: number } {
+  return { shown: rows.slice(0, limit), more: Math.max(0, rows.length - limit) };
+}
+
+/** The line under a capped list; null when nothing is left out. */
+export function moreText(more: number): string | null {
+  return more > 0 ? `${more} more: keep typing to narrow the list.` : null;
+}
+
+/** The live line above a search list: "53 districts match." */
+export function matchText(n: number, noun: 'district' | 'supervisory union'): string {
+  if (n === 0) return `No ${noun}s match.`;
+  return `${count(n, noun)} ${n === 1 ? 'matches' : 'match'}.`;
+}
+
+/** A group or union row's count: "3 of 8 can run". */
+export function readyCountText(row: { ready: number; total: number }): string {
+  return `${row.ready} of ${row.total} can run`;
+}
+
+/** The meter's spoken name, so the meter never says anything by colour alone. */
+export function meterLabel(row: { ready: number; total: number }): string {
+  return `${row.ready} of ${count(row.total, 'district')} can be combined`;
+}
+
+/** A district row's small print: "Able Supervisory Union, 2 towns", then why it can't be combined, if so. */
+export function districtNotes(row: Pick<DistrictRow, 'suName' | 'towns' | 'reason'>): string[] {
+  const where = `${row.suName}, ${count(row.towns, 'town')}`;
+  return row.reason === null ? [where] : [where, `Can’t be combined yet. ${row.reason}`];
+}
+
+/** The tray's live line: the group's size, and the ask for two while the group can't run. */
+export function trayNote(summary: CheckSummary): string {
+  const n = summary.ready.length;
+  if (n === 0) return `None yet. ${NEED_TWO}`;
+  const size = `Your group has ${count(n, 'district')} and ${count(summary.towns, 'town')}.`;
+  return n >= MIN_READY ? size : `${size} ${NEED_TWO}`;
+}
+
+/** Under the tray: the picks it does not list (they can't be combined); null when there are none. */
+export function trayLeftOutText(summary: CheckSummary): string | null {
+  const n = summary.leftOut.length;
+  return n > 0 ? `${n} of your picks can’t be combined yet. The next step says why.` : null;
+}
+
+/** The Check step's headline: "3 districts, 5 towns". */
+export function groupSizeText(summary: CheckSummary): string {
+  return `${count(summary.ready.length, 'district')}, ${count(summary.towns, 'town')}`;
+}
+
+/** One district's student count, rounded: "1,200 students". */
+export function studentsText(n: number | null): string {
+  if (n === null) return 'no student count on file';
+  const rounded = Math.round(n);
+  return `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'student' : 'students'}`;
+}
+
+/** "Pooled: 1,300 students"; null when no district that can be combined has a count. */
+export function pooledText(summary: CheckSummary): string | null {
+  return summary.pooledStudents === null ? null : `Pooled: ${studentsText(summary.pooledStudents)}`;
+}
+
+/** Which counts the Check step shows, with average daily membership glossed. */
+export function studentsNote(year: number): string {
+  return (
+    `Student counts are the State’s published average daily membership for FY${year} ` +
+    '(the State’s count of the students a district has over the school year).'
+  );
+}
+
+/** The heading over the left-out list. */
+export function leftOutHeading(n: number): string {
+  return `${count(n, 'district')} ${n === 1 ? 'is' : 'are'} left out:`;
+}
+
+/**
+ * Whether "What does that mean?" fits: its words are about student counts the State left out,
+ * so it shows only when some district is left out for its counts (blockedReason's two count
+ * reasons), not for a missing spending figure or a district the data does not know.
+ */
+export function countsLeftOut(leftOut: readonly LeftOutDistrict[]): boolean {
+  return leftOut.some((d) => d.reason.includes('student count'));
 }

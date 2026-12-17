@@ -13,12 +13,46 @@
  *     "goes up", "goes down" or "no change", the same way in both directions.
  *   - Nothing is ranked or called good or bad.
  *   - A blank is named, never filled in. A district that cannot be combined is
- *     disabled in the picker with its reason; one that arrives anyway (from a
- *     grouping or a link) is named in the result instead of being run.
+ *     listed on step 2 only with its reason and no Add button; one that arrives
+ *     anyway (from a study group, a supervisory union or a link) is listed as
+ *     left out, with its reason, on the Check step and in the result.
+ *
+ * Steps 1 to 3 (Start, Your districts, Check your group) are drawn here from the
+ * rows and words in combiner-groups.ts. `picked` (every pick, in the order added)
+ * is the only state; the start-card choice and the search texts are view state.
  */
 
 import { formatValue, runCombiner, type CalcNode, type CombinerResult, type CombinerTownRow } from '@vt-budget/model';
 
+import {
+  MEANING_TEXT,
+  canLeaveDistricts,
+  cantRunText,
+  checkSummary,
+  countsLeftOut,
+  districtNotes,
+  districtRows,
+  firstRows,
+  groupRows,
+  groupSizeText,
+  leftOutHeading,
+  matchText,
+  meterLabel,
+  moreText,
+  pooledText,
+  readyCountText,
+  studentsNote,
+  studentsText,
+  suCantRunText,
+  suRows,
+  togglePick,
+  trayLeftOutText,
+  trayNote,
+  type CheckSummary,
+  type DistrictRow,
+  type GroupRow,
+  type SuRow,
+} from './combiner-groups.ts';
 import {
   SUPPORTED_YEARS,
   decodeCombiner,
@@ -39,6 +73,7 @@ import {
   subgroupEstimateText,
   schoolLine,
   leftOutText,
+  MIN_DISTRICTS_MESSAGE,
   nameOf,
   plainText,
   planCombiner,
@@ -46,7 +81,6 @@ import {
   rateText,
   resultStatus,
   type CombinerData,
-  type CombinerDistrict,
 } from './combiner-view.ts';
 import {
   liveSets,
@@ -73,6 +107,12 @@ const TEXT_INPUTS = [
 ] as const;
 
 const DEFAULTS = { factor: '1', act84: '0' } as const;
+
+/**
+ * How the page moves to a step (0-based). The wizard is wired later (Task 13 sets
+ * `nav.go = wizard.go`); until then a jump does nothing, and every list still fills.
+ */
+const nav: { go: (index: number) => void } = { go: () => {} };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -118,11 +158,78 @@ function linkNotice(note: LinkNote, blocking: boolean): HTMLElement {
   return box;
 }
 
-/** "Burlington, South Burlington, Winooski" or "A, B, C and 13 more". */
-function memberPreview(members: readonly string[], data: CombinerData): string {
-  const names = members.map((m) => nameOf(m, data));
-  if (names.length <= 3) return names.join(', ');
-  return `${names.slice(0, 3).join(', ')} and ${names.length - 3} more`;
+/** Set a line's text only when it changes, so a live region speaks only news. */
+function setText(node: HTMLElement | null, text: string): void {
+  if (node && node.textContent !== text) node.textContent = text;
+}
+
+/** A real button (never a submit), with a spoken name when the visible words need the row's name. */
+function button(text: string, className: string, label?: string): HTMLButtonElement {
+  const b = el('button', className, text);
+  b.type = 'button';
+  if (label) b.setAttribute('aria-label', label);
+  return b;
+}
+
+/** A list row: a name and its small print. The caller adds the meter, count or button. */
+function rowItem(title: string, notes: readonly string[], blocked = false): HTMLLIElement {
+  const li = el('li', blocked ? 'combiner-row is-blocked' : 'combiner-row');
+  const main = el('div', 'combiner-row-main');
+  main.append(el('strong', undefined, title));
+  for (const note of notes) main.append(el('small', undefined, note));
+  li.append(main);
+  return li;
+}
+
+/** How many of a group's or union's districts can be combined, as a bar with the same counts as its spoken name. */
+function meter(counts: { ready: number; total: number }): HTMLElement {
+  const bar = el('span', 'combiner-meter');
+  bar.setAttribute('role', 'img');
+  bar.setAttribute('aria-label', meterLabel(counts));
+  const fill = el('span');
+  fill.style.width = `${counts.total === 0 ? 0 : (100 * counts.ready) / counts.total}%`;
+  bar.append(fill);
+  return bar;
+}
+
+/** "Use this group" / "Use these", and when the districts can't run, the sentence saying why (the button is then disabled). */
+function useButton(text: string, label: string, why: string | null, id: string): { use: HTMLButtonElement; parts: HTMLElement[] } {
+  const use = button(text, 'combiner-use', label);
+  if (why === null) return { use, parts: [use] };
+  use.disabled = true;
+  const reason = el('p', 'combiner-cant-run', why);
+  reason.id = id;
+  use.setAttribute('aria-describedby', id);
+  return { use, parts: [use, reason] };
+}
+
+/**
+ * A search list's parts, built once so its live count line is never replaced: the count, the
+ * rows (the first 50), and the line saying how many more typing would reach.
+ */
+interface ListParts {
+  status: HTMLElement;
+  rows: HTMLUListElement;
+  more: HTMLElement;
+}
+function listParts(holder: HTMLElement | null): ListParts | null {
+  if (!holder) return null;
+  const status = el('p', 'field-help combiner-list-status');
+  status.setAttribute('aria-live', 'polite');
+  const rows = el('ul', 'combiner-list');
+  const more = el('p', 'field-help');
+  more.hidden = true;
+  holder.replaceChildren(status, rows, more);
+  return { status, rows, more };
+}
+function fillList<T>(parts: ListParts | null, all: readonly T[], noun: 'district' | 'supervisory union', draw: (row: T) => HTMLLIElement): void {
+  if (!parts) return;
+  const { shown, more } = firstRows(all);
+  parts.rows.replaceChildren(...shown.map(draw));
+  setText(parts.status, matchText(all.length, noun));
+  const line = moreText(more);
+  parts.more.textContent = line ?? '';
+  parts.more.hidden = line === null;
 }
 
 export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData): void {
@@ -155,149 +262,179 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     yearSelect.addEventListener('change', () => update());
   }
 
-  // --- Act 170 groupings ---------------------------------------------------
-  const groupingSelect = byId<HTMLSelectElement>('combiner-grouping');
-  const groupingStatus = byId<HTMLElement>('combiner-grouping-status');
-  if (groupingSelect) {
-    for (const g of data.groupings) {
-      const blocked = g.members.filter((m) => (data.districts[m]?.blockers.length ?? 1) > 0).length;
-      const size = `${g.members.length} district${g.members.length === 1 ? '' : 's'}`;
-      const note = blocked > 0 ? `, ${blocked} can’t be combined yet` : '';
-      const option = el('option', undefined, `${g.name} (${size}${note}): ${memberPreview(g.members, data)}`);
-      option.value = String(g.number);
-      groupingSelect.append(option);
-    }
-    groupingSelect.addEventListener('change', () => {
-      const g = data.groupings.find((x) => String(x.number) === groupingSelect.value);
-      if (!g) return;
-      picked = [...g.members];
-      if (groupingStatus) {
-        groupingStatus.textContent = `Loaded ${g.name}. You can add or take out districts below.`;
-      }
-      groupingSelect.value = '';
-      update();
+  // --- Steps 1 to 3: Start, Your districts, Check your group ----------------
+  const root = form.closest<HTMLElement>('[data-wizard]') ?? document.body;
+  const search = byId<HTMLInputElement>('combiner-search');
+  const showBlocked = byId<HTMLInputElement>('combiner-show-blocked');
+  const suSearch = byId<HTMLInputElement>('combiner-su-search');
+  const tray = byId<HTMLElement>('combiner-tray');
+  const trayNoteLine = byId<HTMLElement>('combiner-tray-note');
+  const check = byId<HTMLElement>('combiner-check');
+  const needNotes = [...root.querySelectorAll<HTMLElement>('[data-need-districts]')];
+  const districtList = listParts(byId<HTMLElement>('combiner-district-list'));
+  const suList = listParts(byId<HTMLElement>('combiner-su-list'));
+
+  /** New picks: redraw the list, the tray and Check, then the boxes and the result. */
+  function setPicks(next: string[]): void {
+    picked = next;
+    renderPicks();
+    update();
+  }
+
+  /** "Use this group" / "Use these": every member (Check lists the ones that can't be combined), then step 2. */
+  function useAll(slugs: readonly string[]): void {
+    if (search) search.value = '';
+    setPicks([...slugs]);
+    nav.go(1);
+  }
+
+  /** This district's Add / Take out button in a list, after the list was redrawn. */
+  const buttonFor = (holder: HTMLElement | null | undefined, slug: string): HTMLButtonElement | undefined =>
+    [...(holder?.querySelectorAll<HTMLButtonElement>('button[data-slug]') ?? [])].find((b) => b.dataset.slug === slug);
+
+  // Start: a card opens its chooser; "I'll pick them myself" starts with none.
+  const cards = [...root.querySelectorAll<HTMLButtonElement>('[data-start]')];
+  for (const card of cards) {
+    card.setAttribute('aria-pressed', 'false');
+    card.addEventListener('click', () => {
+      const choice = card.dataset.start;
+      for (const c of cards) c.setAttribute('aria-pressed', String(c === card));
+      for (const chooser of root.querySelectorAll<HTMLElement>('[data-chooser]')) chooser.hidden = chooser.dataset.chooser !== choice;
+      if (choice === 'own') setPicks([]);
     });
   }
 
-  // --- District picker, grouped under each supervisory union ---------------
-  const picker = byId<HTMLElement>('combiner-picker');
-  const checkboxes = new Map<string, HTMLInputElement>();
-  if (picker) {
-    const groups = new Map<string, CombinerDistrict[]>();
-    for (const d of Object.values(data.districts)) {
-      const key = d.su && data.sus[d.su] ? d.su : '';
-      groups.set(key, [...(groups.get(key) ?? []), d]);
-    }
-    const order = [...groups.keys()].sort((a, b) => {
-      if (a === '') return 1;
-      if (b === '') return -1;
-      return (data.sus[a]?.label ?? a).localeCompare(data.sus[b]?.label ?? b);
-    });
+  // The study groups, in groupRows' order (the order never changes, so they are drawn once).
+  function groupItem(row: GroupRow): HTMLLIElement {
+    const li = rowItem(row.name, [row.names], !row.canRun);
+    li.append(meter(row), el('span', 'combiner-count', readyCountText(row)));
+    const { use, parts } = useButton('Use this group', `Use this group: ${row.name}`, cantRunText(row), `combiner-group-${row.number}-why`);
+    use.addEventListener('click', () => useAll(row.memberSlugs));
+    li.append(...parts);
+    return li;
+  }
+  const groupList = byId<HTMLElement>('combiner-group-list');
+  if (groupList) {
+    const ul = el('ul', 'combiner-list');
+    ul.append(...groupRows(data).map(groupItem));
+    groupList.replaceChildren(ul);
+  }
 
-    picker.replaceChildren();
-    for (const key of order) {
-      const districts = (groups.get(key) ?? []).sort((a, b) => nameOf(a.entity, data).localeCompare(nameOf(b.entity, data)));
-      const ready = districts.filter((d) => d.blockers.length === 0);
-      const box = el('details', 'combiner-su');
-      const label = key === '' ? 'Not part of a supervisory union' : (data.sus[key]?.label ?? key);
-      box.append(el('summary', undefined, `${label} (${ready.length} of ${districts.length} can be combined)`));
+  // The supervisory unions, filtered by their search box.
+  function suItem(row: SuRow): HTMLLIElement {
+    const why = suCantRunText(row);
+    const li = rowItem(row.name, [], why !== null);
+    li.append(meter(row), el('span', 'combiner-count', readyCountText(row)));
+    const { use, parts } = useButton('Use these', `Use these: ${row.name}`, why, `combiner-${row.slug.replace(/[^a-z0-9]+/gi, '-')}-why`);
+    use.addEventListener('click', () => useAll(row.districts));
+    li.append(...parts);
+    return li;
+  }
+  const renderSuList = (): void => fillList(suList, suRows(data, suSearch?.value ?? ''), 'supervisory union', suItem);
+  suSearch?.addEventListener('input', renderSuList);
+  renderSuList();
 
-      // The spoken name starts with the words on the button, then says which
-      // supervisory union, so the 53 buttons are told apart.
-      const visible = key === '' ? 'Add every district in this list' : 'Add every district in this supervisory union';
-      const addAll = el('button', 'combiner-add-su', visible);
-      addAll.type = 'button';
-      addAll.setAttribute('aria-label', `${visible}: ${label}`);
-      addAll.disabled = ready.length === 0;
-      addAll.addEventListener('click', () => {
-        for (const d of ready) if (!picked.includes(d.entity)) picked.push(d.entity);
-        update();
+  // Step 2's list: Add / Take out on the districts that can be combined; the others only with
+  // the switch on, each with its reason and no button.
+  function districtItem(row: DistrictRow): HTMLLIElement {
+    const li = rowItem(row.name, districtNotes(row), !row.ready);
+    if (row.ready) {
+      const word = picked.includes(row.slug) ? 'Take out' : 'Add';
+      const toggle = button(word, 'combiner-toggle', `${word} ${row.name}`);
+      toggle.dataset.slug = row.slug;
+      toggle.addEventListener('click', () => {
+        setPicks(togglePick(picked, row.slug, data));
+        // The list was redrawn: keep focus on this district's button, which now says the other word.
+        buttonFor(districtList?.rows, row.slug)?.focus();
       });
-      box.append(addAll);
-      if (ready.length < districts.length) {
-        box.append(
-          el(
-            'p',
-            'field-help',
-            ready.length === 0
-              ? 'None of these districts can be combined yet.'
-              : 'This adds only the districts that can be combined. The others are left out.',
-          ),
-        );
-      }
+      li.append(toggle);
+    }
+    return li;
+  }
+  const renderDistrictList = (): void =>
+    fillList(
+      districtList,
+      districtRows(data, { query: search?.value ?? '', showBlocked: showBlocked?.checked === true }),
+      'district',
+      districtItem,
+    );
+  search?.addEventListener('input', renderDistrictList);
+  showBlocked?.addEventListener('change', renderDistrictList);
 
-      const ul = el('ul', 'combiner-district-list');
-      for (const d of districts) {
-        const li = el('li');
-        const id = `combiner-pick-${d.entity.replace(/[^a-z0-9]+/gi, '-')}`;
-        const input = el('input');
-        input.type = 'checkbox';
-        input.id = id;
-        input.value = d.entity;
-        input.disabled = d.blockers.length > 0;
-        const reasonId = `${id}-reason`;
-        if (input.disabled) input.setAttribute('aria-describedby', reasonId);
-        input.addEventListener('change', () => {
-          if (input.checked) {
-            if (!picked.includes(d.entity)) picked.push(d.entity);
-          } else {
-            picked = picked.filter((p) => p !== d.entity);
-          }
-          update();
+  // The tray: the picks that can be combined, each with Take out; its live line says the size and,
+  // while the group can't run, asks for two.
+  function renderTray(summary: CheckSummary, canGoOn: boolean): void {
+    if (tray) {
+      const parts: HTMLElement[] = [];
+      if (summary.students.length > 0) {
+        const ul = el('ul', 'combiner-list');
+        summary.students.forEach(({ slug, name }, index) => {
+          const li = rowItem(name, []);
+          const out = button('Take out', 'combiner-toggle', `Take out ${name}`);
+          out.dataset.slug = slug;
+          out.addEventListener('click', () => {
+            setPicks(togglePick(picked, slug, data));
+            // The pressed button is gone: focus the next one, or the one before it, or the search
+            // box once the tray is empty.
+            const left = [...tray.querySelectorAll<HTMLButtonElement>('button[data-slug]')];
+            (left[Math.min(index, left.length - 1)] ?? search)?.focus();
+          });
+          li.append(out);
+          ul.append(li);
         });
-        checkboxes.set(d.entity, input);
-        const lab = el('label', undefined, ` ${nameOf(d.entity, data)}`);
-        lab.htmlFor = id;
-        li.append(input, lab);
-        if (d.blockers.length > 0) {
-          li.classList.add('combiner-blocked');
-          const reason = el('p', 'field-help', `Can’t be combined yet: ${d.blockers.join(' ')}`);
-          reason.id = reasonId;
-          li.append(reason);
-        }
-        ul.append(li);
+        parts.push(ul);
       }
-      box.append(ul);
-      picker.append(box);
+      const leftOut = trayLeftOutText(summary);
+      if (leftOut) parts.push(el('p', 'field-help', leftOut));
+      tray.replaceChildren(...parts);
     }
+    setText(trayNoteLine, trayNote(summary));
+    trayNoteLine?.classList.toggle('combiner-need', !canGoOn);
   }
 
-  // --- The picked list, with a way to take each one out --------------------
-  const pickedList = byId<HTMLElement>('combiner-picked');
-  const pickedHeading = byId<HTMLElement>('combiner-picked-heading');
-  function renderPicked(): void {
-    if (!pickedList) return;
-    pickedList.replaceChildren();
-    if (picked.length === 0) {
-      pickedList.append(el('p', 'field-help', 'None yet. Pick districts below, or start from a grouping above.'));
-      return;
+  // Check your group: who is pooled, with student counts; who is left out and why.
+  function renderCheck(summary: CheckSummary, canGoOn: boolean): void {
+    if (!check) return;
+    const parts: HTMLElement[] = [el('h3', undefined, groupSizeText(summary))];
+    if (summary.students.length > 0) {
+      parts.push(list(summary.students.map((s) => `${s.name}: ${studentsText(s.count)}`)));
+      const pooled = pooledText(summary);
+      if (pooled) parts.push(el('p', 'combiner-pooled', pooled));
+      parts.push(el('p', 'field-help', studentsNote(data.fiscal_year)));
     }
-    const ol = el('ol', 'combiner-picked-list');
-    picked.forEach((slug, index) => {
-      const li = el('li');
-      li.append(el('span', undefined, nameOf(slug, data)));
-      const remove = el('button', 'combiner-remove', 'Take out');
-      remove.type = 'button';
-      remove.setAttribute('aria-label', `Take out ${nameOf(slug, data)}`);
-      remove.addEventListener('click', () => {
-        picked = picked.filter((p) => p !== slug);
-        update();
-        // The list was rebuilt, so the pressed button is gone. Keep focus in
-        // the list: on the next Take out button, or the one before it, or on
-        // the list's heading once the list is empty.
-        const buttons = pickedList.querySelectorAll<HTMLButtonElement>('button.combiner-remove');
-        const next = buttons[Math.min(index, buttons.length - 1)];
-        if (next) next.focus();
-        else pickedHeading?.focus();
-      });
-      li.append(document.createTextNode(' '), remove);
-      const d = data.districts[slug];
-      if (!d) li.append(el('p', 'field-help', 'This district is not in the data this page was built with.'));
-      else if (d.blockers.length > 0) li.append(el('p', 'field-help', `Can’t be combined yet: ${d.blockers.join(' ')}`));
-      ol.append(li);
-    });
-    pickedList.append(ol);
+    if (summary.leftOut.length > 0) {
+      parts.push(el('h4', undefined, leftOutHeading(summary.leftOut.length)));
+      parts.push(list(summary.leftOut.map((d) => `${d.name}: ${d.reason}`)));
+      if (countsLeftOut(summary.leftOut)) {
+        const fold = el('details', 'notice-more');
+        fold.append(el('summary', undefined, 'What does that mean?'), el('p', undefined, MEANING_TEXT));
+        parts.push(fold);
+      }
+    }
+    if (!canGoOn) {
+      parts.push(el('p', 'combiner-need', MIN_DISTRICTS_MESSAGE));
+      const back = button('Go back to step 2', 'combiner-go-back');
+      back.dataset.goStep = '2';
+      parts.push(back);
+    }
+    check.replaceChildren(...parts);
   }
+
+  /** Everything drawn from the picks on steps 2 and 3, and the "Go back to step 2" lines on steps 3 to 9. */
+  function renderPicks(): void {
+    const summary = checkSummary(picked, data);
+    const canGoOn = canLeaveDistricts(picked, data);
+    renderDistrictList();
+    renderTray(summary, canGoOn);
+    renderCheck(summary, canGoOn);
+    for (const note of needNotes) note.hidden = canGoOn;
+  }
+
+  // "Go back to step 2", on the Check step and above steps 3 to 9.
+  root.addEventListener('click', (event) => {
+    const go = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-go-step]') : null;
+    if (go) nav.go(Number(go.dataset.goStep) - 1);
+  });
 
   // --- Which district the small school is in -------------------------------
   const schoolIn = byId<HTMLSelectElement>('combiner-school-in');
@@ -449,8 +586,6 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
 
   const admScaleLine = byId<HTMLElement>('combiner-adm-scale');
   function update(): void {
-    for (const [slug, box] of checkboxes) box.checked = picked.includes(slug);
-    renderPicked();
     renderSchoolIn();
     renderSchoolList();
     renderDensity();
@@ -785,22 +920,10 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     if (next) avgInput.value = next.field;
   }
 
-  // The district checkboxes and the grouping select sit inside the form, and
-  // each handles its own events. A checkbox click fires `input` before
-  // `change`. If the form's listener ran update() on that `input`, update()
-  // would set the box back to the old pick before the checkbox's own handler
-  // read it, and the click would be undone. So these two listeners skip them.
-  const handledElsewhere = (event: Event): boolean => {
-    const target = event.target;
-    if (target === groupingSelect) return true;
-    return target instanceof Element && target.closest('#combiner-picker') !== null;
-  };
-  form.addEventListener('input', (event) => {
-    if (!handledElsewhere(event)) update();
-  });
-  form.addEventListener('change', (event) => {
-    if (!handledElsewhere(event)) update();
-  });
+  // The search boxes, the switch and the pickers sit outside the form, and the Check step holds
+  // only buttons, so every input and change the form sees is one of its boxes.
+  form.addEventListener('input', () => update());
+  form.addEventListener('change', () => update());
   form.addEventListener('submit', (event) => event.preventDefault());
 
   // --- Share link --------------------------------------------------------------
@@ -823,5 +946,6 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     }
   });
 
+  renderPicks();
   update();
 }

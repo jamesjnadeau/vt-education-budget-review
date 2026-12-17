@@ -157,6 +157,7 @@ const WHY_BLANK = [
             <div id="combiner-tray">
               <p class="combiner-need">Pick at least two districts that can be combined.</p>
             </div>
+            <p id="combiner-tray-note" aria-live="polite"></p>
           </aside>
         </div>
       </section>
@@ -166,6 +167,7 @@ const WHY_BLANK = [
         <section class="wizard-panel" data-wizard-panel data-step="students">
           <h2 tabindex="-1">{students.title}</h2>
           <p class="wizard-ask">{students.ask}</p>
+          <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <div id="combiner-check" class="combiner-check"></div>
@@ -194,6 +196,7 @@ const WHY_BLANK = [
         <section class="wizard-panel" data-wizard-panel data-step="extra_weight">
           <h2 tabindex="-1">{weights.title}</h2>
           <p class="wizard-ask">{weights.ask}</p>
+          <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <details class="notice-more combiner-why-blank">
@@ -243,6 +246,7 @@ const WHY_BLANK = [
         <section class="wizard-panel" data-wizard-panel data-step="sparse_small">
           <h2 tabindex="-1">{sparse.title}</h2>
           <p class="wizard-ask">{sparse.ask}</p>
+          <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <details class="notice-more combiner-why-blank">
@@ -295,6 +299,7 @@ const WHY_BLANK = [
         <section class="wizard-panel" data-wizard-panel data-step="spending_town">
           <h2 tabindex="-1">{spendingStep.title}</h2>
           <p class="wizard-ask">{spendingStep.ask}</p>
+          <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-tabs" data-tabs="spending_town" hidden></div>
           <div class="wizard-cols">
             <div class="wizard-boxes">
@@ -319,6 +324,7 @@ const WHY_BLANK = [
         <section class="wizard-panel" data-wizard-panel data-step="state_figure">
           <h2 tabindex="-1">{stateFigure.title}</h2>
           <p class="wizard-ask">{stateFigure.ask}</p>
+          <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <fieldset class="field-group">
@@ -358,6 +364,7 @@ const WHY_BLANK = [
       <section class="wizard-panel" data-wizard-panel data-step="result">
         <h2 tabindex="-1">{result.title}</h2>
         <p class="wizard-ask">{result.ask}</p>
+        <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
         <div class="wizard-tabs" data-tabs="result" hidden></div>
         <div class="wizard-cols">
           <!-- The tax rate first: the math box leads the panel in reading order, as on /model/. -->
@@ -408,6 +415,7 @@ const WHY_BLANK = [
       <section class="wizard-panel" data-wizard-panel data-step="compare">
         <h2 tabindex="-1">{compare.title}</h2>
         <p class="wizard-ask">{compare.ask}</p>
+        <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
         <p id="combiner-left-out-card" hidden></p>
         <div class="wizard-tabs" data-tabs="compare" hidden></div>
         <FoundationCard
