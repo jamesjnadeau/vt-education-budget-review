@@ -31,12 +31,15 @@ claim about the world, the same standard the parameter files hold themselves to.
   table dated 2026-07-29, on file at `intake/tax-rates/fy2027/` (entered 2026-11-27,
   countersigned 2026-12-07).
 
-- [ ] **`foundation.base_amount`** — contingent on Act 73. The $6,800.00 statutory base
-  is fixed, but the FY2027 amount depends on a published price index not yet applied.
-  [`fy2027.yaml`](../model/parameters/fy2027.yaml)
+- [x] **`foundation.base_amount`** — removed from `fy2027.yaml` on 2026-12-17 at the owner's
+  direction (it held the § 4011(b) categorical base, not the foundation base). The § 4001(16)
+  base amount, $15,033, is `foundation_formula.base_amount` in
+  [`fy2030-foundation.yaml`](../model/parameters/fy2030-foundation.yaml). See
+  `docs/foundation-signoff-worksheet.md`, section 2.
 
-- [ ] **`foundation.statewide_homestead_rate`** — contingent; to be adopted each fiscal
-  year by act of the General Assembly. [`fy2027.yaml`](../model/parameters/fy2027.yaml)
+- [x] **`foundation.statewide_homestead_rate`** — removed from `fy2027.yaml` on 2026-12-17 at the
+  owner's direction. The foundation compare card takes the statewide rate from a box the reader
+  fills in, not from a parameter.
 
 ## Per-district data inputs — needed to turn the formula into actual numbers
 

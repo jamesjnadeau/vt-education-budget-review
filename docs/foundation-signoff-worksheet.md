@@ -73,14 +73,15 @@ Sec. 18 goes on to list the conditions (page 51 of the PDF): the General Assembl
 **Replacement** (sections 3.1 and 3.2): `foundation_formula.base_amount` = 15033 from § 4001(16), and the $6,800 goes in a new key, `foundation_formula.categorical_base_amount`, so the old figure is not lost.
 
 - [ ] **I agree: leave the signed entry alone and build the card on the new keys in `fy2030-foundation.yaml`.** (The old entry then stays in `fy2027.yaml`, marked superseded in `docs/parameter-verification.md`. Nothing reads it but the unused `foundation.ts` stub.)
-- [x] **Or: replace the signed entry in place.** This drops your 2026-08-01 signature on it, and the old value and signer go in a `structural_note`.
+- [ ] **Or: replace the signed entry in place.** This drops your 2026-08-01 signature on it, and the old value and signer go in a `structural_note`.
+- [X] **Remove the signed entry and build the card on the new keys.**
 
-**Signed: James Nadeau, 2026-12-17.** You asked for the in-place fix and to be marked as signing it. `foundation.base_amount` in `fy2027.yaml` now holds $15,033 from § 4001(16), with the quote copied from `model/statute/2026-12-16/16-vsa-4001.txt` line 129 on (checked word for word by script), a one-point range (the loader needs a range on a contingent value), and a `structural_note` with the old value and your earlier signature. This signs only that entry. `foundation_formula.base_amount` (section 3.1) holds the same figure and is still unsigned until you tick it.
+**What I did, 2026-12-17.** Earlier today I replaced the entry in place and marked it signed (commit `8ff1e97`). You then unticked that and ticked "Remove the signed entry", so I followed the ticks: `foundation.base_amount` and `foundation.statewide_homestead_rate` are both removed from `fy2027.yaml`, with a comment there that points to commit `483a142` for the old text. Nothing in the repo reads either key except the unused `model/src/foundation.ts` stub and its synthetic test fixtures (`model/src/testing/synthetic.ts`), which do not load `fy2027.yaml`. No `verified_by` was written for any key.
 
 `foundation.statewide_homestead_rate` (value 1, range 0.9–1.1, signed 2026-08-01, `fy2027.yaml` line 619) was built against the $6,800 figure. The card does not use it: its statewide part starts at today's base homestead rate and is labeled a what-if.
 
 - [ ] **Leave it alone** (unused by the card), or
-- [ ] **Retire it** (your call; retiring drops the signature).
+- [X] **Retire it** (your call; retiring drops the signature).
 
 ## 3. Values to sign
 
@@ -88,13 +89,13 @@ Proposed keys for `model/parameters/fy2030-foundation.yaml`. Each is `contingent
 
 ### 3.1 `foundation_formula.base_amount` = 15033 (usd_per_pupil, FY2025 dollars) — phase 1
 
-- [ ] **$15,033 per pupil, adjusted from FY2025 by the NIPA deflator, rounded up.** § 4001(16):
+- [X] **$15,033 per pupil, adjusted from FY2025 by the NIPA deflator, rounded up.** § 4001(16):
 
 > [Subdivision (16) effective July 1, 2029 if contingency met.] (16) “Base amount” means a per pupil cost-factor amount of $15,033.00, which shall be adjusted for inflation annually on or before November 15 by the Secretary of Education. As used in this subdivision, “adjusted for inflation” means adjusting the base dollar amount by the National Income and Product Accounts (NIPA) implicit price deflator for state and local government consumption expenditures and gross investment published by the U.S. Department of Commerce, Bureau of Economic Analysis, from fiscal year 2025 through the fiscal year for which the amount is being determined, and rounding upward to the nearest whole dollar amount.
 
 `model/statute/2026-12-16/16-vsa-4001.txt` lines 129–137
 
-- [ ] **Educational opportunity payment = base amount × weighted long-term membership.** § 4001(17) and § 4010(f):
+- [X] **Educational opportunity payment = base amount × weighted long-term membership.** § 4001(17) and § 4010(f):
 
 > [Subdivision (17) effective July 1, 2029 if contingency met.] (17) “Educational opportunity payment” means the base amount multiplied by the school district’s weighted long-term membership as determined under section 4010 of this title.
 
@@ -108,7 +109,7 @@ The engine's price series restates the $15,033 to today's dollars (section 5), s
 
 ### 3.2 `foundation_formula.categorical_base_amount` = 6800 — not used by the card
 
-- [ ] **$6,800, adjusted for inflation, is the categorical base.** § 4011(b) and the § 4001(13) definition:
+- [X] **$6,800, adjusted for inflation, is the categorical base.** § 4011(b) and the § 4001(13) definition:
 
 > [Subsection (b) effective July 1, 2029 if contingency met; see also subsection (b) effective until contingency met, set out above.] (b) For each fiscal year, the categorical base amount shall be $6,800.00, which shall be adjusted for inflation annually on or before November 15 by the Secretary of Education. As used in this subsection, “adjusted for inflation” means adjusting the categorical base dollar amount by the National Income and Product Accounts (NIPA) implicit price deflator for state and local government consumption expenditures and gross investment published by the U.S. Department of Commerce, Bureau of Economic Analysis, from fiscal year 2005 through the fiscal year for which the amount is being determined, and rounding upward to the nearest whole dollar amount.
 
@@ -122,37 +123,37 @@ The engine's price series restates the $15,033 to today's dollars (section 5), s
 
 The card uses the prekindergarten weight, the poverty weight and the **lowest** English-learner weight (0.12). The rest are for the later mode. The page asks for no EL levels, newcomer or disability counts.
 
-- [ ] **`foundation_formula.weights.prekindergarten` = −0.54** (phase 1)
+- [X] **`foundation_formula.weights.prekindergarten` = −0.54** (phase 1)
 
 > (1) Prekindergarten weight. Each pupil included in long-term membership who is enrolled in prekindergarten shall receive an additional weighting amount of negative 0.54.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 182–183
 
-- [ ] **`foundation_formula.weights.poverty_185_fpl` = 1.02** (phase 1; today's weight is 1.03)
+- [X] **`foundation_formula.weights.poverty_185_fpl` = 1.02** (phase 1; today's weight is 1.03)
 
 > (2) Economic disadvantage weight. Each pupil included in long-term membership whose family is at or below 185 percent of FPL shall receive an additional weighting amount of 1.02.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 184–185
 
-- [ ] **`foundation_formula.weights.english_learner.level_1` = 2.11, `level_2_3` = 1.41, `level_4` = 1.20, `level_5_6` = 0.12** (phase 1 uses 0.12 only, as a floor)
+- [X] **`foundation_formula.weights.english_learner.level_1` = 2.11, `level_2_3` = 1.41, `level_4` = 1.20, `level_5_6` = 0.12** (phase 1 uses 0.12 only, as a floor)
 
 > (3) EL proficiency weights. Each EL pupil included in long-term membership shall receive an additional weighting amount, based on the EL pupil’s English language proficiency level, of: (A) 2.11, if assessed as Level 1; (B) 1.41, if assessed as Level 2 or 3; (C) 1.20, if assessed as Level 4; or (D) 0.12, if assessed as Level 5 or 6.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 186–191
 
-- [ ] **`foundation_formula.weights.english_learner.newcomer_slife` = 0.42** (added on top of the level weight; later mode)
+- [X] **`foundation_formula.weights.english_learner.newcomer_slife` = 0.42** (added on top of the level weight; later mode)
 
 > (4) EL Newcomer/SLIFE weight. Each EL pupil included in long-term membership who is a Newcomer or SLIFE shall receive an additional weighting amount of 0.42.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 192–193
 
-- [ ] **`foundation_formula.weights.special_education.category_a` = 0.79, `category_b` = 1.89, `category_c` = 2.49** (later mode)
+- [X] **`foundation_formula.weights.special_education.category_a` = 0.79, `category_b` = 1.89, `category_c` = 2.49** (later mode)
 
 > (5) Special education weights. Each child with a disability included in long-term membership shall receive an additional weighting amount, based on the categorization of the child’s disability, of: (A) 0.79, if the disability is identified as Category A; (B) 1.89, if the disability is identified as Category B; or (C) 2.49, if the disability is identified as Category C.
 
 `model/statute/2026-11-29/16-vsa-4010.txt` lines 194–198
 
-- [ ] **Weighted long-term membership = long-term membership plus these weights; no grade 6–8, grade 9–12, sparsity or small-school weights.** § 4010(d)(6); the list above has no others:
+- [X] **Weighted long-term membership = long-term membership plus these weights; no grade 6–8, grade 9–12, sparsity or small-school weights.** § 4010(d)(6); the list above has no others:
 
 > (6) A school district’s weighted long-term membership shall equal long-term membership plus the cumulation of the weights assigned by the Secretary under this subsection
 
@@ -160,13 +161,13 @@ The card uses the prekindergarten weight, the poverty weight and the **lowest** 
 
 ### 3.4 Supplemental spending cap — phase 1 (`foundation_formula.supplemental_cap_share`, by fiscal year)
 
-- [ ] **0.10 for FY2030–2034, then 0.09, 0.08, 0.07, 0.06 for FY2035–2038** (Act 170 Sec. 81); the statute's 5% applies from FY2039. The card uses 0.10.
+- [X] **0.10 for FY2030–2034, then 0.09, 0.08, 0.07, 0.06 for FY2035–2038** (Act 170 Sec. 81); the statute's 5% applies from FY2039. The card uses 0.10.
 
 > Sec. 81. SUPPLEMENTAL DISTRICT SPENDING; CAP; TRANSITION; FISCAL YEARS 2030–2038 Notwithstanding 32 V.S.A. § 5401(22), in each of fiscal years 2030–2038, the voters of a school district other than an interstate school district shall not approve spending in excess of the following percentage of the product of the base amount, as defined in 16 V.S.A. § 4001(16), and the school district’s long-term membership, as defined in 16 V.S.A. § 4001(7): (1) in fiscal years 2030–2034, 10 percent; (2) in fiscal year 2035, 9 percent; (3) in fiscal year 2036, 8 percent; (4) in fiscal year 2037, 7 percent; and (5) in fiscal year 2038, 6 percent.
 
 `intake/vt-legislature/2026-acts/ACT170 As Enacted.txt` lines 6980–7007
 
-- [ ] **What counts as supplemental spending.** § 5401(22) as Act 170 Sec. 77 amended it (adds legacy-debt service; construction is outside the cap). The cap formula is in the same sentence:
+- [X] **What counts as supplemental spending.** § 5401(22) as Act 170 Sec. 77 amended it (adds legacy-debt service; construction is outside the cap). The cap formula is in the same sentence:
 
 > (22) “Supplemental district spending” means the spending that the voters of a school district approve in excess of the school district’s educational opportunity payment, as defined in 16 V.S.A. § 4001(17), for the fiscal year, plus the annual debt service costs on any legacy school construction debt not covered by legacy debt aid pursuant to 16 V.S.A. § 4033, provided that the voters of a school district other than an interstate school district shall not approve spending in excess of five percent of the product of the base amount, as defined in 16 V.S.A. § 4001(16), and the school district’s long-term membership, as defined in 16 V.S.A. § 4001(7). The cap on supplemental district spending shall not apply to school construction expenditures.
 
@@ -178,7 +179,7 @@ The card uses the prekindergarten weight, the poverty weight and the **lowest** 
 
 ### 3.5 Phase-in shares — phase 1 (`foundation_formula.phase_in.share`, by fiscal year)
 
-- [ ] **0.80, 0.60, 0.40, 0.20 for FY2030–2033, then none.** Sec. 80(a) for the payment, Sec. 82(a) for the rate:
+- [X] **0.80, 0.60, 0.40, 0.20 for FY2030–2033, then none.** Sec. 80(a) for the payment, Sec. 82(a) for the rate:
 
 > Sec. 80. EDUCATIONAL OPPORTUNITY PAYMENTS; TUITION; TRANSITION; FISCAL YEARS 2030–2033 (a) Notwithstanding 16 V.S.A. § 4001(17), in each of fiscal years 2030– 2033, the educational opportunity payment for a school district shall equal the educational opportunity payment for the school district as calculated pursuant to 16 V.S.A. § 4010(f) plus a yearly adjustment equal to: (1) in fiscal year 2030, the transition gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap multiplied by 0.60; (3) in fiscal year 2032, the transition gap multiplied by 0.40; and (4) in fiscal year 2033, the transition gap multiplied by 0.20. (b) Notwithstanding 16 V.S.A. § 823(a), in each of fiscal years 2030–2033, a school district shall pay as tuition to a receiving school for each resident student attending the receiving school an amount equal to the adjusted base multiplied by the sum of one and any weights applicable to the resident student under section 16 V.S.A. § 4010. (c) As used in this section: (1) “Adjusted base” means the quotient resulting from dividing the school district’s educational opportunity payment, as adjusted by the yearly adjustment, by the school district’s weighted long-term membership as defined in 16 V.S.A. § 4001. (2) “Adjusted for inflation” means adjusting the school district’s education spending by the National Income and Product Accounts (NIPA) implicit price deflator for state and local government consumption expenditures and gross investment published by the U.S. Department of Commerce, Bureau of Economic Analysis, from fiscal year 2025 through fiscal year 2030 and rounding upward to the nearest whole dollar amount. (3) “Transition gap” means the amount, whether positive or negative, that results from subtracting the school district’s educational opportunity payment as calculated pursuant to 16 V.S.A. § 4010(f) for fiscal year 2030 from the school district’s education spending in fiscal year 2025, as adjusted for inflation. The school district’s education spending shall be adjusted for inflation on or before November 15 by the Secretary of Education.
 
@@ -190,19 +191,19 @@ The card uses the prekindergarten weight, the poverty weight and the **lowest** 
 
 ### 3.6 How the bill is built (structure, no number)
 
-- [ ] **Statewide rate is set by act each year; if the Legislature does not act it is 110% of last year's.** § 5402(a):
+- [X] **Statewide rate is set by act each year; if the Legislature does not act it is 110% of last year's.** § 5402(a):
 
 > [Subsection (a) effective July 1, 2029 if contingency met; see also subsection (a) effective until contingency met, set out above.] (a) A statewide education tax is imposed on all nonhomestead and homestead property at a rate sufficient to cover expenditures from the Education Fund other than supplemental district spending, after accounting for forecasted non-property tax revenues and any funds unreserved in the Education Fund following the process under 16 V.S.A. § 4032(c). It is the intention of the General Assembly that the statewide education tax rate under this section shall be adopted for each fiscal year by act of the General Assembly. If the General Assembly fails to adopt a statewide education tax rate for a fiscal year, the statewide education tax rate for the fiscal year shall equal the product of 110 percent and the statewide education tax rate for the preceding fiscal year. The statewide education tax rate shall be adjusted for homestead property and each general class of nonhomestead property provided under section 4152a of this title as follows:
 
 `model/statute/2026-12-16/32-vsa-5402.txt` lines 22–33
 
-- [ ] **The statewide rate is billed divided by (CLA ÷ statewide adjustment).** § 5402(b)(1), the same divisor the engine uses today:
+- [X] **The statewide rate is billed divided by (CLA ÷ statewide adjustment).** § 5402(b)(1), the same divisor the engine uses today:
 
 > [Subsection (b) effective July 1, 2029 if contingency met; see also subsection (b) effective until contingency met, set out above.] (b) The statewide education tax shall be calculated as follows: (1) The Commissioner of Taxes shall determine for each municipality the education tax rates under subsection (a) of this section divided by the number resulting from dividing the municipality’s most recent common level of appraisal by the statewide adjustment. The legislative body in each municipality shall then bill each property taxpayer at the applicable rate determined by the Commissioner under this subdivision, multiplied by the education property tax grand list value of the property, properly classified as homestead or nonhomestead property and without regard to any other tax classification of the property not authorized under this chapter. Statewide education property tax bills shall show the tax due and the calculation of the rate determined under subsection (a) of this section, divided by the number resulting from dividing the municipality’s most recent common level of appraisal by the statewide adjustment, multiplied by the current grand list value of the property to be taxed. Statewide education property tax bills shall also include language provided by the Commissioner pursuant to subsection 5405(g) of this title.
 
 `model/statute/2026-12-16/32-vsa-5402.txt` lines 77–92
 
-- [ ] **A second, supplemental district spending tax is billed in the same way.** § 5402(f)(1), and the yield definition in § 5401(23):
+- [X] **A second, supplemental district spending tax is billed in the same way.** § 5402(f)(1), and the yield definition in § 5401(23):
 
 > (f)(1) A supplemental district spending tax is imposed on all homestead and nonhomestead property in each member municipality of a school district that approves spending pursuant to a budget presented to the voters of a school district under 16 V.S.A. § 563. The Commissioner of Taxes shall determine the supplemental district spending tax rate for each school district by dividing the school district’s per pupil supplemental district spending as certified by the Secretary of Education by the supplemental district spending yield. The legislative body in each member municipality shall then bill each property taxpayer at the rate determined by the Commissioner under this subsection, divided by the number resulting from dividing the municipality’s most recent common level of appraisal by the statewide adjustment and multiplied by the current grand list value of the property to be taxed. The bill shall show the tax due and the calculation of the rate.
 
@@ -219,34 +220,35 @@ The yield is per long-term membership in the lowest-capacity district. We have n
 The statute does not say these. Each is my reading, the effect if it is wrong, and a box. Readings 1–7 are about the law. Readings 8–10 are modeling choices the page labels as such.
 
 **R1. How a fiscal year's price index is formed.** § 4001(16) says "from fiscal year 2025 through the fiscal year for which the amount is being determined". I read a Vermont fiscal year (July to June) as the average of its four quarters of BEA's series. Alternatives: BEA's calendar-year value (133.31 for 2025, against 132.00075 for FY2025), or federal fiscal years. If wrong: the base is off by about 1%.
-- [ ] I accept the July–June four-quarter average.
+- [X] I accept the July–June four-quarter average.
+
 
 **R2. The Sec. 82 rate adjustment rides on the district's total rate.** Sec. 82(a) adds the adjustment to "the homestead property tax rate imposed pursuant to 32 V.S.A. § 5402". § 5402(f) is part of § 5402, so I add it to the statewide part plus the supplemental part. If the adjustment applies to the statewide part only, FY2030–2033 rates change by the supplemental part's share of the blend.
-- [ ] I accept: the adjustment applies to the total rate.
+- [X] I accept: the adjustment applies to the total rate.
 
 **R3. "Uniform homestead property tax rate" in Sec. 82(b) is the statewide part alone.** The gap is the district's FY2029 rate minus that uniform rate. If it included supplemental taxes, the gap shrinks.
-- [ ] I accept.
+- [X] I accept.
 
 **R4. Sec. 80 freezes the payment gap at FY2030 prices.** Sec. 80(c)(2)–(3) restate FY2025 spending "from fiscal year 2025 through fiscal year 2030" and set the gap once, against the FY2030 formula payment, then multiply by 0.60, 0.40, 0.20 in FY2031–2033. The formula payment itself rises with prices each year, but the gap does not. The card works in today's dollars and does not shrink the gap for price growth after FY2030. That overstates the payment when the gap is positive and understates it when negative. At 4.08% a year (the last five years' pace), the error is 2.4% of the gap in FY2031, 3.1% in FY2032 and 2.3% in FY2033. The card says so.
-- [ ] I accept this approximation.
+- [X] I accept this approximation.
 
 **R5. Supplemental spending in FY2030–2033 is measured above the payment including the phase-in adjustment.** Sec. 80(a) starts "Notwithstanding 16 V.S.A. § 4001(17)", so the payment in § 5401(22)'s phrase "in excess of the school district's educational opportunity payment" includes the adjustment. If instead it is the formula payment alone, supplemental spending is larger in the early years.
-- [ ] I accept.
+- [X] I accept.
 
 **R6. A merged district's FY2025 spending is the sum of the old districts' figures.** You decided this today. The statute does not define it (I searched Act 170 for "predecessor" and similar words and found nothing). A supervisory-union load sums its member districts. I sum only when every old district has a FY2025 figure above $0 and the new district is made of whole old districts; otherwise the box stays blank with a note.
-- [ ] I accept.
+- [X] I accept.
 
 **R7. How the State will index a target year.** § 4001(16) and Sec. 80(c)(3) have the Secretary adjust "on or before November 15". A fiscal year's four quarters are not all published by then, so the State must use a lag or a forecast. The card sidesteps this by working in today's dollars (the latest full fiscal year, FY2026 now). The base the State actually pays will be a nominal figure in that year's prices.
-- [ ] I understand the card does not predict the State's indexing.
+- [X] I understand the card does not predict the State's indexing.
 
 **R8 (modeling choice). The FY2029 rate is not known, so today's rate under today's rules stands in for it.** Labeled on the card.
-- [ ] I accept.
+- [X] I accept.
 
 **R9 (modeling choice). English learners are counted at the lowest weight (0.12) because the page asks for no levels, and special education and newcomer counts are left out.** The payment reads "at least". Labeled on the card.
-- [ ] I accept.
+- [X] I accept.
 
 **R10 (modeling choice). The spending box is the district's budget in today's dollars and stands in for the amount compared with the payment.** The statute's "education spending" definition is repealed at the switch. Labeled on the card.
-- [ ] I accept.
+- [X] I accept.
 
 ## 5. The price series (values to check against BEA)
 
@@ -262,9 +264,9 @@ FY2026 ÷ FY2025 = 1.03345. $15,033 × 1.03345 = $15,535.83, **rounded up to $15
 
 To check: open BEA's interactive table for NIPA Table 1.1.9 (or the workbook above), read line 26, and compare the nine quarterly values.
 
-- [ ] **This is the series § 4001(16) names.**
-- [ ] **The FY2025 and FY2026 averages above are right.**
-- [ ] **$15,033 becomes $15,536 in FY2026 dollars.**
+- [X] **This is the series § 4001(16) names.**
+- [X] **The FY2025 and FY2026 averages above are right.**
+- [X] **$15,033 becomes $15,536 in FY2026 dollars.**
 
 BEA revises its quarters. The numbers above will move in later releases, and FY2027's first published quarter is already well above FY2026's average. The site stores the release date with the series.
 
@@ -286,7 +288,7 @@ Read these so the card's "not law yet" line makes sense. None of them is modeled
 
 - § 4010(h): weights and the base amount are to be reviewed and updated at least every fifth year.
 - The Act 73 Sec. 70(f)(1) conditions in section 1.
-- [ ] I have read this and the card's "not law yet" wording is right.
+- [X] I have read this and the card's "not law yet" wording is right.
 
 ## 7. Not in this sign-off, and why
 
