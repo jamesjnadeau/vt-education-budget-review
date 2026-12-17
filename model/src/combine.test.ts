@@ -10,82 +10,18 @@ import {
   parseParameterSet,
   runCombiner,
   type CombinerMember,
-  type CombinerOptions,
   type CombinerResult,
-  type MembershipInput,
 } from './index.ts';
+import { A, B, DISTRICT, k5Only, member, OPTIONS } from './combine.fixtures.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
-
-/** The same district fixture `engine.test.ts` uses: weighted long-term membership 458.5. */
-const DISTRICT: MembershipInput = {
-  entity: 'ud/test-district',
-  adm_years: [
-    { fiscal_year: 2025, prekindergarten: 10, kindergarten_through_5: 100, grades_6_through_8: 60, grades_9_through_12: 40 },
-    { fiscal_year: 2026, prekindergarten: 20, kindergarten_through_5: 200, grades_6_through_8: 100, grades_9_through_12: 80 },
-  ],
-  state_placed_fte: 5,
-  poverty_185_fpl: 40,
-  english_learners: 8,
-  persons_per_square_mile: 120,
-  small_schools: [],
-  source: 'test fixture',
-};
-
-/** A district with only K-5 pupils, nothing that carries a weight, and no sparsity. */
-function k5Only(entity: string, pupils: number | null, years: readonly number[] = [2026]): MembershipInput {
-  return {
-    entity,
-    adm_years: years.map((fiscal_year) => ({
-      fiscal_year,
-      prekindergarten: 0,
-      kindergarten_through_5: pupils,
-      grades_6_through_8: 0,
-      grades_9_through_12: 0,
-    })),
-    state_placed_fte: 0,
-    poverty_185_fpl: 0,
-    english_learners: 0,
-    persons_per_square_mile: 120,
-    small_schools: [],
-    source: 'test fixture',
-  };
-}
-
-function member(
-  entity: string,
-  membership: MembershipInput,
-  spending: number | null,
-  towns: ReadonlyArray<readonly [string, number | null]>,
-  act84: number | null = 0,
-): CombinerMember {
-  return {
-    entity,
-    membership: { ...membership, entity },
-    education_spending: spending,
-    act84_decrease: act84,
-    towns: towns.map(([town, cla]) => ({ town, cla, cla_source: 'test fixture' })),
-  };
-}
-
-const OPTIONS: CombinerOptions = {
-  consolidation_factor: 1,
-  pooled_act84_decrease: 0,
-  pooled_persons_per_square_mile: 120,
-  statewide_average_per_pupil: 10_000,
-  town_districts: {},
-};
 
 function row(result: CombinerResult, town: string) {
   const found = result.towns.find((r) => r.town === town);
   if (!found) throw new Error(`no row for ${town}`);
   return found;
 }
-
-/** Two round-number districts, the base for the hand-checked and null cases. */
-const A = () => member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1]]);
-const B = () => member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1]]);
 
 describe('the combiner', () => {
   it('identity: pooling one district reproduces its own rate in every town', () => {
