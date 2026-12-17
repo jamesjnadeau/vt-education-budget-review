@@ -70,6 +70,8 @@ const TWO_LABEL_KEYS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 
 const MEMBER_PREFIX = 'spend.member.';
 const BLANK_SCHOOL_PREFIX = 'sparse.blank_school.';
+/** A blank school's weight, keyed by its school under a segment of its own so no name meets a rebuilt total's key. */
+const BLANK_SCHOOL_WEIGHT_PREFIX = 'sparse.blank_school.school.';
 
 function fixedTable(): Map<string, Expected> {
   const table = new Map<string, Expected>();
@@ -188,8 +190,8 @@ function expectedFor(key: string): Expected | undefined {
     const slug = key.slice(MEMBER_PREFIX.length);
     return { step: 'spending_town', slot: null, hint: null, label: exact(`${slug} education spending`) };
   }
-  if (key.startsWith(BLANK_SCHOOL_PREFIX)) {
-    const school = key.slice(BLANK_SCHOOL_PREFIX.length);
+  if (key.startsWith(BLANK_SCHOOL_WEIGHT_PREFIX)) {
+    const school = key.slice(BLANK_SCHOOL_WEIGHT_PREFIX.length);
     return { step: 'sparse_small', slot: null, hint: null, label: exact(`Additional weighting for the small school ${school}`) };
   }
   return undefined;
@@ -200,12 +202,12 @@ function expectedFor(key: string): Expected | undefined {
 // ---------------------------------------------------------------------------
 
 /** A school whose enrollment is blank, in a district sparse enough for its weight to apply. */
-const withBlankSchool = (m: CombinerMember): CombinerMember => ({
+const withBlankSchool = (m: CombinerMember, name = 'Hilltop School'): CombinerMember => ({
   ...m,
   membership: {
     ...m.membership,
     persons_per_square_mile: 40,
-    small_schools: [{ name: 'Hilltop School', average_two_year_enrollment: null }],
+    small_schools: [{ name, average_two_year_enrollment: null }],
   },
 });
 
@@ -327,6 +329,23 @@ const runNamed = (name: string): Run => {
   return found;
 };
 
+/** Every key that sits on more nodes than it may in one tree: one, or one per band for the averaging-window rule. */
+function keysOnSeveralNodes(r: Run): string[] {
+  const problems: string[] = [];
+  for (const tree of [...r.district, ...r.pooledTowns, ...r.todayTowns]) {
+    const count = new Map<string, number>();
+    for (const n of tree.nodes) {
+      const key = keyOf(r, n);
+      if (key !== undefined) count.set(key, (count.get(key) ?? 0) + 1);
+    }
+    for (const [key, c] of count) {
+      const allowed = key === 'students.rule_window' ? BANDS.length : 1;
+      if (c !== allowed) problems.push(`${tree.name}: ${key} on ${c} nodes`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
@@ -359,10 +378,10 @@ describe('the combiner tag matrix', () => {
     expect(missing).toEqual([]);
     expect([...seen].filter((k) => k.startsWith(MEMBER_PREFIX)).sort()).toEqual(['spend.member.ud/a', 'spend.member.ud/b']);
     expect([...seen].filter((k) => k.startsWith(BLANK_SCHOOL_PREFIX)).sort()).toEqual([
-      'sparse.blank_school.Hilltop School',
       'sparse.blank_school.all_weights_total',
       'sparse.blank_school.before_floor',
       'sparse.blank_school.demographic_total',
+      'sparse.blank_school.school.Hilltop School',
       'sparse.blank_school.total',
     ]);
   });
@@ -441,19 +460,7 @@ describe.each(RUNS.map((r) => [r.name, r] as const))('tags on the combiner trees
   });
 
   it('puts each key on one node per tree, the averaging-window rule once per band', () => {
-    const problems: string[] = [];
-    for (const tree of [...r.district, ...r.pooledTowns, ...r.todayTowns]) {
-      const count = new Map<string, number>();
-      for (const n of tree.nodes) {
-        const key = keyOf(r, n);
-        if (key !== undefined) count.set(key, (count.get(key) ?? 0) + 1);
-      }
-      for (const [key, c] of count) {
-        const allowed = key === 'students.rule_window' ? BANDS.length : 1;
-        if (c !== allowed) problems.push(`${tree.name}: ${key} on ${c} nodes`);
-      }
-    }
-    expect(problems).toEqual([]);
+    expect(keysOnSeveralNodes(r)).toEqual([]);
   });
 
   /** Town trees that share one district: all pooled trees, and today's trees per member. */
@@ -556,17 +563,20 @@ describe('a small school with a blank enrollment', () => {
     expect(keyOf(r, membership.beforeHoldHarmless)).toBe('sparse.blank_school.before_floor');
     expect(keyOf(r, membership.total)).toBe('sparse.blank_school.total');
     // The rebuilt total adds the weight to the total it replaces, so the two sit in one tree.
-    expect(membership.total.inputs.map((n) => keyOf(r, n))).toEqual(['sparse.weighted_total', 'sparse.blank_school.Hilltop School']);
+    expect(membership.total.inputs.map((n) => keyOf(r, n))).toEqual([
+      'sparse.weighted_total',
+      'sparse.blank_school.school.Hilltop School',
+    ]);
     expect(membership.beforeHoldHarmless.inputs.map((n) => keyOf(r, n))).toEqual([
       'sparse.before_floor',
-      'sparse.blank_school.Hilltop School',
+      'sparse.blank_school.school.Hilltop School',
     ]);
   });
 
   it.each(blanked)('keys the blank weight for $who by its school, over the enrollment box', ({ membership }) => {
     const weight = membership.increments.at(-1) as CalcNode;
     expect(weight.label).toBe('Additional weighting for the small school Hilltop School');
-    expect(tagOf(r.result.ctx, weight)).toEqual({ step: 'sparse_small', key: 'sparse.blank_school.Hilltop School' });
+    expect(tagOf(r.result.ctx, weight)).toEqual({ step: 'sparse_small', key: 'sparse.blank_school.school.Hilltop School' });
     const enrollment = weight.inputs[0] as CalcNode;
     expect(enrollment.op).toBe('input');
     expect(enrollment.value).toBeNull();
@@ -590,6 +600,20 @@ describe('a small school with a blank enrollment', () => {
         'sparse.weighted_total',
       ]);
     }
+  });
+
+  // A school named like a rebuilt total must not share that total's key.
+  const TOTAL_NAMES = ['total', 'before_floor', 'demographic_total', 'all_weights_total'] as const;
+  it.each(TOTAL_NAMES)('keeps a blank school named "%s" off the rebuilt totals\' keys', (name) => {
+    const named = run(`blank school named ${name}`, {
+      members: [A(), withBlankSchool(B(), name)],
+      opts: { ...OPTIONS, pooled_persons_per_square_mile: 40 },
+    });
+    expect(keysOnSeveralNodes(named)).toEqual([]);
+    const weight = named.result.pooled.membership.increments.at(-1) as CalcNode;
+    expect(weight.label).toBe(`Additional weighting for the small school ${name}`);
+    expect(keyOf(named, weight)).toBe(`sparse.blank_school.school.${name}`);
+    expect(keyOf(named, named.result.pooled.membership.total)).toBe('sparse.blank_school.total');
   });
 });
 

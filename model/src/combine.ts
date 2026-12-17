@@ -535,7 +535,8 @@ function blockBlankSmallSchools(
 ): MembershipResult {
   if (blank.length === 0) return membership;
   // Each rebuilt total keeps the label of the one it replaces and gets a key of
-  // its own: the rebuilt total adds to the old one, so both sit in one tree.
+  // its own: the rebuilt total adds to the old one, so both sit in one tree. A
+  // school's weight goes under `school.` so no school name meets a total's key.
   const sparse = (key: string): NodeTag => ({ step: 'sparse_small', key: `sparse.blank_school.${key}` });
   const weights = blank.map(({ school, source }) =>
     tag(
@@ -551,7 +552,7 @@ function blockBlankSmallSchools(
         }),
         'pupils',
       ),
-      sparse(school.name),
+      sparse(`school.${school.name}`),
     ),
   );
   const demographic = [...membership.demographicWeightIncrements, ...weights];
