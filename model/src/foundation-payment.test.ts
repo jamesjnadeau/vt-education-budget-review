@@ -1,7 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
+import { parse as parseYaml } from 'yaml';
 
 import type { DeflatorRecord } from './deflator.ts';
 import { exampleDeflator, exampleFoundationParameters } from './foundation-example.ts';
@@ -32,6 +34,14 @@ import type { CalcNode, EngineContext, ParameterSet } from './types.ts';
  *   0.10 x 11,000 x 1000                           = 1,100,000 cap
  */
 
+const WAREHOUSE_FILE = join(
+  dirname(fileURLToPath(import.meta.url)),
+  '..',
+  '..',
+  'warehouse',
+  'bea-deflator',
+  'state-local-deflator.yaml',
+);
 const FOUNDATION_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'parameters', 'fy2030-foundation.yaml');
 
 interface Scenario {
@@ -43,6 +53,8 @@ interface Scenario {
   boxes: FoundationBoxValues;
   series: DeflatorRecord | null;
   foundationSet: ParameterSet;
+  /** The statewide adjustment under the divisor; the synthetic set has 1.0. */
+  adjustment?: number;
 }
 
 const PINNED: Scenario = {
@@ -67,7 +79,7 @@ interface Built {
 
 function build(over: Partial<Scenario> = {}): Built {
   const s: Scenario = { ...PINNED, series: exampleDeflator(), ...over };
-  const ctx = createContext(mergeParameterSets(syntheticParameters(), s.foundationSet));
+  const ctx = createContext(mergeParameterSets(withAdjustment(syntheticParameters(), s.adjustment), s.foundationSet));
   // The page's own nodes carry their own tags; tag these the same way so the
   // tag test can tell them from the nodes buildFoundation makes.
   const ltm = tag(ctx, input(ctx, 'Long-term membership', s.ltm, 'pupils'), { step: 'students', key: 'students.total' });
@@ -117,6 +129,21 @@ function dependsOn(node: CalcNode, target: CalcNode): boolean {
     if (n.id === target.id) found = true;
   });
   return found;
+}
+
+/** The set with `tax.statewide_adjustment` set to `value`; unchanged when `value` is undefined. */
+function withAdjustment(set: ParameterSet, value: number | undefined): ParameterSet {
+  if (value === undefined) return set;
+  const params = new Map(set.parameters);
+  const p = params.get('tax.statewide_adjustment');
+  if (!p) throw new Error('no tax.statewide_adjustment in the synthetic set');
+  params.set(p.key, { ...p, value });
+  return { ...set, parameters: params };
+}
+
+/** The real warehouse record (a tracked file, so a missing file is a failure). */
+function realSeries(): DeflatorRecord {
+  return parseYaml(readFileSync(WAREHOUSE_FILE, 'utf8')) as DeflatorRecord;
 }
 
 /** A copy of the example set with one key's citation marked unverified. */
@@ -169,6 +196,12 @@ describe('buildFoundation: the pinned scenario', () => {
     const none = build({ spending: 12_000_000 }).result.years[2034];
     expect(none.supplemental.value).toBe(0);
     expect(none.overCap).toBe(false);
+    // The boundary: 14,047,000 - 12,947,000 = 1,100,000, exactly the 2034 cap.
+    // Spending up to the limit is not over it.
+    const atCap = build({ spending: 14_047_000 }).result.years[2034];
+    expect(atCap.cap.value).toBe(1100000);
+    expect(atCap.supplemental.value).toBe(1100000);
+    expect(atCap.overCap).toBe(false);
   });
 
   it('builds the rate once, on equalized rates', () => {
@@ -183,8 +216,10 @@ describe('buildFoundation: the pinned scenario', () => {
       expect(yr.extraPartBilled.value, `extra ${y}`).toBeCloseTo(extra[i] as number, 6);
       expect(yr.difference.value, `difference ${y}`).toBeCloseTo(diff[i] as number, 6);
       expect(yr.statewidePartBilled.value, `statewide ${y}`).toBeCloseTo(1.111111, 6);
-      // One divisor node, shared by every year's billed rate.
+      // One divisor node, shared by every year's billed rate and both billed parts.
       expect(yr.billedRate.inputs.map((n) => n.id), `divisor ${y}`).toContain(divisor.id);
+      expect(yr.statewidePartBilled.inputs.map((n) => n.id), `statewide part divisor ${y}`).toContain(divisor.id);
+      expect(yr.extraPartBilled.inputs.map((n) => n.id), `extra part divisor ${y}`).toContain(divisor.id);
       expect(yr.difference.inputs.map((n) => n.id)).toEqual([yr.billedRate.id, currentBilled.id]);
     });
     // Equalized, then divided once: billed x divisor gives back the equalized rate.
@@ -199,6 +234,26 @@ describe('buildFoundation: the pinned scenario', () => {
     expect(none.extraPartBilled.value).toBe(0);
     expect(none.billedRate.value).toBeCloseTo(1.111111, 6);
     expect(none.difference.value).toBeCloseTo(-0.222222, 6);
+  });
+
+  it('divides every part by CLA over the statewide adjustment, not the CLA alone', () => {
+    // CLA 0.9 over an adjustment of 1.2: the divisor is 3/4. By hand, in exact
+    // fractions: statewide part 1 / (3/4); today billed 1.2 / (3/4) = 1.6; 2034 extra
+    // 0.1053 / (3/4), billed 1.1053 / (3/4); 2030 equalized 1 + 0.08506 + 0.8 x 0.2 =
+    // 1.24506, billed 1.66008. The other years follow the pins script's rows the same way.
+    const { result: r, divisor, currentBilled } = build({ adjustment: 1.2 });
+    expect(divisor.value).toBeCloseTo(0.75, 12);
+    expect(currentBilled.value).toBeCloseTo(1.6, 6);
+    const billed = [1.66008, 1.613493, 1.566907, 1.52032, 1.473733];
+    const extra = [0.113413, 0.12016, 0.126907, 0.133653, 0.1404];
+    const diff = [0.06008, 0.013493, -0.033093, -0.07968, -0.126267];
+    FOUNDATION_YEARS.forEach((y, i) => {
+      const yr = r.years[y];
+      expect(yr.statewidePartBilled.value, `statewide ${y}`).toBeCloseTo(1.333333, 6);
+      expect(yr.extraPartBilled.value, `extra ${y}`).toBeCloseTo(extra[i] as number, 6);
+      expect(yr.billedRate.value, `billed ${y}`).toBeCloseTo(billed[i] as number, 6);
+      expect(yr.difference.value, `difference ${y}`).toBeCloseTo(diff[i] as number, 6);
+    });
   });
 });
 
@@ -351,26 +406,25 @@ describe('buildFoundation: edges', () => {
 describe('buildFoundation: tags', () => {
   it('tags every computed node as compare', () => {
     const { ctx, result, given } = build();
-    const roots = result.rootsFor(2034);
-    expect(roots).toBe(result.years[2034].roots);
-    const seen = new Map<string, CalcNode>();
-    for (const root of roots) walk(root, (n) => seen.set(n.id, n));
-    for (const n of seen.values()) {
-      if (n.op === 'parameter') continue;
-      const t = tagOf(ctx, n);
-      expect(t, `untagged: ${n.label}`).toBeDefined();
-      if (!given.has(n.id)) {
-        expect(t?.step, n.label).toBe('compare');
-        expect(t?.key.startsWith('compare.'), n.label).toBe(true);
+    for (const y of FOUNDATION_YEARS) expect(result.rootsFor(y), String(y)).toBe(result.years[y].roots);
+    // Every year's roots, not only 2034's: the slider draws each year's box.
+    for (const y of FOUNDATION_YEARS) {
+      const seen = new Map<string, CalcNode>();
+      for (const root of result.rootsFor(y)) walk(root, (n) => seen.set(n.id, n));
+      for (const n of seen.values()) {
+        if (n.op === 'parameter') continue;
+        const t = tagOf(ctx, n);
+        expect(t, `${y} untagged: ${n.label}`).toBeDefined();
+        if (!given.has(n.id)) {
+          expect(t?.step, `${y} ${n.label}`).toBe('compare');
+          expect(t?.key.startsWith('compare.'), `${y} ${n.label}`).toBe(true);
+        }
       }
     }
 
-    // The ratio is data, with the BEA source in its explanation.
+    // The ratio is data, with the series' source in its explanation.
     expect(tagOf(ctx, result.priceRatio)).toEqual({ step: 'compare', key: 'compare.price_ratio', hint: 'data' });
     expect(result.priceRatio.op).toBe('input');
-    expect(result.priceRatio.explanation).toContain(
-      'U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, FY2025 to FY2026 (through 2026Q3)',
-    );
     expect(tagOf(ctx, result.baseToday)?.hint).toBe('rounded_up');
     expect(tagOf(ctx, result.fy2025SpendingToday)?.hint).toBe('rounded_up');
     expect(result.baseToday.op).toBe('product');
@@ -402,16 +456,61 @@ describe('buildFoundation: tags', () => {
       expect(tagOf(ctx, yr.statewidePartBilled)?.key).toBe('compare.statewide_part_billed');
     }
     // A key never names two nodes within one year's roots.
+    const keysByYear = new Map<FoundationYear, Map<string, string>>();
     for (const y of FOUNDATION_YEARS) {
       const byKey = new Map<string, string>();
+      const labelOf = new Map<string, string>();
       for (const root of result.rootsFor(y)) {
         walk(root, (n) => {
           const k = tagOf(ctx, n)?.key;
           if (!k?.startsWith('compare.')) return;
           expect(byKey.get(k) ?? n.id, `${y} ${k}`).toBe(n.id);
           byKey.set(k, n.id);
+          labelOf.set(k, n.label);
         });
       }
+      keysByYear.set(y, labelOf);
     }
+
+    // The same key names the same quantity in every year: a key seen in more than
+    // one year carries one label, and a label carries one key.
+    const labelForKey = new Map<string, string>();
+    const keyForLabel = new Map<string, string>();
+    for (const [y, labelOf] of keysByYear) {
+      for (const [k, label] of labelOf) {
+        expect(labelForKey.get(k) ?? label, `${y}: key ${k}`).toBe(label);
+        expect(keyForLabel.get(label) ?? k, `${y}: label ${label}`).toBe(k);
+        labelForKey.set(k, label);
+        keyForLabel.set(label, k);
+      }
+    }
+
+    // The keys each year's box draws, by hand. 2030-33 add the gap and the phase-in
+    // terms; 2034 is the formula alone.
+    const formulaAlone = [
+      'base_today', 'billed_rate', 'cap', 'cap_per_pupil', 'difference', 'english_weighted', 'equalized_rate', 'excess',
+      'extra_part_billed', 'extra_part_equalized', 'formula_payment', 'payment', 'poverty_weighted', 'prek_weighted',
+      'price_ratio', 'statewide_part_billed', 'statewide_rate', 'supplemental', 'supplemental_per_pupil',
+      'supplemental_yield', 'weighted_membership',
+    ];
+    const phaseIn = ['fy2025_spending', 'fy2025_spending_today', 'gap', 'phase_in_amount', 'rate_gap', 'rate_phase_in'];
+    const expected = (names: string[]): string[] => names.map((n) => `compare.${n}`).sort();
+    for (const y of [2030, 2031, 2032, 2033] as const) {
+      expect([...(keysByYear.get(y)?.keys() ?? [])].sort(), String(y)).toEqual(expected([...formulaAlone, ...phaseIn]));
+    }
+    expect([...(keysByYear.get(2034)?.keys() ?? [])].sort(), '2034').toEqual(expected(formulaAlone));
+  });
+
+  it('credits the price series it was given', () => {
+    // The SYNTHETIC example series reads as an example, never as BEA data.
+    const example = build().result.priceRatio;
+    expect(example.explanation).toContain('SYNTHETIC example series. Not BEA data. FY2025 to FY2026 (through 2026Q3)');
+    expect(example.explanation).not.toContain('Bureau of Economic Analysis');
+    // The real warehouse record credits BEA.
+    const real = build({ series: realSeries() }).result.priceRatio;
+    expect(real.explanation).toContain(
+      'U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, FY2025 to FY2026 (through 2026Q3)',
+    );
+    expect(real.explanation).not.toContain('SYNTHETIC');
   });
 });

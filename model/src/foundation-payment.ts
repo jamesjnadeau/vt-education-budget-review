@@ -110,6 +110,8 @@ export interface FoundationResult {
 const KEY = 'foundation_formula';
 const BOX_SOURCE = 'figures entered by you in this form';
 const YIELD_LABEL = 'Yield for extra spending';
+/** The credit line the real BEA record carries (tools/src/bea/record.ts). */
+const BEA_CREDIT = /U\.S\. Bureau of Economic Analysis/;
 const YIELD_RULE = 'Type a yield above 0 to see the extra part of the rate.';
 
 const compare = (name: string): NodeTag => ({ step: 'compare', key: `compare.${name}` });
@@ -151,10 +153,17 @@ function priceRatioNode(ctx: EngineContext, series: DeflatorRecord | null): {
   const value = from !== null && to !== null && from !== 0 ? to / from : null;
   const label =
     latest !== null ? `Price change from FY2025 to FY${latest}` : 'Price change from FY2025 to the latest full year';
+  // Credit BEA only when the series says it is BEA's. The SYNTHETIC example
+  // series credits itself ("SYNTHETIC example series. Not BEA data."), so its
+  // row reads as an example, not as government data.
+  const fromBea = series !== null && BEA_CREDIT.test(series.credit);
+  const span = latest !== null ? `FY2025 to FY${latest} (through ${through})` : null;
   const source =
-    latest !== null
-      ? `U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, FY2025 to FY${latest} (through ${through})`
-      : 'U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26 (the series is missing or has no full year)';
+    series !== null && !fromBea
+      ? `${series.credit} ${span ?? '(the series has no full year)'}`
+      : span !== null
+        ? `U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26, ${span}`
+        : 'U.S. Bureau of Economic Analysis, NIPA Table 1.1.9 line 26 (the series is missing or has no full year)';
   const node = tag(ctx, input(ctx, label, value, 'ratio', { source }), { ...compare('price_ratio'), hint: 'data' });
   return { node, asOf: { latestFullFiscalYear: latest, lastQuarter: through } };
 }
@@ -341,7 +350,7 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
       ctx,
       sum(
         ctx,
-        'Rate under the new formula, before the CLA',
+        'Rate under the new formula, before your town’s appraisal ratio',
         ratePhaseIn === null ? [statewideRate, extraPartEqualized] : [statewideRate, extraPartEqualized, ratePhaseIn],
         'rate_per_100',
       ),
