@@ -1,6 +1,6 @@
 # Combine districts as a step-by-step wizard — design
 
-Status: **draft, 2026-12-17. Not approved. Nothing is built.**
+Status: **draft, 2026-12-17 (revised the same day: the owner chose approach B). Not approved. Nothing is built.**
 Page: `/combiner/` (`site/src/pages/combiner/index.astro`, driven by `site/src/scripts/combiner-tool.ts`).
 Branch: `feat/combiner-wizard`, cut from `origin/main` `cbbeb3b`. Builds on the what-if wizard
 (`docs/superpowers/specs/2026-12-16-model-wizard-design.md`, PR #137) and the foundation card
@@ -32,8 +32,9 @@ tests below are the designer's proposal.
    the rule; the mockup's rule had a flaw, fixed below).
 5. Add the foundation formula step at the end, like `/model/`, as **option B**: the pooled
    district's lines first, then a per-town table.
-6. Build **approach A** (rearrange; math beside the boxes only where it is cheap), and **be ready
-   for approach B later** (formula strips beside every step's boxes, as on `/model/`).
+6. Build **approach B**: the wizard with a formula strip beside each step's boxes, drawn from the
+   engine's tagged nodes, as on `/model/`. (The owner first said A, with B later. After I reported
+   that B is cheaper than I had said, the owner chose B now.)
 
 ## Goals
 
@@ -43,13 +44,15 @@ tests below are the designer's proposal.
 - Every existing feature stays: year picker, study-group start, supervisory-union start, picking by
   hand, "Use estimate" ticks, the density default and "Use the Census figure", the small-school
   list, the shareable link, the link notes, analytics events.
+- At each step that has a formula, the formula is on screen with the reader's numbers plugged in
+  and updates as they type. Every number in it is the engine's own, and traces to its box, its step,
+  or its citation, as on `/model/`.
 - The foundation step answers "what would the new formula do to each town's rate in the group I
   made?", with the same words and "not law yet" labels as the foundation card.
 
 ## Non-goals
 
 - Any engine value, parameter, weight, citation or sign-off change.
-- The formula strips beside steps 1 to 6 (that is approach B, later).
 - Years other than FY2026 (the year picker keeps its present rule).
 - New data sources, saved accounts, or new estimates.
 - Making the foundation numbers more accurate than the card's "Left out of these numbers" list says.
@@ -67,6 +70,7 @@ tests below are the designer's proposal.
 - Text above a 5th-grade reading level (AGENT.md), with a plain gloss on first use of *supervisory
   union*, *average daily membership*, *common level of appraisal*.
 - A second copy of the wizard shell or card that can drift from `/model/`'s.
+- A formula strip that can disagree with the engine (a hand-typed formula, or a tag on the wrong node).
 
 ## Constraints
 
@@ -93,36 +97,48 @@ tests below are the designer's proposal.
 
 ## Approaches considered
 
-1. **Rearrange into steps; reuse the shell; add one foundation step. (picked, "A")** Today's code
-   moves into step panels. The group picker is redesigned (below). Step 8 reuses the foundation
-   card's markup and words. Formula strips beside steps 1 to 6 are not built. Cheapest; changes
-   no engine value.
-2. **Approach A plus formula strips beside every step ("B").** Same as `/model/`. More engine and
-   view work; a wrong tag could show a formula that disagrees with the engine. Not now; see
-   "Ready for B".
+1. **Rearrange into steps, no formula strips ("A").** Today's code moves into step panels; the group
+   picker is redesigned; step 9 reuses the card. No engine change. The owner first picked this,
+   then chose B once B's cost was clearer. Kept here as the fallback if B's tagging proves harder
+   than the recon says.
+2. **A plus formula strips beside the boxes ("B"). (picked)** The wizard code's formula view
+   (`wizard/formula.ts`, `math-view.ts`) draws rows from any tagged tree, and `combine.ts` already
+   calls the tagged functions (`computeWeightedMembership`, `townRate`, `perPupilEducationSpending`).
+   What is untagged is small: the member and pooled spending nodes (`combine.ts` lines ~265–282) and
+   the small-school sums in `blockBlankSchools` (~495–517). Work: tag those; let the formula view take
+   its box and name maps from the page; add a town picker; test tag coverage over a matrix of shapes.
 3. **A second, separate wizard for the combiner.** Rejected: it would drift from `/model/`'s.
 
 ## The design
 
 ### Steps
 
-| # | Step | Boxes and parts (ids) |
-|---|------|------------------------|
-| 1 | Start | Three cards (study group, supervisory union, "I'll pick them myself"); `combiner-year`; the chooser for the picked card |
-| 2 | Your districts | Search, the add/take-out list, "Your group" tray (`combiner-picked`, `combiner-picker` replaced; see below) |
-| 3 | Check your group | The group summary, the left-out list with reasons, and the link notes (`combiner-link-notes`) |
-| 4 | Spending | `combiner-factor`, `combiner-act84`, `combiner-avg` |
-| 5 | Figures the State doesn't publish | `combiner-density` (+ note, "Use the Census figure"), `combiner-state-placed`, `combiner-poverty`, `combiner-el` (+ "Use estimate" ticks and notes), `combiner-adm-scale` |
-| 6 | A small school (optional) | `combiner-school`, `combiner-enrollment`, `combiner-school-in`, `combiner-school-list` |
-| 7 | Result | The per-town table, "Show the work", share link, assumptions and blockers, the State-rate warning |
-| 8 | New formula | The foundation step (below) |
+The step list follows `/model/`'s engine steps after the group-making steps, so the formula view,
+the tags and the "Go to step N" links carry over. Nine steps:
 
-Calls I made (the owner can change them): the year picker sits on Start (it is a "which data"
-choice, as on `/model/`); the statewide average sits with Spending because it is a money figure
-that is pre-filled; the small school gets its own short step because it is optional and should not
-sit among required boxes; the long "Read this before you use the numbers" notice is split: the
-part about unpublished figures becomes step 5's intro (a persona review called it the clearest
-explanation on the site), and the "does not match the State's rate" paragraph moves to Result.
+| # | Step | Boxes and parts (ids) | Formula rows (engine step tag) |
+|---|------|------------------------|--------------------------------|
+| 1 | Start | Three cards (study group, supervisory union, "I'll pick them myself"); `combiner-year`; the chooser for the picked card | none |
+| 2 | Your districts | Search, the add/take-out list, "Your group" tray (replaces `combiner-picked`, `combiner-picker`) | none |
+| 3 | Check your group | The group summary, the left-out list with reasons, the link notes (`combiner-link-notes`), and `combiner-state-placed` (it adds into the pooled student count, as on `/model/`'s Students step) | `students` |
+| 4 | Counting some students extra | `combiner-poverty`, `combiner-el` (+ "Use estimate" ticks and notes), `combiner-adm-scale` | `extra_weight` |
+| 5 | Sparse areas and a small school | `combiner-density` (+ note, "Use the Census figure"), `combiner-school`, `combiner-enrollment`, `combiner-school-in`, `combiner-school-list` | `sparse_small` |
+| 6 | Spending | `combiner-factor` | `spending_town` |
+| 7 | The State's figure | `combiner-avg`, `combiner-act84` | `state_figure` |
+| 8 | Result | The per-town table, "Show the work", share link, assumptions and blockers, the State-rate warning | `result` |
+| 9 | New formula | The foundation step (below) | `compare` |
+
+Calls I made (the owner can change them):
+- The year picker sits on Start (a "which data" choice, as on `/model/`).
+- Box-to-step follows `/model/` exactly (state-placed with the students, density with small
+  schools, statewide average and Act 84 together), because the formula view groups rows by the
+  engine's step tag, and a box on a different step would make its formula's chip link elsewhere.
+  Where a formula row names a box on another step it gets a "Go to step N" link, as on `/model/`.
+- The long "Read this before you use the numbers" notice is split. The part about unpublished
+  figures becomes a short fold, "Why are some boxes blank?", shown on steps 3, 4 and 5 (a persona
+  review called it the clearest explanation on the site). The "does not match the State's rate"
+  paragraph moves to Result.
+- Nine steps is one more than `/model/`'s eight. The step bar's names are short.
 
 ### Group-making (steps 1 to 3), as in the mockup
 
@@ -149,7 +165,31 @@ explanation on the site), and the "does not match the State's rate" paragraph mo
 - The reason sentences are built from the district's blocker list. Their wording is the builder's,
   checked against AGENT.md.
 
-### Step 8: New formula (option B)
+### Formula strips (steps 3 to 8)
+
+- Each strip shows rows from `stepRows` for the step's tag, drawn from the **pooled** tree
+  (`result.pooled`, `result.towns[i].pooled`). The strip's input chips lead to the box (the page
+  passes its own box maps: the combiner's ids, not `/model/`'s).
+- **Sums over members.** The pooled student counts are added up in code before the engine sees them
+  (`combineMembership` in `membership.ts` sums the members' counts as plain numbers, then calls
+  `computeWeightedMembership`), so the Students strip starts from the pooled counts as input chips
+  sourced "combined from …". It has no row that adds the members. So the Check step shows each
+  district's student count beside its name and a pooled total line, so a reader sees where the sums
+  come from (my call, small). The pooled spending is a real sum node over the members (up to 16); its
+  row shows the members' terms in a fold: "sum of 3 districts" opens to the three terms.
+- **Per-town rows.** The tax rows (steps 6 to 8) repeat per town, each with its own CLA. A strip
+  shows one town at a time, with a "Show the math for: [town]" select that defaults to the first town
+  (my call; the Result table above already lists every town).
+- **Tags to add** (values, ids, labels, explanations and statuses must not change): the member and
+  pooled spending nodes and the consolidation factor (step `spending_town`), and the pooled
+  small-school sums (`sparse_small`). Existing tests (`combine.test.ts`, goldens) pass unchanged,
+  and a tag-coverage test walks `runCombiner`'s tree over a matrix: a group with a published count
+  and one with a blank, small school present and absent, Act 84 pooled decrease 0 and above 0, a
+  town taxed by more than one district, estimates ticked and not.
+- Node ids come from a counter, so they depend on traversal order; the view keys on tag `key`, as
+  `/model/` does.
+
+### Step 9: New formula
 
 - **District lines, first.** The pooled district's formula payment, the limit on extra spending, and
   the gap from FY2025 spending, drawn by the foundation card's model (`foundation-card.ts`) with the
@@ -171,8 +211,8 @@ explanation on the site), and the "does not match the State's rate" paragraph mo
 ### Wiring
 
 - Opening step on load: a valid `#step-N` wins. A link carrying only the year opens at Start. A
-  link carrying any other field (districts, factor, …) opens at Result, the same rule as
-  `openingStep` on `/model/`. A link that names unknown districts keeps its notes (step 3).
+  link carrying any other field opens at Result, the same rule as `openingStep` on `/model/`. A link
+  that names unknown districts keeps its notes (step 3).
 - `state.ts` imports `COMPARE_BOXES` and `decodeScenario` from `/model/`'s modules; it is made to
   take the box list and the decoder from the page, so the shell has no `/model/`-only imports. The
   `/model/` pages pass what they pass today.
@@ -180,17 +220,8 @@ explanation on the site), and the "does not match the State's rate" paragraph mo
   rate, yield); FY2025 spending is computed, so it is not linked. Unknown params stay ignored.
 - "Has blanks" marks follow `required` per step. A box counts only where it takes part in the math.
 - Print: every step prints one after another, as on `/model/`.
-- Analytics: the existing events keep their names; the builder adds a `page` property only if
-  `/model/`'s events already do.
-
-### Ready for B
-
-So the formula strips can be added later without rework: the step definitions carry the same shape
-as `/model/`'s (`id`, `title`, `bar`, `ask`, `boxes`, `required`), each step lists the boxes it
-holds, and the foundation step already draws from tagged nodes. `membership.ts` and `tax.ts` (which
-`combine.ts` calls) already tag their nodes; the combiner's own pooling nodes (pooled spending, the
-member rows) are untagged. B's work is tagging those, then a formula view over a pooled tree with
-several towns. None of that is needed for A and nothing in A blocks it.
+- Analytics: existing events keep their names; the builder adds a `page` property only if `/model/`'s
+  events already carry one.
 
 ## Success tests (the designer's proposal)
 
@@ -200,12 +231,14 @@ several towns. None of that is needed for A and nothing in A blocks it.
 - Opening a group with left-out districts shows, on Check, the count left out and a reason for each.
 - With the same inputs, the Result step's per-town rates equal today's page's (compare by test).
 - The built `/model/` and `/model/foundation/` pages are unchanged.
+- With the tags added, every `runCombiner` value, label and status equals what it was before, for the
+  same inputs (compare by test), and each formula row's result equals its node's value.
 
 ## What is left to the builder
 
-Exact copy (5th-grade, glossed); CSS; the pure modules (group order, picker filter, left-out
+Exact copy (5th-grade, glossed); CSS; the combiner's box and name maps for the formula view; the pure modules (group order, picker filter, left-out
 summary, opening step) with tests; moving ids into panels without changing handlers; the
-two extra share fields; the per-town loop for step 8 and its cost; which `required` boxes mark
+two extra share fields; the per-town loop for step 9 and its cost; which `required` boxes mark
 "has blanks" per step.
 
 ## Open for the owner
