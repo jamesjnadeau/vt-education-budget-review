@@ -9,7 +9,7 @@ import { STEP_KEYS, walk, type CalcNode } from '@vt-budget/model';
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 import { treeMatrix } from './tree-matrix.ts';
 
-const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'pages', 'model', 'index.astro');
+const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'components', 'ModelWizardPage.astro');
 
 /**
  * The ids of the boxes and pickers in the what-if form, in page order: every
@@ -352,7 +352,7 @@ describe('the step panels on the model page', () => {
   });
 
   it("keeps the compare math box static and full height on its own step, as it was in the Result panel", () => {
-    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = readFileSync(join(dirname(PAGE), '..', 'styles', 'wizard.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rule = [...css.matchAll(/([^{}]+)\{([^}]*)\}/g)].find((m) =>
       (m[1] as string).split(',').map((x) => x.trim()).includes(".wizard-panel[data-step='compare'] .wizard-math"),
     );
@@ -371,7 +371,7 @@ describe('the step panels on the model page', () => {
     expect(math).toBeLessThan(result.indexOf('id="summary"'));
     expect(math).toBeLessThan(result.indexOf('id="walkthrough"'));
     // Source order is the reading order: no CSS reorders it.
-    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    const css = readFileSync(join(dirname(PAGE), '..', 'styles', 'wizard.css'), 'utf8');
     expect(css).not.toMatch(/\border\s*:/);
   });
 
@@ -479,15 +479,15 @@ describe('the text above and below the wizard folds away', () => {
   });
 
   it('sizes the fold summaries for a thumb, in wizard.css and only under the page wrapper', () => {
-    const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+    const css = readFileSync(join(dirname(PAGE), '..', 'styles', 'wizard.css'), 'utf8');
     expect(css).toMatch(/\.model-page \.notice-more > summary \{[^}]*min-height: 44px/);
-    const global = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'global.css'), 'utf8');
+    const global = readFileSync(join(dirname(PAGE), '..', 'styles', 'global.css'), 'utf8');
     expect(global).not.toContain('model-page');
   });
 });
 
 describe('the wizard box size', () => {
-  const css = readFileSync(join(dirname(PAGE), '..', '..', 'styles', 'wizard.css'), 'utf8');
+  const css = readFileSync(join(dirname(PAGE), '..', 'styles', 'wizard.css'), 'utf8');
 
   /** The declarations of the first rule whose selector is exactly `selector`. */
   function rule(selector: string): string[] {

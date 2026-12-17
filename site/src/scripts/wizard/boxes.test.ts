@@ -16,7 +16,7 @@ import { treeMatrix } from './tree-matrix.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PARAMETERS_DIR = join(HERE, '..', '..', '..', '..', 'model', 'parameters');
-const PAGE = join(HERE, '..', '..', 'pages', 'model', 'index.astro');
+const PAGE = join(HERE, '..', '..', 'components', 'ModelWizardPage.astro');
 
 function yearSet(year: number): ParameterSet {
   const file = listParameterFiles(PARAMETERS_DIR).find((f) => f.fiscalYear === year);

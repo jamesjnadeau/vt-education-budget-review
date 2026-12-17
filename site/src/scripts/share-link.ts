@@ -35,7 +35,7 @@ export interface ShareField {
 
 // The order here is the order params appear in the URL. parameter-mode leads so
 // the fiscal year / example choice is the first thing a reader sees in the link.
-// Every id below is an existing element id in site/src/pages/model/index.astro.
+// Every id below is an existing element id in site/src/components/ModelWizardPage.astro.
 export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'parameter-mode', param: 'mode' },
   { id: 'prek-1', param: 'prek1' },
