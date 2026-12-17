@@ -41,15 +41,15 @@ export const isTabStep = (step: string | undefined): step is TabStep => (TAB_STE
 
 /** What the strips are drawn from: a result, or why there is none. */
 export type StripSource =
-  /** The plan ran. `noTown` is the sentence for a strip that needs a town when none can be shown (`noTownText`). */
+  /** The plan ran. `noTown` says why no town can be shown (`noTownText`), for a strip with no town tree to read. */
   | { kind: 'ran'; result: CombinerResult; noTown: string }
   /** The plan did not run: too few districts, or boxes to fix. */
   | { kind: 'plan'; plan: Exclude<CombinerPlan, { kind: 'ready' }> }
   /** The page has no parameter set for the year. */
   | { kind: 'missing'; message: string };
 
-/** A strip: the engine's rows, or lines of markup saying why there are none. */
-export type Strip = { kind: 'rows'; rows: FormulaRow[] } | { kind: 'lines'; lines: string[] };
+/** A strip: the engine's rows, lines of markup saying why there are none, or nothing (the holder hides). */
+export type Strip = { kind: 'rows'; rows: FormulaRow[] } | { kind: 'lines'; lines: string[] } | { kind: 'none' };
 
 /** The membership totals a strip reads: `/model/`'s, plus the total before the floor. */
 const membershipRoots = (m: MembershipResult): CalcNode[] => [
@@ -103,13 +103,21 @@ export function planLines(plan: Exclude<CombinerPlan, { kind: 'ready' }>, step: 
   ];
 }
 
-/** What one strip draws, for the open town. Never throws: a plan that did not run draws its own lines. */
+/**
+ * What one strip draws, for the open town. Never throws: a plan that did not run draws its own lines.
+ * A strip with no rows because no town can be shown never says "Nothing to work out": on a step with
+ * tabs the tab holder already says why (`tabHolderMarkup`), so the strip draws nothing; elsewhere,
+ * with no town tree at all, the strip says why.
+ */
 export function stripFor(source: StripSource, town: string | null, step: StripStep, blank: ReadonlySet<string>, maps: FormulaMaps): Strip {
   if (source.kind === 'missing') return { kind: 'lines', lines: [esc(source.message)] };
   if (source.kind === 'plan') return { kind: 'lines', lines: planLines(source.plan, step, maps) };
   const { result } = source;
-  if (step === 'result' && !result.townTrees.some((t) => t.town === town)) return { kind: 'lines', lines: [esc(source.noTown)] };
-  return { kind: 'rows', rows: stripRowsFor(result, town, step, blank, maps) };
+  const rows = stripRowsFor(result, town, step, blank, maps);
+  if (rows.length > 0) return { kind: 'rows', rows };
+  if (isTabStep(step) && !result.townTrees.some((t) => t.town === town)) return { kind: 'none' };
+  if (result.townTrees.length === 0) return { kind: 'lines', lines: [esc(source.noTown)] };
+  return { kind: 'rows', rows };
 }
 
 // ---------------------------------------------------------------------------
@@ -122,17 +130,35 @@ const NO_CLA = 'the common level of appraisal is not on file';
 const ENGINE_LEAD = /^not computable yet: /;
 
 /**
+ * Why a town cannot be shown, as a kind: `blend`, the engine made no tree for it
+ * (taxed by more than one district, `runCombiner`'s only such case); `no_cla`, its
+ * common level of appraisal is not on file. Null when it can be shown.
+ */
+export type TownWhy = 'blend' | 'no_cla' | null;
+
+/** A picker town with the kind of its reason, so the reasons can be grouped (`noTownText`). */
+export interface CombinerPickerTown extends PickerTown {
+  why: TownWhy;
+}
+
+/**
  * The picker's towns, in the result's order. A town the engine has no tree for
  * (taxed by more than one district) carries the engine's reason, in names; a
  * town with no common level of appraisal carries that reason.
  */
-export function pickerTowns(result: CombinerResult, data: CombinerData): PickerTown[] {
+export function pickerTowns(result: CombinerResult, data: CombinerData): CombinerPickerTown[] {
   const trees = new Set(result.townTrees.map((t) => t.town));
   return result.towns.map((row) => {
     let reason: string | null = null;
-    if (!trees.has(row.town)) reason = plainText((row.notComputable ?? 'not worked out').replace(ENGINE_LEAD, ''), data);
-    else if (row.cla === null) reason = NO_CLA;
-    return { slug: row.town, label: nameOf(row.town, data), cla: row.cla, reason };
+    let why: TownWhy = null;
+    if (!trees.has(row.town)) {
+      reason = plainText((row.notComputable ?? 'not worked out').replace(ENGINE_LEAD, ''), data);
+      why = 'blend';
+    } else if (row.cla === null) {
+      reason = NO_CLA;
+      why = 'no_cla';
+    }
+    return { slug: row.town, label: nameOf(row.town, data), cla: row.cla, reason, why };
   });
 }
 
@@ -146,14 +172,36 @@ export function carryTicks(ticks: ReadonlySet<string>, known: ReadonlySet<string
   return next.size > 0 ? next : setAll(towns, false);
 }
 
+const COUNT_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+const countWord = (n: number): string => COUNT_WORDS[n] ?? String(n);
+
+/** One short sentence for `n` towns that share a kind of reason. Names are left to the picker. */
+function reasonSentence(why: Exclude<TownWhy, null>, n: number): string {
+  const one = n === 1;
+  const towns = `${countWord(n)} ${one ? 'town' : 'towns'}`;
+  if (why === 'blend') {
+    return one
+      ? `${towns} is taxed by more than one district, so its rate cannot be shown as one number.`
+      : `${towns} are each taxed by more than one district, so their rates cannot be shown as one number.`;
+  }
+  return one
+    ? `${towns} has no common level of appraisal (how its listed values compare to sale prices), so its rate cannot be worked out.`
+    : `${towns} have no common level of appraisal (how their listed values compare to sale prices), so their rates cannot be worked out.`;
+}
+
 /**
- * When no town can be shown: one sentence with each town's reason. Null while
- * some town can be.
+ * When no town can be shown: why, one short sentence per kind of reason, with a
+ * count (the picker lists the towns and their districts). Null while some town can be.
  */
-export function noTownText(towns: readonly PickerTown[]): string | null {
+export function noTownText(towns: readonly CombinerPickerTown[]): string | null {
   if (towns.some((t) => t.reason === null)) return null;
-  if (towns.length === 0) return 'None of these towns can be shown yet: the districts list no towns.';
-  return `None of these towns can be shown yet: ${towns.map((t) => `${t.label}, ${t.reason}`).join('; ')}.`;
+  if (towns.length === 0) return 'The districts you picked list no towns.';
+  const kinds: ReadonlyArray<Exclude<TownWhy, null>> = ['blend', 'no_cla'];
+  return kinds
+    .map((why) => [why, towns.filter((t) => t.why === why).length] as const)
+    .filter(([, n]) => n > 0)
+    .map(([why, n]) => reasonSentence(why, n))
+    .join(' ');
 }
 
 /** The picker's body: "Select all" / "Select none", then one checkbox per town (its CLA, or why it can't be shown). */
@@ -225,3 +273,12 @@ export function tabsMarkup(step: TabStep, view: TabsView, panel: string): string
 
 /** The id of a step's i-th tab (the strip it shows is labelled by the open one). */
 export const tabId = (step: TabStep, index: number): string => `combiner-tab-${step}-${index}`;
+
+/**
+ * A tab holder's markup: the tabs; else, while no town can be shown, the reason
+ * (`noTownText`), said here once for the step; else nothing (the holder hides).
+ */
+export function tabHolderMarkup(step: TabStep, view: TabsView | null, noTown: string | null, panel: string): string {
+  if (view !== null) return tabsMarkup(step, view, panel);
+  return noTown === null ? '' : `<p class="field-help">${esc(noTown)}</p>`;
+}

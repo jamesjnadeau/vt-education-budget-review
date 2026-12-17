@@ -36,14 +36,17 @@ import {
   stripFor,
   stripRoots,
   stripRowsFor,
+  tabHolderMarkup,
   tabsMarkup,
   tabsView,
+  type CombinerPickerTown,
   type StripStep,
+  type TownWhy,
 } from './combiner-strips.ts';
 import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerPlan } from './combiner-view.ts';
 import type { FormulaRow } from './wizard/formula.ts';
 import { mathNoteMarkup } from './wizard/math-view.ts';
-import { initialTicks, setAll, type PickerTown } from './wizard/town-picker.ts';
+import { initialTicks, setAll } from './wizard/town-picker.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 /** The FY2026 parameter file: it has the Act 84 transition, so the Act 84 box is in the tree. */
@@ -328,14 +331,25 @@ describe('stripFor', () => {
     }
   });
 
-  it('a plan that ran with no town to show: the result strip says why, the spending strip keeps its town-free rows', () => {
-    const noTown = 'None of these towns can be shown yet: B: no.';
-    expect(stripFor({ kind: 'ran', result, noTown }, null, 'result', NOTHING_BLANK, COMBINER_MAPS)).toEqual({
-      kind: 'lines',
-      lines: ['None of these towns can be shown yet: B: no.'],
-    });
+  it('no town open: the result strip draws nothing (its tab holder says why), the spending strip keeps its town-free rows', () => {
+    const noTown = 'One town is <taxed>.';
+    expect(stripFor({ kind: 'ran', result, noTown }, null, 'result', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'none' });
     const spending = stripFor({ kind: 'ran', result, noTown }, null, 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
     expect(spending.kind).toBe('rows');
+    // Town trees exist, so the district-wide strips still have their rows.
+    expect(stripFor({ kind: 'ran', result, noTown }, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS).kind).toBe('rows');
+  });
+
+  it('no town tree at all: a strip with no rows says why instead of “Nothing to work out”', () => {
+    const allShared = run(SCENARIOS.twoDistrictPool!, { town_districts: { 'town/a': ['ud/a', 'ud/x'], 'town/b': ['ud/b', 'ud/x'] } });
+    expect(allShared.townTrees).toEqual([]);
+    const noTown = 'Two towns are each <taxed>.';
+    const source = { kind: 'ran', result: allShared, noTown } as const;
+    expect(stripFor(source, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'lines', lines: ['Two towns are each &lt;taxed&gt;.'] });
+    expect(stripFor(source, null, 'result', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'none' });
+    for (const step of ['students', 'extra_weight', 'sparse_small', 'spending_town'] as const) {
+      expect(stripFor(source, null, step, NOTHING_BLANK, COMBINER_MAPS).kind, step).toBe('rows');
+    }
   });
 
   it('a plan that did not run: the plan’s own lines on every strip, never rows', () => {
@@ -412,20 +426,30 @@ describe('pickerTowns', () => {
     expect(towns[0]?.reason).toBeNull();
     expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta)');
     expect(towns[2]?.reason).toBeNull();
+    expect(towns.map((t) => t.why)).toEqual([null, 'blend', null]);
   });
 
   it('a town with no common level of appraisal is listed with that reason and cannot be ticked', () => {
     const scenario: Scenario = { members: [A(), member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/nocla', null]])], opts: OPTIONS };
     const towns = pickerTowns(run(scenario), DATA);
-    expect(towns.map((t) => [t.slug, t.reason])).toEqual([
-      ['town/a', null],
-      ['town/nocla', 'the common level of appraisal is not on file'],
+    expect(towns.map((t) => [t.slug, t.reason, t.why])).toEqual([
+      ['town/a', null, null],
+      ['town/nocla', 'the common level of appraisal is not on file', 'no_cla'],
     ]);
     expect([...initialTicks(towns)]).toEqual(['town/a']);
   });
 });
 
-const town = (slug: string, reason: string | null = null): PickerTown => ({ slug, label: slug.replace('town/', 'T-'), cla: reason === null ? 1 : null, reason });
+/** A picker town; a town with a reason is a multi-district town unless `why` says otherwise. */
+const town = (slug: string, reason: string | null = null, why: TownWhy = reason === null ? null : 'blend'): CombinerPickerTown => ({
+  slug,
+  label: slug.replace('town/', 'T-'),
+  cla: reason === null ? 1 : null,
+  reason,
+  why,
+});
+const NO_CLA_REASON = 'the common level of appraisal is not on file';
+const words = (text: string): number => text.split(/\s+/).filter(Boolean).length;
 
 describe('carryTicks', () => {
   const towns = [town('town/a'), town('town/b'), town('town/two', 'two districts'), town('town/c')];
@@ -496,6 +520,13 @@ describe('tabsView and tabsMarkup', () => {
     const strips: readonly StripStep[] = STRIP_STEPS;
     expect(strips).toEqual(['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure', 'result']);
   });
+
+  it('tabHolderMarkup: the tabs; else the no-town reason once, escaped; else nothing', () => {
+    const view = tabsView(towns, new Set(['town/a', 'town/b']), 'town/b')!;
+    expect(tabHolderMarkup('result', view, null, 'combiner-math-result')).toBe(tabsMarkup('result', view, 'combiner-math-result'));
+    expect(tabHolderMarkup('result', null, 'One town is <taxed>.', 'combiner-math-result')).toBe('<p class="field-help">One town is &lt;taxed&gt;.</p>');
+    expect(tabHolderMarkup('result', null, null, 'combiner-math-result')).toBe('');
+  });
 });
 
 describe('pickerMarkup and noTownText', () => {
@@ -517,12 +548,32 @@ describe('pickerMarkup and noTownText', () => {
     expect([...setAll(towns, false)]).toEqual(['town/a']);
   });
 
-  it('no town can be shown: one sentence with each town’s reason; null while one can', () => {
-    expect(noTownText([town('town/two', 'rate blends more than one district (X, Y)'), town('town/n', 'the common level of appraisal is not on file')])).toBe(
-      'None of these towns can be shown yet: T-two, rate blends more than one district (X, Y); T-n, the common level of appraisal is not on file.',
+  it('no town can be shown: one short sentence per kind of reason, with a count and no names; null while one can', () => {
+    const mix = [
+      town('town/b1', 'rate blends more than one district (X, Y)'),
+      town('town/n1', NO_CLA_REASON, 'no_cla'),
+      town('town/b2', 'rate blends more than one district (X, Z)'),
+      town('town/b3', 'rate blends more than one district (Y, Z, W)'),
+    ];
+    expect(noTownText(mix)).toBe(
+      'Three towns are each taxed by more than one district, so their rates cannot be shown as one number. ' +
+        'One town has no common level of appraisal (how its listed values compare to sale prices), so its rate cannot be worked out.',
     );
+    expect(noTownText([town('town/b1', 'rate blends more than one district (X, Y)')])).toBe(
+      'One town is taxed by more than one district, so its rate cannot be shown as one number.',
+    );
+    const noCla = ['a', 'b'].map((t) => town(`town/${t}`, NO_CLA_REASON, 'no_cla'));
+    expect(noTownText(noCla)).toBe(
+      'Two towns have no common level of appraisal (how their listed values compare to sale prices), so their rates cannot be worked out.',
+    );
+    const many = Array.from({ length: 13 }, (_, i) => town(`town/m${i}`, 'rate blends more than one district (X, Y)'));
+    expect(noTownText(many)).toMatch(/^13 towns are each taxed/);
     expect(noTownText(towns)).toBeNull();
-    expect(noTownText([])).toBe('None of these towns can be shown yet: the districts list no towns.');
+    expect(noTownText([])).toBe('The districts you picked list no towns.');
+    for (const text of [noTownText(mix), noTownText(noCla)]) {
+      for (const sentence of (text ?? '').split(/(?<=\.) /)) expect(words(sentence), sentence).toBeLessThanOrEqual(25);
+      expect(text).not.toMatch(/X|Y|Z|T-/);
+    }
   });
 });
 
@@ -532,15 +583,15 @@ describe('pickerMarkup and noTownText', () => {
 
 const COMBINER_JSON = join(HERE, '..', 'generated', 'combiner.json');
 
-describe.skipIf(!existsSync(COMBINER_JSON))('group 17 on the real files', () => {
+describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on the real files', () => {
   const REAL = JSON.parse(readFileSync(COMBINER_JSON, 'utf8')) as CombinerData;
   const group = REAL.groupings.find((g) => g.number === 17)!;
   const avg = PARAMETERS.inputs.get('statewide_average_per_pupil')?.value ?? null;
 
-  function result17(statePlaced: string): CombinerResult {
+  function result17(statePlaced: string, districts: readonly string[] = group.members): CombinerResult {
     const state: CombinerShareState = {
       year: 2026,
-      districts: [...group.members],
+      districts: [...districts],
       factor: '1',
       act84: '0',
       density: '80',
@@ -582,6 +633,46 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 on the real files', () => 
     const billed = stripRowsFor(result, open, 'result', new Set(['combiner-state-placed']), COMBINER_MAPS)[0];
     expect(billed?.resultValue).toBeNull();
     expect(billed?.needs).toBe('State-placed students is blank');
+  });
+
+  describe('Windham Northeast: no town can be shown', () => {
+    const result = result17('5', REAL.sus['su/windham-northeast']!.districts);
+    const towns = pickerTowns(result, REAL);
+    const noTown = noTownText(towns);
+    const source = { kind: 'ran', result, noTown: noTown ?? '' } as const;
+
+    it('every town is taxed by more than one district, so there is no town tree', () => {
+      expect(towns.map((t) => [t.label, t.why])).toEqual([
+        ['Westminster', 'blend'],
+        ['Athens', 'blend'],
+        ['Grafton', 'blend'],
+        ['Rockingham', 'blend'],
+      ]);
+      expect(result.townTrees).toEqual([]);
+    });
+
+    it('says why in one short sentence: a count, the reason once, no district names', () => {
+      expect(noTown).toBe('Four towns are each taxed by more than one district, so their rates cannot be shown as one number.');
+      expect(words(noTown!)).toBeLessThanOrEqual(40);
+      expect(noTown).not.toMatch(/Bellows|Westminster|Athens|Grafton|Rockingham/);
+      expect(noTown!.match(/more than one district/g)).toHaveLength(1);
+    });
+
+    it('each step says it once (tab holder or strip), and no strip says “Nothing to work out”', () => {
+      const view = tabsView(towns, carryTicks(new Set(), new Set(), towns), null);
+      expect(view).toBeNull();
+      const escaped = noTown!; // plain text: nothing to escape
+      for (const step of STRIP_STEPS) {
+        const strip = stripFor(source, null, step, NOTHING_BLANK, COMBINER_MAPS);
+        expect(strip.kind === 'rows' && strip.rows.length === 0, `${step} would say "Nothing to work out"`).toBe(false);
+        const holder = (TAB_STEPS as readonly string[]).includes(step) ? tabHolderMarkup(step as 'spending_town' | 'result', view, noTown, 'x') : '';
+        const said = (strip.kind === 'lines' ? strip.lines.join(' ') : '') + holder;
+        const times = said.split(escaped).length - 1;
+        // The membership and spending strips keep their rows; the rest say why exactly once.
+        expect(times, step).toBe(['students', 'extra_weight', 'sparse_small'].includes(step) ? 0 : 1);
+      }
+      expect(stripFor(source, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'lines', lines: [noTown] });
+    });
   });
 });
 

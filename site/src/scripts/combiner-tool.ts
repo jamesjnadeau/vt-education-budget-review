@@ -84,8 +84,9 @@ import {
   pickerTowns,
   stripFor,
   tabId,
-  tabsMarkup,
+  tabHolderMarkup,
   tabsView,
+  type CombinerPickerTown,
   type StripSource,
   type TabStep,
 } from './combiner-strips.ts';
@@ -120,9 +121,9 @@ import {
 } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
-import { esc, lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
+import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
-import { activeTown, setAll, toggleTick, type PickerTown } from './wizard/town-picker.ts';
+import { activeTown, setAll, toggleTick } from './wizard/town-picker.ts';
 
 /** The form's text fields, by share-state key and DOM id. */
 const TEXT_INPUTS = [
@@ -662,7 +663,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
 
   let source: StripSource = { kind: 'missing', message: '' };
   /** The towns of the last result (none while the plan does not run), the ticked ones, and the open tab's town. */
-  let towns: PickerTown[] = [];
+  let towns: CombinerPickerTown[] = [];
   let ticks = new Set<string>();
   /** Every town listed by the last result that ran: a town new to the list starts ticked (carryTicks). */
   let known = new Set<string>();
@@ -720,7 +721,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       if (!isStripStep(step)) continue;
       const strip = stripFor(source, openTown, step, blank, maps);
       if (strip.kind === 'rows') renderMath(holder, strip.rows, goToStep, focusBox, COMBINER_STEP_SET, maps);
-      else renderMathNote(holder, strip.lines, focusBox);
+      else if (strip.kind === 'lines') renderMathNote(holder, strip.lines, focusBox);
+      else holder.replaceChildren(); // empty: the box hides (.wizard-math:empty)
     }
     drawTabs();
     if (picker) {
@@ -736,8 +738,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       const step = holder.dataset.tabs;
       if (!isTabStep(step)) continue;
       const isList = view !== null && view.style === 'tabs';
-      holder.innerHTML = view !== null ? tabsMarkup(step, view, panelId(step)) : none !== null ? `<p class="field-help">${esc(none)}</p>` : '';
-      holder.hidden = view === null && none === null;
+      holder.innerHTML = tabHolderMarkup(step, view, none, panelId(step));
+      holder.hidden = holder.innerHTML === '';
       if (isList) {
         holder.setAttribute('role', 'tablist');
         holder.setAttribute('aria-label', 'Town to show');
