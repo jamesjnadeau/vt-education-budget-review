@@ -87,8 +87,12 @@ The plan the next skill writes has these two phases, each cut into tasks that ca
 
 ## Constraints
 
-- The island finds boxes by id (`getElementById`), so the step panels keep every existing id. 30
-  `combiner-*` ids exist in the page today (counted from `index.astro`).
+- The island finds boxes by id (`getElementById`). The 30 `combiner-*` ids in `index.astro` (counted)
+  stay, except the group-making ones that the new steps replace: `combiner-grouping`,
+  `combiner-grouping-status`, `combiner-picked`, `combiner-picked-heading`, `combiner-picker`.
+  Their handlers (and the form's `update()` skip rule for `#combiner-picker` and the grouping select)
+  are rewritten for the new picker. The search box sits outside the `<form>` so typing in it does
+  not recompute the result on every keystroke.
 - Tests run in a node environment with no DOM: logic that needs tests lives in pure modules.
 - Generated JSON is imported only in `.astro` frontmatter and handed to the island on window globals
   (see the note in `model-tool.ts`).
@@ -144,9 +148,12 @@ the tags and the "Go to step N" links carry over. Nine steps:
 
 Calls I made (the owner can change them):
 - The year picker sits on Start (a "which data" choice, as on `/model/`).
-- Box-to-step follows `/model/` exactly (state-placed with the students, density with small
-  schools, statewide average and Act 84 together), because the formula view groups rows by the
-  engine's step tag, and a box on a different step would make its formula's chip link elsewhere.
+- Box-to-step follows `/model/`'s mapping where the boxes match (state-placed with the students,
+  density with small schools, statewide average and Act 84 together), because the formula view groups
+  rows by the engine's step tag, and a box on a different step would make its formula's chip link
+  elsewhere. Differences: `combiner-factor` has no `/model/` counterpart (it takes the spending
+  step), `combiner-adm-scale` is a paragraph, not a box, and the combiner has no capital-reserve or
+  bond boxes.
   Where a formula row names a box on another step it gets a "Go to step N" link, as on `/model/`.
 - The long "Read this before you use the numbers" notice is split. The part about unpublished
   figures becomes a short fold, "Why are some boxes blank?", shown on steps 3, 4 and 5 (a persona
@@ -181,9 +188,15 @@ Calls I made (the owner can change them):
 
 ### Formula strips (steps 3 to 8)
 
-- Each strip shows rows from `stepRows` for the step's tag, drawn from the **pooled** tree
-  (`result.pooled`, `result.towns[i].pooled`). The strip's input chips lead to the box (the page
-  passes its own box maps: the combiner's ids, not `/model/`'s).
+- Each strip shows rows from `stepRows` for the step's tag. `stepRows` needs the engine context
+  (`tagOf`) and root nodes. `runCombiner` keeps its context private and returns `result.pooled` as
+  `{membership, spending, perPupil, reasons}` (no rate node), and a town's `pooled` is `null` when
+  its rate is blank or the town has more than one district. So `runCombiner` gains two **additive**
+  fields (no existing value, id, label or status changes; a parity test proves it): `ctx`, and each
+  town's rate result even when its value is blank, so a strip can say "Needs …". Roots: the pooled
+  membership totals, the pooled per-pupil node, and each town's rate nodes. The strip's input chips
+  lead to the box through the page's own box and name maps (the combiner's ids, not `/model/`'s).
+  (Found by the builder check, which read `combine.ts:117-129, 165, 337-345, 392`.)
 - **Sums over members.** The pooled student counts are added up in code before the engine sees them
   (`combineMembership` in `membership.ts` sums the members' counts as plain numbers, then calls
   `computeWeightedMembership`), so the Students strip starts from the pooled counts as input chips
@@ -267,11 +280,12 @@ ticked) and a **per-town view** (the rate table and the strips' tabs). Pure stat
 - Opening step on load: a valid `#step-N` wins. A link carrying only the year opens at Start. A
   link carrying any other field opens at Result, the same rule as `openingStep` on `/model/`. A link
   that names unknown districts keeps its notes (step 3).
-- `state.ts` imports `COMPARE_BOXES` and `decodeScenario` from `/model/`'s modules; it is made to
-  take the box list and the decoder from the page, so the shell has no `/model/`-only imports. The
-  `/model/` pages pass what they pass today.
+- `state.ts`, `page-steps.ts`, `steps.ts` and `math-view.ts` still import `/model/` modules (the box
+  list, the decoder, the closed step list, `model-tool.ts`). Each is made to take what it needs from
+  the page; see "Code changes the builder check found". The `/model/` pages pass what they pass today.
 - The share link (`combiner-share.ts`) gains two fields for the new step's typed boxes (statewide
-  rate, yield); FY2025 spending is computed, so it is not linked. Unknown params stay ignored.
+  rate, yield), and FY2025 spending only when the visitor changed it from the computed sum. Unknown
+  params stay ignored.
 - "Has blanks" marks follow `required` per step. A box counts only where it takes part in the math.
 - Print: every step prints one after another, as on `/model/`.
 - Analytics: existing events keep their names; the builder adds a `page` property only if `/model/`'s
@@ -293,13 +307,75 @@ ticked) and a **per-town view** (the rate table and the strips' tabs). Pure stat
 - With the tags added, every `runCombiner` value, label and status equals what it was before, for the
   same inputs (compare by test), and each formula row's result equals its node's value.
 
+## Code changes the builder check found (my calls, each checked against the files)
+
+Settled without the owner. Each is additive or off by default, so `/model/` behaves as before.
+
+- **Foundation parameters and FY2025 spending must reach `/combiner/`.** `buildFoundation` reads
+  `foundation_formula.*` through the context, so the foundation set is merged into the parameters
+  before `runCombiner`, as `foundationFor` does in `model-tool.ts` (~1011–1015). A parity test shows
+  FY2026 outputs are identical with and without the merge. FY2025 spending lives in
+  `resolved-adm.json` (`spending[entity]['2025']`), not in `combiner.json` (one spending year). The
+  page gets only the FY2025 slice for its 131 slugs, plus a trimmed price series.
+- **The shell gets an optional `canLeave(i)`** (off by default). The step bar, `#step-N` and share
+  links can all jump past step 2, and `Next` is disabled only on the last step today. Steps 3 to 9
+  show "Go back to step 2" when the group has fewer than two districts that can be combined.
+- **Step ids.** `StepDef.id` is `StepKey | 'start'` today and `StepSet` is a closed union built from
+  `WIZARD_STEPS`. The id type widens to `string`, and a page passes its own list (as
+  `/model/foundation/` does). Step 3 takes the id `students` (otherwise `numberOf()` returns 0 and
+  the "Go to step N" links vanish); step 2 has no engine key.
+- **A page of its own, not `ModelWizardPage.astro`.** That component throws if a step is missing and
+  loads `/model/`-only data. The combiner gets `CombinerWizardPage.astro`, sharing the panel and
+  card partials. `STATUS_CLASS` and `STATUS_LABEL` move to a small shared module so `math-view.ts`
+  no longer imports `model-tool.ts` (which would pull it into the combiner bundle).
+- **Blank boxes and blockers.** A blank factor, Act 84 or average makes the plan `input` kind, so
+  `runCombiner` does not run, and its items are plain strings. The plan returns `{box, text}` items
+  so Result can link each one to its step. Those steps show the plan's line in place of a strip row.
+  (The shell's Next still never blocks, apart from `canLeave` above; Result shows the message.)
+- **Tag keys.** The tag test requires one key per label, so member spending gets keys like
+  `spend.member.<slug>` and town CLA labels likewise. The pooled spending factor gets a key through
+  `BOX_FOR_KEY` (the `Slot` union is closed). `blockBlankSmallSchools` builds replacement totals;
+  they get their own keys so `stepRows` doesn't list a row twice. The coverage test runs per town root.
+- **Member terms in a strip.** `Term` input has no "source" field; one is added ("combined from …").
+  The fold ("sum of 3 districts") is new view code. Members show plain names, not slugs. The pooled
+  count chips point at the combiner's boxes through the page's own map; where every member published
+  a count the entered box is ignored by the engine (`combine.ts:190–193`), so no chip leads there.
+- **Step 9 wording.** The card's lines say "today's rate" (`compare.rate_gap`, `compare.difference`,
+  "Change from today's rate", `todayText`). `cardModel` takes an optional labels and box-list
+  override. `/model/`'s defaults are unchanged; the combiner's say "if combined, today's rules".
+  The card's "needs" lines name `/model/`'s boxes and "the Students step"; the combiner passes its own.
+- **Towns with no computed rate.** 44 towns are served by more than one district (counted); 10 of
+  them touch a district that can be combined. The engine does not compute them. They are listed in
+  the Result table with the engine's reason and in the picker, unticked, with that reason; no strip
+  or step 9 row is built for them.
+- **FY2025 spending box and the share link.** The box is linked only when the visitor changed it
+  from the computed sum, and the link note names it.
+- **Opening step (phase 1).** `state.ts` also hard-codes `parameter-mode` and the ids `compare` and
+  `result`; the page passes those too. "Fields the link carries" are read from the raw params
+  (`y`, `d`, `factor`, …), since `decodeCombiner` always returns defaults. A link with only the two
+  step-9 fields opens at step 9. A link that opens at Result also shows its link notes above Result.
+- **Analytics.** `model-tool.ts` already sends `page` from `data-page`; the combiner page adds
+  `data-page="combiner"` and the same property.
+
 ## What is left to the builder
 
-Exact copy (5th-grade, glossed); CSS; the combiner's box and name maps for the formula view; the pure modules (group order, picker filter, left-out
-summary, opening step) with tests; moving ids into panels without changing handlers; the
-two extra share fields; the per-town loop for step 9 and its cost; which `required` boxes mark
-"has blanks" per step.
+Exact copy (5th-grade, glossed); CSS; the combiner's box and name maps for the formula view; the
+pure modules (group order, picker filter, left-out summary, opening step, town picker state) with
+tests; moving the other ids into panels; which `required` boxes mark "has blanks" per step; the
+per-town loop's cost.
 
 ## Open for the owner
 
-None at the moment beyond the calls listed above. (The builder check may add some.)
+These two change what gets built. My recommended default is marked.
+
+1. **What does Result run on when a group has districts that can't be combined?** Today the page
+   refuses to run if any picked district is blocked ("Take them out to see the rest"). Step 3's
+   "left out" list assumes the rest runs. A pooled rate for 3 of Group 2's 8 districts is a
+   different district from the State's group, so it must not look like the group's rate.
+   *Default:* run on the ready districts only, and say so on Result and on step 9 in the same
+   sentence ("These rates are for the 3 districts that can be combined, not all 8 in Group 2"). The
+   share link keeps all the picked districts, so an old link opens with the same picks.
+2. **The sign-off sentence on the page.** The page says "A person has not yet signed off on that
+   check" about the FY2026 numbers. `fy2026.yaml` has 27 entries `verified: true`, 0 false, and 26
+   carry `verified_by: James Nadeau` (counted by script). *Default:* leave the sentence alone in
+   this work and list it for you, since it is a public statement about a sign-off. It may be stale.
