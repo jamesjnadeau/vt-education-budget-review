@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/winooski
+fiscal_year: 2023
+artifacts:
+  - file: Annual-Report-FY23.Final_.pdf
+    source_url: https://www.wsdvt.org/wp-content/uploads/2022/02/Annual-Report-FY23.Final_.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 4f6b62216915fc15d925fb9fa0e55f474ba0309d86909b3290aaf7c4cd8116ee
+    bytes: 3847210
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: annual_report
+    publisher: Winooski School District
+    title: 123rd Annual Report (FY21 financial reports, FY22 budget presentation, FY23 budget)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "32-page annual report published January 2022 for the March 2022 vote on the FY23 budget. Same series as the 127th report already filed under fy2027. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 (full). Re-fetched and re-hashed on 2026-12-16; the hash matches."

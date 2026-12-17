@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/colchester
+fiscal_year: 2023
+artifacts:
+  - file: FY23_Revenue.pdf
+    source_url: https://www.csdvt.org/district/schoolboard/budget/FY23/Budget%20Book/2Revenue/FY23_Revenue.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 9b35455563ec5647d7ab39ea239bfc858f06fab1ce6b41d7f04c954090081836
+    bytes: 63818
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: budget_book
+    publisher: Colchester School District
+    title: "FY'23 Baseline Budget Draft: Budgeted Revenue (Budget Book chapter 2)"
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "One page, the revenue chapter only, of the FY23 Budget Book (FY2021 to FY2023 budget columns). PDF metadata says 'FY'23 BASELINE BUDGET DRAFT 011322', so it is the January 13, 2022 draft, not necessarily the figure voters saw. The expenditure chapters are not in this file; other chapters sit in sibling folders under https://www.csdvt.org/district/schoolboard/budget/FY23/Budget%20Book/ and have not been fetched. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 9b35455563ec. Re-fetched and re-hashed on 2026-12-16; the hash matches."

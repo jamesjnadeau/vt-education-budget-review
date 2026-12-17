@@ -750,7 +750,7 @@ function renderStudentSummary(membership: MembershipResult, container: HTMLEleme
     for (const row of section.rows) {
       dl.append(el('dt', undefined, row.label));
       const dd = el('dd');
-      dd.append(document.createTextNode(formatValue(row.node.value, row.node.unit) + ' '));
+      dd.append(el('span', 'fact-value', formatValue(row.node.value, row.node.unit)), ' ');
       dd.append(el('span', `tag ${statusClass(row.node)}`, statusLabel(row.node)));
       const factBand = formatRange(row.node.range, row.node.unit);
       if (factBand) dd.append(el('span', 'fact-range', ` (range ${factBand})`));

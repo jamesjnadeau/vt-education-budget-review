@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/windham-southeast
+fiscal_year: 2023
+artifacts:
+  - file: wsesu_fy23_budget_highlights_cc_bd.pdf
+    source_url: https://wsesu.org/wp-content/uploads/2022/10/wsesu_fy23_budget_highlights_cc_bd.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: baca9064096bcacb700cfc1b49f99f5be2b6bbf0174977d16bf171c1a7d5eed3
+    bytes: 72043
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: board_presentation
+    publisher: Windham Southeast Supervisory Union
+    title: WSESU FY23 Proposed Budget Highlights
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "One page, FY23 proposed budget for the four service areas ($30,979,835, +10.9% over FY22). PDF created December 22, 2021 from 'WSESU Budget FY23 PRIME jn 12.20.21.xlsx'. A proposal, not the adopted budget. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix baca9064096b. Re-fetched and re-hashed on 2026-12-16; the hash matches."

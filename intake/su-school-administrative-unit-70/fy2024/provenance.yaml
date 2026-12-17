@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/school-administrative-unit-70
+fiscal_year: 2024
+artifacts:
+  - file: FY24-SAU70FirstDraftLineItems101822V2.pdf
+    source_url: https://resources.finalsite.net/images/v1672773567/hanovernorwichschoolsorg/w0bzg6zcpae61sbv8pnx/FY24-SAU70FirstDraftLineItems101822V2.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 7e73f4135eac44ad419e7e2b1264041d927a63870e2f68600f1ac131fb41643a
+    bytes: 424093
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: spreadsheet
+    publisher: "School Administrative Unit #70 (Hanover, Norwich, Dresden)"
+    title: FY24 SAU 70 First Draft Line Items (10/18/22)
+    published_date: null
+    document_page: null
+    supersedes: null
+    note: "Three-page spreadsheet print: SAU 70 revenues and expenses with 2021-22 and 2022-23 adopted and actual columns and the 2023-24 proposed budget. The file name marks it a FIRST DRAFT dated 10/18/22. SAU 70 assesses its member districts Dresden, Hanover and Norwich. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 7e73f4135eac. Re-fetched and re-hashed on 2026-12-16; the hash matches."

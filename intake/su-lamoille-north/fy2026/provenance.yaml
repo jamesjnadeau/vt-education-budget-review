@@ -1,0 +1,19 @@
+schema_version: "1.0"
+entity: su/lamoille-north
+fiscal_year: 2026
+artifacts:
+  - file: MUUSD-APreliminaryFY26Budget122724.pdf
+    source_url: https://resources.finalsite.net/images/v1735935861/lnsuorg/c2yvj4p8xwnead0o0bnq/MUUSD-APreliminaryFY26Budget122724.pdf
+    retrieved_date: 2026-12-16
+    retrieval_method: http-fetch
+    sha256: 3474dd1b8c22a79a3d81e0da04a9195133d5bb676936bb49715a98962d84fb85
+    bytes: 451947
+    media_type: application/pdf
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau; document located by @karlwaldman (issue #136)"
+    document_type: board_presentation
+    publisher: Lamoille North Supervisory Union (MUUSD-A)
+    title: MUUSD-A Preliminary FY26 Budget (December 27, 2024)
+    published_date: 2024-12-27
+    document_page: null
+    supersedes: null
+    note: "One page, FY25 vs FY26 revenues and expenditures for MUUSD-A (Lamoille North Unified Elementary Schools), dated December 27, 2024. This is a PRELIMINARY budget for one unified district in the supervisory union, not the adopted FY26 budget. Found by Karl Waldman (New England Town Watch) in issue #136, who published the same URL and a SHA-256 prefix 3474dd1b8c22. Re-fetched and re-hashed on 2026-12-16; the hash matches."
