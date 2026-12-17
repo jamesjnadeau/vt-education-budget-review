@@ -41,6 +41,7 @@ import {
   moreText,
   pooledText,
   readyCountText,
+  startReset,
   studentsNote,
   studentsText,
   suCantRunText,
@@ -300,7 +301,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       const choice = card.dataset.start;
       for (const c of cards) c.setAttribute('aria-pressed', String(c === card));
       for (const chooser of root.querySelectorAll<HTMLElement>('[data-chooser]')) chooser.hidden = chooser.dataset.chooser !== choice;
-      if (choice === 'own') setPicks([]);
+      const reset = startReset(choice);
+      if (reset) {
+        if (search) search.value = reset.search;
+        setPicks(reset.picks);
+      }
     });
   }
 

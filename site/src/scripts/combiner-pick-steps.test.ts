@@ -11,6 +11,7 @@ import {
   LIST_LIMIT,
   MEANING_TEXT,
   canLeaveDistricts,
+  cantRunText,
   checkSummary,
   countsLeftOut,
   districtNotes,
@@ -22,6 +23,7 @@ import {
   moreText,
   pooledText,
   readyCountText,
+  startReset,
   studentsNote,
   studentsText,
   suCantRunText,
@@ -182,10 +184,25 @@ describe('suCantRunText (a supervisory union row)', () => {
     expect(suCantRunText(row('Baker Supervisory Union'))).toBeNull();
   });
 
-  it('says why a union with none that can be combined cannot start a group', () => {
-    expect(suCantRunText(row('Cobb Supervisory Union'))).toBe(
-      'Needs two or more districts that can be combined. This union has none.',
-    );
+  it('says a union with none that can be combined has none, without the group rule of two', () => {
+    expect(suCantRunText(row('Cobb Supervisory Union'))).toBe('None of these districts can be combined yet.');
+  });
+
+  it('leaves the group sentence to groups', () => {
+    const group = { number: 1, name: 'One', total: 1, ready: 1, canRun: false, names: 'Delta Unified', memberSlugs: ['ud/d'] };
+    expect(cantRunText(group)).toBe('Needs two or more districts that can be combined. This group has one.');
+  });
+});
+
+describe('startReset (a Start card)', () => {
+  it('starts "I’ll pick them myself" with no picks and an empty district search', () => {
+    expect(startReset('own')).toEqual({ picks: [], search: '' });
+  });
+
+  it('leaves the picks and the search alone for the study-group and union cards (their "Use" buttons set them)', () => {
+    expect(startReset('group')).toBeNull();
+    expect(startReset('su')).toBeNull();
+    expect(startReset(undefined)).toBeNull();
   });
 });
 
@@ -250,6 +267,7 @@ describe('the Check step lines', () => {
 
   it('gives a district its rounded student count, or says it has none on file', () => {
     expect(studentsText(1200.4)).toBe('1,200 students');
+    expect(studentsText(1299.6)).toBe('1,300 students');
     expect(studentsText(1)).toBe('1 student');
     expect(studentsText(null)).toBe('no student count on file');
   });

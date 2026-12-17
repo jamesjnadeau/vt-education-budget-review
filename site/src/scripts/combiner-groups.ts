@@ -91,15 +91,11 @@ export function groupRows(data: CombinerData): GroupRow[] {
   );
 }
 
-/** "Needs two or more … This group has one.": why a group or union can't run. */
-function needsTwoText(ready: number, noun: 'group' | 'union'): string {
-  const has = ready === 0 ? 'none' : ready === 1 ? 'one' : String(ready);
-  return `Needs two or more districts that can be combined. This ${noun} has ${has}.`;
-}
-
 /** Why a study group can't run, in one sentence; null when it can. */
 export function cantRunText(row: GroupRow): string | null {
-  return row.canRun ? null : needsTwoText(row.ready, 'group');
+  if (row.canRun) return null;
+  const has = row.ready === 0 ? 'none' : row.ready === 1 ? 'one' : String(row.ready);
+  return `Needs two or more districts that can be combined. This group has ${has}.`;
 }
 
 /**
@@ -107,7 +103,16 @@ export function cantRunText(row: GroupRow): string | null {
  * districts can be combined. One is a fine start (step 2 asks for a second); null otherwise.
  */
 export function suCantRunText(row: SuRow): string | null {
-  return row.ready > 0 ? null : needsTwoText(row.ready, 'union');
+  return row.ready > 0 ? null : 'None of these districts can be combined yet.';
+}
+
+/**
+ * What a Start card resets. "I'll pick them myself" starts with no picks and an empty district
+ * search, so an earlier search does not leave step 2's list filtered. The study-group and union
+ * cards reset nothing: their "Use" buttons set the picks (and clear the search) when pressed.
+ */
+export function startReset(choice: string | undefined): { picks: string[]; search: string } | null {
+  return choice === 'own' ? { picks: [], search: '' } : null;
 }
 
 function matches(query: string, ...texts: string[]): boolean {
