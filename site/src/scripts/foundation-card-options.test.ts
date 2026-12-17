@@ -31,6 +31,7 @@ import {
 } from '@vt-budget/model';
 
 import {
+  DASH,
   MODEL_CARD_LABELS,
   RATE_UNIT_NOTE,
   cardModel,
@@ -269,5 +270,66 @@ describe('cardModel with options: the page’s own words and boxes', () => {
     for (const text of strings(model)) {
       expect(text).not.toMatch(/\byour\b|today’s rate|Students step/i);
     }
+  });
+});
+
+describe('cardModel: the State-placed box and the step that holds a blank box', () => {
+  const PAGE_MAPS: FormulaMaps = {
+    ...MODEL_MAPS,
+    boxLabel: { 'p-state': 'State-placed students', 'p-poverty': 'Students from lower-income homes', 'p-fy2025': 'FY2025 box' },
+  };
+  const page: CardOptions = {
+    boxNames: { 'state-placed': 'p-state', econ: 'p-poverty', 'fy2025-spending': 'p-fy2025' },
+    maps: PAGE_MAPS,
+  };
+
+  it('with no options, never checks the State-placed box: /model/’s lines are the same with it blank or not', () => {
+    for (const year of FOUNDATION_YEARS) {
+      for (const result of [build({ ltm: null }), build({ ltm: null, poverty: null }), build()]) {
+        const plain = cardModel(result, year, NOTHING_BLANK, { example: true });
+        expect(cardModel(result, year, new Set(['state-placed']), { example: true })).toEqual(plain);
+        expect(cardModel(result, year, new Set(['state-placed', 'p-state']), { example: true })).toEqual(plain);
+      }
+    }
+    expect(line(cardModel(build({ ltm: null }), 2034, new Set(['state-placed'])), 'payment').needs).toBe(
+      'We need your student counts. Fill in the boxes on the Students step.',
+    );
+  });
+
+  it('with boxNames, names a blank State-placed box under every line that rests on the student count', () => {
+    const model = cardModel(build({ ltm: null }), 2034, new Set(['p-state']), page);
+    const dashed = model.lines.filter((l) => l.text === DASH);
+    expect(dashed.map((l) => l.id).sort()).toEqual(['compare', 'extra_part', 'extra_spending', 'limit', 'payment']);
+    for (const l of dashed) expect(l.needs, l.id).toBe('State-placed students is blank');
+  });
+
+  it('names it after the other blank student boxes, in the card’s order', () => {
+    const model = cardModel(build({ ltm: null, poverty: null }), 2030, new Set(['p-state', 'p-poverty', 'p-fy2025']), page);
+    expect(line(model, 'payment').needs).toBe('FY2025 box, students from lower-income homes and State-placed students are blank');
+  });
+
+  it('adds the step that holds each blank box, when the page names its steps', () => {
+    const withSteps: CardOptions = { ...page, stepNames: { 'p-state': 'Check your group', 'p-poverty': 'Counting some students extra' } };
+    const one = cardModel(build({ ltm: null }), 2034, new Set(['p-state']), withSteps);
+    expect(line(one, 'payment').needs).toBe('State-placed students is blank. Fill it in on the “Check your group” step.');
+    const two = cardModel(build({ ltm: null, poverty: null }), 2034, new Set(['p-state', 'p-poverty']), withSteps);
+    expect(line(two, 'payment').needs).toBe(
+      'Students from lower-income homes and State-placed students are blank. ' +
+        'Fill them in on the “Counting some students extra” and “Check your group” steps.',
+    );
+    // A box with no step (one on the card's own step) gets no step sentence.
+    const own = cardModel(build({ fy2025: null }), 2030, new Set(['p-fy2025']), withSteps);
+    expect(line(own, 'payment').needs).toBe('FY2025 box is blank');
+    // Two boxes on one step: the step is named once.
+    const same: CardOptions = { ...page, stepNames: { 'p-state': 'Check your group', 'p-poverty': 'Check your group' } };
+    const both = cardModel(build({ ltm: null, poverty: null }), 2034, new Set(['p-state', 'p-poverty']), same);
+    expect(line(both, 'payment').needs).toBe(
+      'Students from lower-income homes and State-placed students are blank. Fill them in on the “Check your group” step.',
+    );
+  });
+
+  it('adds no step sentence with no stepNames, as /model/ has none', () => {
+    const model = cardModel(build({ poverty: null }), 2034, new Set(['econ']));
+    expect(line(model, 'payment').needs).toBe('Students in low-income homes is blank');
   });
 });

@@ -39,11 +39,15 @@ import {
   COMBINER_CARD_BOXES,
   COMBINER_CARD_LABELS,
   COMBINER_CARD_OPTIONS,
+  COMBINER_CARD_STEPS,
   combinerFy2025,
   foundationForTowns,
   foundationTownRows,
+  type CombinerFoundation,
 } from './combiner-foundation.ts';
-import { COMBINER_STEP_SET } from './combiner-steps.ts';
+import type { CombinerShareState } from './combiner-share.ts';
+import { COMBINER_STEP_SET, COMBINER_STEPS } from './combiner-steps.ts';
+import { planCombiner, type CombinerData } from './combiner-view.ts';
 import { DASH, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
@@ -418,6 +422,83 @@ describe('with the real, signed foundation file', () => {
       expect([row.combinedTodayText, row.combinedFoundationText, row.differenceText], row.town).toEqual([DASH, DASH, DASH]);
     }
   });
+
+  /** The real signed set with one key flipped to unverified and unsigned: a scratch copy, the loaded set is not touched. */
+  function unverified(key: string): ParameterSet {
+    const params = new Map(SIGNED_FOUNDATION.parameters);
+    const p = params.get(key)!;
+    params.set(key, { ...p, citation: { ...p.citation, verified: false, verified_by: null, verified_date: null } });
+    return { ...SIGNED_FOUNDATION, parameters: params };
+  }
+
+  /** Every parameter key under any year's roots of a build: the keys the card's numbers rest on. */
+  function keysRead(found: CombinerFoundation): Set<string> {
+    const keys = new Set<string>();
+    for (const { foundation } of found.towns) {
+      for (const year of FOUNDATION_YEARS) {
+        for (const root of foundation.rootsFor(year)) walk(root, (n) => n.parameters.forEach((p) => keys.add(p.key)));
+      }
+    }
+    return keys;
+  }
+
+  /**
+   * The foundation file's keys the engine does not read yet (the card leaves these figures out; see its
+   * omissions). Their status cannot reach the card, here or on /model/: the card's rule is "any node under any
+   * year's roots" (spec), so flipping one leaves the numbers as they are.
+   */
+  const UNREAD = [
+    'foundation_formula.categorical_base_amount',
+    'foundation_formula.weights.english_learner.level_1',
+    'foundation_formula.weights.english_learner.level_2_3',
+    'foundation_formula.weights.english_learner.level_4',
+    'foundation_formula.weights.english_learner.newcomer_slife',
+    'foundation_formula.weights.special_education.category_a',
+    'foundation_formula.weights.special_education.category_b',
+    'foundation_formula.weights.special_education.category_c',
+  ];
+
+  it('turns the card and every row to dashes, in every year, for each of the 13 keys it reads flipped to unverified', () => {
+    const signed = foundationForTowns(run(POOL(), mergeParameterSets(FY2026, SIGNED_FOUNDATION)), { boxes: BOXES, series: series() });
+    const read = keysRead(signed);
+    const keys = [...SIGNED_FOUNDATION.parameters.keys()];
+    expect(keys).toHaveLength(21);
+    expect(keys.filter((k) => !read.has(k))).toEqual(UNREAD);
+    expect(keys.filter((k) => read.has(k))).toHaveLength(13);
+    const before = JSON.stringify([...SIGNED_FOUNDATION.parameters.values()].map((p) => p.citation));
+    for (const key of keys) {
+      const result = run(POOL(), mergeParameterSets(FY2026, unverified(key)));
+      const found = foundationForTowns(result, { boxes: BOXES, series: series() });
+      expect(found.towns, key).toHaveLength(3);
+      for (const year of FOUNDATION_YEARS) {
+        const model = cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+        const rows = foundationTownRows(result, found, year);
+        if (!read.has(key)) {
+          // Not read: the card is the all-signed card, numbers and all.
+          expect(model, `${key} ${year}`).toEqual(cardModel(signed.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS));
+          continue;
+        }
+        expect(model.blocked, `${key} ${year}`).toBe('unverified');
+        for (const l of model.lines) expect(l.text, `${key} ${year} ${l.id}`).toBe(DASH);
+        for (const s of model.strip) expect([s.paymentText, s.rateText], `${key} ${year} strip ${s.year}`).toEqual([DASH, DASH]);
+        expect([model.todayText, model.foundationText, model.differenceText], `${key} ${year}`).toEqual([DASH, DASH, DASH]);
+        expect(rows, `${key} ${year}`).toHaveLength(3);
+        for (const row of rows) {
+          expect([row.combinedTodayText, row.combinedFoundationText, row.differenceText], `${key} ${year} ${row.town}`).toEqual([DASH, DASH, DASH]);
+        }
+      }
+    }
+    expect(JSON.stringify([...SIGNED_FOUNDATION.parameters.values()].map((p) => p.citation))).toBe(before);
+  });
+
+  it('gives no card, and does not throw, when any one of the 21 keys is missing from the merged set', () => {
+    for (const key of SIGNED_FOUNDATION.parameters.keys()) {
+      const params = new Map(SIGNED_FOUNDATION.parameters);
+      params.delete(key);
+      const result = run(POOL(), mergeParameterSets(FY2026, { ...SIGNED_FOUNDATION, parameters: params }));
+      expect(foundationForTowns(result, { boxes: BOXES, series: series() }), key).toEqual({ district: null, towns: [] });
+    }
+  });
 });
 
 // ---------------------------------------------------------------------------
@@ -499,12 +580,23 @@ describe('the combiner’s card options', () => {
       el: 'combiner-el',
       'el-prior': 'combiner-el',
       spending: 'combiner-factor',
+      'state-placed': 'combiner-state-placed',
     });
     const onPage = new Set([...COMBINER_STEP_SET.steps.flatMap((s) => s.boxes), 'combiner-fy2025', 'combiner-frate', 'combiner-fyield']);
     for (const box of Object.values(COMBINER_CARD_BOXES)) expect(onPage.has(box), box).toBe(true);
   });
 
-  it('names a blank pooled count by the combiner’s box, and never a /model/ box', () => {
+  it('names, for each box on an earlier step, that step’s title; the card’s own boxes have none', () => {
+    const expected: Record<string, string> = {};
+    for (const s of COMBINER_STEPS) for (const box of s.boxes) expected[box] = s.title;
+    expect(COMBINER_CARD_STEPS).toEqual(expected);
+    expect(COMBINER_CARD_STEPS['combiner-state-placed']).toBe('Check your group');
+    expect(COMBINER_CARD_STEPS['combiner-poverty']).toBe('Counting some students extra');
+    for (const box of ['combiner-fy2025', 'combiner-frate', 'combiner-fyield']) expect(COMBINER_CARD_STEPS[box], box).toBeUndefined();
+    expect(COMBINER_CARD_OPTIONS.stepNames).toBe(COMBINER_CARD_STEPS);
+  });
+
+  it('names a blank pooled count by the combiner’s box and its step, and never a /model/ box', () => {
     const members = [
       member('ud/a', district('ud/a', 1), 5_000_000, [['town/a', 0.8]]),
       member('ud/b', { ...district('ud/b', 2), poverty_185_fpl: null }, 11_000_000, [['town/b', 1.1]]),
@@ -513,10 +605,100 @@ describe('the combiner’s card options', () => {
     const f = foundationForTowns(blankPoverty, { boxes: BOXES, series: exampleDeflator() });
     const named = cardModel(f.district!, 2034, new Set(['combiner-poverty']), COMBINER_CARD_OPTIONS);
     expect(line(named, 'payment').text).toBe(DASH);
-    expect(line(named, 'payment').needs).toBe('Students from lower-income homes is blank');
+    expect(line(named, 'payment').needs).toBe(
+      'Students from lower-income homes is blank. Fill it in on the “Counting some students extra” step.',
+    );
     const modelIds = cardModel(f.district!, 2034, new Set(['econ', 'el', 'prek-1', 'spending', 'cla']), COMBINER_CARD_OPTIONS);
     for (const l of modelIds.lines) {
       expect(l.needs ?? '', l.id).not.toMatch(/low-income|learning English|Pre-K|Education spending|appraisal|lower-income/);
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Real data: group 17, where no member publishes a State-placed count
+// ---------------------------------------------------------------------------
+
+const GENERATED = join(HERE, '..', 'generated');
+const REAL_FILES = ['combiner.json', 'resolved-adm.json', 'deflator.json'].map((f) => join(GENERATED, f));
+
+describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('group 17 on the real files: the State-placed box', () => {
+  const read = <T,>(file: string): T => JSON.parse(readFileSync(join(GENERATED, file), 'utf8')) as T;
+  const DATA = read<CombinerData>('combiner.json');
+  const SPENDING = read<{ spending: Record<string, Record<string, PrefillSpending>> }>('resolved-adm.json').spending;
+  const SERIES = trimDeflator(read<DeflatorRecord>('deflator.json'), 2025);
+  const PARAMETERS = mergeParameterSets(FY2026, SIGNED_FOUNDATION);
+  const group = DATA.groupings.find((g) => g.number === 17)!;
+
+  /** The share state the page reads: the group's districts, the counts no member publishes typed in, State-placed as given. */
+  function state(statePlaced: string): CombinerShareState {
+    const avg = FY2026.inputs.get('statewide_average_per_pupil')?.value ?? null;
+    return {
+      year: 2026,
+      districts: [...group.members],
+      factor: '1',
+      act84: '0',
+      density: '80',
+      statePlaced,
+      poverty: '2000',
+      el: '150',
+      school: '',
+      enrollment: '',
+      schoolIn: '',
+      avg: avg === null ? '' : String(avg),
+      povertyEstimate: false,
+      elEstimate: false,
+    };
+  }
+
+  function step9(statePlaced: string) {
+    const plan = planCombiner(state(statePlaced), DATA);
+    if (plan.kind !== 'ready') throw new Error(`group 17 is not ready: ${plan.kind}`);
+    const result = runCombiner(PARAMETERS, plan.members, plan.options);
+    const fy2025 = combinerFy2025(plan.members.map((m) => m.entity), SPENDING);
+    const boxes: FoundationBoxValues = { fy2025Spending: fy2025?.value ?? null, statewideRate: 1, supplementalYield: 12_000 };
+    return { plan, result, fy2025, found: foundationForTowns(result, { boxes, series: SERIES }) };
+  }
+
+  it('is a group where no member publishes a State-placed count, and the FY2025 sum is whole', () => {
+    expect(group.members.length).toBeGreaterThan(1);
+    const { plan, fy2025 } = step9('');
+    expect(plan.members).toHaveLength(group.members.length);
+    for (const slug of group.members) expect(DATA.districts[slug]?.state_placed_fte ?? null, slug).toBeNull();
+    expect(fy2025).not.toBeNull();
+  });
+
+  it('with State-placed blank: every dashed line names the State-placed box and its step, in every year', () => {
+    const { result, found } = step9('');
+    expect(result.pooled.membership.longTermMembership.value).toBeNull();
+    expect(found.towns.length).toBeGreaterThan(0);
+    const blank = new Set(['combiner-state-placed']);
+    const needs = 'State-placed students is blank. Fill it in on the “Check your group” step.';
+    for (const year of FOUNDATION_YEARS) {
+      const model = cardModel(found.district!, year, blank, COMBINER_CARD_OPTIONS);
+      expect(model.blocked, `${year}`).toBe('none');
+      const dashed = model.lines.filter((l) => l.text === DASH);
+      expect(dashed.map((l) => l.id).sort(), `${year}`).toEqual(['compare', 'extra_part', 'extra_spending', 'limit', 'payment']);
+      for (const l of dashed) expect(l.needs, `${year} ${l.id}`).toBe(needs);
+      for (const row of foundationTownRows(result, found, year)) {
+        expect([row.combinedTodayText, row.combinedFoundationText, row.differenceText], `${year} ${row.town}`).toEqual([DASH, DASH, DASH]);
+      }
+    }
+  });
+
+  it('with State-placed typed: numbers in every line and every town row, in every year', () => {
+    const { result, found } = step9('10');
+    expect(result.pooled.membership.longTermMembership.value).not.toBeNull();
+    expect(found.towns.length).toBeGreaterThan(0);
+    for (const year of FOUNDATION_YEARS) {
+      const model = cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+      for (const l of model.lines) {
+        expect(l.text, `${year} ${l.id}`).not.toBe(DASH);
+        expect(l.needs, `${year} ${l.id}`).toBeNull();
+      }
+      for (const row of foundationTownRows(result, found, year)) {
+        expect([row.combinedTodayText, row.combinedFoundationText, row.differenceText], `${year} ${row.town}`).not.toContain(DASH);
+      }
     }
   });
 });

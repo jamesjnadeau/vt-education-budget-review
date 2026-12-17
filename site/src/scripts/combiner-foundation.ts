@@ -27,7 +27,7 @@ import {
 } from '@vt-budget/model';
 
 import type { PrefillSpending } from './adm-prefill.ts';
-import { COMBINER_MAPS, COMBINER_STEP_SET } from './combiner-steps.ts';
+import { COMBINER_MAPS, COMBINER_STEPS, COMBINER_STEP_SET } from './combiner-steps.ts';
 import { cardModel, type CardLabels, type CardOptions } from './foundation-card.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
 
@@ -63,13 +63,24 @@ export const COMBINER_CARD_BOXES: Readonly<Record<string, string>> = {
   el: 'combiner-el',
   'el-prior': 'combiner-el',
   spending: 'combiner-factor',
+  'state-placed': 'combiner-state-placed',
 };
+
+/**
+ * The title of the step that holds each of the combiner's boxes, so a "needs"
+ * line says where to fill a blank box in. The card's own three boxes (step 9)
+ * are on no earlier step and have no entry.
+ */
+export const COMBINER_CARD_STEPS: Readonly<Record<string, string>> = Object.fromEntries(
+  COMBINER_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.title] as const)),
+);
 
 /** What the combiner passes `cardModel` (add `example` in example mode). */
 export const COMBINER_CARD_OPTIONS: CardOptions = {
   labels: COMBINER_CARD_LABELS,
   boxNames: COMBINER_CARD_BOXES,
   maps: COMBINER_MAPS,
+  stepNames: COMBINER_CARD_STEPS,
 };
 
 /**

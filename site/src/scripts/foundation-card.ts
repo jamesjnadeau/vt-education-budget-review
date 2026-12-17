@@ -125,6 +125,12 @@ export interface CardOptions {
   boxNames?: Readonly<Record<string, string>>;
   /** The page's maps, for the boxes' plain names in a "needs" line. Left out: /model/'s. */
   maps?: FormulaMaps;
+  /**
+   * The title of the step that holds each of the page's boxes. Given, a "needs"
+   * line that names blank boxes also says which step to fill them in on. Left
+   * out (/model/), the line only names the boxes.
+   */
+  stepNames?: Readonly<Record<string, string>>;
 }
 
 export const DASH = '—';
@@ -188,6 +194,19 @@ const MATH_NOTE_NO_SERIES = 'The math shows up here once the price series is bac
 const STUDENT_COUNT_BOXES: readonly string[] = ['prek-1', 'prek-2', 'econ', 'econ-prior', 'el', 'el-prior'];
 /** The grade-count boxes that make up long-term membership, under the limit line. */
 const MEMBERSHIP_BOXES: readonly string[] = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
+/**
+ * The State-placed box, also part of long-term membership. Checked only when a
+ * page maps its own boxes (`boxNames`): /model/ has never named it, and its
+ * lines stay as they are.
+ */
+const STATE_PLACED_BOX = 'state-placed';
+
+/** "Fill it in on the “A” step." / "Fill them in on the “A” and “B” steps.": the steps that hold the blank boxes, each once. */
+function stepsSentence(steps: readonly string[], count: number): string {
+  const quoted = steps.map((s) => `“${s}”`);
+  const list = quoted.length === 1 ? quoted[0] : `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
+  return `Fill ${count === 1 ? 'it' : 'them'} in on the ${list} ${steps.length === 1 ? 'step' : 'steps'}.`;
+}
 
 /**
  * Plain words for the engine's own "why there is no number" texts. The engine's
@@ -311,14 +330,24 @@ export function cardModel(
   const needsFor = (node: CalcNode, candidates: readonly string[]): string | null => {
     if (closed || node.value !== null) return null;
     const hit = boxes(candidates).filter((id) => blank.has(id));
-    if (hit.length > 0) return blankBoxesLine(hit, undefined, options.maps);
+    if (hit.length > 0) {
+      const named = blankBoxesLine(hit, undefined, options.maps);
+      const { stepNames } = options;
+      if (stepNames === undefined) return named;
+      const steps = [...new Set(hit.map((id) => stepNames[id]).filter((s): s is string => s !== undefined))];
+      return steps.length === 0 ? named : `${named}. ${stepsSentence(steps, hit.length)}`;
+    }
     const yieldRule = node.blockers.find((b) => /yield above 0/i.test(b.detail));
     const detail = yieldRule?.detail ?? node.blockers[0]?.detail;
     return detail === undefined ? null : plainNeed(detail, words.studentsNeeds);
   };
   const phaseInBox = year === 2034 ? [] : ['fy2025-spending'];
+  /** The State-placed box, on a page that maps its boxes only (see `STATE_PLACED_BOX`). */
+  const statePlacedBox = options.boxNames === undefined ? [] : [STATE_PLACED_BOX];
   /** The boxes under the formula payment: the FY2025 box in the years of the move, then the student counts. */
-  const paymentBoxes = [...phaseInBox, ...STUDENT_COUNT_BOXES];
+  const paymentBoxes = [...phaseInBox, ...STUDENT_COUNT_BOXES, ...statePlacedBox];
+  /** The boxes under long-term membership, which the limit rests on. */
+  const membershipBoxes = [...MEMBERSHIP_BOXES, ...statePlacedBox];
   const line = (
     id: CardLine['id'],
     label: string,
@@ -352,7 +381,7 @@ export function cardModel(
       undefined,
       overCap ? OVER_CAP_NOTE : null,
     ),
-    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, MEMBERSHIP_BOXES)),
+    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, membershipBoxes)),
     line(
       'statewide_part',
       words.statewidePart,
