@@ -18,7 +18,8 @@ const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'componen
  * `</form>`. The "use suggestion" checkboxes have no id, so they drop out.
  */
 function formIds(): string[] {
-  const page = readFileSync(PAGE, 'utf8');
+  // The page with the compare card put back, so a card moved into the form would show here.
+  const page = modelPageText();
   const start = page.indexOf('<form id="scenario-form">');
   const end = page.indexOf('</form>', start);
   if (start < 0 || end < 0) throw new Error('no scenario form in the model page');

@@ -196,7 +196,7 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
     id: 'result',
     title: 'Result',
     bar: 'Result',
-    ask: "Each town's tax rate if the districts were combined, next to its rate today, and every number behind it.",
+    ask: "Each town's tax rate if the districts were combined, and every number behind it. Where the State has published enough, the rate today is beside it.",
   },
   {
     id: 'compare',

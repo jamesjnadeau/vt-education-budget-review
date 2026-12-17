@@ -169,6 +169,21 @@ describe('the combiner page source', () => {
     expect(tray.slice(0, tray.indexOf('</div>'))).toContain('Pick at least two districts that can be combined.');
   });
 
+  it('keeps the sign-off sentence word for word (a public statement; only its owner may change it), on Result', () => {
+    // The old page's sentence, as it stood before the wizard (spec, "Decided by the owner" 2).
+    const SIGN_OFF =
+      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person has not yet signed off on that check.";
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    expect(flat(src).split(SIGN_OFF)).toHaveLength(2);
+    expect(flat(panels(src).get('result') ?? '')).toContain(SIGN_OFF);
+  });
+
+  it('glosses the common level of appraisal where the Start step first names it', () => {
+    expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
+      "common level of appraisal (how close the town's listed property values are to what homes really sell for)",
+    );
+  });
+
   it('shows the "Why are some boxes blank?" fold on the three student steps only', () => {
     const byStep = panels(src);
     for (const [id, text] of byStep) {
@@ -179,6 +194,56 @@ describe('the combiner page source', () => {
     expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
   });
 });
+
+describe.skipIf(!existsSync(BUILT))('the built combiner page: legal terms', () => {
+  const html = existsSync(BUILT) ? readFileSync(BUILT, 'utf8') : '';
+
+  it('glosses each legal term in brackets at its first visible use (a fold that starts closed shows only its summary)', () => {
+    const text = visibleText(html).toLowerCase();
+    for (const term of ['supervisory union', 'average daily membership', 'common level of appraisal', 'state-placed', 'act 84']) {
+      const at = text.indexOf(term);
+      expect(at, term).toBeGreaterThanOrEqual(0);
+      // The gloss opens right after the term ("State-placed students (…").
+      expect(text.slice(at + term.length, at + term.length + 12), `${term}: ${text.slice(at - 60, at + 80)}`).toMatch(
+        /^(?: students)? \(/,
+      );
+    }
+  });
+});
+
+/**
+ * A built page's text as a reader sees it before opening anything, in reading order: inside `<main>`,
+ * without scripts, styles, comments and elements marked `hidden`; of a `<details>` without `open`,
+ * only its `<summary>`.
+ */
+function visibleText(page: string): string {
+  let body = page.slice(page.indexOf('<main'), page.lastIndexOf('</main>'));
+  body = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+  /** `text` with the element opening at `start` replaced by `keep` of its markup. */
+  const replaceElement = (text: string, start: number, tag: string, keep: (inner: string) => string): string => {
+    const re = new RegExp(`<${tag}\\b|</${tag}>`, 'g');
+    re.lastIndex = start;
+    let depth = 0;
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+      depth += m[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) return text.slice(0, start) + keep(text.slice(start, m.index + m[0].length)) + text.slice(m.index + m[0].length);
+    }
+    throw new Error(`no </${tag}> for the <${tag}> at ${start}`);
+  };
+  for (let m = /<(\w+)\b[^>]*\shidden(?=[\s>=])[^>]*>/.exec(body); m; m = /<(\w+)\b[^>]*\shidden(?=[\s>=])[^>]*>/.exec(body)) {
+    const tag = m[1] as string;
+    body = tag === 'input' ? body.slice(0, m.index) + body.slice(m.index + m[0].length) : replaceElement(body, m.index, tag, () => ' ');
+  }
+  for (let m = /<details\b(?![^>]*\sopen\b)[^>]*>/.exec(body); m; m = /<details\b(?![^>]*\sopen\b)[^>]*>/.exec(body)) {
+    body = replaceElement(body, m.index, 'details', (inner) => ` ${/<summary>([\s\S]*?)<\/summary>/.exec(inner)?.[1] ?? ''} `);
+  }
+  return body
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ');
+}
 
 describe('the step-9 card on the combiner page', () => {
   const compare = panels(src).get('compare') ?? '';

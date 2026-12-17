@@ -87,7 +87,7 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     id: 'result',
     title: 'Result',
     bar: 'Result',
-    ask: "Each town's tax rate if the districts were combined, next to its rate today, and every number behind it.",
+    ask: "Each town's tax rate if the districts were combined, and every number behind it. Where the State has published enough, the rate today is beside it.",
     boxes: [],
     required: [],
   },
