@@ -37,6 +37,7 @@ import {
   makeCombinerMaps,
 } from './combiner-steps.ts';
 import { stepRows } from './wizard/formula.ts';
+import { SHORT_NAME as MODEL_SHORT_NAME } from './wizard/steps.ts';
 
 // ---------------------------------------------------------------------------
 // The step list
@@ -111,13 +112,126 @@ describe('COMBINER_STEPS', () => {
   });
 
   it('glosses each legal term the first time an ask uses it', () => {
-    for (const term of ['supervisory union', 'average daily membership', 'common level of appraisal']) {
+    const terms = [
+      'supervisory union',
+      'average daily membership',
+      'common level of appraisal',
+      'State-placed students',
+      'Act 73',
+      'Act 170',
+      'Act 84',
+    ];
+    for (const term of terms) {
       const first = COMBINER_STEPS.find((s) => s.ask.includes(term));
       expect(first, `no ask uses "${term}"`).toBeDefined();
       const at = (first as { ask: string }).ask.indexOf(term);
       const after = (first as { ask: string }).ask.slice(at + term.length);
       expect(after.startsWith(' ('), `"${term}" in step ${first?.id} has no gloss: ...${after.slice(0, 30)}`).toBe(true);
     }
+  });
+});
+
+// The exact public text, written out by hand: a reworded title, ask, bar or box label is a decision, not an accident.
+const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask: string }> = [
+  {
+    id: 'start',
+    title: 'Start',
+    bar: 'Start',
+    ask:
+      'Pick how to build your group: a merger study group, a supervisory union (a set of school districts that share one main office), ' +
+      'or districts you pick yourself. Then pick the school year.',
+  },
+  {
+    id: 'districts',
+    title: 'Your districts',
+    bar: 'Districts',
+    ask: 'Search for districts and add the ones you want to look at together. You need two or more that can be combined.',
+  },
+  {
+    id: 'students',
+    title: 'Check your group',
+    bar: 'Your group',
+    ask:
+      'Here is the group you picked and how many students it has. A count is the average daily membership ' +
+      '(the average number of students in school each day). State-placed students ' +
+      '(the law counts them on their own, for the newest year only, not averaged over two years) have their own box. ' +
+      'If you know how many there are, add them.',
+  },
+  {
+    id: 'extra_weight',
+    title: 'Counting some students extra',
+    bar: 'Extra weight',
+    ask:
+      'The law counts some students extra. That extra is called weight. ' +
+      'Students from lower-income homes and students learning English each add weight. How many are in the whole group?',
+  },
+  {
+    id: 'sparse_small',
+    title: 'Sparse areas and a small school',
+    bar: 'Sparse areas',
+    ask:
+      'A district where few people live in each square mile can count extra students. ' +
+      'A very small school can add weight too. How many people live in each square mile? Is there a small school?',
+  },
+  {
+    id: 'spending_town',
+    title: 'Spending',
+    bar: 'Spending',
+    ask:
+      'How much would the new district spend? A factor of 1 means the same total as now. 0.95 means 5% less. ' +
+      "Each town's tax rate also depends on its common level of appraisal (how close its listed property values are to what the property would sell for).",
+  },
+  {
+    id: 'state_figure',
+    title: "The State's figure",
+    bar: 'State figure',
+    ask:
+      'Here the State turns spending per weighted student into a tax rate. It compares that spending to a yield, a dollar amount the State sets each year. ' +
+      'In some years, spending far above the statewide average (called excess spending) adds to the rate. ' +
+      'Act 84 (a 2024 law that lowers the rate for some districts, by less each year) can cut it. ' +
+      'No one has said what cut a combined district would get, so that box is a guess.',
+  },
+  {
+    id: 'result',
+    title: 'Result',
+    bar: 'Result',
+    ask: "Each town's tax rate if the districts were combined, next to its rate today, and every number behind it.",
+  },
+  {
+    id: 'compare',
+    title: 'How the new formula would work',
+    bar: 'New formula',
+    ask:
+      'This is not law yet. It follows Act 73 (a 2025 law that sets up a new school funding formula) as Act 170 (a 2026 law) changed it. ' +
+      "Here is what it would do to each town's rate in your group.",
+  },
+];
+
+const EXPECTED_LABELS: Record<string, string> = {
+  'combiner-year': 'Fiscal year',
+  'combiner-state-placed': 'State-placed students',
+  'combiner-poverty': 'Students from lower-income homes',
+  'combiner-el': 'English learners',
+  'combiner-density': 'People per square mile',
+  'combiner-school': 'Small school name',
+  'combiner-enrollment': 'Small school enrollment',
+  'combiner-school-in': 'District the small school is in',
+  'combiner-factor': 'Spending factor',
+  'combiner-avg': 'Statewide average spending per weighted student',
+  'combiner-act84': 'Act 84 rate decrease',
+  'combiner-fy2025': 'Combined education spending in FY2025',
+  'combiner-frate': 'Statewide tax rate to assume',
+  'combiner-fyield': 'Yield for extra spending',
+};
+
+describe('the public text, pinned', () => {
+  it('has the nine titles, bars and asks, each on its own step', () => {
+    expect(COMBINER_STEPS.map((s) => ({ id: s.id, title: s.title, bar: s.bar, ask: s.ask }))).toEqual(EXPECTED_TEXT);
+  });
+
+  it('has the 14 box labels, each on its own box', () => {
+    expect(Object.keys(EXPECTED_LABELS)).toHaveLength(14);
+    expect(COMBINER_MAPS.boxLabel).toEqual(EXPECTED_LABELS);
   });
 });
 
@@ -437,11 +551,19 @@ describe('COMBINER_MAPS names', () => {
       expect(name, key).toBeDefined();
       expect(name, key).not.toContain('enrollment blank');
     }
-    // Each rebuilt total reads as the total it replaces.
-    expect(MAPS.nameOfKey?.('sparse.blank_school.total')).toBe(MAPS.shortName['sparse.weighted_total']);
-    expect(MAPS.nameOfKey?.('sparse.blank_school.before_floor')).toBe(MAPS.shortName['sparse.before_floor']);
-    expect(MAPS.nameOfKey?.('sparse.blank_school.demographic_total')).toBe(MAPS.shortName['weights.demographic_total']);
-    expect(MAPS.nameOfKey?.('sparse.blank_school.all_weights_total')).toBe(MAPS.shortName['weights.all_total']);
+    // Each rebuilt total has its own name: not the total it replaces (one strip shows both), and not each other's.
+    const SUFFIX = ", with the blank school's extra weight added";
+    const REBUILT: ReadonlyArray<readonly [string, string, string]> = [
+      ['sparse.blank_school.total', 'sparse.weighted_total', `weighted students${SUFFIX}`],
+      ['sparse.blank_school.before_floor', 'sparse.before_floor', `weighted students before the floor${SUFFIX}`],
+      ['sparse.blank_school.demographic_total', 'weights.demographic_total', `extra from other weights${SUFFIX}`],
+      ['sparse.blank_school.all_weights_total', 'weights.all_total', `change from all weights${SUFFIX}`],
+    ];
+    for (const [key, replaced, want] of REBUILT) {
+      expect(MAPS.nameOfKey?.(key), key).toBe(want);
+      expect(MAPS.nameOfKey?.(key), key).not.toBe(MAPS.shortName[replaced]);
+    }
+    expect(new Set(REBUILT.map(([key]) => MAPS.nameOfKey?.(key))).size).toBe(4);
   });
 
   it('leaves every other key to the short-name table', () => {
@@ -459,6 +581,24 @@ describe('COMBINER_MAPS names', () => {
   it('names a town by "the town", not "your"', () => {
     expect(MAPS.shortName['spend.cla']).toBe("the town's appraisal ratio");
     expect(MAPS.shortName['result.billed']).toBe("the town's tax rate as billed");
+  });
+
+  it('rewords every /model/ name that says "your", and says no "your" anywhere a strip can show', () => {
+    const yours = Object.entries(MODEL_SHORT_NAME).filter(([, name]) => /\byour\b/i.test(name));
+    // The five the review found; the list is read from /model/'s table, so a new "your" name there fails here.
+    expect(yours.map(([key]) => key).sort()).toEqual(
+      ['compare.equalized_rate', 'compare.fy2025_spending', 'result.billed', 'spend.cla', 'state.equalized'].sort(),
+    );
+    for (const [key, modelName] of yours) {
+      expect(MAPS.shortName[key], key).toBeDefined();
+      expect(MAPS.shortName[key], key).not.toBe(modelName);
+    }
+    expect(MAPS.shortName['state.equalized']).toBe("equalized rate of the district (before a town's appraisal ratio)");
+    expect(MAPS.shortName['compare.equalized_rate']).toBe("new-formula rate of the group (before a town's appraisal ratio)");
+    expect(MAPS.shortName['compare.fy2025_spending']).toBe("the group's FY2025 spending");
+    for (const [key, name] of Object.entries(MAPS.shortName)) expect(name, key).not.toMatch(/\byour\b/i);
+    for (const [box, label] of Object.entries(MAPS.boxLabel)) expect(label, box).not.toMatch(/\byour\b/i);
+    for (const key of ALL_KEYS) expect(nameFor(key) ?? '', key).not.toMatch(/\byour\b/i);
   });
 });
 

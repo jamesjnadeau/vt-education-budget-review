@@ -35,7 +35,9 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     bar: 'Your group',
     ask:
       'Here is the group you picked and how many students it has. A count is the average daily membership ' +
-      '(the average number of students in school each day). If you know how many State-placed students there are, add them.',
+      '(the average number of students in school each day). State-placed students ' +
+      '(the law counts them on their own, for the newest year only, not averaged over two years) have their own box. ' +
+      'If you know how many there are, add them.',
     boxes: ['combiner-state-placed'],
     required: [],
   },
@@ -74,8 +76,10 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     title: "The State's figure",
     bar: 'State figure',
     ask:
-      'Here the State turns spending per student into a tax rate. It starts from the statewide average. ' +
-      'Act 84 of 2024 cuts the rate for some districts for a few years. No one has said what cut a combined district would get, so that one is a guess.',
+      'Here the State turns spending per weighted student into a tax rate. It compares that spending to a yield, a dollar amount the State sets each year. ' +
+      'In some years, spending far above the statewide average (called excess spending) adds to the rate. ' +
+      'Act 84 (a 2024 law that lowers the rate for some districts, by less each year) can cut it. ' +
+      'No one has said what cut a combined district would get, so that box is a guess.',
     boxes: ['combiner-avg', 'combiner-act84'],
     required: ['combiner-avg', 'combiner-act84'],
   },
@@ -92,7 +96,9 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     id: 'compare',
     title: 'How the new formula would work',
     bar: 'New formula',
-    ask: "This is not law yet. It follows Act 73 as Act 170 changed it. Here is what it would do to each town's rate in your group.",
+    ask:
+      'This is not law yet. It follows Act 73 (a 2025 law that sets up a new school funding formula) as Act 170 (a 2026 law) changed it. ' +
+      "Here is what it would do to each town's rate in your group.",
     boxes: [],
     required: [],
   },
@@ -121,12 +127,30 @@ const BOX_LABEL: Record<string, string> = {
 
 const BLANK_SCHOOL_WEIGHT = 'sparse.blank_school.school.';
 
-/** The four totals `blockBlankSmallSchools` rebuilds: each reads as the total it replaces. */
+/**
+ * The four totals `blockBlankSmallSchools` rebuilds, and the total each one replaces. A rebuilt total is named
+ * for the total it replaces plus what it adds, so one strip never shows two rows with the same name.
+ */
 const REBUILT_TOTAL: Record<string, string> = {
   'sparse.blank_school.demographic_total': 'weights.demographic_total',
   'sparse.blank_school.all_weights_total': 'weights.all_total',
   'sparse.blank_school.before_floor': 'sparse.before_floor',
   'sparse.blank_school.total': 'sparse.weighted_total',
+};
+const REBUILT_SUFFIX = ", with the blank school's extra weight added";
+
+/**
+ * `/model/` names that say "your town", "your district" or "your FY2025 spending". A combiner strip is about a
+ * group of districts, or one of several towns, so each is reworded.
+ */
+const YOUR_NAMES: Record<string, string> = {
+  // A strip shows one town at a time.
+  'spend.cla': "the town's appraisal ratio",
+  'result.billed': "the town's tax rate as billed",
+  // District-wide: the pooled district (or a member alone), before any town's appraisal ratio.
+  'state.equalized': "equalized rate of the district (before a town's appraisal ratio)",
+  'compare.equalized_rate': "new-formula rate of the group (before a town's appraisal ratio)",
+  'compare.fy2025_spending': "the group's FY2025 spending",
 };
 
 const MEMBER_SPENDING = 'spend.member.';
@@ -158,9 +182,7 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       'spend.pooled_base': 'published spending of the districts, added up',
       'spend.factor': 'spending factor',
       'spend.pooled': 'spending of the combined district',
-      // A strip shows one town at a time.
-      'spend.cla': "the town's appraisal ratio",
-      'result.billed': "the town's tax rate as billed",
+      ...YOUR_NAMES,
     },
     boxLabel: BOX_LABEL,
     nameOfKey: (key) => {
@@ -168,7 +190,7 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       // Strip the whole prefix: `sparse.blank_school.total` and the other rebuilt totals are not schools.
       if (key.startsWith(BLANK_SCHOOL_WEIGHT)) return `${key.slice(BLANK_SCHOOL_WEIGHT.length)} extra weight (enrollment blank)`;
       const replaced = REBUILT_TOTAL[key];
-      return replaced === undefined ? undefined : SHORT_NAME[replaced];
+      return replaced === undefined ? undefined : `${SHORT_NAME[replaced]}${REBUILT_SUFFIX}`;
     },
     foldNoun: { 'spend.pooled_base': 'districts' },
     withInputSource: true,
