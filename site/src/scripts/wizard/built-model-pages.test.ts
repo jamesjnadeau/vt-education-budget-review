@@ -99,7 +99,7 @@ const FALLBACK = {
 /** One distinctive sentence from each of the new page's three slots. */
 const NEW_TEXT = {
   intro: 'This page is our best guess at how the new way of paying for schools might work',
-  assumptions: 'Here are the guesses this page starts with',
+  assumptions: 'The table below lists the starting guesses behind these numbers',
   limits: 'This page will not tell you what your tax bill will be',
 };
 
