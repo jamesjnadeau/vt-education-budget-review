@@ -32,6 +32,7 @@ import {
 } from './membership.ts';
 import { collectBlockers, createContext, input, product, relabel, sum } from './node.ts';
 import { defaultAssumptions, type Assumption } from './scenario.ts';
+import { tag, type NodeTag } from './tags.ts';
 import { townRate, type ExcessSpendingAdjustments, type TownRateResult, type TownTaxInput } from './tax.ts';
 import type { Blocker, CalcNode, EngineContext, ParameterSet } from './types.ts';
 
@@ -280,22 +281,39 @@ export function runCombiner(
   );
 
   // --- Spending --------------------------------------------------------------
+  // Each member's spending has its own key, as its label names the member.
   const spendingNodes = members.map((m) =>
-    input(ctx, `${m.entity} education spending`, m.education_spending, 'usd', {
-      source: m.spending_source ?? 'published education spending',
-    }),
+    tag(
+      ctx,
+      input(ctx, `${m.entity} education spending`, m.education_spending, 'usd', {
+        source: m.spending_source ?? 'published education spending',
+      }),
+      { step: 'spending_town', key: `spend.member.${m.entity}`, slot: null },
+    ),
   );
   for (const m of members) {
     if (m.education_spending === null) poolReasons.push(spendingReason(m.entity));
   }
-  const pooledSpending = product(
+  // The factor's box is not a `Slot`; a page maps it to its box by the key.
+  const pooledSpending = tag(
     ctx,
-    'Pooled education spending',
-    sum(ctx, 'Combined published education spending', spendingNodes, 'usd'),
-    input(ctx, 'Consolidation factor', opts.consolidation_factor, 'multiplier', {
-      source: 'an assumption set on this page; 1.0 is no change',
-    }),
-    'usd',
+    product(
+      ctx,
+      'Pooled education spending',
+      tag(ctx, sum(ctx, 'Combined published education spending', spendingNodes, 'usd'), {
+        step: 'spending_town',
+        key: 'spend.pooled_base',
+      }),
+      tag(
+        ctx,
+        input(ctx, 'Consolidation factor', opts.consolidation_factor, 'multiplier', {
+          source: 'an assumption set on this page; 1.0 is no change',
+        }),
+        { step: 'spending_town', key: 'spend.factor', slot: null },
+      ),
+      'usd',
+    ),
+    { step: 'spending_town', key: 'spend.pooled' },
   );
   const pooledPerPupil = perPupilEducationSpending(ctx, pooledSpending, pooledMembership.total);
   const pooledBlank = blankReasons(poolReasons, pooledPerPupil);
@@ -516,12 +534,24 @@ function blockBlankSmallSchools(
   blank: ReadonlyArray<{ readonly school: SmallSchool; readonly source: string }>,
 ): MembershipResult {
   if (blank.length === 0) return membership;
+  // Each rebuilt total keeps the label of the one it replaces and gets a key of
+  // its own: the rebuilt total adds to the old one, so both sit in one tree.
+  const sparse = (key: string): NodeTag => ({ step: 'sparse_small', key: `sparse.blank_school.${key}` });
   const weights = blank.map(({ school, source }) =>
-    relabel(
+    tag(
       ctx,
-      `Additional weighting for the small school ${school.name}`,
-      input(ctx, `${school.name} average two-year enrollment`, null, 'pupils', { source }),
-      'pupils',
+      relabel(
+        ctx,
+        `Additional weighting for the small school ${school.name}`,
+        // The same box as a typed school's enrollment in `membership.ts`.
+        tag(ctx, input(ctx, `${school.name} average two-year enrollment`, null, 'pupils', { source }), {
+          step: 'sparse_small',
+          key: 'sparse.small_school.enrollment',
+          slot: 'small_school_enrollment',
+        }),
+        'pupils',
+      ),
+      sparse(school.name),
     ),
   );
   const demographic = [...membership.demographicWeightIncrements, ...weights];
@@ -530,10 +560,18 @@ function blockBlankSmallSchools(
     ...membership,
     increments,
     demographicWeightIncrements: demographic,
-    demographicWeightTotal: sum(ctx, membership.demographicWeightTotal.label, demographic, 'pupils'),
-    allWeightsTotal: sum(ctx, membership.allWeightsTotal.label, increments, 'pupils'),
-    beforeHoldHarmless: sum(ctx, membership.beforeHoldHarmless.label, [membership.beforeHoldHarmless, ...weights], 'pupils'),
-    total: sum(ctx, membership.total.label, [membership.total, ...weights], 'pupils'),
+    demographicWeightTotal: tag(
+      ctx,
+      sum(ctx, membership.demographicWeightTotal.label, demographic, 'pupils'),
+      sparse('demographic_total'),
+    ),
+    allWeightsTotal: tag(ctx, sum(ctx, membership.allWeightsTotal.label, increments, 'pupils'), sparse('all_weights_total')),
+    beforeHoldHarmless: tag(
+      ctx,
+      sum(ctx, membership.beforeHoldHarmless.label, [membership.beforeHoldHarmless, ...weights], 'pupils'),
+      sparse('before_floor'),
+    ),
+    total: tag(ctx, sum(ctx, membership.total.label, [membership.total, ...weights], 'pupils'), sparse('total')),
   };
 }
 
