@@ -51,12 +51,12 @@ The boxes, by step (the last column is what the new page keeps visible):
 | Start | `parameter-mode`, `load-entity`, `load-year` | none |
 | Students | the 8 grade boxes, `state-placed` | none |
 | Some students count differently | `econ`, `el`; also `econ-prior`, `el-prior` in the one adjusted mode that shows them | none in that mode |
-| Sparse areas and small schools | `density` (blank means no sparsity weight, so no rate: `model/src/membership.ts:400-415`) | `small-school-name`, `small-school-enrollment`, `prior-year-membership` (to be confirmed by test) |
+| Sparse areas and small schools | `density` (blank means no sparsity weight, so no rate: `model/src/membership.ts:400-415`; a value in another weight band changes the rate) | `small-school-name`, `small-school-enrollment`, `prior-year-membership` |
 | Spending and your town | `spending`, `cla`, and `cla-town` (a district with several towns shows only a town picker: `model-tool.ts:1363-1368`) | none |
-| The State's figure | `statewide-avg`, `act84-decrease` (FY2025-27 carry a phase-out share, so blank means no rate: `model/src/tax.ts:399-410`) | `capital-reserve`, `bond-exclusion` (to be confirmed by test) |
+| The State's figure | `act84-decrease` (FY2025-27 carry a phase-out share, so blank means no rate: `model/src/tax.ts:399-410`); `statewide-avg`, `capital-reserve` and `bond-exclusion` change today's rate when spending is over the excess-spending threshold | none |
 | Card boxes (outside the form) | `fy2025-spending`, `foundation-rate`, `foundation-yield`, and the BEA price series | none |
 
-The "to be confirmed" boxes are not read on the one scenario I walked. The plan must prove each over the whole matrix and all modes (a test over every year plus example) before it hides any box.
+**Perturbation result (the second, sturdier recon).** I changed one box at a time and compared every card line for all five years, on the example set, FY2026 (adjusted counts) and FY2027 with the foundation file, from a filled start and a small-school-named start, and (earlier, on the example, FY2026 and FY2027 sets) from over-threshold starts with and without bonds and a capital reserve. The card changed with: the 8 grade boxes, `state-placed`, `econ`, `el`, `econ-prior`, `el-prior` (adjusted mode), `density` (a different band, or blank), `spending`, `cla`, `act84-decrease` (FY2026 always; FY2027 over the threshold), and over the threshold also `statewide-avg`, `capital-reserve`, `bond-exclusion`. It never changed with `small-school-name`, `small-school-enrollment` or `prior-year-membership`. So the new page hides only those three, in place, and keeps all four boxes on the State's figure step. The plan's first task turns this into a test that pins the set over the whole matrix; if the test finds another box the card reads, that box stays visible.
 
 **How the page is built today.**
 - `site/src/pages/model/index.astro` is 699 lines: the form with six step panels, the Result panel and the compare panel outside it, the footer, three folds ("Laws and sources", "What we assumed", "What this tool will not do"), and the mount script.
@@ -83,19 +83,18 @@ The owner picked 1.
 **The step list becomes a value.**
 - `steps.ts` exports the full `WIZARD_STEPS` as today, plus a pure function that makes a page's list from it: step ids, and for each the boxes that stay in the wizard. `required` follows the boxes.
 - `formula.ts`, `math-view.ts` and `model-page.ts` take the list as an argument (or read it from one context object built once per page) instead of the global. A test pins both pages' lists.
-- The browser code learns which list to use from a `data-steps` attribute (step ids) on `[data-wizard]`. Astro bundles one copy of a component's script, so the script cannot take props, and shared code must not branch on the page.
+- The browser code learns which list to use from a `data-page` attribute on `[data-wizard]`, which names a page id; the step sets live in one registry module. Astro bundles one copy of a component's script, so the script cannot take props, and shared code must not branch on the page: it looks the id up.
 - A chip that points at a step the page does not have (today's rate is tagged `step: 'result'`; sparse-area chips) is drawn as a plain chip with no "Go to step" link, never "Worked out on step 0".
 
-**One template.** The markup of `index.astro` moves to a shared component (name left to the builder). It takes title, h1, intro, the step list, and the text for the laws, assumptions and left-out folds. Each form field becomes its own small component, placed either in its step panel or in the holder below, so a page can show a step with only some of its boxes. The compare panel is its own component, used by both pages. `steps.test.ts` is pointed at the component, and gets checks for the new page.
+**One template.** The markup of `index.astro` moves to a shared component (name left to the builder). It takes title, h1, intro, the page id (which picks the step list), and the text for the laws, assumptions and left-out folds. A box the page does not need is hidden in place: its wrapper gets the `hidden` attribute, so there are no per-field components. The compare panel is its own component, used by both pages. `steps.test.ts` is pointed at the component, and gets checks for the new page.
 
-**The new page's steps (proposal, seven).** Start; Students; Weights (`econ`, `el`, and the two older-year boxes when the mode shows them); Sparse areas (`density` only); Spending (`spending`, `cla`, town picker); The State's figure (`statewide-avg`, `act84-decrease`); How the foundation formula would work (the card and its three boxes). There is no Result step: the card is the result. Loading a district fills all of them, so most readers only check numbers.
+**The new page's steps (seven).** Start; Students; Weights (`econ`, `el`, and the two older-year boxes when the mode shows them); Sparse areas (`density` only); Spending (`spending`, `cla`, town picker); The State's figure (all four boxes, as on Funding & Taxes); How the foundation formula would work (the card and its three boxes). There is no Result step: the card is the result. Loading a district fills all of them, so most readers only check numbers.
 
-**Boxes and elements the new page does not show.** The template still renders them, inside the form, in a holder with the `hidden` attribute, so `model-tool.ts` finds every id. The holder:
-- is a `<div hidden>` or `<fieldset hidden>`, and never carries `data-wizard-panel` (the shell counts panels);
-- holds the unused boxes and also the five elements `initModelTool` requires (`#walkthrough`, `#blockers`, `#citations`, `#assumptions`, `#summary`), so the tool starts;
-- holds no `[data-math]` container (the wizard draws math into every one it finds).
+**What the new page does not show.** Two things:
+- **The three small-school and prior-year boxes** stay in their panels with `hidden` on their wrappers, so `model-tool.ts` finds every id.
+- **The Result panel's elements.** `initModelTool` does nothing unless `#walkthrough`, `#blockers` and `#summary` exist (and `#citations` and `#assumptions`, which sit in the two folds both pages keep). The new page renders the Result panel's three as a holder: a `<div hidden>` outside the wizard stage that never carries `data-wizard-panel` (the shell counts panels) and holds no `[data-math]` container (the wizard draws math into every one it finds).
 
-**A test the plan must write first:** on the new page's step list, with the unused boxes empty, over every live year and example mode, the card is not blocked, none of its lines is a dash for a reason a visible box can fix, and its figures equal Funding & Taxes with the same used boxes. If it fails, stop and ask before changing `model-tool.ts` to tolerate absent boxes.
+**A test the plan must write first:** the perturbation test above, over the whole matrix and the example plus live sets. After it, a second test: on the new page's step list, with the hidden boxes empty, over every live year and example mode, the card is not blocked, no card line is a dash for a reason a visible box can fix, and its figures equal Funding & Taxes with the same used boxes. If either fails, stop and ask before changing `model-tool.ts` to tolerate absent boxes.
 
 **Navigation and the rename.**
 - `modelingNav` gets `['/model/foundation/', 'Foundation Formula Best Guess']` right after Funding & Taxes, and the first entry becomes `['/model/', 'Funding & Taxes']`.
@@ -118,7 +117,7 @@ The owner picked 1.
 - **No "Copy link" on the new page in this round.** The share-link format (`share-link.ts`) is tied to the main form's boxes. A `/model/?...` link with its path edited to `/model/foundation/` still fills boxes (the query is applied by any page), and `#step-N` means a different step on the new page; both are accepted. A link for the new page goes in `docs/follow-ups.md`.
 - **Step 8 in Funding & Taxes stays as it is**, with no new pointer to the new page. The menu is the way in.
 - **Seven steps for the new page**, as above (the owner confirmed it in Q1).
-- **Per-field components and `data-steps`** as the way the template and the scripts get their step list.
+- **Hidden wrappers (no per-field components) and a page id** (`data-page` on `[data-wizard]`) as the way the template and the scripts get their step list.
 
 ## Left to the builder
 
