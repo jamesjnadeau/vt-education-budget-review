@@ -29,12 +29,12 @@
   overflow: hidden;
 }
 
-/* The form holds the stage, so its boxes keep feeding the tool's one input listener. */
-.wizard > form {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 0;
-  min-height: 0;
+/* The stage sits straight in the wizard's column. The form inside it holds the
+   first six panels, so their boxes keep feeding the tool's one input listener;
+   the Result panel (with the compare card) follows the form, outside it. The
+   form is a plain block: every panel is placed against the stage, not the form. */
+.wizard-stage > form {
+  display: block;
 }
 
 /* ---- Step bar -------------------------------------------------------- */
@@ -588,7 +588,7 @@
    are for the screen only. A box a year hides stays hidden ([hidden] rules
    above still apply). */
 @media print {
-  /* Block, not flex: as a flex column with no height, the form's 0 basis would
+  /* Block, not flex: as a flex column with no height, the stage's 0 basis would
      fold the whole wizard to nothing and the steps would print over the page. */
   .wizard {
     display: block;
@@ -596,7 +596,7 @@
     overflow: visible;
     border: 0;
   }
-  .wizard > form {
+  .wizard-stage > form {
     display: block;
   }
   .wizard-stage {

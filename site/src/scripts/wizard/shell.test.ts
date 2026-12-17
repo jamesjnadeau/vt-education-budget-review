@@ -149,8 +149,8 @@ interface Built {
 /** The step bar's buttons, in step order. */
 const barButtons = (b: Built): FakeEl[] => (b.bar.children[0]?.children ?? []).map((li) => li.children[0]!);
 
-/** A seven-step wizard in the fake DOM, mounted by the real shell. */
-function mount(extra: Partial<WizardOptions> = {}): Built {
+/** A seven-step wizard in the fake DOM, mounted by the real shell. The first `formHolds` panels sit in a form inside the stage. */
+function mount(extra: Partial<WizardOptions> = {}, formHolds = 0): Built {
   const root = new FakeEl('div', { 'data-wizard': '' });
   const stage = new FakeEl('div', { 'data-wizard-stage': '' });
   const panels = STEPS.map(() => {
@@ -158,7 +158,13 @@ function mount(extra: Partial<WizardOptions> = {}): Built {
     panel.append(new FakeEl('h2'));
     return panel;
   });
-  stage.append(...panels);
+  if (formHolds > 0) {
+    const form = new FakeEl('form');
+    form.append(...panels.slice(0, formHolds));
+    stage.append(form, ...panels.slice(formHolds));
+  } else {
+    stage.append(...panels);
+  }
   const back = new FakeEl('button', { 'data-wizard-back': '' });
   const next = new FakeEl('button', { 'data-wizard-next': '' });
   root.append(
@@ -269,5 +275,17 @@ describe('the wizard shell', () => {
     expect(mount({ start: 7 }).wizard.current()).toBe(0);
     expect(mount({ start: -1 }).wizard.current()).toBe(0);
     expect(mount({ start: 1.5 }).wizard.current()).toBe(0);
+  });
+
+  // On /model/ the form holds the first six panels and the Result panel (with the compare card) sits after it.
+  it('finds the panels a form inside the stage holds, and the panels after it, in step order', () => {
+    const b = mount({}, 6);
+    b.wizard.go(6);
+    settle();
+    expect(b.wizard.current()).toBe(6);
+    expect(onScreen(b)).toEqual([6]);
+    b.back.click();
+    settle();
+    expect(onScreen(b)).toEqual([5]);
   });
 });

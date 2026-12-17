@@ -10,6 +10,8 @@
 // `include: ["src/**/*.ts"]` also matches `.d.ts`). The two Window members
 // below are intentionally optional, so this augmentation is purely additive
 // and can't affect assignability elsewhere in the composite `.ts` program.
+import type { DeflatorRecord } from '@vt-budget/model';
+
 import type { CombinerData } from './scripts/combiner-view';
 import type { RawParameterSet, ResolvedAdmData } from './scripts/model-tool';
 import type { AoeCountsData } from './scripts/aoe-count-plans';
@@ -22,6 +24,8 @@ declare global {
     __VT_COMBINER__?: CombinerData;
     // AOE's own FY2025/FY2026 poverty and English learner counts (aoe-counts.json).
     __VT_AOE_COUNTS__?: AoeCountsData | null;
+    // The BEA price series the foundation compare card restates dollars with (deflator.json).
+    __VT_DEFLATOR__?: DeflatorRecord | null;
   }
 }
 

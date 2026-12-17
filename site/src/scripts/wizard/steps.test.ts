@@ -36,7 +36,12 @@ const PAGE_IDS_BEFORE_WIZARD = [
   'econ-prior', 'el-prior', 'density', 'small-school-name', 'small-school-enrollment', 'student-summary',
   'spending', 'cla', 'cla-town', 'capital-reserve', 'bond-exclusion', 'act84-decrease', 'statewide-avg',
   'share-link', 'share-status', 'blocked-bands', 'summary', 'blockers', 'walkthrough', 'citations', 'assumptions',
+  // The foundation compare card (added on purpose): the card, its slider and its three boxes, all outside the form.
+  'foundation-card', 'foundation-year', 'fy2025-spending', 'foundation-rate', 'foundation-yield',
 ];
+
+/** The compare card's slider and three boxes: on the page once each, outside the form. */
+const CARD_CONTROLS = ['fy2025-spending', 'foundation-rate', 'foundation-yield', 'foundation-year'];
 
 /** Every `id="…"` attribute in a page's text, in order, repeats kept. */
 function pageIds(page: string): string[] {
@@ -71,6 +76,13 @@ describe('the wizard steps', () => {
     const ids = formIds();
     expect(ids).toHaveLength(27);
     expect(new Set(ids).size).toBe(27);
+  });
+
+  it('keeps the compare card and its controls out of the form, each on the page once', () => {
+    const ids = formIds();
+    for (const id of ['foundation-card', ...CARD_CONTROLS]) expect(ids, id).not.toContain(id);
+    const page = pageIds(readFileSync(PAGE, 'utf8'));
+    for (const id of ['foundation-card', ...CARD_CONTROLS]) expect(page.filter((x) => x === id), id).toHaveLength(1);
   });
 
   it('puts every form box in exactly one step', () => {
@@ -124,18 +136,14 @@ describe('the wizard steps', () => {
     expect(WIZARD_STEPS.flatMap((s) => s.required)).toContain(box);
   });
 
-  it('maps every slot the engine records to one form box, and no other slot', () => {
-    const ids = new Set(formIds());
-    // The three compare-card slots have no tagged node yet (Task 5) and their boxes sit
-    // outside the form (Task 7), so they are checked apart from the form-box slots.
-    const cardSlots = { fy2025_spending: 'fy2025-spending', statewide_rate: 'foundation-rate', supplemental_yield: 'foundation-yield' };
-    const { fy2025_spending, statewide_rate, supplemental_yield, ...formSlots } = BOX_FOR_SLOT;
-    expect({ fy2025_spending, statewide_rate, supplemental_yield }).toEqual(cardSlots);
-    const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot && !(t.slot in cardSlots) ? [t.slot] : [])));
-    expect(Object.keys(formSlots).sort()).toEqual([...slotsSeen].sort());
-    for (const [slot, box] of Object.entries(formSlots)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
+  it('maps every slot the engine records to one box on the page, and no other slot', () => {
+    // The form's boxes, and the compare card's three boxes, which sit on the page outside the form.
+    const ids = new Set(pageIds(readFileSync(PAGE, 'utf8')));
+    const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
+    expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
+    for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
     // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
-    expect(formSlots).toEqual({
+    expect(BOX_FOR_SLOT).toEqual({
       'adm.prek.earlier': 'prek-1',
       'adm.k5.earlier': 'k5-1',
       'adm.g68.earlier': 'g68-1',
@@ -158,6 +166,9 @@ describe('the wizard steps', () => {
       capital_reserve: 'capital-reserve',
       bond_exclusion: 'bond-exclusion',
       act84_decrease: 'act84-decrease',
+      fy2025_spending: 'fy2025-spending',
+      statewide_rate: 'foundation-rate',
+      supplemental_yield: 'foundation-yield',
     });
   });
 
@@ -295,6 +306,17 @@ describe('the step panels on the model page', () => {
     for (const id of ['summary', 'blockers', 'share-link', 'walkthrough']) {
       expect(result, id).toMatch(new RegExp(`\\sid="${id}"`));
     }
+  });
+
+  it('puts the compare card in the Result panel, after the share button and before "Show the work", outside the form', () => {
+    const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
+    const card = result.indexOf('id="foundation-card"');
+    expect(card).toBeGreaterThan(result.indexOf('id="share-link"'));
+    expect(card).toBeLessThan(result.indexOf('<h3>Show the work</h3>'));
+    expect(result.indexOf('data-math="compare"')).toBeGreaterThan(card);
+    // The Result panel comes after the form closes, so none of its controls belong to the form.
+    expect(at('data-step="result"')).toBeGreaterThan(at('</form>'));
+    expect(page.indexOf('<form id="scenario-form">')).toBeLessThan(at('data-step="start"'));
   });
 
   it('reads the tax rate first on the Result step: its math box comes before everything else in the panel', () => {
@@ -467,7 +489,8 @@ describe('the wizard box size', () => {
   it('prints every step one after another: no fixed height, no slide, no step bar or Back / Next', () => {
     const print = printRules();
     expect(print.get('.wizard')).toEqual(expect.arrayContaining(['display: block', 'height: auto', 'overflow: visible']));
-    expect(print.get('.wizard > form')).toEqual(expect.arrayContaining(['display: block']));
+    // The form sits inside the stage (the Result panel, with the compare card, sits outside it).
+    expect(print.get('.wizard-stage > form')).toEqual(expect.arrayContaining(['display: block']));
     expect(print.get('.wizard-stage')).toEqual(expect.arrayContaining(['overflow: visible', 'container-type: normal']));
     // Every panel shows, in place, whole, whatever step the reader was on.
     expect(print.get('.wizard-panel')).toEqual(

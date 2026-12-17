@@ -10,8 +10,10 @@
 import type { ParameterSet, StepKey } from '@vt-budget/model';
 
 import { parseMode } from '../adjusted-mode.ts';
+import { cardModel } from '../foundation-card.ts';
+import { clearFoundationCard, renderFoundationCard, yearFromSlider } from '../foundation-card-view.ts';
 import type { ModelResult, ModelTool } from '../model-tool.ts';
-import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, EXTRA_BOXES, startValues } from './boxes.ts';
 import { blockerTarget, stepRows } from './formula.ts';
 import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
 import { initWizard, type Wizard } from './shell.ts';
@@ -21,11 +23,17 @@ import { WIZARD_STEPS } from './steps.ts';
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
 
-const ALL_BOXES = WIZARD_STEPS.flatMap((s) => s.boxes);
+/**
+ * Every box a math box or the compare card can name as blank: the wizard's
+ * boxes, then the compare card's three boxes (which sit on no step).
+ */
+export const ALL_BOXES: readonly string[] = [...WIZARD_STEPS.flatMap((s) => s.boxes), ...EXTRA_BOXES];
 
 export interface ModelWizard {
   /** The model island's `onResult` hook: redraws every math box and the Result list's "Go to step N" links. */
   onResult(result: ModelResult): void;
+  /** The model island's `onClear` hook: empties and hides the compare card (no parameter file, or a mode change). */
+  onClear(): void;
   /** Builds the wizard, at the step the page's link asks for, and wires the Start choices. */
   mount(tool: ModelTool): void;
 }
@@ -41,6 +49,10 @@ export function modelWizard(root: HTMLElement): ModelWizard {
   let active: { set: ParameterSet; adjusted: boolean } | null = null;
   /** A box to focus once the slide to its step ends. */
   let pendingFocus: HTMLElement | null = null;
+  /** The compare card (outside the form, in the Result panel), its year slider, and the result it was drawn from. */
+  const card = document.getElementById('foundation-card');
+  const slider = document.getElementById('foundation-year') as HTMLInputElement | null;
+  let last: ModelResult | null = null;
 
   /** A box's value, or null when it is not a box or is hidden (a hidden box is never blank). */
   function valueOf(id: string): string | null {
@@ -71,19 +83,46 @@ export function modelWizard(root: HTMLElement): ModelWizard {
   }
 
   function onResult(result: ModelResult): void {
+    last = result;
+    // Show the card before reading the boxes: a box inside a hidden card is never blank.
+    if (card) card.hidden = result.compare === null;
     const mode = parseMode(modeSelect?.value);
     active = { set: result.ctx.parameters, adjusted: mode.kind === 'live' && mode.adjusted };
     const blank = blankBoxes(ALL_BOXES, valueOf, applies);
     for (const container of root.querySelectorAll<HTMLElement>('[data-math]')) {
       const step = container.dataset.math;
-      if (step === undefined || step === 'start') continue;
+      // The compare box draws one year's roots, with the card (drawCard).
+      if (step === undefined || step === 'start' || step === 'compare') continue;
       renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank), goToStep, focusBox);
     }
+    drawCard(blank);
     // The tool has just redrawn the Result list: a blocker that names a box gets a "Go to step N" link.
     for (const name of blockerList?.querySelectorAll<HTMLElement>('li > code.blocker-name') ?? []) {
       const target = blockerTarget(result.ctx, result.roots, name.textContent ?? '');
       if (target !== null) name.parentElement?.insertAdjacentHTML('beforeend', ` ${gotoBoxButton(target.box, target.stepIndex + 1)}`);
     }
+  }
+
+  /**
+   * Draw the compare card and its math box from the last result, for the
+   * slider's year. The slider calls this directly: moving it never recomputes.
+   */
+  function drawCard(blank: ReadonlySet<string> = blankBoxes(ALL_BOXES, valueOf, applies)): void {
+    const compare = last?.compare ?? null;
+    if (!card || last === null || compare === null) {
+      onClear();
+      return;
+    }
+    const year = yearFromSlider(slider?.value ?? '');
+    const mathBox = card.querySelector<HTMLElement>('[data-math="compare"]');
+    if (mathBox) renderMath(mathBox, stepRows(last.ctx, compare.rootsFor(year), 'compare', blank), goToStep, focusBox);
+    const example = parseMode(modeSelect?.value).kind === 'example';
+    renderFoundationCard(card, cardModel(compare, year, blank, { example }), () => drawCard());
+  }
+
+  function onClear(): void {
+    last = null;
+    if (card) clearFoundationCard(card);
   }
 
   /** Move on from Start once the reader can see which choice they picked. */
@@ -158,6 +197,11 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       lightChips(root, e.target instanceof HTMLElement && e.target.id !== '' ? e.target.id : null);
     });
     form?.addEventListener('focusout', () => lightChips(root, null));
+    // The compare card's boxes sit outside the form, so they light their chips themselves.
+    card?.addEventListener('focusin', (e) => {
+      lightChips(root, e.target instanceof HTMLInputElement && e.target.id !== '' ? e.target.id : null);
+    });
+    card?.addEventListener('focusout', () => lightChips(root, null));
     blockerList?.addEventListener('click', (e) => {
       const box = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-goto-box]')?.dataset.gotoBox : undefined;
       if (box !== undefined) focusBox(box);
@@ -174,5 +218,5 @@ export function modelWizard(root: HTMLElement): ModelWizard {
     });
   }
 
-  return { onResult, mount };
+  return { onResult, onClear, mount };
 }

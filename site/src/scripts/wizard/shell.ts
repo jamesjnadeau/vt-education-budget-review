@@ -6,7 +6,8 @@
  * Markup contract, all inside `root`:
  * - `[data-wizard-bar]`: an empty box the shell fills with one button per step;
  * - `[data-wizard-stage]` holding one `<section data-wizard-panel>` per step,
- *   in step order, each with an `<h2 tabindex="-1">` (focused after a slide);
+ *   in step order (as its children, or inside a `<form>` in it; panels never
+ *   nest), each with an `<h2 tabindex="-1">` (focused after a slide);
  * - `[data-wizard-back]`, `[data-wizard-next]` (buttons);
  * - `[data-wizard-where]`: a polite live region that reads "Step 3 of 7: …".
  *
@@ -73,7 +74,9 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
   const back = part<HTMLButtonElement>(root, '[data-wizard-back]');
   const next = part<HTMLButtonElement>(root, '[data-wizard-next]');
   const where = part(root, '[data-wizard-where]');
-  const panels = [...stage.querySelectorAll<HTMLElement>(':scope > [data-wizard-panel]')];
+  // Panels are the stage's children, or a form's inside it: on /model/ the form holds the
+  // steps whose boxes feed the tool, and the Result panel sits after it, outside the form.
+  const panels = [...stage.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   if (panels.length !== steps.length) {
     throw new Error(`wizard: ${steps.length} steps but ${panels.length} panels`);
   }
