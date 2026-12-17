@@ -223,7 +223,7 @@ export function readyPicks(slugs: readonly string[], data: CombinerData): string
 }
 
 /** The picks the result runs without, each with its reason, in pick order. */
-function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
+export function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
   const ready = new Set(readyPicks(slugs, data));
   return slugs
     .filter((slug) => !ready.has(slug))
