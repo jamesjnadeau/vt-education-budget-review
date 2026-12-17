@@ -5,8 +5,10 @@
  * that differs per page comes in as props and three slots:
  * - `intro`: the "About this tool" fold's text.
  * - `assumptions-intro`: the paragraph at the top of "What we assumed".
- * - `limits`: the merger text at the top of "What this tool will not do".
+ * - `limits`: the text at the top of "What this tool will not do" (on `/model/`, the merger text).
  * A slot left empty shows the Funding & Taxes (`/model/`) text.
+ * Each step panel renders only if the page's step set has that step. A page without Result gets a
+ * hidden holder for the Result panel's parts instead.
  */
 import Base from '../layouts/Base.astro';
 import parameters from '../generated/parameters.json';
@@ -15,7 +17,7 @@ import combiner from '../generated/combiner.json';
 import aoeCounts from '../generated/aoe-counts.json';
 import deflator from '../generated/deflator.json';
 import type { StepDef } from '../scripts/wizard/steps.ts';
-import { stepSetFor, type PageId } from '../scripts/wizard/page-steps.ts';
+import { pageIdOf, stepSetFor, type PageId, type StepSet } from '../scripts/wizard/page-steps.ts';
 import { OMISSION_FACTS } from '../scripts/foundation-card.ts';
 import '../styles/wizard.css';
 import '../styles/foundation-card.css';
@@ -28,7 +30,11 @@ interface Props {
 }
 
 const { page, title, description, h1 } = Astro.props;
-const stepSet = stepSetFor(page);
+const found = stepSetFor(page) as StepSet | undefined;
+if (pageIdOf(page) !== page || !found) throw new Error('ModelWizardPage: unknown page "' + page + '"');
+const stepSet: StepSet = found;
+/** Whether this page has the step: each panel below renders only if it does. */
+const hasStep = (id: string): boolean => stepSet.ids.includes(id);
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const liveParameters = JSON.stringify(parameters);
@@ -49,7 +55,6 @@ const weights = step('extra_weight');
 const sparse = step('sparse_small');
 const spendingStep = step('spending_town');
 const stateFigure = step('state_figure');
-const result = step('result');
 const compareStep = step('compare');
 ---
 
@@ -107,11 +112,12 @@ const compareStep = step('compare');
   <div class="wizard" data-wizard data-page={page}>
     <nav class="wizard-bar" data-wizard-bar aria-label="Steps"></nav>
 
-    <!-- The form holds the six steps whose boxes feed the tool. The Result panel and then the compare
-         step's panel sit after it, still in the stage, so the compare card's boxes and year slider are
-         outside the form. -->
+    <!-- The form holds the steps whose boxes feed the tool. The panels with no form box (Result, on a
+         page that has it, and then the compare step) sit after it, still in the stage, so the compare
+         card's boxes and year slider are outside the form. -->
     <div class="wizard-stage" data-wizard-stage>
       <form id="scenario-form">
+        {hasStep('start') && (
         <section class="wizard-panel" data-wizard-panel data-step="start">
           <h2 tabindex="-1">{start.title}</h2>
           <p class="wizard-ask">{start.ask}</p>
@@ -165,7 +171,9 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="start"></div>
           </div>
         </section>
+        )}
 
+        {hasStep('students') && (
         <section class="wizard-panel" data-wizard-panel data-step="students">
           <h2 tabindex="-1">{students.title}</h2>
           <p class="wizard-ask">{students.ask}</p>
@@ -272,7 +280,9 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="students"></div>
           </div>
         </section>
+        )}
 
+        {hasStep('extra_weight') && (
         <section class="wizard-panel" data-wizard-panel data-step="extra_weight">
           <h2 tabindex="-1">{weights.title}</h2>
           <p class="wizard-ask">{weights.ask}</p>
@@ -312,7 +322,9 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="extra_weight"></div>
           </div>
         </section>
+        )}
 
+        {hasStep('sparse_small') && (
         <section class="wizard-panel" data-wizard-panel data-step="sparse_small">
           <h2 tabindex="-1">{sparse.title}</h2>
           <p class="wizard-ask">{sparse.ask}</p>
@@ -375,7 +387,9 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="sparse_small"></div>
           </div>
         </section>
+        )}
 
+        {hasStep('spending_town') && (
         <section class="wizard-panel" data-wizard-panel data-step="spending_town">
           <h2 tabindex="-1">{spendingStep.title}</h2>
           <p class="wizard-ask">{spendingStep.ask}</p>
@@ -401,7 +415,9 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="spending_town"></div>
           </div>
         </section>
+        )}
 
+        {hasStep('state_figure') && (
         <section class="wizard-panel" data-wizard-panel data-step="state_figure">
           <h2 tabindex="-1">{stateFigure.title}</h2>
           <p class="wizard-ask">{stateFigure.ask}</p>
@@ -497,11 +513,13 @@ const compareStep = step('compare');
             <div class="wizard-math" data-math="state_figure"></div>
           </div>
         </section>
+        )}
       </form>
 
+        {hasStep('result') && (
         <section class="wizard-panel" data-wizard-panel data-step="result">
-          <h2 tabindex="-1">{result.title}</h2>
-          <p class="wizard-ask">{result.ask}</p>
+          <h2 tabindex="-1">{step('result').title}</h2>
+          <p class="wizard-ask">{step('result').ask}</p>
           <div class="wizard-cols">
             <!-- The tax rate first: the math box leads the panel in reading order, not by CSS. -->
             <div class="wizard-math" data-math="result"></div>
@@ -525,9 +543,11 @@ const compareStep = step('compare');
             </div>
           </div>
         </section>
+        )}
 
-        <!-- The last step, after Result: a look ahead at the new formula (not law yet). It holds the
-             whole compare card, outside the form like the Result panel. -->
+        <!-- The last step: a look ahead at the new formula (not law yet). On a page with Result it comes
+             right after Result. It holds the whole compare card, outside the form. -->
+        {hasStep('compare') && (
         <section class="wizard-panel" data-wizard-panel data-step="compare">
           <h2 tabindex="-1">{compareStep.title}</h2>
           <p class="wizard-ask">{compareStep.ask}</p>
@@ -609,7 +629,19 @@ const compareStep = step('compare');
             <p class="foundation-small" data-card-cap></p>
           </div>
         </section>
+        )}
     </div>
+
+    {/* A page without the Result step still needs the parts the model tool fills (the summary, the
+         blockers and the worked steps), or the tool does not start. They wait here, hidden and outside
+         the stage: not a step, so the step count stays right, and no math box, so nothing is drawn into it. */}
+    {!hasStep('result') && (
+    <div class="result-holder" hidden>
+      <div id="summary"></div>
+      <div id="blockers"></div>
+      <div id="walkthrough"></div>
+    </div>
+    )}
 
     <div class="wizard-foot">
       <button type="button" class="wizard-back" data-wizard-back><span aria-hidden="true">←</span> Back</button>

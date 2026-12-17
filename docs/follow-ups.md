@@ -131,6 +131,12 @@ Each row is a minor the reviews left open. Nothing here changes an engine value.
 | **Final review.** The live region can read "...: —." when a line has no number. | `site/src/scripts/foundation-card-view.ts` (live sentence) | Leave the dash out of the sentence. |
 | **Final review.** Nobody checked the transition-gap modelling against Secs. 80(c)(3) and 82(b) of Act 170, or the floor omission against the law text. | `model/src/foundation-payment.ts`; `model/parameters/fy2030-foundation.yaml` | A reading against the Act text, then the owner's sign-off. |
 
+## From the Foundation Formula Best Guess page (branch `design/foundation-page`)
+
+| Item | File:line | Fix |
+|---|---|---|
+| A shareable link for the Best Guess page (share-link.ts is tied to the main form's boxes). The page has no "Copy shareable link" button. A `/model/?...` link with its path changed to `/model/foundation/` still fills the boxes, but `#step-N` names a different step there. | `site/src/scripts/share-link.ts`; `site/src/pages/model/foundation/index.astro` | Give the link format a page id, then add the button to the page. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.

@@ -862,6 +862,9 @@ export function initModelTool(
   if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
 
   type PostHogProperties = Record<string, string | number | boolean>;
+  // Which wizard page sent the event (`/model/` and `/model/foundation/` send the same events);
+  // left off on a page without a wizard page id.
+  const wizardPage = document.querySelector<HTMLElement>('[data-wizard]')?.dataset.page;
   // posthog is absent when analytics is not enabled for this build (or the
   // script is blocked), so every call goes through this null-safe wrapper.
   const capture = (event: string, properties?: PostHogProperties): void => {
@@ -869,7 +872,7 @@ export function initModelTool(
       window as Window & {
         posthog?: { capture: (event: string, properties?: PostHogProperties) => void };
       }
-    ).posthog?.capture(event, properties);
+    ).posthog?.capture(event, wizardPage ? { ...properties, page: wizardPage } : properties);
   };
 
   renderAssumptions(assumptions);

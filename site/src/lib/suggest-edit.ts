@@ -22,7 +22,9 @@ export const STATIC_PAGE_SOURCES: Record<string, string> = {
   '/groupings/': `${PAGES}/groupings/index.astro`,
   '/methodology/': `${PAGES}/methodology/index.astro`,
   '/methodology/small-sparse/': `${PAGES}/methodology/small-sparse.astro`,
-  '/model/': `${PAGES}/model/index.astro`,
+  // Most of /model/'s words live in the shared wizard page, not in the thin page file.
+  '/model/': 'site/src/components/ModelWizardPage.astro',
+  '/model/foundation/': `${PAGES}/model/foundation/index.astro`,
   '/my/': `${PAGES}/my/index.astro`,
   '/small-sparse/': `${PAGES}/small-sparse/index.astro`,
   '/su/': `${PAGES}/su/index.astro`,

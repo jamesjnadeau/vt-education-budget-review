@@ -300,9 +300,14 @@ describe('the step panels on the model page', () => {
   });
 
   it('keeps every id the page had before the wizard, each one once, and adds none', () => {
+    // The Result holder (for a page without Result) repeats three Result-panel ids; a page renders
+    // only one of the two, so each of those appears twice in the source and once on a built page.
+    const holderIds = ['summary', 'blockers', 'walkthrough'];
     const ids = pageIds(page);
-    expect(new Set(ids).size).toBe(ids.length);
-    expect([...ids].sort()).toEqual([...PAGE_IDS_BEFORE_WIZARD].sort());
+    const rest = ids.filter((id) => !holderIds.includes(id));
+    expect(new Set(rest).size).toBe(rest.length);
+    for (const id of holderIds) expect(ids.filter((x) => x === id), id).toHaveLength(2);
+    expect([...new Set(ids)].sort()).toEqual([...PAGE_IDS_BEFORE_WIZARD].sort());
   });
 
   /** Where a piece of markup starts in the page; fails the test if it is missing. */
