@@ -7,6 +7,7 @@ import { parse as parseYaml } from 'yaml';
 
 import {
   collectBlockers,
+  input,
   parseParameterSet,
   runCombiner,
   tag,
@@ -582,7 +583,7 @@ describe('the combiner', () => {
       expect(result.ctx.tags).toBeInstanceOf(Map);
       expect(tagOf(result.ctx, result.pooled.perPupil)).toEqual({ step: 'spending_town', key: 'spend.per_pupil' });
       const t = { step: 'result', key: 'result.per_pupil' } as const;
-      const fresh = result.pooled.spending;
+      const fresh = input(result.ctx, 'A node built after the run', 1, 'count');
       expect(tagOf(result.ctx, fresh)).toBeUndefined();
       expect(tag(result.ctx, fresh, t)).toBe(fresh);
       expect(tagOf(result.ctx, fresh)).toEqual(t);
