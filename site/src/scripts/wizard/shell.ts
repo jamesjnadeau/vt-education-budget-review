@@ -193,14 +193,15 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     if (document.hidden) finish();
   }
 
-  // A step change centres the wizard on screen (it is 80% of the screen tall), so its top and
-  // bottom edge, with the step bar and Back / Next, are in view. The first load leaves the page where it is.
+  // A step change scrolls the top of the wizard (the step bar) to the top of the screen. The wizard
+  // has no fixed height now, so a tall step runs on below it and the page scrolls.
+  // The first load leaves the page where it is.
   function bringIntoView(): void {
     const still =
       document.hidden ||
       root.classList.contains('reduce') ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    root.scrollIntoView({ block: 'center', behavior: still ? 'auto' : 'smooth' });
+    root.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
   }
 
   // A Back or Next click during a slide only ends that slide: the step it lands on is the one

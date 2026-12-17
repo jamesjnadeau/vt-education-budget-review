@@ -234,7 +234,7 @@ describe('the wizard shell', () => {
     const b = mount();
     expect(b.root.scrolls).toEqual([]);
     b.next.click();
-    expect(b.root.scrolls).toEqual([{ block: 'center', behavior: 'smooth' }]);
+    expect(b.root.scrolls).toEqual([{ block: 'start', behavior: 'smooth' }]);
     settle();
     reducedMotion = true;
     b.next.click();
@@ -243,8 +243,8 @@ describe('the wizard shell', () => {
     fakeDocument.hidden = true;
     b.back.click();
     expect(b.root.scrolls.slice(1)).toEqual([
-      { block: 'center', behavior: 'auto' },
-      { block: 'center', behavior: 'auto' },
+      { block: 'start', behavior: 'auto' },
+      { block: 'start', behavior: 'auto' },
     ]);
   });
 

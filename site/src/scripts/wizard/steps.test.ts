@@ -506,16 +506,25 @@ describe('the wizard box size', () => {
       .filter((d) => d !== '');
   }
 
-  // The owner's rule: the box is at most 80% of the screen's height, so its top and bottom both
-  // show (at full height they were cut off). It beats any floor: 80% of a 480px window is 384px.
-  it('is 80% of the screen tall, with a vh line for browsers without dvh, and no floor', () => {
-    const heights = rule('.wizard').filter((d) => /^(min-|max-)?height\s*:/.test(d));
-    expect(heights).toEqual(['height: 80vh', 'height: 80dvh']);
+  // The owner liked the wizard without a fixed height: it grows with the step and the page
+  // scrolls. (It used to be 80vh tall, with each panel scrolling inside it.)
+  it('has no fixed, minimum or maximum height: the wizard grows with its step', () => {
+    for (const selector of ['.wizard', '.wizard-stage', '.wizard-panel', '.wizard-math']) {
+      const heights = rule(selector).filter((d) => /^(min-|max-)?height\s*:/.test(d));
+      expect(heights, selector).toEqual([]);
+    }
   });
 
-  it('scrolls a tall step inside its panel, so the step bar and Back / Next stay in the box', () => {
-    expect(rule('.wizard')).toContain('overflow: hidden');
-    expect(rule('.wizard-panel')).toContain('overflow-y: auto');
+  it('lets the page scroll, not the panel: nothing inside the wizard scrolls on its own', () => {
+    expect(rule('.wizard')).toContain('overflow: clip');
+    expect(rule('.wizard-panel').filter((d) => /^overflow-y\s*:/.test(d))).toEqual([]);
+    expect(rule('.wizard-math').filter((d) => /^overflow/.test(d))).toEqual([]);
+  });
+
+  it('lays the leaving panel over the arriving one, so the arriving panel sets the height', () => {
+    expect(rule('.wizard-panel')).toContain('position: static');
+    const leaving = rule('.wizard-panel.wizard-out-fwd,\n.wizard-panel.wizard-out-back');
+    expect(leaving).toContain('position: absolute');
   });
 
   /** The declarations of each rule inside `@media print`, by selector list. */
