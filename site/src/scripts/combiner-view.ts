@@ -117,7 +117,7 @@ export interface LeftOutDistrict {
 }
 
 export type CombinerPlan =
-  | { kind: 'too_few'; message: string }
+  | { kind: 'too_few'; message: string; leftOut: ReadonlyArray<LeftOutDistrict> }
   | { kind: 'input'; message: string; items: ReadonlyArray<CombinerInputProblem> }
   | { kind: 'ready'; members: CombinerMember[]; options: CombinerOptions; leftOut: ReadonlyArray<LeftOutDistrict> };
 
@@ -213,17 +213,37 @@ export function blockedReason(d: CombinerDistrict): string {
 
 const NOT_IN_DATA = 'This district is not in the data this page was built with.';
 
+/**
+ * The picks the result runs on: known districts the State publishes enough for.
+ * Every box the page fills from the picks (density, estimates, the small-school
+ * choices, the student-count scale) reads this list, never the raw picks.
+ */
+export function readyPicks(slugs: readonly string[], data: CombinerData): string[] {
+  return slugs.filter((slug) => data.districts[slug]?.blockers.length === 0);
+}
+
+/** The picks the result runs without, each with its reason, in pick order. */
+function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
+  const ready = new Set(readyPicks(slugs, data));
+  return slugs
+    .filter((slug) => !ready.has(slug))
+    .map((slug) => {
+      const d = data.districts[slug];
+      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d) : NOT_IN_DATA };
+    });
+}
+
+/** "Left out: Averill (The State hides 4 of its student counts); ..." or '' when nothing was left out. */
+export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
+  if (leftOut.length === 0) return '';
+  return `Left out: ${leftOut.map((l) => `${l.name} (${l.reason.replace(/\.$/, '')})`).join('; ')}.`;
+}
+
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
-  const ready: string[] = [];
-  const leftOut: LeftOutDistrict[] = [];
-  for (const slug of state.districts) {
-    const d = data.districts[slug];
-    if (!d) leftOut.push({ slug, name: nameOf(slug, data), reason: NOT_IN_DATA });
-    else if (d.blockers.length > 0) leftOut.push({ slug, name: nameOf(slug, data), reason: blockedReason(d) });
-    else ready.push(slug);
-  }
-  if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE };
+  const ready = readyPicks(state.districts, data);
+  const leftOut = leftOutOf(state.districts, data);
+  if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };
 
   const problems: CombinerInputProblem[] = [];
   const factor = parse(state.factor);
@@ -413,20 +433,26 @@ export function rateText(result: TownRateResult | null): string {
     : formatValue(result.billedRate.value, 'rate_per_100');
 }
 
+function leftOutCount(n: number): string {
+  return n === 0 ? '' : ` ${n} district${n === 1 ? '' : 's'} left out.`;
+}
+
 /**
  * One short line for the page's role="status" region, said in place of the
  * whole result. It counts things and does not repeat any rate, so it stays the
  * same while a number is typed and is not read out on every keystroke.
  */
 export function resultStatus(plan: CombinerPlan, result: Pick<CombinerResult, 'members' | 'towns'> | null): string {
-  if (plan.kind === 'too_few') return plan.message;
+  const leftOut = plan.kind === 'input' ? '' : leftOutCount(plan.leftOut.length);
+  if (plan.kind === 'too_few') return plan.message + leftOut;
   if (plan.kind === 'input' || result === null) return 'Not worked out. Some boxes need fixing first.';
   const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const towns = result.towns.length;
   const worked = result.towns.filter((row) => row.pooled !== null && row.pooled.billedRate.value !== null).length;
   return (
     `${count(result.members.length, 'district')}, ${count(towns, 'town')}. ` +
-    `Rate if combined worked out for ${worked} of ${count(towns, 'town')}.`
+    `Rate if combined worked out for ${worked} of ${count(towns, 'town')}.` +
+    leftOut
   );
 }
 

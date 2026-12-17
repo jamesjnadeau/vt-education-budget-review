@@ -23,6 +23,8 @@ import {
   combinedDensity,
   combinedDensityText,
   combinedSubgroupEstimate,
+  leftOutText,
+  readyPicks,
   subgroupEstimateText,
   nameOf,
   schoolLine,
@@ -108,7 +110,7 @@ describe('planCombiner', () => {
   it('asks for two districts, and builds nothing to show, when fewer are picked', () => {
     for (const districts of [[], ['town/alpha']]) {
       const plan = planCombiner(choices({ districts }), DATA);
-      expect(plan).toEqual({ kind: 'too_few', message: 'Pick at least two districts that can be combined.' });
+      expect(plan).toEqual({ kind: 'too_few', message: 'Pick at least two districts that can be combined.', leftOut: [] });
     }
     expect(MIN_DISTRICTS_MESSAGE).toBe('Pick at least two districts that can be combined.');
   });
@@ -132,12 +134,20 @@ describe('planCombiner', () => {
 
   it('is too_few when only one pick can be combined, and says nothing about the boxes', () => {
     const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/withheld-2'], factor: '' }), DATA);
-    expect(plan).toEqual({ kind: 'too_few', message: 'Pick at least two districts that can be combined.' });
+    expect(plan).toEqual({
+      kind: 'too_few',
+      message: 'Pick at least two districts that can be combined.',
+      leftOut: [
+        { slug: 'ud/withheld-2', name: 'Withheld Union School District #2', reason: 'The State hides 1 of its student counts.' },
+      ],
+    });
   });
 
   it('is too_few when every pick is left out', () => {
     const plan = planCombiner(choices({ districts: ['ud/withheld-2', 'ud/nope'] }), DATA);
     expect(plan.kind).toBe('too_few');
+    if (plan.kind !== 'too_few') return;
+    expect(plan.leftOut.map((l) => l.slug)).toEqual(['ud/withheld-2', 'ud/nope']);
   });
 
   it('leaves out a slug the build does not know, with its own reason, instead of throwing', () => {
@@ -148,7 +158,10 @@ describe('planCombiner', () => {
     expect(plan.leftOut).toEqual([
       { slug: 'ud/nope', name: 'ud/nope', reason: 'This district is not in the data this page was built with.' },
     ]);
-    expect(planCombiner(choices({ districts: ['town/alpha', 'ud/nope'] }), DATA).kind).toBe('too_few');
+    const few = planCombiner(choices({ districts: ['town/alpha', 'ud/nope'] }), DATA);
+    expect(few.kind).toBe('too_few');
+    if (few.kind !== 'too_few') return;
+    expect(few.leftOut).toEqual(plan.leftOut);
   });
 
   it('keeps left-out districts in pick order, and keeps ready members in pick order', () => {
@@ -326,7 +339,7 @@ describe('resultStatus', () => {
   it('says what is missing when nothing is worked out', () => {
     expect(resultStatus(planCombiner(choices({ districts: ['town/alpha'] }), DATA), null)).toBe(MIN_DISTRICTS_MESSAGE);
     expect(resultStatus(planCombiner(choices({ districts: ['town/alpha', 'ud/withheld-2'] }), DATA), null)).toBe(
-      MIN_DISTRICTS_MESSAGE,
+      `${MIN_DISTRICTS_MESSAGE} 1 district left out.`,
     );
     expect(resultStatus(planCombiner(choices({ factor: '' }), DATA), null)).toBe(
       'Not worked out. Some boxes need fixing first.',
@@ -338,6 +351,18 @@ describe('resultStatus', () => {
     if (plan.kind !== 'ready') throw new Error('expected a ready plan');
     const result = runCombiner(exampleParameters(), plan.members, plan.options);
     expect(resultStatus(plan, result)).toBe('2 districts, 3 towns. Rate if combined worked out for 0 of 3 towns.');
+  });
+
+  it('says how many districts were left out, and says nothing extra when none were', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2', 'ud/nope'] }), DATA);
+    if (plan.kind !== 'ready') throw new Error('expected a ready plan');
+    const result = runCombiner(exampleParameters(), plan.members, plan.options);
+    expect(resultStatus(plan, result)).toBe(
+      '2 districts, 3 towns. Rate if combined worked out for 0 of 3 towns. 2 districts left out.',
+    );
+    const one = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] }), DATA);
+    if (one.kind !== 'ready') throw new Error('expected a ready plan');
+    expect(resultStatus(one, runCombiner(exampleParameters(), one.members, one.options))).toMatch(/ 1 district left out\.$/);
   });
 
   it('stays the same while a number is typed, so it is not read out on every keystroke', () => {
@@ -705,5 +730,97 @@ describe('blockedReason on the real districts', () => {
         expect(reason).toBe(`The State hides ${withheldCount} of its student counts.`);
       }
     }
+  });
+});
+
+describe('readyPicks', () => {
+  it('keeps the picks that can be combined, in pick order, and drops withheld and unknown slugs', () => {
+    expect(readyPicks(['ud/withheld-2', 'ud/beta-1', 'ud/nope', 'town/alpha'], DATA)).toEqual(['ud/beta-1', 'town/alpha']);
+    expect(readyPicks([], DATA)).toEqual([]);
+  });
+
+  it('agrees with the members planCombiner runs on', () => {
+    const picks = ['town/alpha', 'ud/withheld-2', 'ud/beta-1', 'ud/nope'];
+    const plan = planCombiner(choices({ districts: picks }), DATA);
+    if (plan.kind !== 'ready') throw new Error('expected a ready plan');
+    expect(plan.members.map((m) => m.entity)).toEqual(readyPicks(picks, DATA));
+  });
+});
+
+describe('leftOutText', () => {
+  it('names each district with its own reason', () => {
+    expect(leftOutText([])).toBe('');
+    expect(
+      leftOutText([
+        { slug: 'town/averill', name: 'Averill', reason: 'The State hides 4 of its student counts.' },
+        { slug: 'ud/nope', name: 'ud/nope', reason: 'This district is not in the data this page was built with.' },
+      ]),
+    ).toBe(
+      'Left out: Averill (The State hides 4 of its student counts); ud/nope (This district is not in the data this page was built with).',
+    );
+  });
+});
+
+describe('the boxes the page fills from the picks use the ready picks only', () => {
+  // Two ready districts and one the State withholds, each in its own town, with
+  // different land and people, so a density that wrongly includes the third differs.
+  function town(land: number, pop: number, slug: string): CombinerTown {
+    return {
+      label: slug,
+      cla: 1,
+      cla_source: 'test',
+      published_homestead_rate: 1,
+      land_area_sq_mi: land,
+      population_2020: pop,
+      population_2025: pop,
+      ell_sy25: { value: 1 },
+      frl_sy25: { value: 10 },
+      districts: [slug],
+    };
+  }
+  const MIXED: CombinerData = {
+    fiscal_year: 2026,
+    districts: {
+      'town/a': district('town/a', 'A', ['town/a']),
+      'town/b': district('town/b', 'B', ['town/b']),
+      'town/c': district('town/c', 'C', ['town/c'], { blockers: ['No average daily membership (students counted) is available.'] }),
+    },
+    towns: { 'town/a': town(10, 100, 'town/a'), 'town/b': town(10, 300, 'town/b'), 'town/c': town(10, 1000, 'town/c') },
+    sus: {},
+    groupings: [],
+  };
+  const picks = ['town/a', 'town/b', 'town/c'];
+
+  it('computes the density from the ready members, not the left-out district', () => {
+    expect(combinedDensity(readyPicks(picks, MIXED), MIXED)?.density2020).toBe(20);
+    expect(combinedDensity(picks, MIXED)?.density2020).not.toBe(20);
+  });
+
+  it('computes the lower-income and English-learner estimates from the ready members only', () => {
+    expect(combinedSubgroupEstimate(readyPicks(picks, MIXED), MIXED, 'frl')?.sum).toBe(20);
+    expect(combinedSubgroupEstimate(readyPicks(picks, MIXED), MIXED, 'ell')?.sum).toBe(2);
+  });
+
+  it('gives the student-count scale of the ready members only', () => {
+    const ready = admScale(readyPicks(picks, MIXED), MIXED);
+    expect(ready?.students).toBe(2 * 200);
+    expect(ready?.complete).toBe(true);
+    expect(admScale(picks, MIXED)?.students).toBe(3 * 200);
+  });
+});
+
+describe('the real alburgh / arlington / averill example', () => {
+  const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
+
+  it('works out density from alburgh and arlington alone when averill is left out', (ctx) => {
+    if (!existsSync(file)) ctx.skip('site/src/generated/combiner.json is missing: run `npm run build:data` to test the real districts');
+    const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    const picks = ['town/alburgh', 'town/arlington', 'town/averill'];
+    expect(real.districts['town/averill']?.blockers.length).toBeGreaterThan(0);
+    expect(readyPicks(picks, real)).toEqual(['town/alburgh', 'town/arlington']);
+    const members = combinedDensity(['town/alburgh', 'town/arlington'], real)?.density2020;
+    expect(members).toBe(64.2);
+    expect(combinedDensity(readyPicks(picks, real), real)?.density2020).toBe(members);
+    expect(combinedDensity(picks, real)?.density2020).not.toBe(members);
   });
 });

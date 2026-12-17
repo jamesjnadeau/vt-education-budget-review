@@ -38,9 +38,11 @@ import {
   combinedSubgroupEstimate,
   subgroupEstimateText,
   schoolLine,
+  leftOutText,
   nameOf,
   plainText,
   planCombiner,
+  readyPicks,
   rateText,
   resultStatus,
   type CombinerData,
@@ -131,6 +133,9 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   const live = liveSets(rawSets);
   const knownSlugs = new Set(Object.keys(data.districts));
   let picked: string[] = [];
+  // The boxes filled from the picks read these, never `picked`: the result runs
+  // on the districts that can be combined, so they must describe the same ones.
+  const readyNow = (): string[] => readyPicks(picked, data);
 
   // --- Year ----------------------------------------------------------------
   const yearSelect = byId<HTMLSelectElement>('combiner-year');
@@ -300,12 +305,12 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     const none = el('option', undefined, 'Pick a district');
     none.value = '';
     schoolIn.append(none);
-    for (const slug of picked) {
+    for (const slug of readyNow()) {
       const option = el('option', undefined, nameOf(slug, data));
       option.value = slug;
       schoolIn.append(option);
     }
-    schoolIn.value = picked.includes(keep) ? keep : '';
+    schoolIn.value = readyNow().includes(keep) ? keep : '';
   }
 
   // --- Density, from the Census figure for the picked districts' towns ---------
@@ -317,7 +322,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   const densityUse = byId<HTMLButtonElement>('combiner-density-use');
   let densityTouched = false;
   function renderDensity(): void {
-    const d = combinedDensity(picked, data);
+    const d = combinedDensity(readyNow(), data);
     if (densityNote) densityNote.textContent = combinedDensityText(d);
     const figure = d?.density2020 ?? null;
     if (densityUse) densityUse.hidden = figure === null || !densityTouched || densityInput?.value === String(figure);
@@ -359,7 +364,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   }
   function renderSubgroupEstimates(): void {
     for (const g of SUBGROUPS) {
-      const e = combinedSubgroupEstimate(picked, data, g.kind);
+      const e = combinedSubgroupEstimate(readyNow(), data, g.kind);
       const note = byId<HTMLElement>(g.note);
       if (note) note.textContent = subgroupEstimateText(e, g.kind);
       const label = byId<HTMLElement>(g.use);
@@ -447,7 +452,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     renderSchoolList();
     renderDensity();
     renderSubgroupEstimates();
-    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(picked, data));
+    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data));
     renderResult();
   }
 
@@ -470,6 +475,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     const plan = planCombiner(readState(), data);
     if (plan.kind === 'too_few') {
       result.append(el('p', 'combiner-message', plan.message));
+      if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
       announce(resultStatus(plan, null));
       return;
     }
@@ -486,10 +492,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     }
     const outcome = runCombiner(params, plan.members, plan.options);
     announce(resultStatus(plan, outcome));
-    if (plan.leftOut.length > 0) {
-      const names = plan.leftOut.map((l) => l.name).join(', ');
-      result.append(el('p', 'combiner-message', `Left out: ${names}. The State has not published all their student counts.`));
-    }
+    if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
     renderSummary(outcome, result);
     renderTowns(outcome, result);
     renderRegister(outcome, result);
