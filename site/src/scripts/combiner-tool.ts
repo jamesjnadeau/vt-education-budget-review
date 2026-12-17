@@ -46,13 +46,7 @@ import {
 } from '@vt-budget/model';
 
 import type { PrefillSpending } from './adm-prefill.ts';
-import {
-  COMBINER_CARD_LABELS,
-  COMBINER_CARD_OPTIONS,
-  combinerFy2025,
-  foundationForTowns,
-  type CombinerFoundation,
-} from './combiner-foundation.ts';
+import { COMBINER_CARD_LABELS, combinerFy2025, foundationForTowns, type CombinerFoundation } from './combiner-foundation.ts';
 import {
   MEANING_TEXT,
   canLeaveDistricts,
@@ -86,15 +80,16 @@ import {
   type SuRow,
 } from './combiner-groups.ts';
 import {
-  cardBuild,
   combinerBoxValues,
+  compareLinkFields,
   compareRows,
   fy2025Fill,
   fy2025LinkNote,
+  fy2025TouchedAfter,
   leftOutLine,
-  linkedValue,
-  resultRows,
-  shownTownsText,
+  linkedFy2025,
+  resultTableView,
+  step9View,
   type PickOrigin,
 } from './combiner-result.ts';
 import {
@@ -107,7 +102,7 @@ import {
   type CombinerShareState,
   type LinkNote,
 } from './combiner-share.ts';
-import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps } from './combiner-steps.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps, withCardBoxes } from './combiner-steps.ts';
 import {
   carryTicks,
   isStripStep,
@@ -143,7 +138,6 @@ import {
   resultStatus,
   type CombinerData,
 } from './combiner-view.ts';
-import { cardModel } from './foundation-card.ts';
 import { clearFoundationCard, renderFoundationCard, yearFromSlider } from './foundation-card-view.ts';
 import { foundationOrNull, foundationSetOf } from './foundation-params.ts';
 import {
@@ -657,11 +651,13 @@ export function initCombinerTool(
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
-    // Each is linked when it is not blank; the FY2025 box and the statewide rate only when they differ
-    // from what the page fills in (the members' sum, the base rate).
-    for (const [key, id] of COMPARE_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
-    state.fy2025 = linkedValue(state.fy2025 ?? '', fy2025Sum()?.value ?? null);
-    state.frate = linkedValue(state.frate ?? '', baseRate);
+    // The card's three boxes, by compareLinkFields: the FY2025 box and the statewide rate only when they
+    // differ from what the page fills in (the members' sum, the base rate).
+    const box = (id: string): string => byId<HTMLInputElement>(id)?.value ?? '';
+    Object.assign(
+      state,
+      compareLinkFields({ fy2025: box('combiner-fy2025'), frate: box('combiner-frate'), fyield: box('combiner-fyield') }, fy2025Sum()?.value ?? null, baseRate),
+    );
     return state;
   }
 
@@ -671,14 +667,16 @@ export function initCombinerTool(
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
     }
+    // A linked FY2025 figure that is not a number is ignored like a blank (linkedFy2025).
+    const linked = { ...state, fy2025: linkedFy2025(state.fy2025) };
     for (const [key, id] of COMPARE_INPUTS) {
       const input = byId<HTMLInputElement>(id);
-      const value = state[key] ?? '';
+      const value = linked[key] ?? '';
       if (input && value !== '') input.value = value;
     }
     if (state.density !== '') densityTouched = true;
-    // A linked FY2025 figure is the sharer's own: it stays as the picks change.
-    if ((state.fy2025 ?? '') !== '') fy2025Touched = true;
+    // A linked FY2025 number is the sharer's own: it stays as the picks change.
+    fy2025Touched = fy2025TouchedAfter(fy2025Touched, { kind: 'link', value: state.fy2025 });
     const pc = subgroupChecks.get('poverty');
     const ec = subgroupChecks.get('el');
     if (pc && state.povertyEstimate) pc.checked = true;
@@ -707,7 +705,7 @@ export function initCombinerTool(
   let fy2025Touched = false;
   const fy2025Sum = (): { value: number; note: string } | null => combinerFy2025(readyNow(), foundationData.spending);
   function renderFy2025(): void {
-    const fill = fy2025Fill(fy2025Touched, fy2025Sum());
+    const fill = fy2025Fill(fy2025Touched, fy2025Sum(), readyNow().length);
     if (fy2025Box && fill.value !== null) fy2025Box.value = fill.value;
     setText(fy2025Note, fill.note);
   }
@@ -909,30 +907,42 @@ export function initCombinerTool(
 
   function drawStep9(): void {
     if (!card) return;
-    const build = source.kind === 'ran' && found !== null ? cardBuild(found, openTown) : null;
-    if (source.kind !== 'ran' || found === null || build === null) {
-      clearFoundationCard(card);
-      if (compareTowns) {
-        compareTowns.replaceChildren();
-        compareTowns.hidden = true;
-      }
-      return;
-    }
+    const hideTowns = (): void => {
+      if (!compareTowns) return;
+      compareTowns.replaceChildren();
+      compareTowns.hidden = true;
+    };
     // Show the card before reading the boxes: a box inside a hidden card is never blank.
     card.hidden = false;
     const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
     const year = yearFromSlider(slider?.value ?? '');
-    const model = cardModel(build, year, blank, COMBINER_CARD_OPTIONS);
-    const { ctx } = source.result;
+    const view = step9View(source, found, openTown, year, blank, maps);
+    if (view.kind === 'hidden') {
+      clearFoundationCard(card);
+      hideTowns();
+      return;
+    }
     // The view looks for /model/'s slider by its id; this card's slider is wired below.
-    renderFoundationCard(
-      card,
-      model,
-      () => drawStep9(),
-      (box) => renderMath(box, stepRows(ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, maps), goToStep, focusBox, COMBINER_STEP_SET, maps),
-    );
-    slider?.setAttribute('aria-valuetext', `${model.year}: ${model.yearWords}`);
-    drawCompareTowns(source.result, found, year);
+    if (view.kind === 'plan') {
+      // The plan did not run: a card of dashes, its boxes still there to type in, and the plan's reason
+      // with its "Go to step N" button in the math box, as on steps 3 to 8.
+      renderFoundationCard(card, view.model, () => drawStep9(), (box) => renderMathNote(box, view.lines, focusBox));
+      hideTowns();
+    } else if (source.kind === 'ran') {
+      const { ctx } = source.result;
+      const { build } = view;
+      // Step 9's math box knows the card's own boxes, so a blank one is named there.
+      const cardMaps = withCardBoxes(maps);
+      renderFoundationCard(
+        card,
+        view.model,
+        () => drawStep9(),
+        (box) =>
+          renderMath(box, stepRows(ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, cardMaps), goToStep, focusBox, COMBINER_STEP_SET, cardMaps),
+      );
+      if (found !== null) drawCompareTowns(source.result, found, year);
+    }
+    slider?.setAttribute('aria-valuetext', `${view.model.year}: ${view.model.yearWords}`);
   }
 
   /** Step 9's per-town table: each ticked town's rate if combined, under today's rules and under the new formula. */
@@ -994,7 +1004,7 @@ export function initCombinerTool(
       return;
     }
     if (event.target === fy2025Box) {
-      fy2025Touched = true;
+      fy2025Touched = fy2025TouchedAfter(fy2025Touched, { kind: 'typed' });
       renderFy2025();
     }
     buildStep9();
@@ -1009,7 +1019,8 @@ export function initCombinerTool(
   // --- The left-out lines (Result and step 9) -------------------------------------
   const leftOutLines = [byId<HTMLElement>('combiner-left-out'), byId<HTMLElement>('combiner-left-out-card')];
   function drawLeftOut(): void {
-    const text = source.kind === 'ran' ? leftOutLine(picked, data, pressed) : null;
+    // With no town to show there are no rates, so the line does not say "These rates".
+    const text = source.kind === 'ran' ? leftOutLine(picked, data, pressed, source.noTown === '') : null;
     for (const line of leftOutLines) {
       if (!line) continue;
       setText(line, text ?? '');
@@ -1202,7 +1213,9 @@ export function initCombinerTool(
 
   function renderTowns(outcome: CombinerResult, container: HTMLElement): void {
     const parts: HTMLElement[] = [el('h3', undefined, 'Each town’s home tax rate')];
-    const shown = resultRows(outcome.towns, towns, ticks);
+    // Which rows, the "Showing N of M" line and the no-town reason all come from resultTableView.
+    const view = resultTableView(outcome.towns, towns, ticks);
+    const shown = view.rows;
     // In this build no member has its own population density, so no town has a
     // rate today and there is no change to show. The columns for them appear
     // only when some town shown has one, and only then is the change explained.
@@ -1228,10 +1241,8 @@ export function initCombinerTool(
       ),
     );
     // No town can be shown: why, once (the rows below each keep their own reason).
-    const none = noTownText(towns);
-    if (none !== null) parts.push(el('p', 'field-help', none));
-    const showing = shownTownsText(shown.length, outcome.towns.length);
-    if (showing !== null) parts.push(el('p', 'field-help', showing));
+    if (view.none !== null) parts.push(el('p', 'field-help', view.none));
+    if (view.showing !== null) parts.push(el('p', 'field-help', view.showing));
     const wrap = el('div', 'scroll-x');
     const table = el('table', 'combiner-towns');
     const head = el('tr');

@@ -153,6 +153,15 @@ const YOUR_NAMES: Record<string, string> = {
   'compare.fy2025_spending': "the group's FY2025 spending",
 };
 
+/**
+ * `/model/` names that say "today's rate". Both of step 9's rates are "if combined": the one it
+ * compares with is the rate if combined under today's rules, never a town's rate today.
+ */
+const TODAY_NAMES: Record<string, string> = {
+  'compare.rate_gap': 'rate under today’s rules, above the statewide rate',
+  'compare.difference': 'change from the rate under today’s rules',
+};
+
 const MEMBER_SPENDING = 'spend.member.';
 
 /**
@@ -183,6 +192,7 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       'spend.factor': 'spending factor',
       'spend.pooled': 'spending of the combined district',
       ...YOUR_NAMES,
+      ...TODAY_NAMES,
     },
     boxLabel: BOX_LABEL,
     nameOfKey: (key) => {
@@ -200,6 +210,23 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
 
 /** The maps with a district's slug as its name: for tests, and the default where a page has no names. */
 export const COMBINER_MAPS: FormulaMaps = makeCombinerMaps((slug) => slug);
+
+/**
+ * Step 9's math box: the page's maps plus the card's three boxes, which sit on step 9 outside the form. Without
+ * them a blank FY2025 box would show the engine's own reason ("Your district's education spending in FY2025")
+ * instead of naming the box. Only step 9 uses this: the strips on steps 3 to 8 lead only to boxes on a step.
+ */
+export function withCardBoxes(maps: FormulaMaps): FormulaMaps {
+  return {
+    ...maps,
+    boxForSlot: {
+      ...maps.boxForSlot,
+      fy2025_spending: 'combiner-fy2025',
+      statewide_rate: 'combiner-frate',
+      supplemental_yield: 'combiner-fyield',
+    },
+  };
+}
 
 export const COMBINER_STEP_SET: StepSet = makeStepSet({
   page: 'combiner',

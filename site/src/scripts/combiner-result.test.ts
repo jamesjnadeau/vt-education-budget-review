@@ -33,22 +33,32 @@ import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_CARD_OPTIONS, combinerFy2025, foundationForTowns, foundationTownRows } from './combiner-foundation.ts';
 import {
   FY2025_MISSING,
+  NO_TOWN_NEEDS,
   cardBuild,
   combinerBoxValues,
+  compareLinkFields,
   compareRows,
   fy2025Fill,
-  linkedValue,
   fy2025LinkNote,
+  fy2025TouchedAfter,
   leftOutLine,
+  linkedFy2025,
+  linkedValue,
+  noTownCard,
   pickOrigin,
   resultRows,
+  resultTableView,
   shownTownsText,
+  step9View,
 } from './combiner-result.ts';
 import { decodeCombiner, encodeCombiner, type CombinerShareState } from './combiner-share.ts';
-import { carryTicks, noTownText, pickerTowns } from './combiner-strips.ts';
-import { planCombiner, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
-import { DASH, cardModel } from './foundation-card.ts';
+import { COMBINER_MAPS, COMBINER_STEP_SET, withCardBoxes } from './combiner-steps.ts';
+import { carryTicks, noTownText, pickerTowns, planLines } from './combiner-strips.ts';
+import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { DASH, EARLIER_STEP_NEEDS, cardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
+import { stepRows } from './wizard/formula.ts';
+import { mathMarkup } from './wizard/math-view.ts';
 import type { PickerTown } from './wizard/town-picker.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -200,22 +210,31 @@ describe('step 9: the card’s town and the per-town rows', () => {
 
 describe('the FY2025 box: follows the picks until the visitor types in it', () => {
   const SUM = { value: 172_393_810, note: 'from the AOE figures for FY2025, added up for 7 districts' };
+  const AOE = 'Agency of Education (AOE)';
 
-  it('untouched: the sum and its note; with no sum, blank and why', () => {
-    expect(fy2025Fill(false, SUM)).toEqual({ value: '172393810', note: SUM.note });
-    expect(fy2025Fill(false, null)).toEqual({ value: '', note: FY2025_MISSING });
+  it('untouched: the sum and its own note, AOE spelled out; with no sum, blank and why', () => {
+    expect(fy2025Fill(false, SUM, 7)).toEqual({ value: '172393810', note: `from the ${AOE} figures for FY2025, added up for 7 districts` });
+    expect(fy2025Fill(false, SUM, 1).note).toBe(`from the ${AOE} figures for FY2025, added up for 1 district`);
+    expect(fy2025Fill(false, null, 7)).toEqual({ value: '', note: FY2025_MISSING });
+    expect(FY2025_MISSING).toBe(`Not every district has an ${AOE} figure for FY2025, so this box starts blank.`);
   });
 
   it('typed in: the box is kept (value null); the note gives the sum to compare, or why there is none', () => {
-    expect(fy2025Fill(true, SUM)).toEqual({ value: null, note: 'The AOE figures for FY2025 add up to $172,393,810.' });
-    expect(fy2025Fill(true, null)).toEqual({ value: null, note: FY2025_MISSING });
+    expect(fy2025Fill(true, SUM, 7)).toEqual({ value: null, note: `The ${AOE} figures for FY2025 add up to $172,393,810.` });
+    expect(fy2025Fill(true, null, 7)).toEqual({ value: null, note: FY2025_MISSING });
+  });
+
+  it('every note says AOE only with its full name', () => {
+    for (const fill of [fy2025Fill(false, SUM, 7), fy2025Fill(true, SUM, 7), fy2025Fill(false, null, 7)]) {
+      expect(fill.note.replaceAll(AOE, '')).not.toMatch(/AOE/);
+    }
   });
 
   it('a run of pick changes: the box follows them, then keeps what was typed', () => {
     let box = '';
     let touched = false;
     const picksChange = (sum: typeof SUM | null): void => {
-      box = fy2025Fill(touched, sum).value ?? box;
+      box = fy2025Fill(touched, sum, 7).value ?? box;
     };
     picksChange(SUM);
     expect(box).toBe('172393810');
@@ -224,11 +243,31 @@ describe('the FY2025 box: follows the picks until the visitor types in it', () =
     picksChange({ value: 1_000, note: 'x' });
     expect(box).toBe('1000');
     box = '2500';
-    touched = true;
+    touched = fy2025TouchedAfter(touched, { kind: 'typed' });
     picksChange(SUM);
     expect(box).toBe('2500');
     picksChange(null);
     expect(box).toBe('2500');
+  });
+
+  it('touched: by a keystroke in the box, or by a link with a number (even one equal to the sum); never undone', () => {
+    expect(fy2025TouchedAfter(false, { kind: 'typed' })).toBe(true);
+    expect(fy2025TouchedAfter(false, { kind: 'link', value: '5000000' })).toBe(true);
+    // An old link whose figure is the sum is still an explicit number: it stays fixed as the picks change.
+    expect(fy2025TouchedAfter(false, { kind: 'link', value: '172393810' })).toBe(true);
+    expect(fy2025TouchedAfter(false, { kind: 'link', value: undefined })).toBe(false);
+    expect(fy2025TouchedAfter(false, { kind: 'link', value: ' ' })).toBe(false);
+    expect(fy2025TouchedAfter(false, { kind: 'link', value: 'lots' })).toBe(false);
+    expect(fy2025TouchedAfter(true, { kind: 'link', value: undefined })).toBe(true);
+  });
+
+  it('a linked figure that is not a number is ignored like a blank', () => {
+    expect(linkedFy2025('lots')).toBe('');
+    expect(linkedFy2025(undefined)).toBe('');
+    expect(linkedFy2025('  ')).toBe('');
+    expect(linkedFy2025('1e400')).toBe('');
+    expect(linkedFy2025(' 5000000 ')).toBe('5000000');
+    expect(linkedFy2025('0')).toBe('0');
   });
 
   it('a link carries it only when it differs from the sum', () => {
@@ -244,27 +283,38 @@ describe('the FY2025 box: follows the picks until the visitor types in it', () =
     expect(linkedValue('1.1', 1)).toBe('1.1');
   });
 
+  it('the share link’s three card fields: FY2025 against the sum, the rate against the base rate, the yield when not blank', () => {
+    expect(compareLinkFields({ fy2025: '172393810', frate: '1', fyield: '12000' }, 172_393_810, 1)).toEqual({ fy2025: '', frate: '', fyield: '12000' });
+    expect(compareLinkFields({ fy2025: '150000000', frate: '1.1', fyield: '' }, 172_393_810, 1)).toEqual({
+      fy2025: '150000000',
+      frate: '1.1',
+      fyield: '',
+    });
+    expect(compareLinkFields({ fy2025: '150000000', frate: '1', fyield: ' 9000 ' }, null, null)).toEqual({ fy2025: '150000000', frate: '1', fyield: '9000' });
+  });
+
   it('round trip: a link made with the sum has no fy2025; one with a typed figure carries it back', () => {
     const base: CombinerShareState = {
       year: 2026, districts: ['ud/a', 'ud/b'], factor: '1', act84: '0', density: '', statePlaced: '', poverty: '', el: '',
       school: '', enrollment: '', schoolIn: '', avg: '', povertyEstimate: false, elEstimate: false,
     };
     const known = new Set(['ud/a', 'ud/b']);
-    const same = encodeCombiner({ ...base, fy2025: linkedValue('172393810', 172_393_810) });
+    const same = encodeCombiner({ ...base, ...compareLinkFields({ fy2025: '172393810', frate: '1', fyield: '' }, 172_393_810, 1) });
     expect(new URLSearchParams(same).has('fy2025')).toBe(false);
+    expect(new URLSearchParams(same).has('frate')).toBe(false);
     expect(decodeCombiner(same, known).state.fy2025).toBeUndefined();
-    const typed = encodeCombiner({ ...base, fy2025: linkedValue('5000000', 172_393_810) });
+    const typed = encodeCombiner({ ...base, ...compareLinkFields({ fy2025: '5000000', frate: '1', fyield: '' }, 172_393_810, 1) });
     expect(decodeCombiner(typed, known).state.fy2025).toBe('5000000');
   });
 
-  it('the link note: one plain sentence when a link’s figure is its own; none when it matches the sum or is absent', () => {
+  it('the link note: one plain sentence when a link’s figure is its own; none when it matches the sum, is absent or is not a number', () => {
     expect(fy2025LinkNote('5000000', 172_393_810)).toBe('This link has its own FY2025 spending number: $5,000,000.');
     expect(fy2025LinkNote('5000000', null)).toBe('This link has its own FY2025 spending number: $5,000,000.');
     expect(fy2025LinkNote('172393810', 172_393_810)).toBeNull();
     expect(fy2025LinkNote(undefined, 172_393_810)).toBeNull();
     expect(fy2025LinkNote(' ', null)).toBeNull();
-    expect(fy2025LinkNote('lots', null)).toBe('This link has its own FY2025 spending number: lots.');
-    expect(fy2025LinkNote('x'.repeat(60), null)).toBe(`This link has its own FY2025 spending number: ${'x'.repeat(39)}….`);
+    expect(fy2025LinkNote('lots', null)).toBeNull();
+    expect(fy2025LinkNote('x'.repeat(60), 172_393_810)).toBeNull();
   });
 });
 
@@ -293,21 +343,28 @@ const DATA: CombinerData = {
 };
 
 describe('leftOutLine', () => {
+  const G5 = { kind: 'group', number: 5 } as const;
   it('a study group with districts left out: the verbatim sentence, with the counts and the group number', () => {
-    expect(leftOutLine(['ud/c', 'ud/b', 'ud/a'], DATA, { kind: 'group', number: 5 })).toBe(
-      'These rates are for the 2 districts that can be combined, not all 3 in Group 5.',
-    );
+    expect(leftOutLine(['ud/c', 'ud/b', 'ud/a'], DATA, G5, true)).toBe('These rates are for the 2 districts that can be combined, not all 3 in Group 5.');
+  });
+
+  it('a pool with no town that can be shown has no rates: the line says what is used, never “These rates”', () => {
+    const line = leftOutLine(['ud/c', 'ud/b', 'ud/a'], DATA, G5, false);
+    expect(line).toBe('Only the 2 districts that can be combined are used here, not all 3 in Group 5.');
+    expect(line).not.toMatch(/rate/i);
+    expect(leftOutLine(['ud/a', 'ud/e'], DATA, { kind: 'group', number: 6 }, false)).toBeNull();
   });
 
   it('a union: its name; a union with the same districts as a group says the one that was picked', () => {
-    expect(leftOutLine(['ud/a', 'ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/x' })).toBe(
+    expect(leftOutLine(['ud/a', 'ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/x' }, true)).toBe(
       'These rates are for the 2 districts that can be combined, not all 3 in X Supervisory Union.',
     );
   });
 
   it('none while fewer than two can be combined: there are no rates to speak of', () => {
     expect(pickOrigin(['ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/y' })).toEqual({ kind: 'union', slug: 'su/y' });
-    expect(leftOutLine(['ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/y' })).toBeNull();
+    expect(leftOutLine(['ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/y' }, true)).toBeNull();
+    expect(leftOutLine(['ud/b', 'ud/c'], DATA, { kind: 'union', slug: 'su/y' }, false)).toBeNull();
   });
 
   it('a link (no button pressed): the study group with the same districts, then the union', () => {
@@ -317,11 +374,11 @@ describe('leftOutLine', () => {
   });
 
   it('none when nothing is left out, for the visitor’s own picks, or once the picks no longer match the group', () => {
-    expect(leftOutLine(['ud/a', 'ud/e'], DATA, { kind: 'group', number: 6 })).toBeNull();
-    expect(leftOutLine(['ud/a', 'ud/b'], DATA, null)).toBeNull();
-    expect(leftOutLine(['ud/a', 'ud/b'], DATA, { kind: 'group', number: 5 })).toBeNull();
-    expect(leftOutLine(['ud/a', 'ud/b', 'ud/c', 'ud/e'], DATA, { kind: 'group', number: 5 })).toBeNull();
-    expect(leftOutLine([], DATA, null)).toBeNull();
+    expect(leftOutLine(['ud/a', 'ud/e'], DATA, { kind: 'group', number: 6 }, true)).toBeNull();
+    expect(leftOutLine(['ud/a', 'ud/b'], DATA, null, true)).toBeNull();
+    expect(leftOutLine(['ud/a', 'ud/b'], DATA, G5, true)).toBeNull();
+    expect(leftOutLine(['ud/a', 'ud/b', 'ud/c', 'ud/e'], DATA, G5, true)).toBeNull();
+    expect(leftOutLine([], DATA, null, true)).toBeNull();
   });
 });
 
@@ -359,7 +416,7 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
   describe('group 17', () => {
     const typed = run(group(17).members, '10');
     const sum = combinerFy2025(typed.members, SPENDING);
-    const found = foundationForTowns(typed.result, { boxes: boxesFor(fy2025Fill(false, sum).value ?? ''), series: SERIES });
+    const found = foundationForTowns(typed.result, { boxes: boxesFor(fy2025Fill(false, sum, typed.members.length).value ?? ''), series: SERIES });
     const byLabel = (label: string) => typed.towns.find((t) => t.label === label)!.slug;
 
     it('all ticked: a row for every town with a tree, numbers in every year; the Result table shows every town', () => {
@@ -422,7 +479,7 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       const [first, ...rest] = typed.members;
       const holed = { ...SPENDING, [first!]: {} };
       expect(combinerFy2025([first!, ...rest], holed)).toBeNull();
-      const fill = fy2025Fill(false, combinerFy2025(typed.members, holed));
+      const fill = fy2025Fill(false, combinerFy2025(typed.members, holed), typed.members.length);
       expect(fill).toEqual({ value: '', note: FY2025_MISSING });
       const holedFound = foundationForTowns(typed.result, { boxes: boxesFor(fill.value!), series: SERIES });
       const open = byLabel('Richford');
@@ -439,27 +496,181 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
 
   it('group 2: three of eight can be combined, and the line says so', () => {
     const g = group(2);
-    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 })).toBe(
+    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 }, true)).toBe(
       'These rates are for the 3 districts that can be combined, not all 8 in Group 2.',
     );
-    expect(leftOutLine(g.members, REAL, null)).toBe('These rates are for the 3 districts that can be combined, not all 8 in Group 2.');
-    expect(leftOutLine(g.members.slice(1), REAL, { kind: 'group', number: 2 })).toBeNull();
+    expect(leftOutLine(g.members, REAL, null, true)).toBe('These rates are for the 3 districts that can be combined, not all 8 in Group 2.');
+    expect(leftOutLine(g.members.slice(1), REAL, { kind: 'group', number: 2 }, true)).toBeNull();
   });
 
-  it('Windham Northeast: no town can be ticked, every town keeps its row, and step 9 has no row and no throw', () => {
+  /** Step 9's math box as the page draws it, without its title and the engine's legal-words folds. */
+  const CARD_MAPS = withCardBoxes(COMBINER_MAPS);
+  const plainMath = (rows: ReturnType<typeof stepRows>): string =>
+    mathMarkup(rows, 'compare', null, new Set(), COMBINER_STEP_SET, CARD_MAPS)
+      .replace(/<h3 class="wizard-math-title">[\s\S]*?<\/h3>/, '')
+      .replace(/<details class="wizard-why"[\s\S]*?<\/details>/g, '');
+
+  it('withCardBoxes: the card’s three boxes added for step 9 only; the page’s maps unchanged', () => {
+    expect(CARD_MAPS.boxForSlot).toEqual({
+      ...COMBINER_MAPS.boxForSlot,
+      fy2025_spending: 'combiner-fy2025',
+      statewide_rate: 'combiner-frate',
+      supplemental_yield: 'combiner-fyield',
+    });
+    expect(COMBINER_MAPS.boxForSlot.fy2025_spending).toBeUndefined();
+    expect({ ...CARD_MAPS, boxForSlot: null }).toEqual({ ...COMBINER_MAPS, boxForSlot: null });
+  });
+
+  it('step 9’s math box never says “today’s rate” or “your”: both rates are “if combined”', () => {
+    const g17 = run(group(17).members, '10');
+    const blankRun = run(group(17).members, '');
+    const g17Found = foundationForTowns(g17.result, { boxes: boxesFor('172393810'), series: SERIES });
+    const blankFound = foundationForTowns(blankRun.result, { boxes: boxesFor(''), series: SERIES });
+    let rowsSeen = 0;
+    for (const [outcome, f, blank] of [
+      [g17.result, g17Found, NOTHING_BLANK],
+      [blankRun.result, blankFound, new Set(['combiner-state-placed', 'combiner-fy2025'])],
+    ] as const) {
+      for (const build of [f.district!, ...f.towns.map((t) => t.foundation)]) {
+        for (const year of FOUNDATION_YEARS) {
+          const rows = stepRows(outcome.ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, CARD_MAPS);
+          rowsSeen += rows.length;
+          const text = plainMath(rows);
+          expect(text, `${year}`).not.toMatch(/today[’']s rate/i);
+          // "your" may speak only of the visitor: a chip's "Your number in …" and the step called "Check your group".
+          expect(text.replace(/Your number in /g, '').replace(/Check your group/g, ''), `${year}`).not.toMatch(/\byour\b/i);
+          // A blank FY2025 box is named, in the years that use it.
+          if (blank.has('combiner-fy2025') && year !== 2034) expect(text, `${year}`).toContain('Combined education spending in FY2025');
+        }
+      }
+    }
+    expect(rowsSeen).toBeGreaterThan(100);
+    const rows = stepRows(g17.result.ctx, g17Found.towns[0]!.foundation.rootsFor(2031), 'compare', NOTHING_BLANK, COMBINER_STEP_SET, CARD_MAPS);
+    const name = (key: string) => rows.find((r) => r.key === key)?.name;
+    expect(name('compare.difference')).toBe('change from the rate under today’s rules');
+    expect(name('compare.rate_gap')).toBe('rate under today’s rules, above the statewide rate');
+  });
+
+  it('group 17 with the spending factor cleared: step 9 keeps its card, every line a dash, and says why with a link back', () => {
+    const state: CombinerShareState = {
+      year: 2026, districts: [...group(17).members], factor: '', act84: '0', density: '80', statePlaced: '10', poverty: '2000', el: '150',
+      school: '', enrollment: '', schoolIn: '', avg: avg === null ? '' : String(avg), povertyEstimate: false, elEstimate: false,
+    };
+    const plan = planCombiner(state, REAL);
+    if (plan.kind === 'ready') throw new Error('a cleared factor should not run');
+    const view = step9View({ kind: 'plan', plan }, null, null, 2034, NOTHING_BLANK);
+    if (view.kind !== 'plan') throw new Error(view.kind);
+    expect(view.lines).toEqual(planLines(plan, 'compare', COMBINER_MAPS));
+    expect(view.lines.join(' ')).toMatch(/Spending factor/);
+    expect(view.lines.join(' ')).toContain('data-goto-box="combiner-factor"');
+    for (const l of view.model.lines) expect([l.text, l.needs, l.note], l.id).toEqual([DASH, null, null]);
+    expect([view.model.todayText, view.model.foundationText, view.model.blocked, view.model.mathNote]).toEqual([DASH, DASH, 'none', null]);
+    expect(view.model.strip.every((s) => s.paymentText === DASH && s.rateText === DASH)).toBe(true);
+    // Its labels are the real card's, line for line (the spending line in its not-over-the-limit words).
+    const real = cardModel(foundationForTowns(run(group(17).members, '10').result, { boxes: boxesFor('172393810'), series: SERIES }).district!, 2034, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+    expect(view.model.lines.map((l) => [l.id, l.label, l.direction])).toEqual(
+      real.lines.map((l) => (l.id === 'extra_spending' ? [l.id, 'Spending above that, at most', 'at_most'] : [l.id, l.label, l.direction])),
+    );
+    expect([view.model.todayLabel, view.model.foundationLabel, view.model.yearWords]).toEqual([real.todayLabel, real.foundationLabel, real.yearWords]);
+    // Too few districts, and a page with no parameter set, say so too.
+    const few = planCombiner({ ...state, districts: [group(17).members[0]!] }, REAL);
+    if (few.kind === 'ready') throw new Error('one district should not run');
+    const fewView = step9View({ kind: 'plan', plan: few }, null, null, 2034, NOTHING_BLANK);
+    expect(fewView.kind === 'plan' && fewView.lines).toEqual([MIN_DISTRICTS_MESSAGE]);
+    const missing = step9View({ kind: 'missing', message: 'No <set>.' }, null, null, 2030, NOTHING_BLANK);
+    expect(missing.kind === 'plan' && missing.lines).toEqual(['No &lt;set&gt;.']);
+  });
+
+  it('step9View when the plan ran: the open town’s card; hidden with no foundation set', () => {
+    const g17 = run(group(17).members, '10');
+    const f = foundationForTowns(g17.result, { boxes: boxesFor('172393810'), series: SERIES });
+    const source = { kind: 'ran', result: g17.result, noTown: '' } as const;
+    const richford = g17.towns.find((t) => t.label === 'Richford')!.slug;
+    const view = step9View(source, f, richford, 2034, NOTHING_BLANK);
+    if (view.kind !== 'card') throw new Error(view.kind);
+    expect(view.build).toBe(cardBuild(f, richford));
+    expect(view.model).toEqual(cardModel(view.build, 2034, NOTHING_BLANK, COMBINER_CARD_OPTIONS));
+    expect(view.model.foundationText).toBe('$0.8402');
+    expect(step9View(source, null, richford, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
+    expect(step9View(source, { district: null, towns: [] }, null, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
+  });
+
+  describe('Windham Northeast: no town can be shown', () => {
     const su = REAL.sus['su/windham-northeast']!;
     const wne = run(su.districts, '5');
-    const ticks = carryTicks(new Set(), new Set(), wne.towns);
-    expect(ticks.size).toBe(0);
-    expect(noTownText(wne.towns)).not.toBeNull();
-    expect(resultRows(wne.result.towns, wne.towns, ticks)).toHaveLength(wne.result.towns.length);
+    const noTown = noTownText(wne.towns)!;
     const found = foundationForTowns(wne.result, { boxes: boxesFor('1000000'), series: SERIES });
-    expect(compareRows(wne.result, found, 2034, ticks)).toEqual([]);
-    expect(cardBuild(found, null)).toBe(found.district);
-    expect(found.district).not.toBeNull();
-    const ready = su.districts.filter((s) => REAL.districts[s]?.blockers.length === 0).length;
-    expect(leftOutLine(su.districts, REAL, { kind: 'union', slug: 'su/windham-northeast' })).toBe(
-      ready === su.districts.length ? null : `These rates are for the ${ready} districts that can be combined, not all ${su.districts.length} in ${su.label}.`,
-    );
+
+    it('no town can be ticked, every town keeps its row, and step 9 has no row and no throw', () => {
+      const ticks = carryTicks(new Set(), new Set(), wne.towns);
+      expect(ticks.size).toBe(0);
+      expect(noTown).not.toBeNull();
+      expect(resultRows(wne.result.towns, wne.towns, ticks)).toHaveLength(wne.result.towns.length);
+      expect(compareRows(wne.result, found, 2034, ticks)).toEqual([]);
+      expect(cardBuild(found, null)).toBe(found.district);
+      expect(found.district).not.toBeNull();
+    });
+
+    it('the Result table: every row, the reason once, no “Showing” line', () => {
+      const view = resultTableView(wne.result.towns, wne.towns, new Set());
+      expect(view.rows).toHaveLength(4);
+      expect([view.none, view.showing]).toEqual([noTown, null]);
+    });
+
+    it('the card points to the reason instead of asking for a blank box that is not there', () => {
+      for (const year of FOUNDATION_YEARS) {
+        const model = cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+        const generic = model.lines.filter((l) => l.needs === EARLIER_STEP_NEEDS).map((l) => l.id);
+        expect(generic, `${year}`).toEqual(['statewide_part', 'extra_part', 'compare']);
+        const fixed = noTownCard(model, noTown);
+        for (const l of fixed.lines) {
+          const before = model.lines.find((b) => b.id === l.id)!;
+          expect(l.needs, `${year} ${l.id}`).toBe(generic.includes(l.id) ? NO_TOWN_NEEDS : before.needs);
+          expect({ ...l, needs: null }).toEqual({ ...before, needs: null });
+        }
+        expect(fixed.lines.map((l) => l.needs).join(' ')).not.toContain('Fill in the blank boxes');
+        expect(noTownCard(model, null)).toEqual(model);
+        const view = step9View({ kind: 'ran', result: wne.result, noTown }, found, null, year, NOTHING_BLANK);
+        expect(view.kind === 'card' && view.model).toEqual(fixed);
+      }
+      expect(NO_TOWN_NEEDS).toBe('Rates are worked out one town at a time, and the note above the card says why no town can be shown.');
+    });
+
+    it('a line that names its own need keeps it: only the generic line is replaced', () => {
+      const noYield = foundationForTowns(wne.result, {
+        boxes: combinerBoxValues((id) => ({ 'combiner-fy2025': '1000000', 'combiner-frate': '1', 'combiner-fyield': '' })[id] ?? null, 1),
+        series: SERIES,
+      });
+      const model = cardModel(noYield.district!, 2034, new Set(['combiner-fyield']), COMBINER_CARD_OPTIONS);
+      const needs = (m: typeof model, id: string) => m.lines.find((l) => l.id === id)!.needs;
+      expect(needs(model, 'extra_part')).toMatch(/yield/);
+      const fixed = noTownCard(model, noTown);
+      expect(needs(fixed, 'extra_part')).toBe(needs(model, 'extra_part'));
+      expect(needs(fixed, 'statewide_part')).toBe(NO_TOWN_NEEDS);
+    });
+
+    it('the left-out line does not speak of rates when there are none', () => {
+      const ready = su.districts.filter((s) => REAL.districts[s]?.blockers.length === 0).length;
+      expect(ready).toBe(2);
+      const origin = { kind: 'union', slug: 'su/windham-northeast' } as const;
+      expect(leftOutLine(su.districts, REAL, origin, false)).toBe(
+        'Only the 2 districts that can be combined are used here, not all 4 in Windham Northeast Supervisory Union.',
+      );
+      expect(leftOutLine(su.districts, REAL, origin, true)).toBe(
+        'These rates are for the 2 districts that can be combined, not all 4 in Windham Northeast Supervisory Union.',
+      );
+    });
+  });
+
+  it('resultTableView on group 17: the ticked towns and the reason rows, with “Showing N of M”', () => {
+    const g17 = run(group(17).members, '10');
+    const ticks = new Set([g17.towns.find((t) => t.label === 'Sheldon')!.slug]);
+    const view = resultTableView(g17.result.towns, g17.towns, ticks);
+    expect(view.rows).toEqual(resultRows(g17.result.towns, g17.towns, ticks));
+    expect(view.rows.map((r) => REAL.towns[r.town]?.label)).toEqual(['Fairfield', 'Sheldon']);
+    expect(view.showing).toBe('Showing 2 of 15 towns. Change this in “Which towns do you want to see?”');
+    expect(view.none).toBeNull();
+    const all = resultTableView(g17.result.towns, g17.towns, carryTicks(new Set(), new Set(), g17.towns));
+    expect([all.rows.length, all.showing, all.none]).toEqual([15, null, null]);
   });
 });

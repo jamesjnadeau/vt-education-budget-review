@@ -154,7 +154,7 @@ export const DIRECTION_WORDS: Record<Direction, string> = {
 const TOP_LINE_UNVERIFIED = 'These numbers are not checked yet.';
 const TOP_LINE_NO_SERIES = 'The price series is missing, so these numbers cannot be worked out.';
 
-const NOT_LAW_NOTE = 'This is not law yet. It follows Act 73 as Act 170 changed it.';
+export const NOT_LAW_NOTE = 'This is not law yet. It follows Act 73 as Act 170 changed it.';
 /** The plain words for the rate lines' unit; the view prints it under the rates. */
 export const RATE_UNIT_NOTE = 'Rates are in dollars for each $100 of your home’s value.';
 const YIELD_NEEDS =
@@ -179,7 +179,8 @@ export const MODEL_CARD_LABELS: Readonly<CardLabels> = {
 };
 
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
-const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
+/** The card's need line for a node with no number and no blank box under it (exported so a page can tell it apart). */
+export const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
 const OVER_CAP_NOTE =
   'This is more than the new formula would let voters approve. Construction costs and old building debt are not counted in the limit.';
 /** In place of the math box while the card is blocked: the box would show figures the card must not. */
