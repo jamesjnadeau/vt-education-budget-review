@@ -56,7 +56,10 @@ export interface CheckSummary {
   pooledStudents: number | null;
 }
 
-function namesLine(slugs: readonly string[], data: CombinerData): string {
+/** The districts that can be combined come first (member order), then the rest, so the card names districts a visitor can use. */
+function namesLine(members: readonly string[], data: CombinerData): string {
+  const usable = new Set(readyPicks(members, data));
+  const slugs = [...members.filter((s) => usable.has(s)), ...members.filter((s) => !usable.has(s))];
   const shown = slugs.slice(0, NAMES_SHOWN).map((s) => nameOf(s, data)).join(', ');
   const more = slugs.length - NAMES_SHOWN;
   return more > 0 ? `${shown} and ${more} more` : shown;
@@ -133,7 +136,9 @@ export function districtRows(data: CombinerData, opts: { query: string; showBloc
 }
 
 /** What the Check step shows for the picks: who runs, who is left out and why, towns, student counts. */
-export function checkSummary(picked: string[], data: CombinerData): CheckSummary {
+export function checkSummary(pickedSlugs: string[], data: CombinerData): CheckSummary {
+  // A repeated slug counts once (first occurrence wins), so it cannot double the pool or the towns.
+  const picked = [...new Set(pickedSlugs)];
   const ready = readyPicks(picked, data);
   const towns = new Set(ready.flatMap((slug) => data.districts[slug]?.towns ?? []));
   return {

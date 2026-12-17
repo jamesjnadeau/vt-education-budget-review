@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { checkSummary, districtRows, groupRows, suRows } from './combiner-groups.ts';
-import { admScale, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { admScale, nameOf, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
@@ -121,6 +121,19 @@ describe('groupRows (synthetic)', () => {
     expect(byNumber(1).names).toBe('Delta Unified');
   });
 
+  it('names the districts that can be combined first, then the left-out ones, each in member order', () => {
+    const data: CombinerData = {
+      ...FIXTURE,
+      groupings: [
+        { number: 7, name: 'Seven', members: ['ud/x', 'ud/a', 'ud/y', 'ud/b', 'ud/c', 'ud/d'] }, // ready: a b c d
+        { number: 8, name: 'Eight', members: ['ud/x', 'ud/a', 'ud/y'] }, // ready: a
+      ],
+    };
+    const rows = groupRows(data);
+    expect(rows.find((r) => r.number === 7)!.names).toBe('Alpha Unified, Bravo Unified, Charlie Unified and 3 more');
+    expect(rows.find((r) => r.number === 8)!.names).toBe('Alpha Unified, Xray Unified, Yankee Unified');
+  });
+
   it('carries the group name', () => {
     expect(byNumber(2).name).toBe('Two');
   });
@@ -225,6 +238,15 @@ describe('checkSummary (synthetic)', () => {
     expect(s.pooledStudents).toBe(admScale(['ud/a', 'ud/b'], FIXTURE)?.students);
   });
 
+  it('counts a repeated pick once, so the pool, towns and lists do not double', () => {
+    const s = checkSummary(['ud/a', 'ud/a', 'ud/b', 'ud/x', 'ud/x'], FIXTURE);
+    expect(s.ready).toEqual(['ud/a', 'ud/b']);
+    expect(s.students.map((x) => x.slug)).toEqual(['ud/a', 'ud/b']);
+    expect(s.pooledStudents).toBe(300);
+    expect(s.towns).toBe(2);
+    expect(s.leftOut.map((l) => l.slug)).toEqual(['ud/x']);
+  });
+
   it('has no counts, no towns and a null pool when nothing is ready', () => {
     expect(checkSummary(['ud/x', 'ud/y'], FIXTURE)).toMatchObject({
       ready: [],
@@ -264,6 +286,16 @@ describe('the real data', () => {
     const g12 = groupRows(data).find((g) => g.number === 12)!;
     expect(g12.names.endsWith(' and 13 more')).toBe(true);
     expect(g12.names.split(' and ')[0]!.split(', ')).toHaveLength(3);
+  });
+
+  it('names Group 2 by its three ready districts, then "and 5 more"', (ctx) => {
+    const data = load(ctx);
+    const g2 = groupRows(data).find((g) => g.number === 2)!;
+    const readyInOrder = g2.memberSlugs.filter((s) => data.districts[s]?.blockers.length === 0);
+    expect([...readyInOrder].sort()).toEqual(['town/rutland-city', 'town/rutland-town', 'ud/quarry-valley-70']);
+    expect(g2.names).toBe(`${readyInOrder.map((s) => nameOf(s, data)).join(', ')} and 5 more`);
+    for (const part of ['Quarry Valley', 'Rutland City', 'Rutland Town']) expect(g2.names).toContain(part);
+    for (const out of ['Barstow', 'Ira', 'Mill River']) expect(g2.names).not.toContain(out);
   });
 
   it('checks Group 2 as 3 ready, 5 left out, 5 towns', (ctx) => {
