@@ -30,7 +30,9 @@ import {
   type FoundationResult,
   input,
   type InputEstimate,
+  mean,
   perWeightedPupil,
+  sum,
   tag,
   townRate,
   type EngineContext,
@@ -480,4 +482,32 @@ export function treeMatrix(): MatrixScenario[] {
   );
 
   return scenarios;
+}
+
+/** A member district's spending as the combiner feeds it: its slug and its figure (null when it published none). */
+export type MemberFigure = readonly [slug: string, spending: number | null];
+
+/**
+ * A small tree shaped like the combiner's pooled spending (`runCombiner` in `combine.ts`): one tagged input per
+ * member (key `spend.member.<slug>`, no slot, with a source) and their sum (key `spend.pooled_base`), on the
+ * spending step. `op: 'mean'` puts the same inputs under an average instead, for a mapped row that is no sum.
+ */
+export function memberSumTree(
+  members: readonly MemberFigure[],
+  op: 'sum' | 'mean' = 'sum',
+): { readonly ctx: EngineContext; readonly roots: readonly CalcNode[] } {
+  const ctx = createContext(exampleParameters());
+  const inputs = members.map(([slug, spending]) =>
+    tag(ctx, input(ctx, `${slug} education spending`, spending, 'usd', { source: `${slug}'s published budget` }), {
+      step: 'spending_town',
+      key: `spend.member.${slug}`,
+      slot: null,
+    }),
+  );
+  const combine = op === 'sum' ? sum : mean;
+  const root = tag(ctx, combine(ctx, 'Combined published education spending', inputs, 'usd'), {
+    step: 'spending_town',
+    key: 'spend.pooled_base',
+  });
+  return { ctx, roots: [root] };
 }

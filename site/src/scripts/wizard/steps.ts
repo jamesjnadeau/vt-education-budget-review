@@ -375,3 +375,47 @@ export const LAW_GLOSS: Record<string, string> = {
   'tax.statewide_adjustment':
     "The State adjustment is all towns' property values on the tax lists, divided by what the same property is worth at market value.",
 };
+
+/**
+ * A law number that a box picks, by the row it sits in. The density box feeds
+ * no node of its own (the engine reads the band straight from it), so without
+ * this a filled density box would light no chip at all. The sparsity weight
+ * from the law is the number it picks, so that chip stands for the box.
+ */
+export const PICKED_BY: Record<string, string> = { 'sparse.weight': 'density' };
+
+/**
+ * A page's own boxes and names for the formula view (`formula.ts`,
+ * `math-view.ts`). The engine's tags are the same on every page; what a tag
+ * leads to (a box id, a plain name) is the page's.
+ */
+export interface FormulaMaps {
+  /** The form box behind each input slot. */
+  boxForSlot: Record<string, string>;
+  /** Boxes for tagged inputs with no slot, by tag key. */
+  boxForKey: Record<string, string>;
+  /** Short chip and row names, by tag key. */
+  shortName: Record<string, string>;
+  /** Plain names for the boxes, for lines like "Education spending is blank" and chip titles. */
+  boxLabel: Record<string, string>;
+  /** A name by tag key, asked before `shortName` (for keys made per district, like `spend.member.<slug>`). */
+  nameOfKey?: (key: string) => string | undefined;
+  /**
+   * A plural noun by row key. A sum row with such a key and three or more terms
+   * folds its terms under "sum of N <noun>" (`FormulaRow.foldNoun`).
+   */
+  foldNoun?: Record<string, string>;
+  /** When true, a term from an input carries the node's own `source` text. Off on `/model/`. */
+  withInputSource?: boolean;
+  /** The box that picks a law number, by the key of the row it sits in (see `PICKED_BY`). */
+  pickedBy?: Record<string, string>;
+}
+
+/** `/model/`'s maps: the tables above, as they are. */
+export const MODEL_MAPS: FormulaMaps = {
+  boxForSlot: BOX_FOR_SLOT,
+  boxForKey: BOX_FOR_KEY,
+  shortName: SHORT_NAME,
+  boxLabel: BOX_LABEL,
+  pickedBy: PICKED_BY,
+};

@@ -100,6 +100,7 @@ import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
 import { clearDistrictForm, DISTRICT_ONLY_BOXES } from './wizard/district-reset.ts';
+import { STATUS_CLASS, STATUS_LABEL } from './wizard/status.ts';
 
 // resolved-adm.json (Task 5's output) is a build artifact under
 // site/src/generated/ -- gitignored and written by `npm run build:data`, which
@@ -395,28 +396,9 @@ export function exampleParameters(): ParameterSet {
 // Rendering
 // --------------------------------------------------------------------------
 
-// Four kinds of blank, four labels. The wording is doing real work: whose
-// problem a blank is differs in each case, and a reader who cannot tell them
-// apart will read every gap as our incompetence or as the State's.
-export const STATUS_LABEL: Record<CalcNode['status'], string> = {
-  ok: 'computed',
-  unverified: 'blocked: parameter unverified',
-  missing_input: 'blocked: figure not published',
-  undetermined: 'undetermined: the State has not decided',
-  not_computable: 'not computable from public data',
-  contingent: 'contingent on legislation',
-  estimated: 'estimated (from range)',
-};
-
-export const STATUS_CLASS: Record<CalcNode['status'], string> = {
-  ok: 'ok',
-  unverified: 'unverified',
-  missing_input: 'missing-input',
-  undetermined: 'undetermined',
-  not_computable: 'not-computable',
-  contingent: 'contingent',
-  estimated: 'estimated',
-};
+// The status labels and classes live in `wizard/status.ts` (the wizard's math
+// box reads them without this whole tool); exported from here as before.
+export { STATUS_CLASS, STATUS_LABEL };
 
 // An estimate from a "use suggestion" checkbox gets its own wording, so the
 // reader can tell it from an estimate the engine made from a parameter range.

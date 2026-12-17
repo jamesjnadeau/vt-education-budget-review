@@ -5,13 +5,13 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
-import { exampleDeflator, type DeflatorRecord, type StepKey } from '@vt-budget/model';
+import { exampleDeflator, FOUNDATION_YEARS, type CalcNode, type DeflatorRecord, type StepKey } from '@vt-budget/model';
 
 import { stepRows, type FormulaRow, type Term } from './formula.ts';
-import { chipClass, citationText, mathMarkup, renderMath } from './math-view.ts';
-import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
-import { WIZARD_STEPS } from './steps.ts';
-import { buildScenario, rebuild, treeMatrix, type MatrixScenario } from './tree-matrix.ts';
+import { chipClass, citationText, foldOpenKey, gotoBoxButton, mathMarkup, renderMath } from './math-view.ts';
+import { FULL_STEP_SET, makeStepSet, stepSetFor, type StepSet } from './page-steps.ts';
+import { BOX_LABEL, COMPARE_BOXES, MODEL_MAPS, PICKED_BY, WIZARD_STEPS, type FormulaMaps } from './steps.ts';
+import { buildScenario, memberSumTree, rebuild, treeMatrix, type MatrixScenario, type MemberFigure } from './tree-matrix.ts';
 
 const matrix = treeMatrix();
 
@@ -665,5 +665,233 @@ describe('the step set argument', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Formula maps: a page's own boxes, labels and folds (the combiner passes its own; /model/ passes MODEL_MAPS).
+// ---------------------------------------------------------------------------
+
+/** What renderMath reads from a container that holds open `<details>`: one per entry, `fold` for a fold. */
+interface OpenDetails {
+  row: string;
+  fold: boolean;
+}
+
+/** renderMath into a small fake container (vitest runs in node), returning what it drew. */
+function drawInto(
+  step: string,
+  rows: FormulaRow[],
+  opts: { openDetails?: readonly OpenDetails[]; set?: StepSet; maps?: FormulaMaps } = {},
+): string {
+  class FakeHTMLElement {}
+  vi.stubGlobal('HTMLElement', FakeHTMLElement);
+  vi.stubGlobal('document', { activeElement: null });
+  try {
+    const details = (opts.openDetails ?? []).map((d) => ({
+      classList: { contains: (c: string) => (c === 'wizard-fold') === d.fold && (c === 'wizard-fold' || c === 'wizard-why') },
+      closest: () => ({ dataset: { row: d.row } }),
+    }));
+    const container = {
+      dataset: { math: step },
+      innerHTML: '',
+      onclick: null,
+      querySelectorAll: (selector: string) => (selector === 'details[open]' ? details : []),
+    } as unknown as HTMLElement;
+    if (opts.maps !== undefined) renderMath(container, rows, () => {}, () => {}, opts.set, opts.maps);
+    else if (opts.set !== undefined) renderMath(container, rows, () => {}, () => {}, opts.set);
+    else renderMath(container, rows, () => {}, () => {});
+    return container.innerHTML;
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+describe('formula maps in the math box: no maps argument is /model/\'s maps', () => {
+  /** Each step's roots as the page draws them: the scenario's roots, one year's roots for the compare box. */
+  function drawnSteps(s: MatrixScenario): { step: StepKey; roots: readonly CalcNode[] }[] {
+    const years =
+      s.compare === null ? [] : FOUNDATION_YEARS.map((y) => ({ step: 'compare' as StepKey, roots: (s.compare as NonNullable<MatrixScenario['compare']>).rootsFor(y) }));
+    return [...STEPS.map((step) => ({ step, roots: s.roots })), ...years];
+  }
+
+  it('draws the same markup for every scenario in the matrix, through mathMarkup and renderMath', () => {
+    let drawn = 0;
+    for (const s of matrix) {
+      for (const { step, roots } of drawnSteps(s)) {
+        for (const blank of [NONE, EVERY_BOX_BLANK]) {
+          const rows = stepRows(s.ctx, roots, step, blank);
+          const keys = new Set(rows.map((r) => r.key));
+          for (const lit of [null, 'spending', 'density']) {
+            for (const open of [NONE, keys]) {
+              const plain = mathMarkup(rows, step, lit, open);
+              expect(mathMarkup(rows, step, lit, open, FULL_STEP_SET, MODEL_MAPS), `${s.name}: ${step}`).toBe(plain);
+            }
+          }
+          const openDetails = rows.map((r) => ({ row: r.key, fold: false }));
+          const rendered = drawInto(step, rows, { openDetails });
+          expect(drawInto(step, rows, { openDetails, set: FULL_STEP_SET, maps: MODEL_MAPS }), `${s.name}: ${step}`).toBe(rendered);
+          // renderMath draws what mathMarkup draws for the open rows it found.
+          expect(rendered).toBe(mathMarkup(rows, step, null, keys));
+          drawn += 1;
+        }
+      }
+    }
+    expect(drawn).toBeGreaterThan(400);
+  });
+
+  it('gives the same "Go to step N" button for every box', () => {
+    for (const box of [...FULL_STEP_SET.boxOrder, 'not-a-box']) expect(gotoBoxButton(box, 3, MODEL_MAPS)).toBe(gotoBoxButton(box, 3));
+  });
+
+  it("reads /model/'s picked-by table", () => {
+    expect(MODEL_MAPS.pickedBy).toBe(PICKED_BY);
+    expect(PICKED_BY).toEqual({ 'sparse.weight': 'density' });
+  });
+});
+
+describe("formula maps in the math box: a page's own boxes", () => {
+  const OWN_SET = makeStepSet({
+    page: 'own boxes',
+    steps: WIZARD_STEPS.map((s) => (s.id === 'spending_town' ? { ...s, boxes: s.boxes.map((b) => (b === 'spending' ? 'own-spending' : b)) } : s)),
+    compareBoxes: COMPARE_BOXES,
+    extraBoxes: [],
+  });
+  const OWN_MAPS: FormulaMaps = {
+    ...MODEL_MAPS,
+    boxForSlot: { ...MODEL_MAPS.boxForSlot, spending: 'own-spending' },
+    boxLabel: { ...BOX_LABEL, 'own-spending': 'Spending of the whole group' },
+    pickedBy: { 'sparse.weight': 'own-density' },
+  };
+
+  it("titles a chip with the page's own box label", () => {
+    const s = scenarioNamed('worked example');
+    const rows = stepRows(s.ctx, s.roots, 'spending_town', NONE, OWN_SET, OWN_MAPS);
+    const [chip] = tagsWith(rowMarkup(mathMarkup(rows, 'spending_town', null, NONE, OWN_SET, OWN_MAPS), 'spend.per_pupil'), 'data-chip="own-spending"');
+    expect(chip).toContain('title="Your number in “Spending of the whole group”. Click to go to the box."');
+    expect(chip).toContain('go to the box “Spending of the whole group”');
+    // /model/'s labels do not know the box: the id shows.
+    const [plain] = tagsWith(rowMarkup(mathMarkup(rows, 'spending_town', null, NONE, OWN_SET), 'spend.per_pupil'), 'data-chip="own-spending"');
+    expect(plain).toContain('“own-spending”');
+  });
+
+  it("ties a law chip to the box the page's picked-by table names", () => {
+    const s = scenarioNamed('sparsity under 36');
+    const rows = stepRows(s.ctx, s.roots, 'sparse_small', NONE);
+    expect(tagsWith(rowMarkup(mathMarkup(rows, 'sparse_small', null, NONE), 'sparse.weight'), 'data-chip=')).toEqual([
+      expect.stringContaining('data-chip="density"'),
+    ]);
+    const own = rowMarkup(mathMarkup(rows, 'sparse_small', null, NONE, OWN_SET, OWN_MAPS), 'sparse.weight');
+    expect(tagsWith(own, 'data-chip=')).toEqual([expect.stringContaining('data-chip="own-density"')]);
+    // With no picked-by table the law chip opens its law line, as any other law chip does.
+    const none = rowMarkup(mathMarkup(rows, 'sparse_small', null, NONE, OWN_SET, { ...OWN_MAPS, pickedBy: {} }), 'sparse.weight');
+    expect(tagsWith(none, 'data-chip=')).toEqual([]);
+    expect(tagsWith(none, 'data-law')).toHaveLength(1);
+  });
+
+  it("names a blank box of the page's own on the Needs line, with a link labelled from the page's maps", () => {
+    const s = scenarioNamed('every box blank');
+    const blank = new Set(['own-spending']);
+    const rows = stepRows(s.ctx, s.roots, 'state_figure', blank, OWN_SET, OWN_MAPS);
+    const html = mathMarkup(rows, 'state_figure', null, NONE, OWN_SET, OWN_MAPS);
+    const step = OWN_SET.numberOf('spending_town');
+    expect(html).toContain(`Spending of the whole group (<button type="button" class="wizard-goto" data-goto-box="own-spending" aria-label="Go to step ${step}, the box “Spending of the whole group”">Go to step ${step}</button>)`);
+    expect(gotoBoxButton('own-spending', step, OWN_MAPS)).toContain('aria-label="Go to step 5, the box “Spending of the whole group”"');
+  });
+});
+
+describe('fold rows: a sum over members', () => {
+  const NAMES: Record<string, string> = { 'ud/a': 'Alpha', 'ud/b': 'Beta', 'ud/c': 'Gamma', 'ud/d': 'Delta' };
+  const NAMED: FormulaMaps = {
+    ...MODEL_MAPS,
+    nameOfKey: (key) => (key.startsWith('spend.member.') ? NAMES[key.slice('spend.member.'.length)] : undefined),
+  };
+  const FOLDED: FormulaMaps = { ...NAMED, foldNoun: { 'spend.pooled_base': 'districts' } };
+  const MEMBERS: readonly MemberFigure[] = [
+    ['ud/a', 1_000_000],
+    ['ud/b', 2_400_000],
+    ['ud/c', 600_000],
+    ['ud/d', 500_000],
+  ];
+
+  function poolRows(count: number, maps: FormulaMaps): FormulaRow[] {
+    const { ctx, roots } = memberSumTree(MEMBERS.slice(0, count));
+    return stepRows(ctx, roots, 'spending_town', NONE, FULL_STEP_SET, maps);
+  }
+  const draw = (count: number, maps: FormulaMaps, open: ReadonlySet<string> = NONE): string =>
+    mathMarkup(poolRows(count, maps), 'spending_town', null, open, FULL_STEP_SET, maps);
+
+  /** The fold's markup, from its opening tag to its close. */
+  function foldOf(html: string): string {
+    const start = html.indexOf('<details class="wizard-fold"');
+    expect(start, 'a fold').toBeGreaterThanOrEqual(0);
+    return html.slice(start, html.indexOf('</details>', start) + '</details>'.length);
+  }
+
+  it('draws "sum of 3 districts" in a fold that opens to all three terms', () => {
+    const html = draw(3, FOLDED);
+    const fold = foldOf(html);
+    expect(fold.startsWith('<details class="wizard-fold"><summary>sum of 3 districts</summary>')).toBe(true);
+    for (const name of ['Alpha', 'Beta', 'Gamma']) expect(fold).toContain(`<small>${name}</small>`);
+    expect(count(fold, '<small>')).toBe(3);
+    expect(count(fold, '<span class="op">+</span>')).toBe(2);
+    // The result sits after the fold, on the row's line, not inside it.
+    expect(html).toContain('</details><span class="op">=</span><span class="c res">$4,000,000</span>');
+    expect(count(html, '<summary>sum of 3 districts</summary>')).toBe(1);
+  });
+
+  it('counts the terms it holds, with the noun from the map', () => {
+    expect(foldOf(draw(4, FOLDED))).toContain('<summary>sum of 4 districts</summary>');
+    expect(count(foldOf(draw(4, FOLDED)), '<small>')).toBe(4);
+    const schools: FormulaMaps = { ...NAMED, foldNoun: { 'spend.pooled_base': 'school districts' } };
+    expect(foldOf(draw(3, schools))).toContain('<summary>sum of 3 school districts</summary>');
+  });
+
+  it('puts a fold row on a block line, since a <details> cannot sit inside a <p>', () => {
+    const html = draw(3, FOLDED);
+    expect(html).toContain('<div class="wizard-eq"><details class="wizard-fold">');
+    expect(html).not.toContain('<p class="wizard-eq">');
+    expect(html).not.toMatch(/<p\b[^>]*>(?:(?!<\/p>).)*<details class="wizard-fold"/s);
+  });
+
+  it('draws one or two terms with no fold, as the row reads today', () => {
+    for (const n of [1, 2]) {
+      const html = draw(n, FOLDED);
+      expect(html, `${n} terms`).not.toContain('wizard-fold');
+      expect(html, `${n} terms`).not.toContain('<summary>sum of');
+      expect(html, `${n} terms`).toContain('<small>Alpha</small>');
+      expect(count(html, '<small>'), `${n} terms`).toBe(n);
+      // The same markup as a page with no fold map at all.
+      expect(html, `${n} terms`).toBe(draw(n, NAMED));
+    }
+  });
+
+  it('draws a row with no fold noun as it reads today', () => {
+    const html = draw(3, NAMED);
+    expect(html).not.toContain('wizard-fold');
+    expect(html).toContain('<p class="wizard-eq">');
+    expect(count(html, '<span class="op">+</span>')).toBe(2);
+  });
+
+  it('keeps the fold and the legal words open or shut on their own', () => {
+    const shut = draw(3, FOLDED);
+    expect(shut).toContain('<details class="wizard-fold"><summary>');
+    expect(shut).toContain('<details class="wizard-why"><summary>');
+    const foldOpen = draw(3, FOLDED, new Set([foldOpenKey('spend.pooled_base')]));
+    expect(foldOpen).toContain('<details class="wizard-fold" open><summary>');
+    expect(foldOpen).toContain('<details class="wizard-why"><summary>');
+    const whyOpen = draw(3, FOLDED, new Set(['spend.pooled_base']));
+    expect(whyOpen).toContain('<details class="wizard-fold"><summary>');
+    expect(whyOpen).toContain('<details class="wizard-why" open><summary>');
+  });
+
+  it('renderMath keeps an open fold open on a redraw, and does not open the legal words for it', () => {
+    const rows = poolRows(3, FOLDED);
+    const html = drawInto('spending_town', rows, { openDetails: [{ row: 'spend.pooled_base', fold: true }], maps: FOLDED });
+    expect(html).toContain('<details class="wizard-fold" open>');
+    expect(html).toContain('<details class="wizard-why"><summary>');
+    const why = drawInto('spending_town', rows, { openDetails: [{ row: 'spend.pooled_base', fold: false }], maps: FOLDED });
+    expect(why).toContain('<details class="wizard-fold"><summary>');
+    expect(why).toContain('<details class="wizard-why" open>');
   });
 });
