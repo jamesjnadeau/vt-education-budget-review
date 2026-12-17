@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -58,5 +58,31 @@ describe('the What-if tool is now Funding & Taxes', () => {
     const rest = ['pages', 'layouts'].flatMap(sources);
     const count = rest.reduce((n, [, text]) => n + (text.match(NOUN) ?? []).length, 0);
     expect(count).toBe(7);
+  });
+});
+
+describe('the renamed link keeps a space before it', () => {
+  // Astro trims the whitespace at the end of a source line before a tag, so a link that starts its own
+  // line after a line of words glues to the last word ("in" + "Funding & Taxes") unless the line ends
+  // with {' '}. The old text had the same fault.
+  const LINK = "<a href={`${base}/model/`}>Funding & Taxes</a>";
+  const files = ['pages/groupings/[number].astro', 'pages/combiner/index.astro', 'pages/index.astro'];
+
+  it.each(files)('%s: a link that starts its line follows a tag or {\' \'}, not bare words', (file) => {
+    const lines = readFileSync(join(SRC, file), 'utf8').split('\n');
+    const at = lines.flatMap((line, i) => (line.includes(LINK) ? [i] : []));
+    expect(at.length, `${file} has the link`).toBeGreaterThan(0);
+    for (const i of at) {
+      if (!lines[i]!.trim().startsWith(LINK)) continue;
+      const before = lines[i - 1]!.trimEnd();
+      expect(/>$|\{' '\}$/.test(before), `${file}:${i + 1} follows "${before.slice(-30)}"`).toBe(true);
+    }
+  });
+
+  const dist = join(SRC, '..', 'dist', 'groupings');
+  const grouping = (existsSync(dist) ? readdirSync(dist, { withFileTypes: true }) : []).find((d) => d.isDirectory() && /^\d+$/.test(d.name))?.name;
+  it.skipIf(!grouping)('the built grouping page reads "in <a>Funding & Taxes</a>"', () => {
+    const html = readFileSync(join(dist, grouping!, 'index.html'), 'utf8');
+    expect(html).toMatch(/Adjust the factor in <a [^>]*href="\/model\/"[^>]*>Funding (?:&amp;|&) Taxes<\/a>/);
   });
 });
