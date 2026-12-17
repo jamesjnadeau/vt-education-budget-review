@@ -22,6 +22,7 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
+import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
 import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, RULE_NAME, RULE_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
 import { buildScenario, fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
 
@@ -1142,3 +1143,113 @@ describe('a degenerate range on the compare step is no range', () => {
     }
   });
 });
+
+describe('the step set argument', () => {
+  const NEW = stepSetFor('foundation_best_guess');
+  /** A page whose first step is gone: every later step's index drops by one. */
+  const WITHOUT_START: StepSet = { ...FULL_STEP_SET, steps: FULL_STEP_SET.steps.filter((s) => s.id !== 'start') };
+  const SCENARIOS = ['every box blank', 'every box blank, adjusted', 'FY2027 file, every box blank', 'FY2025 file, every box blank'];
+
+  /** Every (ref, box) pair the full set can send to a box: one per input node that names one. */
+  function targetsOf(name: string): { ref: string; full: NonNullable<ReturnType<typeof blockerTarget>> }[] {
+    const s = scenarioNamed(name);
+    const found: { ref: string; full: NonNullable<ReturnType<typeof blockerTarget>> }[] = [];
+    for (const n of nodesById(s).values()) {
+      if (n.op !== 'input') continue;
+      const full = blockerTarget(s.ctx, s.roots, n.label);
+      if (full !== null) found.push({ ref: n.label, full });
+    }
+    return found;
+  }
+
+  it('sends every box on the new page to the same box and step index as the full page', () => {
+    const reached = new Set<string>();
+    for (const name of SCENARIOS) {
+      const s = scenarioNamed(name);
+      for (const { ref, full } of targetsOf(name)) {
+        const forNew = blockerTarget(s.ctx, s.roots, ref, NEW);
+        expect(forNew, `${name}: ${ref}`).toEqual(full);
+        expect(NEW.ids[forNew?.stepIndex ?? -1], `${name}: ${ref}`).toBe(FULL_STEP_SET.ids[full.stepIndex]);
+        expect(NEW.steps[forNew?.stepIndex ?? -1]?.boxes, `${name}: ${ref}`).toContain(forNew?.box);
+        reached.add(full.box);
+      }
+    }
+    // Not vacuous: the scenarios reach most of the page's boxes (every box that a blocker can name).
+    expect(reached.size).toBeGreaterThan(15);
+    for (const box of reached) expect(NEW.boxes, box).toContain(box);
+  });
+
+  it('gives the same answers with no set argument as with the full set', () => {
+    for (const name of SCENARIOS) {
+      const s = scenarioNamed(name);
+      for (const { ref, full } of targetsOf(name)) {
+        expect(blockerTarget(s.ctx, s.roots, ref, FULL_STEP_SET), `${name}: ${ref}`).toEqual(full);
+      }
+      for (const step of STEP_KEYS) {
+        expect(stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK, FULL_STEP_SET), `${name}: ${step}`).toEqual(
+          stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK),
+        );
+      }
+    }
+  });
+
+  it('reads the step index from the set it is given', () => {
+    // The new page only loses its last step, so it cannot tell a set from the full list; a page without
+    // its first step can: every index is one less.
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const ref = labelOfInputSlot(s, 'spending');
+    expect(blockerTarget(s.ctx, s.roots, ref)).toEqual({ stepIndex: FULL_STEP_SET.ids.indexOf('spending_town'), box: 'spending' });
+    expect(blockerTarget(s.ctx, s.roots, ref, WITHOUT_START)).toEqual({
+      stepIndex: FULL_STEP_SET.ids.indexOf('spending_town') - 1,
+      box: 'spending',
+    });
+    expect(blockerTarget(s.ctx, s.roots, ref, NEW)).toEqual({ stepIndex: NEW.ids.indexOf('spending_town'), box: 'spending' });
+  });
+
+  it('returns no target for a box the set has no step for', () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const noSpending: StepSet = { ...FULL_STEP_SET, steps: FULL_STEP_SET.steps.filter((st) => st.id !== 'spending_town') };
+    expect(blockerTarget(s.ctx, s.roots, labelOfInputSlot(s, 'spending'), noSpending)).toBeNull();
+  });
+
+  it('ranks blank boxes by the set: this step first, then the page order, with the same lists on the full and new page', () => {
+    const s = scenarioNamed('every box blank');
+    for (const step of STEP_KEYS) {
+      for (const set of [FULL_STEP_SET, NEW]) {
+        const forSet = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK, set);
+        const full = stepRows(s.ctx, s.roots, step, EVERY_BOX_BLANK);
+        expect(forSet.map((r) => r.blankBoxes), `${set.page}: ${step}`).toEqual(full.map((r) => r.blankBoxes));
+      }
+    }
+  });
+
+  /** The blank boxes of the spending row, as one step's set lists them. */
+  function perPupilBlank(set?: StepSet): string[] {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const row = stepRows(s.ctx, s.roots, 'spending_town', EVERY_BOX_BLANK, set).find((r) => r.key === 'spend.per_pupil');
+    return (row as FormulaRow).blankBoxes;
+  }
+
+  it("puts a row's own step's blank boxes first, by the set's step of a box", () => {
+    expect(perPupilBlank().slice(0, 3)).toEqual(['spending', 'prek-1', 'k5-1']);
+    // Move the pre-K box onto this step: it ranks with `spending`, in page order (it comes first there).
+    const moved: StepSet = { ...FULL_STEP_SET, stepOfBox: new Map([...FULL_STEP_SET.stepOfBox, ['prek-1', 'spending_town' as StepKey]]) };
+    expect(perPupilBlank(moved).slice(0, 3)).toEqual(['prek-1', 'spending', 'k5-1']);
+  });
+
+  it("lists the other blank boxes in the set's own page order", () => {
+    // The step's own box leads; the rest follow the set's order, so a reversed order reverses them.
+    const reversed: StepSet = { ...FULL_STEP_SET, boxOrder: [...FULL_STEP_SET.boxOrder].reverse() };
+    const rest = perPupilBlank().slice(1);
+    expect(rest.length).toBeGreaterThan(2);
+    expect(perPupilBlank(reversed)[0]).toBe('spending');
+    expect(perPupilBlank(reversed).slice(1)).toEqual([...rest].reverse());
+  });
+});
+
+/** The label of the one input node fed by `slot`. */
+function labelOfInputSlot(scenario: MatrixScenario, slot: string): string {
+  const found = [...nodesById(scenario).values()].filter((n) => n.op === 'input' && tagOf(scenario.ctx, n)?.slot === slot);
+  expect(found.length, slot).toBeGreaterThan(0);
+  return (found[0] as CalcNode).label;
+}

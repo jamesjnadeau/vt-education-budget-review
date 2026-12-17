@@ -19,17 +19,16 @@ import {
   type StepKey,
 } from '@vt-budget/model';
 
+import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
 import {
   BOX_FOR_KEY,
   BOX_FOR_SLOT,
   BOX_LABEL,
-  COMPARE_BOXES,
   LAW_NAME,
   LAW_NAME_FALLBACK,
   RULE_NAME,
   RULE_NAME_FALLBACK,
   SHORT_NAME,
-  WIZARD_STEPS,
 } from './steps.ts';
 
 export type Term =
@@ -83,14 +82,6 @@ const OPERATOR: Partial<Record<CalcNode['op'], FormulaRow['operator']>> = {
   max: 'larger',
   min: 'smaller',
 };
-
-/** Form boxes in wizard order, then the compare card's boxes, for listing blank boxes. */
-const BOX_ORDER = [...WIZARD_STEPS.flatMap((s) => s.boxes), ...COMPARE_BOXES];
-/** The step each box is on. The compare card's boxes are on `compare`, the last wizard step, though in no step's `boxes` list. */
-const STEP_OF_BOX = new Map<string, StepKey | 'start'>([
-  ...WIZARD_STEPS.flatMap((s) => s.boxes.map((box) => [box, s.id] as const)),
-  ...COMPARE_BOXES.map((box) => [box, 'compare'] as const),
-]);
 
 const isComputed = (n: CalcNode): boolean => n.op !== 'input' && n.op !== 'parameter';
 
@@ -216,7 +207,7 @@ export function blankBoxesLine(
  * itself missing (a blank box the engine counts as 0 blocks nothing), this
  * step's boxes first, then in wizard order.
  */
-function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): string[] {
+function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>, set: StepSet): string[] {
   if (n.value !== null) return [];
   const blank = new Set<string>();
   const seen = new Set<string>();
@@ -230,7 +221,7 @@ function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBo
     for (const i of m.inputs) visit(i);
   };
   visit(n);
-  const rank = (box: string): number => (STEP_OF_BOX.get(box) === step ? 0 : BOX_ORDER.length) + BOX_ORDER.indexOf(box);
+  const rank = (box: string): number => (set.stepOfBox.get(box) === step ? 0 : set.boxOrder.length) + set.boxOrder.indexOf(box);
   return [...blank].sort((a, b) => rank(a) - rank(b));
 }
 
@@ -254,7 +245,12 @@ export interface BlockerTarget {
  * parameter, a sum), or inputs fed by different boxes, so a link never goes to
  * the wrong box.
  */
-export function blockerTarget(ctx: EngineContext, roots: readonly CalcNode[], ref: string): BlockerTarget | null {
+export function blockerTarget(
+  ctx: EngineContext,
+  roots: readonly CalcNode[],
+  ref: string,
+  set: StepSet = FULL_STEP_SET,
+): BlockerTarget | null {
   const boxes = new Set<string>();
   for (const n of inputsFirst(roots)) {
     if (n.op !== 'input' || !(n.label === ref || n.blockers.some((b) => b.ref === ref))) continue;
@@ -263,7 +259,7 @@ export function blockerTarget(ctx: EngineContext, roots: readonly CalcNode[], re
   }
   if (boxes.size !== 1) return null;
   const box = [...boxes][0] as string;
-  const stepIndex = WIZARD_STEPS.findIndex((s) => s.boxes.includes(box));
+  const stepIndex = set.steps.findIndex((s) => s.boxes.includes(box));
   return stepIndex < 0 ? null : { stepIndex, box };
 }
 
@@ -278,6 +274,7 @@ export function stepRows(
   roots: readonly CalcNode[],
   step: StepKey,
   blankBoxes: ReadonlySet<string>,
+  set: StepSet = FULL_STEP_SET,
 ): FormulaRow[] {
   const nodes = inputsFirst(roots);
 
@@ -297,7 +294,7 @@ export function stepRows(
     if (tag?.step !== step || !isComputed(n) || foldInto(ctx, n) !== null) continue;
     const operator = OPERATOR[n.op] ?? 'value';
     const estimateNote = estimateNoteOf(n);
-    const blank = blankBoxesUnder(ctx, n, step, blankBoxes);
+    const blank = blankBoxesUnder(ctx, n, step, blankBoxes, set);
     // A range with low = high is a point, not a band (the foundation parameters carry one-point ranges
     // because the parser needs a range on a contingent value), so the row shows no range for it.
     const range = n.range !== null && n.range.low !== n.range.high ? n.range : null;

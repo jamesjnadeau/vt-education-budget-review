@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
 import { exampleDeflator, type DeflatorRecord, type StepKey } from '@vt-budget/model';
 
 import { stepRows, type FormulaRow, type Term } from './formula.ts';
-import { chipClass, citationText, mathMarkup } from './math-view.ts';
+import { chipClass, citationText, mathMarkup, renderMath } from './math-view.ts';
+import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
 import { WIZARD_STEPS } from './steps.ts';
 import { buildScenario, rebuild, treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -551,6 +552,118 @@ describe('the compare box: "step N" links for numbers carried in from the wizard
         }
         for (const m of html.matchAll(/ · step (\d+)</g)) expect(Number(m[1])).toBeGreaterThan(1);
       }
+    }
+  });
+});
+
+describe('the step set argument', () => {
+  const NEW = stepSetFor('foundation_best_guess');
+  const filled = scenarioNamed('foundation card, filled');
+  const blank = scenarioNamed('foundation card, card boxes blank');
+  const RESULT_NAME = 'your tax rate as billed';
+
+  /** The compare box's markup for one year, drawn with `set` (rows and chips both read it). */
+  function compareWith(s: MatrixScenario, year: CompareYear, boxes: ReadonlySet<string>, set?: StepSet): string {
+    if (s.compare === null) throw new Error(`${s.name} has no compare tree`);
+    return mathMarkup(stepRows(s.ctx, s.compare.rootsFor(year), 'compare', boxes, set), 'compare', null, NONE, set);
+  }
+
+  /** The chip (button or span) whose small text starts with `name`, whole. */
+  function chipNamed(html: string, name: string): string {
+    const found = [...html.matchAll(/<(button|span)\b[^>]*>[^<]*<small>([^<]*)<\/small><\/\1>/g)].filter((m) => (m[2] as string).startsWith(name));
+    expect(found, `chip ${name}`).toHaveLength(1);
+    return (found[0] as RegExpMatchArray)[0];
+  }
+
+  it('keeps the green chip and its link for a number from Result on the full page', () => {
+    for (const set of [undefined, FULL_STEP_SET]) {
+      const row = rowMarkup(compareWith(filled, 2030, NONE, set), 'compare.difference');
+      const chip = chipNamed(row, RESULT_NAME);
+      expect(chip).toContain('data-goto="result"');
+      expect(chip).toContain('title="Worked out on step 7: Result. Click to go back to it."');
+      expect(chip).toContain('go back to step 7"');
+      expect(chip).toContain(`<small>${RESULT_NAME} · step 7</small>`);
+    }
+  });
+
+  it('draws that chip plain on the new page: no link, no step 0', () => {
+    const html = compareWith(filled, 2030, NONE, NEW);
+    const chip = chipNamed(rowMarkup(html, 'compare.difference'), RESULT_NAME);
+    expect(chip.startsWith('<span class="c carry"')).toBe(true);
+    expect(chip).not.toContain('data-goto');
+    expect(chip).not.toContain('title=');
+    expect(chip).not.toMatch(/step \d/);
+    expect(chip).toContain(`<small>${RESULT_NAME}</small>`);
+    // The number and its name are still there.
+    expect(chip).toMatch(/^<span class="c carry">[^<]+<small>/);
+    expect(html).not.toMatch(/step 0\b|step NaN|undefined|data-goto="result"/);
+  });
+
+  it('draws no chip on the new page that points at a step it lacks, in any scenario and step', () => {
+    let carried = 0;
+    for (const s of matrix) {
+      const pages: [string, string][] = NEW.ids.filter((id) => id !== 'start').map((id) => [id, mathMarkup(stepRows(s.ctx, s.roots, id as StepKey, EVERY_BOX_BLANK, NEW), id as StepKey, null, NONE, NEW)]);
+      if (s.compare !== null) for (const year of COMPARE_YEARS) pages.push([`compare ${year}`, compareWith(s, year, CARD_BOXES, NEW)]);
+      for (const [where, html] of pages) {
+        expect(html, `${s.name} ${where}`).not.toMatch(/step 0\b|step NaN|undefined|data-goto="result"|data-goto="start"/);
+        for (const m of html.matchAll(/data-goto="([^"]+)"/g)) {
+          carried++;
+          expect(NEW.ids, `${s.name} ${where}: ${m[1]}`).toContain(m[1]);
+        }
+        for (const m of html.matchAll(/ · step (\d+)</g)) expect(Number(m[1]), `${s.name} ${where}`).toBeLessThanOrEqual(NEW.ids.length);
+      }
+    }
+    expect(carried).toBeGreaterThan(50);
+  });
+
+  it('numbers "Go to step N" from the page: the compare box is step 7 on the new page, 8 on the full one', () => {
+    if (blank.compare === null) throw new Error('no compare tree');
+    // Rows of the compare box drawn on another step, as the existing test does, so the card box is on another step.
+    const elsewhere = (set?: StepSet): string =>
+      rowMarkup(
+        mathMarkup(stepRows(blank.ctx, blank.compare?.rootsFor(2030) ?? [], 'compare', CARD_BOXES, set), 'spending_town', null, NONE, set),
+        'compare.payment',
+      );
+    const goto = (n: number): string =>
+      `<button type="button" class="wizard-goto" data-goto-box="fy2025-spending" aria-label="Go to step ${n}, the box “Your district's education spending in FY2025”">Go to step ${n}</button>`;
+    expect(elsewhere(NEW)).toContain(goto(7));
+    expect(elsewhere(NEW)).not.toContain('Go to step 8');
+    expect(elsewhere(FULL_STEP_SET)).toContain(goto(8));
+    expect(elsewhere()).toContain(goto(8));
+  });
+
+  it('numbers the other boxes from the page too, and drops the link for a step the page lacks', () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const rowsOf = (set: StepSet) => stepRows(s.ctx, s.roots, 'spending_town', EVERY_BOX_BLANK, set);
+    const links = (set: StepSet): string[] =>
+      [...mathMarkup(rowsOf(set), 'spending_town', null, NONE, set).matchAll(/data-goto-box="([^"]+)" aria-label="[^"]*">Go to step (\d+)</g)].map((m) => `${m[1]}:${m[2]}`);
+    expect(links(NEW)).toEqual(links(FULL_STEP_SET));
+    expect(links(NEW)).toContain('prek-1:2');
+    // A set without the students step has no step to send "prek-1" to: plain name, no link.
+    const steps = FULL_STEP_SET.steps.filter((st) => st.id !== 'students');
+    const noStudents: StepSet = { ...FULL_STEP_SET, steps, numberOf: (id) => steps.findIndex((st) => st.id === id) + 1 };
+    const without = mathMarkup(rowsOf(noStudents), 'spending_town', null, NONE, noStudents);
+    expect(without).not.toContain('data-goto-box="prek-1"');
+    expect(without).not.toMatch(/step 0\b/);
+  });
+
+  it('renderMath draws with the set it is given', () => {
+    // vitest runs in node: the container is a small fake with what renderMath touches.
+    class FakeHTMLElement {}
+    vi.stubGlobal('HTMLElement', FakeHTMLElement);
+    vi.stubGlobal('document', { activeElement: null });
+    try {
+      const draw = (set?: StepSet): string => {
+        const container = { dataset: { math: 'compare' }, innerHTML: '', onclick: null, querySelectorAll: () => [] } as unknown as HTMLElement;
+        const rows = stepRows(filled.ctx, (filled.compare as NonNullable<MatrixScenario['compare']>).rootsFor(2030), 'compare', NONE, set);
+        renderMath(container, rows, () => {}, () => {}, set);
+        return container.innerHTML;
+      };
+      expect(chipNamed(rowMarkup(draw(), 'compare.difference'), RESULT_NAME)).toContain('data-goto="result"');
+      expect(chipNamed(rowMarkup(draw(FULL_STEP_SET), 'compare.difference'), RESULT_NAME)).toContain('data-goto="result"');
+      expect(chipNamed(rowMarkup(draw(NEW), 'compare.difference'), RESULT_NAME)).not.toContain('data-goto');
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

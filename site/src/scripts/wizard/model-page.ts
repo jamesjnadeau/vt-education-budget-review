@@ -13,22 +13,23 @@ import { parseMode } from '../adjusted-mode.ts';
 import { cardModel } from '../foundation-card.ts';
 import { clearFoundationCard, renderFoundationCard, yearFromSlider } from '../foundation-card-view.ts';
 import type { ModelResult, ModelTool } from '../model-tool.ts';
-import { blankBoxes, boxApplies, COUNT_BOXES, EXTRA_BOXES, startValues } from './boxes.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
 import { blockerTarget, stepRows } from './formula.ts';
 import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
+import { FULL_STEP_SET, pageIdOf, stepSetFor, type StepSet } from './page-steps.ts';
 import { initWizard, type Wizard } from './shell.ts';
 import { openingStep } from './state.ts';
-import { WIZARD_STEPS } from './steps.ts';
 
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
 
 /**
- * Every box a math box or the compare card can name as blank: the wizard's
- * form boxes, then the compare card's three boxes (on the compare step's
- * panel, outside the form, so in no step's `boxes` list).
+ * Every box a math box or the compare card can name as blank on the full page:
+ * the wizard's form boxes, then the compare card's three boxes (on the compare
+ * step's panel, outside the form, so in no step's `boxes` list). The same
+ * list as `FULL_STEP_SET.allBoxes`; a page with fewer steps reads its own set's.
  */
-export const ALL_BOXES: readonly string[] = [...WIZARD_STEPS.flatMap((s) => s.boxes), ...EXTRA_BOXES];
+export const ALL_BOXES: readonly string[] = FULL_STEP_SET.allBoxes;
 
 export interface ModelWizard {
   /** The model island's `onResult` hook: redraws every math box and the Result list's "Go to step N" links. */
@@ -39,7 +40,7 @@ export interface ModelWizard {
   mount(tool: ModelTool): void;
 }
 
-export function modelWizard(root: HTMLElement): ModelWizard {
+export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdOf(root.dataset.page))): ModelWizard {
   const form = root.querySelector<HTMLFormElement>('form');
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const blockerList = document.getElementById('blockers');
@@ -67,7 +68,7 @@ export function modelWizard(root: HTMLElement): ModelWizard {
   const isBlank = (id: string): boolean => blankBoxes([id], valueOf, applies).has(id);
 
   function goToStep(step: StepKey): void {
-    const i = WIZARD_STEPS.findIndex((s) => s.id === step);
+    const i = set.ids.indexOf(step);
     if (i >= 0) wizard?.go(i);
   }
 
@@ -89,17 +90,17 @@ export function modelWizard(root: HTMLElement): ModelWizard {
     if (card) card.hidden = result.compare === null;
     const mode = parseMode(modeSelect?.value);
     active = { set: result.ctx.parameters, adjusted: mode.kind === 'live' && mode.adjusted };
-    const blank = blankBoxes(ALL_BOXES, valueOf, applies);
+    const blank = blankBoxes(set.allBoxes, valueOf, applies);
     for (const container of root.querySelectorAll<HTMLElement>('[data-math]')) {
       const step = container.dataset.math;
       // The compare box draws one year's roots, with the card (drawCard).
       if (step === undefined || step === 'start' || step === 'compare') continue;
-      renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank), goToStep, focusBox);
+      renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank, set), goToStep, focusBox, set);
     }
     drawCard(blank);
     // The tool has just redrawn the Result list: a blocker that names a box gets a "Go to step N" link.
     for (const name of blockerList?.querySelectorAll<HTMLElement>('li > code.blocker-name') ?? []) {
-      const target = blockerTarget(result.ctx, result.roots, name.textContent ?? '');
+      const target = blockerTarget(result.ctx, result.roots, name.textContent ?? '', set);
       if (target !== null) name.parentElement?.insertAdjacentHTML('beforeend', ` ${gotoBoxButton(target.box, target.stepIndex + 1)}`);
     }
   }
@@ -108,7 +109,7 @@ export function modelWizard(root: HTMLElement): ModelWizard {
    * Draw the compare card and its math box from the last result, for the
    * slider's year. The slider calls this directly: moving it never recomputes.
    */
-  function drawCard(blank: ReadonlySet<string> = blankBoxes(ALL_BOXES, valueOf, applies)): void {
+  function drawCard(blank: ReadonlySet<string> = blankBoxes(set.allBoxes, valueOf, applies)): void {
     const compare = last?.compare ?? null;
     if (!card || last === null || compare === null) {
       onClear();
@@ -122,7 +123,7 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       card,
       cardModel(compare, year, blank, { example }),
       () => drawCard(),
-      (box) => renderMath(box, stepRows(ctx, compare.rootsFor(year), 'compare', blank), goToStep, focusBox),
+      (box) => renderMath(box, stepRows(ctx, compare.rootsFor(year), 'compare', blank, set), goToStep, focusBox, set),
     );
   }
 
@@ -213,10 +214,10 @@ export function modelWizard(root: HTMLElement): ModelWizard {
       if (box !== undefined) focusBox(box);
     });
     wizard = initWizard(root, {
-      steps: WIZARD_STEPS,
-      required: Object.fromEntries(WIZARD_STEPS.map((s) => [s.id, s.required])),
+      steps: set.steps,
+      required: Object.fromEntries(set.steps.map((s) => [s.id, s.required])),
       isBlank,
-      start: openingStep(window.location.search, window.location.hash, WIZARD_STEPS.map((s) => s.id)),
+      start: openingStep(window.location.search, window.location.hash, set.ids),
       onStep: (i) => {
         if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
         pendingFocus = null;
