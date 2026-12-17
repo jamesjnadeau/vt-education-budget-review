@@ -34,7 +34,7 @@ const HINT_TEXT: Partial<Record<NonNullable<FormulaRow['hint']>, string>> = {
 /** Statuses the row shows with a Show-the-work tag. A blank box has its Needs line instead; an estimate has its own tag. */
 const NO_STATUS_TAG: ReadonlySet<FormulaRow['status']> = new Set(['ok', 'missing_input', 'estimated']);
 
-function esc(text: string): string {
+export function esc(text: string): string {
   return text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string);
 }
 
@@ -219,6 +219,8 @@ const LEGEND =
   '<span class="c law">dashed</span> a number from the law · ' +
   '<span class="c carry">green</span> a worked-out number (click one from an earlier step to go back)</p>';
 
+const MATH_TITLE = '<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>';
+
 /**
  * The whole math box for one step. `lit` is the id of the box that has focus
  * (its chips light up); `open` holds the row keys whose "In legal words" the
@@ -237,7 +239,24 @@ export function mathMarkup(
     rows.length > 0
       ? rows.map((r) => rowMarkup(r, step, lit, open, set, maps)).join('')
       : '<p class="wizard-math-empty">Nothing to work out on this step for the numbers you gave.</p>';
-  return `<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>${body}${LEGEND}`;
+  return `${MATH_TITLE}${body}${LEGEND}`;
+}
+
+/**
+ * A math box with no rows: a page whose math did not run says why, one Needs
+ * line each. The lines are markup already (escaped text, “Go to step N” buttons).
+ */
+export function mathNoteMarkup(lines: readonly string[]): string {
+  return MATH_TITLE + lines.map((line) => `<p class="wizard-need">${line}</p>`).join('');
+}
+
+/** Draw `mathNoteMarkup` in a math box; a “Go to step N” button calls `onFocusBox` with its box. */
+export function renderMathNote(container: HTMLElement, lines: readonly string[], onFocusBox: (id: string) => void): void {
+  container.innerHTML = mathNoteMarkup(lines);
+  container.onclick = (event) => {
+    const id = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-goto-box]')?.dataset.gotoBox : undefined;
+    if (id !== undefined) onFocusBox(id);
+  };
 }
 
 /** Light the chips tied to one box (or none), across the page. */

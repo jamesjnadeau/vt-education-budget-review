@@ -24,9 +24,13 @@
  * The page is a wizard (wizard/shell.ts), built last: it opens where the link asks
  * (combinerOpeningStep, then clampOpeningStep), and step 2's Next needs two districts
  * that can be combined (canLeaveDistricts), with the reason said beside Next.
+ *
+ * Steps 3 to 8 draw a formula strip beside their boxes with the wizard's own math view
+ * (renderMath), from the engine's tagged nodes; the spending and result strips show one
+ * town at a time, by tab. Which tree and which town are decided in combiner-strips.ts.
  */
 
-import { formatValue, runCombiner, type CalcNode, type CombinerResult, type CombinerTownRow } from '@vt-budget/model';
+import { formatValue, runCombiner, type CalcNode, type CombinerResult, type CombinerTownRow, type StepKey } from '@vt-budget/model';
 
 import {
   MEANING_TEXT,
@@ -70,7 +74,21 @@ import {
   type CombinerShareState,
   type LinkNote,
 } from './combiner-share.ts';
-import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET } from './combiner-steps.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps } from './combiner-steps.ts';
+import {
+  carryTicks,
+  isStripStep,
+  isTabStep,
+  noTownText,
+  pickerMarkup,
+  pickerTowns,
+  stripFor,
+  tabId,
+  tabsMarkup,
+  tabsView,
+  type StripSource,
+  type TabStep,
+} from './combiner-strips.ts';
 import {
   admScale,
   admScaleText,
@@ -102,7 +120,9 @@ import {
 } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
+import { esc, lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
+import { activeTown, setAll, toggleTick, type PickerTown } from './wizard/town-picker.ts';
 
 /** The form's text fields, by share-state key and DOM id. */
 const TEXT_INPUTS = [
@@ -124,8 +144,11 @@ const COMPARE_INPUTS = COMBINER_COMPARE_BOXES.map(
 
 const DEFAULTS = { factor: '1', act84: '0' } as const;
 
-/** How the page moves to a step (0-based): `wizard.go` once the wizard is built, at the end of `initCombinerTool`. */
-const nav: { go: (index: number) => void } = { go: () => {} };
+/**
+ * How the page moves to a step (0-based) and which step is open: the wizard's, once it is built at the end of
+ * `initCombinerTool`.
+ */
+const nav: { go: (index: number) => void; current: () => number } = { go: () => {}, current: () => -1 };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -619,7 +642,170 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     renderSubgroupEstimates();
     if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data));
     renderResult();
+    drawStrips();
   }
+
+  // --- Formula strips, town tabs and the town picker (steps 3 to 9) ----------
+  // Drawn from the last recompute (`source`); a tab or a tick redraws them without recomputing.
+  // The rules (which tree, which town, which lines) are in combiner-strips.ts.
+  const maps = makeCombinerMaps((slug) => nameOf(slug, data));
+  const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
+  // Step 9's math box is inside the foundation card, which draws it.
+  const strips = [...root.querySelectorAll<HTMLElement>('[data-math]')].filter((holder) => isStripStep(holder.dataset.math));
+  const tabHolders = [...root.querySelectorAll<HTMLElement>('[data-tabs]')].filter((holder) => isTabStep(holder.dataset.tabs));
+  const picker = byId<HTMLDetailsElement>('combiner-town-picker');
+  const pickerBody = el('div', 'combiner-town-picker-body');
+  picker?.append(pickerBody);
+  for (const holder of strips) holder.id = `combiner-math-${holder.dataset.math}`;
+  /** What the tabs show: a step's strip, or on step 9 the card. */
+  const panelId = (step: TabStep): string => (step === 'compare' ? 'combiner-foundation-card' : `combiner-math-${step}`);
+
+  let source: StripSource = { kind: 'missing', message: '' };
+  /** The towns of the last result (none while the plan does not run), the ticked ones, and the open tab's town. */
+  let towns: PickerTown[] = [];
+  let ticks = new Set<string>();
+  /** Every town listed by the last result that ran: a town new to the list starts ticked (carryTicks). */
+  let known = new Set<string>();
+  let openTown: string | null = null;
+  /** A box to focus once the slide to its step ends. */
+  let pendingFocus: HTMLElement | null = null;
+
+  // A box marks its step "has blanks" while it is empty; a hidden box never counts (as on /model/).
+  const valueOf = (id: string): string | null => {
+    const box = document.getElementById(id);
+    if (!(box instanceof HTMLInputElement || box instanceof HTMLSelectElement)) return null;
+    if (box.hidden || box.closest('[hidden]')) return null;
+    return box.value;
+  };
+
+  function goToStep(step: StepKey): void {
+    const i = COMBINER_STEP_SET.ids.indexOf(step);
+    if (i >= 0) nav.go(i);
+  }
+
+  function focusBox(id: string): void {
+    const box = document.getElementById(id);
+    if (!box) return;
+    const i = panels.indexOf(box.closest<HTMLElement>('[data-wizard-panel]') as HTMLElement);
+    if (i < 0 || i === nav.current()) {
+      box.focus();
+      return;
+    }
+    pendingFocus = box;
+    nav.go(i);
+  }
+
+  /** The plan did not run: no towns to list (the ticks stay for when it runs again). */
+  function setNoRun(next: Exclude<StripSource, { kind: 'ran' }>): void {
+    source = next;
+    towns = [];
+  }
+
+  /** The plan ran: list its towns, carrying the ticks over. */
+  function setRan(result: CombinerResult): void {
+    const listed = pickerTowns(result, data);
+    ticks = carryTicks(ticks, known, listed);
+    known = new Set(listed.map((t) => t.slug));
+    towns = listed;
+    source = { kind: 'ran', result, noTown: noTownText(listed) ?? '' };
+  }
+
+  /** Every strip, tab strip and the picker, from `source`, for the open town. */
+  function drawStrips(): void {
+    // While the plan does not run there are no towns: the open town waits for it to run again.
+    if (source.kind === 'ran') openTown = activeTown(ticks, towns, openTown);
+    const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
+    for (const holder of strips) {
+      const step = holder.dataset.math;
+      if (!isStripStep(step)) continue;
+      const strip = stripFor(source, openTown, step, blank, maps);
+      if (strip.kind === 'rows') renderMath(holder, strip.rows, goToStep, focusBox, COMBINER_STEP_SET, maps);
+      else renderMathNote(holder, strip.lines, focusBox);
+    }
+    drawTabs();
+    if (picker) {
+      picker.hidden = towns.length === 0;
+      pickerBody.innerHTML = pickerMarkup(towns, ticks);
+    }
+  }
+
+  function drawTabs(): void {
+    const view = tabsView(towns, ticks, openTown);
+    const none = source.kind === 'ran' ? noTownText(towns) : null;
+    for (const holder of tabHolders) {
+      const step = holder.dataset.tabs;
+      if (!isTabStep(step)) continue;
+      const isList = view !== null && view.style === 'tabs';
+      holder.innerHTML = view !== null ? tabsMarkup(step, view, panelId(step)) : none !== null ? `<p class="field-help">${esc(none)}</p>` : '';
+      holder.hidden = view === null && none === null;
+      if (isList) {
+        holder.setAttribute('role', 'tablist');
+        holder.setAttribute('aria-label', 'Town to show');
+      } else {
+        holder.removeAttribute('role');
+        holder.removeAttribute('aria-label');
+      }
+      // The card (step 9) is drawn by the card itself; here only the strips are tab panels.
+      const panel = step === 'compare' ? null : byId<HTMLElement>(panelId(step));
+      if (panel && view !== null && view.style === 'tabs') {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tabId(step, view.towns.findIndex((t) => t.slug === view.active)));
+      } else if (panel) {
+        panel.removeAttribute('role');
+        panel.removeAttribute('aria-labelledby');
+      }
+    }
+  }
+
+  /** Open a town's tab on every step, and keep focus on the tab strip it was opened from. */
+  function openTab(slug: string, from: HTMLElement): void {
+    openTown = slug;
+    drawStrips();
+    from.querySelector<HTMLElement>('[aria-selected="true"], select')?.focus();
+  }
+  const TAB_KEYS: Record<string, (i: number, n: number) => number> = {
+    ArrowRight: (i, n) => (i + 1) % n,
+    ArrowLeft: (i, n) => (i - 1 + n) % n,
+    Home: () => 0,
+    End: (_, n) => n - 1,
+  };
+  for (const holder of tabHolders) {
+    holder.addEventListener('click', (event) => {
+      const tab = event.target instanceof Element ? event.target.closest<HTMLElement>('[role="tab"]') : null;
+      if (tab?.dataset.town) openTab(tab.dataset.town, holder);
+    });
+    // The spending step's tabs sit inside the form: a town pick is not a box, so the form never sees it.
+    holder.addEventListener('input', (event) => event.stopPropagation());
+    holder.addEventListener('change', (event) => {
+      event.stopPropagation();
+      if (event.target instanceof HTMLSelectElement) openTab(event.target.value, holder);
+    });
+    holder.addEventListener('keydown', (event) => {
+      const move = TAB_KEYS[event.key];
+      const tabs = [...holder.querySelectorAll<HTMLElement>('[role="tab"]')];
+      const i = event.target instanceof HTMLElement ? tabs.indexOf(event.target) : -1;
+      if (move === undefined || i < 0) return;
+      event.preventDefault();
+      const slug = tabs[move(i, tabs.length)]?.dataset.town;
+      if (slug) openTab(slug, holder);
+    });
+  }
+
+  // The picker sits on the Result step, outside the form: a tick redraws, it does not recompute.
+  picker?.addEventListener('change', (event) => {
+    const slug = event.target instanceof HTMLInputElement ? event.target.dataset.town : undefined;
+    if (slug === undefined) return;
+    ticks = toggleTick(ticks, slug, towns);
+    drawStrips();
+    [...pickerBody.querySelectorAll<HTMLElement>('input[data-town]')].find((box) => box.dataset.town === slug)?.focus();
+  });
+  picker?.addEventListener('click', (event) => {
+    const all = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-towns-all]')?.dataset.townsAll : undefined;
+    if (all === undefined) return;
+    ticks = setAll(towns, all === 'on');
+    drawStrips();
+    pickerBody.querySelector<HTMLElement>(`[data-towns-all="${all}"]`)?.focus();
+  });
 
   // The result is rebuilt on every keystroke, so it is not a live region. This
   // one line is, and it changes only when the counts it gives change.
@@ -633,18 +819,21 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     result.replaceChildren();
     if (!params) {
       const missing = `This page has no numbers for FY${data.fiscal_year}, so it cannot work anything out.`;
+      setNoRun({ kind: 'missing', message: missing });
       result.append(notice(missing, [], true));
       announce(missing);
       return;
     }
     const plan = planCombiner(readState(), data);
     if (plan.kind === 'too_few') {
+      setNoRun({ kind: 'plan', plan });
       result.append(el('p', 'combiner-message', plan.message));
       if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
       announce(resultStatus(plan, null));
       return;
     }
     if (plan.kind === 'input') {
+      setNoRun({ kind: 'plan', plan });
       result.append(
         notice(
           plan.message,
@@ -656,6 +845,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       return;
     }
     const outcome = runCombiner(params, plan.members, plan.options);
+    setRan(outcome);
     announce(resultStatus(plan, outcome));
     if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
     renderSummary(outcome, result);
@@ -960,6 +1150,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   form.addEventListener('input', () => update());
   form.addEventListener('change', () => update());
   form.addEventListener('submit', (event) => event.preventDefault());
+  // A box with focus lights its chips in the strips (as on /model/).
+  form.addEventListener('focusin', (event) => {
+    lightChips(root, event.target instanceof HTMLElement && event.target.id !== '' ? event.target.id : null);
+  });
+  form.addEventListener('focusout', () => lightChips(root, null));
 
   // --- Share link --------------------------------------------------------------
   const shareButton = byId<HTMLButtonElement>('combiner-share');
@@ -985,13 +1180,6 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   update();
 
   // --- The wizard ----------------------------------------------------------------
-  // A box marks its step "has blanks" while it is empty; a hidden box never counts (as on /model/).
-  const valueOf = (id: string): string | null => {
-    const box = document.getElementById(id);
-    if (!(box instanceof HTMLInputElement || box instanceof HTMLSelectElement)) return null;
-    if (box.hidden || box.closest('[hidden]')) return null;
-    return box.value;
-  };
   const districtsStep = ids.indexOf('districts');
   /** True while a move the visitor asked for was stopped by step 2's gate. */
   let blocked = false;
@@ -1007,6 +1195,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       return false;
     },
     start: opening,
+    // A chip or a "Go to step N" link asked for a box on this step: focus it once the slide ends.
+    onStep: (i) => {
+      if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
+      pendingFocus = null;
+    },
   });
   /** After a move the visitor asked for: the gate's reason beside Next if it stopped the move, else nothing. */
   function afterMove(): void {
@@ -1022,4 +1215,5 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     wizard.go(index);
     afterMove();
   };
+  nav.current = () => wizard.current();
 }

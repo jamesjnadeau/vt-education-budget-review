@@ -755,6 +755,38 @@
   max-width: 100%;
 }
 
+/* ---- The town picker on Result ("Which towns do you want to see?") ----- */
+.combiner-town-picker {
+  margin: 0 0 1rem;
+}
+.combiner-town-picker > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.combiner-town-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.combiner-town-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.combiner-town-list li {
+  margin: 0 0 0.35rem;
+}
+.combiner-town-list small {
+  display: block;
+  margin-left: 1.6rem;
+  color: var(--text-muted);
+}
+.combiner-town-list li.is-blocked label {
+  color: var(--text-muted);
+}
+
 /* ---- A long sum in a strip, folded ("sum of 3 districts") --------------- */
 /* The fold sits in the row's line (a div there, since a <details> cannot sit in a <p>). */
 div.wizard-eq {

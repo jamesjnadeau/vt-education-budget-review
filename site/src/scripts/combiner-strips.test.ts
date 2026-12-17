@@ -1,0 +1,599 @@
+/**
+ * The combiner's formula strips, town tabs and town picker, without a DOM.
+ *
+ * Steps 3 to 5 and 7 are district-wide: one strip from the pooled membership totals and the first
+ * town's rate tree. Steps 6 and 8 show one town at a time: the open tab's own tree. A plan that did
+ * not run draws its own lines instead of rows.
+ */
+
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import {
+  runCombiner,
+  walk,
+  type CalcNode,
+  type CombinerMember,
+  type CombinerOptions,
+  type CombinerResult,
+  type MembershipInput,
+} from '@vt-budget/model';
+import { loadParameterFile } from '@vt-budget/model/parameters';
+
+import type { CombinerShareState } from './combiner-share.ts';
+import { COMBINER_MAPS } from './combiner-steps.ts';
+import {
+  STRIP_STEPS,
+  TAB_STEPS,
+  carryTicks,
+  noTownText,
+  pickerMarkup,
+  pickerTowns,
+  planLines,
+  stripFor,
+  stripRoots,
+  stripRowsFor,
+  tabsMarkup,
+  tabsView,
+  type StripStep,
+} from './combiner-strips.ts';
+import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerPlan } from './combiner-view.ts';
+import type { FormulaRow } from './wizard/formula.ts';
+import { mathNoteMarkup } from './wizard/math-view.ts';
+import { initialTicks, setAll, type PickerTown } from './wizard/town-picker.ts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+/** The FY2026 parameter file: it has the Act 84 transition, so the Act 84 box is in the tree. */
+const PARAMETERS = loadParameterFile(join(HERE, '..', '..', '..', 'model', 'parameters', 'fy2026.yaml'));
+const NOTHING_BLANK: ReadonlySet<string> = new Set();
+
+// ---------------------------------------------------------------------------
+// The scenarios of `model/src/combine.fixtures.ts`, written out (a site test cannot import the model's source: TS2878)
+// ---------------------------------------------------------------------------
+
+const DISTRICT: MembershipInput = {
+  entity: 'ud/test-district',
+  adm_years: [
+    { fiscal_year: 2025, prekindergarten: 10, kindergarten_through_5: 100, grades_6_through_8: 60, grades_9_through_12: 40 },
+    { fiscal_year: 2026, prekindergarten: 20, kindergarten_through_5: 200, grades_6_through_8: 100, grades_9_through_12: 80 },
+  ],
+  state_placed_fte: 5,
+  poverty_185_fpl: 40,
+  english_learners: 8,
+  persons_per_square_mile: 120,
+  small_schools: [],
+  source: 'test fixture',
+};
+
+function k5Only(entity: string, pupils: number | null): MembershipInput {
+  return {
+    entity,
+    adm_years: [{ fiscal_year: 2026, prekindergarten: 0, kindergarten_through_5: pupils, grades_6_through_8: 0, grades_9_through_12: 0 }],
+    state_placed_fte: 0,
+    poverty_185_fpl: 0,
+    english_learners: 0,
+    persons_per_square_mile: 120,
+    small_schools: [],
+    source: 'test fixture',
+  };
+}
+
+function member(
+  entity: string,
+  membership: MembershipInput,
+  spending: number | null,
+  towns: ReadonlyArray<readonly [string, number | null]>,
+  act84: number | null = 0,
+): CombinerMember {
+  return {
+    entity,
+    membership: { ...membership, entity },
+    education_spending: spending,
+    act84_decrease: act84,
+    towns: towns.map(([town, cla]) => ({ town, cla, cla_source: 'test fixture' })),
+  };
+}
+
+const fullDistrict = (entity: string, scale: number): MembershipInput => ({
+  ...DISTRICT,
+  entity,
+  adm_years: DISTRICT.adm_years.map((y) => ({
+    fiscal_year: y.fiscal_year,
+    prekindergarten: (y.prekindergarten ?? 0) * scale,
+    kindergarten_through_5: (y.kindergarten_through_5 ?? 0) * scale,
+    grades_6_through_8: (y.grades_6_through_8 ?? 0) * scale,
+    grades_9_through_12: (y.grades_9_through_12 ?? 0) * scale,
+  })),
+});
+
+const OPTIONS: CombinerOptions = {
+  consolidation_factor: 1,
+  pooled_act84_decrease: 0,
+  pooled_persons_per_square_mile: 120,
+  statewide_average_per_pupil: 10_000,
+  town_districts: {},
+};
+const POOLED_INPUTS = { state_placed_fte: 2, poverty_185_fpl: 10, english_learners: 3 } as const;
+const A = (): CombinerMember => member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1]]);
+const B = (): CombinerMember => member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1]]);
+
+interface Scenario {
+  readonly members: readonly CombinerMember[];
+  readonly opts: CombinerOptions;
+}
+
+const SCENARIOS: Record<string, Scenario> = {
+  twoDistrictPool: { members: [A(), B()], opts: { ...OPTIONS, consolidation_factor: 0.95, pooled_inputs: POOLED_INPUTS } },
+  nullGradeCount: {
+    members: [
+      A(),
+      member('ud/b', { ...k5Only('ud/b', 200), adm_years: [{ ...k5Only('ud/b', 200).adm_years[0]!, kindergarten_through_5: null }] }, 2_400_000, [
+        ['town/b', 1],
+      ]),
+    ],
+    opts: OPTIONS,
+  },
+  sharedTown: {
+    members: [
+      member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1], ['town/shared', 0.9]]),
+      member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1], ['town/shared', 0.9]]),
+    ],
+    opts: { ...OPTIONS, pooled_inputs: POOLED_INPUTS },
+  },
+  act84Decrease: {
+    members: [
+      member('ud/a', fullDistrict('ud/a', 1), 5_000_000, [['town/a', 0.8], ['town/a2', 1.05]], 0.03),
+      member('ud/b', fullDistrict('ud/b', 2), 11_000_000, [['town/b', 1.1]], 0.05),
+    ],
+    opts: { ...OPTIONS, pooled_act84_decrease: 0.04, pooled_inputs: POOLED_INPUTS },
+  },
+  unpublishedCounts: {
+    members: [
+      member('ud/a', fullDistrict('ud/a', 1), 5_000_000, [['town/a', 0.8]], 0.03),
+      member('ud/b', { ...fullDistrict('ud/b', 2), state_placed_fte: null, poverty_185_fpl: null, english_learners: null }, 11_000_000, [['town/b', 1.1]], 0.05),
+    ],
+    opts: { ...OPTIONS, pooled_act84_decrease: 0.04, pooled_inputs: POOLED_INPUTS },
+  },
+};
+
+const run = (s: Scenario, opts: Partial<CombinerOptions> = {}): CombinerResult => runCombiner(PARAMETERS, s.members, { ...s.opts, ...opts });
+
+function nodesUnder(roots: readonly CalcNode[]): Map<string, CalcNode> {
+  const byId = new Map<string, CalcNode>();
+  for (const root of roots) walk(root, (n) => void byId.set(n.id, n));
+  return byId;
+}
+
+/** A row without the counter-made node ids, so rows from two trees can be compared. */
+function shape(row: FormulaRow): unknown {
+  const { nodeId: _row, ...rest } = row;
+  return { ...rest, terms: row.terms.map(({ nodeId: _term, ...t }) => t) };
+}
+
+const rowNamed = (rows: readonly FormulaRow[], key: string): FormulaRow | undefined => rows.find((r) => r.key === key);
+
+// ---------------------------------------------------------------------------
+// Rows
+// ---------------------------------------------------------------------------
+
+describe('stripRowsFor: district-wide steps', () => {
+  it('students: the pooled long-term membership row, with the State-placed term tied to its box', () => {
+    for (const name of ['twoDistrictPool', 'unpublishedCounts']) {
+      const result = run(SCENARIOS[name]!);
+      const rows = stripRowsFor(result, null, 'students', NOTHING_BLANK, COMBINER_MAPS);
+      const row = rows.find((r) => r.nodeId === result.pooled.membership.longTermMembership.id);
+      expect(row, name).toBeDefined();
+      expect(row?.resultValue, name).toBe(result.pooled.membership.longTermMembership.value);
+      const placed = row?.terms.filter((t) => t.kind === 'input' && t.box === 'combiner-state-placed') ?? [];
+      expect(placed, name).toHaveLength(1);
+    }
+  });
+
+  it('students: ignores the town (one strip for the whole group)', () => {
+    const result = run(SCENARIOS.act84Decrease!);
+    for (const step of ['students', 'extra_weight', 'sparse_small', 'state_figure'] as const) {
+      expect(stripRowsFor(result, 'town/b', step, NOTHING_BLANK, COMBINER_MAPS), step).toEqual(
+        stripRowsFor(result, null, step, NOTHING_BLANK, COMBINER_MAPS),
+      );
+    }
+  });
+
+  it('state_figure: the rows are the same, number for number, whichever town tree they are read from', () => {
+    const result = run(SCENARIOS.act84Decrease!);
+    expect(result.townTrees.length).toBeGreaterThanOrEqual(2);
+    const first = stripRowsFor(result, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS);
+    expect(first.length).toBeGreaterThan(5);
+    expect(first.some((r) => r.key === 'state.equalized')).toBe(true);
+    // The premise of drawing it from the first town: each town's own tree gives the same rows.
+    for (const tree of result.townTrees) {
+      const own = stripRowsFor({ ...result, townTrees: [tree] }, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS);
+      expect(own.map(shape), tree.town).toEqual(first.map(shape));
+    }
+  });
+
+  it('the district-wide roots are the pooled membership totals, the spending, and the first town tree', () => {
+    const result = run(SCENARIOS.act84Decrease!);
+    const m = result.pooled.membership;
+    expect(stripRoots(result, 'town/b', 'students')).toEqual([
+      m.total,
+      m.enteredHeadcountBothYears,
+      m.gradeWeightTotal,
+      m.demographicWeightTotal,
+      m.allWeightsTotal,
+      m.beforeHoldHarmless,
+      result.pooled.spending,
+      result.pooled.perPupil,
+      result.townTrees[0]!.pooled.billedRate,
+    ]);
+  });
+});
+
+describe('stripRowsFor: the town steps', () => {
+  const result = run(SCENARIOS.act84Decrease!);
+
+  it('spending_town: two towns differ only in the appraisal-ratio row, and each shows its own CLA', () => {
+    const a = stripRowsFor(result, 'town/a', 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
+    const b = stripRowsFor(result, 'town/b', 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
+    expect(a.map((r) => r.key)).toEqual(b.map((r) => r.key));
+    const differ = a.filter((r, i) => JSON.stringify(shape(r)) !== JSON.stringify(shape(b[i]!))).map((r) => r.key);
+    expect(differ).toEqual(['spend.cla_ratio']);
+    const claOf = (rows: FormulaRow[]) => rowNamed(rows, 'spend.cla_ratio')?.terms.find((t) => t.kind === 'input')?.value;
+    expect(claOf(a)).toBe(0.8);
+    expect(claOf(b)).toBe(1.1);
+  });
+
+  it('result: the open town’s billed rate, from its own tree', () => {
+    for (const tree of result.townTrees) {
+      const rows = stripRowsFor(result, tree.town, 'result', NOTHING_BLANK, COMBINER_MAPS);
+      expect(rows.map((r) => r.key), tree.town).toEqual(['result.billed']);
+      expect(rows[0]?.nodeId, tree.town).toBe(tree.pooled.billedRate.id);
+    }
+  });
+
+  it('with no town (or one the engine has no tree for): spending rows without a town, and no result rows', () => {
+    const shared = run(SCENARIOS.sharedTown!);
+    for (const town of [null, 'town/shared', 'town/ghost']) {
+      const spending = stripRowsFor(shared, town, 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
+      expect(spending.map((r) => r.key), String(town)).toEqual(['spend.pooled_base', 'spend.pooled', 'spend.per_pupil']);
+      expect(stripRowsFor(shared, town, 'result', NOTHING_BLANK, COMBINER_MAPS), String(town)).toEqual([]);
+    }
+  });
+
+  it('rows come from the result given, not an earlier one', () => {
+    const before = run(SCENARIOS.twoDistrictPool!);
+    const after = run(SCENARIOS.twoDistrictPool!, { consolidation_factor: 0.8 });
+    const pooled = (r: CombinerResult) => rowNamed(stripRowsFor(r, 'town/a', 'spending_town', NOTHING_BLANK, COMBINER_MAPS), 'spend.pooled');
+    expect(pooled(before)?.resultValue).toBe(3_230_000);
+    expect(pooled(after)?.resultValue).toBe(2_720_000);
+    expect(rowNamed(stripRowsFor(after, 'town/a', 'result', NOTHING_BLANK, COMBINER_MAPS), 'result.billed')?.resultValue).toBe(
+      after.townTrees[0]!.pooled.billedRate.value,
+    );
+  });
+});
+
+describe('stripRowsFor: every row is its node', () => {
+  it("each row's value is the value of the node it names, under that step's roots, in every scenario, step and town", () => {
+    let checked = 0;
+    for (const [name, scenario] of Object.entries(SCENARIOS)) {
+      const result = run(scenario);
+      for (const town of [null, ...result.towns.map((t) => t.town)]) {
+        for (const step of STRIP_STEPS) {
+          const nodes = nodesUnder(stripRoots(result, town, step));
+          for (const row of stripRowsFor(result, town, step, NOTHING_BLANK, COMBINER_MAPS)) {
+            const node = nodes.get(row.nodeId);
+            expect(node, `${name} ${town} ${step} ${row.key}`).toBeDefined();
+            expect(row.resultValue, `${name} ${town} ${step} ${row.key}`).toBe(node?.value);
+            checked++;
+          }
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(300);
+  });
+
+  it('a count the State left null gives rows with a Needs line, not an exception', () => {
+    const result = run(SCENARIOS.nullGradeCount!);
+    const rows = stripRowsFor(result, null, 'students', NOTHING_BLANK, COMBINER_MAPS);
+    const blank = rows.filter((r) => r.resultValue === null);
+    expect(blank.length).toBeGreaterThan(0);
+    for (const r of blank) expect(r.needs, r.key).toMatch(/\S/);
+  });
+
+  it('a blank State-placed box: the students row says that box is blank', () => {
+    const result = run(SCENARIOS.unpublishedCounts!, { pooled_inputs: { ...POOLED_INPUTS, state_placed_fte: null } });
+    const rows = stripRowsFor(result, null, 'students', new Set(['combiner-state-placed']), COMBINER_MAPS);
+    const row = rows.find((r) => r.nodeId === result.pooled.membership.longTermMembership.id);
+    expect(row?.resultValue).toBeNull();
+    expect(row?.needs).toBe('State-placed students is blank');
+    expect(row?.blankBoxes).toEqual(['combiner-state-placed']);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// What a strip draws
+// ---------------------------------------------------------------------------
+
+describe('stripFor', () => {
+  const result = run(SCENARIOS.act84Decrease!);
+
+  it('a plan that ran: the rows, for the open town', () => {
+    for (const step of STRIP_STEPS) {
+      expect(stripFor({ kind: 'ran', result, noTown: '' }, 'town/b', step, NOTHING_BLANK, COMBINER_MAPS), step).toEqual({
+        kind: 'rows',
+        rows: stripRowsFor(result, 'town/b', step, NOTHING_BLANK, COMBINER_MAPS),
+      });
+    }
+  });
+
+  it('a plan that ran with no town to show: the result strip says why, the spending strip keeps its town-free rows', () => {
+    const noTown = 'None of these towns can be shown yet: B: no.';
+    expect(stripFor({ kind: 'ran', result, noTown }, null, 'result', NOTHING_BLANK, COMBINER_MAPS)).toEqual({
+      kind: 'lines',
+      lines: ['None of these towns can be shown yet: B: no.'],
+    });
+    const spending = stripFor({ kind: 'ran', result, noTown }, null, 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
+    expect(spending.kind).toBe('rows');
+  });
+
+  it('a plan that did not run: the plan’s own lines on every strip, never rows', () => {
+    const tooFew: CombinerPlan = { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut: [] };
+    for (const step of STRIP_STEPS) {
+      expect(stripFor({ kind: 'plan', plan: tooFew }, 'town/a', step, NOTHING_BLANK, COMBINER_MAPS), step).toEqual({
+        kind: 'lines',
+        lines: [MIN_DISTRICTS_MESSAGE],
+      });
+      const missing = stripFor({ kind: 'missing', message: 'No numbers for FY2099 <here>.' }, null, step, NOTHING_BLANK, COMBINER_MAPS);
+      expect(missing, step).toEqual({ kind: 'lines', lines: ['No numbers for FY2099 &lt;here&gt;.'] });
+    }
+  });
+});
+
+describe('planLines', () => {
+  const plan: CombinerPlan = {
+    kind: 'input',
+    message: 'Fix these boxes first:',
+    items: [
+      { box: 'combiner-factor', text: 'The spending factor is blank. Put 1 in it to keep spending the same.' },
+      { box: 'combiner-avg', text: 'The statewide average must be a dollar amount above 0.' },
+      { box: null, text: 'A line with no box & no link.' },
+    ],
+  };
+
+  it('a box on another step gets a “Go to step N” button; a box on this step, or no box, gets none', () => {
+    const lines = planLines(plan, 'spending_town', COMBINER_MAPS);
+    expect(lines[0]).toBe('Fix these boxes first:');
+    expect(lines[1]).toBe('The spending factor is blank. Put 1 in it to keep spending the same.');
+    expect(lines[2]).toBe(
+      'The statewide average must be a dollar amount above 0. <button type="button" class="wizard-goto" data-goto-box="combiner-avg" ' +
+        'aria-label="Go to step 7, the box “Statewide average spending per weighted student”">Go to step 7</button>',
+    );
+    expect(lines[3]).toBe('A line with no box &amp; no link.');
+    expect(planLines(plan, 'students', COMBINER_MAPS)[1]).toContain('data-goto-box="combiner-factor"');
+  });
+
+  it('too few districts: the plan’s message', () => {
+    expect(planLines({ kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut: [] }, 'students', COMBINER_MAPS)).toEqual([MIN_DISTRICTS_MESSAGE]);
+  });
+
+  it('draws as the math box’s title and one Needs line each (mathNoteMarkup)', () => {
+    expect(mathNoteMarkup(['One.', 'Two &amp; <button>x</button>'])).toBe(
+      '<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>' +
+        '<p class="wizard-need">One.</p><p class="wizard-need">Two &amp; <button>x</button></p>',
+    );
+  });
+});
+
+// ---------------------------------------------------------------------------
+// The town picker and the tabs
+// ---------------------------------------------------------------------------
+
+const DATA: CombinerData = {
+  fiscal_year: 2026,
+  districts: {
+    'ud/a': { entity: 'ud/a', label: 'ALPHA', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
+    'ud/b': { entity: 'ud/b', label: 'Beta', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
+  },
+  towns: Object.fromEntries(
+    ['a', 'a2', 'b', 'shared', 'nocla'].map((t) => [`town/${t}`, { label: `Town ${t.toUpperCase()}`, cla: 1, cla_source: null, published_homestead_rate: null, districts: [] }]),
+  ),
+  sus: {},
+  groupings: [],
+};
+
+describe('pickerTowns', () => {
+  it('lists every town in the result’s order; a town taxed by two districts has the engine’s reason, in names', () => {
+    const towns = pickerTowns(run(SCENARIOS.sharedTown!), DATA);
+    expect(towns.map((t) => t.slug)).toEqual(['town/a', 'town/shared', 'town/b']);
+    expect(towns.map((t) => t.label)).toEqual(['Town A', 'Town SHARED', 'Town B']);
+    expect(towns.map((t) => t.cla)).toEqual([1, 0.9, 1]);
+    expect(towns[0]?.reason).toBeNull();
+    expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta)');
+    expect(towns[2]?.reason).toBeNull();
+  });
+
+  it('a town with no common level of appraisal is listed with that reason and cannot be ticked', () => {
+    const scenario: Scenario = { members: [A(), member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/nocla', null]])], opts: OPTIONS };
+    const towns = pickerTowns(run(scenario), DATA);
+    expect(towns.map((t) => [t.slug, t.reason])).toEqual([
+      ['town/a', null],
+      ['town/nocla', 'the common level of appraisal is not on file'],
+    ]);
+    expect([...initialTicks(towns)]).toEqual(['town/a']);
+  });
+});
+
+const town = (slug: string, reason: string | null = null): PickerTown => ({ slug, label: slug.replace('town/', 'T-'), cla: reason === null ? 1 : null, reason });
+
+describe('carryTicks', () => {
+  const towns = [town('town/a'), town('town/b'), town('town/two', 'two districts'), town('town/c')];
+
+  it('keeps the visitor’s ticks for towns still listed, and ticks towns new to the list', () => {
+    const next = carryTicks(new Set(['town/a']), new Set(['town/a', 'town/b']), towns);
+    expect([...next]).toEqual(['town/a', 'town/c']);
+  });
+
+  it('drops towns no longer listed, and never ticks a town with a reason', () => {
+    const next = carryTicks(new Set(['town/gone', 'town/b', 'town/two']), new Set(['town/gone', 'town/a', 'town/b', 'town/c']), towns);
+    expect([...next]).toEqual(['town/b']);
+  });
+
+  it('never leaves nothing ticked while a town can be', () => {
+    expect([...carryTicks(new Set(['town/gone']), new Set(['town/gone', 'town/a', 'town/b', 'town/c']), towns)]).toEqual(['town/a']);
+    expect(carryTicks(new Set(), new Set(), [town('town/two', 'two districts')]).size).toBe(0);
+  });
+});
+
+describe('tabsView and tabsMarkup', () => {
+  const towns = [town('town/a'), town('town/two', 'two districts'), town('town/b'), town('town/c')];
+
+  it('one tab per ticked town that can be shown, never one for a town with a reason', () => {
+    const view = tabsView(towns, new Set(['town/a', 'town/two', 'town/c']), null);
+    expect(view).toEqual({
+      style: 'tabs',
+      active: 'town/a',
+      towns: [
+        { slug: 'town/a', label: 'T-a' },
+        { slug: 'town/c', label: 'T-c' },
+      ],
+    });
+    expect(tabsView(towns, new Set(['town/a', 'town/c']), 'town/c')?.active).toBe('town/c');
+  });
+
+  it('no tab strip when no town can be shown', () => {
+    expect(tabsView([town('town/two', 'two districts')], new Set(), null)).toBeNull();
+  });
+
+  it('a select above five ticked towns', () => {
+    const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((t) => town(`town/${t}`));
+    expect(tabsView(many, initialTicks(many), null)?.style).toBe('select');
+    expect(tabsView(many.slice(0, 5), initialTicks(many), null)?.style).toBe('tabs');
+  });
+
+  it('tabs: role="tab", one selected and in the tab order, each tied to the strip it shows', () => {
+    const view = tabsView(towns, new Set(['town/a', 'town/b']), 'town/b');
+    expect(view).not.toBeNull();
+    expect(tabsMarkup('result', view!, 'combiner-math-result')).toBe(
+      '<button type="button" role="tab" class="wizard-tab" id="combiner-tab-result-0" data-town="town/a" aria-selected="false" tabindex="-1" aria-controls="combiner-math-result">T-a</button>' +
+        '<button type="button" role="tab" class="wizard-tab" id="combiner-tab-result-1" data-town="town/b" aria-selected="true" tabindex="0" aria-controls="combiner-math-result">T-b</button>',
+    );
+  });
+
+  it('a select: a labelled select with the open town selected', () => {
+    const many = ['a', 'b', 'c', 'd', 'e', 'f'].map((t) => town(`town/${t}`));
+    const html = tabsMarkup('spending_town', tabsView(many, initialTicks(many), 'town/c')!, 'combiner-math-spending_town');
+    expect(html).toContain('<label for="combiner-town-spending_town">Town to show</label>');
+    expect(html).toContain('<select id="combiner-town-spending_town" data-town-select aria-controls="combiner-math-spending_town">');
+    expect(html.match(/<option /g)).toHaveLength(6);
+    expect(html).toContain('<option value="town/c" selected>T-c</option>');
+    expect(html.match(/ selected/g)).toHaveLength(1);
+  });
+
+  it('tabs are on the spending, result and new formula steps', () => {
+    expect(TAB_STEPS).toEqual(['spending_town', 'result', 'compare']);
+    const strips: readonly StripStep[] = STRIP_STEPS;
+    expect(strips).toEqual(['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure', 'result']);
+  });
+});
+
+describe('pickerMarkup and noTownText', () => {
+  const towns = [town('town/a'), town('town/two', 'rate blends more than one district (X, Y)'), town('town/b')];
+
+  it('one checkbox per town: ticked as the ticks say; a town with a reason is off, with its reason', () => {
+    const html = pickerMarkup(towns, new Set(['town/b']));
+    expect(html).toContain('<button type="button" data-towns-all="on">Select all</button>');
+    expect(html).toContain('<button type="button" data-towns-all="off">Select none</button>');
+    expect(html).toContain('<input type="checkbox" data-town="town/a">');
+    expect(html).toContain('<input type="checkbox" data-town="town/b" checked>');
+    expect(html).toContain('<input type="checkbox" data-town="town/two" disabled aria-describedby="combiner-town-why-1">');
+    expect(html).toContain('<small id="combiner-town-why-1">Can’t be shown: rate blends more than one district (X, Y).</small>');
+    expect(html).toContain('At least one town stays ticked.');
+    expect(html.match(/type="checkbox"/g)).toHaveLength(3);
+  });
+
+  it('“Select none” keeps the first town that can be shown (setAll)', () => {
+    expect([...setAll(towns, false)]).toEqual(['town/a']);
+  });
+
+  it('no town can be shown: one sentence with each town’s reason; null while one can', () => {
+    expect(noTownText([town('town/two', 'rate blends more than one district (X, Y)'), town('town/n', 'the common level of appraisal is not on file')])).toBe(
+      'None of these towns can be shown yet: T-two, rate blends more than one district (X, Y); T-n, the common level of appraisal is not on file.',
+    );
+    expect(noTownText(towns)).toBeNull();
+    expect(noTownText([])).toBe('None of these towns can be shown yet: the districts list no towns.');
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Real data: group 17
+// ---------------------------------------------------------------------------
+
+const COMBINER_JSON = join(HERE, '..', 'generated', 'combiner.json');
+
+describe.skipIf(!existsSync(COMBINER_JSON))('group 17 on the real files', () => {
+  const REAL = JSON.parse(readFileSync(COMBINER_JSON, 'utf8')) as CombinerData;
+  const group = REAL.groupings.find((g) => g.number === 17)!;
+  const avg = PARAMETERS.inputs.get('statewide_average_per_pupil')?.value ?? null;
+
+  function result17(statePlaced: string): CombinerResult {
+    const state: CombinerShareState = {
+      year: 2026,
+      districts: [...group.members],
+      factor: '1',
+      act84: '0',
+      density: '80',
+      statePlaced,
+      poverty: '2000',
+      el: '150',
+      school: '',
+      enrollment: '',
+      schoolIn: '',
+      avg: avg === null ? '' : String(avg),
+      povertyEstimate: false,
+      elEstimate: false,
+    };
+    const plan = planCombiner(state, REAL);
+    if (plan.kind !== 'ready') throw new Error(`group 17 is not ready: ${plan.kind}`);
+    return runCombiner(PARAMETERS, plan.members, plan.options);
+  }
+
+  it('draws rows on every strip; the pooled spending is the members’ published spending added up', () => {
+    const result = result17('10');
+    const towns = pickerTowns(result, REAL);
+    const open = towns.find((t) => t.reason === null)?.slug ?? null;
+    expect(open).not.toBeNull();
+    const counts = Object.fromEntries(STRIP_STEPS.map((s) => [s, stripRowsFor(result, open, s, NOTHING_BLANK, COMBINER_MAPS).length]));
+    expect(counts).toEqual(REAL_ROW_COUNTS);
+    const base = rowNamed(stripRowsFor(result, open, 'spending_town', NOTHING_BLANK, COMBINER_MAPS), 'spend.pooled_base');
+    const sum = group.members.reduce((total, slug) => total + (REAL.districts[slug]?.spending ?? Number.NaN), 0);
+    expect(base?.resultValue).toBeCloseTo(sum, 6);
+    expect(base?.terms).toHaveLength(group.members.length);
+  });
+
+  it('with the State-placed box blank (no member publishes it): the students row names that box', () => {
+    const result = result17('');
+    const rows = stripRowsFor(result, null, 'students', new Set(['combiner-state-placed']), COMBINER_MAPS);
+    const row = rows.find((r) => r.nodeId === result.pooled.membership.longTermMembership.id);
+    expect(row?.needs).toBe('State-placed students is blank');
+    // Every strip still draws (no exception), and the rate rows say what they need.
+    const open = pickerTowns(result, REAL).find((t) => t.reason === null)?.slug ?? null;
+    const billed = stripRowsFor(result, open, 'result', new Set(['combiner-state-placed']), COMBINER_MAPS)[0];
+    expect(billed?.resultValue).toBeNull();
+    expect(billed?.needs).toBe('State-placed students is blank');
+  });
+});
+
+/** Rows per strip for group 17 with every box filled (pinned from the real build; see task-14a-report.md). */
+const REAL_ROW_COUNTS: Record<StripStep, number> = {
+  // 4 band averages, the students counted, the students entered.
+  students: 6,
+  // 4 grade weights, poverty, English learners, the grade total.
+  extra_weight: 7,
+  sparse_small: 4,
+  // added up, times the factor, per weighted student, the town's appraisal ratio.
+  spending_town: 4,
+  state_figure: 10,
+  result: 1,
+};
