@@ -282,7 +282,7 @@ export const SHORT_NAME: Record<string, string> = {
   'compare.supplemental_per_pupil': 'extra spending per pupil',
   'compare.extra_part_equalized': 'extra part of the rate',
   'compare.extra_part_billed': 'extra part of the rate, as billed',
-  'compare.rate_phase_in': "share of today's rate kept",
+  'compare.rate_phase_in': "share of the gap kept this year",
   'compare.equalized_rate': "new-formula rate (before your town's appraisal ratio)",
   'compare.billed_rate': 'new-formula rate, as billed',
   'compare.difference': "change from today's rate",

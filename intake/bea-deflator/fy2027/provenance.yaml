@@ -9,7 +9,10 @@ artifacts:
     sha256: 008f9eddb59cba97aea260db0faeeb22eaacc54cc09f842c075b0e593d18b1d4
     bytes: 4133229
     media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
-    retrieved_by: James Nadeau
+    retrieved_by: "Hermes agent (dev profile), on behalf of @jamesjnadeau"
+    publisher: U.S. Bureau of Economic Analysis
+    title: National Income and Product Accounts, Section 1 workbook (State and local price index)
+    published_date: "2026-11-25"
     document_type: spreadsheet
     note: >-
       U.S. Bureau of Economic Analysis, National Income and Product Accounts,

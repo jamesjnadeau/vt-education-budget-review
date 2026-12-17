@@ -110,6 +110,9 @@ describe('groupFor', () => {
   it('falls back to a readable name for a folder it has never seen', () => {
     expect(groupFor('new-thing')).toEqual({ id: 'new-thing', label: 'New Thing' });
   });
+  it('names the BEA price series folder instead of title-casing its slug', () => {
+    expect(groupFor('bea-deflator')).toEqual({ id: 'bea', label: 'BEA price series' });
+  });
 });
 
 describe('parseStatuteHeader', () => {

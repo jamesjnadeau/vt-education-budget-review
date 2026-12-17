@@ -133,6 +133,6 @@ describe('verifyArtifactHash (no network, temp files)', () => {
 
 describe('the real intake file', () => {
   it.skipIf(!isFetched(FILE))('matches the sha256 in its provenance', () => {
-    expect(verifyArtifactHash(FILE).retrieved_by).toBe('James Nadeau');
+    expect(verifyArtifactHash(FILE).retrieved_by).toBe('Hermes agent (dev profile), on behalf of @jamesjnadeau');
   });
 });

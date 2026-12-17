@@ -297,6 +297,10 @@ describe('cardModel: the example mode', () => {
     expect(real.dollarsNote).toMatch(/Source: U\.S\. Bureau of Economic Analysis/);
     const example = cardModel(build(), 2034, NOTHING_BLANK, { example: true });
     expect(example.dollarsNote).toMatch(/made-up examples/);
+    expect(example.dollarsNote).toBe(
+      'All dollars are FY2026 dollars. The figures here are made-up examples, not a forecast. They are built from a stand-in price series and stand-in numbers. We assume your budget is in those dollars too.',
+    );
+    expect(example.dollarsNote).not.toMatch(/law figures|real data/);
     expect(example.dollarsNote).not.toMatch(/Bureau of Economic Analysis/);
   });
 });
@@ -309,6 +313,7 @@ describe('cardModel: over the limit', () => {
     expect(extra.direction).toBe('at_least');
     expect(extra.text).toBe('$1,100,000');
     expect(`${extra.label} ${extra.text}`).toMatch(/capped/i);
+    expect(extra.label).toBe('Spending above that, capped at the new formula’s limit, at least');
   });
 
   it('does not say "capped" when spending is under the limit', () => {
@@ -317,11 +322,12 @@ describe('cardModel: over the limit', () => {
     expect(under.note).toBeNull();
   });
 
-  it('says the amount is more than the law lets voters approve, and what the cap leaves out', () => {
+  it('says the amount is more than the new formula would let voters approve, and what the limit leaves out', () => {
     const extra = line(model, 'extra_spending');
     expect(extra.note).toBe(
-      'This is more than the law lets voters approve. Construction costs and old building debt are not counted in the cap.',
+      'This is more than the new formula would let voters approve. Construction costs and old building debt are not counted in the limit.',
     );
+    expect(extra.note).not.toMatch(/the law/);
     // No other line carries it.
     for (const l of model.lines) if (l.id !== 'extra_spending') expect(l.note, l.id).toBeNull();
   });

@@ -14,8 +14,8 @@ series:
   base: 2017=100
 released: 2026-11-25
 credit: "Source: U.S. Bureau of Economic Analysis"
-extracted_by: James Nadeau
-extracted_date: 2026-12-16
+extracted_by: Hermes agent (dev profile), on behalf of @jamesjnadeau
+extracted_date: 2026-12-17
 quarters:
   1947Q1: 5.184
   1947Q2: 5.266

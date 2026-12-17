@@ -86,6 +86,7 @@ const GROUP_LABELS: ReadonlyArray<{ test: RegExp; id: string; label: string }> =
   { test: /^census$/, id: 'census', label: 'US Census Bureau' },
   { test: /^business$/, id: 'business', label: 'Secretary of State (business filings)' },
   { test: /^vt-dol$/, id: 'labor', label: 'Department of Labor' },
+  { test: /^bea-deflator$/, id: 'bea', label: 'BEA price series' },
   { test: /^vlc-act170$/, id: 'vlc', label: 'Vermont League of Cities and Towns (Act 170)' },
   { test: /^closed-schools-/, id: 'closed-schools', label: 'Closed schools (news and board records)' },
 ];

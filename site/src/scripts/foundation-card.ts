@@ -110,7 +110,7 @@ const STUDENTS_NEEDS = 'We need your student counts. Fill in the boxes on the St
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
 const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
 const OVER_CAP_NOTE =
-  'This is more than the law lets voters approve. Construction costs and old building debt are not counted in the cap.';
+  'This is more than the new formula would let voters approve. Construction costs and old building debt are not counted in the limit.';
 /** In place of the math box while the card is blocked: the box would show figures the card must not. */
 const MATH_NOTE_UNVERIFIED = 'The math shows up here once these numbers are checked.';
 const MATH_NOTE_NO_SERIES = 'The math shows up here once the price series is back.';
@@ -196,7 +196,7 @@ function dollarsNote(result: FoundationResult, example: boolean): string {
   if (latest === null) return '';
   const budget = 'We assume your budget is in those dollars too.';
   if (example) {
-    return `All dollars are FY${latest} dollars. The price and law figures here are made-up examples, not real data. ${budget}`;
+    return `All dollars are FY${latest} dollars. The figures here are made-up examples, not a forecast. They are built from a stand-in price series and stand-in numbers. ${budget}`;
   }
   const through = quarterWords(result.asOf.lastQuarter);
   const credit = `Source: U.S. Bureau of Economic Analysis${through === '' ? '' : `, through ${through}`}`;
@@ -270,7 +270,7 @@ export function cardModel(
     line('payment', 'The State would pay your district at least', y.payment, 'usd', 'at_least', needsFor(y.payment, paymentBoxes)),
     line(
       'extra_spending',
-      overCap ? 'Spending above that is capped by the limit, at least' : 'Spending above that, at most',
+      overCap ? 'Spending above that, capped at the new formula’s limit, at least' : 'Spending above that, at most',
       y.supplemental,
       'usd',
       overCap ? 'at_least' : 'at_most',

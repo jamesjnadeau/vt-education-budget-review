@@ -345,7 +345,7 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
     const ratePhaseIn =
       share === null
         ? null
-        : tag(ctx, product(ctx, 'Share of today’s rate kept this year', share, rateGap, 'rate_per_100'), compare('rate_phase_in'));
+        : tag(ctx, product(ctx, 'Share of the gap kept this year', share, rateGap, 'rate_per_100'), compare('rate_phase_in'));
     const equalizedRate = tag(
       ctx,
       sum(

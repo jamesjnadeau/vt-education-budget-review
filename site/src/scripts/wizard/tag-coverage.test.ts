@@ -294,7 +294,7 @@ function expectedTags(): Map<string, Expected> {
   add('compare.supplemental_per_pupil', { step: 'compare', slot: null, label: exact('Extra spending per pupil') });
   add('compare.extra_part_equalized', { step: 'compare', slot: null, label: exact('Extra part of the rate') });
   add('compare.extra_part_billed', { step: 'compare', slot: null, label: exact('Extra part of the rate, as billed') });
-  add('compare.rate_phase_in', { step: 'compare', slot: null, label: exact('Share of today’s rate kept this year') });
+  add('compare.rate_phase_in', { step: 'compare', slot: null, label: exact('Share of the gap kept this year') });
   add('compare.equalized_rate', {
     step: 'compare',
     slot: null,
