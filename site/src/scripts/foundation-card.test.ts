@@ -8,6 +8,7 @@
  *   12,997,600 / 12,947,000.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -131,6 +132,26 @@ function line(model: CardModel, id: CardLine['id']): CardLine {
   const found = model.lines.find((l) => l.id === id);
   if (found === undefined) throw new Error(`no ${id} line`);
   return found;
+}
+
+/** The real, signed file with ONE key flipped to unverified and unsigned. A copy: the loaded set is not touched. */
+function realWithUnverified(key: string): ParameterSet {
+  const set = loadParameterFile(FOUNDATION_FILE);
+  const params = new Map(set.parameters);
+  const p = params.get(key);
+  if (!p) throw new Error(`no ${key} in the real file`);
+  params.set(key, { ...p, citation: { ...p.citation, verified: false, verified_by: null, verified_date: null } });
+  return { ...set, parameters: params };
+}
+
+/**
+ * The real price series the page ships (site/src/generated/deflator.json), when the
+ * build has made it (it is a generated, untracked file); the SYNTHETIC example series otherwise.
+ */
+function realOrExampleSeries(): { series: DeflatorRecord; real: boolean } {
+  const file = join(dirname(FOUNDATION_FILE), '..', '..', 'site', 'src', 'generated', 'deflator.json');
+  if (!existsSync(file)) return { series: exampleDeflator(), real: false };
+  return { series: JSON.parse(readFileSync(file, 'utf8')) as DeflatorRecord, real: true };
 }
 
 /** The set with one key marked unverified. */
@@ -521,11 +542,11 @@ describe('cardModel: the unverified rule', () => {
     expect(model.topLine).toBe('These numbers are not checked yet.');
   }
 
-  it('shows no digit in any line with the real, unverified file', () => {
-    const real = loadParameterFile(FOUNDATION_FILE);
-    const model = cardModel(build({ foundationSet: real }), 2034, NOTHING_BLANK);
+  it('shows no digit in any line with the real file while its base amount is unverified', () => {
+    const flipped = realWithUnverified('foundation_formula.base_amount');
+    const model = cardModel(build({ foundationSet: flipped }), 2034, NOTHING_BLANK);
     expectNoNumbers(model);
-    for (const year of FOUNDATION_YEARS) expectNoNumbers(cardModel(build({ foundationSet: real }), year, NOTHING_BLANK));
+    for (const year of FOUNDATION_YEARS) expectNoNumbers(cardModel(build({ foundationSet: flipped }), year, NOTHING_BLANK));
   });
 
   it('shows no number while only one year’s cap share is unverified, whatever year is selected', () => {
@@ -542,14 +563,14 @@ describe('cardModel: the unverified rule', () => {
   });
 
   it('puts the unverified rule ahead of a missing series', () => {
-    const real = loadParameterFile(FOUNDATION_FILE);
-    expect(cardModel(build({ foundationSet: real, series: null }), 2034, NOTHING_BLANK).blocked).toBe('unverified');
+    const flipped = realWithUnverified('foundation_formula.weights.prekindergarten');
+    expect(cardModel(build({ foundationSet: flipped, series: null }), 2034, NOTHING_BLANK).blocked).toBe('unverified');
   });
 
   it('hides the math and every figure: no foundation number in any line, strip entry, note or dollars note', () => {
-    const real = loadParameterFile(FOUNDATION_FILE);
+    const flipped = realWithUnverified('foundation_formula.phase_in.share.fy2032');
     for (const year of FOUNDATION_YEARS) {
-      const model = cardModel(build({ foundationSet: real }), year, NOTHING_BLANK);
+      const model = cardModel(build({ foundationSet: flipped }), year, NOTHING_BLANK);
       expect(model.mathNote).toBe('The math shows up here once these numbers are checked.');
       expect(model.capNote).toBe('');
       expect(model.dollarsNote).toBe('');
@@ -557,6 +578,26 @@ describe('cardModel: the unverified rule', () => {
       const { yearWords: _w, notLawNote: _n, year: _y, strip, ...rest } = model;
       for (const text of strings(rest)) expect(text).not.toMatch(/\d/);
       for (const s of strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
+    }
+  });
+});
+
+describe('cardModel: the real, signed file', () => {
+  it('is not blocked, and shows a payment with digits that reads "at least", with the not-law-yet note', () => {
+    // The pinned scenario's inputs, but the REAL signed parameter file and the real price series.
+    const { series } = realOrExampleSeries();
+    const real = loadParameterFile(FOUNDATION_FILE);
+    for (const p of real.parameters.values()) expect(p.citation.verified, p.key).toBe(true);
+    const model = cardModel(build({ foundationSet: real, series }), 2034, NOTHING_BLANK);
+    expect(model.blocked).toBe('none');
+    expect(model.topLine).toBeNull();
+    const payment = line(model, 'payment');
+    expect(payment.text).toMatch(/\d/);
+    expect(payment.text).not.toBe('—');
+    expect(payment.direction).toBe('at_least');
+    expect(model.notLawNote).toBe('This is not law yet. It follows Act 73 as Act 170 changed it.');
+    for (const year of FOUNDATION_YEARS) {
+      expect(cardModel(build({ foundationSet: real, series }), year, NOTHING_BLANK).blocked, String(year)).toBe('none');
     }
   });
 });

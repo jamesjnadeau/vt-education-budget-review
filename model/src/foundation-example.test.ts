@@ -36,11 +36,14 @@ describe('the foundation parameter file and the synthetic example set', () => {
     }
   });
 
-  it('leave every real parameter unverified, unsigned, contingent and law', () => {
+  it('have every real parameter signed by the owner on 2026-12-17, contingent and law', () => {
+    // The same 21 keys as the SYNTHETIC example set (the first test pins that).
+    expect([...real.parameters.keys()].sort()).toEqual([...example.parameters.keys()].sort());
+    expect(real.parameters.size).toBe(21);
     for (const p of real.parameters.values()) {
-      expect(p.citation.verified, p.key).toBe(false);
-      expect(p.citation.verified_by, p.key).toBeNull();
-      expect(p.citation.verified_date, p.key).toBeNull();
+      expect(p.citation.verified, p.key).toBe(true);
+      expect(p.citation.verified_by, p.key).toBe('James Nadeau');
+      expect(p.citation.verified_date, p.key).toBe('2026-12-17');
       expect(p.contingent, p.key).toBe(true);
       expect(p.is_law, p.key).toBe(true);
       expect(p.citation.quote, p.key).toBeTruthy();

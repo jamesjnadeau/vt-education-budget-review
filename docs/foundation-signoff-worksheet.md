@@ -1,8 +1,8 @@
 # Foundation formula: sign-off worksheet
 
-Prepared 2026-12-16 for James Nadeau. **Status: DRAFT. Nothing here is signed.** Checked against `main` at `1859219` (wizard merged) on 2026-12-16.
+Prepared 2026-12-16 for James Nadeau. **Status: SIGNED 2026-12-17 (James Nadeau) on the 21 `foundation_formula.*` entries in `model/parameters/fy2030-foundation.yaml`, for the boxes ticked below.** Checked against `main` at `1859219` (wizard merged) on 2026-12-16.
 
-No parameter file has been written yet. The design (`docs/superpowers/specs/2026-12-16-foundation-compare-design.md`) is waiting for your approval, and everything below is what I would put in a new `model/parameters/fy2030-foundation.yaml`. A tick in this file means you read the quoted text. I will not write your name into any YAML until you tell me you have countersigned, and then only on the entries you ticked.
+This sheet was written before the parameter file existed; the file now holds exactly what the boxes describe, with the `verified_by` and `verified_date` fields written on 2026-12-17 after the owner said "sign off on what I ticked". A tick in this file means you read the quoted text. The readings R1–R10 and the Act 70(f)(1) start conditions rest on the owner's judgment, not on a quote.
 
 ## Review log
 

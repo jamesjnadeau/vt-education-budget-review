@@ -158,13 +158,13 @@ the § 4001(16) base amount ($15,033, fiscal year 2025 dollars), the categorical
 the § 4010(d) weights, the supplemental spending cap share for FY2030–2034 (Act 170 Sec. 81)
 and the phase-in shares for FY2030–2033 (Act 170 Sec. 80).
 
-**All 21 are unverified until the owner signs.** Each has `verified: false`, `verified_date:
-null`, `verified_by: null` and `contingent: true`. Nobody but the owner writes a name or a date
-there. The worksheet is `docs/foundation-signoff-worksheet.md`: it lists every quote with its
-file and line numbers, and the readings (R1–R10) the statute leaves open. The owner ticks,
-says "sign off on what I ticked", and only then are `verified_by` and `verified_date` written,
-on exactly the ticked entries. Until then the live modes show no foundation number; example
-mode uses the SYNTHETIC set in `model/src/foundation-example.ts`, which has exactly these keys.
+**All 21 are signed** (2026-12-17, James Nadeau, on the entries he ticked in the worksheet).
+Each has `verified: true`, `verified_date: "2026-12-17"`, `verified_by: James Nadeau` and
+`contingent: true`. The worksheet is `docs/foundation-signoff-worksheet.md`: it lists every quote
+with its file and line numbers, and the readings (R1–R10) the statute leaves open, which are the
+owner's to stand behind. The file stays `status: draft` (no golden fixtures). The live modes now
+show foundation numbers on the model page, labeled "not law yet"; example mode uses the SYNTHETIC
+set in `model/src/foundation-example.ts`, which has exactly these keys.
 
 Two things to know when reading the file:
 

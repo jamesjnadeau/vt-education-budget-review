@@ -148,11 +148,15 @@ function realSeries(): DeflatorRecord {
 
 /** A copy of the example set with one key's citation marked unverified. */
 function withUnverified(key: string): ParameterSet {
-  const set = exampleFoundationParameters();
+  return withUnverifiedIn(exampleFoundationParameters(), key);
+}
+
+/** A copy of `set` with one key's citation unverified and unsigned; `set` itself is not touched. */
+function withUnverifiedIn(set: ParameterSet, key: string): ParameterSet {
   const params = new Map(set.parameters);
   const p = params.get(key);
-  if (!p) throw new Error(`no ${key} in the example set`);
-  params.set(key, { ...p, citation: { ...p.citation, verified: false } });
+  if (!p) throw new Error(`no ${key} in the set`);
+  params.set(key, { ...p, citation: { ...p.citation, verified: false, verified_by: null, verified_date: null } });
   return { ...set, parameters: params };
 }
 
@@ -357,13 +361,51 @@ describe('buildFoundation: edges', () => {
       }
     }
 
-    // The real file: every key unverified, so no payment anywhere.
-    const { result } = build({ foundationSet: loadParameterFile(FOUNDATION_FILE) });
+    // The real file, signed in full: a number in every year. Then flip ONE parameter on a
+    // copy (never the loaded set) and the years that read it go blank.
+    const signed = loadParameterFile(FOUNDATION_FILE);
+    const full = build({ foundationSet: signed }).result;
     for (const y of FOUNDATION_YEARS) {
-      expect(result.years[y].payment.value, String(y)).toBeNull();
-      expect(result.years[y].payment.status, String(y)).toBe('unverified');
-      expect(result.years[y].billedRate.value, String(y)).toBeNull();
+      expect(full.years[y].payment.value, `signed ${y}`).not.toBeNull();
+      expect(full.years[y].payment.status, `signed ${y}`).not.toBe('unverified');
     }
+    const realReads: Array<[string, readonly FoundationYear[]]> = [
+      ['foundation_formula.base_amount', allYears],
+      ['foundation_formula.weights.prekindergarten', allYears],
+      ['foundation_formula.weights.english_learner.level_5_6', allYears],
+      ['foundation_formula.phase_in.share.fy2031', [2031]],
+      ['foundation_formula.phase_in.share.fy2033', [2033]],
+    ];
+    for (const [key, years] of realReads) {
+      const { result: r } = build({ foundationSet: withUnverifiedIn(signed, key) });
+      for (const y of FOUNDATION_YEARS) {
+        const yr = r.years[y];
+        if (years.includes(y)) {
+          expect(yr.payment.value, `real ${key} -> ${y}`).toBeNull();
+          expect(yr.payment.status, `real ${key} -> ${y}`).toBe('unverified');
+          expect(yr.billedRate.value, `real ${key} -> ${y} rate`).toBeNull();
+        } else {
+          expect(yr.payment.value, `real ${key} leaves ${y}`).not.toBeNull();
+        }
+      }
+    }
+    // One cap share for one year, on the real file: that year's capped extra spending blanks.
+    for (const capYear of FOUNDATION_YEARS) {
+      const key = `foundation_formula.supplemental_cap_share.fy${capYear}`;
+      const { result: r } = build({ foundationSet: withUnverifiedIn(signed, key) });
+      for (const y of FOUNDATION_YEARS) {
+        const yr = r.years[y];
+        if (y === capYear) {
+          expect(yr.supplemental.value, `real ${key} -> ${y}`).toBeNull();
+          expect(yr.supplemental.status, `real ${key} -> ${y}`).toBe('unverified');
+          expect(yr.payment.value, `real ${key} -> ${y} payment`).not.toBeNull();
+        } else {
+          expect(yr.supplemental.value, `real ${key} leaves ${y}`).not.toBeNull();
+        }
+      }
+    }
+    // The flips worked on copies: the loaded set is still signed.
+    for (const p of signed.parameters.values()) expect(p.citation.verified, p.key).toBe(true);
   });
 
   it('restates to the latest full year', () => {

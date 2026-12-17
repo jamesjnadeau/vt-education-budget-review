@@ -6,6 +6,7 @@
  * model-tool.ts, model-page.ts and foundation-card-view.ts only calls these.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -57,6 +58,24 @@ function rawFile(name: string): RawParameterSet {
     inputs: [...set.inputs.values()],
     file: `model/parameters/${name}`,
   };
+}
+
+/** The real foundation file as the page receives it, with ONE key flipped to unverified and unsigned (a copy). */
+function rawFileWithUnverified(name: string, key: string): RawParameterSet {
+  const file = rawFile(name);
+  if (!file.parameters.some((p) => p.key === key)) throw new Error(`no ${key} in ${name}`);
+  return {
+    ...file,
+    parameters: file.parameters.map((p) =>
+      p.key === key ? { ...p, citation: { ...p.citation, verified: false, verified_by: null, verified_date: null } } : p,
+    ),
+  };
+}
+
+/** The price series the page ships (generated, untracked), when the build has made it; the stand-in otherwise. */
+function realOrStandInSeries(): DeflatorRecord {
+  const file = join(PARAMETERS_DIR, '..', '..', 'site', 'src', 'generated', 'deflator.json');
+  return existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as DeflatorRecord) : GENERATED;
 }
 
 /** A reader over a fixed map of box texts; an id it does not hold is not on the page. */
@@ -178,9 +197,10 @@ describe('foundationFor', () => {
     expect(() => foundationFor(page, clash, false, GENERATED)).toThrow(/tax\.homestead_base_rate/);
   });
 
-  it('in a live mode, with the real unchecked file, gives a card with no digit in any figure', () => {
+  it('in a live mode, with the real file while one parameter in it is unchecked, gives a card with no digit in any figure', () => {
     const page = exampleParameters();
-    const found = foundationFor(page, rawFile('fy2030-foundation.yaml'), false, exampleDeflator());
+    const unchecked = rawFileWithUnverified('fy2030-foundation.yaml', 'foundation_formula.weights.poverty_185_fpl');
+    const found = foundationFor(page, unchecked, false, exampleDeflator());
     const ctx = createContext(found!.parameters);
     const cla = input(ctx, 'Town common level of appraisal', 0.9, 'ratio');
     const divisor = quotient(ctx, 'CLA over the statewide adjustment', cla, parameterNode(ctx, 'tax.statewide_adjustment', 'ratio'), 'ratio');
@@ -209,6 +229,24 @@ describe('foundationFor', () => {
         expect(text).not.toMatch(/\d/);
       }
       for (const s of model.strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
+    }
+  });
+});
+
+describe('foundationFor with the real, signed file', () => {
+  it('in a live mode, with a real series, gives a card that is not blocked', () => {
+    const series = realOrStandInSeries();
+    const signed = rawFile('fy2030-foundation.yaml');
+    for (const p of signed.parameters) expect(p.citation.verified, p.key).toBe(true);
+    const found = foundationFor(exampleParameters(), signed, false, series);
+    expect(found).not.toBeNull();
+    expect(found!.series).toBe(series);
+    for (const year of [2030, 2034] as const) {
+      const model = cardModel(resultOn(found!.parameters, found!.series), year, new Set(), { example: false });
+      expect(model.blocked, String(year)).toBe('none');
+      expect(model.topLine).toBeNull();
+      expect(showsCompareMath(model)).toBe(true);
+      expect(model.lines.find((l) => l.id === 'payment')?.text).toMatch(/\d/);
     }
   });
 });
@@ -260,7 +298,9 @@ describe('foundationOrNull', () => {
 
 describe('the card view decisions', () => {
   const blockedModel = (): CardModel => {
-    const found = foundationFor(exampleParameters(), rawFile('fy2030-foundation.yaml'), false, exampleDeflator())!;
+    // The real file with one parameter flipped to unchecked (a copy): the card is blocked.
+    const unchecked = rawFileWithUnverified('fy2030-foundation.yaml', 'foundation_formula.base_amount');
+    const found = foundationFor(exampleParameters(), unchecked, false, exampleDeflator())!;
     return cardModel(resultOn(found.parameters, found.series), 2034, new Set(), { example: false });
   };
   const openModel = (year: 2030 | 2034 = 2034): CardModel => {
