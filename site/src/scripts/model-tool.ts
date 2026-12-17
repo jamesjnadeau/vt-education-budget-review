@@ -31,9 +31,6 @@ import {
   computeWeightedMembership,
   createContext,
   defaultAssumptions,
-  exampleDeflator,
-  exampleFoundationParameters,
-  mergeParameterSets,
   formatRange,
   formatValue,
   input,
@@ -96,6 +93,7 @@ import {
   type Scenario,
 } from './share-link.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
+import { foundationOrNull, toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -138,25 +136,12 @@ export interface ResolvedAdmData {
 // fyNNNN.yaml `inputs:` blocks and the golden fixtures.
 const STATEWIDE_AVERAGE_KEY = 'statewide_average_per_pupil';
 
+// The foundation-parameter helpers moved to foundation-params.ts (the combiner uses them too); /model/ keeps importing them from here.
+export { FOUNDATION_FILE, foundationFor, foundationOrNull, foundationSetOf, toParameterSet } from './foundation-params.ts';
+export type { RawParameterSet } from './foundation-params.ts';
+
 /** The wizard tag on the "Education spending" box, which `recompute()` builds itself. The tree matrix uses it too. */
 export const SPENDING_INPUT_TAG: NodeTag = { step: 'spending_town', key: 'spend.spending', slot: 'spending' };
-
-export interface RawParameterSet {
-  fiscal_year: number;
-  status: 'draft' | 'verified' | 'superseded';
-  note: string | null;
-  parameters: Parameter[];
-  // Published inputs (e.g. the statewide average) the formula consumes,
-  // distinct from statutory parameters. Absent on the empty fallbacks
-  // constructed in code.
-  inputs?: PublishedInput[];
-  // Present on the sets read from parameters.json; absent on the empty
-  // fallbacks constructed in code. `file` is the source path, used to keep
-  // this tool to the main-formula year files; `unverified_count` drives the
-  // honest per-year label in the picker.
-  file?: string;
-  unverified_count?: number;
-}
 
 // The published statewide-average figure on a set, or null when the year's
 // determination is not yet on file (its `inputs` value is null, or absent).
@@ -192,27 +177,9 @@ function liveLabel(set: RawParameterSet): string {
   return `Live: FY${set.fiscal_year} (${detail})`;
 }
 
-export function toParameterSet(raw: RawParameterSet): ParameterSet {
-  return {
-    fiscal_year: raw.fiscal_year,
-    status: raw.status,
-    note: raw.note,
-    parameters: new Map(raw.parameters.map((p) => [p.key, p])),
-    inputs: new Map((raw.inputs ?? []).map((i) => [i.key, i])),
-  };
-}
-
 // --------------------------------------------------------------------------
 // The foundation compare card's seams (pure; the DOM glue below calls them)
 // --------------------------------------------------------------------------
-
-/** The foundation formula's parameter file, kept out of the year picker by `liveSets`. */
-export const FOUNDATION_FILE = /(?:^|\/)fy2030-foundation\.yaml$/;
-
-/** The foundation set among the build's parameter sets, or null when the build has none. */
-export function foundationSetOf(sets: readonly RawParameterSet[]): RawParameterSet | null {
-  return sets.find((s) => s.file !== undefined && FOUNDATION_FILE.test(s.file)) ?? null;
-}
 
 /** A box's text as a number: null when blank, only spaces or not a finite number. */
 function boxNumber(text: string | null): number | null {
@@ -233,45 +200,6 @@ export function foundationBoxValues(read: (id: string) => string | null, baseRat
     statewideRate: boxNumber(read('foundation-rate')) ?? baseRate,
     supplementalYield: boxNumber(read('foundation-yield')),
   };
-}
-
-/**
- * The parameter set the page computes with when the card is shown (the page's
- * set joined to the foundation set) and the price series the card restates
- * dollars with. Example mode uses the SYNTHETIC set and series; a live mode
- * uses the foundation file and the generated BEA series. Null in a live mode
- * with no foundation file, which hides the card. A key in both sets throws
- * (`mergeParameterSets`): one quantity must never silently replace another.
- */
-export function foundationFor(
-  parameters: ParameterSet,
-  foundationSet: RawParameterSet | null,
-  example: boolean,
-  series: DeflatorRecord | null = null,
-): { parameters: ParameterSet; series: DeflatorRecord | null } | null {
-  if (example) return { parameters: mergeParameterSets(parameters, exampleFoundationParameters()), series: exampleDeflator() };
-  if (foundationSet === null) return null;
-  return { parameters: mergeParameterSets(parameters, toParameterSet(foundationSet)), series };
-}
-
-/**
- * `foundationFor`, but a clash between the two sets (a future key in both)
- * never stops the page: it warns, naming the key, and gives null, so the card
- * hides and every current-law number still renders.
- */
-export function foundationOrNull(
-  parameters: ParameterSet,
-  foundationSet: RawParameterSet | null,
-  example: boolean,
-  series: DeflatorRecord | null,
-  warn: (message: string) => void = (m) => console.warn(m),
-): { parameters: ParameterSet; series: DeflatorRecord | null } | null {
-  try {
-    return foundationFor(parameters, foundationSet, example, series);
-  } catch (e) {
-    warn(`Foundation compare card left out: ${e instanceof Error ? e.message : String(e)}`);
-    return null;
-  }
 }
 
 /** True when the page has nothing to compute with (the "no parameter file" early return): the card must clear. */
