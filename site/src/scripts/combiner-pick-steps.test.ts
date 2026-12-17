@@ -13,6 +13,7 @@ import {
   canLeaveDistricts,
   cantRunText,
   checkSummary,
+  clampOpeningStep,
   countsLeftOut,
   districtNotes,
   firstRows,
@@ -21,6 +22,7 @@ import {
   matchText,
   meterLabel,
   moreText,
+  nextNote,
   pooledText,
   readyCountText,
   startReset,
@@ -84,6 +86,34 @@ const DATA: CombinerData = {
   },
   groupings: [],
 };
+
+describe('clampOpeningStep (a link never opens past step 2 without two districts that can be combined)', () => {
+  it('keeps Start and step 2 as they are, whatever the picks', () => {
+    expect(clampOpeningStep(0, [], DATA)).toBe(0);
+    expect(clampOpeningStep(1, [], DATA)).toBe(1);
+    expect(clampOpeningStep(0, ['ud/a', 'ud/b'], DATA)).toBe(0);
+  });
+
+  it('keeps a later step when two or more picks can be combined', () => {
+    expect(clampOpeningStep(7, ['ud/a', 'ud/b'], DATA)).toBe(7);
+    expect(clampOpeningStep(2, ['ud/a', 'ud/b', 'ud/x'], DATA)).toBe(2);
+    expect(clampOpeningStep(8, ['ud/a', 'ud/c'], DATA)).toBe(8);
+  });
+
+  it('opens at step 2 instead when fewer than two picks can be combined', () => {
+    expect(clampOpeningStep(7, ['ud/a'], DATA)).toBe(1);
+    expect(clampOpeningStep(8, [], DATA)).toBe(1);
+    expect(clampOpeningStep(2, ['ud/a', 'ud/x', 'ud/y'], DATA)).toBe(1);
+    expect(clampOpeningStep(7, ['ud/a', 'ud/a'], DATA)).toBe(1);
+  });
+});
+
+describe('nextNote (the line beside Next)', () => {
+  it('asks for two districts after a Next that did not move, and says nothing otherwise', () => {
+    expect(nextNote(true)).toBe('Pick at least two districts that can be combined.');
+    expect(nextNote(false)).toBe('');
+  });
+});
 
 describe('canLeaveDistricts (the Next gate on step 2)', () => {
   it('opens with two or more picks that can be combined, and only then', () => {

@@ -169,6 +169,18 @@ describe('the combiner page source', () => {
     expect(tray.slice(0, tray.indexOf('</div>'))).toContain('Pick at least two districts that can be combined.');
   });
 
+  it('says why Next did not move in a status line beside Next, in the wizard foot', () => {
+    const foot = src.slice(src.indexOf('<div class="wizard-foot">'));
+    const footText = foot.slice(0, foot.indexOf('</div>'));
+    expect(footText).toMatch(/<p id="combiner-next-note" class="combiner-next-note" role="status"><\/p>\s*<button type="button" class="wizard-next" data-wizard-next>/);
+  });
+
+  it('has a place for the link notes on the Check step as well as on Result', () => {
+    const students = panels(src).get('students') ?? '';
+    expect(students).toMatch(/id="combiner-check"[\s\S]*<div id="combiner-check-link-notes"><\/div>[\s\S]*id="combiner-state-placed"/);
+    expect(idsIn(panels(src).get('result') ?? '')).toContain('combiner-link-notes');
+  });
+
   it('keeps the sign-off sentence word for word (a public statement; only its owner may change it), on Result', () => {
     // The old page's sentence, as it stood before the wizard (spec, "Decided by the owner" 2).
     const SIGN_OFF =

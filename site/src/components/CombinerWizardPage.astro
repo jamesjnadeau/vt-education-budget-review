@@ -171,6 +171,7 @@ const WHY_BLANK = [
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <div id="combiner-check" class="combiner-check"></div>
+              <div id="combiner-check-link-notes"></div>
               <details class="notice-more combiner-why-blank">
                 <summary>Why are some boxes blank?</summary>
                 {WHY_BLANK.map((p) => <p>{p}</p>)}
@@ -446,6 +447,8 @@ const WHY_BLANK = [
     <div class="wizard-foot">
       <button type="button" class="wizard-back" data-wizard-back><span aria-hidden="true">←</span> Back</button>
       <p class="wizard-where" data-wizard-where role="status" aria-live="polite"></p>
+      <!-- Why Next did not move (step 2 needs two districts that can be combined); the shell itself says nothing. -->
+      <p id="combiner-next-note" class="combiner-next-note" role="status"></p>
       <button type="button" class="wizard-next" data-wizard-next>Next <span aria-hidden="true">→</span></button>
     </div>
   </div>

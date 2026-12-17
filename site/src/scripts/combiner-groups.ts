@@ -201,6 +201,20 @@ export function canLeaveDistricts(picked: readonly string[], data: CombinerData)
 }
 
 /**
+ * The step a link opens at, after the two-district check: a link that would open past step 2
+ * (0-based index above 1) while fewer than two picks can be combined opens at step 2 instead,
+ * where the visitor can add them. Start and step 2 stay as they are.
+ */
+export function clampOpeningStep(index: number, picked: readonly string[], data: CombinerData): number {
+  return index > 1 && !canLeaveDistricts(picked, data) ? 1 : index;
+}
+
+/** The line beside Next: the gate's reason after a move it stopped, and nothing otherwise. */
+export function nextNote(blocked: boolean): string {
+  return blocked ? NEED_TWO : '';
+}
+
+/**
  * Add / Take out: a picked district comes out (even one that can't be combined, which a group or a
  * link can carry in); an unpicked one goes on the end only if it can be combined. Returns a new list.
  */

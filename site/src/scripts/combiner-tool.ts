@@ -20,6 +20,10 @@
  * Steps 1 to 3 (Start, Your districts, Check your group) are drawn here from the
  * rows and words in combiner-groups.ts. `picked` (every pick, in the order added)
  * is the only state; the start-card choice and the search texts are view state.
+ *
+ * The page is a wizard (wizard/shell.ts), built last: it opens where the link asks
+ * (combinerOpeningStep, then clampOpeningStep), and step 2's Next needs two districts
+ * that can be combined (canLeaveDistricts), with the reason said beside Next.
  */
 
 import { formatValue, runCombiner, type CalcNode, type CombinerResult, type CombinerTownRow } from '@vt-budget/model';
@@ -29,6 +33,7 @@ import {
   canLeaveDistricts,
   cantRunText,
   checkSummary,
+  clampOpeningStep,
   countsLeftOut,
   districtNotes,
   districtRows,
@@ -39,6 +44,7 @@ import {
   matchText,
   meterLabel,
   moreText,
+  nextNote,
   pooledText,
   readyCountText,
   startReset,
@@ -56,6 +62,7 @@ import {
 } from './combiner-groups.ts';
 import {
   SUPPORTED_YEARS,
+  combinerOpeningStep,
   decodeCombiner,
   linkFigureNote,
   shareCombinerUrl,
@@ -63,6 +70,7 @@ import {
   type CombinerShareState,
   type LinkNote,
 } from './combiner-share.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET } from './combiner-steps.ts';
 import {
   admScale,
   admScaleText,
@@ -93,6 +101,8 @@ import {
   type RawParameterSet,
 } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
+import { blankBoxes } from './wizard/boxes.ts';
+import { initWizard } from './wizard/shell.ts';
 
 /** The form's text fields, by share-state key and DOM id. */
 const TEXT_INPUTS = [
@@ -107,12 +117,14 @@ const TEXT_INPUTS = [
   ['avg', 'combiner-avg'],
 ] as const;
 
+/** The new formula step's boxes (outside the form), by share-state key: `combiner-frate` is `frate`. */
+const COMPARE_INPUTS = COMBINER_COMPARE_BOXES.map(
+  (id) => [id.replace(/^combiner-/, '') as 'frate' | 'fyield' | 'fy2025', id] as const,
+);
+
 const DEFAULTS = { factor: '1', act84: '0' } as const;
 
-/**
- * How the page moves to a step (0-based). The wizard is wired later (Task 13 sets
- * `nav.go = wizard.go`); until then a jump does nothing, and every list still fills.
- */
+/** How the page moves to a step (0-based): `wizard.go` once the wizard is built, at the end of `initCombinerTool`. */
 const nav: { go: (index: number) => void } = { go: () => {} };
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
@@ -270,6 +282,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   const suSearch = byId<HTMLInputElement>('combiner-su-search');
   const tray = byId<HTMLElement>('combiner-tray');
   const trayNoteLine = byId<HTMLElement>('combiner-tray-note');
+  // Beside Next: why a move did not happen. Set after a Back, Next or bar click; cleared once the picks are enough.
+  const nextNoteLine = byId<HTMLElement>('combiner-next-note');
   const check = byId<HTMLElement>('combiner-check');
   const needNotes = [...root.querySelectorAll<HTMLElement>('[data-need-districts]')];
   const districtList = listParts(byId<HTMLElement>('combiner-district-list'));
@@ -433,6 +447,7 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     renderTray(summary, canGoOn);
     renderCheck(summary, canGoOn);
     for (const note of needNotes) note.hidden = canGoOn;
+    if (canGoOn) setText(nextNoteLine, nextNote(false));
   }
 
   // "Go back to step 2", on the Check step and above steps 3 to 9.
@@ -567,6 +582,8 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
+    // Each is linked when it is not blank. (Task 14 links the FY2025 box only when the visitor changed it from the sum.)
+    for (const [key, id] of COMPARE_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
     return state;
   }
 
@@ -575,6 +592,11 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
     for (const [key, id] of TEXT_INPUTS) {
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
+    }
+    for (const [key, id] of COMPARE_INPUTS) {
+      const input = byId<HTMLInputElement>(id);
+      const value = state[key] ?? '';
+      if (input && value !== '') input.value = value;
     }
     if (state.density !== '') densityTouched = true;
     const pc = subgroupChecks.get('poverty');
@@ -899,25 +921,33 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
   }
 
   const linkNotes = byId<HTMLElement>('combiner-link-notes');
+  const checkLinkNotes = byId<HTMLElement>('combiner-check-link-notes');
+  /** The link's notices, each built fresh: they go on the Check step, and above Result too when the link opens there. */
+  const notices: Array<() => HTMLElement> = [];
   if (location.search !== '') {
     const decoded = decodeCombiner(location.search, knownSlugs);
     applyState(decoded.state);
-    if (linkNotes) {
-      const unknown = unknownDistrictNote(decoded.unknown);
-      if (unknown) linkNotes.append(linkNotice(unknown, true));
-      const figures = linkFigureNote(decoded.state, publishedStatewideAverage(parameterSet));
-      if (figures) linkNotes.append(linkNotice(figures, false));
-      if (decoded.ignoredYear !== null) {
-        linkNotes.append(
-          notice(
-            `This link asked for the year “${decoded.ignoredYear}”. This page can only run FY${data.fiscal_year} for now, so that is shown instead.`,
-            [],
-            true,
-          ),
-        );
-      }
+    const unknown = unknownDistrictNote(decoded.unknown);
+    if (unknown) notices.push(() => linkNotice(unknown, true));
+    const figures = linkFigureNote(decoded.state, publishedStatewideAverage(parameterSet));
+    if (figures) notices.push(() => linkNotice(figures, false));
+    const ignoredYear = decoded.ignoredYear;
+    if (ignoredYear !== null) {
+      notices.push(() =>
+        notice(
+          `This link asked for the year “${ignoredYear}”. This page can only run FY${data.fiscal_year} for now, so that is shown instead.`,
+          [],
+          true,
+        ),
+      );
     }
   }
+  // Where the page opens: `#step-N`, else by what the link carries; never past step 2 without two
+  // districts that can be combined.
+  const ids = COMBINER_STEP_SET.ids;
+  const opening = clampOpeningStep(combinerOpeningStep(location.search, location.hash, ids), picked, data);
+  checkLinkNotes?.append(...notices.map((make) => make()));
+  if (opening === ids.indexOf('result')) linkNotes?.append(...notices.map((make) => make()));
 
   const avgInput = byId<HTMLInputElement>('combiner-avg');
   if (avgInput) {
@@ -953,4 +983,43 @@ export function initCombinerTool(rawSets: RawParameterSet[], data: CombinerData)
 
   renderPicks();
   update();
+
+  // --- The wizard ----------------------------------------------------------------
+  // A box marks its step "has blanks" while it is empty; a hidden box never counts (as on /model/).
+  const valueOf = (id: string): string | null => {
+    const box = document.getElementById(id);
+    if (!(box instanceof HTMLInputElement || box instanceof HTMLSelectElement)) return null;
+    if (box.hidden || box.closest('[hidden]')) return null;
+    return box.value;
+  };
+  const districtsStep = ids.indexOf('districts');
+  /** True while a move the visitor asked for was stopped by step 2's gate. */
+  let blocked = false;
+  const wizard = initWizard(root, {
+    steps: COMBINER_STEP_SET.steps,
+    required: Object.fromEntries(COMBINER_STEP_SET.steps.map((s) => [s.id, s.required])),
+    isBlank: (id) => blankBoxes([id], valueOf, () => true).has(id),
+    // Only step 2 is gated: on past it needs two districts that can be combined. The shell says
+    // nothing when it stops a move, so the line beside Next does (afterMove).
+    canLeave: (from) => {
+      if (from !== districtsStep || canLeaveDistricts(picked, data)) return true;
+      blocked = true;
+      return false;
+    },
+    start: opening,
+  });
+  /** After a move the visitor asked for: the gate's reason beside Next if it stopped the move, else nothing. */
+  function afterMove(): void {
+    setText(nextNoteLine, nextNote(blocked));
+    blocked = false;
+  }
+  // The shell's own buttons handle the click first; this runs as it bubbles up.
+  root.addEventListener('click', (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('[data-wizard-back], [data-wizard-next], [data-wizard-bar] button')) afterMove();
+  });
+  nav.go = (index) => {
+    wizard.go(index);
+    afterMove();
+  };
 }

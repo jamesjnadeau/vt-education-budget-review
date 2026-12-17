@@ -73,3 +73,21 @@ details.combiner-math > summary {
 .combiner-check .notice-more {
   margin: 0.5rem 0;
 }
+
+/* Back / Next: the line saying why Next did not move takes its own row under the buttons, so it
+   never squeezes them on a phone. Empty, it takes no room (the row gap is 0). */
+.wizard[data-page='combiner'] .wizard-foot {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.combiner-next-note {
+  order: 1;
+  flex-basis: 100%;
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.combiner-next-note:not(:empty) {
+  margin-top: 0.35rem;
+}

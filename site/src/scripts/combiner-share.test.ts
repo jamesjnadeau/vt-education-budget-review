@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  combinerLinkFields,
+  combinerOpeningStep,
   decodeCombiner,
   encodeCombiner,
   linkFigureNote,
@@ -8,6 +10,7 @@ import {
   unknownDistrictNote,
   type CombinerShareState,
 } from './combiner-share.ts';
+import { COMBINER_STEP_SET } from './combiner-steps.ts';
 
 const KNOWN = new Set(['town/burlington', 'town/winooski', 'town/south-burlington', 'ud/maple-run-57']);
 
@@ -179,6 +182,106 @@ describe('the note about districts a link names that the page does not know', ()
   it('works on a decoded link', () => {
     const decoded = decodeCombiner('d=town/burlington,ud/one,ud/two,ud/three,ud/four', KNOWN);
     expect(unknownDistrictNote(decoded.unknown)?.lead).toBe('The first 3 are below, and 1 more is not shown.');
+  });
+});
+
+describe('the new formula step’s three boxes in the link', () => {
+  /** A link from before these boxes, taken from the tests above, and the state it has always decoded to. */
+  const OLD_LINK = 'y=2026&d=town/burlington,town/winooski&factor=0.95&act84=0.05&density=60&state_placed=2&poverty=200&el=5';
+  const OLD_STATE: CombinerShareState = {
+    ...BASE,
+    factor: '0.95',
+    act84: '0.05',
+    density: '60',
+    statePlaced: '2',
+    poverty: '200',
+    el: '5',
+  };
+
+  it('round-trips the statewide rate, the yield and the FY2025 spending', () => {
+    const state: CombinerShareState = { ...BASE, frate: '0.9', fyield: '11500', fy2025: '25000000' };
+    const query = encodeCombiner(state);
+    const params = new URLSearchParams(query);
+    expect(params.get('frate')).toBe('0.9');
+    expect(params.get('fyield')).toBe('11500');
+    expect(params.get('fy2025')).toBe('25000000');
+    expect(decodeCombiner(query, KNOWN).state).toEqual(state);
+  });
+
+  it('leaves a blank one out of the URL, and trims what it keeps', () => {
+    const params = new URLSearchParams(encodeCombiner({ ...BASE, frate: ' 0.9 ', fyield: '  ', fy2025: '' }));
+    expect(params.get('frate')).toBe('0.9');
+    expect(params.has('fyield')).toBe(false);
+    expect(params.has('fy2025')).toBe(false);
+  });
+
+  it('decodes an old link exactly as before: the three boxes read as blank', () => {
+    const decoded = decodeCombiner(OLD_LINK, KNOWN);
+    expect(decoded.state).toEqual(OLD_STATE);
+    expect(Object.keys(decoded.state)).toEqual(Object.keys(OLD_STATE));
+    expect(decoded.state.frate ?? '').toBe('');
+    expect(decoded.state.fyield ?? '').toBe('');
+    expect(decoded.state.fy2025 ?? '').toBe('');
+    // ...and an old state encodes to the same link it always did.
+    expect(encodeCombiner(OLD_STATE)).toBe(OLD_LINK.replace(/\//g, '%2F').replace(/,/g, '%2C'));
+  });
+
+  it('decodes a blank or spaces-only box as blank', () => {
+    const s = decodeCombiner('d=town/burlington&frate=&fyield=%20%20&fy2025=7', KNOWN).state;
+    expect(s.frate ?? '').toBe('');
+    expect(s.fyield ?? '').toBe('');
+    expect(s.fy2025).toBe('7');
+  });
+});
+
+describe('the fields a link carries, for the opening step', () => {
+  it('lists each of the combiner’s own params that has a value, in link order', () => {
+    expect(
+      combinerLinkFields(
+        '?y=2026&d=ud/a,ud/b&factor=1&act84=0&density=3&state_placed=1&poverty=2&el=3&school=S&enrollment=4' +
+          '&school_in=ud/a&avg=13000&poverty_est=1&el_est=1&frate=0.9&fyield=11000&fy2025=5',
+      ),
+    ).toEqual([
+      'y', 'd', 'factor', 'act84', 'density', 'state_placed', 'poverty', 'el', 'school', 'enrollment',
+      'school_in', 'avg', 'poverty_est', 'el_est', 'frate', 'fyield', 'fy2025',
+    ]);
+  });
+
+  it('skips params that are not the combiner’s, and blank ones', () => {
+    expect(combinerLinkFields('utm_source=x&fbclid=y')).toEqual([]);
+    expect(combinerLinkFields('d=&factor=%20&frate=0.9')).toEqual(['frate']);
+    expect(combinerLinkFields('')).toEqual([]);
+  });
+});
+
+describe('the step a combiner link opens at', () => {
+  const ids = COMBINER_STEP_SET.ids;
+  const at = (search: string, hash = '') => ids[combinerOpeningStep(search, hash, ids)];
+
+  it('opens at Start with no params, a tracking param, a blank district list, or only the year', () => {
+    expect(at('')).toBe('start');
+    expect(at('?utm_source=x')).toBe('start');
+    expect(at('?d=')).toBe('start');
+    expect(at('?y=2026')).toBe('start');
+    expect(at('?y=2026&d=&utm_source=x')).toBe('start');
+  });
+
+  it('opens at Result when the link picks districts or fills a box', () => {
+    expect(at('?d=ud/a,ud/b')).toBe('result');
+    expect(at('?y=2026&factor=0.9')).toBe('result');
+    expect(at('?poverty_est=1')).toBe('result');
+    expect(at('?d=ud/a,ud/b&frate=0.9')).toBe('result');
+  });
+
+  it('opens at the new formula step when the link fills only its boxes', () => {
+    expect(at('?frate=0.9')).toBe('compare');
+    expect(at('?y=2026&fyield=11000&fy2025=5')).toBe('compare');
+  });
+
+  it('lets a valid #step-N win', () => {
+    expect(at('?d=ud/a,ud/b', '#step-3')).toBe('students');
+    expect(at('', '#step-9')).toBe('compare');
+    expect(at('?d=ud/a,ud/b', '#step-10')).toBe('result');
   });
 });
 
