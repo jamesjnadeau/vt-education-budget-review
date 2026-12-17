@@ -88,6 +88,49 @@ Nothing here changes an engine value. Line numbers are as of the Task 9 commit.
 | **A future real ranged weight that leaves a rate flat loses its band** on `state.excess`, `state.adjustment` and `state.equalized`. A range whose low equals its high now counts as no range (the one-point range rule, needed because every foundation parameter carries one). Four rows in two synthetic fixtures already show it. | `model/src/parameters/parse.ts:165`; `site/src/scripts/wizard/formula.ts` | When a real weight gets a true range, pin those three rows in `formula.test.ts` and decide whether a flat band should still show. |
 | `npm run check` prints a hint that `InputField` is imported and unused. | `site/src/scripts/model-tool.ts:84` | Drop the import. |
 
+### Deferred minors from the build ledger and the final review (by task)
+
+Each row is a minor the reviews left open. Nothing here changes an engine value. Line numbers are approximate.
+
+| Item | File:line | Fix |
+|---|---|---|
+| **T1.** The CLI's hash check against `provenance.yaml` is wired but no test runs the CLI. | `tools/src/cli/deflator-import.ts`; `tools/src/bea/record.ts` (`verifyArtifactHash`) | A test that a changed workbook stops the import. |
+| **T1.** The parser's `value <= 0` and non-number cell cases have no test. | `tools/src/bea/parse.ts`; `tools/src/bea/parse.test.ts` | Two synthetic sheets. |
+| **T1.** The `buildDeflatorRecord` test has no Q1 or Q2 keys, so it does not show the quarter key order. | `tools/src/bea/record.test.ts` | Add a Q1 and a Q2 row. |
+| **T1.** The record schema is not tested with a `null` or a boolean where a number belongs. | `tools/src/bea/record.test.ts`; the record schema | Two negative cases. |
+| **T1.** `loadDeflatorRecord` is a bare cast, not a schema check. | `tools/src/bea/record.ts`; `tools/src/cli/build-data.ts` | Parse the file with the schema on load. |
+| **T1.** `extracted_date` is today's date, so a re-import on another day changes the file even when nothing else changed. | `tools/src/cli/deflator-import.ts:41` | Keep the old date when the workbook hash is the same. |
+| **T1.** No test names `bea-deflator` in `NON_BUDGET_DIRS`. | `tools/src/warehouse-budgets.ts:19` | One test that the folder is skipped as a budget folder. |
+| **T2.** `latestFullFiscalYear` walks back two years, which is arbitrary, and its quarter 3 shift is redundant. | `model/src/deflator.ts:59` | Reason it out in a comment, or simplify. |
+| **T2.** `restate` does not guard a non-finite amount. | `model/src/deflator.ts:79` | Return null for a non-finite amount; one test. |
+| **T3.** `formatRange` with `low === high` prints a band of one point. | `model/src/node.ts:84` | Print the point alone; one test. |
+| **T3.** No test for a one-point range at the node level (the ruling is carried in the card and the math box). | `model/src/parameters/parse.ts:165`; `model/src/node.test.ts` | One node-level test. |
+| **T3.** `docs/parameter-verification.md` wording on the foundation set was left rough. | `docs/parameter-verification.md` | Reread beside the worksheet. |
+| **T3.** The phase-in entries cite Sec. 80(a) only; Sec. 82(a) is not quoted. | `model/parameters/fy2030-foundation.yaml` (phase-in shares) | Add the Sec. 82(a) quote when the owner signs. |
+| **T3.** `isFoundationSet` throws on an undefined file. | `site/src/lib/parameter-sets.ts:19` | Guard it. |
+| **T3.** No test pins the shape of the built `parameters.json` (the file is always present). | `site/src/lib/parameter-sets.test.ts` | One shape test. |
+| **T4.** Import order in `engine.test.ts`. | `model/src/engine.test.ts:44` | Reorder. |
+| **T5.** The missing-series source text is dropped for a null input. | `model/src/node.ts` (input node source) | Keep the source text on a null node. |
+| **T5.** Untested edge cases: spending blank, statewide rate blank, FY2025 box 0, a tiny long-term membership. | `model/src/foundation-payment.test.ts` | One test each. |
+| **T5.** The real-file block is the only place the engine and the real parameter file meet. | `model/src/foundation-payment.test.ts` | Add a second real-file check when the owner signs. |
+| **T6.** The chip source text uses citation style ("NIPA Table 1.1.9 line 26", "2026Q3"), not plain words. | `model/src/foundation-payment.ts:165-166` | "U.S. price series for state and local government", "quarter 3 of 2026". |
+| **T6.** The legend does not explain the dotted data chip. | `site/src/scripts/wizard/math-view.ts:212` | Add "dotted: a number from a price series". |
+| **T6.** `sourceOf` reads the source back out of the explanation text, so it depends on the node's text format. | `site/src/scripts/wizard/formula.ts:153` | Carry the source as a field on the node. |
+| **T6.** A stale comment. | `site/src/scripts/wizard/steps.test.ts:129` | Reword. |
+| **T6.** The 2034 payment row is bare (operator "value"). | `site/src/scripts/wizard/formula.ts` | Name the rule it comes from. |
+| **T6.** No test of a narrow real range in the compare rows. | `site/src/scripts/wizard/formula.test.ts` | One test. |
+| **T6.** The "puts compare boxes ahead of wizard boxes" test never lists spending or the appraisal ratio. | `site/src/scripts/wizard/formula.test.ts` | Add a foundation scenario with spending blank. |
+| **T7.** The engine's own text leaks for any blocker other than the three the card maps. | `site/src/scripts/foundation-card.ts:121` (`plainNeed`) | Map the rest, or fall back to a plain sentence. |
+| **T8.** The DOM glue has surviving mutants (M5, M6, M17 to M24). | `site/src/scripts/foundation-card-view.ts`; `site/src/scripts/model-tool.ts` | Accept until a DOM test environment exists. |
+| **T8.** A missing parameter key crashes `buildFoundation` outside the `foundationOrNull` try, and its error says "FY2027 parameter set". | `site/src/scripts/model-tool.ts:1150` | Move it inside the try; name the set that failed. |
+| **Final review.** Page weight: `/combiner/` HTML grew 38.9 KB from the inline parameter JSON, and `/model/` grew 50 KB with the whole BEA series back to 1947. | `site/src/pages/combiner/index.astro`; `site/src/pages/model/index.astro` | Inline only the quarters the page uses, or fetch the series on demand. |
+| **Final review.** `differenceText` is read only by tests. | `site/src/scripts/foundation-card.ts:57,317` | Use it in the view or drop it. |
+| **Final review.** `EXTRA_BOXES` repeats `COMPARE_BOXES`. | `site/src/scripts/wizard/boxes.ts` | Derive one from the other. |
+| **Final review.** `/methodology/` still says "set to start with the 2028 to 2029 reorganization" (the Act 170 start is July 1, 2029), and "they will show a range" now reads as if it were about the foundation numbers. | `site/src/pages/methodology/index.astro:256-265` | Reword both. |
+| **Final review.** Reading level: "newcomer", "income-based homestead exemption", "homestead rate step" and "appraisal ratio" are not explained on the page. | `site/src/scripts/foundation-card.ts:140,150`; `site/src/pages/model/index.astro:605` | Add a short gloss or plainer words. |
+| **Final review.** The live region can read "...: —." when a line has no number. | `site/src/scripts/foundation-card-view.ts` (live sentence) | Leave the dash out of the sentence. |
+| **Final review.** Nobody checked the transition-gap modelling against Secs. 80(c)(3) and 82(b) of Act 170, or the floor omission against the law text. | `model/src/foundation-payment.ts`; `model/parameters/fy2030-foundation.yaml` | A reading against the Act text, then the owner's sign-off. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
