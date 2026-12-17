@@ -102,9 +102,12 @@ export function cantRunText(row: GroupRow): string | null {
   return row.canRun ? null : needsTwoText(row.ready, 'group');
 }
 
-/** Why a supervisory union's districts can't run on their own, in one sentence; null when they can. */
+/**
+ * Why "Use these" can't start from a supervisory union, in one sentence: only when none of its
+ * districts can be combined. One is a fine start (step 2 asks for a second); null otherwise.
+ */
 export function suCantRunText(row: SuRow): string | null {
-  return row.ready >= MIN_READY ? null : needsTwoText(row.ready, 'union');
+  return row.ready > 0 ? null : needsTwoText(row.ready, 'union');
 }
 
 function matches(query: string, ...texts: string[]): boolean {

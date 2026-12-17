@@ -177,14 +177,12 @@ describe('suCantRunText (a supervisory union row)', () => {
   const rows = suRows(DATA, '');
   const row = (name: string) => rows.find((r) => r.name === name)!;
 
-  it('says nothing for a union with two or more districts that can be combined', () => {
+  it('says nothing for a union with one or more districts that can be combined (step 2 asks for a second)', () => {
     expect(suCantRunText(row('Able Supervisory Union'))).toBeNull();
+    expect(suCantRunText(row('Baker Supervisory Union'))).toBeNull();
   });
 
-  it('says why a union cannot run, with how many it has', () => {
-    expect(suCantRunText(row('Baker Supervisory Union'))).toBe(
-      'Needs two or more districts that can be combined. This union has one.',
-    );
+  it('says why a union with none that can be combined cannot start a group', () => {
     expect(suCantRunText(row('Cobb Supervisory Union'))).toBe(
       'Needs two or more districts that can be combined. This union has none.',
     );
