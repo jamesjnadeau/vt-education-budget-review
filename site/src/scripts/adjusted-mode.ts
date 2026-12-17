@@ -1,5 +1,5 @@
 /**
- * The what-if tool's "Which numbers to use" picker, as plain values.
+ * Funding & Taxes' "Which numbers to use" picker, as plain values.
  *
  * A live year is its fiscal year ("2026"). An adjusted year ("2026-adjusted")
  * is the same parameter file, but the poverty and English-learner counts are

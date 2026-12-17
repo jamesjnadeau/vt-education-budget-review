@@ -1,5 +1,5 @@
 /**
- * Scenario <-> URL translation for the what-if tool's shareable links.
+ * Scenario <-> URL translation for Funding & Taxes' shareable links.
  *
  * Every field on the what-if form is a value the reader is supposing about a
  * district, so a shareable link is just those values written into the URL. This

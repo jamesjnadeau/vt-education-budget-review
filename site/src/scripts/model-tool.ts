@@ -164,7 +164,7 @@ export function publishedStatewideAverage(set: RawParameterSet | undefined): num
   return entry?.value ?? null;
 }
 
-// The what-if tool drives the main pupil-weighting and tax-rate formula, whose
+// Funding & Taxes drives the main pupil-weighting and tax-rate formula, whose
 // parameter files are named fyNNNN.yaml, one per fiscal year. Suffixed variants
 // (e.g. fy2030-small-sparse.yaml) parameterise their own tools and pages, so
 // they are not offered here even though the build bundles them into the same

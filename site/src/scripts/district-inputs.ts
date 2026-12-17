@@ -160,7 +160,7 @@ const INPUT_BOXES: ReadonlyArray<{ field: string; matches: (ref: string) => bool
 ];
 
 /**
- * What the what-if tool says about a box that is empty. An empty box is not a
+ * What Funding & Taxes says about a box that is empty. An empty box is not a
  * gap in the source, so it never says "not published". Where the district's
  * plan really refused (the source has no figure), it gives that reason instead.
  */

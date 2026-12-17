@@ -1,6 +1,6 @@
 /**
  * A step-by-step wizard shell: a step bar, a stage of panels that slide left
- * to right, and Back / Next. It knows nothing about the what-if tool, so the
+ * to right, and Back / Next. It knows nothing about Funding & Taxes, so the
  * Combine districts page can reuse it.
  *
  * Markup contract, all inside `root`:
