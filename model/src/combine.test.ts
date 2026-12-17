@@ -9,10 +9,12 @@ import {
   collectBlockers,
   parseParameterSet,
   runCombiner,
+  tag,
+  tagOf,
   type CombinerMember,
   type CombinerResult,
 } from './index.ts';
-import { A, B, DISTRICT, k5Only, member, OPTIONS } from './combine.fixtures.ts';
+import { A, B, DISTRICT, k5Only, member, OPTIONS, SCENARIOS } from './combine.fixtures.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -564,5 +566,74 @@ describe('the combiner', () => {
         `${expected.town} pooled billed rate`,
       ).toBeLessThanOrEqual(golden.tolerance.rates + 1e-12);
     }
+  });
+
+  describe('the engine context and per-town rate trees on the result', () => {
+    const run = (name: string) => {
+      const scenario = SCENARIOS[name];
+      if (!scenario) throw new Error(`no scenario ${name}`);
+      return runCombiner(syntheticParameters({ transition: true }), scenario.members, scenario.opts);
+    };
+    const SHARED = 'rate blends more than one district';
+
+    it('returns the context the nodes were built in, so tags can be read and written against it', () => {
+      const result = run('twoDistrictPool');
+      expect(result.ctx).toBeDefined();
+      expect(result.ctx.tags).toBeInstanceOf(Map);
+      expect(tagOf(result.ctx, result.pooled.perPupil)).toEqual({ step: 'spending_town', key: 'spend.per_pupil' });
+      const t = { step: 'result', key: 'result.per_pupil' } as const;
+      const fresh = result.pooled.spending;
+      expect(tagOf(result.ctx, fresh)).toBeUndefined();
+      expect(tag(result.ctx, fresh, t)).toBe(fresh);
+      expect(tagOf(result.ctx, fresh)).toEqual(t);
+    });
+
+    it('keeps a tree for every computed town, the same objects its row holds', () => {
+      const result = run('twoDistrictPool');
+      expect(result.townTrees.map((t) => t.town)).toEqual(result.towns.map((r) => r.town));
+      expect(result.townTrees).toHaveLength(2);
+      for (const tree of result.townTrees) {
+        const r = row(result, tree.town);
+        expect(r.today).toBe(tree.today);
+        expect(r.pooled).toBe(tree.pooled);
+        expect(tree.today.billedRate.value).not.toBeNull();
+        expect(tree.pooled.billedRate.value).not.toBeNull();
+      }
+    });
+
+    it('keeps the tree of a blank rate, though its row drops it', () => {
+      const result = run('nullGradeCount');
+      const b = row(result, 'town/b');
+      expect(b.pooled).toBeNull();
+      expect(b.today).toBeNull();
+      expect(b.notComputable).not.toBeNull();
+      const tree = result.townTrees.find((t) => t.town === 'town/b');
+      expect(tree).toBeDefined();
+      expect(tree?.pooled.billedRate.value).toBeNull();
+      expect(tree?.today.billedRate.value).toBeNull();
+      // Town A's own district is whole, so its today side computes while the pool does not.
+      const a = result.townTrees.find((t) => t.town === 'town/a');
+      expect(a?.today.billedRate.value).not.toBeNull();
+      expect(a?.pooled.billedRate.value).toBeNull();
+      expect(row(result, 'town/a').pooled).toBeNull();
+      expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/b']);
+    });
+
+    it('has no tree for a town two districts serve, only a row that says why', () => {
+      const result = run('sharedTown');
+      const shared = row(result, 'town/shared');
+      expect(shared.notComputable).toContain(SHARED);
+      expect(shared.today).toBeNull();
+      expect(shared.pooled).toBeNull();
+      expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/b']);
+    });
+
+    it('has one tree per town that is not shared, in every scenario', () => {
+      for (const name of Object.keys(SCENARIOS)) {
+        const result = run(name);
+        const reached = result.towns.filter((r) => !(r.notComputable ?? '').includes(SHARED));
+        expect(result.townTrees.map((t) => t.town), name).toEqual(reached.map((r) => r.town));
+      }
+    });
   });
 });

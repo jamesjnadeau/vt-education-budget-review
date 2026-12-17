@@ -124,6 +124,21 @@ export interface CombinerResult {
   };
   readonly members: CombinerMemberResult[];
   readonly towns: CombinerTownRow[];
+  /**
+   * The context every node on this result was built in. A page reads node tags
+   * through it (`tagOf(ctx, node)`).
+   */
+  readonly ctx: EngineContext;
+  /**
+   * Both rate trees for each town the loop computed, in `towns` order, kept even
+   * when a rate is blank (the row then holds null; the tree shows what is missing).
+   * A town served by more than one district has a row but no entry here.
+   */
+  readonly townTrees: ReadonlyArray<{
+    readonly town: string;
+    readonly today: TownRateResult;
+    readonly pooled: TownRateResult;
+  }>;
   readonly assumptions: Assumption[];
   readonly caveats: string[];
 }
@@ -310,6 +325,7 @@ export function runCombiner(
       : [];
 
   const rows: CombinerTownRow[] = [];
+  const townTrees: Array<{ town: string; today: TownRateResult; pooled: TownRateResult }> = [];
   const multiDistrictTowns: string[] = [];
   const seen = new Set<string>();
   // Which members list each town. Two members listing one town means it is
@@ -357,6 +373,8 @@ export function runCombiner(
         fy2025RateDecrease: opts.pooled_act84_decrease,
         source: 'an assumption set on this page for the pooled district',
       });
+
+      townTrees.push({ town: town.town, today, pooled });
 
       const townReasons = [...averageReason];
       if (town.cla === null) townReasons.push(`${town.town}: the common level of appraisal is not on file.`);
@@ -406,6 +424,8 @@ export function runCombiner(
     },
     members: memberResults,
     towns: rows,
+    ctx,
+    townTrees,
     assumptions,
     caveats: caveats({
       transitionYear,
