@@ -9,10 +9,6 @@
  * yield 10,000, statewide rate 1.00, CLA 0.9.
  */
 
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -40,9 +36,8 @@ import {
   type CardModel,
   type CardOptions,
 } from './foundation-card.ts';
+import { modelPageText } from './wizard/model-page-text.ts';
 import { MODEL_MAPS, type FormulaMaps } from './wizard/steps.ts';
-
-const HERE = dirname(fileURLToPath(import.meta.url));
 
 function pageParameters(): ParameterSet {
   const citation = {
@@ -157,7 +152,7 @@ describe('cardModel with no options: /model/’s words, unchanged', () => {
   it('gives the two rate labels the /model/ markup shows beside its rate boxes', () => {
     expect(model.todayLabel).toBe('Your rate as billed today');
     expect(model.foundationLabel).toBe('Your rate under the new formula, an assumption');
-    const markup = readFileSync(join(HERE, '..', 'components', 'ModelWizardPage.astro'), 'utf8');
+    const markup = modelPageText();
     expect(markup).toContain(`<dt>${model.todayLabel}</dt><dd data-card-today>`);
     expect(markup).toContain(`<dt>${model.foundationLabel}</dt><dd data-card-foundation>`);
   });

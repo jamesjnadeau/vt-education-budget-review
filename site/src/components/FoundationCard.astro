@@ -1,0 +1,113 @@
+---
+/**
+ * The foundation compare card (Act 73 as Act 170 changed it): the markup the card view
+ * (scripts/foundation-card-view.ts) fills. Shared by the what-if pages (ModelWizardPage.astro) and
+ * Combine districts (CombinerWizardPage.astro). Every prop and slot defaults to the what-if page's
+ * ids and words, so that page passes nothing and builds as before.
+ *
+ * Words with an apostrophe are slots, not props: a slot's fallback is written out as it stands,
+ * while a prop's text would come out escaped (`&#39;`) and change the built page.
+ * - `fy2025-label`: the FY2025 spending box's label.
+ * - `fy2025-help`: the help under that box.
+ * - `yield-help`: the help under the yield box.
+ */
+
+interface Props {
+  /** The card's element id. */
+  id?: string;
+  /** The three boxes and the year slider. */
+  fy2025Id?: string;
+  rateId?: string;
+  yieldId?: string;
+  yearId?: string;
+  /** The two rate labels beside the rates, and the strip's rate column. */
+  todayLabel?: string;
+  foundationLabel?: string;
+  stripRateHeader?: string;
+}
+
+const {
+  id = 'foundation-card',
+  fy2025Id = 'fy2025-spending',
+  rateId = 'foundation-rate',
+  yieldId = 'foundation-yield',
+  yearId = 'foundation-year',
+  todayLabel = 'Your rate as billed today',
+  foundationLabel = 'Your rate under the new formula, an assumption',
+  stripRateHeader = 'Your rate as billed, an assumption',
+} = Astro.props;
+---
+
+<div id={id} class="foundation-card" hidden>
+            <p class="notice foundation-top" data-card-top hidden></p>
+
+            <div class="controls foundation-boxes">
+              <div class="field">
+                <label for={fy2025Id}><slot name="fy2025-label">Your district's education spending in FY2025 ($)</slot></label>
+                <input id={fy2025Id} type="number" min="0" step="1000" value="" />
+                <small class="adm-source" data-fy2025-source></small>
+                <p class="field-help">
+                  <slot name="fy2025-help">The move to the new formula starts from what your district spent in FY2025. This box
+                  matters only for 2030 to 2033, the years of the move. In 2034 the new formula stands
+                  alone. Loading a district fills this in. You can change it.</slot>
+                </p>
+              </div>
+              <div class="field">
+                <label for={rateId}>Statewide tax rate to assume ($ per $100 of home value)</label>
+                <input id={rateId} type="number" min="0" step="0.01" value="" />
+                <p class="field-help">
+                  Under the new formula, every town starts with one statewide tax rate. No one knows yet what
+                  it will be. This box starts at today's base rate: the home tax rate the law sets each year
+                  before each town's spending changes it. You can change it.
+                </p>
+              </div>
+              <div class="field">
+                <label for={yieldId}>Yield for extra spending ($ per student)</label>
+                <input id={yieldId} type="number" min="0" step="100" value="" />
+                <p class="field-help">
+                  <slot name="yield-help">The yield is how many dollars a $1.00 tax rate raises for each student. It tells how much
+                  your rate goes up when your district spends more than the State pays. The State sets it
+                  each year. Type one to see your district's extra part of the rate.</slot>
+                </p>
+              </div>
+            </div>
+
+            <div class="foundation-year">
+              <label for={yearId}>Pick a year, 2030 to 2034</label>
+              <input id={yearId} type="range" min="2030" max="2034" step="1" value="2034" />
+              <div class="foundation-ticks" aria-hidden="true">
+                <span>2030</span><span>2031</span><span>2032</span><span>2033</span><span>2034</span>
+              </div>
+              <p class="foundation-year-words" data-card-year-words></p>
+              <p class="foundation-small" data-card-phase-in hidden></p>
+            </div>
+
+            <p class="foundation-announce" data-card-announce aria-live="polite"></p>
+            <div class="foundation-lines-box" data-card-lines></div>
+            <dl class="foundation-rates">
+              <div><dt>{todayLabel}</dt><dd data-card-today></dd></div>
+              <div><dt>{foundationLabel}</dt><dd data-card-foundation></dd></div>
+            </dl>
+            <p class="foundation-small" data-card-rate-unit></p>
+
+            <div class="wizard-math" data-math="compare"></div>
+            <p class="foundation-small foundation-math-note" data-card-math-note hidden></p>
+
+            <div class="foundation-strip-box">
+              <table class="foundation-strip">
+                <caption>Year by year</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Year</th>
+                    <th scope="col">Payment from the State, at least</th>
+                    <th scope="col">{stripRateHeader}</th>
+                  </tr>
+                </thead>
+                <tbody data-card-strip></tbody>
+              </table>
+            </div>
+            <p class="foundation-small" data-card-dollars></p>
+            <p class="foundation-left-out">Left out of these numbers:</p>
+            <ul class="foundation-omissions" data-card-omissions></ul>
+            <p class="foundation-small" data-card-cap></p>
+          </div>

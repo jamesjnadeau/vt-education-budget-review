@@ -1,0 +1,29 @@
+import { describe, expect, it } from 'vitest';
+
+import { inlineFoundationCard, modelPageText } from './model-page-text.ts';
+
+/** The text the page-source tests read for /model/: the page with the shared card written in place. */
+describe('modelPageText', () => {
+  const page = modelPageText();
+
+  it('writes the card in place of <FoundationCard />, once, with /model/’s ids and words', () => {
+    expect(page).not.toContain('<FoundationCard');
+    expect(page.split('<div id="foundation-card" class="foundation-card" hidden>')).toHaveLength(2);
+    for (const id of ['fy2025-spending', 'foundation-rate', 'foundation-yield', 'foundation-year']) {
+      expect(page.split(`<input id="${id}"`), id).toHaveLength(2);
+    }
+    expect(page).toContain('<dt>Your rate as billed today</dt><dd data-card-today>');
+    expect(page).toContain('<th scope="col">Your rate as billed, an assumption</th>');
+    expect(page).toContain(`<label for="fy2025-spending">Your district's education spending in FY2025 ($)</label>`);
+    const card = page.slice(page.indexOf('<div id="foundation-card"'), page.indexOf('data-card-cap></p>'));
+    expect(card).not.toMatch(/<slot\b|\{\w+\}/);
+  });
+
+  it('stops on a card prop with no default, or a page without exactly one card', () => {
+    const card = "---\nconst { id = 'a', other } = Astro.props;\n---\n<div id={id}>{other}</div>\n";
+    expect(() => inlineFoundationCard('<FoundationCard />', card)).toThrow(/no default/);
+    const ok = "---\nconst {\n  id = 'a',\n} = Astro.props;\n---\n<div id={id}></div>\n";
+    expect(inlineFoundationCard('x <FoundationCard /> y', ok)).toBe('x <div id="a"></div> y');
+    expect(() => inlineFoundationCard('no card', ok)).toThrow(/one <FoundationCard/);
+  });
+});

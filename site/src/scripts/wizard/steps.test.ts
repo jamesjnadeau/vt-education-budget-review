@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { STEP_KEYS, walk, type CalcNode } from '@vt-budget/model';
 
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
+import { modelPageText } from './model-page-text.ts';
 import { treeMatrix } from './tree-matrix.ts';
 
 const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'components', 'ModelWizardPage.astro');
@@ -82,7 +83,7 @@ describe('the wizard steps', () => {
   it('keeps the compare card and its controls out of the form, each on the page once', () => {
     const ids = formIds();
     for (const id of ['foundation-card', ...CARD_CONTROLS]) expect(ids, id).not.toContain(id);
-    const page = pageIds(readFileSync(PAGE, 'utf8'));
+    const page = pageIds(modelPageText());
     for (const id of ['foundation-card', ...CARD_CONTROLS]) expect(page.filter((x) => x === id), id).toHaveLength(1);
   });
 
@@ -141,7 +142,7 @@ describe('the wizard steps', () => {
 
   it('maps every slot the engine records to one box on the page, and no other slot', () => {
     // The form's boxes, and the compare card's three boxes, which sit on the page outside the form.
-    const ids = new Set(pageIds(readFileSync(PAGE, 'utf8')));
+    const ids = new Set(pageIds(modelPageText()));
     const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
     expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
     for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
@@ -281,7 +282,7 @@ describe('the wizard steps', () => {
 });
 
 describe('the step panels on the model page', () => {
-  const page = readFileSync(PAGE, 'utf8');
+  const page = modelPageText();
 
   it('has one panel per step, eight in all, each marked with its step id in step order', () => {
     expect(panelTexts(page)).toHaveLength(8);
