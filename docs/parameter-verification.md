@@ -39,11 +39,11 @@ rather than unfinished work:
 | `yield.property_dollar_equivalent` | **Now set**: $9,401 by 2026 Acts No. 169 Sec. 1(1) (signed June 18, 2026, FY2027 only). See `docs/yield-year-signoff-worksheet.md`. |
 | `yield.income_dollar_equivalent` | **Now set**: $12,960 by 2026 Acts No. 169 Sec. 1(2). |
 | `tax.statewide_adjustment` | Published annually by the Department of Taxes. Not yet published for FY2027. |
-| `foundation.base_amount` | Contingent on Act 73. The $6,800.00 statutory base is fixed but the FY2027 amount depends on a price index not applied here. |
+| `foundation.base_amount` | **Now set** (2026-12-17, signed by James Nadeau): $15,033 from 16 V.S.A. § 4001(16), contingent on the Act 73 conditions (Act 170 Sec. 18). It used to hold a null value and a $6,800 to $7,000 range from § 4011(b), the categorical base; that is recorded in the entry's `structural_note`. |
 | `foundation.statewide_homestead_rate` | Contingent, and to be adopted each year by act of the General Assembly. |
 
-The foundation compare card does not use these two rows. It reads `foundation_formula.base_amount`
-and a what-if rate box instead (see "The foundation formula keys" below). These rows are unchanged.
+The foundation compare card reads `foundation_formula.base_amount` (still unsigned, same quantity as the
+entry above) and a what-if rate box instead (see "The foundation formula keys" below).
 
 **The file is still `status: draft`, and the reason matters.** The retrieval and
 transcription were automated. Nobody has yet read `model/statute/2026-07-29/` against

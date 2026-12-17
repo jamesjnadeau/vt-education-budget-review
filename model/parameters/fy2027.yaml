@@ -584,36 +584,47 @@ parameters:
   # --- Foundation formula (contingent on Act 73) ----------------------------
 
   foundation.base_amount:
-    value: null
+    value: 15033
     unit: usd_per_pupil
-    description: base education amount per pupil
-    applies_to: all school districts
+    description: the foundation base amount per pupil, in fiscal year 2025 dollars
+    applies_to: all school districts, once the formula starts
     contingent: true
     range:
-      low: 6800
-      high: 7000
-      central: null
+      low: 15033
+      high: 15033
+      central: 15033
       basis: >-
-        The $6,800.00 statutory base (16 V.S.A. § 4011(b)) is the lower bound;
-        the FY2027 amount is that base increased by the NEEP Cumulative Price
-        Index plus one-tenth of one percent, which has not yet been published or
-        applied. $7,000 is an upper estimate of the indexed figure pending the
-        published index.
+        The law fixes this figure, so the range is one point (low equals
+        high). The parser requires a range on any contingent value; this value
+        is contingent because the foundation formula starts only if the
+        conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
+        by 2026 Acts and Resolves No. 170, Sec. 18, are met.
+    structural_note: >-
+      Replaced 2026-12-17 at the owner's direction. This entry used to carry
+      value null and a range of $6,800 to $7,000, quoting 16 V.S.A. § 4011(b)
+      (the categorical base amount, with the older NEEP price index), signed by
+      James Nadeau on 2026-08-01. The foundation payment uses the § 4001(16)
+      base amount instead. The $6,800 categorical base is not used by the
+      foundation compare card; it is recorded in
+      docs/foundation-signoff-worksheet.md, section 2.
     citation:
-      statute: "16 V.S.A. § 4011(b)"
-      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2028)"
-      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04011"
+      statute: "16 V.S.A. § 4001(16) (effective July 1, 2029 if contingency met)"
+      session_law: "2025 Acts and Resolves No. 73 (contingently effective July 1, 2029 under 2026 Acts and Resolves No. 170, Sec. 18)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04001"
       quote: >-
-        Version in force: "For each fiscal year, the base education amount shall be
-        $6,800.00, increased by the most recent New England Economic Project
-        Cumulative Price Index, as of November 15, for state and local government
-        purchases of goods and services from fiscal year 2005 through the fiscal
-        year for which the amount is being determined, plus an additional one-tenth
-        of one percent." The $6,800.00 statutory base is fixed, but the FY2027
-        amount depends on a published price index that has not been applied here,
-        so no point value is asserted.
+        [Subdivision (16) effective July 1, 2029 if contingency met.] (16)
+        “Base amount” means a per pupil cost-factor amount of $15,033.00,
+        which shall be adjusted for inflation annually on or before November
+        15 by the Secretary of Education. As used in this subdivision,
+        “adjusted for inflation” means adjusting the base dollar amount by the
+        National Income and Product Accounts (NIPA) implicit price deflator
+        for state and local government consumption expenditures and gross
+        investment published by the U.S. Department of Commerce, Bureau of
+        Economic Analysis, from fiscal year 2025 through the fiscal year for
+        which the amount is being determined, and rounding upward to the
+        nearest whole dollar amount.
       verified: true
-      verified_date: "2026-08-01"
+      verified_date: "2026-12-17"
       verified_by: James Nadeau
 
   foundation.statewide_homestead_rate:

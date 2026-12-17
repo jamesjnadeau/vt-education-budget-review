@@ -31,7 +31,7 @@ Quotes below were pulled by script from the cited line ranges, so they match the
 
 ## 1. Does the formula start, and when?
 
-- [ ] **The formula starts July 1, 2029 (FY2030), and only if the conditions in Act 73 Sec. 70(f)(1) are met.** Act 170 Sec. 18 changes "July 1, 2028" to "July 1, 2029". On the rendered page, 2028 is struck through and 2029 is underlined.
+- [X] **The formula starts July 1, 2029 (FY2030), and only if the conditions in Act 73 Sec. 70(f)(1) are met.** Act 170 Sec. 18 changes "July 1, 2028" to "July 1, 2029". On the rendered page, 2028 is struck through and 2029 is underlined.
 
 > (f)(1) The following sections enumerated in subdivision (2) of this subsection shall take effect on July 1, 2028 2029, provided that the new school
 
@@ -39,7 +39,7 @@ Quotes below were pulled by script from the cited line ranges, so they match the
 
 Sec. 18 goes on to list the conditions (page 51 of the PDF): the General Assembly has received the foundation formula report and the facilitator report on the merger committees, **and** legislation has been enacted that "expresses clear legislative intent" on CTE, special education funding, sparsity measures, secondary student weighting, geographic cost differences, a pre-K funding mechanism, and measures for legacy collective bargaining agreements and capital debt. None of that is checked on this site, and the card says "not law yet".
 
-- [ ] **Secs. 77 and 80–82 take effect July 1, 2029 under the same conditions.** Act 170 Sec. 86(6):
+- [X] **Secs. 77 and 80–82 take effect July 1, 2029 under the same conditions.** Act 170 Sec. 86(6):
 
 > (6) Sec. 24 (16 V.S.A. § 828(e)), Sec. 29 (16 V.S.A. § 4019), Secs. 58 and 59 (tax classifications), Sec. 64 (homestead definition), Sec. 74 (legacy debt aid), Sec. 76 (education payments), Sec. 77 (supplemental district spending definition), and Secs. 80–82 (foundation formula transitions) shall take effect on July 1, 2029, provided that the conditions under 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended by this act, have been met.
 
@@ -73,7 +73,9 @@ Sec. 18 goes on to list the conditions (page 51 of the PDF): the General Assembl
 **Replacement** (sections 3.1 and 3.2): `foundation_formula.base_amount` = 15033 from § 4001(16), and the $6,800 goes in a new key, `foundation_formula.categorical_base_amount`, so the old figure is not lost.
 
 - [ ] **I agree: leave the signed entry alone and build the card on the new keys in `fy2030-foundation.yaml`.** (The old entry then stays in `fy2027.yaml`, marked superseded in `docs/parameter-verification.md`. Nothing reads it but the unused `foundation.ts` stub.)
-- [ ] **Or: replace the signed entry in place.** This drops your 2026-08-01 signature on it, and the old value and signer go in a `structural_note`.
+- [x] **Or: replace the signed entry in place.** This drops your 2026-08-01 signature on it, and the old value and signer go in a `structural_note`.
+
+**Signed: James Nadeau, 2026-12-17.** You asked for the in-place fix and to be marked as signing it. `foundation.base_amount` in `fy2027.yaml` now holds $15,033 from § 4001(16), with the quote copied from `model/statute/2026-12-16/16-vsa-4001.txt` line 129 on (checked word for word by script), a one-point range (the loader needs a range on a contingent value), and a `structural_note` with the old value and your earlier signature. This signs only that entry. `foundation_formula.base_amount` (section 3.1) holds the same figure and is still unsigned until you tick it.
 
 `foundation.statewide_homestead_rate` (value 1, range 0.9–1.1, signed 2026-08-01, `fy2027.yaml` line 619) was built against the $6,800 figure. The card does not use it: its statewide part starts at today's base homestead rate and is labeled a what-if.
 
