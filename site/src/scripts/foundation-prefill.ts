@@ -7,20 +7,22 @@
  * same AOE education spending table as the page's spending box.
  */
 
-import { spendingFill, type PrefillSpending } from './adm-prefill.ts';
+import type { PrefillSpending } from './adm-prefill.ts';
 
 /** The fiscal year the formula's phase-in starts from. */
 const FISCAL_YEAR = '2025';
 
 /**
  * The box's text and the note under it. AOE's figure fills the box with a whole
- * number of dollars; a district with no FY2025 figure leaves it blank (the card
- * then shows a dash and says what it needs).
+ * number of dollars; a district with no FY2025 figure, or one stated as 0 (the
+ * same above-0 rule as the sum below), leaves it blank (the card then shows a
+ * dash and says what it needs).
  */
 export function fy2025SpendingFill(spending: PrefillSpending | undefined): { value: string; note: string } {
-  if (!spending) return { value: '', note: 'not available from AOE for FY2025; field left blank' };
-  const { value, note } = spendingFill(spending);
-  return { value, note };
+  if (!spending || !Number.isFinite(spending.value) || spending.value <= 0) {
+    return { value: '', note: 'not available from AOE for FY2025; field left blank' };
+  }
+  return { value: String(spending.value), note: 'from the AOE figure for FY2025' };
 }
 
 /**

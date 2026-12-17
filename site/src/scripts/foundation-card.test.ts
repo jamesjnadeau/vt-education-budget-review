@@ -32,7 +32,7 @@ import {
 } from '@vt-budget/model';
 import { loadParameterFile } from '@vt-budget/model/parameters';
 
-import { SLIDER_WORDS, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
+import { SLIDER_WORDS, OMISSION_FACTS, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
 
 const FOUNDATION_FILE = join(
   dirname(fileURLToPath(import.meta.url)),
@@ -80,7 +80,9 @@ function pageParameters(): ParameterSet {
 }
 
 interface Scenario {
-  spending: number;
+  spending: number | null;
+  /** Long-term membership; null is a blank (unpublished) count. */
+  ltm: number | null;
   boxes: FoundationBoxValues;
   series: DeflatorRecord | null;
   foundationSet: ParameterSet;
@@ -89,13 +91,14 @@ interface Scenario {
 function build(over: Partial<Scenario> = {}): FoundationResult {
   const s: Scenario = {
     spending: 14_000_000,
+    ltm: 1000,
     boxes: { fy2025Spending: 12_000_000, statewideRate: 1.0, supplementalYield: 10_000 },
     series: exampleDeflator(),
     foundationSet: exampleFoundationParameters(),
     ...over,
   };
   const ctx = createContext(mergeParameterSets(pageParameters(), s.foundationSet));
-  const ltm = input(ctx, 'Long-term membership', 1000, 'pupils');
+  const ltm = input(ctx, 'Long-term membership', s.ltm, 'pupils');
   const prek = input(ctx, 'Prekindergarten membership', 50, 'pupils');
   const poverty = input(ctx, 'Poverty count', 200, 'pupils');
   const el = input(ctx, 'English learners', 20, 'pupils');
@@ -134,6 +137,16 @@ function withUnverified(key: string): ParameterSet {
   const p = params.get(key);
   if (!p) throw new Error(`no ${key} in the example set`);
   params.set(key, { ...p, citation: { ...p.citation, verified: false } });
+  return { ...set, parameters: params };
+}
+
+/** The set with one numeric parameter's value changed. */
+function withShare(key: string, value: number): ParameterSet {
+  const set = exampleFoundationParameters();
+  const params = new Map(set.parameters);
+  const p = params.get(key);
+  if (!p) throw new Error(`no ${key} in the example set`);
+  params.set(key, { ...p, value });
   return { ...set, parameters: params };
 }
 
@@ -236,10 +249,9 @@ describe('cardModel: the pinned scenario', () => {
 
   it('says every foundation figure is not law yet, and that the limit keeps falling', () => {
     expect(model.notLawNote).toBe('This is not law yet. It follows Act 73 as Act 170 changed it.');
-    expect(model.capNote).toMatch(/9%/);
-    expect(model.capNote).toMatch(/2035/);
-    expect(model.capNote).toMatch(/5%/);
-    expect(model.capNote).toMatch(/2039/);
+    expect(model.capNote).toBe(
+      'The limit keeps falling: it is 9% of the base amount times your students in 2035, and 5% from 2039 on.',
+    );
   });
 
   it('names the dollars and credits the price series', () => {
@@ -248,9 +260,31 @@ describe('cardModel: the pinned scenario', () => {
   });
 
   it('says in one sentence that the early years are mostly today’s rate', () => {
-    expect(model.phaseInNote).toMatch(/today’s rate/);
-    expect(model.phaseInNote).toMatch(/80%/);
-    expect(model.phaseInNote).toMatch(/20%/);
+    expect(model.phaseInNote).toBe(
+      'In the first years your rate is mostly today’s rate. The gap between today’s rate and the new formula’s rate closes a step at a time. In 2030 your rate keeps 80% of that gap. Then 60%, 40% and 20%.',
+    );
+  });
+
+  it('says the rate lines are dollars for each $100 of home value', () => {
+    expect(model.rateUnitNote).toBe('Rates are in dollars for each $100 of your home’s value.');
+    // The rate line texts themselves are unchanged.
+    expect(line(model, 'statewide_part').text).toBe('$1.1111');
+  });
+
+  it('says "new formula", not "law", in the limit line', () => {
+    expect(line(model, 'limit').label).toBe('The new formula’s limit on that spending, at least');
+    expect(model.phaseInNote).not.toMatch(/\blaw\b/);
+  });
+
+  it('reads each year’s own limit, not the 2034 one', () => {
+    const result = build({ foundationSet: withShare('foundation_formula.supplemental_cap_share.fy2030', 0.12) });
+    const early = line(cardModel(result, 2030, NOTHING_BLANK), 'limit');
+    const late = line(cardModel(result, 2034, NOTHING_BLANK), 'limit');
+    expect(early.text).toBe('$1,320,000'); // 0.12 x 11,000 x 1,000
+    expect(late.text).toBe('$1,100,000'); // 0.10 x 11,000 x 1,000
+    expect(early.text).not.toBe(late.text);
+    // The in-between years keep the shared 0.10.
+    expect(line(cardModel(result, 2032, NOTHING_BLANK), 'limit').text).toBe('$1,100,000');
   });
 });
 
@@ -277,6 +311,82 @@ describe('cardModel: over the limit', () => {
   it('does not say "capped" when spending is under the limit', () => {
     const under = line(cardModel(build(), 2034, NOTHING_BLANK), 'extra_spending');
     expect(under.label).not.toMatch(/capped/i);
+    expect(under.note).toBeNull();
+  });
+
+  it('says the amount is more than the law lets voters approve, and what the cap leaves out', () => {
+    const extra = line(model, 'extra_spending');
+    expect(extra.note).toBe(
+      'This is more than the law lets voters approve. Construction costs and old building debt are not counted in the cap.',
+    );
+    // No other line carries it.
+    for (const l of model.lines) if (l.id !== 'extra_spending') expect(l.note, l.id).toBeNull();
+  });
+});
+
+describe('cardModel: two blank boxes together', () => {
+  it('does not name the FY2025 box in 2034 when it is blank along with the yield', () => {
+    const result = build({ boxes: { fy2025Spending: null, statewideRate: 1.0, supplementalYield: null } });
+    const model = cardModel(result, 2034, new Set(['fy2025-spending', 'foundation-yield']));
+    const compare = line(model, 'compare');
+    expect(compare.text).toBe('—');
+    expect(compare.needs).not.toMatch(/FY2025/);
+    expect(compare.needs).toMatch(/yield above 0/i);
+    // The payment stands alone in 2034, so no line names the FY2025 box.
+    for (const l of model.lines) expect(l.needs ?? '', l.id).not.toMatch(/FY2025/);
+    // In 2030 the same two blanks do name it.
+    const early = cardModel(result, 2030, new Set(['fy2025-spending', 'foundation-yield']));
+    expect(line(early, 'payment').needs).toMatch(/FY2025/);
+  });
+});
+
+describe('cardModel: blank education spending', () => {
+  const result = build({ spending: null });
+  const model = cardModel(result, 2034, new Set(['spending']));
+
+  it('gives a dash and says the spending box is blank, on the lines that rest on it', () => {
+    const extra = line(model, 'extra_spending');
+    expect(extra.text).toBe('—');
+    expect(extra.needs).toBe('Education spending is blank');
+    expect(line(model, 'extra_part').needs).toBe('Education spending is blank');
+    expect(line(model, 'compare').text).toBe('—');
+    expect(line(model, 'compare').needs).toBe('Education spending is blank');
+  });
+
+  it('keeps the lines that do not rest on it', () => {
+    expect(line(model, 'payment').text).toBe('$12,947,000');
+    expect(line(model, 'limit').text).toBe('$1,100,000');
+    expect(line(model, 'statewide_part').text).toBe('$1.1111');
+    expect(line(model, 'payment').needs).toBeNull();
+  });
+});
+
+describe('cardModel: the engine’s texts in plain words', () => {
+  it('asks for the student counts when long-term membership is blank', () => {
+    const model = cardModel(build({ ltm: null }), 2034, NOTHING_BLANK);
+    const asked = model.lines.filter((l) => l.text === '—');
+    expect(asked.length).toBeGreaterThan(0);
+    for (const l of asked) {
+      expect(l.needs, l.id).not.toMatch(/source document|published|non-finite|division/i);
+    }
+    expect(line(model, 'payment').needs).toBe('We need your student counts. Fill in the boxes on the Students step.');
+  });
+
+  it('says one student is needed when the counts are all 0', () => {
+    const result = build({ ltm: 0 });
+    const model = cardModel(result, 2034, NOTHING_BLANK);
+    const extra = line(model, 'extra_part');
+    expect(extra.text).toBe('—');
+    expect(extra.needs).toBe('This needs at least one student.');
+    for (const l of model.lines) expect(l.needs ?? '', l.id).not.toMatch(/non-finite|division by zero/i);
+  });
+
+  it('explains the yield in the yield line', () => {
+    const noYield = build({ boxes: { fy2025Spending: 12_000_000, statewideRate: 1.0, supplementalYield: null } });
+    const extra = line(cardModel(noYield, 2034, new Set(['foundation-yield'])), 'extra_part');
+    expect(extra.needs).toBe(
+      'Type a yield above 0 (the dollars a $1.00 tax rate raises for each student) to see this.',
+    );
   });
 });
 
@@ -445,23 +555,32 @@ describe('cardModel: a point range is not a range', () => {
 describe('cardModel: what is left out', () => {
   const model = cardModel(build(), 2034, NOTHING_BLANK);
 
-  it('lists six omissions, each with its direction', () => {
+  it('lists six omissions, in order, each with its direction pinned', () => {
     expect(model.omissions).toHaveLength(6);
-    for (const o of model.omissions) expect(o, o).toMatch(/at least|at most|assumption/);
+    expect(model.omissions).toEqual(OMISSION_FACTS.map((o) => o.text));
+    expect(OMISSION_FACTS.map((o) => o.direction)).toEqual([
+      'at_least',
+      'at_least',
+      'at_least',
+      'at_least',
+      'at_most',
+      'assumption',
+    ]);
   });
 
-  it('names the left-out things in plain words', () => {
-    const joined = model.omissions.join('\n');
-    for (const piece of [
-      'special education and newcomer counts (would raise the payment)',
-      'the floor that protects a district whose students fell by a lot',
-      'small and sparse school grants',
-      'old building debt and building costs (outside the limit)',
-      'the income-based homestead exemption',
-      'tuition rules for the first four years',
-    ]) {
-      expect(joined).toContain(piece);
-    }
+  it('names each left-out thing and the figure it moves, in plain words', () => {
+    expect(model.omissions).toEqual([
+      'special education and newcomer counts: the State payment would be higher',
+      'the floor that protects a district whose students fell by a lot: the payment would be higher for that district',
+      'small and sparse school grants: the payment would be higher',
+      'old building debt and building costs (they are outside the limit): extra spending above the payment could be higher',
+      'the income-based homestead exemption: some households’ bills would be lower',
+      'tuition rules for the first four years: the payment could be higher or lower',
+    ]);
+  });
+
+  it('never leaves a bare "this" in a tail', () => {
+    for (const o of model.omissions) expect(o, o).not.toMatch(/\bthis\b/i);
   });
 });
 

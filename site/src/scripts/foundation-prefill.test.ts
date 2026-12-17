@@ -7,9 +7,20 @@ const spend = (value: number): PrefillSpending => ({ value, pupils: 100, pupil_m
 
 describe('fy2025SpendingFill', () => {
   it('fills the box with the whole-dollar figure and says where it is from', () => {
-    const fill = fy2025SpendingFill(spend(12_000_000));
-    expect(fill.value).toBe('12000000');
-    expect(fill.note).toMatch(/AOE/);
+    expect(fy2025SpendingFill(spend(12_000_000))).toEqual({ value: '12000000', note: 'from the AOE figure for FY2025' });
+  });
+
+  it('says FY2025 and gives no pupil count', () => {
+    const { note } = fy2025SpendingFill({ value: 12_000_000, pupils: 1234.5, pupil_measure: 'equalized_pupils' });
+    expect(note).toMatch(/FY2025/);
+    expect(note).not.toMatch(/1,?234|pupil/i);
+  });
+
+  it('treats a stated 0 (or a negative or non-finite figure) like no figure', () => {
+    const blank = { value: '', note: 'not available from AOE for FY2025; field left blank' };
+    expect(fy2025SpendingFill(spend(0))).toEqual(blank);
+    expect(fy2025SpendingFill(spend(-5))).toEqual(blank);
+    expect(fy2025SpendingFill(spend(Number.NaN))).toEqual(blank);
   });
 
   it('leaves the box blank, and says so, when AOE has no FY2025 figure', () => {

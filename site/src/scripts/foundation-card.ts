@@ -41,6 +41,8 @@ export interface CardLine {
   direction: Direction | null;
   /** Why the text is a dash, in plain words; null when it shows a number. */
   needs: string | null;
+  /** An extra sentence under the line (the over-the-limit words); null when there is none. */
+  note: string | null;
 }
 
 export interface CardModel {
@@ -58,6 +60,8 @@ export interface CardModel {
   /** The one plain sentence on the early years being mostly today's rate. */
   phaseInNote: string;
   omissions: string[];
+  /** What the rate lines' numbers are in; the view prints it under the rates. */
+  rateUnitNote: string;
   capNote: string;
   notLawNote: string;
 }
@@ -90,25 +94,42 @@ const TOP_LINE_NO_SERIES = 'The price series is missing, so these numbers cannot
 
 const NOT_LAW_NOTE = 'This is not law yet. It follows Act 73 as Act 170 changed it.';
 const CAP_NOTE =
-  'The limit on extra spending keeps falling: it is 9% in 2035 and drops to 5% from 2039.';
-const YIELD_NEEDS = 'Type a yield above 0 to see this.';
+  'The limit keeps falling: it is 9% of the base amount times your students in 2035, and 5% from 2039 on.';
+/** The plain words for the rate lines' unit; the view prints it under the rates. */
+export const RATE_UNIT_NOTE = 'Rates are in dollars for each $100 of your home’s value.';
+const YIELD_NEEDS =
+  'Type a yield above 0 (the dollars a $1.00 tax rate raises for each student) to see this.';
+const STUDENTS_NEEDS = 'We need your student counts. Fill in the boxes on the Students step.';
+const ONE_STUDENT_NEEDS = 'This needs at least one student.';
+const OVER_CAP_NOTE =
+  'This is more than the law lets voters approve. Construction costs and old building debt are not counted in the cap.';
 
-/** What each omission does to the figures the card shows. */
-const OMISSIONS: ReadonlyArray<readonly [string, Direction]> = [
-  ['special education and newcomer counts (would raise the payment)', 'at_least'],
-  ['the floor that protects a district whose students fell by a lot', 'at_least'],
-  ['small and sparse school grants', 'at_least'],
-  ['old building debt and building costs (outside the limit)', 'at_least'],
-  ['the income-based homestead exemption', 'at_most'],
-  ['tuition rules for the first four years', 'assumption'],
+/**
+ * Plain words for the engine's own "why there is no number" texts. The engine's
+ * text stays as it is; the card maps the three it can meet.
+ */
+function plainNeed(detail: string): string {
+  if (/yield above 0/i.test(detail)) return YIELD_NEEDS;
+  if (/^Long-term membership was not published/i.test(detail)) return STUDENTS_NEEDS;
+  if (/non-finite result|division by zero/i.test(detail)) return ONE_STUDENT_NEEDS;
+  return detail;
+}
+
+/** What the card leaves out, and which way each leaves the figures. The tail names the figure it moves. */
+export const OMISSION_FACTS: ReadonlyArray<{ readonly text: string; readonly direction: Direction }> = [
+  { text: 'special education and newcomer counts: the State payment would be higher', direction: 'at_least' },
+  {
+    text: 'the floor that protects a district whose students fell by a lot: the payment would be higher for that district',
+    direction: 'at_least',
+  },
+  { text: 'small and sparse school grants: the payment would be higher', direction: 'at_least' },
+  {
+    text: 'old building debt and building costs (they are outside the limit): extra spending above the payment could be higher',
+    direction: 'at_least',
+  },
+  { text: 'the income-based homestead exemption: some households’ bills would be lower', direction: 'at_most' },
+  { text: 'tuition rules for the first four years: the payment could be higher or lower', direction: 'assumption' },
 ];
-
-const OMISSION_TAIL: Record<Direction, string> = {
-  at_least: 'so the figures here are at least this much',
-  at_most: 'so the figures here are at most this much',
-  assumption: 'so this is an assumption',
-  exact: 'so the figures here are exact',
-};
 
 /** A node's value as text, with its band only when low and high differ (a point is not a band). */
 function show(node: CalcNode, unit: Unit): string {
@@ -167,11 +188,10 @@ function phaseInNote(result: FoundationResult, withNumbers: boolean): string {
   const lead = 'In the first years your rate is mostly today’s rate.';
   const shares = ([2030, 2031, 2032, 2033] as const).map((y) => result.years[y].share?.value ?? null);
   if (!withNumbers || shares.some((s) => s === null)) {
-    return `${lead} The law blends in the new rate a step at a time.`;
+    return `${lead} The new formula’s rate is blended in a step at a time.`;
   }
   const pct = shares.map((s) => `${Math.round((s as number) * 100)}%`);
-  const list = `${pct.slice(0, -1).join(', ')} and ${pct[pct.length - 1]}`;
-  return `${lead} The law keeps ${list} of the part of today’s rate that is above the statewide rate, one year at a time.`;
+  return `${lead} The gap between today’s rate and the new formula’s rate closes a step at a time. In 2030 your rate keeps ${pct[0]} of that gap. Then ${pct[1]}, ${pct[2]} and ${pct[3]}.`;
 }
 
 export function cardModel(
@@ -190,15 +210,17 @@ export function cardModel(
   const overCap = !closed && y.overCap === true;
 
   // Today's billed rate is the second input of the difference node (billed rate, today's billed rate).
+  // This depends on the engine's input order; the pinned "$1.3333" test in foundation-card.test.ts catches a change.
   const today = y.difference.inputs[1];
 
-  /** Why a node has no number: the blank boxes under it, then the node's own first blocker. */
+  /** Why a node has no number: the blank boxes under it, then the node's own first blocker, in plain words. */
   const needsFor = (node: CalcNode, candidates: readonly string[]): string | null => {
     if (closed || node.value !== null) return null;
     const hit = candidates.filter((id) => blank.has(id));
     if (hit.length > 0) return blankBoxesLine(hit);
     const yieldRule = node.blockers.find((b) => /yield above 0/i.test(b.detail));
-    return yieldRule?.detail ?? node.blockers[0]?.detail ?? null;
+    const detail = yieldRule?.detail ?? node.blockers[0]?.detail;
+    return detail === undefined ? null : plainNeed(detail);
   };
   const phaseInBox = year === 2034 ? [] : ['fy2025-spending'];
   const line = (
@@ -209,12 +231,14 @@ export function cardModel(
     direction: Direction | null,
     needs: string | null,
     text?: string,
+    note: string | null = null,
   ): CardLine => ({
     id,
     label,
     text: closed ? DASH : (text ?? show(node, unit)),
     direction,
     needs: closed ? null : node.value !== null ? null : needs,
+    note: closed || node.value === null ? null : note,
   });
 
   const yieldNeeds = y.extraPartBilled.blockers.some((b) => /yield above 0/i.test(b.detail)) ? YIELD_NEEDS : null;
@@ -229,8 +253,10 @@ export function cardModel(
       'usd',
       overCap ? 'at_least' : 'at_most',
       needsFor(y.supplemental, [...phaseInBox, 'spending']),
+      undefined,
+      overCap ? OVER_CAP_NOTE : null,
     ),
-    line('limit', 'The law limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, [])),
+    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, [])),
     line(
       'statewide_part',
       'The statewide part of your rate, an assumption',
@@ -274,7 +300,8 @@ export function cardModel(
     })),
     dollarsNote: closed ? '' : dollarsNote(result, options.example === true),
     phaseInNote: phaseInNote(result, !closed),
-    omissions: OMISSIONS.map(([what, direction]) => `${what}: ${OMISSION_TAIL[direction]}`),
+    omissions: OMISSION_FACTS.map((o) => o.text),
+    rateUnitNote: RATE_UNIT_NOTE,
     capNote: CAP_NOTE,
     notLawNote: NOT_LAW_NOTE,
   };
