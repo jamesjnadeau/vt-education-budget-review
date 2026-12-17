@@ -117,7 +117,7 @@ The owner picked 1.
 - **Menu order:** the new page directly after Funding & Taxes.
 - **No "Copy link" on the new page in this round.** The share-link format (`share-link.ts`) is tied to the main form's boxes. A `/model/?...` link with its path edited to `/model/foundation/` still fills boxes (the query is applied by any page), and `#step-N` means a different step on the new page; both are accepted. A link for the new page goes in `docs/follow-ups.md`.
 - **Step 8 in Funding & Taxes stays as it is**, with no new pointer to the new page. The menu is the way in.
-- **Seven steps for the new page**, as above (this depends on the owner's answer below).
+- **Seven steps for the new page**, as above (the owner confirmed it in Q1).
 - **Per-field components and `data-steps`** as the way the template and the scripts get their step list.
 
 ## Left to the builder
@@ -128,7 +128,9 @@ The owner picked 1.
 
 ## Open for the owner
 
-**Q1. Does the new page ask for today's rate's boxes?** (Recommended: **yes**, seven steps as above.) The card's headline is how your rate changes, which needs today's rate. That needs `density`, the Act 84 decrease, the older-year counts in the one adjusted mode, and the town picker for a district with several towns. The other way: the new page's card leaves out "Your rate as billed today" and the "Change" line, so the page asks six fewer boxes but compares the new formula with nothing. That would also make the card differ between the two pages, against choice C.
+None. Q1 is decided (below); the doc waits for the owner's approval.
+
+**Q1. Does the new page ask for today's rate's boxes?** **Decided by the owner, 2026-12-17: yes.** Seven steps as above. The card's headline is how your rate changes, which needs today's rate. That needs `density`, the Act 84 decrease, the older-year counts in the one adjusted mode, and the town picker for a district with several towns. (The other way, dropping the "today" and "Change" lines, would have made the card differ between the two pages, against choice C.)
 
 ## Review log
 
