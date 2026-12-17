@@ -1,6 +1,6 @@
 # Small and sparse framework: sign-off worksheet
 
-Prepared 2026-12-17 for James Nadeau. **Status: DRAFT. Nothing here is signed.** For `model/parameters/fy2030-small-sparse.yaml`: the 12 `framework.*` entries that are still `verified: false`.
+Prepared 2026-12-17 for James Nadeau. **Status: SIGNED 2026-12-17 (James Nadeau) on the ten entries ticked below (boxes 1–10). Boxes 11 and 12, the two `open_questions` entries, were not ticked and stay unverified.** For `model/parameters/fy2030-small-sparse.yaml`: the 12 `framework.*` entries that were still `verified: false`.
 
 ## Review log
 
@@ -32,7 +32,7 @@ The engine refuses to compute from an unverified parameter. These keys are read 
 
 ### 1. `framework.logic` = "disjunctive" enum
 
-- [ ] **how the five proposed necessity criteria combine.**
+- [X] **how the five proposed necessity criteria combine.**
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -125,7 +125,7 @@ Rationale:
 
 ### 2. `framework.organizing_principle` = no value
 
-- [ ] **the committee's stated organizing principle for necessity.** (Carries no value.)
+- [X] **the committee's stated organizing principle for necessity.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -169,7 +169,7 @@ Definitional Considerations
 
 ### 3. `framework.criteria.travel_time_or_distance.travel_time_one_way_minutes.elementary` = 45 minutes
 
-- [ ] **proposed one-way travel time threshold for elementary pupils.**
+- [X] **proposed one-way travel time threshold for elementary pupils.**
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -203,7 +203,7 @@ Possible criteria:
 
 ### 4. `framework.criteria.travel_time_or_distance.travel_time_one_way_minutes.grades_7_12` = 60 minutes
 
-- [ ] **proposed one-way travel time threshold for grades 7 through 12.**
+- [X] **proposed one-way travel time threshold for grades 7 through 12.**
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -239,7 +239,7 @@ Possible criteria:
 
 ### 5. `framework.criteria.travel_time_or_distance.road_miles_to_nearest_same_grade_span` = no value miles (range 10 to 15 miles)
 
-- [ ] **proposed road distance to the nearest school of the same grade span.**
+- [X] **proposed road distance to the nearest school of the same grade span.**
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -275,7 +275,7 @@ Possible criteria:
 
 ### 6. `framework.criteria.safe_transportation` = no value
 
-- [ ] **proposed criterion, unsafe or unreliable transportation.** (Carries no value.)
+- [X] **proposed criterion, unsafe or unreliable transportation.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -312,7 +312,7 @@ Rationale:
 
 ### 7. `framework.criteria.feasible_consolidation` = no value
 
-- [ ] **proposed criterion, no feasible consolidation.** (Carries no value.)
+- [X] **proposed criterion, no feasible consolidation.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -349,7 +349,7 @@ Possible criteria:
 
 ### 8. `framework.criteria.population_trajectory` = no value
 
-- [ ] **proposed criterion, projected enrollment stays below viability.** (Carries no value.)
+- [X] **proposed criterion, projected enrollment stays below viability.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -382,7 +382,7 @@ Possible criteria:
 
 ### 9. `framework.criteria.closure_cost_increase` = no value
 
-- [ ] **proposed criterion, closure raises per-student cost.** (Carries no value.)
+- [X] **proposed criterion, closure raises per-student cost.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
@@ -427,7 +427,7 @@ Rationale:
 
 ### 10. `framework.determination_process` = no value
 
-- [ ] **the committee's recommended determination process.** (Carries no value.)
+- [X] **the committee's recommended determination process.** (Carries no value.)
 
 Source: Framework for Considering Small/Sparse Schools That Operate by Necessity — Committee Report to the Vermont State Board of Education, 2025-12-17. `is_law: false`.
 
