@@ -1,6 +1,6 @@
 # Combine districts as a step-by-step wizard — design
 
-Status: **draft, 2026-12-17 (revised the same day: the owner chose approach B, then asked for a town picker on all three pages). Not approved. Nothing is built.**
+Status: **approved by the owner, 2026-12-17** (approach B; town picker on all three pages; the three open questions took my defaults). Nothing is built.
 Page: `/combiner/` (`site/src/pages/combiner/index.astro`, driven by `site/src/scripts/combiner-tool.ts`).
 Branch: `feat/combiner-wizard`, cut from `origin/main` `cbbeb3b`. Builds on the what-if wizard
 (`docs/superpowers/specs/2026-12-16-model-wizard-design.md`, PR #137) and the foundation card
@@ -386,9 +386,9 @@ pure modules (group order, picker filter, left-out summary, opening step, town p
 tests; moving the other ids into panels; which `required` boxes mark "has blanks" per step; the
 per-town loop's cost.
 
-## Open for the owner
+## Decided by the owner (2026-12-17: "go with your suggested defaults")
 
-These three change what gets built. My recommended default is marked.
+The owner took the default on each of these three, and approved the design.
 
 1. **What does Result run on when a group has districts that can't be combined?** Today the page
    refuses to run if any picked district is blocked ("Take them out to see the rest"). Step 3's
