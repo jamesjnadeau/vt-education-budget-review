@@ -4,7 +4,7 @@
 
 **Goal:** A new page, `/model/foundation/` ("Foundation Formula Best Guess"), in the Modeling menu, with a seven-step wizard that ends in the same foundation card as step 8 of `/model/`; and the "What-if tool" renamed "Funding & Taxes".
 
-**Architecture:** The step list becomes a value (`StepSet`, one registry, keyed by a page id) that `formula.ts`, `math-view.ts` and `model-page.ts` take as a defaulted argument. The 699-line `pages/model/index.astro` moves into one shared component that takes a page id and slots; `/model/` and `/model/foundation/` are thin pages around it. The new page hides, in place, the three boxes the card never reads, and keeps the Result panel's elements in a hidden holder so `initModelTool` still starts.
+**Architecture:** The step list becomes a value (`StepSet`, one registry, keyed by a page id) that `formula.ts`, `math-view.ts` and `model-page.ts` take as a defaulted argument. The 699-line `pages/model/index.astro` moves into one shared component that takes a page id and slots; `/model/` and `/model/foundation/` are thin pages around it. The new page drops only the Result step, and keeps the Result panel's elements in a hidden holder so `initModelTool` still starts.
 
 **Tech Stack:** TypeScript, vitest, Astro 7. Repo checks: `npm run typecheck`, `npx vitest run`, `npm run validate`, `cd site && npm run build && npm run check && SITE_URL=https://www.vermont-school-budgets.org npm run check:seo`.
 
@@ -22,7 +22,7 @@
 
 ## Plan decisions that refine the design
 
-1. **Hidden in place, not per-field components.** The perturbation recon (design, "Facts") shows the card reads every box except `small-school-name`, `small-school-enrollment` and `prior-year-membership`. Those three get `hidden` on their wrappers inside the panels the page keeps. The only panel the new page drops is Result; its `#summary`, `#blockers`, `#walkthrough` (and the share elements) go in a `<div hidden>` holder. The State's figure step keeps all four boxes.
+1. **Nothing is hidden in place; only Result is dropped.** The first recon missed the small school (it changed one of its two linked boxes at a time, so the weight never switched on). The Task 1 attempt found that above the excess-spending threshold today's rate uses weighted membership, which includes the small-school weight, so the card reads `small-school-name` and `small-school-enrollment` too. Only `prior-year-membership` never changes the card, and it appears only when a small school is named, exactly as on Funding & Taxes, so the new page leaves it alone. Every kept step has the same boxes as on `/model/`. The only panel the new page drops is Result; its `#summary`, `#blockers`, `#walkthrough` (and the share elements) go in a `<div hidden>` holder.
 2. **`StepSet` with defaulted arguments.** `stepRows`, `blockerTarget`, `renderMath`, `modelWizard` gain a last argument defaulting to the full set, so every existing call and test keeps working unchanged.
 3. **`data-page`, not `data-steps`.** `[data-wizard]` carries `data-page="funding_taxes"` or `"foundation_best_guess"`; the script looks the set up. One registry holds both lists.
 4. **Template slots.** The shared component has slots `intro`, `assumptions-intro` and `limits`; everything else (notices, form, panels, folds, scripts) is shared.
@@ -31,7 +31,7 @@
 
 1. **A link or hash that names a step the page lacks.** `/model/foundation/#step-8` must open at step 1 (there are seven); `#step-7` is the card there but Result on `/model/`. A query with form fields and no Result step opens at the last step (the card). (Task 2, `openingStep` cases.)
 2. **A chip that points at a step the page does not have** (today's rate is tagged `step: 'result'`; sparse-area rows) must be a plain chip, never "Worked out on step 0" and never a link. (Task 3.)
-3. **Loading a district fills the hidden small-school and prior-year boxes.** The card must not change when they hold values. (Task 1.)
+3. **A district over the excess-spending threshold that names a small school.** Today's rate and the card's rates include the small-school weight, so the new page must ask for both small-school boxes, and the card must move when they change. (Task 1; Task 5 browser check.)
 4. **`data-page` missing or unknown** (an old cached page, a test harness) must fall back to the full set, not throw. (Task 2.)
 5. **The new page must not print or announce the hidden holder** (`hidden` attribute, no `data-wizard-panel`, no `data-math`). (Task 5.)
 
@@ -54,18 +54,18 @@
 
 **Interfaces:**
 - Consumes: `buildScenario`, `treeMatrix`, `type Boxes` from `./tree-matrix.ts` (`buildScenario(name, parameters, boxes, foundation?)` returns a scenario with `.compare: FoundationResult | null`); `cardModel(compare, year, blank, {example})` from `../foundation-card.ts`; `FOUNDATION_YEARS`, `mergeParameterSets`, `exampleFoundationParameters` from `@vt-budget/model`; `loadParameterFile` from `@vt-budget/model/parameters`; real files `model/parameters/fy2026.yaml`, `fy2027.yaml`.
-- Produces: nothing other tasks import. The pinned hidden set is copied by name into Task 2's `HIDDEN_BOXES`: `['small-school-name','small-school-enrollment','prior-year-membership']`.
+- Produces: nothing other tasks import. It pins the reading that the new page keeps every box of every kept step.
 
 A scratch version of this test already ran (deleted): from a filled start on the example set, FY2026 with adjusted counts, and FY2027, one box changed at a time. Re-create it as a real test.
 
 - [ ] **Step 1: Write the test.** One `describe`. A signature of a scenario is `JSON.stringify` of, for each year in `FOUNDATION_YEARS`, `[cardModel(...).lines.map(l => l.text), todayText, foundationText]` with `blank = new Set()` and `{ example: true }`. A table of perturbations, each a function `Boxes -> Boxes`, one per box id: the 8 grade boxes (`value*2+3`), `state-placed` (+7), `econ`, `el`, `econ-prior`, `el-prior` (`*2+3`), `density` (150, a different weight band; and a second entry `density-blank` setting `null`), `small-school-name` (name `'Hill School'` with enrollment 80 if blank), `small-school-enrollment` (name `'Hill School'`, enrollment 150), `prior-year-membership` (`*2+3`), `spending` (`*1.1+1000`), `cla` (0.95), `statewide-avg` (`*1.1`), `capital-reserve` (100,000), `bond-exclusion` (50,000), `act84-decrease` (0.02). Starts: from the `foundation card, filled` scenario's `boxes` and `foundation` (card boxes and series); sets: `example` (the scenario's own parameters), `fy2026` and `fy2027` each `mergeParameterSets(loadParameterFile(...), exampleFoundationParameters())`; FY2026 starts with `povertyEarlier: 25, englishEarlier: 4`, the others leave both `undefined`; start variants: `filled`, `small school named` (`smallSchoolName: 'Hill School', smallSchoolEnrollment: 60`), `over threshold` (`spending: 20_000_000`), `over threshold with bonds` (`spending: 20_000_000, capitalReserve: 100_000, bondExclusion: 50_000`). For each (set, start) the test collects the ids whose perturbation changes the signature.
-- [ ] **Step 2: Assert**, with the spec's values:
-  - the union over all (set, start) of changed ids equals exactly: the 8 grade ids, `state-placed`, `econ`, `el`, `econ-prior`, `el-prior`, `density`, `density-blank` (reported as `density`), `spending`, `cla`, `statewide-avg`, `capital-reserve`, `bond-exclusion`, `act84-decrease`;
-  - no (set, start) ever changes with `small-school-name`, `small-school-enrollment` or `prior-year-membership` (the test names the three and says "these are hidden on the Best Guess page");
-  - `statewide-avg`, `capital-reserve`, `bond-exclusion` change the card only in an `over threshold` start; `act84-decrease` changes it in FY2026 from `filled`.
-  - the hidden-defaults check: for every (set, start), the signature with the three hidden boxes at their page defaults (`smallSchoolName: ''`, `smallSchoolEnrollment: null`, `priorYear: null`) equals the signature with them filled (name `'Hill School'`, enrollment 80, `priorYear: 300`), and `compare.rootsFor(y)` gives `cardModel(...).blocked === 'none'` for all five years.
-- [ ] **Step 3: Run** `npx vitest run site/src/scripts/wizard/card-boxes.test.ts`. Expected: PASS. If the union has an id this plan did not list, or one of the three hidden ids changes the card, **stop and report to the controller**: the page's hidden list changes (design, "Facts") and the owner must hear it.
-- [ ] **Step 4: Mutation probe.** Edit `foundation-card.ts` locally so a line ignores `density` (or hard-code a hidden id into the signature) and confirm the test fails; revert.
+- [ ] **Step 2: Assert**, with the values the Task 1 attempt measured (3 sets x 4 starts):
+  - the union over all (set, start) of changed ids equals exactly: the 8 grade ids, `state-placed`, `econ`, `el`, `econ-prior`, `el-prior`, `density` (including `density-blank`), `small-school-name`, `small-school-enrollment`, `spending`, `cla`, `statewide-avg`, `capital-reserve`, `bond-exclusion`, `act84-decrease`; and `prior-year-membership` is **not** in it (a comment says: the card does not read it; the page shows it only when a small school is named, as `/model/` does);
+  - `small-school-name` and `small-school-enrollment` change the card only in the two `over threshold` starts (never in `filled` or `small school named` at 3,370,000 spending); `statewide-avg`, `capital-reserve`, `bond-exclusion` change it only in an `over threshold` start; `act84-decrease` changes it in FY2026 from `filled`;
+  - a pinned example (the Task 1 attempt's own numbers; derive them again and use what you measure if the engine gives the same): on the example set at spending 20,000,000, adding the school `Hill School` with enrollment 80 changes weighted membership from 476.5 to 492.5 and today's rate from $7.4932 to $7.1523 (`todayText`), and the new-formula rate from $6.3820 to $6.1093; at spending 4,000,000 nothing moves;
+  - `prior-year-membership` set to `null` (blank) equals the signature with it filled, in every (set, start), and `cardModel(...).blocked === 'none'` for all five years in every start.
+- [ ] **Step 3: Run** `npx vitest run site/src/scripts/wizard/card-boxes.test.ts`. Expected: PASS. If the union differs from the list above, **stop and report to the controller**: the page's boxes change and the owner must hear it.
+- [ ] **Step 4: Mutation probe.** Edit `foundation-card.ts` locally so a line ignores `density` (or drop the small-school weight from today's rate) and confirm the test fails; revert.
 - [ ] **Step 5: Commit** `test: pin the boxes the foundation card reads`.
 
 ---
@@ -80,21 +80,18 @@ A scratch version of this test already ran (deleted): from a filled start on the
 - Consumes: `WIZARD_STEPS`, `COMPARE_BOXES`, type `StepDef` from `./steps.ts`; `EXTRA_BOXES` from `./boxes.ts`; `openingStep` from `./state.ts`; type `StepKey` from `@vt-budget/model`.
 - Produces (exact names later tasks import):
   - `type PageId = 'funding_taxes' | 'foundation_best_guess'`
-  - `interface StepSet { readonly page: PageId; readonly steps: readonly StepDef[]; readonly ids: readonly string[]; readonly boxes: readonly string[]; readonly allBoxes: readonly string[]; readonly boxOrder: readonly string[]; readonly stepOfBox: ReadonlyMap<string, StepKey | 'start'>; readonly hiddenBoxes: readonly string[]; numberOf(step: StepKey | 'start'): number; titleOf(step: StepKey | 'start'): string }`
+  - `interface StepSet { readonly page: PageId; readonly steps: readonly StepDef[]; readonly ids: readonly string[]; readonly boxes: readonly string[]; readonly allBoxes: readonly string[]; readonly boxOrder: readonly string[]; readonly stepOfBox: ReadonlyMap<string, StepKey | 'start'>; numberOf(step: StepKey | 'start'): number; titleOf(step: StepKey | 'start'): string }`
     - `boxes`: the form boxes of the page's steps in order; `allBoxes`: `boxes` plus `EXTRA_BOXES` (equals today's `ALL_BOXES` for the full set); `boxOrder`: `boxes` plus `COMPARE_BOXES` (today's `BOX_ORDER` in `formula.ts`); `stepOfBox`: each box to its step, the compare boxes to `'compare'` (today's `STEP_OF_BOX` in both `formula.ts` and `math-view.ts`); `numberOf`: 1-based position, **0 when the step is not on the page**; `titleOf`: the step's title, `''` when not on the page.
   - `stepSetFor(page: PageId): StepSet`; `const FULL_STEP_SET: StepSet` (= `stepSetFor('funding_taxes')`); `pageIdOf(value: string | null | undefined): PageId` (unknown or missing → `'funding_taxes'`).
-  - `HIDDEN_BOXES: Record<PageId, readonly string[]>` = `{ funding_taxes: [], foundation_best_guess: ['small-school-name','small-school-enrollment','prior-year-membership'] }`.
 
 - [ ] **Step 1: Write `page-steps.test.ts` (failing).** Assertions, with the spec's values:
   - `stepSetFor('funding_taxes').steps` deep-equals `WIZARD_STEPS` (8 steps); its `allBoxes` equals `[...WIZARD_STEPS.flatMap(s => s.boxes), ...EXTRA_BOXES]`.
-  - `stepSetFor('foundation_best_guess').ids` equals `['start','students','extra_weight','sparse_small','spending_town','state_figure','compare']`; its `sparse_small` step has `boxes` `['density']` and `required` `['density']`; every other kept step has the same `boxes` and `required` as in `WIZARD_STEPS`; `hiddenBoxes` equals `HIDDEN_BOXES.foundation_best_guess`.
+  - `stepSetFor('foundation_best_guess').ids` equals `['start','students','extra_weight','sparse_small','spending_town','state_figure','compare']`; **every one of its steps deep-equals the step with the same id in `WIZARD_STEPS`** (same title, bar, ask, boxes, required: no step is trimmed; only Result is left out).
   - Both sets: every step id exists in `WIZARD_STEPS`; `required` is a subset of `boxes` for each step; no box appears in two steps; `numberOf('result')` is 8 on funding and **0** on the new page; `numberOf('compare')` is 8 and 7; `titleOf('result')` is `'Result'` and `''`.
-  - `hiddenBoxes` plus `boxes` of the new page equals the full set's `boxes` (nothing is lost, nothing is on both).
-  - The new page's `sparse_small.ask` does not contain `small` (case-insensitive) and is at most 2 sentences; the new page's `compare` step has the same title and `ask` as in `WIZARD_STEPS`.
   - `pageIdOf(undefined)`, `pageIdOf('')`, `pageIdOf('nope')` are `'funding_taxes'`; `pageIdOf('foundation_best_guess')` is itself.
   - **Review Focus 1:** with `openingStep(search, hash, ids)` on the new page's seven ids: `('', '#step-8')` → 0; `('', '#step-7')` → 6; `('?spending=1000', '')` → 6 (no Result step, so the last); a query with only card boxes (`fy2025-spending`) → 6.
 - [ ] **Step 2: Run, expect FAIL** (`page-steps.ts` missing).
-- [ ] **Step 3: Implement `page-steps.ts`.** The new page's list is derived from `WIZARD_STEPS` by id; `sparse_small` is overridden with `boxes`/`required` `['density']` and an `ask` that says only that people per square mile picks a weight (builder writes it to AGENT.md's reading rule, two sentences at most, no mention of small schools). No other copy changes.
+- [ ] **Step 3: Implement `page-steps.ts`.** The new page's list is `WIZARD_STEPS` without the `result` step, by id. No copy changes.
 - [ ] **Step 4: Run, expect PASS.** Then `npm run typecheck`.
 - [ ] **Step 5: Commit** `wizard: step sets by page`.
 
@@ -112,8 +109,8 @@ A scratch version of this test already ran (deleted): from a filled start on the
 - The module-level `BOX_ORDER`, `STEP_OF_BOX` (in both files) and `stepNumber` become reads from the set; delete the duplicate map (one source: `set.stepOfBox`, `set.boxOrder`, `set.numberOf`).
 
 - [ ] **Step 1: Write the failing tests.**
-  - `formula.test.ts`: `blockerTarget` with the new page's set, for a blocker naming a box that is not on that page (`small-school-enrollment`), returns `null`; with the full set it returns the same target as before.
-  - `math-view.test.ts` (**Review Focus 2**): draw a row whose carried term has `fromStep: 'result'` with the new page's set: the chip has no `data-goto` attribute, its title does not contain `step 0`, and its text does not end in `· step 0`; with the full set the same row still has `data-goto="result"` and "step 8" wording. A "Needs:" line naming a box on a step the page has gets its "Go to step N" button with N from the **page's** numbering (use `compare`'s `fy2025-spending`: 7 on the new page, 8 on the full set); a hidden box gets a plain label, no button.
+  - `formula.test.ts`: `blockerTarget` with the new page's set returns, for every box on the page, the same `box` as with the full set and a `stepIndex` equal to the full set's (the new page loses only the Result step, which holds no box, so every box keeps its step index); with the default argument the existing results do not change.
+  - `math-view.test.ts` (**Review Focus 2**): draw a row whose carried term has `fromStep: 'result'` with the new page's set: the chip has no `data-goto` attribute, its title does not contain `step 0`, and its text does not end in `· step 0`; with the full set the same row still has `data-goto="result"` and "step 8" wording. A "Needs:" line naming a box on a step the page has gets its "Go to step N" button with N from the **page's** numbering (use `compare`'s `fy2025-spending`: 7 on the new page, 8 on the full set).
   - `steps.test.ts`: unchanged (it must still pass).
 - [ ] **Step 2: Run the new tests, expect FAIL.**
 - [ ] **Step 3: Implement** the argument and the defaults; `modelWizard` passes `set.steps`, `Object.fromEntries(set.steps.map(...required))` and `set.ids` to `initWizard` / `openingStep`, and `set.allBoxes` into `blankBoxes(...)` calls where it used `ALL_BOXES`. `goToStep` finds the index in `set.ids`.
@@ -147,21 +144,21 @@ A scratch version of this test already ran (deleted): from a filled start on the
 
 **Files:**
 - Create: `site/src/pages/model/foundation/index.astro`
-- Modify: `site/src/components/ModelWizardPage.astro` (page-conditional panels and hidden wrappers, driven by `stepSetFor(page)`), `site/src/layouts/Base.astro` (`modelingNav`, line 52), `site/src/lib/suggest-edit.ts` (`STATIC_PAGE_SOURCES`) and `suggest-edit.test.ts`, `site/src/scripts/model-tool.ts` (the `capture` wrapper at lines 865–872), `docs/follow-ups.md`
+- Modify: `site/src/components/ModelWizardPage.astro` (page-conditional panels, driven by `stepSetFor(page)`), `site/src/layouts/Base.astro` (`modelingNav`, line 52), `site/src/lib/suggest-edit.ts` (`STATIC_PAGE_SOURCES`) and `suggest-edit.test.ts`, `site/src/scripts/model-tool.ts` (the `capture` wrapper at lines 865–872), `docs/follow-ups.md`
 - Test: `site/src/scripts/wizard/steps.test.ts` (new `describe` for the new page), `site/src/scripts/wizard/model-page-source.test.ts` (new: reads the component's source text), `site/src/scripts/wizard/built-model-pages.test.ts` (new: reads the built `site/dist` HTML and is skipped when `site/dist` is missing; the controller runs it right after a build)
 
 **Interfaces:**
-- Consumes: `stepSetFor`, `HIDDEN_BOXES` (Task 2); the component and slots (Task 4).
+- Consumes: `stepSetFor` (Task 2); the component and slots (Task 4).
 - Produces: route `/model/foundation/`; `modelingNav` entry `['/model/foundation/', 'Foundation Formula Best Guess']` directly after `['/model/', 'What-if tool']` (the rename is Task 6); PostHog property `page` on every event sent through the `capture` wrapper, read from `document.querySelector('[data-wizard]')?.dataset.page`, omitted when absent.
 
 - [ ] **Step 1: Write the failing tests.**
-  - `model-page-source.test.ts` (the component's source text, as `steps.test.ts` does): each of the eight `<section ... data-step="X">` panels is guarded by a test on the set (`set.ids.includes('X')`, or the helper the implementer names, but one pattern for all eight); the three hidden ids each sit in a wrapper with `hidden={set.hiddenBoxes.includes('<id>')}`; the holder is `<div hidden>`, carries no `data-wizard-panel` and no `data-math`, and contains `id="summary"`, `id="blockers"`, `id="walkthrough"`; every form id appears once in the source.
-  - `built-model-pages.test.ts` (**Review Focus 5**, on `site/dist/model/foundation/index.html` and `site/dist/model/index.html`): the new page has exactly seven `data-wizard-panel` sections with `data-step` in the order of `stepSetFor('foundation_best_guess').ids`, none with `data-step="result"`; the holder is present, `hidden`, and outside every `data-wizard-panel`; `id="citations"` and `id="assumptions"` appear once; the three hidden ids sit inside a `hidden` ancestor; every form id appears once; the h1 and `<title>` contain `Foundation Formula Best Guess`; the new page contains no "savings"; `/model/` still has eight panels.
+  - `model-page-source.test.ts` (the component's source text, as `steps.test.ts` does): each of the eight `<section ... data-step="X">` panels is guarded by a test on the set (`set.ids.includes('X')`, or the helper the implementer names, but one pattern for all eight); the holder is `<div hidden>`, carries no `data-wizard-panel` and no `data-math`, and contains `id="summary"`, `id="blockers"`, `id="walkthrough"`; every form id appears once in the source.
+  - `built-model-pages.test.ts` (**Review Focus 5**, on `site/dist/model/foundation/index.html` and `site/dist/model/index.html`): the new page has exactly seven `data-wizard-panel` sections with `data-step` in the order of `stepSetFor('foundation_best_guess').ids`, none with `data-step="result"`; the holder is present, `hidden`, and outside every `data-wizard-panel`; `id="citations"` and `id="assumptions"` appear once; every form id appears once; the sparse step on the new page holds the same boxes as on `/model/` (`density`, `small-school-name`, `small-school-enrollment`, `prior-year-membership`); the h1 and `<title>` contain `Foundation Formula Best Guess`; the new page contains no "savings"; `/model/` still has eight panels.
 
 - [ ] **Step 2: Run the source test, expect FAIL** (the built test is skipped until Step 4's build).
-- [ ] **Step 3: Implement.** The component renders only the panels in `set.ids`; the Result panel's holder replaces it for a page without Result; the three hidden boxes' wrappers get `hidden={set.hiddenBoxes.includes(id)}`. The new page's slots: an `intro` fold in 5th-grade words (best guess, not law yet, leaves a lot out, link to Funding & Taxes for today's rate), an `assumptions-intro` that does not mention merging schools, and a `limits` fold that lists `OMISSION_FACTS`. Menu entry, `STATIC_PAGE_SOURCES` entry (page file), analytics property, and a `docs/follow-ups.md` row: "A shareable link for the Best Guess page (share-link.ts is tied to the main form's boxes)".
+- [ ] **Step 3: Implement.** The component renders only the panels in `set.ids`; the Result panel's holder replaces it for a page without Result. The new page's slots: an `intro` fold in 5th-grade words (best guess, not law yet, leaves a lot out, link to Funding & Taxes for today's rate), an `assumptions-intro` that does not mention merging schools, and a `limits` fold that lists `OMISSION_FACTS`. Menu entry, `STATIC_PAGE_SOURCES` entry (page file), analytics property, and a `docs/follow-ups.md` row: "A shareable link for the Best Guess page (share-link.ts is tied to the main form's boxes)".
 - [ ] **Step 4: Run** `npx vitest run`, `npm run typecheck`, then `cd site && SITE_URL=https://www.vermont-school-budgets.org npm run build && npm run check && npm run check:seo`, then `npx vitest run site/src/scripts/wizard/built-model-pages.test.ts` from the root (it needs the build). Expected: all pass; the page count is the baseline plus exactly 1.
-- [ ] **Step 5: Controller's browser check** on the built page (serve `site/dist` on a port from 4100–4119, bound to 0.0.0.0): at `/model/foundation/` load Addison Central, FY2027; there are seven steps; step 7 shows the card with figures and the "Your rate as billed today" line with a number; fill `density`, `act84-decrease`; Next is disabled on step 7; the three small-school fields are not visible on step 4; no sideways scroll at 390 px; Funding & Taxes still has eight steps and the card as step 8. Compare the card's figures on both pages for the same inputs: equal.
+- [ ] **Step 5: Controller's browser check** on the built page (serve `site/dist` on a port from 4100–4119, bound to 0.0.0.0): at `/model/foundation/` load Addison Central, FY2027; there are seven steps; step 7 shows the card with figures and the "Your rate as billed today" line with a number; fill `density`, `act84-decrease`; Next is disabled on step 7; step 4 shows the same boxes as on Funding & Taxes (density and the small-school boxes); with spending over the threshold, naming a school with an enrollment moves the card's "today" rate; no sideways scroll at 390 px; Funding & Taxes still has eight steps and the card as step 8. Compare the card's figures on both pages for the same inputs: equal.
 - [ ] **Step 6: Commit** `site: the Foundation Formula Best Guess page`.
 
 ---
@@ -202,7 +199,7 @@ A scratch version of this test already ran (deleted): from a filled start on the
 | One template, one card component, no copy | 4, 5 |
 | Step list as a value, no page branch in shared code | 2, 3 |
 | `data-page` lookup, default on unknown | 2, 3, 4 |
-| Hide only three boxes, in place; keep State's figure four boxes | 1, 2, 5 |
+| Keep every box of every kept step; drop only Result (small school boxes stay: the card reads them over the threshold) | 1, 2, 5 |
 | Result holder with `#summary/#blockers/#walkthrough`, no `data-wizard-panel`, no `data-math` | 5 |
 | `#citations`, `#assumptions` kept in both pages' folds | 4, 5 |
 | Chips for absent steps plain; no "step 0" | 3 |
@@ -217,7 +214,7 @@ A scratch version of this test already ran (deleted): from a filled start on the
 
 **Not in the design but in the plan:** none. **In the design, left out of the plan on purpose:** the final intro words (the builder writes them, Task 5); a pointer from step 8 to the new page (a "my call": none).
 
-**Type consistency:** `StepSet`, `FULL_STEP_SET`, `stepSetFor`, `pageIdOf`, `HIDDEN_BOXES` are defined in Task 2 and used under those names in Tasks 3–5. The defaulted last argument keeps every pre-Task-3 call valid, so Task 3 touches no test that passes today.
+**Type consistency:** `StepSet`, `FULL_STEP_SET`, `stepSetFor`, `pageIdOf` are defined in Task 2 and used under those names in Tasks 3–5. The defaulted last argument keeps every pre-Task-3 call valid, so Task 3 touches no test that passes today.
 
 **Task order:** Task 1 uses only existing symbols. Task 2 uses existing symbols. Task 3 uses Task 2's. Task 4 uses `pageIdOf`. Task 5 uses Tasks 2 and 4. Task 6 edits the page Task 4 created and the menu Task 5 edited.
 
