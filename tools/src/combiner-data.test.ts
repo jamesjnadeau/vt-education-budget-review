@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildCombinerData, type CombinerInputs } from './combiner-data.ts';
+import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerInputs } from './combiner-data.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'];
 
@@ -162,6 +162,113 @@ describe('buildCombinerData', () => {
     expect(data.districts['ud/alpha']!.schools.map((s) => s.name)).toEqual(['Ace School', 'Zed School']);
     expect(data.districts['ud/beta']!.schools).toHaveLength(1);
     expect(data.districts['town/solo']!.schools).toEqual([]);
+  });
+
+  describe('lower_limit_ok', () => {
+    const BETA_SENTENCE = 'Average daily membership for grades 6 through 8 in 2025 is withheld by the state.';
+
+    // Edit the fixture's ud/beta entity map for one case.
+    function betaWith(years: Record<string, Record<string, unknown>>) {
+      const f = fixture();
+      (f.resolved.entities as Record<string, unknown>)['ud/beta'] = years;
+      return f;
+    }
+    const withheld = (range?: Record<string, unknown>) => ({
+      value: null,
+      source: 'withheld',
+      ...(range === undefined ? {} : { range }),
+    });
+
+    it('is true for a district whose only blocker is a withheld band with a limit above 0', () => {
+      const d = buildCombinerData(fixture()).districts['ud/beta']!;
+      expect(d.lower_limit_ok).toBe(true);
+      expect(d.blockers).toEqual([BETA_SENTENCE]);
+    });
+
+    it('is false for a ready district and for one with no spending', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.districts['ud/alpha']!.lower_limit_ok).toBe(false);
+      expect(data.districts['town/solo']!.lower_limit_ok).toBe(false);
+    });
+
+    it('leaves every district\'s blockers as the fixture gave before', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.districts['ud/alpha']!.blockers).toEqual([]);
+      expect(data.districts['ud/beta']!.blockers).toEqual([BETA_SENTENCE]);
+      expect(data.districts['town/solo']!.blockers).toEqual(['No published education spending.']);
+    });
+
+    it.each([
+      ['a limit of 0', { low: 0, low_exclusive: true, high: null }],
+      ['a null limit', { low: null, high: null }],
+      ['no range key', undefined],
+    ])('is false when the hidden count has %s', (_name, range) => {
+      const f = betaWith({
+        '2024': published(),
+        '2025': { ...published(), grades_6_through_8: withheld(range) },
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual([BETA_SENTENCE]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a second band is unknown, even if the withheld one has a limit', () => {
+      const f = betaWith({
+        '2024': published(),
+        '2025': {
+          ...published(),
+          grades_6_through_8: withheld({ low: 5, low_exclusive: true, high: null }),
+          prekindergarten: { value: null, source: 'unknown' },
+        },
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toHaveLength(2);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a hidden count comes with no spending', () => {
+      const f = fixture();
+      delete (f.resolved.spending as Record<string, unknown>)['ud/beta'];
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual(['No published education spending.', BETA_SENTENCE]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a hidden count comes with no member towns', () => {
+      const f = fixture();
+      const beta = f.registry.find((e) => e.slug === 'ud/beta') as unknown as { member_towns: string[] };
+      beta.member_towns = [];
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.towns).toEqual([]);
+      expect(d.blockers).toEqual([BETA_SENTENCE, 'No member towns are listed for it.']);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false for a hidden count in a year outside the two-year window', () => {
+      const f = betaWith({
+        '2024': { ...published(), grades_6_through_8: withheld({ low: 5, low_exclusive: true, high: null }) },
+        '2025': published(),
+        '2026': published(),
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual([]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('lists hidden counts over the same window, ascending, with the limit or null', () => {
+      const years = [
+        { year: 2024, bands: { ...published(), kindergarten_through_5: withheld({ low: 3, high: null }) } },
+        { year: 2025, bands: { ...published(), grades_9_through_12: withheld({ low: 0, high: null }), prekindergarten: { value: null, source: 'unknown' } } },
+        { year: 2026, bands: { ...published(), grades_6_through_8: withheld() } },
+        { year: 2027, bands: { ...published(), grades_6_through_8: withheld({ low: 9, high: null }) } },
+      ] as unknown as AdmYear[];
+      expect(admHiddenCounts(years)).toEqual([
+        { year: 2025, band: 'prekindergarten', source: 'unavailable', low: null },
+        { year: 2025, band: 'grades_9_through_12', source: 'withheld', low: 0 },
+        { year: 2026, band: 'grades_6_through_8', source: 'withheld', low: null },
+      ]);
+      expect(admHiddenCounts(null)).toEqual([]);
+    });
   });
 
   describe('town subgroup cells', () => {
