@@ -91,6 +91,7 @@ describe('posthog.astro URL scrubbing', () => {
   // and take the before_send it registers, so the production wiring is tested.
   // Extraction is in beforeAll so a reformat fails only this describe.
   let scrub: (e: any) => any;
+  let initConfig: any;
   beforeAll(() => {
     const start = astro.indexOf('var stripUrl');
     const init = astro.indexOf('posthog.init(');
@@ -103,6 +104,65 @@ describe('posthog.astro URL scrubbing', () => {
     new Function('posthog', 'config', astro.slice(start, close))(stub, { apiKey: 'k' });
     if (typeof captured?.before_send !== 'function') throw new Error('before_send not registered');
     scrub = captured.before_send;
+    initConfig = captured;
+  });
+
+  it('turns off heatmaps, performance (web vitals) and dead clicks, and masks text and attributes', () => {
+    expect(initConfig.capture_heatmaps).toBe(false);
+    expect(initConfig.capture_performance).toBe(false);
+    expect(initConfig.capture_dead_clicks).toBe(false);
+    expect(initConfig.mask_all_text).toBe(true);
+    expect(initConfig.mask_all_element_attributes).toBe(true);
+    expect(initConfig.autocapture).toBe(false);
+    expect(initConfig.disable_session_recording).toBe(true);
+  });
+
+  it('strips the query and fragment from URLs nested in a web-vitals-shaped payload', () => {
+    const q = 'https://x.test/model/?k5_1=7771234&b=2#frag';
+    const out = scrub({
+      event: '$web_vitals',
+      properties: {
+        $current_url: q,
+        $web_vitals_LCP_event: {
+          name: 'LCP',
+          value: 1234.5,
+          $current_url: q,
+          navigationURL: q,
+          attribution: { url: q, element: 'main', nested: [{ href: q }] },
+        },
+        $web_vitals_CLS_event: { pageUrl: [q] },
+      },
+    });
+    const text = JSON.stringify(out);
+    expect(text).not.toContain('7771234');
+    expect(text).not.toContain('?');
+    expect(text).not.toContain('#');
+    expect(out.properties.$web_vitals_LCP_event.navigationURL).toBe('https://x.test/model/');
+    expect(out.properties.$web_vitals_LCP_event.attribution.url).toBe('https://x.test/model/');
+    expect(out.properties.$web_vitals_LCP_event.value).toBe(1234.5);
+    expect(out.properties.$web_vitals_LCP_event.attribution.element).toBe('main');
+  });
+
+  it('strips URLs used as object keys in a heatmap-shaped payload', () => {
+    const q = 'https://x.test/model/?k5_1=7771234#top';
+    const out = scrub({
+      event: '$$heatmap',
+      properties: {
+        $viewport_height: 800,
+        $heatmap_data: { [q]: [{ x: 1, y: 2, target_fixed: false, type: 'click' }], '/combine/?a=7771234': [{ x: 3 }] },
+      },
+    });
+    expect(Object.keys(out.properties.$heatmap_data).sort()).toEqual(['/combine/', 'https://x.test/model/']);
+    expect(JSON.stringify(out)).not.toContain('7771234');
+    expect(out.properties.$heatmap_data['https://x.test/model/']).toEqual([{ x: 1, y: 2, target_fixed: false, type: 'click' }]);
+  });
+
+  it('drops search-engine referrer keywords at any depth', () => {
+    const out = scrub({
+      event: '$pageview',
+      properties: { ph_keyword: 'my numbers', $set: { $initial_ph_keyword: 'a' }, $set_once: { $session_entry_ph_keyword: 'b' }, ok: 1 },
+    });
+    expect(out.properties).toEqual({ $set: {}, $set_once: {}, ok: 1 });
   });
 
   it('before_send returns the event: with properties, without, and exception events', () => {

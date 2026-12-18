@@ -32,12 +32,54 @@ const config = posthogConfig(import.meta.env);
       '$session_entry_referrer', '$session_entry_referring_domain',
       '$external_click_url',
     ];
-    var scrubObject = function (obj) {
-      if (!obj || typeof obj !== 'object') return;
-      for (var i = 0; i < urlProps.length; i++) {
-        var key = urlProps[i];
-        if (key in obj) obj[key] = stripUrl(obj[key]);
+    // Features PostHog can switch on from its project settings nest URLs deeper
+    // ($web_vitals_LCP_event.navigationURL, a $heatmap_data object keyed by page
+    // URL), so the scrub walks every object and array. Any string under a key that
+    // names a URL or path loses its query and fragment; an object key that is
+    // itself a URL is renamed to the stripped URL; search-engine referrer keywords
+    // ($..._ph_keyword) are dropped.
+    var urlKey = /url|href|path|referrer|referring|filename/i;
+    var dropKey = /ph_keyword/i;
+    var looksLikeUrl = function (k) {
+      return k.indexOf('://') >= 0 || k.charAt(0) === '/' || k.slice(0, 2) === '//';
+    };
+    var scrubDeep = function (value, depth) {
+      if (!value || typeof value !== 'object' || depth > 12) return;
+      if (Array.isArray(value)) {
+        for (var a = 0; a < value.length; a++) scrubDeep(value[a], depth + 1);
+        return;
       }
+      var keys = Object.keys(value);
+      for (var i = 0; i < keys.length; i++) {
+        var key = keys[i];
+        if (dropKey.test(key)) {
+          delete value[key];
+          continue;
+        }
+        var child = value[key];
+        var named = urlKey.test(key) || urlProps.indexOf(key) >= 0;
+        if (typeof child === 'string') {
+          if (named) value[key] = stripUrl(child);
+        } else if (Array.isArray(child) && named) {
+          for (var b = 0; b < child.length; b++) {
+            if (typeof child[b] === 'string') child[b] = stripUrl(child[b]);
+            else scrubDeep(child[b], depth + 1);
+          }
+        } else {
+          scrubDeep(child, depth + 1);
+        }
+        if (looksLikeUrl(key)) {
+          var clean = stripUrl(key);
+          if (clean !== key) {
+            var kept = value[clean];
+            value[clean] = Array.isArray(kept) && Array.isArray(value[key]) ? kept.concat(value[key]) : value[key];
+            delete value[key];
+          }
+        }
+      }
+    };
+    var scrubObject = function (obj) {
+      scrubDeep(obj, 0);
     };
     // Exception events: stack-frame filenames of inline scripts are the page URL
     // (query included), and native error messages embed their input (BigInt,
@@ -87,6 +129,14 @@ const config = posthogConfig(import.meta.env);
       // session replay, which could pick up user-entered budget values.
       autocapture: false,
       disable_session_recording: true,
+      // These switch on from the PostHog project settings unless the code says no.
+      // Each one would send page URLs (share links hold typed numbers) or element text.
+      capture_heatmaps: false,
+      capture_performance: false,
+      capture_dead_clicks: false,
+      // Backstop: if any element capture ever runs, it carries no text or attributes.
+      mask_all_text: true,
+      mask_all_element_attributes: true,
       capture_exceptions: {
         capture_unhandled_errors: true,
         capture_unhandled_rejections: true,

@@ -103,8 +103,14 @@ Owner-only PostHog steps (not code, cannot be done from the repo):
   No value, no length, no count of what was typed. `field_count` and `estimate_count` count
   settings in a shared link, not values.
 - URL query strings and fragments. A `before_send` in `site/src/components/posthog.astro`
-  strips them from every URL-bearing property, including nested `$set` and `$set_once`.
-  Share links carry the reader's numbers in the query, so this matters.
+  strips them from every URL-bearing property at any depth (it walks nested objects and
+  arrays, including `$set` and `$set_once`, and renames object keys that are URLs). It also
+  drops `ph_keyword` referrer-search keywords. Share links carry the reader's numbers in the
+  query, so this matters.
+- The init forces off the PostHog features that the project settings could otherwise switch on
+  and that carry page URLs or element text: `capture_heatmaps`, `capture_performance` (web
+  vitals) and `capture_dead_clicks` are `false`; `mask_all_text` and
+  `mask_all_element_attributes` are `true` as a backstop. A test checks all five.
 - No `identify()`. `person_profiles` is `identified_only`, `autocapture` is off, session
   recording is off.
 
