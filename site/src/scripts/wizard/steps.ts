@@ -157,6 +157,14 @@ export const BOX_FOR_KEY: Record<string, string> = {
   'sparse.small_school.weight': 'density',
 };
 
+/**
+ * A law number that a box picks, by the row it sits in. The density box feeds
+ * no node of its own (the engine reads the band straight from it), so without
+ * this a filled density box would light no chip at all. The sparsity weight
+ * from the law is the number it picks, so that chip stands for the box.
+ */
+export const PICKED_BY_ROW: Readonly<Record<string, string>> = { 'sparse.weight': 'density' };
+
 /** Plain names for the form boxes, for lines like "Education spending is blank". */
 export const BOX_LABEL: Record<string, string> = {
   'parameter-mode': 'Which numbers to use',
@@ -377,12 +385,10 @@ export const LAW_GLOSS: Record<string, string> = {
 };
 
 /**
- * A law number that a box picks, by the row it sits in. The density box feeds
- * no node of its own (the engine reads the band straight from it), so without
- * this a filled density box would light no chip at all. The sparsity weight
- * from the law is the number it picks, so that chip stands for the box.
+ * `/model/`'s `PICKED_BY_ROW` (above), as the `pickedBy` map of `MODEL_MAPS`.
+ * Another page passes its own map through its `FormulaMaps`.
  */
-export const PICKED_BY: Record<string, string> = { 'sparse.weight': 'density' };
+export const PICKED_BY: Record<string, string> = { ...PICKED_BY_ROW };
 
 /**
  * A page's own boxes and names for the formula view (`formula.ts`,

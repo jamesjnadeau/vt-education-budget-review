@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 import { STEP_KEYS, walk, type CalcNode } from '@vt-budget/model';
 
-import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
+import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, PICKED_BY_ROW, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 import { modelPageText } from './model-page-text.ts';
 import { treeMatrix } from './tree-matrix.ts';
 
@@ -175,6 +175,10 @@ describe('the wizard steps', () => {
       statewide_rate: 'foundation-rate',
       supplemental_yield: 'foundation-yield',
     });
+  });
+
+  it('names the box that picks the law number in a row', () => {
+    expect(PICKED_BY_ROW).toEqual({ 'sparse.weight': 'density' });
   });
 
   it('maps the two box-less placeholders to the box they stand in for', () => {

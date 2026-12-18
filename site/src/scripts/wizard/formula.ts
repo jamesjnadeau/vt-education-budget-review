@@ -64,6 +64,11 @@ export interface FormulaRow {
   needs: string | null;
   /** The blank boxes `needs` names, in its order (empty when it gives the engine's reason instead). */
   blankBoxes: string[];
+  /**
+   * Every form box the node rests on, through all of its inputs (a box on an earlier step counts),
+   * each once, in the order `inputsFirst` reaches them. A blank box makes no node, so it is not here.
+   */
+  boxes: string[];
   explanation: string;
   /**
    * The plural noun of a sum the page folds ("sum of 3 districts" opens to its terms): there only when the
@@ -306,6 +311,18 @@ export function stepRows(
     badges.set(target.id, [...(badges.get(target.id) ?? []), ...rules.map(ruleBadge)]);
   }
 
+  // The boxes under each node, each node visited once (`nodes` lists inputs before what uses them).
+  const boxesUnder = new Map<string, readonly string[]>();
+  for (const n of nodes) {
+    const found = new Set<string>();
+    if (n.op === 'input') {
+      const box = boxOf(tagOf(ctx, n), maps);
+      if (box !== null) found.add(box);
+    }
+    for (const i of n.inputs) for (const box of boxesUnder.get(i.id) ?? []) found.add(box);
+    boxesUnder.set(n.id, [...found]);
+  }
+
   const rows: FormulaRow[] = [];
   for (const n of nodes) {
     const tag = tagOf(ctx, n);
@@ -335,6 +352,7 @@ export function stepRows(
       hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' || tag.hint === 'rounded_up' ? tag.hint : null,
       needs: needsFor(n, blank, maps),
       blankBoxes: blank,
+      boxes: [...(boxesUnder.get(n.id) ?? [])],
       explanation: n.explanation,
     };
     rows.push(foldNoun === undefined ? row : { ...row, foldNoun });

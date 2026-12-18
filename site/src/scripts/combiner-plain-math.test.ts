@@ -51,6 +51,7 @@ const row = (over: Partial<FormulaRow>): FormulaRow => ({
   hint: null,
   needs: null,
   blankBoxes: [],
+  boxes: [],
   explanation: '',
   ...over,
 });

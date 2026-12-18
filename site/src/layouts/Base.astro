@@ -53,11 +53,13 @@ const modelingNav = [
   ['/model/', 'Funding & Taxes'],
   ['/model/foundation/', 'Foundation Formula Best Guess'],
   ['/combiner/', 'Combine districts'],
-  ['/su/', 'Supervisory unions'],
-  ['/groupings/', 'Act 170 groupings'],
   ['/small-sparse/', 'Small & sparse schools'],
   ['/ltwadm-error/', 'The FY2026 count mistake'],
+];
+const dataNav = [
   ['/methodology/', 'How it works'],
+  ['/su/', 'Supervisory unions'],
+  ['/groupings/', 'Act 170 groupings'],
   ['/admin/coverage/', 'What we have'],
   ['/changelog/', 'What changed'],
 ];
@@ -108,11 +110,25 @@ const modelingNav = [
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="inner">
-        <p class="brand-tag">An independent project · not a government site</p>
+        <p class="brand-tag"><span class="brand-tag-part">An independent project ·</span> <span class="brand-tag-part">not a government site</span></p>
         <a class="site-title" href={`${base}/`}>Vermont School Budgets</a>
       </div>
       <nav class="site-nav" aria-label="Primary">
-        <div class="inner">
+        <!-- Phone-width menu button. Hidden until the script below turns it on, so
+             without JavaScript the full link list simply stays open. -->
+        <button class="nav-toggle" type="button" hidden aria-expanded="false" aria-controls="site-nav-links">
+          <!-- Schoolhouse icon: Lucide "school" (ISC license, lucide.dev). -->
+          <svg class="nav-toggle-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M14 21v-3a2 2 0 0 0-4 0v3" />
+            <path d="M18 4.933V21" />
+            <path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6" />
+            <path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11" />
+            <path d="M6 4.933V21" />
+            <circle cx="12" cy="9" r="2" />
+          </svg>
+          <span>Menu</span>
+        </button>
+        <div class="inner" id="site-nav-links">
           <a class="nav-journey" href={`${base}/my/`}>Find my town</a>
           <details class="nav-group">
             <summary>Modeling</summary>
@@ -120,11 +136,39 @@ const modelingNav = [
               {modelingNav.map(([href, label]) => <a href={`${base}${href}`}>{label}</a>)}
             </div>
           </details>
+          <details class="nav-group">
+            <summary>Data</summary>
+            <div class="nav-group-menu">
+              {dataNav.map(([href, label]) => <a href={`${base}${href}`}>{label}</a>)}
+            </div>
+          </details>
           <a href={`${base}/explanations/`}>Explanations</a>
           <a href={`${base}/faq/`}>FAQ</a>
           <a href={`${base}/who-made-this/`}>Who made this</a>
         </div>
       </nav>
+      <script is:inline>
+        (function () {
+          var nav = document.querySelector('.site-nav');
+          var btn = nav && nav.querySelector('.nav-toggle');
+          if (!btn) return;
+          nav.classList.add('is-collapsible');
+          btn.hidden = false;
+          function setOpen(open) {
+            nav.classList.toggle('is-open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          }
+          btn.addEventListener('click', function () {
+            setOpen(btn.getAttribute('aria-expanded') !== 'true');
+          });
+          nav.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') {
+              setOpen(false);
+              btn.focus();
+            }
+          });
+        })();
+      </script>
     </header>
 
     <main id="main">
@@ -155,7 +199,7 @@ const modelingNav = [
           <div class="footer-col">
             <h2>The model</h2>
             <ul>
-              {modelingNav.map(([href, label]) => (
+              {[...modelingNav, ...dataNav].map(([href, label]) => (
                 <li><a href={`${base}${href}`}>{label}</a></li>
               ))}
             </ul>
