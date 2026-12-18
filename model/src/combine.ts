@@ -142,6 +142,20 @@ export interface CombinerResult {
   }>;
   readonly assumptions: Assumption[];
   readonly caveats: string[];
+  /**
+   * The student counts used at their lower limit: for each member in order, each year
+   * of the averaging window, each band, where the member's count is a lower limit.
+   * Empty when there are none.
+   */
+  readonly lowerLimits: readonly LowerLimitCount[];
+}
+
+/** One student count the State hid, taken at the total of the towns it did publish. */
+export interface LowerLimitCount {
+  readonly entity: string;
+  readonly fiscal_year: number;
+  readonly band: 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
+  readonly value: number;
 }
 
 type Band = 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
@@ -433,6 +447,9 @@ export function runCombiner(
     }
   });
 
+  const lowerLimits = lowerLimitCounts(members, poolWindow);
+  if (lowerLimits.length > 0) assumptions.push(lowerLimitAssumption(lowerLimits.length));
+
   return {
     pooled: {
       membership: pooledMembership,
@@ -452,7 +469,43 @@ export function runCombiner(
       multiDistrictTowns,
       adjustments: opts.adjustments,
       anyToday: rows.some((r) => r.today !== null),
+      lowerLimits,
     }),
+    lowerLimits,
+  };
+}
+
+/** Each member's lower-limit counts in the window: member, year (ascending), band order. */
+function lowerLimitCounts(members: readonly CombinerMember[], window: readonly number[]): LowerLimitCount[] {
+  const out: LowerLimitCount[] = [];
+  for (const m of members) {
+    for (const fiscal_year of window) {
+      const year = m.membership.adm_years.find((a) => a.fiscal_year === fiscal_year);
+      if (!year) continue;
+      for (const [band] of BANDS) {
+        const value = year[band];
+        const estimate = year.estimates?.[band];
+        if (typeof estimate === 'object' && estimate !== null && estimate.lowerLimit === true && typeof value === 'number') {
+          out.push({ entity: m.entity, fiscal_year, band, value });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function lowerLimitAssumption(count: number): Assumption {
+  return {
+    key: 'adm.lower_limits',
+    label: 'Student counts at their lower limit',
+    value: count,
+    unit: 'count',
+    rationale:
+      `For ${count} counts, the State hid a town's student count. We used the total of the towns it did publish, ` +
+      'which is the least the real count could be. Nothing was added for the hidden part. ' +
+      'The real counts are higher. More students means a lower rate, so the real rates are probably lower ' +
+      'than these, or the same.',
+    userAdjustable: false,
   };
 }
 
@@ -649,6 +702,7 @@ function caveats(args: {
   readonly adjustments: ExcessSpendingAdjustments | undefined;
   /** True when at least one town row has a rate today; only then is there a change to explain. */
   readonly anyToday: boolean;
+  readonly lowerLimits: readonly LowerLimitCount[];
 }): string[] {
   const out = [
     args.anyToday
@@ -701,6 +755,14 @@ function caveats(args: {
       'The excess spending adjustments you entered (capital reserve draws, bonds approved before ' +
         'July 1, 2024) are applied to the pooled district only. Each member’s rate today is ' +
         'worked out without them.',
+    );
+  }
+  if (args.lowerLimits.length > 0) {
+    const districts = new Set(args.lowerLimits.map((l) => l.entity)).size;
+    out.push(
+      "Some student counts are lower limits: the State hid a town's count, so we used the towns it did publish. " +
+        'The real counts are higher, so the pooled rates are probably lower than shown, or the same. ' +
+        `Lower limits used: ${args.lowerLimits.length}, in ${districts} districts.`,
     );
   }
   return out;
