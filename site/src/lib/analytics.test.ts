@@ -149,6 +149,26 @@ describe('posthog.astro URL scrubbing', () => {
     expect(p.$exception_type).toBe('SyntaxError');
   });
 
+  it('scrubs every entry and every frame, not only the first', () => {
+    const q = (n: number) => `https://x.org/m/?students=${n}#s`;
+    const frame = (n: number) => ({ filename: q(n), abs_path: q(n), function: 'f' });
+    const out = scrub({
+      event: '$exception',
+      properties: {
+        $exception_list: [
+          { type: 'A', value: 'v1', stacktrace: { frames: [frame(1), frame(2), frame(3)] } },
+          { type: 'B', value: 'v2 777', stacktrace: { frames: [frame(4), frame(5)] } },
+          { type: 'C', value: 'v3 888', stacktrace: { frames: [frame(6), frame(7)] } },
+        ],
+      },
+    });
+    const files = out.properties.$exception_list.flatMap((e: any) =>
+      e.stacktrace.frames.flatMap((f: any) => [f.filename, f.abs_path]));
+    expect(files).toHaveLength(14);
+    expect(files.every((f: string) => f === 'https://x.org/m/')).toBe(true);
+    expect(out.properties.$exception_list.map((e: any) => e.value)).toEqual(['A', 'B', 'C']);
+  });
+
   it('uses "Error" when an exception event has a message but no list', () => {
     expect(scrub({ event: '$exception', properties: { $exception_message: 'x 1' } }).properties.$exception_message).toBe('Error');
   });
