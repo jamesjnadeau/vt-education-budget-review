@@ -134,3 +134,38 @@ describe('the comments read right for both pages', () => {
     expect(src).not.toContain('The last step, after Result');
   });
 });
+
+describe('the page script narrows the math box by the box the reader is in', () => {
+  const PAGE_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), 'model-page.ts');
+  const script = readFileSync(PAGE_SCRIPT, 'utf8');
+
+  it('redraws every math box from one function, and onResult calls it', () => {
+    expect(script).toMatch(/function drawMath\(\): void \{/);
+    const onResult = script.slice(script.indexOf('function onResult('), script.indexOf('function drawCard('));
+    expect(onResult).toContain('drawMath();');
+    expect(onResult).not.toContain('renderMath(');
+  });
+
+  it('keeps the selected box when focus leaves it', () => {
+    const at = script.indexOf("form?.addEventListener('focusout'");
+    expect(at).toBeGreaterThan(0);
+    const handler = script.slice(at, script.indexOf(';', at));
+    expect(handler).not.toContain('selection');
+  });
+
+  it('clears the selection on a step change before it moves focus to a pending box', () => {
+    const at = script.indexOf('onStep: (i) => {');
+    expect(at).toBeGreaterThan(0);
+    const body = script.slice(at, script.indexOf('},', at));
+    expect(body.indexOf('selection = null')).toBeGreaterThanOrEqual(0);
+    expect(body.indexOf('selection = null')).toBeLessThan(body.indexOf('pendingFocus.focus()'));
+  });
+
+  it('draws the compare box with no focus argument', () => {
+    expect(script).toContain("(box) => renderMath(box, stepRows(ctx, compare.rootsFor(year), 'compare', blank, set), goToStep, focusBox, set),");
+  });
+
+  it('puts the focus back on the link after a redraw', () => {
+    expect(script).toMatch(/querySelector<HTMLElement>\('\[data-show-all\]'\)\?\.focus\(\)/);
+  });
+});
