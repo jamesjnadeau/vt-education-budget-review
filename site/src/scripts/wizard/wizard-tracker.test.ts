@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { trackWith } from '../../lib/track.ts';
+import { trackWith, type PageId } from '../../lib/track.ts';
 import { COMBINER_STEP_SET } from '../combiner-steps.ts';
 import { stepSetFor } from './page-steps.ts';
 import { createWizardTracker, type TrackerConfig } from './wizard-tracker.ts';
@@ -240,5 +240,107 @@ describe('abandon', () => {
     expect(named(sent, 'wizard_completed')).toHaveLength(1);
     tracker.abandon();
     expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
+  });
+});
+
+const foundationSet = stepSetFor('foundation_best_guess');
+const PAGE_SETUPS: Array<[PageId, Partial<TrackerConfig>]> = [
+  ['funding_taxes', {}],
+  [
+    'foundation_best_guess',
+    {
+      page: 'foundation_best_guess',
+      stepIds: foundationSet.ids,
+      stepOfBox: foundationSet.stepOfBox,
+      completion: { step: 'compare', needsRate: false },
+    },
+  ],
+  [
+    'combiner',
+    {
+      page: 'combiner',
+      stepIds: COMBINER_STEP_SET.ids,
+      stepOfBox: COMBINER_STEP_SET.stepOfBox,
+      completion: { step: 'result', needsRate: false },
+    },
+  ],
+];
+
+describe.each(PAGE_SETUPS)('%s: page on every event, per-box dedupe', (page, over) => {
+  it('wizard_step_viewed carries the page', () => {
+    const { tracker, sent } = setup(over);
+    tracker.stepShown(0);
+    expect(named(sent, 'wizard_step_viewed')[0]!.props).toMatchObject({ page });
+  });
+
+  it('wizard_field_changed carries the page and dedupes per box, not globally', () => {
+    const { tracker, sent, config } = setup(over);
+    const boxes = [...config.stepOfBox.keys()];
+    const [a, b] = [boxes[0]!, boxes[1]!];
+    tracker.fieldChanged(a, 'typed');
+    tracker.fieldChanged(b, 'typed');
+    tracker.fieldChanged(a, 'typed');
+    tracker.fieldChanged(b, 'suggestion');
+    const changes = named(sent, 'wizard_field_changed');
+    expect(changes.map((c) => c.props!.field)).toEqual([a, b]);
+    for (const c of changes) expect(c.props).toMatchObject({ page });
+  });
+
+  it('legal_words_opened carries the page', () => {
+    const { tracker, sent } = setup(over);
+    tracker.legalWordsOpened('row.a', 'legal');
+    expect(named(sent, 'legal_words_opened')[0]!.props).toMatchObject({ page });
+  });
+
+  it('district_selected carries the page', () => {
+    const { tracker, sent } = setup(over);
+    tracker.districtSelected('burlington', 'wizard');
+    expect(named(sent, 'district_selected')[0]!.props).toMatchObject({ page });
+  });
+
+  it('wizard_abandoned carries the page and beacon', () => {
+    const { tracker, sent } = setup(over);
+    tracker.stepShown(0);
+    tracker.abandon();
+    const out = named(sent, 'wizard_abandoned');
+    expect(out).toHaveLength(1);
+    expect(out[0]!.props).toMatchObject({ page });
+    expect(out[0]!.beacon).toBe(true);
+  });
+
+  it('wizard_completed and survey_step_reached carry the page', () => {
+    const { tracker, sent, config } = setup(over);
+    tracker.rateComputed();
+    tracker.stepShown(config.stepIds.length - 1);
+    tracker.stepShown(config.stepIds.indexOf(config.completion.step));
+    expect(named(sent, 'wizard_completed')[0]!.props).toEqual({ page });
+    expect(named(sent, 'survey_step_reached')[0]!.props).toEqual({ page });
+  });
+});
+
+describe('opening on the last step', () => {
+  it('foundation opened directly on compare sends view, survey and completion once each', () => {
+    const { tracker, sent, config } = setup(PAGE_SETUPS[1]![1]);
+    const last = config.stepIds.length - 1;
+    expect(config.stepIds[last]).toBe('compare');
+    tracker.stepShown(last);
+    tracker.stepShown(last);
+    expect(named(sent, 'wizard_step_viewed')).toHaveLength(1);
+    expect(named(sent, 'survey_step_reached')).toHaveLength(1);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+});
+
+describe('stepShown out of range', () => {
+  it('sends nothing and does not throw', () => {
+    const { tracker, sent, config } = setup();
+    expect(() => {
+      tracker.stepShown(-1);
+      tracker.stepShown(config.stepIds.length);
+      tracker.stepShown(999);
+    }).not.toThrow();
+    expect(sent).toHaveLength(0);
+    tracker.abandon();
+    expect(sent).toHaveLength(0);
   });
 });
