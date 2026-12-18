@@ -326,6 +326,11 @@
   text-decoration: underline;
   cursor: pointer;
 }
+/* global.css fills every button on hover; this one stays a link. */
+.wizard-more-btn:hover {
+  background: none;
+  border-color: transparent;
+}
 .wizard-more-btn:focus-visible {
   outline: 3px solid var(--wizard-lit);
   outline-offset: 2px;
@@ -663,7 +668,8 @@
   }
   .wizard-bar,
   .wizard-foot,
-  .wizard-cards {
+  .wizard-cards,
+  .wizard-lines {
     display: none;
   }
   .wizard-cols {

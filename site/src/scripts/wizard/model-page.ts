@@ -286,6 +286,14 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     });
     window.addEventListener('scroll', queueLines, { passive: true });
     window.addEventListener('resize', queueLines);
+    // Opening or closing "In legal words" moves the rows below it. `toggle` does not bubble, so listen while it travels down.
+    root.addEventListener('toggle', queueLines, true);
+    // On paper the link that brings the other rows back does nothing, so print every row.
+    window.addEventListener('beforeprint', () => {
+      selection = null;
+      showAll = false;
+      drawMath();
+    });
     wizard = initWizard(root, {
       steps: set.steps,
       required: Object.fromEntries(set.steps.map((s) => [s.id, s.required])),
