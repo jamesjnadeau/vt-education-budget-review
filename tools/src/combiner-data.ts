@@ -291,8 +291,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     blockers.push(...admBlockers(adm_years));
     if (!memberTowns.get(slug)?.size) blockers.push('No member towns are listed for it.');
     // Every blocker must be a withheld grade count with a limit above 0. The
-    // blocker count check rules out the spending, no-count and no-town blockers,
-    // and the unavailable counts.
+    // blocker count check rules out the spending, no-count and no-town blockers;
+    // the source check rules out the unavailable counts.
     const hidden = admHiddenCounts(adm_years);
     const lower_limit_ok =
       blockers.length > 0 &&

@@ -222,7 +222,10 @@ describe('buildCombinerData', () => {
         },
       });
       const d = buildCombinerData(f).districts['ud/beta']!;
-      expect(d.blockers).toHaveLength(2);
+      expect(d.blockers).toEqual([
+        'Average daily membership for prekindergarten in 2025 is not available.',
+        'Average daily membership for grades 6 through 8 in 2025 is withheld by the state.',
+      ]);
       expect(d.lower_limit_ok).toBe(false);
     });
 
