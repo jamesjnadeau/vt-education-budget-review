@@ -290,7 +290,8 @@ export function pooledText(summary: CheckSummary): string | null {
 export function studentsNote(year: number): string {
   return (
     `Student counts are the State’s published average daily membership for FY${year} ` +
-    '(the State’s count of the students a district has over the school year).'
+    '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
+    'to the 30th day of the school year, with a part-time student counted as part of one.'
   );
 }
 

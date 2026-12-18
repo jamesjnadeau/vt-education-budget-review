@@ -110,6 +110,7 @@ import {
   noTownText,
   pickerMarkup,
   pickerTowns,
+  plainRows,
   stripFor,
   tabId,
   tabHolderMarkup,
@@ -802,7 +803,7 @@ export function initCombinerTool(
       const step = holder.dataset.math;
       if (!isStripStep(step)) continue;
       const strip = stripFor(source, openTown, step, blank, maps);
-      if (strip.kind === 'rows') renderMath(holder, strip.rows, goToStep, focusBox, COMBINER_STEP_SET, maps);
+      if (strip.kind === 'rows') renderMath(holder, plainRows(strip.rows, data), goToStep, focusBox, COMBINER_STEP_SET, maps);
       else if (strip.kind === 'lines') renderMathNote(holder, strip.lines, focusBox);
       else holder.replaceChildren(); // empty: the box hides (.wizard-math:empty)
     }
@@ -940,7 +941,14 @@ export function initCombinerTool(
         view.model,
         () => drawStep9(),
         (box) =>
-          renderMath(box, stepRows(ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, cardMaps), goToStep, focusBox, COMBINER_STEP_SET, cardMaps),
+          renderMath(
+            box,
+            plainRows(stepRows(ctx, build.rootsFor(year), 'compare', blank, COMBINER_STEP_SET, cardMaps), data),
+            goToStep,
+            focusBox,
+            COMBINER_STEP_SET,
+            cardMaps,
+          ),
       );
       if (found !== null) drawCompareTowns(source.result, found, year);
     }

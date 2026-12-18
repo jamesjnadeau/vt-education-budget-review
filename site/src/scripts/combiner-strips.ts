@@ -75,6 +75,23 @@ export function stripRoots(result: CombinerResult, town: string | null, step: St
   ];
 }
 
+/**
+ * The rows with every engine id in their words read as a name ("town/winooski" → "Winooski"), as
+ * Result's "Show the work" reads them (`plainText`): the row's name, its "In legal words"
+ * explanation, its Needs line, its estimate note and each term's name. Nothing else changes.
+ */
+export function plainRows(rows: readonly FormulaRow[], data: CombinerData): FormulaRow[] {
+  const plain = (text: string): string => plainText(text, data);
+  return rows.map((row) => ({
+    ...row,
+    name: plain(row.name),
+    explanation: plain(row.explanation),
+    needs: row.needs === null ? null : plain(row.needs),
+    estimateNote: row.estimateNote === null ? null : plain(row.estimateNote),
+    terms: row.terms.map((term) => ({ ...term, name: plain(term.name) })),
+  }));
+}
+
 /** One strip's rows, for the town on the open tab (ignored on the district-wide steps). */
 export function stripRowsFor(
   result: CombinerResult,

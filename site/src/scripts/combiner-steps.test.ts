@@ -154,7 +154,8 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
     bar: 'Your group',
     ask:
       'Here is the group you picked and how many students it has. A count is the average daily membership ' +
-      '(the average number of students in school each day). State-placed students ' +
+      '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
+      'to the 30th day of the school year, with a part-time student counted as part of one. State-placed students ' +
       '(the law counts them on their own, for the newest year only, not averaged over two years) have their own box. ' +
       'If you know how many there are, add them.',
   },
@@ -196,7 +197,7 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
     id: 'result',
     title: 'Result',
     bar: 'Result',
-    ask: "Each town's tax rate if the districts were combined, and every number behind it. Where the State has published enough, the rate today is beside it.",
+    ask: "Each town's tax rate if the districts were combined, and every number behind it.",
   },
   {
     id: 'compare',

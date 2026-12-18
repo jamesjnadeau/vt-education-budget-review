@@ -41,4 +41,20 @@ describe('the combiner page words', () => {
     );
     expect(start).not.toMatch(/this build/);
   });
+
+  it('glosses average daily membership as the law defines it (16 V.S.A. § 4001(1)(A)), the same way everywhere', () => {
+    const GLOSS =
+      '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th to the 30th day of the school year, with a part-time student counted as part of one.';
+    const intro = read('pages/combiner/index.astro').replace(/\s+/g, ' ');
+    expect(intro).toContain(`<strong>average daily membership</strong> ${GLOSS}`);
+    // The wrong glosses: attendance, or a count over the whole year.
+    for (const text of [intro, read('scripts/combiner-steps.ts'), read('scripts/combiner-groups.ts'), pageText()]) {
+      expect(text).not.toMatch(/in school each day|across the school year|over the school year/);
+    }
+  });
+
+  it('promises no "rate today" column: no town has one (each district’s own density is never published)', () => {
+    expect(pageText()).not.toMatch(/rate today is beside|beside it, the rate today/i);
+    expect(read('scripts/combiner-steps.ts')).not.toMatch(/rate today is beside/);
+  });
 });

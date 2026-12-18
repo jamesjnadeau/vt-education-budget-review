@@ -190,6 +190,20 @@ describe('the combiner page source', () => {
     expect(flat(panels(src).get('result') ?? '')).toContain(SIGN_OFF);
   });
 
+  it('warns that the math does not match every published rate, with no hand-written count of districts', () => {
+    // A count here ("47 of the 97") went stale once the Act 127 transition was built (86 of 97 now
+    // match; docs/act-127-transition.md). A count may come back only from a computed join (follow-ups).
+    const WARNING =
+      "This page's math does not match the rate the State published for every district, so do not compare the " +
+      '“if combined” rate with the published rate. The table does not show the published rate beside it for that reason.';
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const result = flat(panels(src).get('result') ?? '');
+    expect(result).toContain(WARNING);
+    const notice = result.slice(result.indexOf('Read this before you use the numbers'), result.indexOf('</div>', result.indexOf('Read this before')));
+    expect(notice).not.toMatch(/\d+ of (the )?\d+/);
+    expect(notice).not.toMatch(/\b(47|97)\b/);
+  });
+
   it('glosses the common level of appraisal where the Start step first names it', () => {
     expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
       "common level of appraisal (how close the town's listed property values are to what homes really sell for)",

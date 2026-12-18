@@ -309,7 +309,7 @@ describe('the Check step lines', () => {
 
   it('says which year the counts are and glosses average daily membership', () => {
     expect(studentsNote(2026)).toBe(
-      'Student counts are the State’s published average daily membership for FY2026 (the State’s count of the students a district has over the school year).',
+      'Student counts are the State’s published average daily membership for FY2026 (the number of students who live in a district and are enrolled in school). The State counts them from the 11th to the 30th day of the school year, with a part-time student counted as part of one.',
     );
     expect(studentsNote(2027)).toContain('for FY2027 (');
   });
