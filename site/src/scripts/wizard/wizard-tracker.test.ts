@@ -1,0 +1,244 @@
+import { describe, expect, it } from 'vitest';
+
+import { trackWith } from '../../lib/track.ts';
+import { COMBINER_STEP_SET } from '../combiner-steps.ts';
+import { stepSetFor } from './page-steps.ts';
+import { createWizardTracker, type TrackerConfig } from './wizard-tracker.ts';
+
+interface Sent {
+  event: string;
+  props: Record<string, string | number | boolean> | undefined;
+  beacon: boolean;
+}
+
+function setup(over: Partial<TrackerConfig> = {}) {
+  const sent: Sent[] = [];
+  const send = trackWith((event, props, beacon) => {
+    sent.push({ event, props, beacon });
+  });
+  const set = stepSetFor('funding_taxes');
+  const config: TrackerConfig = {
+    page: 'funding_taxes',
+    stepIds: set.ids,
+    stepOfBox: set.stepOfBox,
+    completion: { step: 'result', needsRate: true },
+    send,
+    ...over,
+  };
+  return { tracker: createWizardTracker(config), sent, config };
+}
+
+const named = (sent: Sent[], event: string) => sent.filter((s) => s.event === event);
+
+describe('stepShown', () => {
+  it('sends wizard_step_viewed once per step with a 1-based index and the page', () => {
+    const { tracker, sent, config } = setup();
+    tracker.stepShown(1);
+    tracker.stepShown(1);
+    const views = named(sent, 'wizard_step_viewed');
+    expect(views).toHaveLength(1);
+    expect(views[0]!.props).toEqual({ step: config.stepIds[1], index: 2, page: 'funding_taxes' });
+    expect(views[0]!.beacon).toBe(false);
+  });
+
+  it('sends the opening step when it is shown first (deep link)', () => {
+    const { tracker, sent, config } = setup();
+    tracker.stepShown(4);
+    const views = named(sent, 'wizard_step_viewed');
+    expect(views).toHaveLength(1);
+    expect(views[0]!.props).toMatchObject({ step: config.stepIds[4], index: 5 });
+  });
+
+  it('sends each different step once', () => {
+    const { tracker, sent } = setup();
+    tracker.stepShown(0);
+    tracker.stepShown(1);
+    tracker.stepShown(0);
+    expect(named(sent, 'wizard_step_viewed')).toHaveLength(2);
+  });
+});
+
+describe('survey_step_reached', () => {
+  const pages = [
+    ['funding_taxes', stepSetFor('funding_taxes').ids, stepSetFor('funding_taxes').stepOfBox, ['result', 'compare']],
+    [
+      'foundation_best_guess',
+      stepSetFor('foundation_best_guess').ids,
+      stepSetFor('foundation_best_guess').stepOfBox,
+      ['state_figure', 'compare'],
+    ],
+    ['combiner', COMBINER_STEP_SET.ids, COMBINER_STEP_SET.stepOfBox, ['result', 'compare']],
+  ] as const;
+
+  for (const [page, ids, stepOfBox, lastTwo] of pages) {
+    it(`${page}: the last two real step ids are ${lastTwo.join(', ')}; fires once at the first`, () => {
+      expect(ids.slice(-2)).toEqual(lastTwo);
+      const { tracker, sent } = setup({ page, stepIds: ids, stepOfBox });
+      tracker.stepShown(ids.length - 3);
+      expect(named(sent, 'survey_step_reached')).toHaveLength(0);
+      tracker.stepShown(ids.length - 2);
+      expect(named(sent, 'survey_step_reached')).toHaveLength(1);
+      expect(named(sent, 'survey_step_reached')[0]!.props).toEqual({ page });
+      tracker.stepShown(ids.length - 1);
+      tracker.stepShown(ids.length - 2);
+      expect(named(sent, 'survey_step_reached')).toHaveLength(1);
+    });
+
+    it(`${page}: fires once when the last step is the first one shown`, () => {
+      const { tracker, sent } = setup({ page, stepIds: ids, stepOfBox });
+      tracker.stepShown(ids.length - 1);
+      expect(named(sent, 'survey_step_reached')).toHaveLength(1);
+    });
+  }
+});
+
+describe('wizard_completed', () => {
+  const resultIndex = () => stepSetFor('funding_taxes').ids.indexOf('result');
+
+  it('funding: rate then result completes once', () => {
+    const { tracker, sent } = setup();
+    tracker.rateComputed();
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.stepShown(resultIndex());
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+    expect(named(sent, 'wizard_completed')[0]!.props).toEqual({ page: 'funding_taxes' });
+    tracker.rateComputed();
+    tracker.stepShown(resultIndex());
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('funding: result then rate completes once', () => {
+    const { tracker, sent } = setup();
+    tracker.stepShown(resultIndex());
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.rateComputed();
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+    tracker.rateComputed();
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('funding: result shown with no rate never completes', () => {
+    const { tracker, sent } = setup();
+    tracker.stepShown(resultIndex());
+    tracker.stepShown(resultIndex() + 1);
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+  });
+
+  it('foundation completes on compare alone', () => {
+    const set = stepSetFor('foundation_best_guess');
+    const { tracker, sent } = setup({
+      page: 'foundation_best_guess',
+      stepIds: set.ids,
+      stepOfBox: set.stepOfBox,
+      completion: { step: 'compare', needsRate: false },
+    });
+    tracker.stepShown(set.ids.indexOf('state_figure'));
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.stepShown(set.ids.indexOf('compare'));
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+    expect(named(sent, 'wizard_completed')[0]!.props).toEqual({ page: 'foundation_best_guess' });
+  });
+
+  it('combiner completes on result alone', () => {
+    const ids = COMBINER_STEP_SET.ids;
+    const { tracker, sent } = setup({
+      page: 'combiner',
+      stepIds: ids,
+      stepOfBox: COMBINER_STEP_SET.stepOfBox,
+      completion: { step: 'result', needsRate: false },
+    });
+    tracker.stepShown(ids.indexOf('result'));
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+});
+
+describe('fieldChanged', () => {
+  it('sends field, step, source and page, once per box', () => {
+    const { tracker, sent, config } = setup();
+    const [box, step] = [...config.stepOfBox.entries()][0]!;
+    tracker.fieldChanged(box, 'typed');
+    tracker.fieldChanged(box, 'suggestion');
+    const changes = named(sent, 'wizard_field_changed');
+    expect(changes).toHaveLength(1);
+    expect(changes[0]!.props).toEqual({ field: box, step, source: 'typed', page: 'funding_taxes' });
+  });
+
+  it('ignores ids missing from stepOfBox', () => {
+    const { tracker, sent } = setup();
+    tracker.fieldChanged('not-a-box', 'typed');
+    expect(named(sent, 'wizard_field_changed')).toHaveLength(0);
+  });
+
+  it('takes no value: the signature has two parameters and no property can carry one', () => {
+    const { tracker, sent, config } = setup();
+    expect(tracker.fieldChanged.length).toBe(2);
+    const boxes = [...config.stepOfBox.keys()];
+    tracker.fieldChanged(boxes[0]!, 'prefill');
+    tracker.fieldChanged(boxes[1]!, 'typed');
+    for (const s of named(sent, 'wizard_field_changed')) {
+      expect(Object.keys(s.props!).sort()).toEqual(['field', 'page', 'source', 'step']);
+    }
+  });
+});
+
+describe('legalWordsOpened and districtSelected', () => {
+  it('legal words once per row', () => {
+    const { tracker, sent } = setup();
+    tracker.legalWordsOpened('sparse.weight', 'law');
+    tracker.legalWordsOpened('sparse.weight', 'law');
+    tracker.legalWordsOpened('other.row', 'legal');
+    const opened = named(sent, 'legal_words_opened');
+    expect(opened.map((o) => o.props)).toEqual([
+      { row: 'sparse.weight', kind: 'law', page: 'funding_taxes' },
+      { row: 'other.row', kind: 'legal', page: 'funding_taxes' },
+    ]);
+  });
+
+  it('district once per slug', () => {
+    const { tracker, sent } = setup();
+    tracker.districtSelected('burlington', 'wizard');
+    tracker.districtSelected('burlington', 'wizard');
+    tracker.districtSelected('essex', 'combiner');
+    expect(named(sent, 'district_selected').map((d) => d.props)).toEqual([
+      { entity: 'burlington', source: 'wizard', page: 'funding_taxes' },
+      { entity: 'essex', source: 'combiner', page: 'funding_taxes' },
+    ]);
+  });
+});
+
+describe('abandon', () => {
+  it('sends nothing when no step was viewed', () => {
+    const { tracker, sent } = setup();
+    tracker.abandon();
+    expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
+  });
+
+  it('sends last_step with beacon true, once', () => {
+    const { tracker, sent, config } = setup();
+    tracker.stepShown(0);
+    tracker.stepShown(2);
+    tracker.abandon();
+    tracker.abandon();
+    const out = named(sent, 'wizard_abandoned');
+    expect(out).toHaveLength(1);
+    expect(out[0]!.beacon).toBe(true);
+    expect(out[0]!.props).toEqual({ last_step: config.stepIds[2], page: 'funding_taxes' });
+  });
+
+  it('reports the most recently shown step', () => {
+    const { tracker, sent, config } = setup();
+    tracker.stepShown(3);
+    tracker.stepShown(1);
+    tracker.abandon();
+    expect(named(sent, 'wizard_abandoned')[0]!.props).toMatchObject({ last_step: config.stepIds[1] });
+  });
+
+  it('sends nothing after wizard_completed', () => {
+    const { tracker, sent, config } = setup();
+    tracker.rateComputed();
+    tracker.stepShown(config.stepIds.indexOf('result'));
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+    tracker.abandon();
+    expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
+  });
+});
