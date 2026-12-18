@@ -31,6 +31,7 @@ import {
 } from '@vt-budget/model';
 
 import { blankBoxesLine } from './wizard/formula.ts';
+import type { FormulaMaps } from './wizard/steps.ts';
 
 export type Direction = 'at_least' | 'at_most' | 'assumption' | 'exact';
 
@@ -71,11 +72,65 @@ export interface CardModel {
    */
   mathNote: string | null;
   notLawNote: string;
+  /** The words beside `todayText` (on /model/ the markup holds the same words). */
+  todayLabel: string;
+  /** The words beside `foundationText` (on /model/ the markup holds the same words). */
+  foundationLabel: string;
+}
+
+/**
+ * Every word on the card that says "today", "your" or names a step, so a page
+ * whose rates are not "your rate today" (the combiner's are "if combined") can
+ * say its own. `MODEL_CARD_LABELS` holds /model/'s words.
+ */
+export interface CardLabels {
+  /** Beside `todayText`. */
+  todayRate: string;
+  /** Beside `foundationText`. */
+  foundationRate: string;
+  /** The compare line, before ", an assumption". */
+  changeFromToday: string;
+  /** The payment line (its direction words included). */
+  payment: string;
+  /** The statewide part line (its direction words included). */
+  statewidePart: string;
+  /** The extra part line (its direction words included). */
+  extraPart: string;
+  /** The "needs" line when long-term membership is blank. */
+  studentsNeeds: string;
+  /** The phase-in note's first sentence. */
+  phaseInLead: string;
+  /** The phase-in note's second sentence when the shares are not shown. */
+  phaseInBlend: string;
+  /** The phase-in note's second sentence when the shares are shown. */
+  phaseInGap: string;
+  /** The words before the 2030 share ("In 2030 your rate keeps" 80% of that gap). */
+  phaseInKeeps: string;
+  capNote: string;
+  /** The dollars note's last sentence. */
+  budgetNote: string;
+  rateUnitNote: string;
 }
 
 export interface CardOptions {
   /** True in example mode: the dollars note says the figures are made-up examples. */
   example?: boolean;
+  /** The page's own words; a label left out keeps /model/'s (`MODEL_CARD_LABELS`). */
+  labels?: Partial<CardLabels>;
+  /**
+   * The page's box for each /model/ box the card can name (`fy2025-spending`,
+   * `econ`, ...). Left out, the card names /model/'s boxes. Given, a /model/
+   * box with no entry is not on the page and is never named.
+   */
+  boxNames?: Readonly<Record<string, string>>;
+  /** The page's maps, for the boxes' plain names in a "needs" line. Left out: /model/'s. */
+  maps?: FormulaMaps;
+  /**
+   * The title of the step that holds each of the page's boxes. Given, a "needs"
+   * line that names blank boxes also says which step to fill them in on. Left
+   * out (/model/), the line only names the boxes.
+   */
+  stepNames?: Readonly<Record<string, string>>;
 }
 
 export const DASH = '—';
@@ -99,16 +154,33 @@ export const DIRECTION_WORDS: Record<Direction, string> = {
 const TOP_LINE_UNVERIFIED = 'These numbers are not checked yet.';
 const TOP_LINE_NO_SERIES = 'The price series is missing, so these numbers cannot be worked out.';
 
-const NOT_LAW_NOTE = 'This is not law yet. It follows Act 73 as Act 170 changed it.';
-const CAP_NOTE =
-  'The limit keeps falling: it is 9% of the base amount times your students in 2035, and 5% from 2039 on.';
+export const NOT_LAW_NOTE = 'This is not law yet. It follows Act 73 as Act 170 changed it.';
 /** The plain words for the rate lines' unit; the view prints it under the rates. */
 export const RATE_UNIT_NOTE = 'Rates are in dollars for each $100 of your home’s value.';
 const YIELD_NEEDS =
   'Type a yield above 0 (the dollars a $1.00 tax rate raises for each student) to see this.';
-const STUDENTS_NEEDS = 'We need your student counts. Fill in the boxes on the Students step.';
+
+/** /model/'s words: the card says these unless a page passes its own. */
+export const MODEL_CARD_LABELS: Readonly<CardLabels> = {
+  todayRate: 'Your rate as billed today',
+  foundationRate: 'Your rate under the new formula, an assumption',
+  changeFromToday: 'Change from today’s rate',
+  payment: 'The State would pay your district at least',
+  statewidePart: 'The statewide part of your rate, an assumption',
+  extraPart: 'Your district’s extra part of the rate, an assumption',
+  studentsNeeds: 'We need your student counts. Fill in the boxes on the Students step.',
+  phaseInLead: 'In the first years your rate is mostly today’s rate.',
+  phaseInBlend: 'The new formula’s rate is blended in a step at a time.',
+  phaseInGap: 'The gap between today’s rate and the new formula’s rate closes a step at a time.',
+  phaseInKeeps: 'In 2030 your rate keeps',
+  capNote: 'The limit keeps falling: it is 9% of the base amount times your students in 2035, and 5% from 2039 on.',
+  budgetNote: 'We assume your budget is in those dollars too.',
+  rateUnitNote: RATE_UNIT_NOTE,
+};
+
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
-const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
+/** The card's need line for a node with no number and no blank box under it (exported so a page can tell it apart). */
+export const EARLIER_STEP_NEEDS = 'We need a number from an earlier step. Fill in the blank boxes there.';
 const OVER_CAP_NOTE =
   'This is more than the new formula would let voters approve. Construction costs and old building debt are not counted in the limit.';
 /** In place of the math box while the card is blocked: the box would show figures the card must not. */
@@ -123,15 +195,28 @@ const MATH_NOTE_NO_SERIES = 'The math shows up here once the price series is bac
 const STUDENT_COUNT_BOXES: readonly string[] = ['prek-1', 'prek-2', 'econ', 'econ-prior', 'el', 'el-prior'];
 /** The grade-count boxes that make up long-term membership, under the limit line. */
 const MEMBERSHIP_BOXES: readonly string[] = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
+/**
+ * The State-placed box, also part of long-term membership. Checked only when a
+ * page maps its own boxes (`boxNames`): /model/ has never named it, and its
+ * lines stay as they are.
+ */
+const STATE_PLACED_BOX = 'state-placed';
+
+/** "Fill it in on the “A” step." / "Fill them in on the “A” and “B” steps.": the steps that hold the blank boxes, each once. */
+function stepsSentence(steps: readonly string[], count: number): string {
+  const quoted = steps.map((s) => `“${s}”`);
+  const list = quoted.length === 1 ? quoted[0] : `${quoted.slice(0, -1).join(', ')} and ${quoted[quoted.length - 1]}`;
+  return `Fill ${count === 1 ? 'it' : 'them'} in on the ${list} ${steps.length === 1 ? 'step' : 'steps'}.`;
+}
 
 /**
  * Plain words for the engine's own "why there is no number" texts. The engine's
  * text stays as it is; the card maps the ones it can meet, and never shows the
  * engine's "… was not published in the source document." sentence.
  */
-function plainNeed(detail: string): string {
+function plainNeed(detail: string, studentsNeeds: string): string {
   if (/yield above 0/i.test(detail)) return YIELD_NEEDS;
-  if (/^Long-term membership was not published/i.test(detail)) return STUDENTS_NEEDS;
+  if (/^Long-term membership was not published/i.test(detail)) return studentsNeeds;
   if (/non-finite result|division by zero/i.test(detail)) return ONE_STUDENT_NEEDS;
   if (/was not published/i.test(detail)) return EARLIER_STEP_NEEDS;
   // Any other engine sentence (a contingency, a rule number) is not for a reader: ask for the blank boxes instead.
@@ -194,10 +279,9 @@ function quarterWords(q: string | null): string {
   return m === null ? (q ?? '') : `quarter ${m[2]} of ${m[1]}`;
 }
 
-function dollarsNote(result: FoundationResult, example: boolean): string {
+function dollarsNote(result: FoundationResult, example: boolean, budget: string): string {
   const latest = result.asOf.latestFullFiscalYear;
   if (latest === null) return '';
-  const budget = 'We assume your budget is in those dollars too.';
   if (example) {
     return `All dollars are FY${latest} dollars. The figures here are made-up examples, not a forecast. They are built from a stand-in price series and stand-in numbers. ${budget}`;
   }
@@ -207,14 +291,13 @@ function dollarsNote(result: FoundationResult, example: boolean): string {
 }
 
 /** The sentence on the early years, with the shares when they are known. */
-function phaseInNote(result: FoundationResult, withNumbers: boolean): string {
-  const lead = 'In the first years your rate is mostly today’s rate.';
+function phaseInNote(result: FoundationResult, withNumbers: boolean, words: CardLabels): string {
   const shares = ([2030, 2031, 2032, 2033] as const).map((y) => result.years[y].share?.value ?? null);
   if (!withNumbers || shares.some((s) => s === null)) {
-    return `${lead} The new formula’s rate is blended in a step at a time.`;
+    return `${words.phaseInLead} ${words.phaseInBlend}`;
   }
   const pct = shares.map((s) => `${Math.round((s as number) * 100)}%`);
-  return `${lead} The gap between today’s rate and the new formula’s rate closes a step at a time. In 2030 your rate keeps ${pct[0]} of that gap. Then ${pct[1]}, ${pct[2]} and ${pct[3]}.`;
+  return `${words.phaseInLead} ${words.phaseInGap} ${words.phaseInKeeps} ${pct[0]} of that gap. Then ${pct[1]}, ${pct[2]} and ${pct[3]}.`;
 }
 
 export function cardModel(
@@ -231,6 +314,14 @@ export function cardModel(
       : 'none';
   const closed = blocked !== 'none';
   const overCap = !closed && y.overCap === true;
+  const words: CardLabels = { ...MODEL_CARD_LABELS, ...options.labels };
+  /** The page's boxes for a list of /model/ boxes: mapped, the ones the page lacks dropped, each once. */
+  const boxes = (ids: readonly string[]): string[] => {
+    const { boxNames } = options;
+    if (boxNames === undefined) return [...ids];
+    const mapped = ids.map((id) => boxNames[id]).filter((id): id is string => id !== undefined);
+    return [...new Set(mapped)];
+  };
 
   // Today's billed rate is the second input of the difference node (billed rate, today's billed rate).
   // This depends on the engine's input order; the pinned "$1.3333" test in foundation-card.test.ts catches a change.
@@ -239,15 +330,25 @@ export function cardModel(
   /** Why a node has no number: the blank boxes under it, then the node's own first blocker, in plain words. */
   const needsFor = (node: CalcNode, candidates: readonly string[]): string | null => {
     if (closed || node.value !== null) return null;
-    const hit = candidates.filter((id) => blank.has(id));
-    if (hit.length > 0) return blankBoxesLine(hit);
+    const hit = boxes(candidates).filter((id) => blank.has(id));
+    if (hit.length > 0) {
+      const named = blankBoxesLine(hit, undefined, options.maps);
+      const { stepNames } = options;
+      if (stepNames === undefined) return named;
+      const steps = [...new Set(hit.map((id) => stepNames[id]).filter((s): s is string => s !== undefined))];
+      return steps.length === 0 ? named : `${named}. ${stepsSentence(steps, hit.length)}`;
+    }
     const yieldRule = node.blockers.find((b) => /yield above 0/i.test(b.detail));
     const detail = yieldRule?.detail ?? node.blockers[0]?.detail;
-    return detail === undefined ? null : plainNeed(detail);
+    return detail === undefined ? null : plainNeed(detail, words.studentsNeeds);
   };
   const phaseInBox = year === 2034 ? [] : ['fy2025-spending'];
+  /** The State-placed box, on a page that maps its boxes only (see `STATE_PLACED_BOX`). */
+  const statePlacedBox = options.boxNames === undefined ? [] : [STATE_PLACED_BOX];
   /** The boxes under the formula payment: the FY2025 box in the years of the move, then the student counts. */
-  const paymentBoxes = [...phaseInBox, ...STUDENT_COUNT_BOXES];
+  const paymentBoxes = [...phaseInBox, ...STUDENT_COUNT_BOXES, ...statePlacedBox];
+  /** The boxes under long-term membership, which the limit rests on. */
+  const membershipBoxes = [...MEMBERSHIP_BOXES, ...statePlacedBox];
   const line = (
     id: CardLine['id'],
     label: string,
@@ -270,7 +371,7 @@ export function cardModel(
   const compareNeeds = needsFor(y.billedRate, [...paymentBoxes, 'spending', 'foundation-rate', 'cla']);
 
   const lines: CardLine[] = [
-    line('payment', 'The State would pay your district at least', y.payment, 'usd', 'at_least', needsFor(y.payment, paymentBoxes)),
+    line('payment', words.payment, y.payment, 'usd', 'at_least', needsFor(y.payment, paymentBoxes)),
     line(
       'extra_spending',
       overCap ? 'Spending above that, capped at the new formula’s limit, at least' : 'Spending above that, at most',
@@ -281,10 +382,10 @@ export function cardModel(
       undefined,
       overCap ? OVER_CAP_NOTE : null,
     ),
-    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, MEMBERSHIP_BOXES)),
+    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, membershipBoxes)),
     line(
       'statewide_part',
-      'The statewide part of your rate, an assumption',
+      words.statewidePart,
       y.statewidePartBilled,
       'rate_per_100',
       'assumption',
@@ -292,7 +393,7 @@ export function cardModel(
     ),
     line(
       'extra_part',
-      'Your district’s extra part of the rate, an assumption',
+      words.extraPart,
       y.extraPartBilled,
       'rate_per_100',
       'assumption',
@@ -300,7 +401,7 @@ export function cardModel(
     ),
     line(
       'compare',
-      'Change from today’s rate, an assumption',
+      `${words.changeFromToday}, an assumption`,
       y.difference,
       'rate_per_100',
       'assumption',
@@ -323,13 +424,15 @@ export function cardModel(
       paymentText: closed ? DASH : show(result.years[fy].payment, 'usd'),
       rateText: closed ? DASH : rate(result.years[fy].billedRate),
     })),
-    dollarsNote: closed ? '' : dollarsNote(result, options.example === true),
-    phaseInNote: phaseInNote(result, !closed),
+    dollarsNote: closed ? '' : dollarsNote(result, options.example === true, words.budgetNote),
+    phaseInNote: phaseInNote(result, !closed, words),
     omissions: OMISSION_FACTS.map((o) => o.text),
     // A blocked card shows no figure: no unit line for rates it does not show, no cap percentages or years.
-    rateUnitNote: closed ? '' : RATE_UNIT_NOTE,
-    capNote: closed ? '' : CAP_NOTE,
+    rateUnitNote: closed ? '' : words.rateUnitNote,
+    capNote: closed ? '' : words.capNote,
     mathNote: blocked === 'unverified' ? MATH_NOTE_UNVERIFIED : blocked === 'no_series' ? MATH_NOTE_NO_SERIES : null,
     notLawNote: NOT_LAW_NOTE,
+    todayLabel: words.todayRate,
+    foundationLabel: words.foundationRate,
   };
 }

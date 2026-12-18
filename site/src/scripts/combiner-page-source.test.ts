@@ -1,0 +1,336 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { describe, expect, it } from 'vitest';
+
+import { COMBINER_CARD_LABELS } from './combiner-foundation.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEPS } from './combiner-steps.ts';
+
+/**
+ * The Combine districts page's source text (CombinerWizardPage.astro, read as text, as
+ * model-page-source.test.ts reads ModelWizardPage.astro): the nine panels, the ids the island
+ * and the later steps hook onto, and what sits inside the one form. The built page is checked
+ * at the end when `site/dist` has it.
+ */
+const HERE = dirname(fileURLToPath(import.meta.url));
+const COMPONENTS = join(HERE, '..', 'components');
+const src = readFileSync(join(COMPONENTS, 'CombinerWizardPage.astro'), 'utf8');
+const card = readFileSync(join(COMPONENTS, 'FoundationCard.astro'), 'utf8');
+const BUILT = join(HERE, '..', '..', 'dist', 'combiner', 'index.html');
+
+/** The ids the page had before the wizard (the old site/src/pages/combiner/index.astro). */
+const OLD_IDS = [
+  'combiner-act84', 'combiner-adm-scale', 'combiner-avg', 'combiner-density', 'combiner-density-note',
+  'combiner-density-use', 'combiner-el', 'combiner-el-note', 'combiner-el-use', 'combiner-enrollment',
+  'combiner-factor', 'combiner-form', 'combiner-grouping', 'combiner-grouping-status', 'combiner-link-notes',
+  'combiner-picked', 'combiner-picked-heading', 'combiner-picker', 'combiner-poverty', 'combiner-poverty-note',
+  'combiner-poverty-use', 'combiner-result', 'combiner-result-status', 'combiner-school', 'combiner-school-in',
+  'combiner-school-list', 'combiner-share', 'combiner-share-status', 'combiner-state-placed', 'combiner-year',
+];
+/** The old picker's parts, which the wizard's steps 1 and 2 replace. */
+const REMOVED = ['combiner-grouping', 'combiner-grouping-status', 'combiner-picked', 'combiner-picked-heading', 'combiner-picker'];
+const KEPT = OLD_IDS.filter((id) => !REMOVED.includes(id));
+
+/** The parts of steps 1 and 2 (and the step-9 card) that must not be in the form: typing in them must not rerun the result. */
+const OUTSIDE_FORM = [
+  'combiner-search', 'combiner-su-search', 'combiner-show-blocked', 'combiner-group-list', 'combiner-su-list',
+  'combiner-district-list', 'combiner-tray',
+];
+
+/** Every `id="…"` in a text, repeats kept. */
+const idsIn = (text: string): string[] => [...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
+
+/** The text from `<form id="combiner-form">` to its `</form>`. */
+function formText(text: string): string {
+  const start = text.indexOf('<form id="combiner-form">');
+  expect(start, 'the combiner form').toBeGreaterThanOrEqual(0);
+  const end = text.indexOf('</form>', start);
+  expect(end, 'the end of the combiner form').toBeGreaterThan(start);
+  return text.slice(start, end);
+}
+
+/** Each panel's text, from its `<section` to its `</section>`, by its data-step (panels hold no other section). */
+function panels(text: string): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const m of text.matchAll(/<section\b[^>]*\bdata-wizard-panel\b[^>]*\bdata-step="([^"]+)"[^>]*>/g)) {
+    const at = m.index ?? 0;
+    out.set(m[1] as string, text.slice(at, text.indexOf('</section>', at)));
+  }
+  return out;
+}
+
+const STEP_IDS = COMBINER_STEPS.map((s) => s.id);
+const STEP_BOXES = COMBINER_STEPS.flatMap((s) => s.boxes);
+
+describe('the combiner page source', () => {
+  it('has nine panels, in the order of COMBINER_STEPS, each once', () => {
+    expect(src.match(/\bdata-wizard-panel\b/g)).toHaveLength(9);
+    const order = [...src.matchAll(/<section\b[^>]*\bdata-wizard-panel\b[^>]*\bdata-step="([^"]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(STEP_IDS);
+  });
+
+  it('is the wizard root of the page "combiner"', () => {
+    expect(src).toContain('<div class="wizard" data-wizard data-page="combiner">');
+    // The page file passes the "About this tool" text (it holds the Funding & Taxes link).
+    expect(src).toMatch(/<summary>About this tool<\/summary>\s*<slot name="intro" \/>/);
+    for (const part of ['data-wizard-bar', 'data-wizard-stage', 'data-wizard-back', 'data-wizard-next', 'data-wizard-where']) {
+      expect(src, part).toContain(part);
+    }
+  });
+
+  it('takes each panel title and question from COMBINER_STEPS, never retyped', () => {
+    expect(src).toMatch(/import \{[^}]*\bCOMBINER_STEPS\b[^}]*\} from '\.\.\/scripts\/combiner-steps\.ts';/);
+    for (const [id, text] of panels(src)) {
+      expect(text, id).toMatch(/<h2 tabindex="-1">\{[^}]+\.title\}<\/h2>/);
+      expect(text, id).toMatch(/<p class="wizard-ask">\{[^}]+\.ask\}<\/p>/);
+    }
+  });
+
+  it('has every box of the nine steps as an id, once', () => {
+    expect(STEP_BOXES.length).toBeGreaterThan(0);
+    const ids = idsIn(src);
+    for (const id of STEP_BOXES) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+  });
+
+  it('puts each step box on its own step', () => {
+    const byStep = panels(src);
+    for (const step of COMBINER_STEPS) {
+      for (const box of step.boxes) expect(idsIn(byStep.get(step.id) ?? ''), `${box} on ${step.id}`).toContain(box);
+    }
+  });
+
+  it('keeps the 25 ids the old page had, once each, and none of the old picker', () => {
+    expect(KEPT).toHaveLength(25);
+    const ids = idsIn(src);
+    for (const id of KEPT) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+    for (const gone of ['combiner-picker', 'combiner-grouping', 'combiner-picked']) expect(src, gone).not.toContain(gone);
+  });
+
+  it('has no id twice', () => {
+    const ids = idsIn(src);
+    expect(ids.filter((id, i) => ids.indexOf(id) !== i)).toEqual([]);
+  });
+
+  it('keeps the search box, the pickers and the tray out of the form', () => {
+    const form = formText(src);
+    expect(form).not.toContain('id="combiner-search"');
+    for (const id of OUTSIDE_FORM) {
+      expect(idsIn(src), id).toContain(id);
+      expect(idsIn(form), id).not.toContain(id);
+    }
+    expect(form).not.toContain('FoundationCard');
+  });
+
+  it('puts every step box in the form, or ties it to the form', () => {
+    const form = idsIn(formText(src));
+    for (const id of STEP_BOXES) {
+      if (form.includes(id)) continue;
+      // A box on a step outside the form (the year, on Start) belongs to the form by its form attribute.
+      expect(src, id).toMatch(new RegExp(`<select id="${id}" form="combiner-form"`));
+    }
+  });
+
+  it('has the hooks the later steps draw into', () => {
+    const byStep = panels(src);
+    for (const step of ['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure']) {
+      const text = byStep.get(step) ?? '';
+      expect(text, step).toMatch(
+        /<div class="wizard-cols">\s*<div class="wizard-boxes">[\s\S]*<div class="wizard-math" data-math="([a-z_]+)"><\/div>\s*<\/div>/,
+      );
+      expect(text, step).toContain(`data-math="${step}"`);
+    }
+    for (const step of ['spending_town', 'result', 'compare']) {
+      expect(byStep.get(step), step).toContain(`<div class="wizard-tabs" data-tabs="${step}" hidden></div>`);
+    }
+    expect(byStep.get('result')).toContain('data-math="result"');
+    const start = byStep.get('start') ?? '';
+    for (const kind of ['group', 'su', 'own']) expect(start, kind).toContain(`data-start="${kind}"`);
+    for (const id of ['combiner-group-list', 'combiner-su-search', 'combiner-su-list', 'combiner-year']) expect(idsIn(start), id).toContain(id);
+    const districts = byStep.get('districts') ?? '';
+    expect(districts).toContain('<input id="combiner-search" type="search"');
+    expect(districts).toMatch(/<label[^>]*>\s*<input type="checkbox" id="combiner-show-blocked"/);
+    for (const id of ['combiner-district-list', 'combiner-tray']) expect(idsIn(districts), id).toContain(id);
+    expect(byStep.get('students')).toMatch(/id="combiner-check"[\s\S]*id="combiner-state-placed"/);
+    const result = byStep.get('result') ?? '';
+    for (const id of [
+      'combiner-result', 'combiner-result-status', 'combiner-link-notes', 'combiner-share', 'combiner-share-status',
+      'combiner-town-picker', 'combiner-towns', 'combiner-left-out',
+    ]) {
+      expect(idsIn(result), id).toContain(id);
+    }
+    expect(result).toMatch(/<details id="combiner-town-picker"[^>]*>\s*<summary>Which towns do you want to see\?<\/summary>/);
+    expect(result).toContain('<p id="combiner-left-out" hidden></p>');
+    expect(byStep.get('compare')).toContain('<p id="combiner-left-out-card" hidden></p>');
+  });
+
+  it('says "Pick at least two districts that can be combined." in the tray', () => {
+    const tray = src.slice(src.indexOf('id="combiner-tray"'));
+    expect(tray.slice(0, tray.indexOf('</div>'))).toContain('Pick at least two districts that can be combined.');
+  });
+
+  it('says why Next did not move in a status line beside Next, in the wizard foot', () => {
+    const foot = src.slice(src.indexOf('<div class="wizard-foot">'));
+    const footText = foot.slice(0, foot.indexOf('</div>'));
+    expect(footText).toMatch(/<p id="combiner-next-note" class="combiner-next-note" role="status"><\/p>\s*<button type="button" class="wizard-next" data-wizard-next>/);
+  });
+
+  it('has a place for the link notes on the Check step as well as on Result', () => {
+    const students = panels(src).get('students') ?? '';
+    expect(students).toMatch(/id="combiner-check"[\s\S]*<div id="combiner-check-link-notes"><\/div>[\s\S]*id="combiner-state-placed"/);
+    expect(idsIn(panels(src).get('result') ?? '')).toContain('combiner-link-notes');
+  });
+
+  it('keeps the sign-off sentence word for word (a public statement; only its owner may change it), on Result', () => {
+    // The old page's sentence, as it stood before the wizard (spec, "Decided by the owner" 2).
+    const SIGN_OFF =
+      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person has not yet signed off on that check.";
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    expect(flat(src).split(SIGN_OFF)).toHaveLength(2);
+    expect(flat(panels(src).get('result') ?? '')).toContain(SIGN_OFF);
+  });
+
+  it('warns that the math does not match every published rate, with no hand-written count of districts', () => {
+    // A count here ("47 of the 97") went stale once the Act 127 transition was built (86 of 97 now
+    // match; docs/act-127-transition.md). A count may come back only from a computed join (follow-ups).
+    const WARNING =
+      "This page's math does not match the rate the State published for every district, so do not compare the " +
+      '“if combined” rate with the published rate. The table does not show the published rate beside it for that reason.';
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const result = flat(panels(src).get('result') ?? '');
+    expect(result).toContain(WARNING);
+    const notice = result.slice(result.indexOf('Read this before you use the numbers'), result.indexOf('</div>', result.indexOf('Read this before')));
+    expect(notice).not.toMatch(/\d+ of (the )?\d+/);
+    expect(notice).not.toMatch(/\b(47|97)\b/);
+  });
+
+  it('glosses the common level of appraisal where the Start step first names it', () => {
+    expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
+      "common level of appraisal (how close the town's listed property values are to what homes really sell for)",
+    );
+  });
+
+  it('shows the "Why are some boxes blank?" fold on the three student steps only', () => {
+    const byStep = panels(src);
+    for (const [id, text] of byStep) {
+      const shown = ['students', 'extra_weight', 'sparse_small'].includes(id);
+      expect(text.includes('<summary>Why are some boxes blank?</summary>'), id).toBe(shown);
+    }
+    // The warning that the rate does not match the State's goes on Result.
+    expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
+  });
+});
+
+describe.skipIf(!existsSync(BUILT))('the built combiner page: legal terms', () => {
+  const html = existsSync(BUILT) ? readFileSync(BUILT, 'utf8') : '';
+
+  it('glosses each legal term in brackets at its first visible use (a fold that starts closed shows only its summary)', () => {
+    const text = visibleText(html).toLowerCase();
+    for (const term of ['supervisory union', 'average daily membership', 'common level of appraisal', 'state-placed', 'act 84']) {
+      const at = text.indexOf(term);
+      expect(at, term).toBeGreaterThanOrEqual(0);
+      // The gloss opens right after the term ("State-placed students (…").
+      expect(text.slice(at + term.length, at + term.length + 12), `${term}: ${text.slice(at - 60, at + 80)}`).toMatch(
+        /^(?: students)? \(/,
+      );
+    }
+  });
+});
+
+/**
+ * A built page's text as a reader sees it before opening anything, in reading order: inside `<main>`,
+ * without scripts, styles, comments and elements marked `hidden`; of a `<details>` without `open`,
+ * only its `<summary>`.
+ */
+function visibleText(page: string): string {
+  let body = page.slice(page.indexOf('<main'), page.lastIndexOf('</main>'));
+  body = body.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
+  /** `text` with the element opening at `start` replaced by `keep` of its markup. */
+  const replaceElement = (text: string, start: number, tag: string, keep: (inner: string) => string): string => {
+    const re = new RegExp(`<${tag}\\b|</${tag}>`, 'g');
+    re.lastIndex = start;
+    let depth = 0;
+    for (let m = re.exec(text); m; m = re.exec(text)) {
+      depth += m[0].startsWith('</') ? -1 : 1;
+      if (depth === 0) return text.slice(0, start) + keep(text.slice(start, m.index + m[0].length)) + text.slice(m.index + m[0].length);
+    }
+    throw new Error(`no </${tag}> for the <${tag}> at ${start}`);
+  };
+  for (let m = /<(\w+)\b[^>]*\shidden(?=[\s>=])[^>]*>/.exec(body); m; m = /<(\w+)\b[^>]*\shidden(?=[\s>=])[^>]*>/.exec(body)) {
+    const tag = m[1] as string;
+    body = tag === 'input' ? body.slice(0, m.index) + body.slice(m.index + m[0].length) : replaceElement(body, m.index, tag, () => ' ');
+  }
+  for (let m = /<details\b(?![^>]*\sopen\b)[^>]*>/.exec(body); m; m = /<details\b(?![^>]*\sopen\b)[^>]*>/.exec(body)) {
+    body = replaceElement(body, m.index, 'details', (inner) => ` ${/<summary>([\s\S]*?)<\/summary>/.exec(inner)?.[1] ?? ''} `);
+  }
+  return body
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ');
+}
+
+describe('the step-9 card on the combiner page', () => {
+  const compare = panels(src).get('compare') ?? '';
+
+  it('is the shared FoundationCard, with the combiner ids and words', () => {
+    expect(src).toContain("import FoundationCard from './FoundationCard.astro';");
+    const use = compare.slice(compare.indexOf('<FoundationCard'));
+    const open = use.slice(0, use.indexOf('>') + 1);
+    expect(open).toContain('id="combiner-foundation-card"');
+    expect(COMBINER_COMPARE_BOXES).toEqual(['combiner-fy2025', 'combiner-frate', 'combiner-fyield']);
+    const [fy2025, rate, yld] = COMBINER_COMPARE_BOXES;
+    expect(open).toContain(`fy2025Id="${fy2025}"`);
+    expect(open).toContain(`rateId="${rate}"`);
+    expect(open).toContain(`yieldId="${yld}"`);
+    expect(open).toContain('yearId="combiner-foundation-year"');
+    // The two rate labels are the card model's own combiner words, so the markup and the card agree.
+    expect(open).toContain('todayLabel={COMBINER_CARD_LABELS.todayRate}');
+    expect(open).toContain('foundationLabel={COMBINER_CARD_LABELS.foundationRate}');
+    expect(COMBINER_CARD_LABELS.todayRate).toBe('Rate if combined, under today’s rules');
+    expect(COMBINER_CARD_LABELS.foundationRate).toBe('Rate if combined, under the new formula, an assumption');
+    expect(open).not.toMatch(/\bYour\b/);
+  });
+
+  it('draws each id it is given as an element id, and holds the compare math box', () => {
+    for (const prop of ['id', 'fy2025Id', 'rateId', 'yieldId', 'yearId']) expect(card, prop).toContain(` id={${prop}}`);
+    expect(card).toContain('<div class="wizard-math" data-math="compare"></div>');
+  });
+});
+
+describe.skipIf(!existsSync(BUILT))('the built combiner page', () => {
+  const html = existsSync(BUILT) ? readFileSync(BUILT, 'utf8') : '';
+  /** Undo the escapes Astro writes into text. */
+  const plain = (text: string) =>
+    text.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+  it('has every step box and every card box as an element id, once', () => {
+    const ids = idsIn(html);
+    for (const id of [...STEP_BOXES, ...COMBINER_COMPARE_BOXES, 'combiner-foundation-card', 'combiner-foundation-year', ...KEPT]) {
+      expect(ids.filter((x) => x === id), id).toHaveLength(1);
+    }
+  });
+
+  it('shows each step title and question from COMBINER_STEPS', () => {
+    const byStep = panels(html);
+    expect([...byStep.keys()]).toEqual(STEP_IDS);
+    for (const step of COMBINER_STEPS) {
+      const text = byStep.get(step.id) ?? '';
+      expect(plain(/<h2 tabindex="-1">([^<]*)<\/h2>/.exec(text)?.[1] ?? ''), step.id).toBe(step.title);
+      expect(plain(/<p class="wizard-ask">([^<]*)<\/p>/.exec(text)?.[1] ?? ''), step.id).toBe(step.ask);
+    }
+  });
+
+  it('keeps the search box and the card out of the form', () => {
+    const form = formText(html);
+    for (const id of [...OUTSIDE_FORM, 'combiner-foundation-card', ...COMBINER_COMPARE_BOXES]) expect(idsIn(form), id).not.toContain(id);
+  });
+
+  it('labels the card rates "if combined", never "your" rate', () => {
+    const cardHtml = html.slice(html.indexOf('<div id="combiner-foundation-card"'));
+    const labels = [...cardHtml.matchAll(/<dt>([^<]*)<\/dt>/g)].map((m) => plain(m[1] as string));
+    expect(labels.slice(0, 2)).toEqual([COMBINER_CARD_LABELS.todayRate, COMBINER_CARD_LABELS.foundationRate]);
+    expect(cardHtml.slice(0, cardHtml.indexOf('</table>'))).not.toMatch(/\bYour\b/);
+  });
+});

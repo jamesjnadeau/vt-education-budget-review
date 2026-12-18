@@ -1,0 +1,127 @@
+/* The Combine districts page (/combiner/): the wizard's styles and the foundation card's, then the
+   old Result's parts that combiner-tool.ts draws into #combiner-result.
+
+   The two shared files come in by @import, not by an import in the page component. Vite writes
+   them into this file, so /combiner/ gets a stylesheet of its own and the what-if pages keep
+   theirs exactly as built before (an import from both pages would move the shared rules into a
+   new shared file and change the /model/ pages' <link>). */
+@import './wizard.css';
+@import './foundation-card.css';
+
+.combiner-rate-warning {
+  font-weight: 600;
+}
+.combiner-message {
+  font-weight: 600;
+}
+.combiner-towns td,
+.combiner-towns th {
+  vertical-align: top;
+}
+.combiner-towns td.combiner-change {
+  white-space: nowrap;
+}
+.combiner-towns td.combiner-change .combiner-why > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.combiner-towns td.combiner-change .field-help {
+  white-space: normal;
+  min-width: 18rem;
+}
+/* Step 9's per-town table sits inside the card, which breaks long words anywhere. In its scroll box
+   the table keeps whole words and numbers, and scrolls sideways on a phone instead. */
+.combiner-compare-towns table {
+  overflow-wrap: normal;
+}
+.combiner-compare-towns td,
+.combiner-compare-towns th[scope='row'] {
+  white-space: nowrap;
+}
+.combiner-compare-towns th[scope='col'] {
+  min-width: 7rem;
+}
+.combiner-compare-towns caption {
+  text-align: left;
+  font-weight: 600;
+}
+.combiner-math-row > td {
+  padding-top: 0;
+}
+details.combiner-math > summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.combiner-members .combiner-pooled-row th,
+.combiner-members .combiner-pooled-row td {
+  font-weight: 700;
+}
+.combiner-assumptions li,
+.combiner-blockers li {
+  margin: 0.4rem 0;
+}
+
+/* Steps 1 to 3, drawn by combiner-tool.ts: the lists of groups, unions and districts and the tray
+   are plain lists of .combiner-row (wizard.css), with smaller buttons than a page's main button. */
+.combiner-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.combiner-row > button,
+.combiner-go-back {
+  padding: 0.35rem 0.8rem;
+  font-size: 0.9rem;
+}
+/* A group or union that can't run: the button looks off, and the sentence under it says why. */
+.combiner-row > button:disabled {
+  cursor: default;
+  border-color: var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+}
+.combiner-list-status {
+  margin: 0.25rem 0 0;
+}
+.combiner-pooled {
+  font-weight: 700;
+}
+.combiner-check .notice-more {
+  margin: 0.5rem 0;
+}
+
+/* Back / Next: the line saying why Next did not move takes its own row under the buttons, so it
+   never squeezes them on a phone. Empty, it takes no room (the row gap is 0). */
+.wizard[data-page='combiner'] .wizard-foot {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.combiner-next-note {
+  order: 1;
+  flex-basis: 100%;
+  max-width: none;
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.combiner-next-note:not(:empty) {
+  margin-top: 0.35rem;
+}
+
+/* Print: wizard.css prints every step one after another (as on /model/) and hides the town tabs.
+   Here, only for /combiner/: each strip and the step 9 card name the town they show (the open
+   tab, or the select), and the lists used only to pick districts and towns stay off the paper.
+   The group tray, the Result table and the card's town table list what was picked and ticked. */
+@media print {
+  .wizard[data-page='combiner'] .wizard-tabs:not([hidden]) {
+    display: block;
+  }
+  .wizard[data-page='combiner'] .wizard-tab:not([aria-selected='true']) {
+    display: none;
+  }
+  .combiner-chooser,
+  .combiner-pick-main,
+  .combiner-town-picker {
+    display: none;
+  }
+}

@@ -8,6 +8,7 @@ import { parse as parseYaml } from 'yaml';
 import {
   exampleDeflator,
   exampleFoundationParameters,
+  FOUNDATION_YEARS,
   isUnfilledInput,
   mergeParameterSets,
   STEP_KEYS,
@@ -22,9 +23,32 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
-import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
-import { LAW_GLOSS, LAW_NAME, LAW_NAME_FALLBACK, RULE_NAME, RULE_NAME_FALLBACK, WIZARD_STEPS } from './steps.ts';
-import { buildScenario, fillBox, rebuild, treeMatrix, type Boxes, type MatrixScenario } from './tree-matrix.ts';
+import { FULL_STEP_SET, makeStepSet, stepSetFor, type StepSet } from './page-steps.ts';
+import {
+  BOX_FOR_KEY,
+  BOX_FOR_SLOT,
+  BOX_LABEL,
+  COMPARE_BOXES,
+  LAW_GLOSS,
+  LAW_NAME,
+  LAW_NAME_FALLBACK,
+  MODEL_MAPS,
+  RULE_NAME,
+  RULE_NAME_FALLBACK,
+  SHORT_NAME,
+  WIZARD_STEPS,
+  type FormulaMaps,
+} from './steps.ts';
+import {
+  buildScenario,
+  fillBox,
+  memberSumTree,
+  rebuild,
+  treeMatrix,
+  type Boxes,
+  type MatrixScenario,
+  type MemberFigure,
+} from './tree-matrix.ts';
 
 const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..', 'model', 'parameters');
 const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', '..');
@@ -1253,6 +1277,234 @@ function labelOfInputSlot(scenario: MatrixScenario, slot: string): string {
   expect(found.length, slot).toBeGreaterThan(0);
   return (found[0] as CalcNode).label;
 }
+
+// ---------------------------------------------------------------------------
+// Formula maps: a page's own boxes and names (the combiner passes its own; /model/ passes MODEL_MAPS).
+// ---------------------------------------------------------------------------
+
+/** Every input label and blocker ref under the scenario's roots: each string the Result list can hand to `blockerTarget`. */
+function refsOf(s: MatrixScenario): string[] {
+  const refs = new Set<string>();
+  for (const n of nodesById(s).values()) {
+    if (n.op === 'input') refs.add(n.label);
+    for (const b of n.blockers) refs.add(b.ref);
+  }
+  return [...refs];
+}
+
+/** Each step's roots, as the page draws them: the scenario's roots for the steps, one year's roots for the compare box. */
+function drawnSteps(s: MatrixScenario): { step: StepKey; roots: readonly CalcNode[] }[] {
+  const steps = STEP_KEYS.map((step) => ({ step, roots: s.roots }));
+  const years = s.compare === null ? [] : FOUNDATION_YEARS.map((y) => ({ step: 'compare' as StepKey, roots: (s.compare as NonNullable<MatrixScenario['compare']>).rootsFor(y) }));
+  return [...steps, ...years];
+}
+
+describe('formula maps: no maps argument is /model/\'s maps', () => {
+  const decorate = (label: string, box: string): string => `[${label}|${box}]`;
+
+  it('gives the same rows, blank-box lines and blocker targets for every scenario in the matrix', () => {
+    let rowCount = 0;
+    let lineCount = 0;
+    let targetCount = 0;
+    for (const s of matrix) {
+      for (const { step, roots } of drawnSteps(s)) {
+        for (const blank of [NONE, EVERY_BOX_BLANK]) {
+          const plain = stepRows(s.ctx, roots, step, blank);
+          expect(stepRows(s.ctx, roots, step, blank, FULL_STEP_SET, MODEL_MAPS), `${s.name}: ${step}`).toStrictEqual(plain);
+          rowCount += plain.length;
+          for (const row of plain) {
+            if (row.blankBoxes.length === 0) continue;
+            lineCount += 1;
+            expect(blankBoxesLine(row.blankBoxes, decorate, MODEL_MAPS), `${s.name}: ${row.key}`).toBe(blankBoxesLine(row.blankBoxes, decorate));
+            expect(blankBoxesLine(row.blankBoxes, undefined, MODEL_MAPS)).toBe(blankBoxesLine(row.blankBoxes));
+          }
+        }
+      }
+      for (const ref of refsOf(s)) {
+        const plain = blockerTarget(s.ctx, s.roots, ref);
+        expect(blockerTarget(s.ctx, s.roots, ref, FULL_STEP_SET, MODEL_MAPS), `${s.name}: ${ref}`).toStrictEqual(plain);
+        if (plain !== null) targetCount += 1;
+      }
+    }
+    // Not vacuous: the matrix draws many rows, names blank boxes, and links blockers to boxes.
+    expect(matrix.length).toBeGreaterThan(40);
+    expect(rowCount).toBeGreaterThan(1000);
+    expect(lineCount).toBeGreaterThan(100);
+    expect(targetCount).toBeGreaterThan(100);
+  });
+
+  it('adds no fold and no input source to any /model/ row (the objects keep today\'s keys)', () => {
+    for (const s of matrix) {
+      for (const { step, roots } of drawnSteps(s)) {
+        for (const row of stepRows(s.ctx, roots, step, EVERY_BOX_BLANK)) {
+          expect(Object.keys(row), `${s.name}: ${row.key}`).not.toContain('foldNoun');
+          for (const t of row.terms) if (t.kind === 'input') expect(Object.keys(t), `${s.name}: ${row.key}`).not.toContain('source');
+        }
+      }
+    }
+  });
+
+  it('is built from the tables /model/ reads, not copies of them', () => {
+    expect(MODEL_MAPS.boxForSlot).toBe(BOX_FOR_SLOT);
+    expect(MODEL_MAPS.boxForKey).toBe(BOX_FOR_KEY);
+    expect(MODEL_MAPS.shortName).toBe(SHORT_NAME);
+    expect(MODEL_MAPS.boxLabel).toBe(BOX_LABEL);
+    expect(MODEL_MAPS.nameOfKey).toBeUndefined();
+    expect(MODEL_MAPS.foldNoun).toBeUndefined();
+    expect(MODEL_MAPS.withInputSource).toBeUndefined();
+  });
+});
+
+describe("formula maps: a page's own boxes", () => {
+  /** /model/'s steps with the spending box renamed, as a page with its own box ids lists them. */
+  const OWN_SET = makeStepSet({
+    page: 'own boxes',
+    steps: WIZARD_STEPS.map((s) => (s.id === 'spending_town' ? { ...s, boxes: s.boxes.map((b) => (b === 'spending' ? 'own-spending' : b)) } : s)),
+    compareBoxes: COMPARE_BOXES,
+    extraBoxes: [],
+  });
+  const OWN_MAPS: FormulaMaps = {
+    ...MODEL_MAPS,
+    boxForSlot: { ...BOX_FOR_SLOT, spending: 'own-spending' },
+    boxForKey: { 'sparse.weight': 'own-density', 'sparse.small_school.weight': 'own-density' },
+    boxLabel: { ...BOX_LABEL, 'own-spending': 'Spending of the whole group' },
+  };
+
+  /** The input terms of a row, by node id: the box each one leads to. */
+  const boxesOf = (row: FormulaRow): Map<string, string | null> =>
+    new Map(row.terms.flatMap((t) => (t.kind === 'input' ? [[t.nodeId, t.box] as const] : [])));
+
+  it("sends a chip to the box the page's slot map names", () => {
+    const s = scenarioNamed('worked example');
+    const plain = boxesOf(rowKeyed(s, 'spending_town', 'spend.per_pupil'));
+    const own = stepRows(s.ctx, s.roots, 'spending_town', NONE, OWN_SET, OWN_MAPS).find((r) => r.key === 'spend.per_pupil') as FormulaRow;
+    const spendingNode = [...plain].find(([, box]) => box === 'spending')?.[0];
+    expect(spendingNode).toBeDefined();
+    expect(boxesOf(own).get(spendingNode as string)).toBe('own-spending');
+    // Only the renamed box moves.
+    for (const [id, box] of plain) if (id !== spendingNode) expect(boxesOf(own).get(id)).toBe(box);
+  });
+
+  it("sends a placeholder's chip to the box the page's key map names", () => {
+    const s = scenarioNamed('sparsity none, density blank');
+    let moved = 0;
+    for (const step of STEP_KEYS) {
+      const plain = stepRows(s.ctx, s.roots, step, NONE);
+      const own = stepRows(s.ctx, s.roots, step, NONE, OWN_SET, OWN_MAPS);
+      plain.forEach((row, i) => {
+        for (const [id, box] of boxesOf(row)) {
+          if (box !== 'density') continue;
+          expect(boxesOf(own[i] as FormulaRow).get(id), `${step}: ${row.key}`).toBe('own-density');
+          moved += 1;
+        }
+      });
+    }
+    expect(moved).toBeGreaterThan(0);
+  });
+
+  it("names a blank box of the page's own, with the page's label", () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const blank = new Set([...EVERY_BOX_BLANK].map((b) => (b === 'spending' ? 'own-spending' : b)));
+    const own = stepRows(s.ctx, s.roots, 'spending_town', blank, OWN_SET, OWN_MAPS).find((r) => r.key === 'spend.per_pupil') as FormulaRow;
+    expect(own.blankBoxes[0]).toBe('own-spending');
+    expect(own.needs).toMatch(/^Spending of the whole group, /);
+    // With /model/'s maps the same blank set names no spending box (its box is `spending`, not blank here).
+    const plain = stepRows(s.ctx, s.roots, 'spending_town', blank).find((r) => r.key === 'spend.per_pupil') as FormulaRow;
+    expect(plain.blankBoxes).not.toContain('own-spending');
+    expect(plain.blankBoxes).not.toContain('spending');
+  });
+
+  it("labels a blank-box line from the page's own labels", () => {
+    expect(blankBoxesLine(['own-spending'], undefined, OWN_MAPS)).toBe('Spending of the whole group is blank');
+    expect(blankBoxesLine(['cla', 'own-spending'], undefined, OWN_MAPS)).toBe('Common level of appraisal and spending of the whole group are blank');
+    expect(blankBoxesLine(['own-spending'])).toBe('own-spending is blank');
+  });
+
+  it("links a blocker to the page's own box and step", () => {
+    const s = scenarioNamed('FY2027 file, every box blank');
+    const ref = labelOfInputSlot(s, 'spending');
+    expect(blockerTarget(s.ctx, s.roots, ref, OWN_SET, OWN_MAPS)).toEqual({ stepIndex: OWN_SET.ids.indexOf('spending_town'), box: 'own-spending' });
+    // /model/'s maps name `spending`, which this page has no step for.
+    expect(blockerTarget(s.ctx, s.roots, ref, OWN_SET)).toBeNull();
+  });
+});
+
+describe("formula maps: a page's own names, input sources and folds", () => {
+  const NAMES: Record<string, string> = { 'ud/a': 'Alpha', 'ud/b': 'Beta', 'ud/c': 'Gamma', 'ud/d': 'Delta' };
+  const MEMBER = 'spend.member.';
+  const POOL_NAMES: FormulaMaps = {
+    ...MODEL_MAPS,
+    nameOfKey: (key) => (key.startsWith(MEMBER) ? NAMES[key.slice(MEMBER.length)] : key === 'spend.pooled_base' ? 'spending of the districts' : undefined),
+    withInputSource: true,
+  };
+  const POOL_MAPS: FormulaMaps = { ...POOL_NAMES, foldNoun: { 'spend.pooled_base': 'districts' } };
+  const THREE: readonly MemberFigure[] = [
+    ['ud/a', 1_000_000],
+    ['ud/b', 2_400_000],
+    ['ud/c', 600_000],
+  ];
+
+  /** The one row of a member tree (its sum), with the maps given. */
+  function poolRow(members: readonly MemberFigure[], maps: FormulaMaps = POOL_MAPS, op: 'sum' | 'mean' = 'sum'): FormulaRow {
+    const { ctx, roots } = memberSumTree(members, op);
+    const found = stepRows(ctx, roots, 'spending_town', NONE, FULL_STEP_SET, maps);
+    expect(found).toHaveLength(1);
+    return found[0] as FormulaRow;
+  }
+
+  it("names terms and rows by the page's nameOfKey", () => {
+    const row = poolRow(THREE);
+    expect(row.name).toBe('spending of the districts');
+    expect(row.terms.map((t) => t.name)).toEqual(['Alpha', 'Beta', 'Gamma']);
+    // With no nameOfKey, the engine's label (no short name has these keys).
+    expect(poolRow(THREE, MODEL_MAPS).terms.map((t) => t.name)).toEqual(['ud/a education spending', 'ud/b education spending', 'ud/c education spending']);
+  });
+
+  it('asks nameOfKey before the short names, and falls back to them when it has no name', () => {
+    const maps: FormulaMaps = {
+      ...POOL_MAPS,
+      shortName: { ...SHORT_NAME, 'spend.member.ud/a': 'short A', 'spend.member.ud/z': 'short Z' },
+    };
+    const row = poolRow([...THREE, ['ud/z', 5]], maps);
+    expect(row.terms.map((t) => t.name)).toEqual(['Alpha', 'Beta', 'Gamma', 'short Z']);
+    // A shortName of the page's own is read too.
+    expect(poolRow(THREE, { ...MODEL_MAPS, shortName: { 'spend.member.ud/b': 'short B' } }).terms[1]?.name).toBe('short B');
+  });
+
+  it("gives an input term the node's own source only when the page asks for it", () => {
+    const row = poolRow([...THREE, ['ud/d', null]]);
+    expect(row.terms.map((t) => (t.kind === 'input' ? t.source : 'not an input'))).toEqual([
+      "ud/a's published budget",
+      "ud/b's published budget",
+      "ud/c's published budget",
+      // A node with no value dropped its source: nothing is made up.
+      '',
+    ]);
+    for (const t of poolRow(THREE, { ...POOL_MAPS, withInputSource: false }).terms) expect(Object.keys(t)).not.toContain('source');
+  });
+
+  it('folds a sum of three or more mapped terms, with the noun from the map', () => {
+    expect(poolRow(THREE).foldNoun).toBe('districts');
+    expect(poolRow([...THREE, ['ud/d', 1]]).foldNoun).toBe('districts');
+    expect(poolRow(THREE, { ...POOL_MAPS, foldNoun: { 'spend.pooled_base': 'school districts' } }).foldNoun).toBe('school districts');
+  });
+
+  it('does not fold a sum of one or two terms', () => {
+    for (const members of [THREE.slice(0, 1), THREE.slice(0, 2)]) {
+      const row = poolRow(members);
+      expect(row.terms).toHaveLength(members.length);
+      expect(Object.keys(row), `${members.length} terms`).not.toContain('foldNoun');
+    }
+  });
+
+  it('does not fold a row the map does not name, or a row that is no sum', () => {
+    expect(Object.keys(poolRow(THREE, { ...POOL_MAPS, foldNoun: { 'spend.other': 'districts' } }))).not.toContain('foldNoun');
+    expect(Object.keys(poolRow(THREE, POOL_NAMES))).not.toContain('foldNoun');
+    const average = poolRow(THREE, POOL_MAPS, 'mean');
+    expect(average.operator).toBe('average');
+    expect(Object.keys(average)).not.toContain('foldNoun');
+  });
+});
 
 describe('the form boxes each row rests on', () => {
   const example = scenarioNamed('example set');

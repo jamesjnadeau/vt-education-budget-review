@@ -3,8 +3,9 @@
  *
  * `planCombiner` turns the form (a CombinerShareState, the same shape the share
  * link carries) into engine members and options, or says plainly why it will
- * not run: fewer than two districts, a district that cannot be combined yet, or
- * a box the visitor must fix. It never guesses a figure. A blank the engine can
+ * not run: fewer than two districts that can be combined, or a box the visitor
+ * must fix (each problem names its box). A pick the State withholds counts for
+ * is run without and reported as left out. It never guesses a figure. A blank the engine can
  * name (a density, an unpublished count) is passed through as null so the
  * engine names it; a blank the engine would need a value for (the spending
  * factor, the pooled Act 84 decrease) is refused here and named.
@@ -100,13 +101,25 @@ export interface CombinerData {
   groupings: { number: number; name: string; members: string[] }[];
 }
 
-export const MIN_DISTRICTS_MESSAGE = 'Pick at least two districts.';
+export const MIN_DISTRICTS_MESSAGE = 'Pick at least two districts that can be combined.';
+
+/** A box the visitor must fix: `box` is its DOM id (null for a message that names no box). */
+export interface CombinerInputProblem {
+  box: string | null;
+  text: string;
+}
+
+/** A pick the result ran without, and why. */
+export interface LeftOutDistrict {
+  slug: string;
+  name: string;
+  reason: string;
+}
 
 export type CombinerPlan =
-  | { kind: 'too_few'; message: string }
-  | { kind: 'blocked'; message: string; items: string[] }
-  | { kind: 'input'; message: string; items: string[] }
-  | { kind: 'ready'; members: CombinerMember[]; options: CombinerOptions };
+  | { kind: 'too_few'; message: string; leftOut: ReadonlyArray<LeftOutDistrict> }
+  | { kind: 'input'; message: string; items: ReadonlyArray<CombinerInputProblem> }
+  | { kind: 'ready'; members: CombinerMember[]; options: CombinerOptions; leftOut: ReadonlyArray<LeftOutDistrict> };
 
 const BAND_KEYS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
@@ -171,47 +184,91 @@ function parse(raw: string): Parsed {
   return Number.isFinite(value) ? { value, bad: false } : { value: null, bad: true };
 }
 
-const COUNT_FIELDS: ReadonlyArray<{ key: keyof CombinerPooledInputs; field: 'statePlaced' | 'poverty' | 'el'; what: string }> = [
-  { key: 'state_placed_fte', field: 'statePlaced', what: 'state-placed students' },
-  { key: 'poverty_185_fpl', field: 'poverty', what: 'students from lower-income homes' },
-  { key: 'english_learners', field: 'el', what: 'English learners' },
+const COUNT_FIELDS: ReadonlyArray<{
+  key: keyof CombinerPooledInputs;
+  field: 'statePlaced' | 'poverty' | 'el';
+  box: string;
+  what: string;
+}> = [
+  { key: 'state_placed_fte', field: 'statePlaced', box: 'combiner-state-placed', what: 'state-placed students' },
+  { key: 'poverty_185_fpl', field: 'poverty', box: 'combiner-poverty', what: 'students from lower-income homes' },
+  { key: 'english_learners', field: 'el', box: 'combiner-el', what: 'English learners' },
 ];
 
+/**
+ * Why the State's data does not let a district be combined, in a sentence. The
+ * blockers come from the build: "Average daily membership for <band> in <year>
+ * is withheld by the state." for each withheld count, "No average daily
+ * membership (students counted) is available." when there is no count at all,
+ * and "No published education spending." for spending.
+ */
+export function blockedReason(d: CombinerDistrict): string {
+  if (d.blockers.some((b) => b.startsWith('No average daily membership'))) {
+    return 'The State has no student count for it.';
+  }
+  const withheld = d.blockers.filter((b) => b.endsWith('is withheld by the state.')).length;
+  if (withheld > 0) return `The State hides ${withheld} of its student counts.`;
+  return 'The State has no education spending figure for it.';
+}
+
+const NOT_IN_DATA = 'This district is not in the data this page was built with.';
+
+/**
+ * The picks the result runs on: known districts the State publishes enough for.
+ * Every box the page fills from the picks (density, estimates, the small-school
+ * choices, the student-count scale) reads this list, never the raw picks.
+ */
+export function readyPicks(slugs: readonly string[], data: CombinerData): string[] {
+  return slugs.filter((slug) => data.districts[slug]?.blockers.length === 0);
+}
+
+/** The picks the result runs without, each with its reason, in pick order. */
+export function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
+  const ready = new Set(readyPicks(slugs, data));
+  return slugs
+    .filter((slug) => !ready.has(slug))
+    .map((slug) => {
+      const d = data.districts[slug];
+      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d) : NOT_IN_DATA };
+    });
+}
+
+/** "Left out: Averill (The State hides 4 of its student counts); ..." or '' when nothing was left out. */
+export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
+  if (leftOut.length === 0) return '';
+  return `Left out: ${leftOut.map((l) => `${l.name} (${l.reason.replace(/\.$/, '')})`).join('; ')}.`;
+}
+
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
-  if (state.districts.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE };
+  // The picks that can be combined run; the rest are named, not refused.
+  const ready = readyPicks(state.districts, data);
+  const leftOut = leftOutOf(state.districts, data);
+  if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };
 
-  const blocked: string[] = [];
-  for (const slug of state.districts) {
-    const d = data.districts[slug];
-    if (!d) blocked.push(`${slug}: this district is not in the data this page was built with.`);
-    else if (d.blockers.length > 0) blocked.push(`${nameOf(slug, data)}: ${d.blockers.join(' ')}`);
-  }
-  if (blocked.length > 0) {
-    return {
-      kind: 'blocked',
-      message: 'Some districts you picked can’t be combined yet. Take them out to see the rest.',
-      items: blocked,
-    };
-  }
-
-  const problems: string[] = [];
+  const problems: CombinerInputProblem[] = [];
   const factor = parse(state.factor);
   if (factor.value === null && !factor.bad) {
-    problems.push('The spending factor is blank. Put 1 in it to keep spending the same.');
+    problems.push({ box: 'combiner-factor', text: 'The spending factor is blank. Put 1 in it to keep spending the same.' });
   } else if (factor.value === null || factor.value <= 0) {
-    problems.push('The spending factor must be a number above 0, like 1 or 0.95.');
+    problems.push({ box: 'combiner-factor', text: 'The spending factor must be a number above 0, like 1 or 0.95.' });
   }
 
   const act84 = parse(state.act84);
   if (act84.value === null && !act84.bad) {
-    problems.push('The pooled Act 84 decrease is blank. Put 0 in it for no decrease.');
+    problems.push({ box: 'combiner-act84', text: 'The pooled Act 84 decrease is blank. Put 0 in it for no decrease.' });
   } else if (act84.value === null || act84.value < 0) {
-    problems.push('The pooled Act 84 decrease must be 0 or more, in dollars per $100, like 0.05.');
+    problems.push({
+      box: 'combiner-act84',
+      text: 'The pooled Act 84 decrease must be 0 or more, in dollars per $100, like 0.05.',
+    });
   }
 
   const density = parse(state.density);
   if (density.bad || (density.value !== null && density.value < 0)) {
-    problems.push('Population density must be a number of people per square mile, 0 or more.');
+    problems.push({
+      box: 'combiner-density',
+      text: 'Population density must be a number of people per square mile, 0 or more.',
+    });
   }
 
   const pooled: Record<keyof CombinerPooledInputs, number | null> = {
@@ -219,38 +276,45 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
     poverty_185_fpl: null,
     english_learners: null,
   };
-  for (const { key, field, what } of COUNT_FIELDS) {
+  for (const { key, field, box, what } of COUNT_FIELDS) {
     const p = parse(state[field]);
-    if (p.bad || (p.value !== null && p.value < 0)) problems.push(`The pooled count of ${what} must be a number, 0 or more.`);
-    else pooled[key] = p.value;
+    if (p.bad || (p.value !== null && p.value < 0)) {
+      problems.push({ box, text: `The pooled count of ${what} must be a number, 0 or more.` });
+    } else pooled[key] = p.value;
   }
 
   const avg = parse(state.avg);
   if (avg.bad || (avg.value !== null && avg.value <= 0)) {
-    problems.push('The statewide average must be a dollar amount above 0.');
+    problems.push({ box: 'combiner-avg', text: 'The statewide average must be a dollar amount above 0.' });
   }
 
   let school: SmallSchool | null = null;
   const schoolName = state.school.trim();
   const enrollment = parse(state.enrollment);
   if (schoolName === '') {
-    if (state.enrollment.trim() !== '') problems.push('Give the small school a name, or clear its enrollment.');
-  } else if (!state.districts.includes(state.schoolIn)) {
-    problems.push('Pick which district the small school is in.');
+    if (state.enrollment.trim() !== '') {
+      problems.push({ box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' });
+    }
+  } else if (!ready.includes(state.schoolIn)) {
+    problems.push({ box: 'combiner-school-in', text: 'Pick which district the small school is in.' });
   } else if (enrollment.bad || (enrollment.value !== null && enrollment.value < 0)) {
-    problems.push('The small school’s enrollment must be a number of students, 0 or more.');
+    problems.push({
+      box: 'combiner-enrollment',
+      text: 'The small school’s enrollment must be a number of students, 0 or more.',
+    });
   } else {
     school = { name: schoolName, average_two_year_enrollment: enrollment.value };
   }
 
   if (problems.length > 0) return { kind: 'input', message: 'Fix these boxes first:', items: problems };
 
-  const members = state.districts.map((slug) =>
+  const members = ready.map((slug) =>
     toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null),
   );
   return {
     kind: 'ready',
     members,
+    leftOut,
     options: {
       consolidation_factor: factor.value as number,
       pooled_act84_decrease: act84.value as number,
@@ -369,21 +433,26 @@ export function rateText(result: TownRateResult | null): string {
     : formatValue(result.billedRate.value, 'rate_per_100');
 }
 
+function leftOutCount(n: number): string {
+  return n === 0 ? '' : ` ${n} district${n === 1 ? '' : 's'} left out.`;
+}
+
 /**
  * One short line for the page's role="status" region, said in place of the
  * whole result. It counts things and does not repeat any rate, so it stays the
  * same while a number is typed and is not read out on every keystroke.
  */
 export function resultStatus(plan: CombinerPlan, result: Pick<CombinerResult, 'members' | 'towns'> | null): string {
-  if (plan.kind === 'too_few') return plan.message;
-  if (plan.kind === 'blocked') return 'Not worked out. Some districts you picked can’t be combined yet.';
+  const leftOut = plan.kind === 'input' ? '' : leftOutCount(plan.leftOut.length);
+  if (plan.kind === 'too_few') return plan.message + leftOut;
   if (plan.kind === 'input' || result === null) return 'Not worked out. Some boxes need fixing first.';
   const count = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
   const towns = result.towns.length;
   const worked = result.towns.filter((row) => row.pooled !== null && row.pooled.billedRate.value !== null).length;
   return (
     `${count(result.members.length, 'district')}, ${count(towns, 'town')}. ` +
-    `Rate if combined worked out for ${worked} of ${count(towns, 'town')}.`
+    `Rate if combined worked out for ${worked} of ${count(towns, 'town')}.` +
+    leftOut
   );
 }
 

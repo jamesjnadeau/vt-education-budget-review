@@ -320,3 +320,182 @@ describe('the wizard shell', () => {
     expect(b.next.disabled).toBe(false);
   });
 });
+
+describe('the wizard shell: canLeave', () => {
+  it('stays on the step when Next is clicked and canLeave says no', () => {
+    const canLeave = vi.fn(() => false);
+    const b = mount({ canLeave });
+    b.next.click();
+    settle();
+    expect(canLeave).toHaveBeenCalledWith(0);
+    expect(b.wizard.current()).toBe(0);
+    expect(onScreen(b)).toEqual([0]);
+    expect(barButtons(b).map((x) => x.dataset.state)).toEqual(['current', ...Array(7).fill('ahead')]);
+    expect(b.panels.map((p) => p.inert)).toEqual([false, ...Array(7).fill(true)]);
+    expect(b.where.textContent).toBe('Step 1 of 8: T0');
+    expect(b.root.scrolls).toEqual([]);
+    expect(history.replaceState).not.toHaveBeenCalled();
+  });
+
+  it('does not count the blocked step as visited, so the bar cannot reach it', () => {
+    let open = false;
+    const b = mount({ canLeave: () => open });
+    b.next.click();
+    settle();
+    expect(barButtons(b)[1]!.disabled).toBe(true);
+    open = true;
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+
+  it('blocks a go() jump forward too, and a later try works once canLeave says yes', () => {
+    let open = false;
+    const b = mount({ canLeave: () => open });
+    b.wizard.go(5);
+    settle();
+    expect(b.wizard.current()).toBe(0);
+    open = true;
+    b.wizard.go(5);
+    settle();
+    expect(b.wizard.current()).toBe(5);
+  });
+
+  it('blocks a click on a later visited step, and never blocks a click on an earlier one', () => {
+    const b = mount({ start: 4, canLeave: (from) => from !== 1 });
+    const buttons = barButtons(b);
+    buttons[1]!.click(); // back to step 2: allowed
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    buttons[3]!.click(); // forward to visited step 4: canLeave(1) is false
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    expect(onScreen(b)).toEqual([1]);
+    buttons[0]!.click(); // earlier: allowed
+    settle();
+    expect(b.wizard.current()).toBe(0);
+  });
+
+  it('never blocks Back, even when canLeave says no everywhere', () => {
+    const b = mount({ start: 3, canLeave: () => false });
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(2);
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '#step-2');
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+
+  it('asks canLeave about the step being left, one step at a time', () => {
+    const asked: number[] = [];
+    const b = mount({
+      canLeave: (from) => {
+        asked.push(from);
+        return from !== 2;
+      },
+    });
+    b.next.click();
+    settle();
+    b.next.click();
+    settle();
+    b.next.click(); // step 3 is the one that says no
+    settle();
+    expect(b.wizard.current()).toBe(2);
+    expect(asked).toEqual([0, 1, 2]);
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    expect(asked).toEqual([0, 1, 2]); // Back never asks
+  });
+
+  it('is not asked when the move goes nowhere (the same step, or out of range)', () => {
+    const canLeave = vi.fn(() => true);
+    const b = mount({ canLeave });
+    b.wizard.go(0);
+    b.wizard.go(8);
+    b.wizard.go(-1);
+    expect(canLeave).not.toHaveBeenCalled();
+  });
+
+  it('finishes a slide in progress before asking, so it asks about the step it landed on', () => {
+    const asked: number[] = [];
+    const b = mount({ canLeave: (from) => (asked.push(from), true) });
+    b.next.click(); // sliding 0 -> 1
+    b.wizard.go(2); // finishes that slide, then asks about step 1
+    settle();
+    expect(asked).toEqual([0, 1]);
+    expect(b.wizard.current()).toBe(2);
+  });
+
+  it('keeps a slide in progress when a forward go() during it is blocked', () => {
+    const b = mount({ canLeave: (from) => from === 0 });
+    b.next.click(); // sliding 0 -> 1, allowed
+    b.wizard.go(2); // slide finishes at step 1; canLeave(1) is false
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    expect(onScreen(b)).toEqual([1]);
+  });
+
+  it('with a canLeave that always says yes, moves as it does without one', () => {
+    const b = mount({ canLeave: () => true });
+    b.next.click();
+    settle();
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(2);
+    b.back.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+});
+
+describe('the wizard shell: canLeave on a jump over several steps', () => {
+  it('refuses a jump from step 1 to a later visited step when the gate at step 2 is closed, and stops asking there', () => {
+    const asked: number[] = [];
+    const b = mount({
+      start: 5,
+      canLeave: (k) => (asked.push(k), k !== 1),
+    });
+    barButtons(b)[0]!.click(); // back to step 1: never asked
+    settle();
+    expect(b.wizard.current()).toBe(0);
+    expect(asked).toEqual([]);
+    barButtons(b)[3]!.click(); // visited, but step 2's gate is closed
+    settle();
+    expect(b.wizard.current()).toBe(0);
+    expect(onScreen(b)).toEqual([0]);
+    expect(asked).toEqual([0, 1]); // stopped at the first false: steps 3 and on were not asked
+    b.wizard.go(5);
+    settle();
+    expect(b.wizard.current()).toBe(0);
+  });
+
+  it('allows that jump when every gate in the range is open, asking each step it passes', () => {
+    const asked: number[] = [];
+    const b = mount({ start: 5, canLeave: (k) => (asked.push(k), k < 3) });
+    barButtons(b)[0]!.click();
+    settle();
+    barButtons(b)[3]!.click(); // steps 1, 2 and 3 must say yes; the gate at step 4 is not asked
+    settle();
+    expect(asked).toEqual([0, 1, 2]);
+    expect(b.wizard.current()).toBe(3);
+    expect(onScreen(b)).toEqual([3]);
+    b.wizard.go(5); // step 4's gate is closed
+    settle();
+    expect(b.wizard.current()).toBe(3);
+  });
+
+  it('allows one Next from step 1 when canLeave(0) is true, even if canLeave(1) is false', () => {
+    const b = mount({ canLeave: (k) => k === 0 });
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+    b.next.click();
+    settle();
+    expect(b.wizard.current()).toBe(1);
+  });
+});

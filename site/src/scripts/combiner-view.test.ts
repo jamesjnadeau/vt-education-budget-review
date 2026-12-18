@@ -3,6 +3,9 @@
  * it shows. The island (combiner-tool.ts) is DOM glue over these functions.
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import { runCombiner, type CombinerMember, type CombinerTownRow } from '@vt-budget/model';
@@ -14,11 +17,14 @@ import {
   admScale,
   admScaleText,
   admYearsFor,
+  blockedReason,
   blockerList,
   changeText,
   combinedDensity,
   combinedDensityText,
   combinedSubgroupEstimate,
+  leftOutText,
+  readyPicks,
   subgroupEstimateText,
   nameOf,
   schoolLine,
@@ -104,33 +110,92 @@ describe('planCombiner', () => {
   it('asks for two districts, and builds nothing to show, when fewer are picked', () => {
     for (const districts of [[], ['town/alpha']]) {
       const plan = planCombiner(choices({ districts }), DATA);
-      expect(plan).toEqual({ kind: 'too_few', message: 'Pick at least two districts.' });
+      expect(plan).toEqual({ kind: 'too_few', message: 'Pick at least two districts that can be combined.', leftOut: [] });
     }
-    expect(MIN_DISTRICTS_MESSAGE).toBe('Pick at least two districts.');
+    expect(MIN_DISTRICTS_MESSAGE).toBe('Pick at least two districts that can be combined.');
   });
 
-  it('names a district that cannot be combined, and its reason, instead of running', () => {
-    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/withheld-2'] }), DATA);
-    expect(plan.kind).toBe('blocked');
-    if (plan.kind !== 'blocked') return;
-    expect(plan.items).toEqual([
-      'Withheld Union School District #2: Average daily membership for prekindergarten in 2025 is withheld by the state.',
+  it('runs on the districts that can be combined and lists the one the State withholds as left out', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] }), DATA);
+    expect(plan.kind).toBe('ready');
+    if (plan.kind !== 'ready') return;
+    expect(plan.members.map((m) => m.entity)).toEqual(['town/alpha', 'ud/beta-1']);
+    expect(plan.leftOut).toEqual([
+      { slug: 'ud/withheld-2', name: 'Withheld Union School District #2', reason: 'The State hides 1 of its student counts.' },
     ]);
   });
 
-  it('names a slug the build does not know instead of throwing', () => {
-    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/nope'] }), DATA);
-    expect(plan.kind).toBe('blocked');
-    if (plan.kind !== 'blocked') return;
-    expect(plan.items[0]).toContain('ud/nope');
+  it('has an empty leftOut when every pick can be combined', () => {
+    const plan = planCombiner(choices(), DATA);
+    expect(plan.kind).toBe('ready');
+    if (plan.kind !== 'ready') return;
+    expect(plan.leftOut).toEqual([]);
+  });
+
+  it('is too_few when only one pick can be combined, and says nothing about the boxes', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/withheld-2'], factor: '' }), DATA);
+    expect(plan).toEqual({
+      kind: 'too_few',
+      message: 'Pick at least two districts that can be combined.',
+      leftOut: [
+        { slug: 'ud/withheld-2', name: 'Withheld Union School District #2', reason: 'The State hides 1 of its student counts.' },
+      ],
+    });
+  });
+
+  it('is too_few when every pick is left out', () => {
+    const plan = planCombiner(choices({ districts: ['ud/withheld-2', 'ud/nope'] }), DATA);
+    expect(plan.kind).toBe('too_few');
+    if (plan.kind !== 'too_few') return;
+    expect(plan.leftOut.map((l) => l.slug)).toEqual(['ud/withheld-2', 'ud/nope']);
+  });
+
+  it('leaves out a slug the build does not know, with its own reason, instead of throwing', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/nope'] }), DATA);
+    expect(plan.kind).toBe('ready');
+    if (plan.kind !== 'ready') return;
+    expect(plan.members).toHaveLength(2);
+    expect(plan.leftOut).toEqual([
+      { slug: 'ud/nope', name: 'ud/nope', reason: 'This district is not in the data this page was built with.' },
+    ]);
+    const few = planCombiner(choices({ districts: ['town/alpha', 'ud/nope'] }), DATA);
+    expect(few.kind).toBe('too_few');
+    if (few.kind !== 'too_few') return;
+    expect(few.leftOut).toEqual(plan.leftOut);
+  });
+
+  it('keeps left-out districts in pick order, and keeps ready members in pick order', () => {
+    const plan = planCombiner(choices({ districts: ['ud/withheld-2', 'ud/beta-1', 'ud/nope', 'town/alpha'] }), DATA);
+    if (plan.kind !== 'ready') throw new Error('expected a ready plan');
+    expect(plan.members.map((m) => m.entity)).toEqual(['ud/beta-1', 'town/alpha']);
+    expect(plan.leftOut.map((l) => l.slug)).toEqual(['ud/withheld-2', 'ud/nope']);
+  });
+
+  it('does not change the picks it was given', () => {
+    const state = choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] });
+    planCombiner(state, DATA);
+    expect(state.districts).toEqual(['town/alpha', 'ud/beta-1', 'ud/withheld-2']);
+  });
+
+  it('checks the boxes against the ready districts only: a small school in a left-out district is refused', () => {
+    const plan = planCombiner(
+      choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'], school: 'Hill School', enrollment: '40', schoolIn: 'ud/withheld-2' }),
+      DATA,
+    );
+    expect(plan.kind).toBe('input');
+    if (plan.kind !== 'input') return;
+    expect(plan.items).toEqual([{ box: 'combiner-school-in', text: 'Pick which district the small school is in.' }]);
   });
 
   it('names a blank spending factor or Act 84 decrease rather than assuming one', () => {
     const plan = planCombiner(choices({ factor: '', act84: ' ' }), DATA);
     expect(plan.kind).toBe('input');
     if (plan.kind !== 'input') return;
-    expect(plan.items.some((i) => i.includes('spending factor is blank'))).toBe(true);
-    expect(plan.items.some((i) => i.includes('Act 84 decrease is blank'))).toBe(true);
+    expect(plan.message).toBe('Fix these boxes first:');
+    expect(plan.items).toEqual([
+      { box: 'combiner-factor', text: 'The spending factor is blank. Put 1 in it to keep spending the same.' },
+      { box: 'combiner-act84', text: 'The pooled Act 84 decrease is blank. Put 0 in it for no decrease.' },
+    ]);
   });
 
   it('refuses a small school with no district to belong to', () => {
@@ -274,7 +339,7 @@ describe('resultStatus', () => {
   it('says what is missing when nothing is worked out', () => {
     expect(resultStatus(planCombiner(choices({ districts: ['town/alpha'] }), DATA), null)).toBe(MIN_DISTRICTS_MESSAGE);
     expect(resultStatus(planCombiner(choices({ districts: ['town/alpha', 'ud/withheld-2'] }), DATA), null)).toBe(
-      'Not worked out. Some districts you picked can’t be combined yet.',
+      `${MIN_DISTRICTS_MESSAGE} 1 district left out.`,
     );
     expect(resultStatus(planCombiner(choices({ factor: '' }), DATA), null)).toBe(
       'Not worked out. Some boxes need fixing first.',
@@ -286,6 +351,18 @@ describe('resultStatus', () => {
     if (plan.kind !== 'ready') throw new Error('expected a ready plan');
     const result = runCombiner(exampleParameters(), plan.members, plan.options);
     expect(resultStatus(plan, result)).toBe('2 districts, 3 towns. Rate if combined worked out for 0 of 3 towns.');
+  });
+
+  it('says how many districts were left out, and says nothing extra when none were', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2', 'ud/nope'] }), DATA);
+    if (plan.kind !== 'ready') throw new Error('expected a ready plan');
+    const result = runCombiner(exampleParameters(), plan.members, plan.options);
+    expect(resultStatus(plan, result)).toBe(
+      '2 districts, 3 towns. Rate if combined worked out for 0 of 3 towns. 2 districts left out.',
+    );
+    const one = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] }), DATA);
+    if (one.kind !== 'ready') throw new Error('expected a ready plan');
+    expect(resultStatus(one, runCombiner(exampleParameters(), one.members, one.options))).toMatch(/ 1 district left out\.$/);
   });
 
   it('stays the same while a number is typed, so it is not read out on every keystroke', () => {
@@ -471,5 +548,279 @@ describe('a school line', () => {
     expect(
       schoolLine({ name: 'X', grades: null, average_enrollment: null, average_grade_size: null, small_screen_met: null, blank_reason: 'not in the fall count' }),
     ).toBe("X: grades not listed; average grade size not worked out (not in the fall count); can't tell.");
+  });
+});
+
+describe('planCombiner: each input problem names its box', () => {
+  const FACTOR_BLANK = 'The spending factor is blank. Put 1 in it to keep spending the same.';
+  const FACTOR_RANGE = 'The spending factor must be a number above 0, like 1 or 0.95.';
+  const ACT84_BLANK = 'The pooled Act 84 decrease is blank. Put 0 in it for no decrease.';
+  const ACT84_RANGE = 'The pooled Act 84 decrease must be 0 or more, in dollars per $100, like 0.05.';
+
+  function items(over: Partial<CombinerShareState>): Array<{ box: string | null; text: string }> {
+    const plan = planCombiner(choices(over), DATA);
+    if (plan.kind !== 'input') throw new Error(`expected an input plan, got ${plan.kind}`);
+    expect(JSON.stringify(plan)).not.toContain('NaN');
+    return [...plan.items];
+  }
+
+  it('names the spending factor box when it is blank', () => {
+    expect(items({ factor: '' })).toEqual([{ box: 'combiner-factor', text: FACTOR_BLANK }]);
+    expect(items({ factor: '   ' })).toEqual([{ box: 'combiner-factor', text: FACTOR_BLANK }]);
+  });
+
+  it('gives the "above 0" text for a factor of 0, a negative factor, and a non-number', () => {
+    for (const factor of ['0', '-1', '-0.5', 'abc', '1.2.3']) {
+      expect(items({ factor })).toEqual([{ box: 'combiner-factor', text: FACTOR_RANGE }]);
+    }
+  });
+
+  it('accepts commas and a leading $ in a number, and a small positive factor', () => {
+    expect(planCombiner(choices({ factor: '0.01', avg: '$13,497' }), DATA).kind).toBe('ready');
+  });
+
+  it('names the Act 84 box when it is blank, negative or not a number; 0 is fine', () => {
+    expect(items({ act84: '' })).toEqual([{ box: 'combiner-act84', text: ACT84_BLANK }]);
+    for (const act84 of ['-0.01', 'x']) expect(items({ act84 })).toEqual([{ box: 'combiner-act84', text: ACT84_RANGE }]);
+    expect(planCombiner(choices({ act84: '0' }), DATA).kind).toBe('ready');
+  });
+
+  it('names the density box for a bad or negative number, and lets it be blank', () => {
+    const text = 'Population density must be a number of people per square mile, 0 or more.';
+    for (const density of ['abc', '-3']) expect(items({ density })).toEqual([{ box: 'combiner-density', text }]);
+    expect(planCombiner(choices({ density: '' }), DATA).kind).toBe('ready');
+    expect(planCombiner(choices({ density: '0' }), DATA).kind).toBe('ready');
+  });
+
+  it('names the box of each pooled count that is bad or negative, and lets each be blank', () => {
+    const cases = [
+      ['statePlaced', 'combiner-state-placed', 'state-placed students'],
+      ['poverty', 'combiner-poverty', 'students from lower-income homes'],
+      ['el', 'combiner-el', 'English learners'],
+    ] as const;
+    for (const [field, box, what] of cases) {
+      for (const bad of ['abc', '-1']) {
+        expect(items({ [field]: bad })).toEqual([{ box, text: `The pooled count of ${what} must be a number, 0 or more.` }]);
+      }
+      expect(planCombiner(choices({ [field]: '' }), DATA).kind).toBe('ready');
+      expect(planCombiner(choices({ [field]: '0' }), DATA).kind).toBe('ready');
+    }
+  });
+
+  it('names the average box for a bad, zero or negative average, and lets it be blank', () => {
+    const text = 'The statewide average must be a dollar amount above 0.';
+    for (const avg of ['abc', '0', '-5']) expect(items({ avg })).toEqual([{ box: 'combiner-avg', text }]);
+    expect(planCombiner(choices({ avg: '' }), DATA).kind).toBe('ready');
+  });
+
+  it('names the school box when an enrollment has no school name', () => {
+    expect(items({ school: '', enrollment: '40' })).toEqual([
+      { box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' },
+    ]);
+  });
+
+  it('names the school-in box when a school has no district', () => {
+    const text = 'Pick which district the small school is in.';
+    expect(items({ school: 'Hill School', enrollment: '40' })).toEqual([{ box: 'combiner-school-in', text }]);
+    expect(items({ school: 'Hill School', enrollment: '40', schoolIn: 'ud/nope' })).toEqual([{ box: 'combiner-school-in', text }]);
+  });
+
+  it('names the enrollment box for a bad or negative enrollment, and lets it be blank', () => {
+    const text = 'The small school’s enrollment must be a number of students, 0 or more.';
+    for (const enrollment of ['many', '-2']) {
+      expect(items({ school: 'Hill School', schoolIn: 'ud/beta-1', enrollment })).toEqual([{ box: 'combiner-enrollment', text }]);
+    }
+    const blank = planCombiner(choices({ school: 'Hill School', schoolIn: 'ud/beta-1', enrollment: '' }), DATA);
+    expect(blank.kind).toBe('ready');
+  });
+
+  it('lists every problem, each with its own box, in the order of the form', () => {
+    const got = items({
+      factor: '0',
+      act84: '',
+      density: 'x',
+      statePlaced: 'x',
+      poverty: 'x',
+      el: 'x',
+      avg: 'x',
+      school: 'Hill',
+      schoolIn: 'ud/beta-1',
+      enrollment: 'x',
+    });
+    expect(got.map((i) => i.box)).toEqual([
+      'combiner-factor',
+      'combiner-act84',
+      'combiner-density',
+      'combiner-state-placed',
+      'combiner-poverty',
+      'combiner-el',
+      'combiner-avg',
+      'combiner-enrollment',
+    ]);
+    expect(got.every((i) => i.text.length > 0)).toBe(true);
+  });
+
+  it('still reports the boxes when some picks are left out', () => {
+    const plan = planCombiner(choices({ districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'], factor: '' }), DATA);
+    expect(plan.kind).toBe('input');
+    if (plan.kind !== 'input') return;
+    expect(plan.items.map((i) => i.box)).toEqual(['combiner-factor']);
+  });
+});
+
+describe('blockedReason', () => {
+  const withheld = (n: number): string[] =>
+    ['prekindergarten', 'grades 6 through 8', 'kindergarten through grade 5', 'grades 9 through 12']
+      .slice(0, n)
+      .map((band) => `Average daily membership for ${band} in 2026 is withheld by the state.`);
+  const NO_ADM = 'No average daily membership (students counted) is available.';
+  const NO_SPEND = 'No published education spending.';
+  const d = (blockers: string[]) => district('ud/x', 'X', ['town/x'], { blockers });
+
+  it('counts the withheld student counts', () => {
+    expect(blockedReason(d(withheld(4)))).toBe('The State hides 4 of its student counts.');
+    expect(blockedReason(d(withheld(1)))).toBe('The State hides 1 of its student counts.');
+    expect(blockedReason(d(withheld(2)))).toBe('The State hides 2 of its student counts.');
+  });
+
+  it('says there is no student count at all when the State has none', () => {
+    expect(blockedReason(d([NO_ADM]))).toBe('The State has no student count for it.');
+    expect(blockedReason(d([NO_ADM, NO_SPEND]))).toBe('The State has no student count for it.');
+  });
+
+  it('counts withheld counts even when spending is also missing, as the real data has both', () => {
+    expect(blockedReason(d([...withheld(2), NO_SPEND]))).toBe('The State hides 2 of its student counts.');
+  });
+
+  it('says the spending is missing when that is the only problem', () => {
+    expect(blockedReason(d([NO_SPEND]))).toBe('The State has no education spending figure for it.');
+  });
+});
+
+describe('blockedReason on the real districts', () => {
+  const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
+  const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the real districts';
+
+  it('reads the real withheld and no-count blockers', (ctx) => {
+    if (!existsSync(file)) ctx.skip(SKIP);
+    const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    const barstow = real.districts['ud/barstow-49'];
+    expect(barstow?.blockers).toHaveLength(4);
+    expect(blockedReason(barstow as CombinerDistrict)).toBe('The State hides 4 of its student counts.');
+
+    const noCount = Object.values(real.districts).filter(
+      (x) => x.blockers.length === 1 && x.blockers[0] === 'No average daily membership (students counted) is available.',
+    );
+    expect(noCount.length).toBeGreaterThan(0);
+    for (const x of noCount) expect(blockedReason(x)).toBe('The State has no student count for it.');
+  });
+
+  it('gives every blocked real district a student-count reason, never "hides 0"', (ctx) => {
+    if (!existsSync(file)) ctx.skip(SKIP);
+    const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    const blocked = Object.values(real.districts).filter((x) => x.blockers.length > 0);
+    expect(blocked.length).toBeGreaterThan(0);
+    for (const x of blocked) {
+      const withheldCount = x.blockers.filter((b) => b.endsWith('is withheld by the state.')).length;
+      const reason = blockedReason(x);
+      if (x.blockers.some((b) => b.startsWith('No average daily membership'))) {
+        expect(reason).toBe('The State has no student count for it.');
+      } else {
+        expect(withheldCount).toBeGreaterThan(0);
+        expect(reason).toBe(`The State hides ${withheldCount} of its student counts.`);
+      }
+    }
+  });
+});
+
+describe('readyPicks', () => {
+  it('keeps the picks that can be combined, in pick order, and drops withheld and unknown slugs', () => {
+    expect(readyPicks(['ud/withheld-2', 'ud/beta-1', 'ud/nope', 'town/alpha'], DATA)).toEqual(['ud/beta-1', 'town/alpha']);
+    expect(readyPicks([], DATA)).toEqual([]);
+  });
+
+  it('agrees with the members planCombiner runs on', () => {
+    const picks = ['town/alpha', 'ud/withheld-2', 'ud/beta-1', 'ud/nope'];
+    const plan = planCombiner(choices({ districts: picks }), DATA);
+    if (plan.kind !== 'ready') throw new Error('expected a ready plan');
+    expect(plan.members.map((m) => m.entity)).toEqual(readyPicks(picks, DATA));
+  });
+});
+
+describe('leftOutText', () => {
+  it('names each district with its own reason', () => {
+    expect(leftOutText([])).toBe('');
+    expect(
+      leftOutText([
+        { slug: 'town/averill', name: 'Averill', reason: 'The State hides 4 of its student counts.' },
+        { slug: 'ud/nope', name: 'ud/nope', reason: 'This district is not in the data this page was built with.' },
+      ]),
+    ).toBe(
+      'Left out: Averill (The State hides 4 of its student counts); ud/nope (This district is not in the data this page was built with).',
+    );
+  });
+});
+
+describe('the boxes the page fills from the picks use the ready picks only', () => {
+  // Two ready districts and one the State withholds, each in its own town, with
+  // different land and people, so a density that wrongly includes the third differs.
+  function town(land: number, pop: number, slug: string): CombinerTown {
+    return {
+      label: slug,
+      cla: 1,
+      cla_source: 'test',
+      published_homestead_rate: 1,
+      land_area_sq_mi: land,
+      population_2020: pop,
+      population_2025: pop,
+      ell_sy25: { value: 1 },
+      frl_sy25: { value: 10 },
+      districts: [slug],
+    };
+  }
+  const MIXED: CombinerData = {
+    fiscal_year: 2026,
+    districts: {
+      'town/a': district('town/a', 'A', ['town/a']),
+      'town/b': district('town/b', 'B', ['town/b']),
+      'town/c': district('town/c', 'C', ['town/c'], { blockers: ['No average daily membership (students counted) is available.'] }),
+    },
+    towns: { 'town/a': town(10, 100, 'town/a'), 'town/b': town(10, 300, 'town/b'), 'town/c': town(10, 1000, 'town/c') },
+    sus: {},
+    groupings: [],
+  };
+  const picks = ['town/a', 'town/b', 'town/c'];
+
+  it('computes the density from the ready members, not the left-out district', () => {
+    expect(combinedDensity(readyPicks(picks, MIXED), MIXED)?.density2020).toBe(20);
+    expect(combinedDensity(picks, MIXED)?.density2020).not.toBe(20);
+  });
+
+  it('computes the lower-income and English-learner estimates from the ready members only', () => {
+    expect(combinedSubgroupEstimate(readyPicks(picks, MIXED), MIXED, 'frl')?.sum).toBe(20);
+    expect(combinedSubgroupEstimate(readyPicks(picks, MIXED), MIXED, 'ell')?.sum).toBe(2);
+  });
+
+  it('gives the student-count scale of the ready members only', () => {
+    const ready = admScale(readyPicks(picks, MIXED), MIXED);
+    expect(ready?.students).toBe(2 * 200);
+    expect(ready?.complete).toBe(true);
+    expect(admScale(picks, MIXED)?.students).toBe(3 * 200);
+  });
+});
+
+describe('the real alburgh / arlington / averill example', () => {
+  const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
+
+  it('works out density from alburgh and arlington alone when averill is left out', (ctx) => {
+    if (!existsSync(file)) ctx.skip('site/src/generated/combiner.json is missing: run `npm run build:data` to test the real districts');
+    const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    const picks = ['town/alburgh', 'town/arlington', 'town/averill'];
+    expect(real.districts['town/averill']?.blockers.length).toBeGreaterThan(0);
+    expect(readyPicks(picks, real)).toEqual(['town/alburgh', 'town/arlington']);
+    const members = combinedDensity(['town/alburgh', 'town/arlington'], real)?.density2020;
+    expect(members).toBe(64.2);
+    expect(combinedDensity(readyPicks(picks, real), real)?.density2020).toBe(members);
+    expect(combinedDensity(picks, real)?.density2020).not.toBe(members);
   });
 });

@@ -636,6 +636,233 @@
   }
 }
 
+/* ---- Combine districts (/combiner/) ---------------------------------- */
+/* Until the combiner's wizard starts (no panel is on), every step shows, one
+   after another, with no step bar and no Back / Next: they do nothing yet. */
+.wizard[data-page='combiner']:not(:has(.wizard-panel.on)) .wizard-panel {
+  display: block;
+}
+.wizard[data-page='combiner']:not(:has(.wizard-panel.on)) .wizard-panel + .wizard-panel,
+.wizard[data-page='combiner']:not(:has(.wizard-panel.on)) .wizard-stage > form > .wizard-panel:first-child {
+  border-top: 1px solid var(--border);
+}
+.wizard[data-page='combiner']:not(:has(.wizard-panel.on)) :is(.wizard-bar, .wizard-foot) {
+  display: none;
+}
+.combiner-page .notice-more > summary {
+  display: list-item;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.6rem 0;
+  line-height: 1.5;
+}
+.combiner-page .notice-more > .lede {
+  margin-top: 0;
+}
+.combiner-why-blank {
+  margin: 0 0 1rem;
+}
+
+/* The card a Start choice opens: the study groups, or a search over the unions. */
+.combiner-chooser {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.combiner-chooser[hidden] {
+  display: none;
+}
+.combiner-chooser > h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+.combiner-search {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0.25rem 0 0.5rem;
+}
+
+/* A row in a list of groups, unions or districts: the name and its small print,
+   a small meter (how many of its districts can be combined), a count, a button.
+   The meter only counts; one colour, never good or bad. */
+.combiner-rows {
+  margin: 0.5rem 0 0;
+}
+.combiner-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.75rem;
+  padding: 0.5rem 0.2rem;
+  border-bottom: 1px solid var(--border);
+}
+.combiner-row-main {
+  flex: 1 1 12rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.combiner-row-main small {
+  display: block;
+  color: var(--text-muted);
+}
+.combiner-row.is-blocked .combiner-row-main {
+  color: var(--text-muted);
+}
+.combiner-meter {
+  flex: none;
+  width: 6rem;
+  height: 0.5rem;
+  border: 1px solid var(--text-muted);
+  background: var(--surface);
+  overflow: hidden;
+}
+.combiner-meter > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+.combiner-count {
+  flex: none;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.combiner-cant-run {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-body);
+}
+
+/* Step 2: the list on the left, the tray (the group so far) on the right. */
+.combiner-pick {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+.combiner-switch {
+  display: flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  font-size: 0.9rem;
+}
+.combiner-tray-box {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  overflow-wrap: anywhere;
+}
+.combiner-tray-box > h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.05rem;
+}
+.combiner-need {
+  margin: 0.4rem 0 0;
+  font-weight: 600;
+}
+
+/* Step 3: the group's summary above the boxes. */
+.combiner-check {
+  margin: 0 0 1rem;
+  overflow-wrap: anywhere;
+}
+.combiner-check:empty {
+  display: none;
+}
+
+/* ---- Town tabs above a strip (and a select instead, above five towns) ---- */
+.wizard-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0 0 0.75rem;
+}
+.wizard-tabs[hidden] {
+  display: none;
+}
+.wizard-tab {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+.wizard-tab:hover {
+  border-color: var(--wizard-blue);
+  background: var(--surface);
+  color: var(--text);
+}
+.wizard-tab[aria-selected='true'] {
+  border-color: var(--wizard-blue);
+  background: var(--wizard-blue-soft);
+  color: var(--text);
+  font-weight: 700;
+}
+.wizard-tabs select {
+  max-width: 100%;
+}
+
+/* ---- The town picker on Result ("Which towns do you want to see?") ----- */
+.combiner-town-picker {
+  margin: 0 0 1rem;
+}
+.combiner-town-picker > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.combiner-town-all {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+}
+.combiner-town-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+.combiner-town-list li {
+  margin: 0 0 0.35rem;
+}
+.combiner-town-list small {
+  display: block;
+  margin-left: 1.6rem;
+  color: var(--text-muted);
+}
+.combiner-town-list li.is-blocked label {
+  color: var(--text-muted);
+}
+
+/* ---- A long sum in a strip, folded ("sum of 3 districts") --------------- */
+/* The fold sits in the row's line (a div there, since a <details> cannot sit in a <p>). */
+div.wizard-eq {
+  margin: 0;
+}
+.wizard-math .wizard-fold {
+  display: inline;
+}
+.wizard-fold > summary {
+  display: inline;
+  cursor: pointer;
+  color: var(--link);
+  text-decoration: underline dotted;
+}
+.wizard-fold[open] > summary {
+  margin-right: 0.3rem;
+}
+
+/* A phone: the tray goes under the list. */
+@media (max-width: 760px) {
+  .combiner-pick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ---- Print ------------------------------------------------------------ */
 /* On paper there is no slide: every step prints, one after another, each with
    its boxes and then its math box, then the Result step's summary, blockers and
@@ -669,6 +896,8 @@
   .wizard-bar,
   .wizard-foot,
   .wizard-cards,
+  .wizard-tabs,
+  .combiner-switch,
   .wizard-lines {
     display: none;
   }

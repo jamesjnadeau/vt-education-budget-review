@@ -4,6 +4,9 @@
  *
  * Every number comes from the engine's own nodes, so a row cannot disagree
  * with the engine. Pure: no DOM. The page draws the rows (Task 7).
+ *
+ * What a tag leads to (a box id, a plain name) comes from the page's
+ * `FormulaMaps`; with none given, `/model/`'s (`MODEL_MAPS`).
  */
 
 import {
@@ -20,20 +23,14 @@ import {
 } from '@vt-budget/model';
 
 import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
-import {
-  BOX_FOR_KEY,
-  BOX_FOR_SLOT,
-  BOX_LABEL,
-  LAW_NAME,
-  LAW_NAME_FALLBACK,
-  RULE_NAME,
-  RULE_NAME_FALLBACK,
-  SHORT_NAME,
-} from './steps.ts';
+import { LAW_NAME, LAW_NAME_FALLBACK, MODEL_MAPS, RULE_NAME, RULE_NAME_FALLBACK, type FormulaMaps } from './steps.ts';
 
 export type Term =
-  /** A number the reader typed (or left blank). */
-  | { kind: 'input'; nodeId: string; value: number | null; text: string; name: string; box: string | null }
+  /**
+   * A number the reader typed (or left blank), or a figure the page put in. `source` is the node's own
+   * source text, there only when the page's maps ask for it (`withInputSource`); empty when the number is missing.
+   */
+  | { kind: 'input'; nodeId: string; value: number | null; text: string; name: string; box: string | null; source?: string }
   /** A number from the law. */
   | { kind: 'law'; nodeId: string; value: number | null; text: string; name: string; key: string | null; citation: string; verified: boolean }
   /** A number worked out on an earlier step. */
@@ -73,7 +70,15 @@ export interface FormulaRow {
    */
   boxes: string[];
   explanation: string;
+  /**
+   * The plural noun of a sum the page folds ("sum of 3 districts" opens to its terms): there only when the
+   * page's maps name one for the row's key and the sum has three or more terms.
+   */
+  foldNoun?: string;
 }
+
+/** A sum of fewer terms than this reads well on one line, so it never folds. */
+const FOLD_MIN_TERMS = 3;
 
 /** The blocker kinds that label a value as an estimate (as the engine's own status rule reads them). */
 const ESTIMATE_KINDS: ReadonlySet<Blocker['kind']> = new Set(['estimated_parameter', 'estimated_input', 'lower_limit_input']);
@@ -106,14 +111,15 @@ function foldInto(ctx: EngineContext, n: CalcNode): CalcNode | null {
   return isComputed(only) ? only : null;
 }
 
-function boxOf(tag: NodeTag | undefined): string | null {
+function boxOf(tag: NodeTag | undefined, maps: FormulaMaps): string | null {
   if (tag === undefined) return null;
-  return (tag.slot ? BOX_FOR_SLOT[tag.slot] : undefined) ?? BOX_FOR_KEY[tag.key] ?? null;
+  return (tag.slot ? maps.boxForSlot[tag.slot] : undefined) ?? maps.boxForKey[tag.key] ?? null;
 }
 
-function nameOf(ctx: EngineContext, n: CalcNode): string {
+/** A node's plain name: the page's own name for its key, then the short name, then the engine's label. */
+function nameOf(ctx: EngineContext, n: CalcNode, maps: FormulaMaps): string {
   const key = tagOf(ctx, n)?.key;
-  return (key !== undefined ? SHORT_NAME[key] : undefined) ?? n.label.replace(/^the /, '');
+  return (key !== undefined ? (maps.nameOfKey?.(key) ?? maps.shortName[key]) : undefined) ?? n.label.replace(/^the /, '');
 }
 
 /** A law number's plain name, by its parameter key. Never the engine's description, which is legal or developer text. */
@@ -154,7 +160,7 @@ function sourceOf(n: CalcNode): string {
     .replace(/\.( This is (a lower limit|an estimate)\b.*)?$/s, '');
 }
 
-function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>): Term {
+function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>, maps: FormulaMaps): Term {
   const tag = tagOf(ctx, n);
   const text = formatValue(n.value, n.unit);
   if (n.op === 'parameter') {
@@ -163,14 +169,15 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
     const key = n.parameters[0]?.key ?? null;
     return { kind: 'law', nodeId: n.id, value: n.value, text, name: lawNameOf(n), key, citation: citation?.statute ?? '', verified };
   }
-  const name = nameOf(ctx, n);
+  const name = nameOf(ctx, n, maps);
   if (tag?.hint === 'data') {
     return { kind: 'data', nodeId: n.id, value: n.value, text, name, source: sourceOf(n) };
   }
   if (n.op === 'input') {
-    const box = boxOf(tag);
+    const box = boxOf(tag, maps);
     const shown = n.value === 0 && box !== null && blankBoxes.has(box) ? 'none entered (counted as 0)' : text;
-    return { kind: 'input', nodeId: n.id, value: n.value, text: shown, name, box };
+    const term: Term = { kind: 'input', nodeId: n.id, value: n.value, text: shown, name, box };
+    return maps.withInputSource === true ? { ...term, source: sourceOf(n) } : term;
   }
   if (tag !== undefined && tag.step !== step) return { kind: 'carried', nodeId: n.id, value: n.value, text, name, fromStep: tag.step };
   return { kind: 'local', nodeId: n.id, value: n.value, text, name };
@@ -189,14 +196,16 @@ function midSentence(label: string): string {
  * The line naming blank boxes, in the order given: "A is blank", "A and b are
  * blank", "A, b and c are blank", "A, b, c and 4 more are blank". `decorate`
  * turns each named label into what the line shows (the math box adds a "Go to
- * step N" link to it); the boxes counted in "4 more" are not named.
+ * step N" link to it); the boxes counted in "4 more" are not named. Labels come
+ * from the page's maps.
  */
 export function blankBoxesLine(
   boxes: readonly string[],
   decorate: (label: string, box: string) => string = (label) => label,
+  maps: FormulaMaps = MODEL_MAPS,
 ): string {
   const labels = boxes.map((box, i) => {
-    const label = BOX_LABEL[box] ?? box;
+    const label = maps.boxLabel[box] ?? box;
     return decorate(i === 0 ? label : midSentence(label), box);
   });
   if (labels.length === 1) return `${labels[0]} is blank`;
@@ -212,7 +221,14 @@ export function blankBoxesLine(
  * itself missing (a blank box the engine counts as 0 blocks nothing), this
  * step's boxes first, then in wizard order.
  */
-function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: ReadonlySet<string>, set: StepSet): string[] {
+function blankBoxesUnder(
+  ctx: EngineContext,
+  n: CalcNode,
+  step: StepKey,
+  blankBoxes: ReadonlySet<string>,
+  set: StepSet,
+  maps: FormulaMaps,
+): string[] {
   if (n.value !== null) return [];
   const blank = new Set<string>();
   const seen = new Set<string>();
@@ -220,7 +236,7 @@ function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBo
     if (seen.has(m.id)) return;
     seen.add(m.id);
     if (m.op === 'input' && m.value === null) {
-      const box = boxOf(tagOf(ctx, m));
+      const box = boxOf(tagOf(ctx, m), maps);
       if (box !== null && blankBoxes.has(box)) blank.add(box);
     }
     for (const i of m.inputs) visit(i);
@@ -231,9 +247,9 @@ function blankBoxesUnder(ctx: EngineContext, n: CalcNode, step: StepKey, blankBo
 }
 
 /** Why a node has no value: the blank boxes it rests on, or, when none explains it, the engine's own first reason. */
-function needsFor(n: CalcNode, boxes: readonly string[]): string | null {
+function needsFor(n: CalcNode, boxes: readonly string[], maps: FormulaMaps): string | null {
   if (n.value !== null) return null;
-  return boxes.length > 0 ? blankBoxesLine(boxes) : (n.blockers[0]?.detail ?? null);
+  return boxes.length > 0 ? blankBoxesLine(boxes, undefined, maps) : (n.blockers[0]?.detail ?? null);
 }
 
 /** Where a blocker's box is: the 0-based wizard step and the box id. */
@@ -255,11 +271,12 @@ export function blockerTarget(
   roots: readonly CalcNode[],
   ref: string,
   set: StepSet = FULL_STEP_SET,
+  maps: FormulaMaps = MODEL_MAPS,
 ): BlockerTarget | null {
   const boxes = new Set<string>();
   for (const n of inputsFirst(roots)) {
     if (n.op !== 'input' || !(n.label === ref || n.blockers.some((b) => b.ref === ref))) continue;
-    const box = boxOf(tagOf(ctx, n));
+    const box = boxOf(tagOf(ctx, n), maps);
     boxes.add(box ?? '');
   }
   if (boxes.size !== 1) return null;
@@ -280,6 +297,7 @@ export function stepRows(
   step: StepKey,
   blankBoxes: ReadonlySet<string>,
   set: StepSet = FULL_STEP_SET,
+  maps: FormulaMaps = MODEL_MAPS,
 ): FormulaRow[] {
   const nodes = inputsFirst(roots);
 
@@ -298,7 +316,7 @@ export function stepRows(
   for (const n of nodes) {
     const found = new Set<string>();
     if (n.op === 'input') {
-      const box = boxOf(tagOf(ctx, n));
+      const box = boxOf(tagOf(ctx, n), maps);
       if (box !== null) found.add(box);
     }
     for (const i of n.inputs) for (const box of boxesUnder.get(i.id) ?? []) found.add(box);
@@ -311,16 +329,18 @@ export function stepRows(
     if (tag?.step !== step || !isComputed(n) || foldInto(ctx, n) !== null) continue;
     const operator = OPERATOR[n.op] ?? 'value';
     const estimateNote = estimateNoteOf(n);
-    const blank = blankBoxesUnder(ctx, n, step, blankBoxes, set);
+    const blank = blankBoxesUnder(ctx, n, step, blankBoxes, set, maps);
     // A range with low = high is a point, not a band (the foundation parameters carry one-point ranges
     // because the parser needs a range on a contingent value), so the row shows no range for it.
     const range = n.range !== null && n.range.low !== n.range.high ? n.range : null;
-    rows.push({
+    const terms = operator === 'value' ? [] : n.inputs.filter((i) => !isRule(ctx, i)).map((i) => termFor(ctx, i, step, blankBoxes, maps));
+    const foldNoun = operator === '+' && terms.length >= FOLD_MIN_TERMS ? maps.foldNoun?.[tag.key] : undefined;
+    const row: FormulaRow = {
       nodeId: n.id,
       key: tag.key,
-      name: nameOf(ctx, n),
+      name: nameOf(ctx, n, maps),
       operator,
-      terms: operator === 'value' ? [] : n.inputs.filter((i) => !isRule(ctx, i)).map((i) => termFor(ctx, i, step, blankBoxes)),
+      terms,
       resultText: formatValue(n.value, n.unit),
       resultValue: n.value,
       status: n.status,
@@ -330,11 +350,12 @@ export function stepRows(
       estimateNote,
       badges: badges.get(n.id) ?? [],
       hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' || tag.hint === 'rounded_up' ? tag.hint : null,
-      needs: needsFor(n, blank),
+      needs: needsFor(n, blank, maps),
       blankBoxes: blank,
       boxes: [...(boxesUnder.get(n.id) ?? [])],
       explanation: n.explanation,
-    });
+    };
+    rows.push(foldNoun === undefined ? row : { ...row, foldNoun });
   }
   return rows;
 }

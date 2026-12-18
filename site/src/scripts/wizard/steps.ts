@@ -10,8 +10,12 @@
 
 import type { Slot, StepKey } from '@vt-budget/model';
 
-export interface StepDef {
-  id: StepKey | 'start';
+/**
+ * `Id` is `string` for a page's own list; the engine's list is `StepDef<StepKey | 'start'>`
+ * (see `WIZARD_STEPS`), so code that needs an engine step key still gets one.
+ */
+export interface StepDef<Id extends string = string> {
+  id: Id;
   title: string;
   /** The step's name on the step bar. */
   bar: string;
@@ -33,7 +37,7 @@ export interface StepDef {
 
 const GRADE_BOXES = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
 
-export const WIZARD_STEPS: readonly StepDef[] = [
+export const WIZARD_STEPS: readonly StepDef<StepKey | 'start'>[] = [
   {
     id: 'start',
     title: 'Start',
@@ -378,4 +382,46 @@ export const RULE_NAME_FALLBACK = 'a rule from the law';
 export const LAW_GLOSS: Record<string, string> = {
   'tax.statewide_adjustment':
     "The State adjustment is all towns' property values on the tax lists, divided by what the same property is worth at market value.",
+};
+
+/**
+ * `/model/`'s `PICKED_BY_ROW` (above), as the `pickedBy` map of `MODEL_MAPS`.
+ * Another page passes its own map through its `FormulaMaps`.
+ */
+export const PICKED_BY: Record<string, string> = { ...PICKED_BY_ROW };
+
+/**
+ * A page's own boxes and names for the formula view (`formula.ts`,
+ * `math-view.ts`). The engine's tags are the same on every page; what a tag
+ * leads to (a box id, a plain name) is the page's.
+ */
+export interface FormulaMaps {
+  /** The form box behind each input slot. */
+  boxForSlot: Record<string, string>;
+  /** Boxes for tagged inputs with no slot, by tag key. */
+  boxForKey: Record<string, string>;
+  /** Short chip and row names, by tag key. */
+  shortName: Record<string, string>;
+  /** Plain names for the boxes, for lines like "Education spending is blank" and chip titles. */
+  boxLabel: Record<string, string>;
+  /** A name by tag key, asked before `shortName` (for keys made per district, like `spend.member.<slug>`). */
+  nameOfKey?: (key: string) => string | undefined;
+  /**
+   * A plural noun by row key. A sum row with such a key and three or more terms
+   * folds its terms under "sum of N <noun>" (`FormulaRow.foldNoun`).
+   */
+  foldNoun?: Record<string, string>;
+  /** When true, a term from an input carries the node's own `source` text. Off on `/model/`. */
+  withInputSource?: boolean;
+  /** The box that picks a law number, by the key of the row it sits in (see `PICKED_BY`). */
+  pickedBy?: Record<string, string>;
+}
+
+/** `/model/`'s maps: the tables above, as they are. */
+export const MODEL_MAPS: FormulaMaps = {
+  boxForSlot: BOX_FOR_SLOT,
+  boxForKey: BOX_FOR_KEY,
+  shortName: SHORT_NAME,
+  boxLabel: BOX_LABEL,
+  pickedBy: PICKED_BY,
 };

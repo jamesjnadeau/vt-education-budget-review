@@ -132,7 +132,8 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
   function select(id: string): void {
     const step = set.stepOfBox.get(id);
     if (step === undefined || step === 'start' || step === 'compare' || selection?.box === id) return;
-    selection = { step, box: id };
+    // A `/model/` step set holds only engine steps; 'start' and 'compare' are turned away just above.
+    selection = { step: step as StepKey, box: id };
     showAll = false;
     drawMath();
   }

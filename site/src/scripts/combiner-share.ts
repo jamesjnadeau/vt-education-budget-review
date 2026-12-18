@@ -15,6 +15,8 @@
  * and writes a decoded one back.
  */
 
+import { openingStep } from './wizard/state.ts';
+
 /** Everything a combiner link can carry. Every value but the year is the form's raw text. */
 export interface CombinerShareState {
   year: number;
@@ -38,6 +40,13 @@ export interface CombinerShareState {
    */
   povertyEstimate: boolean;
   elEstimate: boolean;
+  /**
+   * The new formula step's three boxes (statewide rate, yield, FY2025 spending). Optional: a link
+   * from before them decodes exactly as it always did, without these keys, and they read as blank.
+   */
+  frate?: string;
+  fyield?: string;
+  fy2025?: string;
 }
 
 /** The shape the brief names, plus the optional pooled inputs. */
@@ -52,9 +61,12 @@ export interface DecodedCombiner {
   ignoredYear: string | null;
 }
 
+/** The new formula step's boxes: optional in the state, so an old link decodes without them. */
+type CompareField = 'frate' | 'fyield' | 'fy2025';
+
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate'
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -76,8 +88,20 @@ const TEXT_FIELDS: readonly { key: TextField; param: string }[] = [
   { key: 'avg', param: 'avg' },
 ];
 
+/** The new formula step's boxes, after the estimate flags in the URL. Each key is its own param. */
+const COMPARE_FIELDS: readonly CompareField[] = ['frate', 'fyield', 'fy2025'];
+
 const YEAR_PARAM = 'y';
 const DISTRICTS_PARAM = 'd';
+
+/** Every param a combiner link can carry, in URL order. Any other param is not the combiner's. */
+const COMBINER_PARAMS: readonly string[] = [
+  YEAR_PARAM,
+  DISTRICTS_PARAM,
+  ...TEXT_FIELDS.map((f) => f.param),
+  ...ESTIMATE_PARAMS.map((e) => e.param),
+  ...COMPARE_FIELDS,
+];
 
 /** The years the combiner can run. FY2026 is the only year with per-town CLA in the build. */
 export const SUPPORTED_YEARS: ReadonlySet<number> = new Set([2026]);
@@ -96,6 +120,10 @@ export function encodeCombiner(s: CombinerShareInput): string {
   }
   for (const { key, param } of ESTIMATE_PARAMS) {
     if (s[key] === true) params.set(param, '1');
+  }
+  for (const key of COMPARE_FIELDS) {
+    const value = (s[key] ?? '').trim();
+    if (value !== '') params.set(key, value);
   }
   return params.toString();
 }
@@ -148,6 +176,11 @@ export function decodeCombiner(
   };
   for (const { key, param } of TEXT_FIELDS) {
     const value = (params.get(param) ?? '').trim();
+    if (value !== '') state[key] = value;
+  }
+  // Set only when the link fills them: a link without them decodes to the same state as before.
+  for (const key of COMPARE_FIELDS) {
+    const value = (params.get(key) ?? '').trim();
     if (value !== '') state[key] = value;
   }
   return { state, unknown, ignoredYear };
@@ -254,4 +287,29 @@ export function unknownDistrictNote(unknown: readonly string[]): LinkNote | null
 export function shareCombinerUrl(base: string, s: CombinerShareInput): string {
   const query = encodeCombiner(s);
   return query === '' ? base : `${base}?${query}`;
+}
+
+/**
+ * The combiner's own params that a query string fills (a non-blank value), in link order: what
+ * `openingStep` counts as the fields a link carries. A tracking param (`utm_source`) or a blank
+ * one (`d=`) is not counted, so such a link opens at Start.
+ */
+export function combinerLinkFields(search: string): string[] {
+  const params = new URLSearchParams(search);
+  return COMBINER_PARAMS.filter((param) => (params.get(param) ?? '').trim() !== '');
+}
+
+/**
+ * The 0-based step a combiner link opens at, before the two-district check (`clampOpeningStep`):
+ * `openingStep` with the combiner's params. The year (`y`) alone opens at Start; only the new
+ * formula step's boxes open at that step; any other field opens at Result; `#step-N` wins.
+ */
+export function combinerOpeningStep(search: string, hash: string, stepIds: readonly string[]): number {
+  return openingStep(search, hash, stepIds, {
+    fieldsOf: combinerLinkFields,
+    modeField: YEAR_PARAM,
+    resultId: 'result',
+    compareId: 'compare',
+    compareBoxes: COMPARE_FIELDS,
+  });
 }

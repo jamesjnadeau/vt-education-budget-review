@@ -1,0 +1,310 @@
+/**
+ * The first three wizard steps' pure view logic (Start, Your districts, Check
+ * your group): which study groups can run and in what order, the supervisory
+ * unions and districts the pickers list, and the summary of a picked group.
+ * No DOM. Readiness, names, reasons and student counts come from
+ * combiner-view.ts; nothing here recomputes them.
+ */
+
+import { admScale, blockedReason, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
+import type { CombinerData, LeftOutDistrict } from './combiner-view.ts';
+
+/** A study group can run when two or more of its districts can be combined. */
+const MIN_READY = 2;
+
+/** How many member names a group row spells out before "and N more". */
+const NAMES_SHOWN = 3;
+
+const NO_SU = 'Not in a supervisory union';
+
+export interface GroupRow {
+  number: number;
+  name: string;
+  total: number;
+  ready: number;
+  canRun: boolean;
+  /** The first three member names, then " and N more". */
+  names: string;
+  memberSlugs: string[];
+}
+
+export interface SuRow {
+  slug: string;
+  name: string;
+  districts: string[];
+  total: number;
+  ready: number;
+}
+
+export interface DistrictRow {
+  slug: string;
+  name: string;
+  suName: string;
+  towns: number;
+  ready: boolean;
+  /** Why it cannot be combined; null when it can. */
+  reason: string | null;
+}
+
+export interface CheckSummary {
+  ready: string[];
+  leftOut: LeftOutDistrict[];
+  /** Distinct towns of the ready districts. */
+  towns: number;
+  /** Each ready district's published student count, for the page's year. */
+  students: { slug: string; name: string; count: number | null }[];
+  pooledStudents: number | null;
+}
+
+/** The districts that can be combined come first (member order), then the rest, so the card names districts a visitor can use. */
+function namesLine(members: readonly string[], data: CombinerData): string {
+  const usable = new Set(readyPicks(members, data));
+  const slugs = [...members.filter((s) => usable.has(s)), ...members.filter((s) => !usable.has(s))];
+  const shown = slugs.slice(0, NAMES_SHOWN).map((s) => nameOf(s, data)).join(', ');
+  const more = slugs.length - NAMES_SHOWN;
+  return more > 0 ? `${shown} and ${more} more` : shown;
+}
+
+/**
+ * The study groups, in the order the Start step lists them: groups that can run
+ * first, then by the share of members that are ready (high to low), then by the
+ * State's number. Shares are compared by cross-multiplying, so ties are exact.
+ */
+export function groupRows(data: CombinerData): GroupRow[] {
+  const rows = data.groupings.map((g): GroupRow => {
+    const ready = readyPicks(g.members, data).length;
+    return {
+      number: g.number,
+      name: g.name,
+      total: g.members.length,
+      ready,
+      canRun: ready >= MIN_READY,
+      names: namesLine(g.members, data),
+      memberSlugs: [...g.members],
+    };
+  });
+  return rows.sort(
+    (a, b) =>
+      Number(b.canRun) - Number(a.canRun) ||
+      b.ready * a.total - a.ready * b.total ||
+      a.number - b.number,
+  );
+}
+
+/** Why a study group can't run, in one sentence; null when it can. */
+export function cantRunText(row: GroupRow): string | null {
+  if (row.canRun) return null;
+  const has = row.ready === 0 ? 'none' : row.ready === 1 ? 'one' : String(row.ready);
+  return `Needs two or more districts that can be combined. This group has ${has}.`;
+}
+
+/**
+ * Why "Use these" can't start from a supervisory union, in one sentence: only when none of its
+ * districts can be combined. One is a fine start (step 2 asks for a second); null otherwise.
+ */
+export function suCantRunText(row: SuRow): string | null {
+  return row.ready > 0 ? null : 'None of these districts can be combined yet.';
+}
+
+/**
+ * What a Start card resets. "I'll pick them myself" starts with no picks and an empty district
+ * search, so an earlier search does not leave step 2's list filtered. The study-group and union
+ * cards reset nothing: their "Use" buttons set the picks (and clear the search) when pressed.
+ */
+export function startReset(choice: string | undefined): { picks: string[]; search: string } | null {
+  return choice === 'own' ? { picks: [], search: '' } : null;
+}
+
+function matches(query: string, ...texts: string[]): boolean {
+  const q = query.trim().toLowerCase();
+  return q === '' || texts.some((t) => t.toLowerCase().includes(q));
+}
+
+/** The supervisory unions whose name contains the query, by name. */
+export function suRows(data: CombinerData, query: string): SuRow[] {
+  return Object.entries(data.sus)
+    .filter(([, su]) => matches(query, su.label))
+    .map(([slug, su]) => ({
+      slug,
+      name: su.label,
+      districts: [...su.districts],
+      total: su.districts.length,
+      ready: readyPicks(su.districts, data).length,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/**
+ * The districts the picker lists, by name. The query matches a district's name
+ * or its supervisory union's. Districts that cannot be combined appear only
+ * when `showBlocked` is on, each with its reason.
+ */
+export function districtRows(data: CombinerData, opts: { query: string; showBlocked: boolean }): DistrictRow[] {
+  return Object.entries(data.districts)
+    .map(([slug, d]): DistrictRow & { search: string } => {
+      const su = d.su ? data.sus[d.su]?.label : undefined;
+      const name = nameOf(slug, data);
+      return {
+        slug,
+        name,
+        suName: su ?? NO_SU,
+        towns: d.towns.length,
+        ready: d.blockers.length === 0,
+        reason: d.blockers.length === 0 ? null : blockedReason(d),
+        search: `${name} ${su ?? ''}`,
+      };
+    })
+    .filter((r) => (r.ready || opts.showBlocked) && matches(opts.query, r.search))
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(({ search: _search, ...row }) => row);
+}
+
+/** What the Check step shows for the picks: who runs, who is left out and why, towns, student counts. */
+export function checkSummary(pickedSlugs: string[], data: CombinerData): CheckSummary {
+  // A repeated slug counts once (first occurrence wins), so it cannot double the pool or the towns.
+  const picked = [...new Set(pickedSlugs)];
+  const ready = readyPicks(picked, data);
+  const towns = new Set(ready.flatMap((slug) => data.districts[slug]?.towns ?? []));
+  return {
+    ready,
+    leftOut: leftOutOf(picked, data),
+    towns: towns.size,
+    students: ready.map((slug) => ({
+      slug,
+      name: nameOf(slug, data),
+      count: admScale([slug], data)?.students ?? null,
+    })),
+    pooledStudents: admScale(ready, data)?.students ?? null,
+  };
+}
+
+// --- Steps 1 to 3: the island's decisions and words -------------------------
+
+/** How many rows a search list draws before "N more: keep typing", so a 131-row list stays light on a phone. */
+export const LIST_LIMIT = 50;
+
+/** The Check step's fold under the left-out list (the spec's words). */
+export const MEANING_TEXT =
+  'The tool counts students by grade group. For these districts the State left some of the counts out. ' +
+  'We do not guess them. When the State publishes them, these districts can join.';
+
+const NEED_TWO = 'Pick at least two districts that can be combined.';
+
+/** "1 district" / "3 districts". */
+function count(n: number, singular: string, plural = `${singular}s`): string {
+  return `${n} ${n === 1 ? singular : plural}`;
+}
+
+/** Step 2's Next gate: true once the picks hold two or more districts that can be combined. */
+export function canLeaveDistricts(picked: readonly string[], data: CombinerData): boolean {
+  return readyPicks([...new Set(picked)], data).length >= MIN_READY;
+}
+
+/**
+ * The step a link opens at, after the two-district check: a link that would open past step 2
+ * (0-based index above 1) while fewer than two picks can be combined opens at step 2 instead,
+ * where the visitor can add them. Start and step 2 stay as they are.
+ */
+export function clampOpeningStep(index: number, picked: readonly string[], data: CombinerData): number {
+  return index > 1 && !canLeaveDistricts(picked, data) ? 1 : index;
+}
+
+/** The line beside Next: the gate's reason after a move it stopped, and nothing otherwise. */
+export function nextNote(blocked: boolean): string {
+  return blocked ? NEED_TWO : '';
+}
+
+/**
+ * Add / Take out: a picked district comes out (even one that can't be combined, which a group or a
+ * link can carry in); an unpicked one goes on the end only if it can be combined. Returns a new list.
+ */
+export function togglePick(picked: readonly string[], slug: string, data: CombinerData): string[] {
+  if (picked.includes(slug)) return picked.filter((s) => s !== slug);
+  return readyPicks([slug], data).length > 0 ? [...picked, slug] : [...picked];
+}
+
+/** The rows a list draws, and how many it leaves for the visitor to reach by typing. */
+export function firstRows<T>(rows: readonly T[], limit = LIST_LIMIT): { shown: T[]; more: number } {
+  return { shown: rows.slice(0, limit), more: Math.max(0, rows.length - limit) };
+}
+
+/** The line under a capped list; null when nothing is left out. */
+export function moreText(more: number): string | null {
+  return more > 0 ? `${more} more: keep typing to narrow the list.` : null;
+}
+
+/** The live line above a search list: "53 districts match." */
+export function matchText(n: number, noun: 'district' | 'supervisory union'): string {
+  if (n === 0) return `No ${noun}s match.`;
+  return `${count(n, noun)} ${n === 1 ? 'matches' : 'match'}.`;
+}
+
+/** A group or union row's count: "3 of 8 can run". */
+export function readyCountText(row: { ready: number; total: number }): string {
+  return `${row.ready} of ${row.total} can run`;
+}
+
+/** The meter's spoken name, so the meter never says anything by colour alone. */
+export function meterLabel(row: { ready: number; total: number }): string {
+  return `${row.ready} of ${count(row.total, 'district')} can be combined`;
+}
+
+/** A district row's small print: "Able Supervisory Union, 2 towns", then why it can't be combined, if so. */
+export function districtNotes(row: Pick<DistrictRow, 'suName' | 'towns' | 'reason'>): string[] {
+  const where = `${row.suName}, ${count(row.towns, 'town')}`;
+  return row.reason === null ? [where] : [where, `Can’t be combined yet. ${row.reason}`];
+}
+
+/** The tray's live line: the group's size, and the ask for two while the group can't run. */
+export function trayNote(summary: CheckSummary): string {
+  const n = summary.ready.length;
+  if (n === 0) return `None yet. ${NEED_TWO}`;
+  const size = `Your group has ${count(n, 'district')} and ${count(summary.towns, 'town')}.`;
+  return n >= MIN_READY ? size : `${size} ${NEED_TWO}`;
+}
+
+/** Under the tray: the picks it does not list (they can't be combined); null when there are none. */
+export function trayLeftOutText(summary: CheckSummary): string | null {
+  const n = summary.leftOut.length;
+  return n > 0 ? `${n} of your picks can’t be combined yet. The next step says why.` : null;
+}
+
+/** The Check step's headline: "3 districts, 5 towns". */
+export function groupSizeText(summary: CheckSummary): string {
+  return `${count(summary.ready.length, 'district')}, ${count(summary.towns, 'town')}`;
+}
+
+/** One district's student count, rounded: "1,200 students". */
+export function studentsText(n: number | null): string {
+  if (n === null) return 'no student count on file';
+  const rounded = Math.round(n);
+  return `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'student' : 'students'}`;
+}
+
+/** "Pooled: 1,300 students"; null when no district that can be combined has a count. */
+export function pooledText(summary: CheckSummary): string | null {
+  return summary.pooledStudents === null ? null : `Pooled: ${studentsText(summary.pooledStudents)}`;
+}
+
+/** Which counts the Check step shows, with average daily membership glossed. */
+export function studentsNote(year: number): string {
+  return (
+    `Student counts are the State’s published average daily membership for FY${year} ` +
+    '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
+    'to the 30th day of the school year, with a part-time student counted as part of one.'
+  );
+}
+
+/** The heading over the left-out list. */
+export function leftOutHeading(n: number): string {
+  return `${count(n, 'district')} ${n === 1 ? 'is' : 'are'} left out:`;
+}
+
+/**
+ * Whether "What does that mean?" fits: its words are about student counts the State left out,
+ * so it shows only when some district is left out for its counts (blockedReason's two count
+ * reasons), not for a missing spending figure or a district the data does not know.
+ */
+export function countsLeftOut(leftOut: readonly LeftOutDistrict[]): boolean {
+  return leftOut.some((d) => d.reason.includes('student count'));
+}
