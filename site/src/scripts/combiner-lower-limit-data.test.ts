@@ -11,18 +11,17 @@ import { describe, expect, it } from 'vitest';
 
 import type { CombinerData, CombinerDistrict } from './combiner-view.ts';
 
-const NO_COUNT = 'No average daily membership';
-const NO_SPENDING = 'No published education spending.';
-const NO_TOWNS = 'No member towns';
+const WITHHELD_END = 'is withheld by the state.';
 
 /**
- * A district is usable on lower limits when it has blockers, none of them is a
- * no-count, no-spending or no-towns blocker, and in its two latest membership
- * years up to the fiscal year every withheld band has a limit above 0.
+ * A district is usable on lower limits when it has blockers, every one of them is a
+ * withheld-band sentence (so no no-count, no-spending, no-towns or "is not available"
+ * blocker), and in its two latest membership years up to the fiscal year every
+ * withheld band has a limit above 0.
  */
 function derivedUsable(d: CombinerDistrict, fiscalYear: number): boolean {
   if (d.blockers.length === 0) return false;
-  const hard = d.blockers.some((b) => b.startsWith(NO_COUNT) || b === NO_SPENDING || b.startsWith(NO_TOWNS));
+  const hard = d.blockers.some((b) => !b.endsWith(WITHHELD_END));
   if (hard) return false;
   const latest = (d.adm_years ?? [])
     .filter((y) => y.year <= fiscalYear)
