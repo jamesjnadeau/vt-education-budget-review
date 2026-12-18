@@ -15,6 +15,18 @@ export interface TrackerConfig {
   send: ReturnType<typeof trackWith>;
 }
 
+/** The step whose view completes the wizard on each page, and whether a computed rate is also needed. */
+export function completionFor(page: PageId): { step: string; needsRate: boolean } {
+  switch (page) {
+    case 'funding_taxes':
+      return { step: 'result', needsRate: true };
+    case 'foundation_best_guess':
+      return { step: 'compare', needsRate: false };
+    case 'combiner':
+      return { step: 'result', needsRate: false };
+  }
+}
+
 export interface WizardTracker {
   stepShown(index: number): void;
   rateComputed(): void;

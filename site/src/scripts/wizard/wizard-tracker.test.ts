@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { trackWith, type PageId } from '../../lib/track.ts';
 import { COMBINER_STEP_SET } from '../combiner-steps.ts';
 import { stepSetFor } from './page-steps.ts';
-import { createWizardTracker, type TrackerConfig } from './wizard-tracker.ts';
+import { completionFor, createWizardTracker, type TrackerConfig } from './wizard-tracker.ts';
 
 interface Sent {
   event: string;
@@ -342,5 +342,13 @@ describe('stepShown out of range', () => {
     expect(sent).toHaveLength(0);
     tracker.abandon();
     expect(sent).toHaveLength(0);
+  });
+});
+
+describe('completionFor', () => {
+  it('names the completing step and whether a rate is needed, per page', () => {
+    expect(completionFor('funding_taxes')).toEqual({ step: 'result', needsRate: true });
+    expect(completionFor('foundation_best_guess')).toEqual({ step: 'compare', needsRate: false });
+    expect(completionFor('combiner')).toEqual({ step: 'result', needsRate: false });
   });
 });

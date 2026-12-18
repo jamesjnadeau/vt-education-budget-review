@@ -754,7 +754,14 @@ export function initModelTool(
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
   aoeCounts: AoeCountsData | null = null,
-  hooks: { onResult?: (r: ModelResult) => void; onClear?: () => void } = {},
+  hooks: {
+    onResult?: (r: ModelResult) => void;
+    onClear?: () => void;
+    /** A box was filled by the page, not typed: a ticked suggestion or a prefill. Ids only, never values. */
+    onFieldSet?: (id: string, source: 'suggestion' | 'prefill') => void;
+    /** The visitor picked a district in the wizard's picker (never from a shared link). */
+    onDistrictPicked?: (entity: string) => void;
+  } = {},
   foundation: FoundationData = { set: null, series: null },
 ): ModelTool {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
@@ -1101,6 +1108,7 @@ export function initModelTool(
     const result = nextStatewideAverage(published, statewideField.value, lastStatewideAutofill);
     if (result !== null) {
       statewideField.value = result.field;
+      hooks.onFieldSet?.('statewide-avg', 'prefill');
       lastStatewideAutofill = result.autofilled;
     }
   };
@@ -1122,6 +1130,7 @@ export function initModelTool(
     );
     if (result !== null) {
       foundationRateField.value = result.field;
+      hooks.onFieldSet?.('foundation-rate', 'prefill');
       lastFoundationRateAutofill = result.autofilled;
     }
   };
@@ -1197,6 +1206,7 @@ export function initModelTool(
         { field: id, checked: check.checked, lower_limit: use?.lowerLimit === true },
         { page: wizardPage },
       );
+      hooks.onFieldSet?.(id, 'suggestion');
     });
     field.addEventListener('input', () => {
       estimates.delete(id);
@@ -1258,6 +1268,7 @@ export function initModelTool(
         if (action.reported) reportedSuggestions.add(id);
         if (action.tick) {
           field.value = String(action.value);
+          hooks.onFieldSet?.(id, 'prefill');
           // The State's own count is a reported figure, not an estimate.
           if (!action.reported) estimates.set(id, { how: action.note });
           const check = suggestionBox(id)?.querySelector('input');
@@ -1290,6 +1301,7 @@ export function initModelTool(
     if (!field || userEditedAdm.has('spending')) return;
     const fill = spendingFill(spending, history, fy);
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('spending', 'prefill');
     setSuggestion('spending', fill.use);
     if (note) note.textContent = fill.note;
     if (suggestionLine) {
@@ -1306,6 +1318,7 @@ export function initModelTool(
     if (!field || userEditedAdm.has('fy2025-spending')) return;
     const fill = fy2025SpendingFill(spendingByEntity[entity]?.['2025']);
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('fy2025-spending', 'prefill');
     if (note) note.textContent = fill.note;
   };
 
@@ -1322,6 +1335,7 @@ export function initModelTool(
         ?.parameters.some((p) => p.key === 'tax.transition.phase_out_share') ?? false;
     const fill = act84Fill(entry, transitionApplies, Number(mode));
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('act84-decrease', 'prefill');
     if (note) note.textContent = fill.note;
   };
 
@@ -1342,6 +1356,7 @@ export function initModelTool(
       if (userEditedAdm.has(id)) continue;
       const fill = bandFill(row?.[key]);
       field.value = fill.value;
+      if (fill.value !== '') hooks.onFieldSet?.(id, 'prefill');
       setSuggestion(id, fill.use);
       if (note) note.textContent = fill.note;
       if (rangeLine) {
@@ -1408,6 +1423,7 @@ export function initModelTool(
     loadEntity?.append(optgroup);
   }
   loadEntity?.addEventListener('change', () => {
+    if (loadEntity.value !== '') hooks.onDistrictPicked?.(loadEntity.value);
     if (!loadYear) return;
     loadYear.replaceChildren(new Option('— none —', ''));
     const years = new Set([

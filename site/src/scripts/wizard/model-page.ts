@@ -21,6 +21,9 @@ import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
 import { FULL_STEP_SET, pageIdOf, stepSetFor, type StepSet } from './page-steps.ts';
 import { initWizard, type Wizard } from './shell.ts';
 import { openingStep } from './state.ts';
+import { track } from '../../lib/track.ts';
+import { attachTrackerListeners } from './wizard-tracker-dom.ts';
+import { completionFor, createWizardTracker, type WizardTracker } from './wizard-tracker.ts';
 
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
@@ -41,6 +44,10 @@ export interface ModelWizard {
   onResult(result: ModelResult): void;
   /** The model island's `onClear` hook: empties and hides the compare card (no parameter file, or a mode change). */
   onClear(): void;
+  /** The model island's `onFieldSet` hook: tags a suggestion or prefill write. A no-op until `mount` has made the tracker. */
+  onFieldSet(id: string, source: 'suggestion' | 'prefill'): void;
+  /** The model island's `onDistrictPicked` hook: the visitor picked a district. A no-op until `mount`. */
+  onDistrictPicked(entity: string): void;
   /** Builds the wizard, at the step the page's link asks for, and wires the Start choices. */
   mount(tool: ModelTool): void;
 }
@@ -52,6 +59,10 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
   const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   let wizard: Wizard | null = null;
   let tool: ModelTool | null = null;
+  /** Made in `mount`; the island is built before `mount`, so its early prefills (page load) are not seen. */
+  let tracker: WizardTracker | null = null;
+  /** A billed rate has been computed (the island's first result lands before `mount`, so `mount` replays it). */
+  let rateReady = false;
   /** The parameter set of the last result, and whether it is an adjusted mode: which boxes apply. */
   let active: { set: ParameterSet; adjusted: boolean } | null = null;
   /** A box to focus once the slide to its step ends. */
@@ -161,6 +172,10 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
 
   function onResult(result: ModelResult): void {
     last = result;
+    if (result.billed.value !== null) {
+      rateReady = true;
+      tracker?.rateComputed();
+    }
     // Show the card before reading the boxes: a box inside a hidden card is never blank.
     if (card) card.hidden = result.compare === null;
     const mode = parseMode(modeSelect?.value);
@@ -295,12 +310,25 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
       showAll = false;
       drawMath();
     });
+    const page = pageIdOf(root.dataset.page);
+    const t = createWizardTracker({
+      page,
+      stepIds: set.ids,
+      stepOfBox: set.stepOfBox,
+      completion: completionFor(page),
+      send: track,
+    });
+    tracker = t;
+    attachTrackerListeners(root, t, window);
+    if (rateReady) t.rateComputed();
+    const start = openingStep(window.location.search, window.location.hash, set.ids);
     wizard = initWizard(root, {
       steps: set.steps,
       required: Object.fromEntries(set.steps.map((s) => [s.id, s.required])),
       isBlank,
-      start: openingStep(window.location.search, window.location.hash, set.ids),
+      start,
       onStep: (i) => {
+        t.stepShown(i);
         // A step opens showing every row; a box focused below (a pending "Go to step N") selects again.
         selection = null;
         showAll = false;
@@ -309,7 +337,14 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
         pendingFocus = null;
       },
     });
+    t.stepShown(start);
   }
 
-  return { onResult, onClear, mount };
+  return {
+    onResult,
+    onClear,
+    onFieldSet: (id, source) => tracker?.fieldChanged(id, source),
+    onDistrictPicked: (entity) => tracker?.districtSelected(entity, 'wizard'),
+    mount,
+  };
 }
