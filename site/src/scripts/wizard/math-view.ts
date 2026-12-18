@@ -16,7 +16,7 @@ import type { StepKey } from '@vt-budget/model';
 import { STATUS_CLASS, STATUS_LABEL } from '../model-tool.ts';
 import { blankBoxesLine, type FormulaRow, type Term } from './formula.ts';
 import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
-import { BOX_LABEL, LAW_GLOSS } from './steps.ts';
+import { BOX_LABEL, LAW_GLOSS, PICKED_BY_ROW } from './steps.ts';
 
 const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', carried: 'c carry', local: 'c', data: 'c data' };
 
@@ -24,14 +24,6 @@ const KIND_CLASS: Record<Term['kind'], string> = { input: 'c in', law: 'c law', 
 export function chipClass(term: Term): string {
   return KIND_CLASS[term.kind] + (term.value === null ? ' na' : '');
 }
-
-/**
- * A law number that a box picks, by the row it sits in. The density box feeds
- * no node of its own (the engine reads the band straight from it), so without
- * this a filled density box would light no chip at all. The sparsity weight
- * from the law is the number it picks, so that chip stands for the box.
- */
-const PICKED_BY: Record<string, string> = { 'sparse.weight': 'density' };
 
 const HINT_TEXT: Partial<Record<NonNullable<FormulaRow['hint']>, string>> = {
   clamped_at_0: 'This is never below 0. If spending is under the line, nothing is added.',
@@ -55,7 +47,7 @@ function inWords(parts: readonly string[]): string {
 }
 
 function termMarkup(term: Term, row: FormulaRow, lit: string | null, set: StepSet): string {
-  const box = term.kind === 'input' ? term.box : term.kind === 'law' ? (PICKED_BY[row.key] ?? null) : null;
+  const box = term.kind === 'input' ? term.box : term.kind === 'law' ? (PICKED_BY_ROW[row.key] ?? null) : null;
   const cls = chipClass(term) + (box !== null && box === lit ? ' lit' : '');
   let small = esc(term.name);
   let title: string | null = null;
