@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll } from 'vitest';
 import { cfBeaconToken, CF_BEACON_TOKEN, posthogConfig } from './analytics.ts';
 
 describe('posthogConfig', () => {
@@ -87,14 +87,88 @@ describe('posthog.astro URL scrubbing', () => {
     expect(listed).toEqual(expect.arrayContaining(required));
   });
 
-  it('runs the scrub from before_send', () => {
-    expect(astro).toMatch(/before_send:\s*function \(event\)\s*\{[^}]*scrubProperties/);
+  // Run the real inline code (stripUrl ... posthog.init) against a stub posthog
+  // and take the before_send it registers, so the production wiring is tested.
+  // Extraction is in beforeAll so a reformat fails only this describe.
+  let scrub: (e: any) => any;
+  beforeAll(() => {
+    const start = astro.indexOf('var stripUrl');
+    const init = astro.indexOf('posthog.init(');
+    const close = astro.indexOf('</script>', init);
+    if (start < 0 || init < start || close < init) {
+      throw new Error('posthog.astro inline script markers moved: update this test');
+    }
+    let captured: any;
+    const stub = { init: (_key: string, cfg: any) => { captured = cfg; } };
+    new Function('posthog', 'config', astro.slice(start, close))(stub, { apiKey: 'k' });
+    if (typeof captured?.before_send !== 'function') throw new Error('before_send not registered');
+    scrub = captured.before_send;
   });
 
-  // Run the real inline code (stripUrl, urlProps, scrubProperties) in isolation.
-  const start = astro.indexOf('var stripUrl');
-  const end = astro.indexOf('posthog.init(');
-  const scrub = new Function(`${astro.slice(start, end)}\nreturn scrubProperties;`)() as (e: any) => any;
+  it('before_send returns the event: with properties, without, and exception events', () => {
+    const withProps = { event: '$pageview', properties: { $current_url: 'https://x.test/a?i=1' } };
+    expect(scrub(withProps)).toBe(withProps);
+    const bare = { event: 'e' };
+    expect(scrub(bare)).toBe(bare);
+    const exc = { event: '$exception', properties: { $exception_list: [{ type: 'Error', value: 'v' }] } };
+    expect(scrub(exc)).toBe(exc);
+  });
+
+  it('scrubs exception frames and replaces message text with the error type', () => {
+    const out = scrub({
+      event: '$exception',
+      properties: {
+        $exception_message: 'Cannot convert 12345 to a BigInt',
+        $exception_type: 'SyntaxError',
+        $exception_list: [
+          {
+            type: 'SyntaxError',
+            value: 'Cannot convert 12345 to a BigInt',
+            mechanism: { handled: false },
+            stacktrace: {
+              type: 'raw',
+              frames: [
+                { filename: 'https://x.org/model/?students=1234#step-3', abs_path: 'https://x.org/model/?students=1234', function: 'f', lineno: 3, colno: 9 },
+                { filename: '/_astro/app.js', function: '?', lineno: 1 },
+              ],
+            },
+          },
+          { type: 'TypeError', value: 'bad 99', stacktrace: { frames: [] } },
+          { value: 'no type 7' },
+        ],
+      },
+    });
+    const p = out.properties;
+    expect(p.$exception_message).toBe('SyntaxError');
+    expect(p.$exception_list.map((e: any) => e.value)).toEqual(['SyntaxError', 'TypeError', 'Error']);
+    expect(p.$exception_list[0].stacktrace.frames).toEqual([
+      { filename: 'https://x.org/model/', abs_path: 'https://x.org/model/', function: 'f', lineno: 3, colno: 9 },
+      { filename: '/_astro/app.js', function: '?', lineno: 1 },
+    ]);
+    expect(p.$exception_list[0].mechanism).toEqual({ handled: false });
+    expect(p.$exception_type).toBe('SyntaxError');
+  });
+
+  it('uses "Error" when an exception event has a message but no list', () => {
+    expect(scrub({ event: '$exception', properties: { $exception_message: 'x 1' } }).properties.$exception_message).toBe('Error');
+  });
+
+  it('leaves non-exception events untouched', () => {
+    const e = { event: 'custom', properties: { note: 'a?b#c', value: 'Cannot convert 12345 to a BigInt', n: 3 } };
+    const copy = JSON.parse(JSON.stringify(e));
+    expect(scrub(e)).toEqual(copy);
+  });
+
+  it('strips every listed key with a query and fragment, top level and in $set_once', () => {
+    for (const key of required) {
+      const out = scrub({
+        event: '$pageview',
+        properties: { [key]: 'https://x.test/p?a=1#b', $set_once: { [key]: 'https://x.test/p?a=1#b' } },
+      });
+      expect([key, out.properties[key]]).toEqual([key, 'https://x.test/p']);
+      expect([key, out.properties.$set_once[key]]).toEqual([key, 'https://x.test/p']);
+    }
+  });
 
   it('strips query and fragment from top-level URL properties, keeps pathname-only', () => {
     const out = scrub({
