@@ -53,11 +53,13 @@ const modelingNav = [
   ['/model/', 'Funding & Taxes'],
   ['/model/foundation/', 'Foundation Formula Best Guess'],
   ['/combiner/', 'Combine districts'],
-  ['/su/', 'Supervisory unions'],
-  ['/groupings/', 'Act 170 groupings'],
   ['/small-sparse/', 'Small & sparse schools'],
   ['/ltwadm-error/', 'The FY2026 count mistake'],
+];
+const dataNav = [
   ['/methodology/', 'How it works'],
+  ['/su/', 'Supervisory unions'],
+  ['/groupings/', 'Act 170 groupings'],
   ['/admin/coverage/', 'What we have'],
   ['/changelog/', 'What changed'],
 ];
@@ -120,6 +122,12 @@ const modelingNav = [
               {modelingNav.map(([href, label]) => <a href={`${base}${href}`}>{label}</a>)}
             </div>
           </details>
+          <details class="nav-group">
+            <summary>Data</summary>
+            <div class="nav-group-menu">
+              {dataNav.map(([href, label]) => <a href={`${base}${href}`}>{label}</a>)}
+            </div>
+          </details>
           <a href={`${base}/explanations/`}>Explanations</a>
           <a href={`${base}/faq/`}>FAQ</a>
           <a href={`${base}/who-made-this/`}>Who made this</a>
@@ -155,7 +163,7 @@ const modelingNav = [
           <div class="footer-col">
             <h2>The model</h2>
             <ul>
-              {modelingNav.map(([href, label]) => (
+              {[...modelingNav, ...dataNav].map(([href, label]) => (
                 <li><a href={`${base}${href}`}>{label}</a></li>
               ))}
             </ul>
