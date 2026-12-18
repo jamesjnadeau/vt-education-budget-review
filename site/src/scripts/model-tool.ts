@@ -72,6 +72,7 @@ import {
   type Suggestion,
 } from './adm-prefill.ts';
 import type { CombinerData } from './combiner-view.ts';
+import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
   districtInputEstimates,
@@ -771,19 +772,9 @@ export function initModelTool(
 
   if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
 
-  type PostHogProperties = Record<string, string | number | boolean>;
   // Which wizard page sent the event (`/model/` and `/model/foundation/` send the same events);
   // left off on a page without a wizard page id.
   const wizardPage = document.querySelector<HTMLElement>('[data-wizard]')?.dataset.page;
-  // posthog is absent when analytics is not enabled for this build (or the
-  // script is blocked), so every call goes through this null-safe wrapper.
-  const capture = (event: string, properties?: PostHogProperties): void => {
-    (
-      window as Window & {
-        posthog?: { capture: (event: string, properties?: PostHogProperties) => void };
-      }
-    ).posthog?.capture(event, wizardPage ? { ...properties, page: wizardPage } : properties);
-  };
 
   renderAssumptions(assumptions);
 
@@ -1048,13 +1039,13 @@ export function initModelTool(
 
     if (!resultViewedSent && rate.billedRate.value !== null) {
       resultViewedSent = true;
-      const properties: PostHogProperties = {
+      const properties: EventMap['model_result_viewed'] = {
         source: useExample ? 'example' : scenarioSource,
         has_estimates: estimates.size > 0,
       };
       if (!useExample) properties.fiscal_year = selectedYear;
       if (adjusted) properties.adjusted = true;
-      capture('model_result_viewed', properties);
+      track('model_result_viewed', properties, { page: wizardPage });
     }
 
     // The compare card: the foundation formula on the page's own nodes and the card's three boxes.
@@ -1201,11 +1192,11 @@ export function initModelTool(
       }
       recompute();
       // The field id names a form box (e.g. "spending"), never its value.
-      capture('estimate_suggestion_toggled', {
-        field: id,
-        checked: check.checked,
-        lower_limit: use?.lowerLimit === true,
-      });
+      track(
+        'estimate_suggestion_toggled',
+        { field: id, checked: check.checked, lower_limit: use?.lowerLimit === true },
+        { page: wizardPage },
+      );
     });
     field.addEventListener('input', () => {
       estimates.delete(id);
@@ -1400,7 +1391,11 @@ export function initModelTool(
     };
     scenarioSource = 'prefill';
     recompute();
-    capture('district_prefill_applied', { fiscal_year: Number(plan.mode), adjusted: nextMode.endsWith('-adjusted') });
+    track(
+      'district_prefill_applied',
+      { fiscal_year: Number(plan.mode), adjusted: nextMode.endsWith('-adjusted') },
+      { page: wizardPage },
+    );
   };
 
   // Populate the entity options, grouped by kind, and the year options for
@@ -1461,11 +1456,13 @@ export function initModelTool(
     if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
     recompute();
     const mode = parseMode(modeSelect.value);
-    const properties: PostHogProperties =
-      mode.kind === 'example'
-        ? { mode: 'example' }
-        : { mode: 'live', fiscal_year: mode.year, adjusted: mode.adjusted };
-    capture('parameter_mode_selected', properties);
+    if (mode.kind === 'example') track('parameter_mode_selected', { mode: 'example' }, { page: wizardPage });
+    else
+      track(
+        'parameter_mode_selected',
+        { mode: 'live', fiscal_year: mode.year, adjusted: mode.adjusted },
+        { page: wizardPage },
+      );
   });
 
   // Build a link that reproduces the current form and copy it to the clipboard.
@@ -1483,16 +1480,16 @@ export function initModelTool(
       clipboard.writeText(url).then(
         () => {
           if (shareStatus) shareStatus.textContent = 'Link copied to clipboard';
-          capture('scenario_link_shared', { delivery: 'clipboard' });
+          track('scenario_link_shared', { delivery: 'clipboard' }, { page: wizardPage });
         },
         () => {
           if (shareStatus) shareStatus.textContent = url;
-          capture('scenario_link_shared', { delivery: 'manual' });
+          track('scenario_link_shared', { delivery: 'manual' }, { page: wizardPage });
         },
       );
     } else if (shareStatus) {
       shareStatus.textContent = url;
-      capture('scenario_link_shared', { delivery: 'manual' });
+      track('scenario_link_shared', { delivery: 'manual' }, { page: wizardPage });
     }
   });
 
@@ -1505,10 +1502,14 @@ export function initModelTool(
   applyScenario(sharedScenario);
   if (Object.keys(sharedScenario).length > 0) {
     scenarioSource = 'shared_link';
-    capture('shared_link_opened', {
-      field_count: Object.keys(sharedScenario).length,
-      estimate_count: decodeEstimated(window.location.search).size,
-    });
+    track(
+      'shared_link_opened',
+      {
+        field_count: Object.keys(sharedScenario).length,
+        estimate_count: decodeEstimated(window.location.search).size,
+      },
+      { page: wizardPage },
+    );
   }
   // A field the link marks as an estimate stays one. The link does not say how
   // the value was worked out, only that it was a suggestion.

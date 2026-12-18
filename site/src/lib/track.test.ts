@@ -52,6 +52,14 @@ describe('track', () => {
     expect(capture.mock.calls[3]).toHaveLength(2);
   });
 
+  it('adds no page property when page is an empty string', () => {
+    const capture = vi.fn();
+    g.window = { posthog: { capture } };
+    track('wizard_abandoned', { last_step: 's' }, { page: '' });
+    expect(capture).toHaveBeenCalledWith('wizard_abandoned', { last_step: 's' });
+    expect(capture.mock.calls[0]![1]).not.toHaveProperty('page');
+  });
+
   it('does not mutate the properties object passed in', () => {
     const capture = vi.fn();
     g.window = { posthog: { capture } };
@@ -75,6 +83,14 @@ describe('trackWith', () => {
     const props = { entity: 'x', source: 'wizard' as const };
     trackWith(sink)('district_selected', props);
     expect(sink).toHaveBeenCalledWith('district_selected', { entity: 'x', source: 'wizard' }, false);
+  });
+
+  it('does not mutate the properties it is given', () => {
+    const sink = vi.fn();
+    const props = { entity: 'x', source: 'combiner' as const };
+    trackWith(sink)('district_selected', props, { page: 'combiner' });
+    expect(props).toEqual({ entity: 'x', source: 'combiner' });
+    expect(sink.mock.calls[0]![1]).not.toBe(props);
   });
 
   it('does not need window', () => {

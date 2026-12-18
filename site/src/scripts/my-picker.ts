@@ -4,10 +4,10 @@
  * landing with a remembered town and no change flag, go straight to that town
  * (the returning-visitor redirect) — which sends nothing.
  *
- * posthog is absent in dev and previews; the optional chain on capture() is
- * what keeps this safe there.
+ * posthog is absent in dev and previews; track() does nothing there.
  */
 import { buildTownSelected } from '../lib/journey-event.ts';
+import { track } from '../lib/track.ts';
 import { DEFAULT_YEAR, myHref } from '../lib/years.ts';
 import { readTownCookie, serializeTownCookie, shouldRedirect } from '../lib/journey-cookie.ts';
 
@@ -48,7 +48,7 @@ export function initPicker(options: PickerOptions): void {
 
     document.cookie = serializeTownCookie(slug, secure);
     const captured = buildTownSelected(slug);
-    window.posthog?.capture(captured.event, captured.properties);
+    track('town_selected', captured.properties);
     window.location.assign(`${base}${myHref(DEFAULT_YEAR, 'town', slug)}`);
   });
 }

@@ -151,9 +151,9 @@ import {
   toParameterSet,
   type RawParameterSet,
 } from './model-tool.ts';
+import { track } from '../lib/track.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
-import { withWizardPage, type EventProperties } from './wizard/event-page.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
@@ -567,14 +567,6 @@ export function initCombinerTool(
     update();
   });
 
-  // posthog is absent when analytics is not enabled for this build. Every event carries the
-  // wizard's page id (`combiner`), as the /model/ pages' events carry theirs.
-  const capture = (event: string, properties: EventProperties): void => {
-    (
-      window as Window & { posthog?: { capture: (e: string, p?: EventProperties) => void } }
-    ).posthog?.capture(event, withWizardPage(properties, root.dataset.page));
-  };
-
   // --- Estimates for lower-income students and English learners -----------
   // A box holds the page's estimate only while its checkbox is ticked: typing
   // unticks it, so a typed number is never labeled an estimate.
@@ -591,7 +583,7 @@ export function initCombinerTool(
     });
     check?.addEventListener('change', () => {
       // The field names a form box, never its value.
-      capture('estimate_suggestion_toggled', { field: `combiner-${g.key}`, checked: check.checked });
+      track('estimate_suggestion_toggled', { field: `combiner-${g.key}`, checked: check.checked }, { page: root.dataset.page });
     });
   }
   function renderSubgroupEstimates(): void {

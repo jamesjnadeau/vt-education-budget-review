@@ -12,12 +12,12 @@ export type PageId = 'funding_taxes' | 'foundation_best_guess' | 'combiner';
 export interface EventMap {
   // Existing events, properties exactly as sent today.
   model_result_viewed: {
-    source: string;
+    source: 'example' | 'blank' | 'prefill' | 'shared_link';
     has_estimates: boolean;
     fiscal_year?: number;
     adjusted?: boolean;
   };
-  parameter_mode_selected: { mode: 'example' | 'live'; fiscal_year?: number; adjusted?: boolean };
+  parameter_mode_selected: { mode: 'example' } | { mode: 'live'; fiscal_year: number; adjusted: boolean };
   scenario_link_shared: { delivery: 'clipboard' | 'manual' };
   shared_link_opened: { field_count: number; estimate_count: number };
   district_prefill_applied: { fiscal_year: number; adjusted: boolean };
@@ -40,20 +40,8 @@ export type Sink = (
 ) => void;
 
 export interface TrackOptions {
-  page?: PageId | string;
+  page?: string | undefined;
   beacon?: boolean;
-}
-
-declare global {
-  interface Window {
-    posthog?: {
-      capture: (
-        event: string,
-        properties?: Record<string, string | number | boolean>,
-        options?: { transport?: 'sendBeacon' | 'XHR' | 'fetch' },
-      ) => void;
-    };
-  }
 }
 
 type TrackFn = <K extends keyof EventMap>(name: K, props: EventMap[K], opts?: TrackOptions) => void;

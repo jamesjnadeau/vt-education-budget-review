@@ -26,6 +26,15 @@ declare global {
     __VT_AOE_COUNTS__?: AoeCountsData | null;
     // The BEA price series the foundation compare card restates dollars with (deflator.json).
     __VT_DEFLATOR__?: DeflatorRecord | null;
+    // PostHog's queueing stub or full client; absent in dev, previews and when the script is blocked.
+    // Only lib/track.ts calls it.
+    posthog?: {
+      capture: (
+        event: string,
+        properties?: Record<string, string | number | boolean>,
+        options?: { transport?: 'sendBeacon' | 'XHR' | 'fetch' },
+      ) => void;
+    };
   }
 }
 
