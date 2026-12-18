@@ -635,6 +635,8 @@ export function combineMembership(
   },
 ): MembershipResult {
   const years = new Map<number, AdmYear>();
+  // Per fiscal year and band: which parts carry an estimate, in part order.
+  const estimated = new Map<number, Map<Band, { entity: string; lowerLimit: boolean }[]>>();
   for (const part of parts) {
     for (const y of part.adm_years) {
       const acc = years.get(y.fiscal_year) ?? {
@@ -651,7 +653,23 @@ export function combineMembership(
         grades_6_through_8: addNullable(acc.grades_6_through_8, y.grades_6_through_8),
         grades_9_through_12: addNullable(acc.grades_9_through_12, y.grades_9_through_12),
       });
+      for (const { key } of BANDS) {
+        const est = y.estimates?.[key];
+        if (est === undefined) continue;
+        const bands = estimated.get(y.fiscal_year) ?? new Map<Band, { entity: string; lowerLimit: boolean }[]>();
+        const list = bands.get(key) ?? [];
+        list.push({ entity: part.entity, lowerLimit: typeof est !== 'string' && est.lowerLimit === true });
+        bands.set(key, list);
+        estimated.set(y.fiscal_year, bands);
+      }
     }
+  }
+  for (const [fiscalYear, bands] of estimated) {
+    const year = years.get(fiscalYear);
+    if (!year) continue;
+    const estimates: Partial<Record<Band, InputEstimate>> = {};
+    for (const [band, list] of bands) estimates[band] = pooledEstimate(list);
+    years.set(fiscalYear, { ...year, estimates });
   }
 
   const summed = (pick: (p: MembershipInput) => number | null): number | null =>
@@ -673,6 +691,23 @@ export function combineMembership(
       : {}),
     source: `combined from ${parts.map((p) => p.entity).join(', ')}`,
   });
+}
+
+/**
+ * The pooled label for one band and year: a lower limit when any part is one,
+ * and a `how` that names every estimated part. Parts that are lower limits and
+ * parts that are other estimates are named apart, so neither is mislabelled.
+ */
+function pooledEstimate(parts: readonly { entity: string; lowerLimit: boolean }[]): InputEstimate {
+  const phrase = (names: readonly string[], one: string, many: string): string =>
+    `${names.join(', ')} ${names.length === 1 ? one : many}`;
+  const limits = parts.filter((p) => p.lowerLimit).map((p) => p.entity);
+  const others = parts.filter((p) => !p.lowerLimit).map((p) => p.entity);
+  const clauses: string[] = [];
+  if (others.length > 0) clauses.push(phrase(others, 'is an estimate', 'are estimates'));
+  if (limits.length > 0) clauses.push(phrase(limits, 'is a lower limit', 'are lower limits'));
+  const how = `the sum of the members' counts; ${clauses.join('; ')}`;
+  return limits.length > 0 ? { how, lowerLimit: true } : { how };
 }
 
 /** Null is contagious: one district's missing count makes the combined count unknown. */
