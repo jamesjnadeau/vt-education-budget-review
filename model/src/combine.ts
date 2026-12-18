@@ -501,7 +501,7 @@ function lowerLimitAssumption(count: number): Assumption {
     value: count,
     unit: 'count',
     rationale:
-      `For ${count} counts, the State hid a town's student count. We used the total of the towns it did publish, ` +
+      `For ${count} count${count === 1 ? '' : 's'}, the State hid a town’s student count. We used the total of the towns it did publish, ` +
       'which is the least the real count could be. Nothing was added for the hidden part. ' +
       'The real counts are higher. More students means a lower rate, so the real rates are probably lower ' +
       'than these, or the same.',
@@ -760,9 +760,9 @@ function caveats(args: {
   if (args.lowerLimits.length > 0) {
     const districts = new Set(args.lowerLimits.map((l) => l.entity)).size;
     out.push(
-      "Some student counts are lower limits: the State hid a town's count, so we used the towns it did publish. " +
+      'Some student counts are lower limits: the State hid a town’s count, so we used the towns it did publish. ' +
         'The real counts are higher, so the pooled rates are probably lower than shown, or the same. ' +
-        `Lower limits used: ${args.lowerLimits.length}, in ${districts} districts.`,
+        `Lower limits used: ${args.lowerLimits.length}, in ${districts} district${districts === 1 ? '' : 's'}.`,
     );
   }
   return out;
