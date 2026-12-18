@@ -1,5 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { track, trackWith } from './track.ts';
+import { readFileSync } from 'node:fs';
+import { EVENT_NAMES, track, trackWith } from './track.ts';
+
+describe('docs/analytics.md', () => {
+  const doc = readFileSync(new URL('../../../docs/analytics.md', import.meta.url), 'utf8');
+
+  it('lists at least the events we know about', () => {
+    expect(EVENT_NAMES.length).toBeGreaterThanOrEqual(14);
+  });
+
+  it.each([...EVENT_NAMES])('names %s in backticks', (name) => {
+    expect(doc).toContain(`\`${name}\``);
+  });
+});
 
 const g = globalThis as { window?: unknown };
 

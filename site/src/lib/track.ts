@@ -33,6 +33,28 @@ export interface EventMap {
   survey_step_reached: Record<string, never>;
 }
 
+// Adding an EventMap key without listing it here fails typecheck (missing property),
+// and so does listing a name that is not in EventMap (excess property).
+const EVENT_NAME_SET: Record<keyof EventMap, true> = {
+  model_result_viewed: true,
+  parameter_mode_selected: true,
+  scenario_link_shared: true,
+  shared_link_opened: true,
+  district_prefill_applied: true,
+  estimate_suggestion_toggled: true,
+  town_selected: true,
+  wizard_step_viewed: true,
+  wizard_field_changed: true,
+  wizard_completed: true,
+  wizard_abandoned: true,
+  legal_words_opened: true,
+  district_selected: true,
+  survey_step_reached: true,
+};
+
+/** Every event name, for the doc-names test in track.test.ts. */
+export const EVENT_NAMES: readonly (keyof EventMap)[] = Object.keys(EVENT_NAME_SET) as (keyof EventMap)[];
+
 export type Sink = (
   event: string,
   properties: Record<string, string | number | boolean> | undefined,

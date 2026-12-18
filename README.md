@@ -217,8 +217,11 @@ main entry point does not import.
 The published site loads [Cloudflare Web Analytics](https://developers.cloudflare.com/web-analytics/),
 which is cookieless and collects no personal data. The "Find my town" feature sets one first-party
 cookie only when a visitor picks a town: it holds that town's name, so a returning visitor is taken
-straight back to it. Picking a town also sends one [PostHog](https://posthog.com/) event
-(`town_selected` with the town's slug) — no identity is attached to it. Neither the Cloudflare
+straight back to it. The site also sends [PostHog](https://posthog.com/) events: picking a town
+(`town_selected` with the town's slug), and wizard events (steps viewed, boxes changed, finished,
+left early, legal-words folds opened, districts picked). They name boxes by id, rows by row key
+and districts by slug. Nothing a visitor types is sent, and no identity is attached. The full
+list, funnels and survey setup are in [`docs/analytics.md`](docs/analytics.md). Neither the Cloudflare
 beacon nor the PostHog script loads outside the production Netlify deploy:
 `site/src/lib/analytics.ts` emits them solely when the build sets `PUBLIC_CF_ANALYTICS=1` /
 `PUBLIC_POSTHOG_ENABLED=1`, which are set exclusively in the production context of `netlify.toml`.
