@@ -150,8 +150,10 @@ mechanics.
   state_figure, result, compare.
 - Builder to confirm the combiner's strip rows carry `data-row` and `wizard-why`.
 
-## Open (owner)
+## Owner decisions after the builder check (approved 2026-12-18)
 
-- What `wizard_completed` means on `foundation_best_guess` (no `result` step).
-- Whether the survey has a free-text box.
-- Switching on "Discard client IP data" in PostHog (only you can).
+- `wizard_completed` on `foundation_best_guess` = the last step (`compare`) is first shown.
+- Survey: a rating plus an optional comment, with a "no personal details" line (my
+  recommendation, accepted).
+- "Discard client IP data" is switched on in PostHog (owner did it).
+- Design approved; next step is the implementation plan.
