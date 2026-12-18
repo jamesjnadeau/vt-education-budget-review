@@ -1,0 +1,86 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { track, trackWith } from './track.ts';
+
+const g = globalThis as { window?: unknown };
+
+afterEach(() => {
+  delete g.window;
+});
+
+describe('track', () => {
+  it('is a no-op and does not throw when window is undefined', () => {
+    delete g.window;
+    expect(() => track('wizard_completed', {})).not.toThrow();
+  });
+
+  it('is a no-op and does not throw when window.posthog is undefined', () => {
+    g.window = {};
+    expect(() => track('wizard_completed', {}, { page: 'combiner', beacon: true })).not.toThrow();
+  });
+
+  it('sends the properties unchanged when no page is given', () => {
+    const capture = vi.fn();
+    g.window = { posthog: { capture } };
+    track('wizard_abandoned', { last_step: 'spending' });
+    expect(capture).toHaveBeenCalledTimes(1);
+    expect(capture).toHaveBeenCalledWith('wizard_abandoned', { last_step: 'spending' });
+    expect(capture.mock.calls[0]).toHaveLength(2);
+    expect(capture.mock.calls[0]![1]).not.toHaveProperty('page');
+  });
+
+  it('merges page only when given', () => {
+    const capture = vi.fn();
+    g.window = { posthog: { capture } };
+    track('wizard_step_viewed', { step: 'a', index: 0 }, { page: 'funding_taxes' });
+    expect(capture).toHaveBeenCalledWith('wizard_step_viewed', {
+      step: 'a',
+      index: 0,
+      page: 'funding_taxes',
+    });
+  });
+
+  it('passes sendBeacon transport as the third argument only when beacon is true', () => {
+    const capture = vi.fn();
+    g.window = { posthog: { capture } };
+    track('wizard_abandoned', { last_step: 's' }, { beacon: true });
+    expect(capture.mock.calls[0]).toEqual(['wizard_abandoned', { last_step: 's' }, { transport: 'sendBeacon' }]);
+    track('wizard_abandoned', { last_step: 's' }, { beacon: false });
+    expect(capture.mock.calls[1]).toHaveLength(2);
+    track('wizard_abandoned', { last_step: 's' }, {});
+    expect(capture.mock.calls[2]).toHaveLength(2);
+    track('wizard_abandoned', { last_step: 's' });
+    expect(capture.mock.calls[3]).toHaveLength(2);
+  });
+
+  it('does not mutate the properties object passed in', () => {
+    const capture = vi.fn();
+    g.window = { posthog: { capture } };
+    const props = { step: 'a', index: 1 };
+    track('wizard_step_viewed', props, { page: 'combiner' });
+    expect(props).toEqual({ step: 'a', index: 1 });
+    expect(capture.mock.calls[0]![1]).not.toBe(props);
+  });
+});
+
+describe('trackWith', () => {
+  it('sends to the injected sink with page and beacon', () => {
+    const sink = vi.fn();
+    const t = trackWith(sink);
+    t('legal_words_opened', { row: 'r', kind: 'law' }, { page: 'combiner', beacon: true });
+    expect(sink).toHaveBeenCalledWith('legal_words_opened', { row: 'r', kind: 'law', page: 'combiner' }, true);
+  });
+
+  it('passes beacon false and unchanged props when options are absent', () => {
+    const sink = vi.fn();
+    const props = { entity: 'x', source: 'wizard' as const };
+    trackWith(sink)('district_selected', props);
+    expect(sink).toHaveBeenCalledWith('district_selected', { entity: 'x', source: 'wizard' }, false);
+  });
+
+  it('does not need window', () => {
+    delete g.window;
+    const sink = vi.fn();
+    trackWith(sink)('survey_step_reached', {});
+    expect(sink).toHaveBeenCalledTimes(1);
+  });
+});

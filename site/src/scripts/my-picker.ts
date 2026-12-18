@@ -11,12 +11,6 @@ import { buildTownSelected } from '../lib/journey-event.ts';
 import { DEFAULT_YEAR, myHref } from '../lib/years.ts';
 import { readTownCookie, serializeTownCookie, shouldRedirect } from '../lib/journey-cookie.ts';
 
-declare global {
-  interface Window {
-    posthog?: { capture: (event: string, properties?: unknown) => void };
-  }
-}
-
 interface PickerOptions {
   /** Select the valid town slugs directly rather than trusting any cookie. */
   validSlugs?: string[];
