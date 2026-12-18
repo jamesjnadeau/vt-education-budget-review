@@ -78,8 +78,10 @@ export function createWizardTracker(config: TrackerConfig): WizardTracker {
     },
     fieldChanged(boxId, source) {
       const step = stepOfBox.get(boxId);
-      if (step === undefined || fieldsSeen.has(boxId)) return;
-      fieldsSeen.add(boxId);
+      // At most one event per box per source, so an edit of a prefilled box still counts.
+      const key = `${boxId}\u0000${source}`;
+      if (step === undefined || fieldsSeen.has(key)) return;
+      fieldsSeen.add(key);
       send('wizard_field_changed', { field: boxId, step, source }, { page });
     },
     legalWordsOpened(row, kind) {

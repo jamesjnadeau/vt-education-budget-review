@@ -1108,7 +1108,7 @@ export function initModelTool(
     const result = nextStatewideAverage(published, statewideField.value, lastStatewideAutofill);
     if (result !== null) {
       statewideField.value = result.field;
-      hooks.onFieldSet?.('statewide-avg', 'prefill');
+      if (result.field !== '') hooks.onFieldSet?.('statewide-avg', 'prefill');
       lastStatewideAutofill = result.autofilled;
     }
   };
@@ -1130,7 +1130,7 @@ export function initModelTool(
     );
     if (result !== null) {
       foundationRateField.value = result.field;
-      hooks.onFieldSet?.('foundation-rate', 'prefill');
+      if (result.field !== '') hooks.onFieldSet?.('foundation-rate', 'prefill');
       lastFoundationRateAutofill = result.autofilled;
     }
   };
@@ -1206,7 +1206,7 @@ export function initModelTool(
         { field: id, checked: check.checked, lower_limit: use?.lowerLimit === true },
         { page: wizardPage },
       );
-      hooks.onFieldSet?.(id, 'suggestion');
+      if (check.checked) hooks.onFieldSet?.(id, 'suggestion');
     });
     field.addEventListener('input', () => {
       estimates.delete(id);

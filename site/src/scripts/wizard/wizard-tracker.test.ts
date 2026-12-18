@@ -153,14 +153,24 @@ describe('wizard_completed', () => {
 });
 
 describe('fieldChanged', () => {
-  it('sends field, step, source and page, once per box', () => {
+  it('sends field, step, source and page, once per box and source', () => {
     const { tracker, sent, config } = setup();
     const [box, step] = [...config.stepOfBox.entries()][0]!;
     tracker.fieldChanged(box, 'typed');
-    tracker.fieldChanged(box, 'suggestion');
+    tracker.fieldChanged(box, 'typed');
     const changes = named(sent, 'wizard_field_changed');
     expect(changes).toHaveLength(1);
     expect(changes[0]!.props).toEqual({ field: box, step, source: 'typed', page: 'funding_taxes' });
+  });
+
+  it('a prefilled box that is then typed sends both, once each', () => {
+    const { tracker, sent, config } = setup();
+    const box = [...config.stepOfBox.keys()][0]!;
+    tracker.fieldChanged(box, 'prefill');
+    tracker.fieldChanged(box, 'typed');
+    tracker.fieldChanged(box, 'prefill');
+    tracker.fieldChanged(box, 'typed');
+    expect(named(sent, 'wizard_field_changed').map((c) => c.props!.source)).toEqual(['prefill', 'typed']);
   });
 
   it('ignores ids missing from stepOfBox', () => {
@@ -273,7 +283,7 @@ describe.each(PAGE_SETUPS)('%s: page on every event, per-box dedupe', (page, ove
     expect(named(sent, 'wizard_step_viewed')[0]!.props).toMatchObject({ page });
   });
 
-  it('wizard_field_changed carries the page and dedupes per box, not globally', () => {
+  it('wizard_field_changed carries the page and dedupes per box and source, not globally', () => {
     const { tracker, sent, config } = setup(over);
     const boxes = [...config.stepOfBox.keys()];
     const [a, b] = [boxes[0]!, boxes[1]!];
@@ -282,7 +292,11 @@ describe.each(PAGE_SETUPS)('%s: page on every event, per-box dedupe', (page, ove
     tracker.fieldChanged(a, 'typed');
     tracker.fieldChanged(b, 'suggestion');
     const changes = named(sent, 'wizard_field_changed');
-    expect(changes.map((c) => c.props!.field)).toEqual([a, b]);
+    expect(changes.map((c) => `${c.props!.field}:${c.props!.source}`)).toEqual([
+      `${a}:typed`,
+      `${b}:typed`,
+      `${b}:suggestion`,
+    ]);
     for (const c of changes) expect(c.props).toMatchObject({ page });
   });
 
