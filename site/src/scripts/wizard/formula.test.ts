@@ -1253,3 +1253,56 @@ function labelOfInputSlot(scenario: MatrixScenario, slot: string): string {
   expect(found.length, slot).toBeGreaterThan(0);
   return (found[0] as CalcNode).label;
 }
+
+describe('the form boxes each row rests on', () => {
+  const example = scenarioNamed('example set');
+  const boxesOf = (s: MatrixScenario, step: StepKey, name: string): string[] => {
+    const found = rows(s, step).filter((r) => r.name === name);
+    expect(found, `${s.name}: ${step} row ${name}`).toHaveLength(1);
+    return [...(found[0] as FormulaRow).boxes].sort();
+  };
+  const YEAR_BOXES = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'];
+
+  it('names the two year boxes under a grade average', () => {
+    expect(boxesOf(example, 'students', 'pre-K average')).toEqual(['prek-1', 'prek-2']);
+    expect(boxesOf(example, 'students', 'grades 9–12 average')).toEqual(['g912-1', 'g912-2']);
+  });
+
+  it('names every box under a sum, through the averages it adds', () => {
+    expect(boxesOf(example, 'students', 'students counted')).toEqual([...YEAR_BOXES, 'state-placed'].sort());
+    expect(boxesOf(example, 'students', 'students entered, both years')).toEqual([...YEAR_BOXES].sort());
+  });
+
+  it('keeps the low-income and English learner weights apart', () => {
+    expect(boxesOf(example, 'extra_weight', 'extra for low-income homes')).toContain('econ');
+    expect(boxesOf(example, 'extra_weight', 'extra for low-income homes')).not.toContain('el');
+    expect(boxesOf(example, 'extra_weight', 'extra for English learners')).toContain('el');
+    expect(boxesOf(example, 'extra_weight', 'extra for English learners')).not.toContain('econ');
+  });
+
+  it('counts how many State figure rows rest on the statewide average and the Act 84 box', () => {
+    const withBox = (s: MatrixScenario, box: string): number => rows(s, 'state_figure').filter((r) => r.boxes.includes(box)).length;
+    expect(rows(example, 'state_figure')).toHaveLength(6);
+    expect(withBox(example, 'statewide-avg')).toBe(6);
+    const fy2027 = scenarioNamed('FY2027 file');
+    expect(rows(fy2027, 'state_figure')).toHaveLength(10);
+    expect(withBox(fy2027, 'statewide-avg')).toBe(8);
+    expect(withBox(fy2027, 'act84-decrease')).toBe(4);
+  });
+
+  it('lists the density box under every sparse-area row when the box is blank', () => {
+    const blank = scenarioNamed('FY2027 file, every box blank');
+    const sparse = rows(blank, 'sparse_small');
+    expect(sparse).toHaveLength(3);
+    for (const r of sparse) expect(r.boxes, r.name).toContain('density');
+  });
+
+  it('gives a row with no box of its own a list, with no repeats', () => {
+    const [billed] = rows(example, 'result');
+    expect((billed as FormulaRow).name).toBe('your tax rate as billed');
+    expect(Array.isArray((billed as FormulaRow).boxes)).toBe(true);
+    for (const step of ['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure', 'result'] as const) {
+      for (const r of rows(example, step)) expect(new Set(r.boxes).size, `${step}: ${r.name}`).toBe(r.boxes.length);
+    }
+  });
+});
