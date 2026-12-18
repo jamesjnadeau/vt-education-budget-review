@@ -68,6 +68,8 @@ export interface CombinerDistrict {
   schools?: CombinerSchool[];
   /** Why this district cannot be combined yet. Empty when it can. */
   blockers: string[];
+  /** True when every hidden count in the window has a limit above 0, so the district can run on lower limits. Absent in older builds. */
+  lower_limit_ok?: boolean;
 }
 
 /** An AOE cell as published: a number, a bounded withheld cell, or a withheld cell with no bounds. */
