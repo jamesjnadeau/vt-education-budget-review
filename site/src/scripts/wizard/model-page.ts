@@ -15,6 +15,8 @@ import { clearFoundationCard, renderFoundationCard, yearFromSlider } from '../fo
 import type { ModelResult, ModelTool } from '../model-tool.ts';
 import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
 import { blockerTarget, stepRows } from './formula.ts';
+import { focusView } from './math-focus.ts';
+import { clearLines, drawLines } from './math-lines.ts';
 import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
 import { FULL_STEP_SET, pageIdOf, stepSetFor, type StepSet } from './page-steps.ts';
 import { initWizard, type Wizard } from './shell.ts';
@@ -22,6 +24,9 @@ import { openingStep } from './state.ts';
 
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
+
+/** The width at which the two columns stack: no line is drawn between them there. */
+const STACKED = '(max-width: 760px)';
 
 /**
  * Every box a math box or the compare card can name as blank on the full page:
@@ -55,6 +60,13 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
   const card = document.getElementById('foundation-card');
   const slider = document.getElementById('foundation-year') as HTMLInputElement | null;
   let last: ModelResult | null = null;
+  /** The last box the reader focused on a step that has a math box. It stays when focus leaves; a step change clears it. */
+  let selection: { step: StepKey; box: string } | null = null;
+  /** The reader asked the narrowed math box for every row. */
+  let showAll = false;
+  /** Who the line is drawn for, set by `drawMath`: null when no line is wanted. */
+  let lineFor: { step: StepKey; box: string } | null = null;
+  let linesQueued = false;
 
   /** A box's value, or null when it is not a box or is hidden (a hidden box is never blank). */
   function valueOf(id: string): string | null {
@@ -84,19 +96,76 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     wizard.go(i);
   }
 
+  /** Draw every step's math box from the last result. The box of the step the reader is on may be narrowed to the rows their box feeds. */
+  function drawMath(): void {
+    if (last === null) return;
+    const { ctx, roots } = last;
+    const blank = blankBoxes(set.allBoxes, valueOf, applies);
+    lineFor = null;
+    for (const container of root.querySelectorAll<HTMLElement>('[data-math]')) {
+      const step = container.dataset.math;
+      // The compare box draws one year's roots, with the card (drawCard).
+      if (step === undefined || step === 'start' || step === 'compare') continue;
+      const rows = stepRows(ctx, roots, step as StepKey, blank, set);
+      if (selection === null || selection.step !== step) {
+        renderMath(container, rows, goToStep, focusBox, set);
+        continue;
+      }
+      const view = focusView(rows, { selected: selection.box, showAll });
+      renderMath(container, rows, goToStep, focusBox, set, {
+        draw: { view, selected: selection.box, showAll },
+        onToggleAll: () => toggleAll(container),
+      });
+      if (view.line) lineFor = { step: step as StepKey, box: selection.box };
+    }
+    drawLinesNow();
+  }
+
+  /** Flip between the narrowed rows and every row. The redraw replaces the link, so the keyboard focus goes back to the new one. */
+  function toggleAll(container: HTMLElement): void {
+    showAll = !showAll;
+    drawMath();
+    container.querySelector<HTMLElement>('[data-show-all]')?.focus();
+  }
+
+  /** The reader focused a box: narrow that step's math box to the rows it feeds. */
+  function select(id: string): void {
+    const step = set.stepOfBox.get(id);
+    if (step === undefined || step === 'start' || step === 'compare' || selection?.box === id) return;
+    selection = { step, box: id };
+    showAll = false;
+    drawMath();
+  }
+
+  /** Draw (or take away) the line from the selected box to the rows it feeds, on the panel the reader sees. */
+  function drawLinesNow(): void {
+    for (const cols of root.querySelectorAll<HTMLElement>('.wizard-cols')) clearLines(cols);
+    if (lineFor === null || window.matchMedia(STACKED).matches) return;
+    const panel = root.querySelector<HTMLElement>(`.wizard-panel.on[data-step="${lineFor.step}"]`);
+    const cols = panel?.querySelector<HTMLElement>('.wizard-cols');
+    const box = document.getElementById(lineFor.box);
+    if (!cols || !box) return;
+    drawLines(cols, box, [...cols.querySelectorAll<HTMLElement>('.wizard-math .wizard-row.rel')]);
+  }
+
+  /** The math box sticks to the top while the boxes scroll past, so the line is drawn again on a scroll or a resize, once a frame. */
+  function queueLines(): void {
+    if (linesQueued) return;
+    linesQueued = true;
+    window.requestAnimationFrame(() => {
+      linesQueued = false;
+      drawLinesNow();
+    });
+  }
+
   function onResult(result: ModelResult): void {
     last = result;
     // Show the card before reading the boxes: a box inside a hidden card is never blank.
     if (card) card.hidden = result.compare === null;
     const mode = parseMode(modeSelect?.value);
     active = { set: result.ctx.parameters, adjusted: mode.kind === 'live' && mode.adjusted };
+    drawMath();
     const blank = blankBoxes(set.allBoxes, valueOf, applies);
-    for (const container of root.querySelectorAll<HTMLElement>('[data-math]')) {
-      const step = container.dataset.math;
-      // The compare box draws one year's roots, with the card (drawCard).
-      if (step === undefined || step === 'start' || step === 'compare') continue;
-      renderMath(container, stepRows(result.ctx, result.roots, step as StepKey, blank, set), goToStep, focusBox, set);
-    }
     drawCard(blank);
     // The tool has just redrawn the Result list: a blocker that names a box gets a "Go to step N" link.
     for (const name of blockerList?.querySelectorAll<HTMLElement>('li > code.blocker-name') ?? []) {
@@ -201,7 +270,9 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     wireStart();
     // A box with focus lights its chips in the math boxes.
     form?.addEventListener('focusin', (e) => {
-      lightChips(root, e.target instanceof HTMLElement && e.target.id !== '' ? e.target.id : null);
+      const id = e.target instanceof HTMLElement && e.target.id !== '' ? e.target.id : null;
+      lightChips(root, id);
+      if (id !== null) select(id);
     });
     form?.addEventListener('focusout', () => lightChips(root, null));
     // The compare card's boxes sit outside the form, so they light their chips themselves.
@@ -213,12 +284,26 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
       const box = e.target instanceof Element ? e.target.closest<HTMLElement>('[data-goto-box]')?.dataset.gotoBox : undefined;
       if (box !== undefined) focusBox(box);
     });
+    window.addEventListener('scroll', queueLines, { passive: true });
+    window.addEventListener('resize', queueLines);
+    // Opening or closing "In legal words" moves the rows below it. `toggle` does not bubble, so listen while it travels down.
+    root.addEventListener('toggle', queueLines, true);
+    // On paper the link that brings the other rows back does nothing, so print every row.
+    window.addEventListener('beforeprint', () => {
+      selection = null;
+      showAll = false;
+      drawMath();
+    });
     wizard = initWizard(root, {
       steps: set.steps,
       required: Object.fromEntries(set.steps.map((s) => [s.id, s.required])),
       isBlank,
       start: openingStep(window.location.search, window.location.hash, set.ids),
       onStep: (i) => {
+        // A step opens showing every row; a box focused below (a pending "Go to step N") selects again.
+        selection = null;
+        showAll = false;
+        drawMath();
         if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
         pendingFocus = null;
       },

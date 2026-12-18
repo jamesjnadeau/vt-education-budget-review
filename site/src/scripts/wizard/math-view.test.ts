@@ -8,6 +8,7 @@ import { parse as parseYaml } from 'yaml';
 import { exampleDeflator, type DeflatorRecord, type StepKey } from '@vt-budget/model';
 
 import { stepRows, type FormulaRow, type Term } from './formula.ts';
+import { focusView } from './math-focus.ts';
 import { chipClass, citationText, mathMarkup, renderMath } from './math-view.ts';
 import { FULL_STEP_SET, stepSetFor, type StepSet } from './page-steps.ts';
 import { WIZARD_STEPS } from './steps.ts';
@@ -350,6 +351,7 @@ describe('the math box markup', () => {
     hint: null,
     needs: null,
     blankBoxes: [],
+    boxes: [],
     explanation: 'Excess spending is paused this year, so "nothing" is added & the rate stands.',
   };
 
@@ -665,5 +667,69 @@ describe('the step set argument', () => {
     } finally {
       vi.unstubAllGlobals();
     }
+  });
+});
+
+describe('the math box with a box selected', () => {
+  /** The markup of one step with `selected` chosen, drawn the way the page draws it. */
+  function focused(name: string, step: StepKey, selected: string | null, showAll = false): string {
+    const s = scenarioNamed(name);
+    const rows = stepRows(s.ctx, s.roots, step, NONE);
+    const view = focusView(rows, { selected, showAll });
+    return mathMarkup(rows, step, selected, NONE, FULL_STEP_SET, selected === null ? undefined : { view, selected, showAll });
+  }
+  const plain = (name: string, step: StepKey): string => markup(name, step, {});
+
+  it('draws only the rows the box feeds, a line that names the box, and the link with its count', () => {
+    const html = focused('example set', 'students', 'k5-2');
+    expect(count(html, 'data-row="')).toBe(3);
+    expect(html).toContain('<p class="wizard-math-for">Math that uses “K–5 count for the newer year”</p>');
+    expect(count(html, 'data-show-all')).toBe(1);
+    expect(html).toContain('>Show me all the math steps (3 more)</button>');
+    expect(count(html, 'wizard-row rel')).toBe(3);
+    expect(count(html, 'wizard-legend')).toBe(1);
+    // The title stays first, the line follows it, the link sits between the rows and the legend.
+    expect(html.indexOf('wizard-math-title')).toBeLessThan(html.indexOf('wizard-math-for'));
+    expect(html.indexOf('wizard-math-for')).toBeLessThan(html.indexOf('data-row="'));
+    expect(html.indexOf('data-show-all')).toBeLessThan(html.indexOf('wizard-legend'));
+  });
+
+  it('draws every row when asked, dims the rows the box does not feed, and offers the way back', () => {
+    const html = focused('example set', 'students', 'k5-2', true);
+    expect(count(html, 'data-row="')).toBe(6);
+    expect(count(html, 'wizard-row rel')).toBe(3);
+    expect(count(html, 'wizard-row dim')).toBe(3);
+    expect(html).toContain('>Show only the math for this box</button>');
+    expect(html).not.toContain('more)');
+  });
+
+  it('is the same markup as with no selection when the box has nothing to narrow', () => {
+    // A blank capital reserve feeds no row; the statewide average feeds all 6 rows of the example set.
+    for (const box of ['capital-reserve', 'statewide-avg']) {
+      const html = focused('example set', 'state_figure', box);
+      expect(html, box).toBe(markup('example set', 'state_figure', { lit: box }));
+      expect(html, box).not.toContain('data-show-all');
+      expect(html, box).not.toContain('wizard-math-for');
+    }
+  });
+
+  it('draws no focus markup when nothing is selected', () => {
+    const html = focused('example set', 'students', null);
+    expect(html).toBe(plain('example set', 'students'));
+  });
+
+  it('keeps the chips and the lit chip of the rows it shows', () => {
+    const html = focused('example set', 'students', 'k5-2');
+    expect(tagsWith(html, 'data-chip="k5-2"').every((t) => t.includes('lit'))).toBe(true);
+    expect(tagsWith(html, 'data-goto="students"')).toHaveLength(0);
+  });
+
+  it('answers a click on the link before any other click, in renderMath', () => {
+    const source = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'math-view.ts'), 'utf8');
+    const toggle = source.indexOf('[data-show-all]');
+    const goto = source.indexOf('[data-goto]');
+    expect(toggle).toBeGreaterThan(0);
+    expect(goto).toBeGreaterThan(0);
+    expect(toggle).toBeLessThan(goto);
   });
 });
