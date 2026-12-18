@@ -21,7 +21,35 @@ const config = posthogConfig(import.meta.env);
       if (typeof value !== 'string' || value === '') return value;
       return value.split('#')[0].split('?')[0];
     };
-    var urlProps = ['$current_url', '$referrer', '$initial_current_url', '$initial_referrer', '$pathname'];
+    // Every property posthog-js attaches that holds a URL or a path (verified
+    // against array.js for defaults 2026-08-30), including the $initial_* and
+    // $session_entry_* copies that also travel inside $set / $set_once.
+    var urlProps = [
+      '$current_url', '$pathname', '$host', '$referrer', '$referring_domain',
+      '$prev_pageview_pathname',
+      '$initial_current_url', '$initial_pathname', '$initial_host', '$initial_referrer', '$initial_referring_domain',
+      '$session_entry_url', '$session_entry_current_url', '$session_entry_pathname', '$session_entry_host',
+      '$session_entry_referrer', '$session_entry_referring_domain',
+      '$external_click_url',
+    ];
+    var scrubObject = function (obj) {
+      if (!obj || typeof obj !== 'object') return;
+      for (var i = 0; i < urlProps.length; i++) {
+        var key = urlProps[i];
+        if (key in obj) obj[key] = stripUrl(obj[key]);
+      }
+    };
+    var scrubProperties = function (event) {
+      if (!event) return event;
+      scrubObject(event.properties);
+      scrubObject(event.$set);
+      scrubObject(event.$set_once);
+      if (event.properties) {
+        scrubObject(event.properties.$set);
+        scrubObject(event.properties.$set_once);
+      }
+      return event;
+    };
 
     posthog.init(config.apiKey, {
       api_host: config.apiHost,
@@ -40,12 +68,7 @@ const config = posthogConfig(import.meta.env);
         capture_console_errors: false,
       },
       before_send: function (event) {
-        if (!event || !event.properties) return event;
-        for (var i = 0; i < urlProps.length; i++) {
-          var key = urlProps[i];
-          if (key in event.properties) event.properties[key] = stripUrl(event.properties[key]);
-        }
-        return event;
+        return scrubProperties(event);
       },
     });
   </script>
