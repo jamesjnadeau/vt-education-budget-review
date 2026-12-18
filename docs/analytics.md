@@ -18,7 +18,7 @@ carries it.
 | Event | Properties | When it fires |
 | --- | --- | --- |
 | `model_result_viewed` | `source` (`example`, `blank`, `prefill`, `shared_link`), `has_estimates` (bool), `fiscal_year` (not for the example), `adjusted` (only when true), `page` (only when the wizard names a page) | Once per page load, the first time the model shows a billed rate. |
-| `parameter_mode_selected` | `mode` = `example`; or `mode` = `live` with `fiscal_year`, `adjusted`; `page` when named | The reader changes the year / rule-set selector. |
+| `parameter_mode_selected` | `mode` = `example`; or `mode` = `live` with `fiscal_year`, `adjusted`; `page` when named | The reader changes the year / rule-set selector, or picks the "example" start card (which sets the selector to `example` and fires its change). |
 | `scenario_link_shared` | `delivery` (`clipboard` or `manual`); `page` when named | The reader asks for a share link. `clipboard` if the copy worked, `manual` if they must copy it by hand. |
 | `shared_link_opened` | `field_count`, `estimate_count` (numbers only); `page` when named | The page loads from a link that carries a saved scenario. |
 | `district_prefill_applied` | `fiscal_year`, `adjusted`; `page` when named | The reader loads a district's numbers into the form. |
@@ -27,7 +27,7 @@ carries it.
 | `wizard_step_viewed` | `step` (step id), `index` (1-based position), `page` | The first time each step is shown in a page load. A deep link counts: its opening step is viewed once. |
 | `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader typed in a box; `suggestion` = they ticked a "use this" suggestion (the model pages' suggestion boxes, and the combiner's); `prefill` = the page wrote a value into the box after it was ready (model pages only; see "What `prefill` means" below). A box typed in and also prefilled sends two events, one per source. |
 | `wizard_completed` | `page` only | Once per page load, when the finish step is shown (see section 5 for each page). |
-| `wizard_abandoned` | `last_step` (step id), `page` | When the page is hidden or left (`pagehide`), if at least one step was viewed and `wizard_completed` has not fired. Sent with `sendBeacon`, at most once per page load. `last_step` is the last step shown. |
+| `wizard_abandoned` | `last_step` (step id), `page` | When the page is left (`pagehide`; only that event is listened to), if at least one step was viewed and `wizard_completed` has not fired. Sent with `sendBeacon`, at most once per page load. `last_step` is the last step shown. |
 | `legal_words_opened` | `row` (row key), `kind` (`legal` for "In legal words", `law` for "From the law"), `page` | The reader opens a legal-words fold on a math row. Once per row per page load, even if the math redraws. |
 | `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district: on the model pages, by choosing one in the "load a district" dropdown (the `change` itself, before pressing Load); on the combiner, by pressing Add / Use (a removal never fires). Once per district per page load. A shared link filling the form does not fire it. |
 | `survey_step_reached` | `page` only | Once per page load, the first time one of the page's last two steps is shown (`funding_taxes`: `result`, `compare`; `foundation_best_guess`: `state_figure`, `compare`; `combiner`: `result`, `compare`). It exists only to trigger the survey. |
@@ -46,15 +46,16 @@ carries it.
 into a box after `mount`. Call sites in `site/src/scripts/model-tool.ts`:
 
 - `applyStatewidePrefill` (`statewide-avg`) and `applyFoundationRatePrefill` (`foundation-rate`),
-  both run by `applyYearPrefills` when the reader changes the year / rule set.
+  both run by `applyYearPrefills` when the reader changes the year / rule set, and also when a
+  district load changes the year.
 - `applyDistrictInputs` (a suggestion that is ticked for the reader, any suggested box).
 - `fillSpending` (`spending`), `fillFy2025Spending` (`fy2025-spending`), `fillAct84`
-  (`act84-decrease`) and `fillBandRow` (the grade-band boxes), run when a district is loaded or
-  its year changes.
+  (`act84-decrease`) and `fillBandRow` (the grade-band boxes), run only from `applyAdmPrefill`,
+  when a district is picked or its year changes.
 
-The same functions also run once while the page starts, before `mount` has made the tracker.
-Those startup writes are not reported (see the gaps in section 5). The combiner never sends
-`prefill`.
+Only the two year prefills (`applyYearPrefills`) also run once while the page starts, before
+`mount` has made the tracker. Those startup writes are not reported (see the gaps in section 5).
+The district-fill functions do not run at startup. The combiner never sends `prefill`.
 
 ## 2. Funnels to build
 

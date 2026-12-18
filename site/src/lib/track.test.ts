@@ -2,6 +2,19 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { EVENT_NAMES, track, trackWith } from './track.ts';
 
+/** True when `name` is the first cell of a table row in `text`. */
+function hasTableRow(text: string, name: string): boolean {
+  return text.split('\n').some((line) => line.startsWith(`| \`${name}\` |`));
+}
+
+/** The text with the table row for `name` removed (to prove the check can fail). */
+function withoutRow(text: string, name: string): string {
+  return text
+    .split('\n')
+    .filter((line) => !line.startsWith(`| \`${name}\` |`))
+    .join('\n');
+}
+
 describe('docs/analytics.md', () => {
   const doc = readFileSync(new URL('../../../docs/analytics.md', import.meta.url), 'utf8');
 
@@ -9,8 +22,13 @@ describe('docs/analytics.md', () => {
     expect(EVENT_NAMES.length).toBeGreaterThanOrEqual(14);
   });
 
-  it.each([...EVENT_NAMES])('names %s in backticks', (name) => {
+  it.each([...EVENT_NAMES])('has a table row for %s', (name) => {
+    expect(hasTableRow(doc, name)).toBe(true);
+  });
+
+  it.each([...EVENT_NAMES])('fails when the row for %s is deleted', (name) => {
     expect(doc).toContain(`\`${name}\``);
+    expect(hasTableRow(withoutRow(doc, name), name)).toBe(false);
   });
 });
 
