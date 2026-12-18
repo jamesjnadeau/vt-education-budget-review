@@ -12,6 +12,8 @@ describe('posthogConfig', () => {
     expect(posthogConfig(full)).toEqual({
       apiKey: 'phc_test',
       apiHost: 'https://us.i.posthog.com',
+      uiHost: 'https://us.posthog.com',
+      defaults: '2026-08-30',
     });
   });
 

@@ -13,15 +13,20 @@ export function cfBeaconToken(env: Record<string, string | undefined>): string |
   return env.PUBLIC_CF_ANALYTICS === '1' ? CF_BEACON_TOKEN : null;
 }
 
+// PostHog UI host and config-defaults snapshot. api_host is a reverse proxy,
+// so ui_host must name the real PostHog app for toolbar and links to resolve.
+export const POSTHOG_UI_HOST = 'https://us.posthog.com';
+export const POSTHOG_DEFAULTS = '2026-08-30';
+
 // PostHog product analytics. Same opt-in rule as the beacon above: the build
 // must set PUBLIC_POSTHOG_ENABLED === '1' (production context of netlify.toml only) and supply the
 // project token and host. The token is a public ingestion key, not a secret.
 // Returns the init config, or null to omit PostHog from the page entirely.
 export function posthogConfig(
   env: Record<string, string | undefined>,
-): { apiKey: string; apiHost: string } | null {
+): { apiKey: string; apiHost: string; uiHost: string; defaults: string } | null {
   const apiKey = env.PUBLIC_POSTHOG_PROJECT_TOKEN;
   const apiHost = env.PUBLIC_POSTHOG_HOST;
   if (env.PUBLIC_POSTHOG_ENABLED !== '1' || !apiKey || !apiHost) return null;
-  return { apiKey, apiHost };
+  return { apiKey, apiHost, uiHost: POSTHOG_UI_HOST, defaults: POSTHOG_DEFAULTS };
 }
