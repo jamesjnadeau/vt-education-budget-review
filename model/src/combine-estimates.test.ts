@@ -124,4 +124,81 @@ describe('combineMembership carries estimates to the pooled district', () => {
     const refs = collectBlockers(result.total).map((b) => b.ref);
     expect(refs).toEqual(['FY2026 average daily membership, prekindergarten']);
   });
+
+  it('ignores a lower limit on a year outside the averaging window', () => {
+    // Three years supplied; the window is two, so FY2024 is not read.
+    const withOlderYear = (p: MembershipInput, estimates?: Estimates): MembershipInput => ({
+      ...p,
+      adm_years: [
+        {
+          fiscal_year: 2024,
+          prekindergarten: 0,
+          kindergarten_through_5: 90,
+          grades_6_through_8: 45,
+          grades_9_through_12: 55,
+          ...(estimates ? { estimates } : {}),
+        },
+        ...p.adm_years,
+      ],
+    });
+    const result = pool(withOlderYear(A(), { [BAND]: LIMIT }), withOlderYear(B()));
+
+    expect(collectBlockers(result.total)).toEqual([]);
+    expect(result.total.status).toBe('ok');
+    expect(result.total.value).toBe(577.5);
+  });
+
+  it('keeps a blank band blank', () => {
+    const blank = (p: MembershipInput, estimates?: Estimates): MembershipInput => ({
+      ...p,
+      adm_years: p.adm_years.map((y) =>
+        y.fiscal_year === 2026
+          ? { ...y, grades_6_through_8: null, ...(estimates ? { estimates } : {}) }
+          : y,
+      ),
+    });
+
+    // The blank part carries the estimate.
+    const own = pool(blank(A(), { [BAND]: LIMIT }), B());
+    expect(own.total.value).toBeNull();
+    expect(own.total.status).toBe('missing_input');
+    const ownBlockers = collectBlockers(own.total);
+    expect(ownBlockers.some((b) => b.kind === 'lower_limit_input')).toBe(false);
+    expect(ownBlockers).toHaveLength(1);
+    expect(ownBlockers[0]?.ref).toBe(FY2026_REF);
+
+    // The blank part has no estimate; the other part carries the limit.
+    const other = pool(blank(A()), B({ [BAND]: LIMIT }));
+    expect(other.total.value).toBeNull();
+    expect(other.total.status).toBe('missing_input');
+    const otherBlockers = collectBlockers(other.total);
+    expect(otherBlockers.some((b) => b.kind === 'lower_limit_input')).toBe(false);
+    expect(otherBlockers).toHaveLength(1);
+    expect(otherBlockers[0]?.ref).toBe(FY2026_REF);
+  });
+
+  it('puts each limit on its own band', () => {
+    const result = pool(A({ grades_9_through_12: LIMIT }), B({ [BAND]: LIMIT }));
+
+    const limits = collectBlockers(result.total).filter((b) => b.kind === 'lower_limit_input');
+    expect(limits.map((b) => b.ref).sort()).toEqual([
+      'FY2026 average daily membership, grades nine through 12',
+      FY2026_REF,
+    ]);
+    expect(limits.find((b) => b.ref === FY2026_REF)?.detail).toContain('ud/b is a lower limit');
+    expect(limits.find((b) => b.ref.endsWith('nine through 12'))?.detail).toContain('ud/a is a lower limit');
+    expect(limits.some((b) => b.ref.includes('prekindergarten'))).toBe(false);
+  });
+
+  it('puts each limit on its own year', () => {
+    const result = pool(
+      part('ud/a', 0, 100, [50, 40], 60, { 2025: { [BAND]: LIMIT } }),
+      B({ [BAND]: LIMIT }),
+    );
+
+    const limits = collectBlockers(result.total).filter((b) => b.kind === 'lower_limit_input');
+    expect(limits.map((b) => b.ref)).toEqual([FY2025_REF, FY2026_REF]);
+    expect(limits[0]?.detail).toContain('ud/a is a lower limit');
+    expect(limits[1]?.detail).toContain('ud/b is a lower limit');
+  });
 });
