@@ -57,7 +57,7 @@ This is a walk of the tree as built, not a change-one-input-at-a-time test.
 |---|---|
 | Students (6 rows) | each year box feeds 3 rows (its grade average, Students counted, Students entered); State-placed feeds 1 |
 | Weights (7 rows) | low-income and English learner boxes feed 1 row each; 5 rows use none of this step's boxes |
-| Sparse area (4 rows) | example set: no row uses a box on this step; blank-density scenario: density feeds 3 of 3 |
+| Sparse area (4 rows) | example set: no row rests on a box of this step through the tree, but the density box picks the "extra for sparse areas" row's law number (`PICKED_BY` in `math-view.ts`), so it selects 1 of 4; blank-density scenario: density feeds 3 of 3 rows through the tree |
 | Spending (2 rows) | each box feeds 1 row |
 | State figure (6 or 10 rows) | the statewide average feeds 6 of 6 (FY2026) or 8 of 10 (FY2027); the Act 84 box feeds 4 of 10 |
 
@@ -115,7 +115,7 @@ rows for one box.
 
 - Exact SVG overlay mechanics (where the layer sits in `.wizard-cols`, how scroll is read, throttled to a frame; the wizard box clips with `overflow: clip`, so check the line is not clipped at the panel edge).
 - Whether the math panel needs any live-region wording; today it has none, and a change on every focus would be chatty.
-- The density box: `PICKED_BY` in `math-view.ts` says the density box feeds no node of its own, yet the blank-density scenario shows rows resting on it. Pin which rows it selects with a test.
+- The density box: `PICKED_BY` in `math-view.ts` says the density box feeds no node of its own, yet the blank-density scenario shows rows resting on it. The rows a box selects are the rows its node tree rests on, plus the row `PICKED_BY` names. Pin which rows density selects in both scenarios.
 - Tests: `rowsUsing` against the matrix scenarios above (Students, Weights, State figure, blank-density), `mathMarkup` for the three states, and a check that the narrowed rows plus the hidden count equal the step's rows. The line and scroll behaviour are checked by hand in the browser at 1100px and 390px.
 
 ## Checks to run before "done"
