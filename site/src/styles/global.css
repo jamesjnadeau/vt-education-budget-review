@@ -153,6 +153,10 @@ code,
   font-weight: 700;
   max-width: none;
 }
+/* Each half stays on one line, so a narrow screen can only break at the dot. */
+.brand-tag-part {
+  white-space: nowrap;
+}
 .site-title {
   display: inline-block;
   margin: 0;
