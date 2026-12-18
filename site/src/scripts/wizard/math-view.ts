@@ -15,6 +15,7 @@ import type { StepKey } from '@vt-budget/model';
 
 import { STATUS_CLASS, STATUS_LABEL } from '../model-tool.ts';
 import { blankBoxesLine, type FormulaRow, type Term } from './formula.ts';
+import type { FocusView } from './math-focus.ts';
 import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
 import { BOX_LABEL, LAW_GLOSS, PICKED_BY_ROW } from './steps.ts';
 
@@ -161,7 +162,7 @@ function bodyMarkup(row: FormulaRow, lit: string | null, set: StepSet): string {
   }
 }
 
-function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: ReadonlySet<string>, set: StepSet): string {
+function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: ReadonlySet<string>, set: StepSet, extraClass = ''): string {
   const result = `<span class="c res${row.resultValue === null ? ' na' : ''}">${esc(row.resultText)}</span>`;
   const range = row.rangeText !== null ? ` <span class="wizard-range">range ${esc(row.rangeText)}</span>` : '';
   // A Needs line naming blank boxes is the plain reason; the engine's status for the same gap
@@ -191,7 +192,7 @@ function rowMarkup(row: FormulaRow, step: StepKey, lit: string | null, open: Rea
     words = `<details class="wizard-why"${open.has(row.key) ? ' open' : ''}><summary>${summary}</summary>${explain}${law}</details>`;
   }
   return (
-    `<div class="wizard-row" data-row="${esc(row.key)}">` +
+    `<div class="wizard-row${extraClass}" data-row="${esc(row.key)}">` +
     `<p class="wizard-row-name">${esc(capital(row.name))}</p>` +
     `<p class="wizard-eq">${bodyMarkup(row, lit, set)}${result}${range}${status}${estimate}${badges}</p>` +
     lines +
@@ -205,10 +206,26 @@ const LEGEND =
   '<span class="c law">dashed</span> a number from the law · ' +
   '<span class="c carry">green</span> a worked-out number (click one from an earlier step to go back)</p>';
 
+/** The words of the link under a narrowed math box, and of the line that says what the box is narrowed to. */
+const MORE_LINK = 'Show me all the math steps';
+const LESS_LINK = 'Show only the math for this box';
+
+/**
+ * A box the reader selected, and what `focusView` made of it. When the view is
+ * not narrowed the markup is the same as with no focus at all.
+ */
+export interface MathFocusDraw {
+  readonly view: FocusView;
+  readonly selected: string;
+  readonly showAll: boolean;
+}
+
 /**
  * The whole math box for one step. `lit` is the id of the box that has focus
  * (its chips light up); `open` holds the row keys whose "In legal words" the
- * reader has opened, so a redraw keeps them open.
+ * reader has opened, so a redraw keeps them open. `focus`, when its view is
+ * narrowed, draws only the rows the selected box feeds (or all of them, the
+ * others dimmed, when the reader asked), with a line saying so and the link.
  */
 export function mathMarkup(
   rows: readonly FormulaRow[],
@@ -216,12 +233,27 @@ export function mathMarkup(
   lit: string | null,
   open: ReadonlySet<string>,
   set: StepSet = FULL_STEP_SET,
+  focus?: MathFocusDraw,
 ): string {
+  const narrowed = focus !== undefined && focus.view.narrowed;
+  const drawn = narrowed ? focus.view.shown : rows;
   const body =
-    rows.length > 0
-      ? rows.map((r) => rowMarkup(r, step, lit, open, set)).join('')
+    drawn.length > 0
+      ? drawn
+          .map((r) => {
+            const mark = !narrowed ? '' : focus.view.related.has(r.nodeId) ? ' rel' : ' dim';
+            return rowMarkup(r, step, lit, open, set, mark);
+          })
+          .join('')
       : '<p class="wizard-math-empty">Nothing to work out on this step for the numbers you gave.</p>';
-  return `<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>${body}${LEGEND}`;
+  if (!narrowed) return `<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>${body}${LEGEND}`;
+  const label = BOX_LABEL[focus.selected] ?? focus.selected;
+  const link = focus.showAll ? LESS_LINK : `${MORE_LINK} (${focus.view.hiddenCount} more)`;
+  return (
+    `<h3 class="wizard-math-title">The math, with your numbers plugged in</h3>` +
+    `<p class="wizard-math-for">Math that uses “${esc(label)}”</p>${body}` +
+    `<p class="wizard-more"><button type="button" class="wizard-more-btn" data-show-all>${link}</button></p>${LEGEND}`
+  );
 }
 
 /** Light the chips tied to one box (or none), across the page. */
@@ -234,7 +266,8 @@ export function lightChips(root: ParentNode, box: string | null): void {
  * keeps the open explanations and the lit chips. A click on a carried chip
  * calls `onGoto` with its step; a click on a chip tied to a box, or on a "Go
  * to step N" link, calls `onFocusBox` with the box id; a click on a law chip
- * opens the row's explanation and moves focus to the law line.
+ * opens the row's explanation and moves focus to the law line; a click on the
+ * "Show me all the math steps" link calls `focus.onToggleAll`.
  */
 export function renderMath(
   container: HTMLElement,
@@ -242,6 +275,7 @@ export function renderMath(
   onGoto: (stepKey: StepKey) => void,
   onFocusBox: (id: string) => void,
   set: StepSet = FULL_STEP_SET,
+  focus?: { readonly draw: MathFocusDraw; readonly onToggleAll: () => void },
 ): void {
   const open = new Set<string>();
   for (const details of container.querySelectorAll('details[open]')) {
@@ -250,9 +284,13 @@ export function renderMath(
   }
   const active = document.activeElement;
   const lit = active instanceof HTMLElement && active.id !== '' ? active.id : null;
-  container.innerHTML = mathMarkup(rows, container.dataset.math as StepKey, lit, open, set);
+  container.innerHTML = mathMarkup(rows, container.dataset.math as StepKey, lit, open, set, focus?.draw);
   container.onclick = (event) => {
     const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest('[data-show-all]')) {
+      focus?.onToggleAll();
+      return;
+    }
     const goto = target?.closest<HTMLElement>('[data-goto]')?.dataset.goto;
     if (goto !== undefined) {
       onGoto(goto as StepKey);
