@@ -272,6 +272,50 @@ code,
   }
 }
 
+/* Phone-width menu button (schoolhouse icon). The script in Base.astro adds
+   .is-collapsible to the nav; without it the button stays hidden and the links
+   stay open. Wide screens never show the button. */
+.nav-toggle {
+  display: none;
+}
+@media (max-width: 640px) {
+  .site-nav.is-collapsible .nav-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+  .site-nav.is-collapsible .nav-toggle:hover,
+  .site-nav.is-collapsible .nav-toggle[aria-expanded="true"] {
+    background: var(--accent-dark);
+    border-color: transparent;
+  }
+  .site-nav.is-collapsible .nav-toggle:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: -3px;
+  }
+  .nav-toggle-icon {
+    flex: none;
+  }
+  .site-nav.is-collapsible:not(.is-open) .inner {
+    display: none;
+  }
+  /* Open: one link per row, not the wrapped row used on wide screens. */
+  .site-nav.is-collapsible .inner {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-bottom: 0.5rem;
+  }
+}
+
 /* ---- Main ------------------------------------------------------------ */
 main {
   max-width: var(--wrap);
