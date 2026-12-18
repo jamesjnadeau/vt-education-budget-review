@@ -72,6 +72,7 @@ import {
   type Suggestion,
 } from './adm-prefill.ts';
 import type { CombinerData } from './combiner-view.ts';
+import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
   districtInputEstimates,
@@ -753,7 +754,14 @@ export function initModelTool(
   resolvedAdmData: ResolvedAdmData = { entities: {} },
   combinerData: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
   aoeCounts: AoeCountsData | null = null,
-  hooks: { onResult?: (r: ModelResult) => void; onClear?: () => void } = {},
+  hooks: {
+    onResult?: (r: ModelResult) => void;
+    onClear?: () => void;
+    /** A box was filled by the page, not typed: a ticked suggestion or a prefill. Ids only, never values. */
+    onFieldSet?: (id: string, source: 'suggestion' | 'prefill') => void;
+    /** The visitor picked a district in the wizard's picker (never from a shared link). */
+    onDistrictPicked?: (entity: string) => void;
+  } = {},
   foundation: FoundationData = { set: null, series: null },
 ): ModelTool {
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
@@ -771,19 +779,9 @@ export function initModelTool(
 
   if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
 
-  type PostHogProperties = Record<string, string | number | boolean>;
   // Which wizard page sent the event (`/model/` and `/model/foundation/` send the same events);
   // left off on a page without a wizard page id.
   const wizardPage = document.querySelector<HTMLElement>('[data-wizard]')?.dataset.page;
-  // posthog is absent when analytics is not enabled for this build (or the
-  // script is blocked), so every call goes through this null-safe wrapper.
-  const capture = (event: string, properties?: PostHogProperties): void => {
-    (
-      window as Window & {
-        posthog?: { capture: (event: string, properties?: PostHogProperties) => void };
-      }
-    ).posthog?.capture(event, wizardPage ? { ...properties, page: wizardPage } : properties);
-  };
 
   renderAssumptions(assumptions);
 
@@ -1048,13 +1046,13 @@ export function initModelTool(
 
     if (!resultViewedSent && rate.billedRate.value !== null) {
       resultViewedSent = true;
-      const properties: PostHogProperties = {
+      const properties: EventMap['model_result_viewed'] = {
         source: useExample ? 'example' : scenarioSource,
         has_estimates: estimates.size > 0,
       };
       if (!useExample) properties.fiscal_year = selectedYear;
       if (adjusted) properties.adjusted = true;
-      capture('model_result_viewed', properties);
+      track('model_result_viewed', properties, { page: wizardPage });
     }
 
     // The compare card: the foundation formula on the page's own nodes and the card's three boxes.
@@ -1110,6 +1108,7 @@ export function initModelTool(
     const result = nextStatewideAverage(published, statewideField.value, lastStatewideAutofill);
     if (result !== null) {
       statewideField.value = result.field;
+      if (result.field !== '') hooks.onFieldSet?.('statewide-avg', 'prefill');
       lastStatewideAutofill = result.autofilled;
     }
   };
@@ -1131,6 +1130,7 @@ export function initModelTool(
     );
     if (result !== null) {
       foundationRateField.value = result.field;
+      if (result.field !== '') hooks.onFieldSet?.('foundation-rate', 'prefill');
       lastFoundationRateAutofill = result.autofilled;
     }
   };
@@ -1201,11 +1201,12 @@ export function initModelTool(
       }
       recompute();
       // The field id names a form box (e.g. "spending"), never its value.
-      capture('estimate_suggestion_toggled', {
-        field: id,
-        checked: check.checked,
-        lower_limit: use?.lowerLimit === true,
-      });
+      track(
+        'estimate_suggestion_toggled',
+        { field: id, checked: check.checked, lower_limit: use?.lowerLimit === true },
+        { page: wizardPage },
+      );
+      if (check.checked && use) hooks.onFieldSet?.(id, 'suggestion');
     });
     field.addEventListener('input', () => {
       estimates.delete(id);
@@ -1267,6 +1268,7 @@ export function initModelTool(
         if (action.reported) reportedSuggestions.add(id);
         if (action.tick) {
           field.value = String(action.value);
+          hooks.onFieldSet?.(id, 'prefill');
           // The State's own count is a reported figure, not an estimate.
           if (!action.reported) estimates.set(id, { how: action.note });
           const check = suggestionBox(id)?.querySelector('input');
@@ -1299,6 +1301,7 @@ export function initModelTool(
     if (!field || userEditedAdm.has('spending')) return;
     const fill = spendingFill(spending, history, fy);
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('spending', 'prefill');
     setSuggestion('spending', fill.use);
     if (note) note.textContent = fill.note;
     if (suggestionLine) {
@@ -1315,6 +1318,7 @@ export function initModelTool(
     if (!field || userEditedAdm.has('fy2025-spending')) return;
     const fill = fy2025SpendingFill(spendingByEntity[entity]?.['2025']);
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('fy2025-spending', 'prefill');
     if (note) note.textContent = fill.note;
   };
 
@@ -1331,6 +1335,7 @@ export function initModelTool(
         ?.parameters.some((p) => p.key === 'tax.transition.phase_out_share') ?? false;
     const fill = act84Fill(entry, transitionApplies, Number(mode));
     field.value = fill.value;
+    if (fill.value !== '') hooks.onFieldSet?.('act84-decrease', 'prefill');
     if (note) note.textContent = fill.note;
   };
 
@@ -1351,6 +1356,7 @@ export function initModelTool(
       if (userEditedAdm.has(id)) continue;
       const fill = bandFill(row?.[key]);
       field.value = fill.value;
+      if (fill.value !== '') hooks.onFieldSet?.(id, 'prefill');
       setSuggestion(id, fill.use);
       if (note) note.textContent = fill.note;
       if (rangeLine) {
@@ -1400,7 +1406,11 @@ export function initModelTool(
     };
     scenarioSource = 'prefill';
     recompute();
-    capture('district_prefill_applied', { fiscal_year: Number(plan.mode), adjusted: nextMode.endsWith('-adjusted') });
+    track(
+      'district_prefill_applied',
+      { fiscal_year: Number(plan.mode), adjusted: nextMode.endsWith('-adjusted') },
+      { page: wizardPage },
+    );
   };
 
   // Populate the entity options, grouped by kind, and the year options for
@@ -1413,6 +1423,7 @@ export function initModelTool(
     loadEntity?.append(optgroup);
   }
   loadEntity?.addEventListener('change', () => {
+    if (loadEntity.value !== '') hooks.onDistrictPicked?.(loadEntity.value);
     if (!loadYear) return;
     loadYear.replaceChildren(new Option('— none —', ''));
     const years = new Set([
@@ -1461,11 +1472,13 @@ export function initModelTool(
     if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
     recompute();
     const mode = parseMode(modeSelect.value);
-    const properties: PostHogProperties =
-      mode.kind === 'example'
-        ? { mode: 'example' }
-        : { mode: 'live', fiscal_year: mode.year, adjusted: mode.adjusted };
-    capture('parameter_mode_selected', properties);
+    if (mode.kind === 'example') track('parameter_mode_selected', { mode: 'example' }, { page: wizardPage });
+    else
+      track(
+        'parameter_mode_selected',
+        { mode: 'live', fiscal_year: mode.year, adjusted: mode.adjusted },
+        { page: wizardPage },
+      );
   });
 
   // Build a link that reproduces the current form and copy it to the clipboard.
@@ -1483,16 +1496,16 @@ export function initModelTool(
       clipboard.writeText(url).then(
         () => {
           if (shareStatus) shareStatus.textContent = 'Link copied to clipboard';
-          capture('scenario_link_shared', { delivery: 'clipboard' });
+          track('scenario_link_shared', { delivery: 'clipboard' }, { page: wizardPage });
         },
         () => {
           if (shareStatus) shareStatus.textContent = url;
-          capture('scenario_link_shared', { delivery: 'manual' });
+          track('scenario_link_shared', { delivery: 'manual' }, { page: wizardPage });
         },
       );
     } else if (shareStatus) {
       shareStatus.textContent = url;
-      capture('scenario_link_shared', { delivery: 'manual' });
+      track('scenario_link_shared', { delivery: 'manual' }, { page: wizardPage });
     }
   });
 
@@ -1505,10 +1518,16 @@ export function initModelTool(
   applyScenario(sharedScenario);
   if (Object.keys(sharedScenario).length > 0) {
     scenarioSource = 'shared_link';
-    capture('shared_link_opened', {
-      field_count: Object.keys(sharedScenario).length,
-      estimate_count: decodeEstimated(window.location.search).size,
-    });
+    // Counts only, from the link; never the values.
+    const estimateCount = decodeEstimated(window.location.search).size;
+    track(
+      'shared_link_opened',
+      {
+        field_count: Object.keys(sharedScenario).length,
+        estimate_count: estimateCount,
+      },
+      { page: wizardPage },
+    );
   }
   // A field the link marks as an estimate stays one. The link does not say how
   // the value was worked out, only that it was a suggestion.

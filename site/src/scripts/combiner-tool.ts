@@ -151,9 +151,12 @@ import {
   toParameterSet,
   type RawParameterSet,
 } from './model-tool.ts';
+import { track } from '../lib/track.ts';
+import { userPickEntities } from './combiner-user-picks.ts';
+import { attachTrackerListeners } from './wizard/wizard-tracker-dom.ts';
+import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard/wizard-tracker.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
-import { withWizardPage, type EventProperties } from './wizard/event-page.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
@@ -366,11 +369,21 @@ export function initCombinerTool(
     update();
   }
 
+  /** The wizard tracker, once made (below). Click handlers run after that. */
+  let tracker: WizardTracker | null = null;
+
+  /** setPicks for a visitor's own Add / Use click: reports the districts it added, by slug (never a removal). */
+  function setPicksByUser(next: string[]): void {
+    const added = userPickEntities(picked, next);
+    setPicks(next);
+    for (const slug of added) tracker?.districtSelected(slug, 'combiner');
+  }
+
   /** "Use this group" / "Use these": every member (Check lists the ones that can't be combined), then step 2. */
   function useAll(slugs: readonly string[], origin: PickOrigin): void {
     if (search) search.value = '';
     pressed = origin;
-    setPicks([...slugs]);
+    setPicksByUser([...slugs]);
     nav.go(1);
   }
 
@@ -433,7 +446,7 @@ export function initCombinerTool(
       const toggle = button(word, 'combiner-toggle', `${word} ${row.name}`);
       toggle.dataset.slug = row.slug;
       toggle.addEventListener('click', () => {
-        setPicks(togglePick(picked, row.slug, data));
+        setPicksByUser(togglePick(picked, row.slug, data));
         // The list was redrawn: keep focus on this district's button, which now says the other word.
         buttonFor(districtList?.rows, row.slug)?.focus();
       });
@@ -567,14 +580,6 @@ export function initCombinerTool(
     update();
   });
 
-  // posthog is absent when analytics is not enabled for this build. Every event carries the
-  // wizard's page id (`combiner`), as the /model/ pages' events carry theirs.
-  const capture = (event: string, properties: EventProperties): void => {
-    (
-      window as Window & { posthog?: { capture: (e: string, p?: EventProperties) => void } }
-    ).posthog?.capture(event, withWizardPage(properties, root.dataset.page));
-  };
-
   // --- Estimates for lower-income students and English learners -----------
   // A box holds the page's estimate only while its checkbox is ticked: typing
   // unticks it, so a typed number is never labeled an estimate.
@@ -590,8 +595,9 @@ export function initCombinerTool(
       if (check) check.checked = false;
     });
     check?.addEventListener('change', () => {
+      if (check.checked) tracker?.fieldChanged(g.input, 'suggestion');
       // The field names a form box, never its value.
-      capture('estimate_suggestion_toggled', { field: `combiner-${g.key}`, checked: check.checked });
+      track('estimate_suggestion_toggled', { field: `combiner-${g.key}`, checked: check.checked }, { page: root.dataset.page });
     });
   }
   function renderSubgroupEstimates(): void {
@@ -1436,6 +1442,9 @@ export function initCombinerTool(
   const districtsStep = ids.indexOf('districts');
   /** True while a move the visitor asked for was stopped by step 2's gate. */
   let blocked = false;
+  const t = createWizardTracker({ ...trackerConfigFor('combiner', COMBINER_STEP_SET), send: track });
+  tracker = t;
+  attachTrackerListeners(root, t, window);
   const wizard = initWizard(root, {
     steps: COMBINER_STEP_SET.steps,
     required: Object.fromEntries(COMBINER_STEP_SET.steps.map((s) => [s.id, s.required])),
@@ -1450,10 +1459,13 @@ export function initCombinerTool(
     start: opening,
     // A chip or a "Go to step N" link asked for a box on this step: focus it once the slide ends.
     onStep: (i) => {
+      t.stepShown(i);
       if (pendingFocus && panels[i]?.contains(pendingFocus)) pendingFocus.focus();
       pendingFocus = null;
     },
   });
+  // The opening step never fires onStep. The combiner computes no billed rate, so none to replay.
+  startTracking(t, { rateReady: false, opening: wizard.current() });
   /** After a move the visitor asked for: the gate's reason beside Next if it stopped the move, else nothing. */
   function afterMove(): void {
     setText(nextNoteLine, nextNote(blocked));
