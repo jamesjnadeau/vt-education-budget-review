@@ -32,6 +32,7 @@ describe('model-page.ts tracker wiring', () => {
     expect(body).toContain('t.stepShown(i);');
   });
   it('the rate follows the latest result: the flag is the billed value being non-null', () => {
+    expect(modelPage).toContain('rateReady = clearRate(tracker);');
     expect(modelPage).toContain('rateReady = result.billed.value !== null;');
     expect(modelPage).toContain('tracker?.rateComputed(rateReady);');
     expect(modelPage).not.toMatch(/rateReady = true/);

@@ -48,6 +48,12 @@ export function startTracking(t: WizardTracker, state: { rateReady: boolean; ope
   t.stepShown(state.opening);
 }
 
+/** The page cleared its result (no parameter file): the rate no longer counts. Returns the new rate flag. */
+export function clearRate(t: Pick<WizardTracker, 'rateComputed'> | null): false {
+  t?.rateComputed(false);
+  return false;
+}
+
 export interface WizardTracker {
   stepShown(index: number): void;
   /** Whether the billed rate is computed right now. The latest call wins, so a rate that goes blank no longer counts. */

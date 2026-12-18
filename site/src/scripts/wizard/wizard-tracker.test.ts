@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { trackWith, type PageId } from '../../lib/track.ts';
 import { COMBINER_STEP_SET } from '../combiner-steps.ts';
 import { stepSetFor } from './page-steps.ts';
-import { completionFor, createWizardTracker, startTracking, trackerConfigFor, type TrackerConfig } from './wizard-tracker.ts';
+import { clearRate, completionFor, createWizardTracker, startTracking, trackerConfigFor, type TrackerConfig } from './wizard-tracker.ts';
 
 interface Sent {
   event: string;
@@ -457,6 +457,33 @@ describe('startTracking (share-link and deep-link opening)', () => {
     expect(named(sent, 'wizard_completed')).toEqual([
       { event: 'wizard_completed', props: { page: 'combiner' }, beacon: false },
     ]);
+  });
+});
+
+describe('clearRate (no parameter file: the page clears its result)', () => {
+  const resultIndex = stepSetFor('funding_taxes').ids.indexOf('result');
+
+  it('returns false and tolerates no tracker', () => {
+    expect(clearRate(null)).toBe(false);
+  });
+
+  it('a clear resets the rate, so the result step alone does not complete', () => {
+    const { tracker, sent } = setup();
+    tracker.rateComputed(true);
+    expect(clearRate(tracker)).toBe(false);
+    tracker.stepShown(resultIndex);
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('a completion already sent stays sent and is not repeated', () => {
+    const { tracker, sent } = setup();
+    tracker.rateComputed(true);
+    tracker.stepShown(resultIndex);
+    clearRate(tracker);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
   });
 });
 

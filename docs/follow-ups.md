@@ -262,6 +262,7 @@ Tests, comments and tidying. None changes what a visitor sees.
 
 Left for later on purpose. None sends a typed value.
 
+- **OWNER step:** keep Logs (console log capture) and Conversations switched OFF in the PostHog project settings; the code cannot force them off. Logs records carry the full page URL including the query and skip `before_send`.
 - `EventMap` id-union types for `field`, `step`, `row`, `entity` (they are `string` today; `field` is protected at runtime by the `stepOfBox` allowlist, `entity` has no allowlist). Either brand the types, drop slugs not in a known-slug set, or amend the spec line.
 - A dropdown change (`load-entity`, `load-year`, `parameter-mode`) reports `source: typed`. A separate source (for example `picked`) would split the dropdowns from typing.
 - A share link that opens straight on `result` counts as `wizard_completed` (the spec says deep links count). It inflates completion: one person's share is counted on every recipient's open.

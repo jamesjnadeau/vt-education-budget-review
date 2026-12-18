@@ -23,7 +23,7 @@ import { initWizard, type Wizard } from './shell.ts';
 import { openingStep } from './state.ts';
 import { track } from '../../lib/track.ts';
 import { attachTrackerListeners } from './wizard-tracker-dom.ts';
-import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard-tracker.ts';
+import { clearRate, startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard-tracker.ts';
 
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
@@ -212,6 +212,7 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
 
   function onClear(): void {
     last = null;
+    rateReady = clearRate(tracker);
     if (card) clearFoundationCard(card);
   }
 

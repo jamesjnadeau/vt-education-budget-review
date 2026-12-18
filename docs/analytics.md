@@ -27,7 +27,7 @@ carries it.
 | `wizard_step_viewed` | `step` (step id), `index` (1-based position), `page` | The first time each step is shown in a page load. A deep link counts: its opening step is viewed once. |
 | `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader changed a box by hand (typing, or choosing in a dropdown such as the district or year picker); `suggestion` = they ticked a "use this" suggestion (the model pages' suggestion boxes, and the combiner's); `prefill` = the page wrote a value into the box after it was ready (model pages only; see "What `prefill` means" below). A box typed in and also prefilled sends two events, one per source. |
 | `wizard_completed` | `page` only | Once per page load, when the finish step is shown (see section 5 for each page). |
-| `wizard_abandoned` | `last_step` (step id), `page` | When the page is left (`pagehide`; only that event is listened to), if at least one step was viewed and `wizard_completed` has not fired. Sent with `sendBeacon`, at most once per page load. `last_step` is the last step shown. A page restored from the back/forward cache re-arms it (`pageshow` with `persisted`), so an `abandoned` followed by a `completed` for the same visitor means they came back. |
+| `wizard_abandoned` | `last_step` (step id), `page` | When the page is left (`pagehide`; only that event is listened to), if at least one step was viewed and `wizard_completed` has not fired. Sent with `sendBeacon`, at most once per page load, except that a page restored from the back/forward cache re-arms it (`pageshow` with `persisted`), so leave, come back, leave again sends it twice. `abandoned` followed by a `completed` for the same visitor means they came back. |
 | `legal_words_opened` | `row` (row key), `kind` (`legal` for "In legal words", `law` for "From the law"), `page` | The reader opens a legal-words fold on a math row. Once per row per page load, even if the math redraws. |
 | `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district: on the model pages, by choosing one in the "load a district" dropdown (the `change` itself, before pressing Load); on the combiner, by pressing Add / Use (a removal never fires). Once per district per page load. A shared link does not fire it. `useAll` (the group and supervisory-union buttons) fires it for every member added, including ones the combine check later rejects: it counts interest. |
 | `survey_step_reached` | `page` only | Once per page load, the first time one of the page's last two steps is shown (`funding_taxes`: `result`, `compare`; `foundation_best_guess`: `state_figure`, `compare`; `combiner`: `result`, `compare`). It exists only to trigger the survey. |
@@ -94,6 +94,9 @@ Owner-only PostHog steps (not code, cannot be done from the repo):
 
 1. Turn on surveys for the PostHog project (Project settings, enable surveys).
 2. Keep "Discard client IP data" on. The owner has already done this.
+3. Keep Logs (console log capture) and Conversations switched OFF in the PostHog project
+   settings; the code cannot force them off. Logs records carry the full page URL including
+   the query (a share link holds the reader's numbers) and skip `before_send`.
 
 ## 5. Privacy rules and known gaps
 
@@ -106,14 +109,16 @@ Owner-only PostHog steps (not code, cannot be done from the repo):
   and PostHog stores it as written. The survey shows this line with it: "Please don't include
   personal details or your own budget numbers."
 - URL query strings and fragments. A `before_send` in `site/src/components/posthog.astro`
-  strips them from every URL-bearing property at any depth (it walks nested objects and
-  arrays, including `$set` and `$set_once`, and renames object keys that are URLs). It also
-  drops `ph_keyword` referrer-search keywords. Share links carry the reader's numbers in the
-  query, so this matters.
-- The init forces off the PostHog features that the project settings could otherwise switch on
-  and that carry page URLs or element text: `capture_heatmaps`, `capture_performance` (web
+  strips them from the listed URL-bearing keys (and any key whose name says url, href, path,
+  referrer or filename), walking nested objects and arrays to a depth limit of 12, including
+  `$set` and `$set_once`, and renames object keys that are URLs. It also drops `ph_keyword`
+  referrer-search keywords. This is a backstop. The primary protection is that the features
+  below are switched off. Share links carry the reader's numbers in the query, so this matters.
+- The init forces off exactly five settings: `capture_heatmaps`, `capture_performance` (web
   vitals) and `capture_dead_clicks` are `false`; `mask_all_text` and
-  `mask_all_element_attributes` are `true` as a backstop. A test checks all five.
+  `mask_all_element_attributes` are `true` as a backstop. A test checks all five. It does
+  not switch off every PostHog feature: console-log capture (Logs) and Conversations are not
+  forced off in code (see the owner steps in section 4).
 - No `identify()`. `person_profiles` is `identified_only`, `autocapture` is off, session
   recording is off.
 
