@@ -23,7 +23,7 @@ import { initWizard, type Wizard } from './shell.ts';
 import { openingStep } from './state.ts';
 import { track } from '../../lib/track.ts';
 import { attachTrackerListeners } from './wizard-tracker-dom.ts';
-import { completionFor, createWizardTracker, type WizardTracker } from './wizard-tracker.ts';
+import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard-tracker.ts';
 
 /** How long a Start choice shows as picked before the wizard moves on. */
 const ADVANCE_MS = 250;
@@ -172,10 +172,8 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
 
   function onResult(result: ModelResult): void {
     last = result;
-    if (result.billed.value !== null) {
-      rateReady = true;
-      tracker?.rateComputed();
-    }
+    rateReady = result.billed.value !== null;
+    tracker?.rateComputed(rateReady);
     // Show the card before reading the boxes: a box inside a hidden card is never blank.
     if (card) card.hidden = result.compare === null;
     const mode = parseMode(modeSelect?.value);
@@ -311,16 +309,9 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
       drawMath();
     });
     const page = pageIdOf(root.dataset.page);
-    const t = createWizardTracker({
-      page,
-      stepIds: set.ids,
-      stepOfBox: set.stepOfBox,
-      completion: completionFor(page),
-      send: track,
-    });
+    const t = createWizardTracker({ ...trackerConfigFor(page, set), send: track });
     tracker = t;
     attachTrackerListeners(root, t, window);
-    if (rateReady) t.rateComputed();
     const start = openingStep(window.location.search, window.location.hash, set.ids);
     wizard = initWizard(root, {
       steps: set.steps,
@@ -337,7 +328,8 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
         pendingFocus = null;
       },
     });
-    t.stepShown(start);
+    // The opening step never fires onStep, so report it (and replay a rate computed before mount) here.
+    startTracking(t, { rateReady, opening: wizard.current() });
   }
 
   return {

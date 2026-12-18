@@ -11,13 +11,34 @@ const modelTool = readFileSync(join(SCRIPTS, 'model-tool.ts'), 'utf8');
 const astro = readFileSync(join(SCRIPTS, '..', 'components', 'ModelWizardPage.astro'), 'utf8');
 
 describe('model-page.ts tracker wiring', () => {
-  it('creates the tracker, attaches listeners and reports steps and the rate', () => {
-    expect(modelPage).toContain('createWizardTracker(');
-    expect(modelPage).toContain('attachTrackerListeners(');
-    expect(modelPage.match(/stepShown\(/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
-    expect(modelPage).toContain('rateComputed(');
-    expect(modelPage).toContain('completionFor(');
-    expect(modelPage).toContain('districtSelected(');
+  it('builds the config from trackerConfigFor with the page the root names, and sends through track', () => {
+    expect(modelPage).toContain('const page = pageIdOf(root.dataset.page);');
+    expect(modelPage).toContain('createWizardTracker({ ...trackerConfigFor(page, set), send: track });');
+    expect(modelPage).not.toContain('completionFor(');
+    expect(modelPage).toContain('attachTrackerListeners(root, t, window);');
+  });
+  it('reports the opening step from the wizard, after initWizard, with the replayed rate', () => {
+    const init = modelPage.indexOf('wizard = initWizard(');
+    const start = modelPage.indexOf('startTracking(t, { rateReady, opening: wizard.current() });');
+    expect(init).toBeGreaterThan(-1);
+    expect(start).toBeGreaterThan(init);
+    expect(modelPage.match(/startTracking\(/g)).toHaveLength(1);
+    expect(modelPage.match(/stepShown\(/g)).toHaveLength(1);
+  });
+  it('reports every later step from onStep', () => {
+    const onStep = modelPage.indexOf('onStep: (i) => {');
+    expect(onStep).toBeGreaterThan(-1);
+    const body = modelPage.slice(onStep, onStep + 120);
+    expect(body).toContain('t.stepShown(i);');
+  });
+  it('the rate follows the latest result: the flag is the billed value being non-null', () => {
+    expect(modelPage).toContain('rateReady = result.billed.value !== null;');
+    expect(modelPage).toContain('tracker?.rateComputed(rateReady);');
+    expect(modelPage).not.toMatch(/rateReady = true/);
+  });
+  it('hands the island hooks that pass the id and the right source', () => {
+    expect(modelPage).toContain('onFieldSet: (id, source) => tracker?.fieldChanged(id, source),');
+    expect(modelPage).toContain("onDistrictPicked: (entity) => tracker?.districtSelected(entity, 'wizard'),");
   });
 });
 

@@ -67,11 +67,20 @@ function bodyAfter(anchor: string): string {
 }
 
 describe('combiner-tool.ts tracker wiring', () => {
-  it('creates the tracker, attaches listeners and reports steps twice', () => {
-    expect(source).toContain('createWizardTracker(');
-    expect(source).toContain('attachTrackerListeners(');
-    expect(source.match(/stepShown\(/g)?.length ?? 0).toBe(2);
-    expect(source).toContain("completionFor('combiner')");
+  it('creates the tracker from trackerConfigFor for the combiner, attaches listeners and reports steps', () => {
+    expect(source).toContain("createWizardTracker({ ...trackerConfigFor('combiner', COMBINER_STEP_SET), send: track });");
+    expect(source).toContain('attachTrackerListeners(root, t, window);');
+    expect(source).not.toContain('completionFor(');
+    // The opening step comes from the wizard, after initWizard; later steps from onStep.
+    expect(source.match(/stepShown\(/g)).toHaveLength(1);
+    expect(source.match(/startTracking\(/g)).toHaveLength(1);
+    const init = source.indexOf('const wizard = initWizard(');
+    const start = source.indexOf('startTracking(t, { rateReady: false, opening: wizard.current() });');
+    expect(init).toBeGreaterThan(-1);
+    expect(start).toBeGreaterThan(init);
+    const onStep = source.indexOf('onStep: (i) => {');
+    expect(onStep).toBeGreaterThan(init);
+    expect(source.slice(onStep, onStep + 80)).toContain('t.stepShown(i);');
   });
   it('sends districtSelected only from setPicksByUser, fed by userPickEntities', () => {
     // Catches: districtSelected added anywhere else (applyState, reset, take-out, a second helper).

@@ -154,7 +154,7 @@ import {
 import { track } from '../lib/track.ts';
 import { userPickEntities } from './combiner-user-picks.ts';
 import { attachTrackerListeners } from './wizard/wizard-tracker-dom.ts';
-import { completionFor, createWizardTracker, type WizardTracker } from './wizard/wizard-tracker.ts';
+import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard/wizard-tracker.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
 import { stepRows } from './wizard/formula.ts';
@@ -1442,13 +1442,7 @@ export function initCombinerTool(
   const districtsStep = ids.indexOf('districts');
   /** True while a move the visitor asked for was stopped by step 2's gate. */
   let blocked = false;
-  const t = createWizardTracker({
-    page: 'combiner',
-    stepIds: COMBINER_STEP_SET.ids,
-    stepOfBox: COMBINER_STEP_SET.stepOfBox,
-    completion: completionFor('combiner'),
-    send: track,
-  });
+  const t = createWizardTracker({ ...trackerConfigFor('combiner', COMBINER_STEP_SET), send: track });
   tracker = t;
   attachTrackerListeners(root, t, window);
   const wizard = initWizard(root, {
@@ -1470,8 +1464,8 @@ export function initCombinerTool(
       pendingFocus = null;
     },
   });
-  // The opening step never fires onStep.
-  t.stepShown(opening);
+  // The opening step never fires onStep. The combiner computes no billed rate, so none to replay.
+  startTracking(t, { rateReady: false, opening: wizard.current() });
   /** After a move the visitor asked for: the gate's reason beside Next if it stopped the move, else nothing. */
   function afterMove(): void {
     setText(nextNoteLine, nextNote(blocked));

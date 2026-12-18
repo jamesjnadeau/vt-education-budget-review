@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { trackWith, type PageId } from '../../lib/track.ts';
 import { COMBINER_STEP_SET } from '../combiner-steps.ts';
 import { stepSetFor } from './page-steps.ts';
-import { completionFor, createWizardTracker, type TrackerConfig } from './wizard-tracker.ts';
+import { completionFor, createWizardTracker, startTracking, trackerConfigFor, type TrackerConfig } from './wizard-tracker.ts';
 
 interface Sent {
   event: string;
@@ -364,5 +364,96 @@ describe('completionFor', () => {
     expect(completionFor('funding_taxes')).toEqual({ step: 'result', needsRate: true });
     expect(completionFor('foundation_best_guess')).toEqual({ step: 'compare', needsRate: false });
     expect(completionFor('combiner')).toEqual({ step: 'result', needsRate: false });
+  });
+});
+
+describe('trackerConfigFor', () => {
+  const pages = [
+    { page: 'funding_taxes', set: stepSetFor('funding_taxes') },
+    { page: 'foundation_best_guess', set: stepSetFor('foundation_best_guess') },
+    { page: 'combiner', set: COMBINER_STEP_SET },
+  ] as const;
+
+  it.each(pages)('$page: its own page id, steps, box map and completion rule', ({ page, set }) => {
+    const config = trackerConfigFor(page, set);
+    expect(config.page).toBe(page);
+    expect(config.stepIds).toBe(set.ids);
+    expect(config.stepOfBox).toBe(set.stepOfBox);
+    expect(config.completion).toEqual(completionFor(page));
+  });
+
+  it('differs by page: foundation completes on compare (no result step), funding needs a rate', () => {
+    expect(trackerConfigFor('foundation_best_guess', stepSetFor('foundation_best_guess')).completion).toEqual({
+      step: 'compare',
+      needsRate: false,
+    });
+    expect(stepSetFor('foundation_best_guess').ids).not.toContain('result');
+    expect(trackerConfigFor('funding_taxes', stepSetFor('funding_taxes')).completion.needsRate).toBe(true);
+    expect(trackerConfigFor('combiner', COMBINER_STEP_SET).page).toBe('combiner');
+  });
+});
+
+describe('startTracking (share-link and deep-link opening)', () => {
+  const resultIndex = stepSetFor('funding_taxes').ids.indexOf('result');
+
+  it('funding link that opens on result with a rate already computed: exactly one wizard_completed', () => {
+    const { tracker, sent } = setup();
+    startTracking(tracker, { rateReady: true, opening: resultIndex });
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+    expect(named(sent, 'wizard_completed')[0]!.props).toEqual({ page: 'funding_taxes' });
+    expect(named(sent, 'wizard_step_viewed')).toHaveLength(1);
+    expect(named(sent, 'wizard_step_viewed')[0]!.props).toMatchObject({ step: 'result', index: resultIndex + 1 });
+    tracker.stepShown(resultIndex);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('opening on result with no rate does not complete, until a rate lands', () => {
+    const { tracker, sent } = setup();
+    startTracking(tracker, { rateReady: false, opening: resultIndex });
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('a rate computed but a mid-wizard opening step: the opening step is viewed, nothing completes', () => {
+    const { tracker, sent } = setup();
+    startTracking(tracker, { rateReady: true, opening: 3 });
+    expect(named(sent, 'wizard_step_viewed')).toHaveLength(1);
+    expect(named(sent, 'wizard_step_viewed')[0]!.props).toMatchObject({ index: 4 });
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+  });
+
+  it('combiner opening on result completes with no rate', () => {
+    const { tracker, sent } = setup({
+      ...trackerConfigFor('combiner', COMBINER_STEP_SET),
+    });
+    startTracking(tracker, { rateReady: false, opening: COMBINER_STEP_SET.ids.indexOf('result') });
+    expect(named(sent, 'wizard_completed')).toEqual([
+      { event: 'wizard_completed', props: { page: 'combiner' }, beacon: false },
+    ]);
+  });
+});
+
+describe('the rate follows the latest result', () => {
+  const resultIndex = stepSetFor('funding_taxes').ids.indexOf('result');
+
+  it('a rate that went blank no longer satisfies the completion rule', () => {
+    const { tracker, sent } = setup();
+    tracker.rateComputed(true);
+    tracker.rateComputed(false);
+    tracker.stepShown(resultIndex);
+    expect(named(sent, 'wizard_completed')).toHaveLength(0);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
+  });
+
+  it('once completed, a later blank rate does not undo or repeat it', () => {
+    const { tracker, sent } = setup();
+    tracker.rateComputed(true);
+    tracker.stepShown(resultIndex);
+    tracker.rateComputed(false);
+    tracker.rateComputed(true);
+    expect(named(sent, 'wizard_completed')).toHaveLength(1);
   });
 });

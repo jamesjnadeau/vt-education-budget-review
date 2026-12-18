@@ -68,6 +68,16 @@ describe('input listener', () => {
     expect(JSON.stringify(tracker.fieldChanged.mock.calls)).not.toContain('1234567');
   });
 
+  it('sends the id of whichever box was typed in, never a fixed one', () => {
+    const { root, tracker } = setup();
+    root.fire('input', { id: 'yearly-budget', value: '1' });
+    root.fire('input', { id: 'spending', value: '2' });
+    expect(tracker.fieldChanged.mock.calls).toEqual([
+      ['yearly-budget', 'typed'],
+      ['spending', 'typed'],
+    ]);
+  });
+
   it('sends nothing for an element with no id', () => {
     const { root, tracker } = setup();
     root.fire('input', { id: '', value: 'x' });
@@ -95,6 +105,26 @@ describe('toggle listener', () => {
     const { root, tracker } = setup();
     root.fire('toggle', details({ summary: 'From the law' }));
     expect(tracker.legalWordsOpened).toHaveBeenCalledWith('levy', 'law');
+  });
+
+  it('sends the row key of whichever row opened, never a fixed one', () => {
+    const { root, tracker } = setup();
+    root.fire('toggle', details({ row: 'rate' }));
+    root.fire('toggle', details({ row: 'spend.member.addison', summary: 'From the law' }));
+    expect(tracker.legalWordsOpened.mock.calls).toEqual([
+      ['rate', 'legal'],
+      ['spend.member.addison', 'law'],
+    ]);
+  });
+
+  it('treats a missing summary as law, and an empty data-row as no row', () => {
+    const { root, tracker } = setup();
+    const noSummary = { ...details({ row: 'rate' }), querySelector: () => null };
+    root.fire('toggle', noSummary);
+    expect(tracker.legalWordsOpened).toHaveBeenCalledWith('rate', 'law');
+    tracker.legalWordsOpened.mockClear();
+    root.fire('toggle', details({ row: '' }));
+    expect(tracker.legalWordsOpened).not.toHaveBeenCalled();
   });
 
   it('sends nothing when the details closed', () => {

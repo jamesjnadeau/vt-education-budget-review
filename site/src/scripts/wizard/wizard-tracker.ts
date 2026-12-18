@@ -27,9 +27,31 @@ export function completionFor(page: PageId): { step: string; needsRate: boolean 
   }
 }
 
+/** The page's step ids and box map, as the tracker reads them (a page's `StepSet` fits). */
+export interface TrackerStepSet {
+  readonly ids: readonly string[];
+  readonly stepOfBox: ReadonlyMap<string, string>;
+}
+
+/** Everything the tracker needs about a page except how to send: used by every wizard page, so none hard-codes its own. */
+export function trackerConfigFor(page: PageId, set: TrackerStepSet): Omit<TrackerConfig, 'send'> {
+  return { page, stepIds: set.ids, stepOfBox: set.stepOfBox, completion: completionFor(page) };
+}
+
+/**
+ * Start tracking once the wizard is built: replay a rate that was computed before the tracker
+ * existed (a shared link computes it before mount), then report the step the wizard opened on
+ * (a deep link opens mid-wizard, or on the result, and counts).
+ */
+export function startTracking(t: WizardTracker, state: { rateReady: boolean; opening: number }): void {
+  if (state.rateReady) t.rateComputed(true);
+  t.stepShown(state.opening);
+}
+
 export interface WizardTracker {
   stepShown(index: number): void;
-  rateComputed(): void;
+  /** Whether the billed rate is computed right now. The latest call wins, so a rate that goes blank no longer counts. */
+  rateComputed(hasRate?: boolean): void;
   fieldChanged(boxId: string, source: 'typed' | 'suggestion' | 'prefill'): void;
   legalWordsOpened(row: string, kind: 'legal' | 'law'): void;
   districtSelected(entity: string, source: 'wizard' | 'combiner'): void;
@@ -72,8 +94,8 @@ export function createWizardTracker(config: TrackerConfig): WizardTracker {
       }
       evaluateCompletion();
     },
-    rateComputed() {
-      rateSeen = true;
+    rateComputed(hasRate = true) {
+      rateSeen = hasRate;
       evaluateCompletion();
     },
     fieldChanged(boxId, source) {
