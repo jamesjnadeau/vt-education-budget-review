@@ -16,6 +16,10 @@ function fakeHost() {
     fire(type: string, target: unknown = undefined) {
       for (const h of handlers) if (h.type === type) h.fn({ target });
     },
+    /** Fire a page event that carries its own fields (pageshow's `persisted`). */
+    fireEvent(type: string, event: object) {
+      for (const h of handlers) if (h.type === type) h.fn(event as { target: unknown });
+    },
     handlers,
   };
 }
@@ -28,6 +32,7 @@ function mockTracker() {
     legalWordsOpened: vi.fn(),
     districtSelected: vi.fn(),
     abandon: vi.fn(),
+    resume: vi.fn(),
   } satisfies WizardTracker;
 }
 
@@ -210,5 +215,40 @@ describe('pagehide listener', () => {
     win.fire('pagehide');
     expect(sent).toHaveLength(before);
     expect(sent).not.toContain('wizard_abandoned');
+  });
+});
+
+describe('pageshow listener (back/forward cache)', () => {
+  it('re-arms the tracker only when the page was restored from the cache', () => {
+    const { win, tracker } = setup();
+    win.fireEvent('pageshow', { persisted: false });
+    win.fireEvent('pageshow', {});
+    win.fireEvent('pageshow', { persisted: 'yes' });
+    expect(tracker.resume).not.toHaveBeenCalled();
+    win.fireEvent('pageshow', { persisted: true });
+    expect(tracker.resume).toHaveBeenCalledTimes(1);
+  });
+
+  it('with the real tracker: leave, come back from the cache, leave again reports both leaves', () => {
+    const sent: string[] = [];
+    const set = stepSetFor('funding_taxes');
+    const real = createWizardTracker({
+      page: 'funding_taxes',
+      stepIds: set.ids,
+      stepOfBox: set.stepOfBox,
+      completion: { step: 'result', needsRate: true },
+      send: trackWith((event) => {
+        sent.push(event);
+      }),
+    });
+    const win = fakeHost();
+    attachTrackerListeners(fakeHost(), real, win);
+    real.stepShown(1);
+    win.fire('pagehide');
+    win.fire('pagehide');
+    expect(sent.filter((e) => e === 'wizard_abandoned')).toHaveLength(1);
+    win.fireEvent('pageshow', { persisted: true });
+    win.fire('pagehide');
+    expect(sent.filter((e) => e === 'wizard_abandoned')).toHaveLength(2);
   });
 });

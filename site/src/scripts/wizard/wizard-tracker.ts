@@ -56,6 +56,8 @@ export interface WizardTracker {
   legalWordsOpened(row: string, kind: 'legal' | 'law'): void;
   districtSelected(entity: string, source: 'wizard' | 'combiner'): void;
   abandon(): void;
+  /** The page came back from the back/forward cache after being left: a later leave is reported again. */
+  resume(): void;
 }
 
 export function createWizardTracker(config: TrackerConfig): WizardTracker {
@@ -120,6 +122,9 @@ export function createWizardTracker(config: TrackerConfig): WizardTracker {
       if (abandoned || completed || lastStep === undefined) return;
       abandoned = true;
       send('wizard_abandoned', { last_step: lastStep }, { page, beacon: true });
+    },
+    resume() {
+      abandoned = false;
     },
   };
 }

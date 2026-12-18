@@ -209,7 +209,6 @@ Tests, comments and tidying. None changes what a visitor sees.
 
 | Item | File:line | Fix |
 |---|---|---|
-| **Analytics helper not shared yet.** The combiner tags its events with `page` through the tested pure `withWizardPage`; `model-tool.ts` keeps its own inline copy, left alone so `/model/` stays byte-identical in phase 1. | `site/src/scripts/model-tool.ts:777-786`; `site/src/scripts/wizard/event-page.ts` | Point `model-tool.ts` at `withWizardPage` in phase 2, when `/model/` changes anyway. |
 | The parity tree lines leave out `unit`, `parameters`, `blockers`, `notes` and `range`, so a change to those fields passes (T1 M1). | `model/src/combine.fixtures.ts:209` (`treeLinesOf`, about l.209-232) | Add `unit` and a blocker-kinds column if later tasks need them. |
 | `runScenario(name: keyof typeof SCENARIOS)` is `string`, so a typo fails only at run time (T1 M2). | `model/src/combine-parity.test.ts:23` | Give `SCENARIOS` literal keys (`as const satisfies`). |
 | `toMatchFileSnapshot` writes a missing `.txt` outside CI, so a deleted snapshot is re-recorded and passes on a developer machine (T1 M3). | `model/src/combine-parity.test.ts:129` (and the other scenarios) | Never run with `-u`; say so in the PR. No code change. |
@@ -258,6 +257,20 @@ Tests, comments and tidying. None changes what a visitor sees.
 | **Average daily membership gloss is broader than the law.** The gloss says "students who live in a district and are enrolled in school"; 16 V.S.A. § 4001(1)(A) counts only students in a school the district runs or pays for. Also "counted as part of one" is awkward ("part of a student" reads better) and step 3 shows the gloss twice (final re-review, minors 1 and 3). | `site/src/scripts/combiner-steps.ts:38`; `site/src/scripts/combiner-groups.ts:293`; `site/src/pages/combiner/index.astro:24`; `model/statute/2026-12-16/16-vsa-4001.txt` (1)(A) | Reword to "go to a school the district runs or pays for", change the three places and their pins together. |
 | **The Result notice can read as "never matches".** With the count gone, the first sentence says the page's math "does not match the rate the State published for every district"; most districts do match (86 of 97 one-to-one, per `docs/act-127-transition.md`). A lead like "For some districts, ..." is truer (final re-review, minor 2). The no-count test only catches "N of M", 47 and 97, so "86 out of 98" or "seven" would pass (minor 4). | `site/src/components/CombinerWizardPage.astro:379`; `site/src/scripts/combiner-page-source.test.ts:205-206` | Reword the lead; widen the test to any digit or number word in that notice. Goes with the OWNER row above. |
 | **The engine's Act 84 help text names a "rate today" the page never shows.** `model/src/combine.ts:639` (final re-review, minor 6); engine labels are frozen in phase 1. Also `plainText` converts only district and town ids; no other id kind appears today (minor 7). | `model/src/combine.ts:639`; `site/src/scripts/combiner-tool.ts` (`plainText`) | Reword the engine text in a later engine task; add other id kinds to `plainText` when one appears. |
+
+## OWNER: analytics follow-ups (from the final review of the wizard analytics branch)
+
+Left for later on purpose. None sends a typed value.
+
+- `EventMap` id-union types for `field`, `step`, `row`, `entity` (they are `string` today; `field` is protected at runtime by the `stepOfBox` allowlist, `entity` has no allowlist). Either brand the types, drop slugs not in a known-slug set, or amend the spec line.
+- A dropdown change (`load-entity`, `load-year`, `parameter-mode`) reports `source: typed`. A separate source (for example `picked`) would split the dropdowns from typing.
+- A share link that opens straight on `result` counts as `wizard_completed` (the spec says deep links count). It inflates completion: one person's share is counted on every recipient's open.
+- Error-message detail: exception messages are cut to the error type; decide whether to loosen.
+- `useAll` sends `district_selected` for members the combine check later rejects (documented in `docs/analytics.md`).
+- The `'combiner'` page literal still appears in the combiner's `trackerConfigFor('combiner', ...)` call and the `{ page: root.dataset.page }` tags on its two existing events.
+- `field_count` and `estimate_count` on `shared_link_opened` are counts read from the URL query. They are counts, not values. Tell the owner if "no URL queries" is meant to cover counts too.
+- PostHog's `disable_conversations` and any logs opt-out were not set; they are product choices for the owner.
+- Import order in `model-page.ts` and `combiner-tool.ts` (style).
 
 ## Could not verify
 

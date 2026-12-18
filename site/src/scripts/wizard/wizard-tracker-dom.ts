@@ -58,4 +58,8 @@ export function attachTrackerListeners(
   );
 
   win.addEventListener('pagehide', () => tracker.abandon());
+  // A page restored from the back/forward cache is live again: re-arm, so a later leave is reported.
+  win.addEventListener('pageshow', (event) => {
+    if ((event as { persisted?: unknown }).persisted === true) tracker.resume();
+  });
 }

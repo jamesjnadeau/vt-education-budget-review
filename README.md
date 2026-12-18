@@ -220,7 +220,8 @@ cookie only when a visitor picks a town: it holds that town's name, so a returni
 straight back to it. The site also sends [PostHog](https://posthog.com/) events: picking a town
 (`town_selected` with the town's slug), and wizard events (steps viewed, boxes changed, finished,
 left early, legal-words folds opened, districts picked). They name boxes by id, rows by row key
-and districts by slug. Nothing a visitor types is sent, URLs lose their query and fragment, error
+and districts by slug. Nothing a visitor types into the wizard is sent (the survey's optional
+comment is the one exception: free text, stored as written), URLs lose their query and fragment, error
 messages are cut to the error type, and no identity is attached. The full list, funnels and
 survey setup are in [`docs/analytics.md`](docs/analytics.md). Neither the Cloudflare
 beacon nor the PostHog script loads outside the production Netlify deploy:

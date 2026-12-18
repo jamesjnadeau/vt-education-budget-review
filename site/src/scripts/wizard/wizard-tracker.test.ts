@@ -251,6 +251,31 @@ describe('abandon', () => {
     tracker.abandon();
     expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
   });
+
+  it('resume re-arms: a leave after coming back from the cache is reported again', () => {
+    const { tracker, sent, config } = setup();
+    tracker.stepShown(1);
+    tracker.abandon();
+    tracker.resume();
+    tracker.stepShown(2);
+    tracker.abandon();
+    tracker.abandon();
+    const out = named(sent, 'wizard_abandoned');
+    expect(out).toHaveLength(2);
+    expect(out[1]!.props).toEqual({ last_step: config.stepIds[2], page: 'funding_taxes' });
+  });
+
+  it('resume does not make an unviewed or completed wizard abandon', () => {
+    const { tracker, sent, config } = setup();
+    tracker.resume();
+    tracker.abandon();
+    expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
+    tracker.rateComputed();
+    tracker.stepShown(config.stepIds.indexOf('result'));
+    tracker.resume();
+    tracker.abandon();
+    expect(named(sent, 'wizard_abandoned')).toHaveLength(0);
+  });
 });
 
 const foundationSet = stepSetFor('foundation_best_guess');
