@@ -16,7 +16,23 @@ const load = (ctx: { skip: (message: string) => never }): CombinerData => {
   return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
 };
 
-const sha = (value: unknown): string => createHash('sha256').update(JSON.stringify(value)).digest('hex');
+/**
+ * The lower-limit work adds these four keys to rows, summaries and plans. With
+ * the switch off they must hold default values (each task that adds one
+ * asserts that in its own tests), and every other field must stay byte-equal.
+ * So the pin hashes a projection of today's fields: today none of these keys
+ * exist, so the projection is the identity and the hashes below are of the
+ * raw outputs.
+ */
+const NEW_KEYS = new Set(['lower', 'lowerLimit', 'canUseLower', 'lowerLimitPicks']);
+
+/** A deep copy (JSON round trip) with every key in NEW_KEYS removed at any depth. */
+const withoutNewKeys = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value), function (this: unknown, key: string, v: unknown) {
+    return NEW_KEYS.has(key) ? undefined : v;
+  });
+
+const sha = (value: unknown): string => createHash('sha256').update(JSON.stringify(withoutNewKeys(value))).digest('hex');
 
 const stateFor = (data: CombinerData, districts: string[]): CombinerShareState => ({
   year: data.fiscal_year,
@@ -50,6 +66,22 @@ const membersOfGroup = (data: CombinerData, number: number): string[] => {
  * outputs must not change.
  */
 describe('the combiner’s default-mode outputs, pinned', () => {
+  it('withoutNewKeys drops exactly the four lower-limit keys at any depth', () => {
+    const input = {
+      keep: 1,
+      lower: 5,
+      rows: [{ name: 'a', lowerLimit: true, canUseLower: false, nested: { lowerLimitPicks: [1], other: 'x' } }, 7],
+      deep: { list: [[{ lower: 0, kept: null }]] },
+    };
+    expect(withoutNewKeys(input)).toEqual({
+      keep: 1,
+      rows: [{ name: 'a', nested: { other: 'x' } }, 7],
+      deep: { list: [[{ kept: null }]] },
+    });
+    expect(input.lower).toBe(5);
+    expect(sha({ a: 1, lower: 2 })).toBe(sha({ a: 1 }));
+  });
+
   it('groupRows', (ctx) => {
     const rows = groupRows(load(ctx));
     expect(rows).toHaveLength(18);
