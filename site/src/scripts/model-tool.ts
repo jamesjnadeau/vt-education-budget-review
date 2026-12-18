@@ -1206,7 +1206,7 @@ export function initModelTool(
         { field: id, checked: check.checked, lower_limit: use?.lowerLimit === true },
         { page: wizardPage },
       );
-      if (check.checked) hooks.onFieldSet?.(id, 'suggestion');
+      if (check.checked && use) hooks.onFieldSet?.(id, 'suggestion');
     });
     field.addEventListener('input', () => {
       estimates.delete(id);
@@ -1518,11 +1518,13 @@ export function initModelTool(
   applyScenario(sharedScenario);
   if (Object.keys(sharedScenario).length > 0) {
     scenarioSource = 'shared_link';
+    // Counts only, from the link; never the values.
+    const estimateCount = decodeEstimated(window.location.search).size;
     track(
       'shared_link_opened',
       {
         field_count: Object.keys(sharedScenario).length,
-        estimate_count: decodeEstimated(window.location.search).size,
+        estimate_count: estimateCount,
       },
       { page: wizardPage },
     );

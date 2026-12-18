@@ -46,7 +46,7 @@ describe('model-tool.ts hooks', () => {
   it('offers the optional field and district hooks', () => {
     expect(modelTool).toContain('onFieldSet');
     expect(modelTool).toContain('onDistrictPicked');
-    expect(modelTool).toContain("if (check.checked) hooks.onFieldSet?.(id, 'suggestion')");
+    expect(modelTool).toContain("if (check.checked && use) hooks.onFieldSet?.(id, 'suggestion')");
   });
   it('calls onDistrictPicked from the load-entity change handler, for a non-empty pick', () => {
     const start = modelTool.indexOf("loadEntity?.addEventListener('change'");
