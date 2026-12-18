@@ -25,12 +25,36 @@ carries it.
 | `estimate_suggestion_toggled` | `field` (box id; on the combiner `combiner-<key>`), `checked` (bool), `lower_limit` (model pages only); `page` when named (combiner: always) | The reader ticks or unticks "use this estimate" on a box. |
 | `town_selected` | `town` (slug), `source` = `picker` | The reader submits the "Find my town" picker. No `page`. |
 | `wizard_step_viewed` | `step` (step id), `index` (1-based position), `page` | The first time each step is shown in a page load. A deep link counts: its opening step is viewed once. |
-| `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader typed in it; `suggestion` = they ticked an estimate; `prefill` = a district load filled it after the page was ready. |
+| `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader typed in a box; `suggestion` = they ticked a "use this" suggestion (the model pages' suggestion boxes, and the combiner's); `prefill` = the page wrote a value into the box after it was ready (model pages only; see "What `prefill` means" below). A box typed in and also prefilled sends two events, one per source. |
 | `wizard_completed` | `page` only | Once per page load, when the finish step is shown (see section 5 for each page). |
-| `wizard_abandoned` | `last_step` (step id), `page` | When the page is hidden or left (`pagehide`), if at least one step was viewed and `wizard_completed` has not fired. Sent as a beacon, once. |
+| `wizard_abandoned` | `last_step` (step id), `page` | When the page is hidden or left (`pagehide`), if at least one step was viewed and `wizard_completed` has not fired. Sent with `sendBeacon`, at most once per page load. `last_step` is the last step shown. |
 | `legal_words_opened` | `row` (row key), `kind` (`legal` for "In legal words", `law` for "From the law"), `page` | The reader opens a legal-words fold on a math row. Once per row per page load, even if the math redraws. |
-| `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district (the wizard's picker, or the combiner's Add / Use). Once per district per page load. A shared link filling the form does not fire it. |
-| `survey_step_reached` | `page` only | Once per page load, when one of the last two steps is shown. It exists only to trigger the survey. |
+| `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district: on the model pages, by choosing one in the "load a district" dropdown (the `change` itself, before pressing Load); on the combiner, by pressing Add / Use (a removal never fires). Once per district per page load. A shared link filling the form does not fire it. |
+| `survey_step_reached` | `page` only | Once per page load, the first time one of the page's last two steps is shown (`funding_taxes`: `result`, `compare`; `foundation_best_guess`: `state_figure`, `compare`; `combiner`: `result`, `compare`). It exists only to trigger the survey. |
+
+### Step ids per page
+
+| Page | Steps, in order (`index` = position, from 1) |
+| --- | --- |
+| `funding_taxes` | `start`, `students`, `extra_weight`, `sparse_small`, `spending_town`, `state_figure`, `result`, `compare` (8) |
+| `foundation_best_guess` | the same without `result`: `start`, `students`, `extra_weight`, `sparse_small`, `spending_town`, `state_figure`, `compare` (7) |
+| `combiner` | `start`, `districts`, `students`, `extra_weight`, `sparse_small`, `spending_town`, `state_figure`, `result`, `compare` (9) |
+
+### What `prefill` means
+
+`source: prefill` is reported by the model pages when the page itself writes a non-empty value
+into a box after `mount`. Call sites in `site/src/scripts/model-tool.ts`:
+
+- `applyStatewidePrefill` (`statewide-avg`) and `applyFoundationRatePrefill` (`foundation-rate`),
+  both run by `applyYearPrefills` when the reader changes the year / rule set.
+- `applyDistrictInputs` (a suggestion that is ticked for the reader, any suggested box).
+- `fillSpending` (`spending`), `fillFy2025Spending` (`fy2025-spending`), `fillAct84`
+  (`act84-decrease`) and `fillBandRow` (the grade-band boxes), run when a district is loaded or
+  its year changes.
+
+The same functions also run once while the page starts, before `mount` has made the tracker.
+Those startup writes are not reported (see the gaps in section 5). The combiner never sends
+`prefill`.
 
 ## 2. Funnels to build
 
@@ -86,14 +110,21 @@ Owner-only PostHog steps (not code, cannot be done from the repo):
 **Known gaps**
 
 - Page-load prefills are not reported. The tracker hooks are no-ops until the wizard is
-  mounted, so fields a shared link or a starting district fills on load send no
-  `wizard_field_changed`. Only later changes are reported.
-- `wizard_field_changed` is once per box per source per page load. Many edits to one box
-  count once; it measures "who used this box", not how often.
-- Exception capture is on (unhandled errors and rejections). Error messages and stack frames
-  are **not** scrubbed. They could in theory contain page text. This is an owner decision.
-- Campaign parameters (`utm_*` and similar) are **not** stripped by `before_send`. They are
-  kept on purpose for now; this is an owner decision.
+  mounted, so the startup writes (the year prefills run at the end of model-tool startup, and a
+  shared link's fields) send no `wizard_field_changed`. Only later changes are reported.
+- `wizard_field_changed` is once per box per source per page load (the key is the pair box +
+  source). Many edits to one box by the same source count once; it measures "who used this
+  box", not how often.
+- Exception capture is on (unhandled errors and unhandled rejections; console errors are off).
+  `before_send` (`scrubProperties` in `posthog.astro`) scrubs these events: each stack frame's
+  `filename` and `abs_path` lose their query and fragment, and `$exception_message` and every
+  `$exception_list[].value` are replaced by the error type name only (`Error` when there is no
+  type). So the message text never leaves the browser. The cost: errors are harder to debug.
+  Whether to loosen that is an owner decision.
+- Campaign parameters (`utm_*`, `gclid` and similar) are **not** stripped. The links this site
+  makes for sharing do not carry them, so they appear only when a visitor arrives from a
+  campaign link.
+- `$exception_steps` and `$sentry_*` properties are not scrubbed. This app does not emit them.
 - `wizard_abandoned` fires on `pagehide` and may miss some closes (a killed tab, a crash, a
   browser that skips the event). Treat it as a lower bound.
 - The events have not been seen live in production yet (see `docs/follow-ups.md`).
@@ -102,6 +133,6 @@ Owner-only PostHog steps (not code, cannot be done from the repo):
 
 | Page | Completed when |
 | --- | --- |
-| `funding_taxes` | The `result` step is shown and a billed rate has been computed. |
+| `funding_taxes` | The `result` step is shown and a billed rate has been computed (in either order). |
 | `foundation_best_guess` | The `compare` step is shown. |
 | `combiner` | The `result` step is shown. |

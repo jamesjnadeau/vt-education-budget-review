@@ -265,8 +265,8 @@ Tests, comments and tidying. None changes what a visitor sees.
 - A real screen reader's announcements (only the aria attributes and the live-region text were checked).
 - Real Windows High Contrast (forced colors were emulated in Chromium only).
 - That PostHog events fire (analytics are off in dev; the code paths were read instead). This now covers the wizard events too (`docs/analytics.md`): none has been seen live in production.
-- Owner decisions on analytics: whether to scrub exception messages and stack frames (capture is on, they are not scrubbed), and whether to strip `utm_*` campaign parameters (they are not).
-- Startup prefills (shared link, starting district) are not reported as `wizard_field_changed`: the tracker hooks do nothing until `mount`.
+- Owner decisions on analytics: exception events now carry the error type only (messages are replaced, frame URLs lose query and fragment), so errors are less debuggable; decide whether to loosen that. Also whether to strip `utm_*` / `gclid` campaign parameters (not stripped; the site's share links do not carry them). `$exception_steps` and `$sentry_*` are not scrubbed (this app does not emit them).
+- Startup writes (a shared link's fields, the year's statewide-rate prefills) are not reported as `wizard_field_changed`: the tracker hooks do nothing until `mount`.
 - A hidden tab mid-slide (covered in earlier walks, not repeated in the final review).
 - The bundle's effect on other pages that share the model-tool chunk (`/combiner/`).
 - Printed output on paper (print media was emulated, and a PDF was made with Chrome; nothing was printed).
