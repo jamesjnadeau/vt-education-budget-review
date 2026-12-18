@@ -52,6 +52,20 @@ describe('combiner step set for the tracker', () => {
   });
 });
 
+/** The `{ ... }` block that follows the first occurrence of `anchor`, matched by braces. */
+function bodyAfter(anchor: string): string {
+  const at = source.indexOf(anchor);
+  if (at < 0) throw new Error(`anchor not found: ${anchor}`);
+  if (source.indexOf(anchor, at + 1) >= 0 && anchor.startsWith('function ')) throw new Error(`anchor not unique: ${anchor}`);
+  const open = source.indexOf('{', at + anchor.length - 1);
+  let depth = 0;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === '{') depth++;
+    else if (source[i] === '}' && --depth === 0) return source.slice(open, i + 1);
+  }
+  throw new Error(`unbalanced braces after: ${anchor}`);
+}
+
 describe('combiner-tool.ts tracker wiring', () => {
   it('creates the tracker, attaches listeners and reports steps twice', () => {
     expect(source).toContain('createWizardTracker(');
@@ -59,24 +73,43 @@ describe('combiner-tool.ts tracker wiring', () => {
     expect(source.match(/stepShown\(/g)?.length ?? 0).toBe(2);
     expect(source).toContain("completionFor('combiner')");
   });
-  it('reports user-added districts through userPickEntities', () => {
-    expect(source).toContain('userPickEntities(picked, next)');
-    expect(source).toContain("districtSelected(slug, 'combiner')");
+  it('sends districtSelected only from setPicksByUser, fed by userPickEntities', () => {
+    // Catches: districtSelected added anywhere else (applyState, reset, take-out, a second helper).
     expect(source.match(/districtSelected\(/g)?.length).toBe(1);
+    const body = bodyAfter('function setPicksByUser(');
+    expect(body).toContain('userPickEntities(picked, next)');
+    expect(body).toContain("districtSelected(slug, 'combiner')");
+  });
+  it('the district toggle click and useAll go through setPicksByUser, not bare setPicks', () => {
+    // Catches: setPicksByUser swapped back to setPicks at the toggle (missed selections).
+    const toggle = bodyAfter("toggle.addEventListener('click', () => {");
+    expect(toggle).toContain('setPicksByUser(togglePick(picked, row.slug, data))');
+    expect(toggle).not.toMatch(/\bsetPicks\(/);
+    // Catches: setPicksByUser swapped back to setPicks in useAll (group / SU buttons).
+    const useAll = bodyAfter('function useAll(');
+    expect(useAll).toContain('setPicksByUser([...slugs])');
+    expect(useAll).not.toMatch(/\bsetPicks\(/);
+    // Catches: a stray extra call site (definition + toggle + useAll only).
+    expect(source.match(/setPicksByUser\(/g)?.length).toBe(3);
   });
   it('reports a checked estimate box as a suggestion', () => {
     expect(source).toContain("if (check.checked) tracker?.fieldChanged(g.input, 'suggestion')");
   });
   it('never reports districts from applyState, the start-card reset or take-out', () => {
-    const start = source.indexOf('function applyState(');
-    expect(start).toBeGreaterThan(-1);
-    const end = source.indexOf('\n  }\n', start);
-    const body = source.slice(start, end);
-    expect(body.length).toBeGreaterThan(100);
-    expect(body).not.toContain('districtSelected');
-    const reset = source.indexOf('setPicks(reset.picks)');
-    expect(source.slice(reset - 200, reset + 200)).not.toContain('districtSelected');
-    const take = source.indexOf("'Take out', 'combiner-toggle'");
-    expect(source.slice(take, take + 500)).not.toContain('setPicksByUser');
+    // Catches: setPicksByUser or districtSelected added to the share-link load, the start-card
+    // reset (which calls setPicks(reset.picks)) or the tray's Take out click.
+    const silent = {
+      applyState: bodyAfter('function applyState('),
+      reset: bodyAfter("card.addEventListener('click', () => {"),
+      takeOut: bodyAfter("out.addEventListener('click', () => {"),
+    };
+    expect(silent.applyState.length).toBeGreaterThan(100);
+    expect(silent.reset).toContain('startReset(choice)');
+    expect(silent.reset).toContain('setPicks(reset.picks)');
+    expect(silent.takeOut).toContain('setPicks(togglePick(picked, slug, data))');
+    for (const [name, body] of Object.entries(silent)) {
+      expect(body, name).not.toContain('setPicksByUser');
+      expect(body, name).not.toContain('districtSelected');
+    }
   });
 });
