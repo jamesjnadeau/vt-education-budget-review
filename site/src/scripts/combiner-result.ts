@@ -4,8 +4,12 @@
  *
  *   - The Result table lists the ticked towns (the town picker's one shared
  *     state) and every town that cannot be shown, with the engine's reason: a
- *     town taxed by two districts, or one with no common level of appraisal, is
- *     never a tab and never ticked, but it keeps its row.
+ *     town taxed by two districts when one of them is not picked, or one with
+ *     no common level of appraisal, is never a tab and never ticked, but it
+ *     keeps its row. A town whose districts are all picked (Q30) is a town like
+ *     any other, with no rate today: its row names all its districts
+ *     (`districtTodayText`) and a line above the table says why
+ *     (`sharedTodayLine`).
  *   - Step 9 draws the foundation card from the open tab's town (the payment,
  *     limit and gap are the same for every town) and one row per ticked town.
  *   - The FY2025 box starts at the members' Agency of Education figures added
