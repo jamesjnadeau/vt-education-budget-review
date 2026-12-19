@@ -41,7 +41,7 @@ Found by reading the code as it is at `origin/main` `ce85cf2`:
 2. **The `/changelog/` entry is P1's squash-merge title.** `/changelog/` is built from first-parent git history (`tools/src/changelog.ts`): a commit that touches `warehouse/` or `model/src/` is listed under its title, clipped at 140 characters, with no body shown. P1 touches both, so its PR title is the entry (text in Task 1.7).
 3. **AOE's long-term figure already includes State-placed students** (workbook column 8 is headed "LT ADM 2-yr avg ADM plus SPS"). The engine must not add State-placed students again for a member fed AOE counts, and the page should not ask for them (OWNER-1).
 4. **Dropping Fairfield and Dresden changes two town rows.** Fairfield's town is served by `town/fairfield` and `ud/maple-run-57`; Norwich's by `town/norwich` and `ud/dresden-interstate-union-school`. Once the not-listed district is left out of the engine's `town_districts`, each town has one district and gets a rate in P2 (OWNER-3). So after P2 there are 42 shared towns among listed districts, not 44; 40 of the 42 have every serving district in one study group (Stannard and Windham do not).
-5. **Somerset is in study group 3.** P2 keeps it in the group's member list as a "not listed" pick, so Group 3 still says 13 members, as `/groupings/3/` does (OWNER-2).
+5. **Somerset is in study group 3.** P2 keeps it in the group's member list as a "not listed" pick, so Group 3 still says 13 members, as `/groupings/3/` does (Q40).
 6. **Existing pins to reuse, not rebuild:** `model/src/combine-parity.test.ts` already snapshots six `runCombiner` scenarios (`model/src/__snapshots__/combine-parity.*.txt`). P1 must keep all six byte-identical. P3 changes only `sharedTown`.
 
 ## Counts, re-verified for this rewrite
@@ -378,7 +378,7 @@ Branch `site/combiner-not-listed`. Goal: the combiner lists 120 districts, and a
 - `isListed(slug: string, data: CombinerData): boolean`
 - `isUsable` is false for a not-listed district.
 - `townDistricts(data)` leaves not-listed districts out of every town (Refinement 4).
-- `districtRows` and `suRows` skip not-listed districts. `groupRows` keeps every group member, so Group 3's total stays 13 (OWNER-2).
+- `districtRows` and `suRows` skip not-listed districts. `groupRows` keeps every group member, so Group 3's total stays 13 (Q40).
 - `notListedLine(data: CombinerData): string | null`
 - `NOT_LISTED_REASON = 'It is not listed: it has no school district budget of its own.'` This is the left-out reason for a picked not-listed slug, from a group or an old link.
 
@@ -463,18 +463,20 @@ When the "Rate today" column shows (`anyToday`), a row with `todayNote` puts a "
 
 ---
 
-## OWNER questions (new; each with a recommendation)
+## Owner decisions on the plan's new questions (2026-12-19)
 
-- **OWNER-1. The State-placed box once AOE counts are used.** AOE's long-term counts already include State-placed students. (a) Hide the box when every pick has AOE counts, with a line saying they are already counted (it comes back by itself for a pick without AOE counts, as the switch does under Q34). (b) Keep the box, with help text saying a number typed there is not used. **Recommend (a):** same rule as Q34, and the page never asks for a number it will ignore.
-- **OWNER-2. Somerset in Group 3 after P2.** (a) Keep it in the group as a not-listed member, so the combiner says "12 of 13 can run", matching `/groupings/3/`'s 13. (b) Take it out of the combiner's copy of the group, so "12 of 12". **Recommend (a):** the Act 170 list names 13, and the left-out line says why one is not used.
-- **OWNER-3. Fairfield's and Norwich's town rates after P2.** With Fairfield and Dresden not listed, each town has one listed district left (Maple Run; Norwich). (a) Treat them as one-district towns, so they get rates like any other town. (b) Keep refusing them as shared towns. **Recommend (a):** EdSpend FY2026 lists Fairfield under Maple Run, and Norwich's residents' spending sits on Norwich's own EdSpend row. Dresden has no Vermont spending row.
+- **Q39 (OWNER-1): yes, (a).** Hide the State-placed box when every pick has AOE counts (AOE's long-term counts already include State-placed students); same rule as Q34.
+- **Q40 (Q40): yes, (a).** Somerset stays in Group 3 as a not-listed member, so the combiner says "12 of 13 can run", matching `/groupings/3/`.
+- **Q41 (OWNER-3): yes, (a), with a check.** After P2, Fairfield (under Maple Run) and Norwich are one-district towns and get rates. Before any Norwich rate ships, P2 must trace whether Norwich's FY2026 EdSpend figure covers its share of the Dresden interstate district, and record the finding; if it does not, Norwich stays refused and the PR says why.
+
+No open owner questions remain.
 
 ## Risks and what was not checked
 
 - The workbook's counts were checked against its own weighted columns (301 of 301) and against today's 53 town sums (48 within 2%). They were not checked against an independent AOE grade-band report; none is on file.
 - Because State-placed students sit inside AOE's long-term figure, K-5 = LT ADM − the three counts includes them. K-5 carries no weight in FY2026, so the weighted total matches AOE's. The page calls them "students", not "K-5 students".
 - The workbook is FY2026 only. A later year needs AOE's next weighting workbook; until then the old path, and the switch, return by themselves (Q34).
-- OWNER-3(a) relies on Norwich's EdSpend row covering its Dresden share. This was not traced through Norwich's budget.
+- Q41 relies on Norwich's EdSpend row covering its Dresden share. Not traced yet; P2 must trace it before a Norwich rate ships.
 - The combiner still blanks the pooled per-pupil figure until a visitor enters poverty and English-learner counts. The workbook has district poverty and EL counts too (single-year, as AOE administered them). Using them is a separate decision, not in this plan.
 - Pinned site tests were found by grep. Others that read `combiner.json` (`combiner-foundation`, `combiner-plain-math`, `combiner-result`, `combiner-strips`, `combiner-view`, `district-inputs`, `journey.real`, `rate-copy`) may move; each phase's Step 4 sorts them.
 - No repo checks were run for this plan (docs and data only). `npm run build:data` was run locally to re-count; the vitest suite was not.
