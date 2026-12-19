@@ -18,21 +18,18 @@ import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { readSheetRows } from '../aoe/adm/xlsx.ts';
 import { PATHS, rel } from '../paths.ts';
 import { parseTaxRates } from '../tax-rates/parse.ts';
+import { currentWorkbook } from '../tax-rates/workbook.ts';
 
 const INTAKE = join(PATHS.intake, 'tax-rates');
 
-/** The one workbook in each intake/tax-rates/fy<YEAR>/ folder, oldest year first. */
+/** The current workbook in each intake/tax-rates/fy<YEAR>/ folder, oldest year first. */
 function workbooks(): Array<{ year: number; file: string }> {
   if (!existsSync(INTAKE)) return [];
   const out: Array<{ year: number; file: string }> = [];
   for (const dir of readdirSync(INTAKE).sort()) {
     const m = /^fy(\d{4})$/.exec(dir);
     if (!m) continue;
-    const books = readdirSync(join(INTAKE, dir)).filter((n) => /\.xlsx$/i.test(n));
-    if (books.length !== 1) {
-      throw new Error(`${rel(join(INTAKE, dir))} holds ${books.length} workbooks; expected exactly one.`);
-    }
-    out.push({ year: Number(m[1]), file: join(INTAKE, dir, books[0] as string) });
+    out.push({ year: Number(m[1]), file: currentWorkbook(join(INTAKE, dir)) });
   }
   return out;
 }
