@@ -289,6 +289,20 @@ Left for later on purpose. None sends a typed value.
 - PostHog's `disable_conversations` and any logs opt-out were not set; they are product choices for the owner.
 - Import order in `model-page.ts` and `combiner-tool.ts` (style).
 
+## From the Act 169 engine labels (branch `feat/act169-engine-labels`)
+
+Labels only: no figure changes, and FY2027 and earlier read exactly as before. The cut-over year is `ACT_169_FIRST_FISCAL_YEAR` in `model/src/tax.ts`.
+
+| Item | Where | Options |
+|---|---|---|
+| The adjustment field is still named `bondExclusionPreJuly2024`, though from FY2028 it carries bonds approved before July 1, 2026. Renaming touches the wizard, the combiner and shared links, so it was left. | `model/src/tax.ts` (`ExcessSpendingAdjustments`); callers in `model/src/combine.ts`, `site/src/scripts/model-tool.ts`, `site/src/scripts/wizard/tree-matrix.ts`, `tools/src/homestead-comparison.ts` | Rename to a year-neutral name (e.g. `bondExclusion`) in one sweep, keeping share-link keys as they are. |
+| Act 169 Sec. 12 repeals § 5401(18) and (19) (the base and the threshold) on June 30, 2029 (Sec. 16(g)). The FY2028 wording is used for FY2030 and later too, because what replaces them is not in the snapshot. | `model/src/tax.ts` (`excessSpendingInputLabels`); `site/src/scripts/excess-spending-copy.ts` | Snapshot the law that applies from FY2030 and add a second cut-over if the wording changes. |
+| The FY2028 page wording is swapped in by the script. The built HTML (and a visitor without JavaScript) always shows the FY2027 wording, even once an FY2028 set is the default year. | `site/src/components/ModelWizardPage.astro`; `site/src/scripts/excess-spending-copy.ts` | Render the default year's wording at build time once `fy2028.yaml` ships. |
+| The short box names stay the same for every year: "Statewide average spending per student" and "Old bond payments". From FY2028 the first box is the excess spending base. | `site/src/scripts/wizard/steps.ts` (`BOX_LABEL`) | Make the names year-aware too, or pick wording that fits both rules. |
+| The prefill still reads the input key `statewide_average_per_pupil`. An FY2028 parameter file must record the excess spending base under that key, or the box stays empty. | `site/src/scripts/model-tool.ts` (`STATEWIDE_AVERAGE_KEY`); a future `model/parameters/fy2028.yaml` | Keep the key and say in the file that it holds the base, or add a new key and read both. |
+| The capital reserve box and its help ("150% of this is added", 24 V.S.A. § 2804(b)) were not checked against Act 169's new § 5401(12), which says "any amount required to be added from a capital construction reserve fund under 24 V.S.A. § 2804(b)". | `site/src/components/ModelWizardPage.astro`; `tax.excess_spending_capital_reserve_multiplier` | Read § 2804(b) as of FY2028 and confirm the 150% still applies. |
+| Narrative docs and the parameter-file comments still describe only the 118% rule. | `docs/excess-spending-threshold.md`; `model/parameters/fy2027.yaml` comments | Add an Act 169 section when the FY2028 parameters land. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
