@@ -46,6 +46,7 @@ import {
   linkedValue,
   noTownCard,
   pickOrigin,
+  planCardModel,
   resultRows,
   resultTableView,
   shownTownsText,
@@ -577,6 +578,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       real.lines.map((l) => (l.id === 'extra_spending' ? [l.id, 'Spending above that, at most', 'at_most'] : [l.id, l.label, l.direction])),
     );
     expect([view.model.todayLabel, view.model.foundationLabel, view.model.yearWords]).toEqual([real.todayLabel, real.foundationLabel, real.yearWords]);
+    // Every year, too: in 2031 to 2033 the payment and the spending under the limit carry no direction (the floor, F3(a)).
+    const realBuild = foundationForTowns(run(group(17).members, '10').result, { boxes: boxesFor('172393810'), series: SERIES }).district!;
+    for (const year of FOUNDATION_YEARS) {
+      const realYear = cardModel(realBuild, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+      const under = year === 2031 || year === 2032 || year === 2033 ? ['Spending above that', null] : ['Spending above that, at most', 'at_most'];
+      expect(planCardModel(year).lines.map((l) => [l.id, l.label, l.direction]), String(year)).toEqual(
+        realYear.lines.map((l) => (l.id === 'extra_spending' ? [l.id, ...under] : [l.id, l.label, l.direction])),
+      );
+    }
+    expect(planCardModel(2031).lines.find((l) => l.id === 'payment')?.label).toBe('The State would pay the combined district');
     // Too few districts, and a page with no parameter set, say so too.
     const few = planCombiner({ ...state, districts: [group(17).members[0]!] }, REAL);
     if (few.kind === 'ready') throw new Error('one district should not run');

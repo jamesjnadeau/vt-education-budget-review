@@ -198,6 +198,7 @@ const OTHER: CardLabels = {
   foundationRate: 'F-RATE',
   changeFromToday: 'CHANGE',
   payment: 'PAY',
+  paymentFloorYears: 'PAY-2031-2033',
   statewidePart: 'STATEWIDE, an assumption',
   extraPart: 'EXTRA, an assumption',
   studentsNeeds: 'STUDENTS-NEEDS',
@@ -225,6 +226,11 @@ describe('cardModel with options: the page’s own words and boxes', () => {
     expect(model.todayLabel).toBe('T-RATE');
     expect(model.foundationLabel).toBe('F-RATE');
     expect(line(model, 'payment').label).toBe('PAY');
+    // 2031 to 2033 have their own payment words: the floor could make those payments lower (owner decision F3(a)).
+    for (const year of [2031, 2032, 2033] as const) {
+      expect(line(cardModel(build(), year, NOTHING_BLANK, options), 'payment').label, String(year)).toBe('PAY-2031-2033');
+    }
+    expect(line(cardModel(build(), 2034, NOTHING_BLANK, options), 'payment').label).toBe('PAY');
     expect(line(model, 'statewide_part').label).toBe('STATEWIDE, an assumption');
     expect(line(model, 'extra_part').label).toBe('EXTRA, an assumption');
     expect(line(model, 'compare').label).toBe('CHANGE, an assumption');
@@ -243,6 +249,9 @@ describe('cardModel with options: the page’s own words and boxes', () => {
     const model = cardModel(build(), 2030, NOTHING_BLANK, { labels: { changeFromToday: 'CHANGE' } });
     expect(line(model, 'compare').label).toBe('CHANGE, an assumption');
     expect(line(model, 'payment').label).toBe('The State would pay your district at least');
+    expect(line(cardModel(build(), 2032, NOTHING_BLANK, { labels: { changeFromToday: 'CHANGE' } }), 'payment').label).toBe(
+      'The State would pay your district',
+    );
     expect(model.todayLabel).toBe('Your rate as billed today');
   });
 

@@ -36,14 +36,16 @@ describe('the foundation parameter file and the synthetic example set', () => {
     }
   });
 
-  it('have every real parameter signed by the owner on 2026-12-17, contingent and law', () => {
+  it('have every real parameter signed by the owner (2026-12-17; the four phase-in shares re-signed 2026-12-19), contingent and law', () => {
     // The same 21 keys as the SYNTHETIC example set (the first test pins that).
     expect([...real.parameters.keys()].sort()).toEqual([...example.parameters.keys()].sort());
     expect(real.parameters.size).toBe(21);
     for (const p of real.parameters.values()) {
       expect(p.citation.verified, p.key).toBe(true);
       expect(p.citation.verified_by, p.key).toBe('James Nadeau');
-      expect(p.citation.verified_date, p.key).toBe('2026-12-17');
+      // Re-signed when the Sec. 82(a) quote was added (owner readings S1-S4 and B).
+      const signed = p.key.startsWith('foundation_formula.phase_in.share.') ? '2026-12-19' : '2026-12-17';
+      expect(p.citation.verified_date, p.key).toBe(signed);
       expect(p.contingent, p.key).toBe(true);
       expect(p.is_law, p.key).toBe(true);
       expect(p.citation.quote, p.key).toBeTruthy();
@@ -95,7 +97,19 @@ describe('the foundation parameter file and the synthetic example set', () => {
       const [file, needle] = expected[p.key]!;
       const quote = flat(p.citation.quote ?? '');
       expect(quote.length, p.key).toBeGreaterThan(40);
-      expect(text(file).includes(quote), `${p.key}: quote not found word for word in ${file}`).toBe(true);
+      // The four phase-in shares quote Sec. 80(a) and then Sec. 82(a) (owner reading B,
+      // 2026-12-19, docs/foundation-transition-review-worksheet.md). The two passages are
+      // not next to each other in the Act, so each must appear word for word on its own.
+      const isPhaseIn = p.key.startsWith('foundation_formula.phase_in.share.');
+      const passages = isPhaseIn ? quote.split(/ (?=Sec\. 82\. )/) : [quote];
+      if (isPhaseIn) {
+        expect(passages, `${p.key}: expected Sec. 80(a) then Sec. 82(a)`).toHaveLength(2);
+        expect(passages[1]!.startsWith('Sec. 82. HOMESTEAD PROPERTY TAX RATE'), p.key).toBe(true);
+        expect(p.citation.statute, p.key).toMatch(/Secs\. 80\(a\)\(\d\) and 82\(a\)\(\d\)$/);
+      }
+      for (const passage of passages) {
+        expect(text(file).includes(passage), `${p.key}: quote not found word for word in ${file}`).toBe(true);
+      }
       expect(quote.includes(needle), `${p.key}: quote does not contain "${needle}"`).toBe(true);
     }
   });

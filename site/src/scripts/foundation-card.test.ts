@@ -354,6 +354,69 @@ describe('cardModel: over the limit', () => {
   });
 });
 
+/**
+ * The floor (16 V.S.A. § 4010(e), 96.5% of last year's actual weighted membership) is left
+ * out of the math. Owner decision F3(a), docs/foundation-transition-review-worksheet.md §3:
+ * in 2030 it could only raise the payment; Act 170 Sec. 80 measures the move from the 2030
+ * payment, so a higher 2030 payment makes the 2031 to 2033 payments LOWER. Those three years
+ * must not say "at least" (and spending above them must not say "at most"). 2034 has no
+ * move left and, with the same counts every year, the floor never binds, so it keeps "at least".
+ */
+describe('cardModel: the floor, year by year (owner decision F3(a))', () => {
+  const result = build();
+  const over = build({ spending: 15_000_000 });
+  const PAYMENT_NOTE = 'This could be lower if the floor for a district whose students fell by a lot applies in 2030.';
+  const EXTRA_NOTE = 'This could be higher if the floor for a district whose students fell by a lot applies in 2030.';
+
+  it.each([2030, 2034] as const)('%s: the payment is "at least", with no floor note', (year) => {
+    const payment = line(cardModel(result, year, NOTHING_BLANK), 'payment');
+    expect(payment.label).toBe('The State would pay your district at least');
+    expect(payment.direction).toBe('at_least');
+    expect(payment.note).toBeNull();
+  });
+
+  it.each([2031, 2032, 2033] as const)('%s: the payment does not say "at least", and says the floor could make it lower', (year) => {
+    const payment = line(cardModel(result, year, NOTHING_BLANK), 'payment');
+    expect(payment.label).toBe('The State would pay your district');
+    expect(payment.label).not.toMatch(/at least/);
+    expect(payment.direction).toBeNull();
+    expect(payment.note).toBe(PAYMENT_NOTE);
+    expect(payment.text).toMatch(/\d/);
+  });
+
+  it.each([2030, 2034] as const)('%s: spending above the payment, under the limit, is "at most"', (year) => {
+    const extra = line(cardModel(result, year, NOTHING_BLANK), 'extra_spending');
+    expect([extra.label, extra.direction, extra.note]).toEqual(['Spending above that, at most', 'at_most', null]);
+  });
+
+  it.each([2031, 2032, 2033] as const)('%s: spending above the payment, under the limit, does not say "at most"', (year) => {
+    const extra = line(cardModel(result, year, NOTHING_BLANK), 'extra_spending');
+    expect([extra.label, extra.direction, extra.note]).toEqual(['Spending above that', null, EXTRA_NOTE]);
+  });
+
+  it.each(FOUNDATION_YEARS)('%s: over the limit, the capped spending keeps its words (the limit does not rest on the payment)', (year) => {
+    const extra = line(cardModel(over, year, NOTHING_BLANK), 'extra_spending');
+    expect(extra.label).toBe('Spending above that, capped at the new formula’s limit, at least');
+    expect(extra.direction).toBe('at_least');
+    expect(extra.note).toMatch(/^This is more than the new formula would let voters approve\./);
+  });
+
+  it.each(FOUNDATION_YEARS)('%s: the limit line keeps "at least"', (year) => {
+    const limit = line(cardModel(result, year, NOTHING_BLANK), 'limit');
+    expect([limit.label, limit.direction]).toEqual(['The new formula’s limit on that spending, at least', 'at_least']);
+  });
+
+  it('shows no floor note on a line with no number, or on a blocked card', () => {
+    const noStudents = cardModel(build({ ltm: null }), 2031, NOTHING_BLANK);
+    expect(line(noStudents, 'payment').note).toBeNull();
+    expect(line(noStudents, 'payment').label).toBe('The State would pay your district');
+    const blocked = cardModel(build({ series: null }), 2032, NOTHING_BLANK);
+    expect(blocked.blocked).toBe('no_series');
+    for (const l of blocked.lines) expect(l.note, l.id).toBeNull();
+    expect(line(blocked, 'payment').direction).toBeNull();
+  });
+});
+
 describe('cardModel: two blank boxes together', () => {
   it('does not name the FY2025 box in 2034 when it is blank along with the yield', () => {
     const result = build({ boxes: { fy2025Spending: null, statewideRate: 1.0, supplementalYield: null } });
@@ -574,9 +637,11 @@ describe('cardModel: the unverified rule', () => {
       expect(model.mathNote).toBe('The math shows up here once these numbers are checked.');
       expect(model.capNote).toBe('');
       expect(model.dollarsNote).toBe('');
-      // Allowed digits: the slider's year words ("Year 1 of 4"), the strip's year labels and "Act 73 … Act 170".
-      const { yearWords: _w, notLawNote: _n, year: _y, strip, ...rest } = model;
+      // Allowed digits: the slider's year words ("Year 1 of 4"), the strip's year labels and "Act 73 … Act 170",
+      // and the years 2030 to 2033 that the floor's left-out line names (a year, never a figure).
+      const { yearWords: _w, notLawNote: _n, year: _y, strip, omissions, ...rest } = model;
       for (const text of strings(rest)) expect(text).not.toMatch(/\d/);
+      for (const text of omissions) expect(text.replace(/\b203[0-3]\b/g, ''), text).not.toMatch(/\d/);
       for (const s of strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
     }
   });
@@ -630,8 +695,10 @@ describe('cardModel: the math box note', () => {
     const model = cardModel(build({ series: null }), 2034, NOTHING_BLANK);
     expect(model.mathNote).toBe('The math shows up here once the price series is back.');
     expect(model.capNote).toBe('');
-    const { yearWords: _w, notLawNote: _n, year: _y, strip, ...rest } = model;
+    // As above: the floor's left-out line may name the years 2030 to 2033, never a figure.
+    const { yearWords: _w, notLawNote: _n, year: _y, strip, omissions, ...rest } = model;
     for (const text of strings(rest)) expect(text).not.toMatch(/\d/);
+    for (const text of omissions) expect(text.replace(/\b203[0-3]\b/g, ''), text).not.toMatch(/\d/);
     for (const s of strip) expect(`${s.paymentText} ${s.rateText}`).not.toMatch(/\d/);
   });
 });
@@ -683,7 +750,8 @@ describe('cardModel: what is left out', () => {
     expect(model.omissions).toEqual(OMISSION_FACTS.map((o) => o.text));
     expect(OMISSION_FACTS.map((o) => o.direction)).toEqual([
       'at_least',
-      'at_least',
+      // The floor moves the payment both ways: up in 2030, down in 2031 to 2033 (owner decision F3(a)).
+      'assumption',
       'at_least',
       'at_least',
       'at_most',
@@ -694,7 +762,7 @@ describe('cardModel: what is left out', () => {
   it('names each left-out thing and the figure it moves, in plain words', () => {
     expect(model.omissions).toEqual([
       'special education and newcomer counts: the State payment would be higher',
-      'the floor that protects a district whose students fell by a lot: the payment would be higher for that district',
+      'the floor that protects a district whose students fell by a lot: the 2030 payment could be higher, and the 2031 to 2033 payments lower, because the move to the new formula is measured from the 2030 payment',
       'small and sparse school grants: the payment would be higher',
       'old building debt and building costs (they are outside the limit): extra spending above the payment could be higher',
       'the income-based homestead exemption: some households’ bills would be lower',
