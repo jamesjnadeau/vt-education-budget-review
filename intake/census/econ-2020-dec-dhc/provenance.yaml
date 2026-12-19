@@ -1,0 +1,17 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2020
+artifacts:
+  - file: vt-county-subdivisions.json
+    source_url: https://api.census.gov/data/2020/dec/dhc?get=NAME,P1_001N,H1_001N,H5_006N,P12_003N,P12_004N,P12_005N,P12_006N,P12_007N,P12_008N,P12_009N,P12_010N,P12_011N,P12_012N,P12_013N,P12_014N,P12_015N,P12_016N,P12_017N,P12_018N,P12_019N,P12_020N,P12_021N,P12_022N,P12_023N,P12_024N,P12_025N,P12_027N,P12_028N,P12_029N,P12_030N,P12_031N,P12_032N,P12_033N,P12_034N,P12_035N,P12_036N,P12_037N,P12_038N,P12_039N,P12_040N,P12_041N,P12_042N,P12_043N,P12_044N,P12_045N,P12_046N,P12_047N,P12_048N,P12_049N&for=county%20subdivision:*&in=state:50
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 5589ae3f3021a76cd8344a7feee56693f823e09c1927dfb4f1020a2aa8e5332b
+    bytes: 79146
+    media_type: application/json
+    retrieved_by: npm run econ:census
+    document_type: other
+    note: "2020 Census Demographic and Housing Characteristics, Vermont county
+      subdivisions: P1_001N, sex by age P12_003N-P12_049N, H1_001N, and vacant
+      for seasonal use (H5_006N)."

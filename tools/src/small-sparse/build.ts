@@ -21,7 +21,7 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { parse as parseYaml } from 'yaml';
@@ -162,13 +162,12 @@ export function buildSmallSparse(
     (derived?.schools ?? []).map((s) => [s.school, s.municipality]),
   );
 
-  const censusDir = join(PATHS.warehouse, 'census');
-  const census = existsSync(censusDir)
-    ? readdirSync(censusDir)
-        .filter((f) => f.endsWith('.yaml'))
-        .map((f) => readYaml<CensusRecord>(join(censusDir, f)))
-        .find((r): r is CensusRecord => r !== null) ?? null
-    : null;
+  // Named, not the first YAML in the folder: warehouse/census/ also holds the
+  // economics series (acs5-town.yaml and others), which sort first and have no
+  // land area.
+  const census = readYaml<CensusRecord>(
+    join(PATHS.warehouse, 'census', 'vt-town-land-and-population.yaml'),
+  );
 
   const townData = new Map(
     (census?.towns ?? [])

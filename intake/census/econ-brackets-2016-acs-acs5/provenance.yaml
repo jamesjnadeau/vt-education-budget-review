@@ -1,0 +1,19 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2016
+artifacts:
+  - file: vt-county-subdivisions.json
+    source_url: https://api.census.gov/data/2016/acs/acs5?get=NAME,B19001_001E,B19001_001M,B19001_002E,B19001_002M,B19001_003E,B19001_003M,B19001_004E,B19001_004M,B19001_005E,B19001_005M,B19001_006E,B19001_006M,B19001_007E,B19001_007M,B19001_008E,B19001_008M,B19001_009E,B19001_009M,B19001_010E,B19001_010M,B19001_011E,B19001_011M,B19001_012E,B19001_012M,B19001_013E,B19001_013M,B19001_014E,B19001_014M,B19001_015E,B19001_015M,B19001_016E,B19001_016M,B19001_017E,B19001_017M&for=county%20subdivision:*&in=state:50
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: cd0576f7bae50782a10355c9d81340bf1d56021bdf46d2e5ea4418af52619938
+    bytes: 59507
+    media_type: application/json
+    retrieved_by: npm run econ:census
+    document_type: other
+    note: "2012-2016 American Community Survey 5-year estimates (vintage 2016),
+      Vermont county subdivisions: B19001 households by household income, total
+      and the 16 brackets, each estimate with its margin of error, in this
+      vintage's own dollars. Needed to combine towns: medians cannot be summed,
+      the brackets can."

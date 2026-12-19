@@ -188,6 +188,12 @@ interface ProvenanceArtifact {
   readonly source_url?: string | null;
   readonly retrieval_method?: string;
   readonly note?: string | null;
+  /**
+   * False for a raw file the repository deliberately does not keep (too large, or the
+   * owner does not want it stored). The entry still records name, hash, size, URL and
+   * date; the file is not looked for and its hash is not checked.
+   */
+  readonly held_in_repo?: boolean;
 }
 
 interface ProvenanceDoc {
@@ -264,6 +270,26 @@ export function checkProvenanceDoc(
 
   for (const artifact of doc.artifacts) {
     const path = join(dir, artifact.file);
+    if (artifact.held_in_repo === false) {
+      // Not kept on purpose. Say where it went and where it came from, or the entry proves nothing.
+      if (!artifact.note) {
+        findings.push({
+          severity: 'error',
+          file,
+          rule: 'provenance-completeness',
+          message: `"${artifact.file}" is marked held_in_repo: false but has no note saying where the file is kept and how to get it again.`,
+        });
+      }
+      if (!artifact.source_url) {
+        findings.push({
+          severity: 'error',
+          file,
+          rule: 'provenance-completeness',
+          message: `"${artifact.file}" is marked held_in_repo: false but has no source_url. A hash for a file nobody can fetch again proves nothing.`,
+        });
+      }
+      continue;
+    }
     if (!existsSync(path)) {
       findings.push({
         severity: 'error',

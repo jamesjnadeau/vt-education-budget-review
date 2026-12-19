@@ -1,0 +1,15 @@
+                Equalized Education Grand List
+                  Effective January 1, 2010
+                          Addison
+                                                             Total Equalized
+Town Name        Total     Education     Education             Education
+                Taxable    Grand List      CLA       COD       Grand List
+Addison            824      1,963,606       91.98    11.10      2,134,900
+Bridport           647        924,693       71.03    21.32      1,301,880
+Bristol           1,540     2,748,495       83.85    15.74      3,277,820
+Cornwall           595      1,911,174     100.74      7.37      1,897,040
+Ferrisburgh       1,491     4,560,136       88.52    16.23      5,151,300
+Granville          321        405,161       97.25    17.52        416,610
+Hancock            255        331,082       92.41    15.37        358,270
+Whiting            205        252,127       72.21    26.92        349,160
+County Totals    17,203     37,269,626                        44,138,930

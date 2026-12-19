@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-zcta:1.0",
+  "title": "ZIP Code Tabulation Areas by Vermont town (2020 geography)",
+  "description": "For every ZCTA that touches Vermont, the county subdivisions it overlaps and how much of the ZCTA's LAND AREA lies in each. The Census relationship file carries land area only, not population, so every share here is a share of land area. `counts_toward_town` is true where the share meets the minimum, the rule that decides which ZIPs the business-pattern counts use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "source_sha256",
+    "geography",
+    "share_basis",
+    "min_share",
+    "zctas",
+    "unjoined",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "type": "string", "pattern": "^intake/census/zcta/[^/]+$" },
+    "source_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "geography": { "type": "string", "minLength": 1 },
+    "share_basis": {
+      "const": "land_area_of_zip_inside_town",
+      "description": "Land area, not population. Constrained to one value so a population share cannot be claimed without changing the schema."
+    },
+    "min_share": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+    "zctas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["zcta", "land_area_m2", "towns"],
+        "properties": {
+          "zcta": { "type": "string", "pattern": "^[0-9]{5}$" },
+          "land_area_m2": { "type": "number", "minimum": 0, "description": "Land area of the whole ZCTA, in Vermont or not." },
+          "towns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["geoid", "entity", "name", "area_inside_m2", "share_of_zip_area", "counts_toward_town"],
+              "properties": {
+                "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+                "entity": {
+                  "type": ["string", "null"],
+                  "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$",
+                  "description": "Null where the subdivision has no registry town (a gore or grant)."
+                },
+                "name": { "type": "string", "minLength": 1 },
+                "area_inside_m2": { "type": "number", "minimum": 0 },
+                "share_of_zip_area": { "type": "number", "minimum": 0, "maximum": 1.000001 },
+                "counts_toward_town": { "type": "boolean" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "description": "County subdivisions in the file that matched no registry town, by name. Never silently dropped.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 },
+    "extracted_date": { "type": "string", "format": "date" }
+  }
+}

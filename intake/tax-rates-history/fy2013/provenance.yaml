@@ -1,0 +1,38 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2013
+artifacts:
+  - file: 2013AnnualReport_Rev20130118.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2013AnnualReport_Rev20130118.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 95d62c91f06194dcba1f64c9c710b4060de8a0bd191716633e66d2b004635f1e
+    bytes: 1794717
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2013 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2013 rates (the report file year is the fiscal year: it shows the 2012
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The .txt beside it is pdftotext -layout output of this
+      PDF.
+  - file: edu-data-per-pupil-spending-fy2013.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-data-per-pupil-spending-fy2013.xlsx
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: d9fe79197627108ffe7f8677c02b9dccdfef176b94b4904b8532b35f049a8343
+    bytes: 58264
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: Vermont Agency of Education
+    title: "FY2013 Per Pupil Spending by School Type"
+    document_page: https://education.vermont.gov/accountability-data/financial-reports/per-pupil-spending
+    note: >-
+      Agency of Education workbook; used ONLY for education spending per equalized pupil (the
+      Tax Department does not publish it). Its tax-rate and CLA columns are not read: the Tax
+      Department report beside it is the source for those.

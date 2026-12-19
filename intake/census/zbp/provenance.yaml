@@ -1,0 +1,935 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2023
+artifacts:
+  - file: zbp00detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2000/zbp00detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 3d861fa111d5ea11c8d8ac3dd9f3a7c7ba2e7c9554884ab0327e59b8db9c518a
+    bytes: 12184
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2000, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp00detail.txt in zbp00detail.zip
+      (zip sha256
+      cd1f5b765b674e1d524a980f4b194a18b7045b8089e3e5e22e201ccaf804e2a8, 17097923
+      bytes; the text file inside is 124521080 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp00totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2000/zbp00totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 9b3223e450c99c1723b34232febd25b9c70ca896966e222699f09e84956e9661
+    bytes: 628434
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2000, totals by ZIP Code
+    note: One text file, zbp00totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp01detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2001/zbp01detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 0186c2a2278ce3b7153fc6c18077e96a882f20a50d794a7eee16aa491db597d6
+    bytes: 12183
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2001, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp01detail.txt in zbp01detail.zip
+      (zip sha256
+      1c2bcf5010ca33ffcbf8f6cfe92943b4ece9e2ce081ee6979c2a1ac651647fd9, 17195134
+      bytes; the text file inside is 125262851 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp01totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2001/zbp01totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: dfce3b0006ae4bd8d3b3ccd15a1549d77d23da0bb34d9e5adb58c7633117ae8c
+    bytes: 628815
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2001, totals by ZIP Code
+    note: One text file, zbp01totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp02detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2002/zbp02detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 58cbaee79f0c455db946fdc32e7d2e943cf4d6b01b64ff4478e1aa1cc277c784
+    bytes: 12193
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2002, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp02detail.txt in zbp02detail.zip
+      (zip sha256
+      3042da15dd9c41f13c6b96688893b1d0b6832bc56b1799793a4473d6f10b66d4, 17062896
+      bytes; the text file inside is 124202572 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp02totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2002/zbp02totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: ced32f01f707d1ddc188ec99730cb48e00a215038925d6b6db7464718655d010
+    bytes: 620754
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2002, totals by ZIP Code
+    note: One text file, zbp02totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp03detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2003/zbp03detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: f3bd0ff150b941915de1a887636dbcb19290f8d912c4825fcd08f2cc3f1534b1
+    bytes: 12173
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2003, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp03detail.txt in zbp03detail.zip
+      (zip sha256
+      0e37fefde994cb7af6231167499fdfca2e1c736d5eb9cd68c56d425fdd3ac3d2, 17170524
+      bytes; the text file inside is 124800791 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp03totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2003/zbp03totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: a83bf29815a72def9e9dadefebb993746683517237fd3f5f51722de26b9158fd
+    bytes: 622790
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2003, totals by ZIP Code
+    note: One text file, zbp03totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp04detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2004/zbp04detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: fa2d2ad17d88e2edc28bdc3c9ae2f56ef7eb99d5782bf163ea919fb5861221f6
+    bytes: 12143
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2004, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp04detail.txt in zbp04detail.zip
+      (zip sha256
+      f3976ace34a4fb0720f8f42b4a4d3d49213e4710177a53057bbaa1820a328fa6, 17347044
+      bytes; the text file inside is 125905742 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp04totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2004/zbp04totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 502024273e0e1665a09f64e7570ef0dec4e385c8f605d5384d55d4c9b18318a2
+    bytes: 625803
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2004, totals by ZIP Code
+    note: One text file, zbp04totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp05detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2005/zbp05detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: aa91f4fbe617c383fdc3f3589c6b3e55494365217f5182301f85510f1de9435f
+    bytes: 12150
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2005, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp05detail.txt in zbp05detail.zip
+      (zip sha256
+      d2a0417c8db441e9493ad8ffcdc329b2b72ded93a3fc3e3c591ddba784a62e41, 17423525
+      bytes; the text file inside is 126355123 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp05totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2005/zbp05totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 4927bd966ac35ba8409dd943dc269b3be40187326d01e35ab96e58a9b88cf921
+    bytes: 627583
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2005, totals by ZIP Code
+    note: One text file, zbp05totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp06detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2006/zbp06detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 97b605381d28f2e63bf487db1e18b180aed1cb63958d4c7aee933e674f9efe93
+    bytes: 12110
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2006, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp06detail.txt in zbp06detail.zip
+      (zip sha256
+      8f64259ba0fb02050bf7c20930bab2abcbf029b7e895ec24e423f0c12a47c0f5, 16669064
+      bytes; the text file inside is 126889534 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp06totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2006/zbp06totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: b87af6f5eb38facdd8d8ba27849d949d773c5a93a6aedc48f34e9cd0e15644f4
+    bytes: 629107
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2006, totals by ZIP Code
+    note: One text file, zbp06totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp07detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2007/zbp07detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: a446144bbf488fbc2a0628852a37243dab14abb2cc5269fb8d31c3ec4b1157e4
+    bytes: 12110
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2007, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp07detail.txt in zbp07detail.zip
+      (zip sha256
+      5333d8a8350f4723ea1ba8c8d8000f61ff2e9a4c6f84bb1ef133c2b87c6d944a, 16763463
+      bytes; the text file inside is 127628264 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp07totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2007/zbp07totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 8181f2dfba744c059a9731d594aa0d8eee32d7194d55f0a67c8b99d2898c659a
+    bytes: 667754
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2007, totals by ZIP Code
+    note: One text file, zbp07totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp08detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2008/zbp08detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 021aa5e2f7a1a4c3ceccac6296c19152eb70a41e8bb1701c37a84f562c0660b8
+    bytes: 12103
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2008, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp08detail.txt in zbp08detail.zip
+      (zip sha256
+      df30020d09944ce73b5b0752cd9dcc4dec942c1c81d4ef946ac4760f59606678, 16540860
+      bytes; the text file inside is 125703016 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp08totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2008/zbp08totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 8549747a5600cdc4ecb97d7126387c0c62fc78160c32ee5d292f4d78aa3d4a9e
+    bytes: 663242
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2008, totals by ZIP Code
+    note: One text file, zbp08totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp09detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2009/zbp09detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 698347130deb4bc4e7eb0b0b7d9210c3e53a98cfd6e743ec3a56e72fa56ceb05
+    bytes: 12093
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2009, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from Zbp09detail.txt in zbp09detail.zip
+      (zip sha256
+      aaa3ab584253a95e0b2f759f9d6ab45b669ff0943d1c99504b3ea4ba2cd0c568, 16230275
+      bytes; the text file inside is 123723529 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp09totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2009/zbp09totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 9ede4f6c4504a3ac0eb43bc51ca986795f40db2c0c5f55e895a87fe9cbb3f1fd
+    bytes: 660109
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2009, totals by ZIP Code
+    note: One text file, zbp09totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp10detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2010/zbp10detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 4edb166a90d43331986a000212544fc469945b60b0f2ba93373497629b26480d
+    bytes: 12092
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2010, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp10detail.txt in zbp10detail.zip
+      (zip sha256
+      33465d0fd8a0c22b62a48cd0bc3b7397324de8a329e7d9afdc20c114411dae9b, 16060323
+      bytes; the text file inside is 119766886 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp10totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2010/zbp10totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: ccfe5acd445acab50308d3043f573184c0f2ff979ba97ecaa90820f400495380
+    bytes: 797534
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2010, totals by ZIP Code
+    note: One text file, zbp10totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp11detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2011/zbp11detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: c23588d261f21dfc4a17ae18524889de83a3a92930e5ef48ee61194d90194281
+    bytes: 12091
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2011, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp11detail.txt in zbp11detail.zip
+      (zip sha256
+      ac6b4e3d6b3a0e799c47bdbb634df2ca1bc5517e8eeab3da9d82331cde5874b8, 15965808
+      bytes; the text file inside is 118938819 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp11totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2011/zbp11totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 783dfb1b2d9a4419431f821dfefe43faf59eae8a6187b135cdd62252d3456efd
+    bytes: 795390
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2011, totals by ZIP Code
+    note: One text file, zbp11totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp12detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2012/zbp12detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: d9d139f99bb8d37003684dd5258de7f23ab0b467b2fdd86f28949af54114b109
+    bytes: 12047
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2012, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp12detail.txt in zbp12detail.zip
+      (zip sha256
+      7f642f7dbbf967b430598ecf26678129e87aaf6dc2fc70c61d3ab4613bbb976e, 28480034
+      bytes; the text file inside is 319937321 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp12totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2012/zbp12totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 35e66afad70519082db29d04de091a477646fc54a146776c520e219e9add09c9
+    bytes: 733541
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2012, totals by ZIP Code
+    note: One text file, zbp12totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp13detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2013/zbp13detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 696acb3a9206629f36d23c0efc00c83f495e0be87216ea0de0e60daac2de28dd
+    bytes: 12044
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2013, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp13detail.txt in zbp13detail.zip
+      (zip sha256
+      57fb6f23ef4d09bbaba0d4c0ed72d73b3a93eb2fb0c7ca03989ec47fb0ba1868, 28498368
+      bytes; the text file inside is 319592874 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp13totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2013/zbp13totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 1414f058d91bbfcd8144f60ac00358771dc77013d7ff29c53bb416d80470d89d
+    bytes: 733605
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2013, totals by ZIP Code
+    note: One text file, zbp13totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp14detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2014/zbp14detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 669e5330fb51cad296db8c6107b5f483995b1e329ff49bae97f4b13e29892841
+    bytes: 12079
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2014, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp14detail.txt in zbp14detail.zip
+      (zip sha256
+      720d3c2224c3893c83debadfc4db79ac462a8b0d9fe50cd1a52f58329ab629df, 28573651
+      bytes; the text file inside is 319840580 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp14totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2014/zbp14totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 8a4e43afbad395a2e2808ce0e8d1430553c9618915f2fbf1e3a3361e6820385c
+    bytes: 734477
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2014, totals by ZIP Code
+    note: One text file, zbp14totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp15detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2015/zbp15detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 641049da86ccc08e11cc142403e0156295ee40399a7b119803941e734ec47978
+    bytes: 12042
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2015, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp15detail.txt in zbp15detail.zip
+      (zip sha256
+      041d7494793a9e881ea6478a5f7e0e005fe937fb52305dbe00cd5ede4ed4e6b9, 28724665
+      bytes; the text file inside is 320871840 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp15totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2015/zbp15totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 5ed03dc183942f8e2be8bd0c7df0d9edc45d88c3b8a497b623504ab05eb04f69
+    bytes: 770803
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2015, totals by ZIP Code
+    note: One text file, zbp15totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp16detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2016/zbp16detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: b49a45268d923d04a3f544fbae786da38fb080589eb5202fdad892d3e6edab09
+    bytes: 11968
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2016, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp16detail.txt in zbp16detail.zip
+      (zip sha256
+      eec3536ab05d175d1162288d4457a7a0f3e5c4de4d1dbf2984c06b81579b5190, 28843251
+      bytes; the text file inside is 321450872 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp16totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2016/zbp16totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 6f6d972120d7f1a2c7645463ca915d4c4e420f7bbcb47603698e4bd01833a6af
+    bytes: 768303
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2016, totals by ZIP Code
+    note: One text file, zbp16totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp17detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2017/zbp17detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 28cc55d48b00c833065aeafca715bb294ec4d049528fc284f7494f0e3db9918a
+    bytes: 15008
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2017, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp17detail.txt in zbp17detail.zip
+      (zip sha256
+      447196a0e19b82fc29db20bdca128efd8af4b05fdd088fb26446748d8567fd4c, 14534246
+      bytes; the text file inside is 155790212 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp17totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2017/zbp17totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 26cd01c5f09ef28907564e0ee685b7e2c0621de8e65919647726bb30151731ab
+    bytes: 815173
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2017, totals by ZIP Code
+    note: One text file, zbp17totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp18detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2018/zbp18detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: dea4e83480b4f51673aa1c03ec36da358c5352ce093f6e17e7c1f4a4dbba3168
+    bytes: 14978
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2018, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp18detail.txt in zbp18detail.zip
+      (zip sha256
+      7b585eaf4796311fa8558925b17da54c51acb7456d6ab11d70c1943c870d67a8, 14571385
+      bytes; the text file inside is 155990833 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp18totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2018/zbp18totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 276d7945f8463ba615fc4db6819b871db0636f80a070015ae57a433aa9a3bbbd
+    bytes: 825965
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2018, totals by ZIP Code
+    note: One text file, zbp18totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp19detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2019/zbp19detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: df6e0925ffd74430360f8f8519fe80462241ef0385cdd2dce566d7ca18493824
+    bytes: 28138
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2019, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp19detail.txt in zbp19detail.zip
+      (zip sha256
+      4142527b83a070c408727cd83aecf76500ce448e0f37593b2655943b5394e218, 16746436
+      bytes; the text file inside is 278531748 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp19totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2019/zbp19totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: a42e56dc9633bf73a364defb3f06383e2ce0a17bf0e3e0a788a70b2c060edcd2
+    bytes: 822937
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2019, totals by ZIP Code
+    note: One text file, zbp19totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp20detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2020/zbp20detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 0681214d3c5af9f64cc96b8407b423720cc5768c7e37e1a857f0245e5eb8e45c
+    bytes: 28305
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2020, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp20detail.txt in zbp20detail.zip
+      (zip sha256
+      5bb41fc1c68d8ff6163cc39b55388e4cccd3e2751641c59b3f56a2d14ec92199, 16775190
+      bytes; the text file inside is 279049042 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp20totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2020/zbp20totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 23cd07968cc1607c91838e8fa98720b8f5c0f70b9b2fc3c83392ac5f98ebd26a
+    bytes: 821612
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2020, totals by ZIP Code
+    note: One text file, zbp20totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp21detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2021/zbp21detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 875ab9035e8287c12b12948c81b1e33aea39f270699239f01a8464a8fb6bfae3
+    bytes: 28169
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2021, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp21detail.txt in zbp21detail.zip
+      (zip sha256
+      c11c290073357f728e5599122fec3ba49fc6ecb37576878385574a561926d550, 15476522
+      bytes; the text file inside is 282907295 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp21totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2021/zbp21totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 6dff033f1487da32041ce6ef7427bdcc2bd3c2eada090f1986c2c61548adf083
+    bytes: 735759
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2021, totals by ZIP Code
+    note: One text file, zbp21totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp22detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2022/zbp22detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 4e681add3cd1134da4231784e9b5e0c384c6c11c76bca8d3cc4e8424ca1822fc
+    bytes: 27759
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2022, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp22detail.txt in zbp22detail.zip
+      (zip sha256
+      5cc11dad818e2d64411781b97d658954dbdf637976f4387dfdc4bc95ed98dbf4, 17243249
+      bytes; the text file inside is 287366439 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp22totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2022/zbp22totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 25e62a92807bce89a1f7e44f8b7303a6087105dd8bcfb10baa988bf9e71cd72a
+    bytes: 823694
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2022, totals by ZIP Code
+    note: One text file, zbp22totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp23detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2023/zbp23detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 9a9d2a3b9708cfdb5fafff3e67e04bf511f650a206c3e8a998acaa10da15c0a5
+    bytes: 27972
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 2023, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp23detail.txt in zbp23detail.zip
+      (zip sha256
+      bbed2edd444e8b35c36a100e4dd846ce18e7c36660d6ba8f1f14743a67596809, 15712046
+      bytes; the text file inside is 291122039 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp23totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/2023/zbp23totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 109c181205bef49a972935fa059d8b067754cb4a0c2fceff7280b4b3c665e6e8
+    bytes: 803810
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 2023, totals by ZIP Code
+    note: One text file, zbp23totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp94detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1994/zbp94detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 77fc4af39fbf67dbdda91165221e480cb8719085cbaf3bd09a719cf4b1c594c0
+    bytes: 11476
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1994, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp94detail.txt in zbp94detail.zip
+      (zip sha256
+      2a5e1e52caa13a24a0feb837aa3519ff1ce2973713990d86d5c69176ff7fdbb7, 13388015
+      bytes; the text file inside is 95459758 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp94totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1994/zbp94totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 32da277b307b65de14a44d2e6b0d5fed4f0442740d5d9cf218188454857480b9
+    bytes: 611524
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1994, totals by ZIP Code
+    note: One text file, zbp94totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp95detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1995/zbp95detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 9098e687cbd13a7aad614a7078cb7b389428e03339b8ba227a5b723e487e6f54
+    bytes: 11627
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1995, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp95detail.txt in zbp95detail.zip
+      (zip sha256
+      64c232e4bcfd59bb5ce41d4a98823f5e5568f75ac2b73e21516d8f1b160bb93b, 13733135
+      bytes; the text file inside is 98016318 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp95totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1995/zbp95totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 661b065ee8d1a9180a7f51157a90bd660be769ea37c0f9b8fed2ea297db5ff2e
+    bytes: 625328
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1995, totals by ZIP Code
+    note: One text file, zbp95totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp96detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1996/zbp96detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 01bb698bb80ac5c09303406dd0a80d3d74dff2c4c289468a7f0cbffca8667bff
+    bytes: 11733
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1996, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp96detail.txt in zbp96detail.zip
+      (zip sha256
+      f8092c00f320bf4bd1c5eddfa74b2a69648214412333b655664f03336301648a, 13901476
+      bytes; the text file inside is 99057829 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp96totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1996/zbp96totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 46e3d0badec6cb3611ae2d92ea80bf1a50186d413ba00bda2ef8bd3c9e107742
+    bytes: 632625
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1996, totals by ZIP Code
+    note: One text file, zbp96totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp97detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1997/zbp97detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 37e012d134c533287d72222a36690cf566f2f04f9cefa5417c7d1f649d50c9b6
+    bytes: 11720
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1997, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp97detail.txt in zbp97detail.zip
+      (zip sha256
+      8315295bbd1dc80f8b5ee480e9e92c2af257f9f1ae32b19c38799ad1817c684d, 13752495
+      bytes; the text file inside is 96897674 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp97totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1997/zbp97totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: adb6f611f4a8dced587a4c3411ed8f42ab35a04a12d797cf42d9e9d5403af25a
+    bytes: 629368
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1997, totals by ZIP Code
+    note: One text file, zbp97totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp98detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1998/zbp98detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 55206e7e3e4ce5f957de8756d03f8df35aab518e5805249089b97abadfe60c6b
+    bytes: 12196
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1998, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp98detail.txt in zbp98detail.zip
+      (zip sha256
+      237514f64db9cb6b848ff5a9dd2c951e2e7a537eac63411c025a3af48e8dc478, 16701362
+      bytes; the text file inside is 121847024 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp98totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1998/zbp98totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: cdc658170dbd4f8b9d2f5072f8bb71010a985a9c5c3af4100a52860f750d3c45
+    bytes: 617784
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1998, totals by ZIP Code
+    note: One text file, zbp98totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".
+  - file: zbp99detail-vt.txt
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1999/zbp99detail.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: ddbdc0ce375e00c323aa60c8dce3d495eabade5d38175133d4cb66645d5c076b
+    bytes: 12164
+    media_type: text/plain
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: "ZIP Code Business Patterns 1999, detail: size classes (Vermont extract)"
+    note: "Extract, not the raw file. Cut from zbp99detail.txt in zbp99detail.zip
+      (zip sha256
+      f294ca0a2e201ed29013eae3bddb7ece9603f807f50f302a3ca3f03c2ba3188c, 16892897
+      bytes; the text file inside is 123150485 bytes): the header, then the
+      all-industries row of every ZIP the totals file marks as Vermont, lines
+      unchanged, line endings written as LF. The zip is not kept because the
+      full set is about 500 MB."
+  - file: zbp99totals.zip
+    source_url: https://www2.census.gov/programs-surveys/cbp/datasets/1999/zbp99totals.zip
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: e74c7c7a1103519216a7163e5ef5e8133adb00b6dc66fecea39a15e01e66a3b3
+    bytes: 625814
+    media_type: application/zip
+    retrieved_by: npm run econ:business -- --zbp
+    document_type: spreadsheet
+    publisher: U.S. Census Bureau
+    title: ZIP Code Business Patterns 1999, totals by ZIP Code
+    note: One text file, zbp99totals.txt, all states. `est` is the number of
+      establishments. Vermont rows are those whose name ends in ", VT".

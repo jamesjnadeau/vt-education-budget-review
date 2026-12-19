@@ -1,0 +1,21 @@
+                               2009 Taxes and Tax Rates
+                                             Rutland
+                          Education     Education                     Education     Education     Municipal /
+                         Homestead    NonResidential
+                                      Non-Residential     Municipal   Homestead     Residential
+                                                                                  Non-Residential Local Agr
+ Town Name                 Taxes          Taxes            Taxes       Tax Rate      Tax Rate      Tax Rate
+  Rutland Redev Author           0              0          285,004          0               0        0.5070
+Rutland Town             4,383,234      4,774,408         2,139,387     1.2807         1.3612        0.2502
+Shrewsbury               1,167,861        858,721          719,928      1.7985         2.0551        0.6779
+Sudbury                    620,603        583,321          245,436      2.3438         2.4954        0.4958
+Tinmouth                   622,996        484,585          463,175      1.2907         1.2537        0.5352
+Wallingford              1,857,220      1,137,377          522,274      1.2516         1.3042        0.2271
+  Wallingford FD 1               0              0          143,166          0               0        0.0934
+                                                    81
+                      2009 Taxes and Tax Rates
+Wells            853,694     1,716,765          540,350     1.2322   1.5208   0.2966
+West Haven       183,967       170,551          235,127     1.1421   1.2846   0.8000
+West Rutland    1,250,905    1,036,193         1,201,930    1.2022   1.3553   0.6683
+County Totals   41,677,887   55,043,975        38,838,530
+                                          82
