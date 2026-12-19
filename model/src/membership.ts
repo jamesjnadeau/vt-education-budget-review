@@ -97,6 +97,17 @@ export interface MembershipInput {
   readonly adm_years: readonly AdmYear[];
   /** § 4001(7)(B): State-placed FTE for the most recent year, added not averaged. */
   readonly state_placed_fte: number | null;
+  /**
+   * Long-term membership by band as already averaged by the State (AOE's weighting file).
+   * When set, the bands are used as given and `adm_years` is not read for membership. When
+   * `includes_state_placed` is true, State-placed students are already in the bands and none
+   * are added.
+   */
+  readonly long_term?: {
+    readonly bands: LongTermBands;
+    readonly source: string;
+    readonly includes_state_placed: boolean;
+  } | null;
   readonly poverty_185_fpl: number | null;
   readonly english_learners: number | null;
   /**
@@ -154,7 +165,13 @@ export interface MembershipResult {
   /** The § 4010(e) floor, or null in years it does not apply. */
   readonly holdHarmlessFloor: CalcNode | null;
   readonly total: CalcNode;
+  /** Set only when the membership was built from `long_term` counts. */
+  readonly fromLongTermCounts?: true;
 }
+
+/** Why a pool that mixes long-term and yearly counts is blank. */
+export const MIXED_COUNTS_REASON =
+  'Some of these districts have the State’s long-term counts and some have yearly counts. This page does not add the two kinds together.';
 
 type Band = 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
 
@@ -194,11 +211,43 @@ function admTag(short: BandShort, period: YearPeriod, keyStem: string): NodeTag 
  * is a YAML edit. An unverified window blocks the average, because averaging
  * over the wrong number of years is simply the wrong number.
  */
-function bandLongTermMembership(ctx: EngineContext, data: MembershipInput, bandInfo: (typeof BANDS)[number]): CalcNode {
+function bandLongTermMembership(
+  ctx: EngineContext,
+  data: MembershipInput,
+  bandInfo: (typeof BANDS)[number],
+  blankReason?: string,
+): CalcNode {
   const { key: band, short, label } = bandInfo;
+  if (blankReason !== undefined) {
+    return tag(ctx, input(ctx, `Long-term membership, ${label}`, null, 'pupils', { notes: [blankReason] }), {
+      step: 'students',
+      key: `students.band.${short}`,
+      slot: null,
+    });
+  }
   const windowParam = ctx.parameters.parameters.get('membership.long_term_membership_years');
   const declared = typeof windowParam?.value === 'number' ? windowParam.value : null;
   const rule = parameterNode(ctx, 'membership.long_term_membership_years', 'years');
+
+  if (data.long_term) {
+    // Already averaged by the State: used as given, with the averaging rule's own
+    // verification status folded in the same way as for yearly counts.
+    const given = tag(
+      ctx,
+      input(ctx, `Long-term membership, ${label}`, data.long_term.bands[band], 'pupils', { source: data.long_term.source }),
+      { step: 'students', key: `students.band_mean.${short}` },
+    );
+    return tag(
+      ctx,
+      sum(
+        ctx,
+        `Long-term membership under the statutory averaging rule, ${label}`,
+        [given, ruleAsZero(ctx, rule, { step: 'students', key: 'students.rule_window' })],
+        'pupils',
+      ),
+      { step: 'students', key: `students.band.${short}` },
+    );
+  }
 
   const selected = data.adm_years.slice(-Math.max(1, declared ?? data.adm_years.length));
   const years = selected.map((y, i) =>
@@ -284,22 +333,38 @@ export function smallSchoolTier(averageTwoYearEnrollment: number | null): string
   return null;
 }
 
-export function computeWeightedMembership(ctx: EngineContext, data: MembershipInput): MembershipResult {
+/**
+ * @param blankReason Set only by `combineMembership` for a pool it will not add up: every
+ *   band is blank with this reason.
+ */
+export function computeWeightedMembership(
+  ctx: EngineContext,
+  data: MembershipInput,
+  blankReason?: string,
+): MembershipResult {
+  const longTerm = blankReason === undefined ? (data.long_term ?? null) : null;
   // --- Long-term membership, § 4001(7) -------------------------------------
   const bandMemberships = new Map<Band, CalcNode>();
   for (const band of BANDS) {
-    bandMemberships.set(band.key, bandLongTermMembership(ctx, data, band));
+    bandMemberships.set(band.key, bandLongTermMembership(ctx, data, band, blankReason));
   }
 
   const statePlaced = tag(
     ctx,
-    input(ctx, 'State-placed students, full-time equivalent, most recent year', data.state_placed_fte, 'pupils', {
-      source: data.source,
-      notes: [
-        'State-placed students are excluded from the two-year average and added at ' +
-          'their most recent year’s count, per 16 V.S.A. § 4001(7)(B).',
-      ],
-    }),
+    longTerm?.includes_state_placed
+      ? input(ctx, 'State-placed students, full-time equivalent, most recent year', 0, 'pupils', {
+          source: longTerm.source,
+          notes: [
+            'State-placed students are already in the Agency of Education’s long-term count for this district, so none are added here.',
+          ],
+        })
+      : input(ctx, 'State-placed students, full-time equivalent, most recent year', data.state_placed_fte, 'pupils', {
+          source: data.source,
+          notes: [
+            'State-placed students are excluded from the two-year average and added at ' +
+              'their most recent year’s count, per 16 V.S.A. § 4001(7)(B).',
+          ],
+        }),
     { step: 'students', key: 'students.state_placed', slot: 'state_placed' },
   );
 
@@ -485,24 +550,34 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
   const windowParam = ctx.parameters.parameters.get('membership.long_term_membership_years');
   const declaredWindow = typeof windowParam?.value === 'number' ? windowParam.value : null;
   const windowYears = data.adm_years.slice(-Math.max(1, declaredWindow ?? data.adm_years.length));
-  const enteredHeadcountBothYears = tag(
-    ctx,
-    sum(
-      ctx,
-      'Students entered across the averaged years',
-      windowYears.flatMap((y, i) =>
-        BANDS.map((b) =>
-          tag(
-            ctx,
-            input(ctx, `FY${y.fiscal_year} ${b.label}`, y[b.key], 'pupils', { source: data.source }),
-            admTag(b.short, yearPeriod(i, windowYears.length), 'students.adm'),
+  // With long-term counts there is no count per year to show: a display node only.
+  const enteredHeadcountBothYears = longTerm
+    ? tag(
+        ctx,
+        input(ctx, 'Students entered across the averaged years', null, 'pupils', {
+          source: longTerm.source,
+          notes: ['AOE published this district’s two-year average, not each year’s count.'],
+        }),
+        { step: 'students', key: 'students.entered' },
+      )
+    : tag(
+        ctx,
+        sum(
+          ctx,
+          'Students entered across the averaged years',
+          windowYears.flatMap((y, i) =>
+            BANDS.map((b) =>
+              tag(
+                ctx,
+                input(ctx, `FY${y.fiscal_year} ${b.label}`, y[b.key], 'pupils', { source: data.source }),
+                admTag(b.short, yearPeriod(i, windowYears.length), 'students.adm'),
+              ),
+            ),
           ),
+          'pupils',
         ),
-      ),
-      'pupils',
-    ),
-    { step: 'students', key: 'students.entered' },
-  );
+        { step: 'students', key: 'students.entered' },
+      );
 
   // --- § 4010(d)(6) --------------------------------------------------------
   const beforeHoldHarmless = tag(
@@ -543,6 +618,7 @@ export function computeWeightedMembership(ctx: EngineContext, data: MembershipIn
     beforeHoldHarmless,
     holdHarmlessFloor: floor,
     total,
+    ...(longTerm ? { fromLongTermCounts: true as const } : {}),
   };
 }
 
@@ -645,6 +721,46 @@ export function combineMembership(
     readonly prior_year_weighted_membership?: number | null;
   },
 ): MembershipResult {
+  const withLongTerm = parts.filter((p) => p.long_term);
+  if (withLongTerm.length > 0) {
+    const summed = (pick: (p: MembershipInput) => number | null): number | null =>
+      parts.reduce<number | null>((acc, p) => addNullable(acc, pick(p)), 0);
+    const pooledInput: MembershipInput = {
+      entity: combined.entity,
+      adm_years: [],
+      state_placed_fte:
+        combined.state_placed_fte !== undefined ? combined.state_placed_fte : summed((p) => p.state_placed_fte),
+      poverty_185_fpl:
+        combined.poverty_185_fpl !== undefined ? combined.poverty_185_fpl : summed((p) => p.poverty_185_fpl),
+      english_learners:
+        combined.english_learners !== undefined ? combined.english_learners : summed((p) => p.english_learners),
+      persons_per_square_mile: combined.persons_per_square_mile,
+      small_schools: combined.small_schools,
+      ...(combined.prior_year_weighted_membership !== undefined
+        ? { prior_year_weighted_membership: combined.prior_year_weighted_membership }
+        : {}),
+      source: `combined from ${parts.map((p) => p.entity).join(', ')}`,
+    };
+    // Some parts have the State's long-term counts and some yearly counts: two kinds of
+    // count that are not added together.
+    if (withLongTerm.length < parts.length) return computeWeightedMembership(ctx, pooledInput, MIXED_COUNTS_REASON);
+    const band = (k: Band): number =>
+      Math.round(withLongTerm.reduce((a, p) => a + p.long_term!.bands[k], 0) * 1e6) / 1e6;
+    return computeWeightedMembership(ctx, {
+      ...pooledInput,
+      long_term: {
+        bands: {
+          prekindergarten: band('prekindergarten'),
+          kindergarten_through_5: band('kindergarten_through_5'),
+          grades_6_through_8: band('grades_6_through_8'),
+          grades_9_through_12: band('grades_9_through_12'),
+        },
+        source: [...new Set(withLongTerm.map((p) => p.long_term!.source))].join('; '),
+        includes_state_placed: withLongTerm.every((p) => p.long_term!.includes_state_placed),
+      },
+    });
+  }
+
   const years = new Map<number, AdmYear>();
   // Per fiscal year and band: which parts carry an estimate, in part order.
   const estimated = new Map<number, Map<Band, { entity: string; lowerLimit: boolean }[]>>();

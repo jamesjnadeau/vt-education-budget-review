@@ -15,7 +15,7 @@ describe('districtLongTermCounts on the FY2026 weighting record', () => {
     return [c.bands.prekindergarten, c.bands.kindergarten_through_5, c.bands.grades_6_through_8, c.bands.grades_9_through_12];
   };
 
-  it.each([
+  it.for([
     ['ud/north-country-union-high', [0, 0, 0, 679.02]],
     ['town/derby', [67.63, 272.56, 45.5, 0]],
     ['town/stannard', [0, 0, 3, 4.25]],
@@ -23,7 +23,7 @@ describe('districtLongTermCounts on the FY2026 weighting record', () => {
     ['ud/kingdom-east-64', [125.06, 675.05, 377.1, 555.8]],
     ['ud/mount-anthony-union-high-14', [0, 0, 472.16, 885.74]],
     ['ud/maple-run-57', [218.84, 947.31, 537.37, 687.04]],
-  ] as const)('%s: prek, K-5, 6-8, 9-12 = %j', (entity, want, ctx) => {
+  ] as const)('%s: prek, K-5, 6-8, 9-12', ([entity, want], ctx) => {
     if (!hasCounts) ctx.skip(SKIP);
     expect(bands(entity)).toEqual(want);
   });

@@ -246,6 +246,46 @@ describe('the combiner', () => {
       expect(b.notComputable).toMatch(/poverty/);
     });
 
+    it('runCombiner does not ask for State-placed students when every member has AOE counts that include them', () => {
+      const aoe = (entity: string, k5: number) => ({
+        ...k5Only(entity, null),
+        adm_years: [],
+        long_term: {
+          bands: { prekindergarten: 0, kindergarten_through_5: k5, grades_6_through_8: 0, grades_9_through_12: 0 },
+          source: 'AOE FY2026 weighting file',
+          includes_state_placed: true,
+        },
+        state_placed_fte: null,
+        poverty_185_fpl: null,
+        english_learners: null,
+      });
+      const members = [
+        member('ud/a', aoe('ud/a', 100), 1_000_000, [['town/a', 1]]),
+        member('ud/b', aoe('ud/b', 200), 2_400_000, [['town/b', 1]]),
+      ];
+      const result = runCombiner(syntheticParameters(), members, {
+        ...OPTIONS,
+        pooled_inputs: { state_placed_fte: null, poverty_185_fpl: 0, english_learners: 0 },
+      });
+      expect(result.pooled.reasons.filter((r) => /State-placed/.test(r))).toEqual([]);
+      expect(result.pooled.reasons.filter((r) => /average daily membership/.test(r))).toEqual([]);
+      expect(result.assumptions.some((a) => a.key === 'pooled_inputs.state_placed_fte')).toBe(false);
+      expect(result.pooled.membership.total.value).toBe(300);
+      expect(result.pooled.perPupil.value).toBeCloseTo(11_333.333333, 5);
+      for (const m of result.members) expect(m.reasons.filter((r) => /State-placed|average daily membership/.test(r))).toEqual([]);
+
+      // A pool that mixes AOE counts and yearly counts is blank and says why.
+      const mixed = runCombiner(syntheticParameters(), [members[0]!, B()], {
+        ...OPTIONS,
+        pooled_inputs: { state_placed_fte: null, poverty_185_fpl: 0, english_learners: 0 },
+      });
+      expect(mixed.pooled.perPupil.value).toBeNull();
+      expect(mixed.pooled.reasons).toContain(
+        'Some of these districts have the State’s long-term counts and some have yearly counts. This page does not add the two kinds together.',
+      );
+      expect(mixed.pooled.reasons.filter((r) => /has no average daily membership for FY/.test(r))).toEqual([]);
+    });
+
     it('say estimated, not entered, when the page flags the count as an estimate', () => {
       const members = [A(), member('ud/b', { ...k5Only('ud/b', 200), poverty_185_fpl: null }, 2_400_000, [['town/b', 1]])];
       const flagged = runCombiner(syntheticParameters(), members, {
