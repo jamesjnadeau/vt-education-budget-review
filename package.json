@@ -21,6 +21,7 @@
     "registry:corrections": "tsx tools/src/cli/registry-corrections.ts",
     "validate": "tsx tools/src/cli/validate.ts",
     "coverage": "tsx tools/src/cli/coverage.ts",
+    "combiner:coverage": "tsx tools/src/cli/combiner-coverage.ts",
     "adm:import": "tsx tools/src/cli/adm-import.ts",
     "adm:subgroups": "tsx tools/src/cli/adm-subgroups-import.ts",
     "adm:subgroups-su": "tsx tools/src/cli/adm-subgroups-su-import.ts",
