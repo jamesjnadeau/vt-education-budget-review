@@ -108,7 +108,7 @@ Each row is a minor the reviews left open. Nothing here changes an engine value.
 | **T3.** `formatRange` with `low === high` prints a band of one point. | `model/src/node.ts:84` | Print the point alone; one test. |
 | **T3.** No test for a one-point range at the node level (the ruling is carried in the card and the math box). | `model/src/parameters/parse.ts:165`; `model/src/node.test.ts` | One node-level test. |
 | **T3.** `docs/parameter-verification.md` wording on the foundation set was left rough. | `docs/parameter-verification.md` | Reread beside the worksheet. |
-| **T3.** The phase-in entries cite Sec. 80(a) only; Sec. 82(a) is not quoted. | `model/parameters/fy2030-foundation.yaml` (phase-in shares) | Add the Sec. 82(a) quote when the owner signs. |
+| ~~**T3.** The phase-in entries cite Sec. 80(a) only; Sec. 82(a) is not quoted.~~ Done 2026-12-19: each of the four cites "Secs. 80(a)(N) and 82(a)(N)" and quotes Sec. 82(a) after Sec. 80(a) (owner's reading B and S1–S4, `docs/foundation-transition-review-worksheet.md`; re-signed 2026-12-19). | `model/parameters/fy2030-foundation.yaml` (phase-in shares) | Done. |
 | **T3.** `isFoundationSet` throws on an undefined file. | `site/src/lib/parameter-sets.ts:19` | Guard it. |
 | **T3.** No test pins the shape of the built `parameters.json` (the file is always present). | `site/src/lib/parameter-sets.test.ts` | One shape test. |
 | **T4.** Import order in `engine.test.ts`. | `model/src/engine.test.ts:44` | Reorder. |
