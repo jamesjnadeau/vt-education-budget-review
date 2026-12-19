@@ -106,7 +106,7 @@ export function resultNotice(lowerLimits: ReadonlyArray<LowerLimitCount>): strin
   const m = new Set(lowerLimits.map((l) => l.entity)).size;
   return (
     `These rates use the lowest possible student counts for ${n} ${n === 1 ? 'count' : 'counts'} ` +
-    `in ${m} ${m === 1 ? 'district' : 'districts'}. The real counts are higher. More students means a lower rate. ` +
+    `in ${m} ${m === 1 ? 'district' : 'districts'}. The real counts are higher. More students means a lower rate and less spending for each weighted student. ` +
     'So the real rates are probably lower than these, or the same, if every other box is right.'
   );
 }

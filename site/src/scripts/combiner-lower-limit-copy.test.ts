@@ -281,7 +281,7 @@ describe('resultNotice', () => {
 
   it('reads singular for one count in one district', () => {
     expect(resultNotice([ll('ud/a-1')])).toBe(
-      'These rates use the lowest possible student counts for 1 count in 1 district. The real counts are higher. More students means a lower rate. So the real rates are probably lower than these, or the same, if every other box is right.',
+      'These rates use the lowest possible student counts for 1 count in 1 district. The real counts are higher. More students means a lower rate and less spending for each weighted student. So the real rates are probably lower than these, or the same, if every other box is right.',
     );
   });
 
