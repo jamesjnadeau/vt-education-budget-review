@@ -35,6 +35,7 @@ import { buildSubgroupPublication, type SubgroupPublication } from '../aoe/adm-s
 import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/record.ts';
 import { loadWeighting } from '../aoe/weighting/record.ts';
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
+import { NOT_LISTED } from '../combiner-not-listed.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
 import { buildCoverage } from '../coverage.ts';
 import { buildSourceDocuments } from '../source-documents.ts';
@@ -441,6 +442,7 @@ function main(): number {
         subgroupTowns: subgroupTownsForCombiner(subgroupPublication),
         schools: smallSparseResult?.schools ?? [],
         weightingFy26: loadWeighting(2026),
+        notListed: NOT_LISTED,
       }),
     );
   }

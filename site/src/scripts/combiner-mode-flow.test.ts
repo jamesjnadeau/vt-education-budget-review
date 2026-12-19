@@ -89,10 +89,11 @@ describe('the island’s mode change, replayed on the real data', () => {
     expect(togglePick([lower], lower, data, 'published')).toEqual([]);
   });
 
-  it('counts the districts that can’t be combined by the mode: 11 off, 11 on', (ctx) => {
+  it('counts the districts that can’t be combined by the mode: 0 off, 0 on', (ctx) => {
+    // Was 11 / 11 (P1): those 11 are not listed now (Q28/Q32), and every listed district can be combined.
     const data = load(ctx);
-    expect(blockedCount(data, 'published')).toBe(11);
-    expect(blockedCount(data, 'lower_limits')).toBe(11);
+    expect(blockedCount(data, 'published')).toBe(0);
+    expect(blockedCount(data, 'lower_limits')).toBe(0);
   });
 
   it('words the Group 13 card by the mode: “3 of 3 can run” off, “3 of 3 can run, 2 with lowest counts” on', (ctx) => {

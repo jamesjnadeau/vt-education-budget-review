@@ -32,7 +32,7 @@ import {
 import { COMBINER_CARD_LABELS, COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
 import { COMBINER_MAPS } from './combiner-steps.ts';
 import { noTownText, planLines, type CombinerPickerTown, type StripSource } from './combiner-strips.ts';
-import { readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
+import { isListed, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 import {
   DASH,
   EARLIER_STEP_NEEDS,
@@ -308,10 +308,12 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
   return x.size === y.size && [...x].every((s) => y.has(s));
 };
 
+// A union's members are its listed districts (what its "Use these" button picks); a study group keeps
+// every member, so Group 3 still says "not all 13" with Somerset not listed (Q40).
 const membersOf = (origin: PickOrigin, data: CombinerData): string[] | null =>
   origin.kind === 'group'
     ? (data.groupings.find((g) => g.number === origin.number)?.members ?? null)
-    : (data.sus[origin.slug]?.districts ?? null);
+    : (data.sus[origin.slug]?.districts.filter((s) => isListed(s, data)) ?? null);
 
 /**
  * The group or union the picks are, while they are exactly its districts: the
@@ -323,7 +325,7 @@ export function pickOrigin(picked: readonly string[], data: CombinerData, presse
   if (pressed !== null && sameSet(membersOf(pressed, data) ?? [], picked)) return pressed;
   const group = data.groupings.find((g) => sameSet(g.members, picked));
   if (group) return { kind: 'group', number: group.number };
-  const union = Object.entries(data.sus).find(([, su]) => sameSet(su.districts, picked));
+  const union = Object.entries(data.sus).find(([slug]) => sameSet(membersOf({ kind: 'union', slug }, data) ?? [], picked));
   return union ? { kind: 'union', slug: union[0] } : null;
 }
 

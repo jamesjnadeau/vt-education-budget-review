@@ -123,6 +123,27 @@ export interface CombinerData {
   towns: Record<string, CombinerTown>;
   sus: Record<string, { label: string; districts: string[] }>;
   groupings: { number: number; name: string; members: string[] }[];
+  /**
+   * Places the combiner does not list (Q28, Q32): no school district budget of their own. Their
+   * records stay in `districts` and `towns` for /model/, /su/ and /my/; every combiner list skips
+   * them. Absent in older builds, which list every district.
+   */
+  not_listed?: { entity: string; why: string; part_of?: string }[];
+}
+
+/** The left-out reason for a not-listed pick, from a group or an old link. */
+export const NOT_LISTED_REASON = 'It is not listed: it has no school district budget of its own.';
+
+const notListedSets = new WeakMap<CombinerData, Set<string>>();
+
+/** True unless the build marks the slug not listed. */
+export function isListed(slug: string, data: CombinerData): boolean {
+  let set = notListedSets.get(data);
+  if (set === undefined) {
+    set = new Set((data.not_listed ?? []).map((n) => n.entity));
+    notListedSets.set(data, set);
+  }
+  return !set.has(slug);
 }
 
 export const MIN_DISTRICTS_MESSAGE = 'Pick at least two districts that can be combined.';
@@ -175,7 +196,7 @@ export function modeOf(state: { lowerLimits?: boolean }): CountMode {
  * it comes back by itself for a year without them (Q34). Re-exported from combiner-lower-limit.ts.
  */
 export function lowerLimitAvailable(data: CombinerData): boolean {
-  return Object.values(data.districts).some((d) => d.blockers.length > 0 && d.lower_limit_ok === true);
+  return Object.values(data.districts).some((d) => d.blockers.length > 0 && d.lower_limit_ok === true && isListed(d.entity, data));
 }
 
 /** The mode the page runs in: `modeOf`, but always 'published' while the switch is unavailable (a link's `lowerLimits` is then ignored). */
@@ -186,9 +207,13 @@ export function effectiveMode(state: { lowerLimits?: boolean }, data: CombinerDa
 /** The label a lower-limit count carries into the engine (a clause, after "because"). */
 export const LOWER_LIMIT_HOW = 'the State hid some towns’ counts, so this is the total of the towns whose counts it published';
 
-/** True when the district can run in this mode: nothing blocks it, or the switch is on and every hidden count has a limit above 0. */
-export function isUsable(d: CombinerDistrict | undefined, mode: CountMode = 'published'): boolean {
+/**
+ * True when the district can run in this mode: nothing blocks it, or the switch is on and every
+ * hidden count has a limit above 0. With `data`, a district it marks not listed never runs.
+ */
+export function isUsable(d: CombinerDistrict | undefined, mode: CountMode = 'published', data?: CombinerData): boolean {
   if (d === undefined) return false;
+  if (data !== undefined && !isListed(d.entity, data)) return false;
   if (d.blockers.length === 0) return true;
   return mode === 'lower_limits' && d.lower_limit_ok === true;
 }
@@ -265,9 +290,14 @@ export function toMember(
   };
 }
 
-/** Every district that taxes each town, as the engine wants it. */
+/**
+ * Every listed district that taxes each town, as the engine wants it. A not-listed district is left
+ * out, so Fairfield (with Maple Run) and Norwich (with Dresden) are one-district towns.
+ */
 export function townDistricts(data: CombinerData): Record<string, readonly string[]> {
-  return Object.fromEntries(Object.entries(data.towns).map(([slug, t]) => [slug, t.districts]));
+  return Object.fromEntries(
+    Object.entries(data.towns).map(([slug, t]) => [slug, t.districts.filter((d) => isListed(d, data))]),
+  );
 }
 
 type Parsed = { value: number | null; bad: boolean };
@@ -298,7 +328,8 @@ const COUNT_FIELDS: ReadonlyArray<{
  * membership (students counted) is available." when there is no count at all,
  * and "No published education spending." for spending.
  */
-export function blockedReason(d: CombinerDistrict, mode: CountMode = 'published'): string {
+export function blockedReason(d: CombinerDistrict, mode: CountMode = 'published', data?: CombinerData): string {
+  if (data !== undefined && !isListed(d.entity, data)) return NOT_LISTED_REASON;
   if (d.blockers.some((b) => b.startsWith('No average daily membership'))) {
     return 'The State has no student count for it.';
   }
@@ -325,7 +356,7 @@ const NOT_IN_DATA = 'This district is not in the data this page was built with.'
  * choices, the student-count scale) reads this list, never the raw picks.
  */
 export function readyPicks(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): string[] {
-  return slugs.filter((slug) => isUsable(data.districts[slug], mode));
+  return slugs.filter((slug) => isUsable(data.districts[slug], mode, data));
 }
 
 /** The picks the result runs without, each with its reason, in pick order. */
@@ -335,7 +366,7 @@ export function leftOutOf(slugs: readonly string[], data: CombinerData, mode: Co
     .filter((slug) => !ready.has(slug))
     .map((slug) => {
       const d = data.districts[slug];
-      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d, mode) : NOT_IN_DATA };
+      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d, mode, data) : NOT_IN_DATA };
     });
 }
 
@@ -419,7 +450,7 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
     toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null, mode),
   );
   // The ready picks that need the switch: not ready in the published mode.
-  const lowerLimitPicks = ready.filter((slug) => !isUsable(data.districts[slug], 'published'));
+  const lowerLimitPicks = ready.filter((slug) => !isUsable(data.districts[slug], 'published', data));
   return {
     kind: 'ready',
     members,

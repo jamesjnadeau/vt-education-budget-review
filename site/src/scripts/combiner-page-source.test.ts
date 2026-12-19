@@ -278,6 +278,25 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     );
   });
 
+  it('has the not-listed line holder on step 2', () => {
+    expect(src).toMatch(/import \{[^}]*\bnotListedLine\b[^}]*\} from '\.\.\/scripts\/combiner-groups\.ts';/);
+    const districts = panels(src).get('districts') ?? '';
+    expect(districts).toMatch(/<p id="combiner-not-listed" class="field-help"(?: hidden=\{[^}]+\})?>\{[^}]+\}<\/p>/);
+    expect(idsIn(src).filter((id) => id === 'combiner-not-listed')).toHaveLength(1);
+    // Under the picker's help, above the list.
+    expect(districts.indexOf('id="combiner-not-listed"')).toBeGreaterThan(districts.indexOf('id="combiner-show-blocked"'));
+    expect(districts.indexOf('id="combiner-not-listed"')).toBeLessThan(districts.indexOf('id="combiner-district-list"'));
+    expect(idsIn(formText(src))).not.toContain('combiner-not-listed');
+  });
+
+  it('wraps the show-blocked box so it can hide while every listed district can be combined', () => {
+    expect(src).toMatch(
+      /<div id="combiner-show-blocked-wrap" hidden=\{blockedNow === 0\}>\s*<label class="combiner-switch">\s*<input type="checkbox" id="combiner-show-blocked" \/>[\s\S]*?<\/label>\s*<p class="field-help">[^<]*<\/p>\s*<\/div>/,
+    );
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(tool).toMatch(/byId<HTMLElement>\('combiner-show-blocked-wrap'\)/);
+  });
+
   it('holds the notices and the Check line hidden, in the places they are drawn', () => {
     const byStep = panels(src);
     expect(src).toMatch(/id="combiner-lower-notice"[^>]*\shidden(?=[\s>])/);

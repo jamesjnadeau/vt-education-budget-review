@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { checkSummary, districtRows, groupRows, suRows } from './combiner-groups.ts';
 import { leftOutLine } from './combiner-result.ts';
 import type { CombinerShareState } from './combiner-share.ts';
-import { admScale, planCombiner, type CombinerData } from './combiner-view.ts';
+import { admScale, NOT_LISTED_REASON, planCombiner, type CombinerData } from './combiner-view.ts';
 
 const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
 const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to pin the default-mode outputs';
@@ -90,9 +90,14 @@ describe('the combiner’s default-mode outputs, pinned', () => {
   });
 
   it('suRows with no search', (ctx) => {
+    // Was a67574359b67638113ed71624601f4dd583afbf9646c8ba4e3e5230ae39d428d (P1): each union now lists only
+    // its listed districts (11 not listed, Q28/Q32), 120 in all, every one ready.
     const rows = suRows(load(ctx), '');
     expect(rows).toHaveLength(52);
-    expect(sha(rows)).toBe('a67574359b67638113ed71624601f4dd583afbf9646c8ba4e3e5230ae39d428d');
+    expect(rows.reduce((n, r) => n + r.total, 0)).toBe(120);
+    expect(rows.every((r) => r.ready === r.total)).toBe(true);
+    expect(rows.find((r) => r.slug === 'su/essex-north')?.total).toBe(2);
+    expect(sha(rows)).toBe('5f9374eeec19dc60f9e4c18706eeebaaefb9096d640dc6861d93c950d2b4e195');
   });
 
   it('districtRows, blocked districts hidden', (ctx) => {
@@ -102,10 +107,31 @@ describe('the combiner’s default-mode outputs, pinned', () => {
   });
 
   it('districtRows, blocked districts shown', (ctx) => {
-    const rows = districtRows(load(ctx), { query: '', showBlocked: true });
-    expect(rows).toHaveLength(131);
-    expect(sha(rows)).toBe('db8a5a7cb9caa35a6c2bb38ab19ac03af4b361c236d6aedbafcdb08da5c44c1c');
+    // Was 131 rows, db8a5a7cb9caa35a6c2bb38ab19ac03af4b361c236d6aedbafcdb08da5c44c1c (P1). The 11 not listed
+    // (Q28/Q32) were the only blocked rows, so the list is now the hidden one, hash and all.
+    const data = load(ctx);
+    const rows = districtRows(data, { query: '', showBlocked: true });
+    expect(rows).toHaveLength(120);
+    expect(rows).toEqual(districtRows(data, { query: '', showBlocked: false }));
+    expect(sha(rows)).toBe('c041f1e055fac583961e132eb9f77dfd2b06c687cbd75d5d8fd8cf9be3ecc4ad');
   });
+
+  /**
+   * P2 (11 not listed, Q28/Q32) moves two things in a summary or plan: a not-listed pick's left-out
+   * reason (Somerset's was the no-spending sentence) and the engine's town lists (a not-listed district
+   * is left out of every town). Put both back and the P1 hash must come back: nothing else moved.
+   */
+  const undoP2 = (value: unknown, data: CombinerData): unknown => {
+    const copy = JSON.parse(JSON.stringify(value)) as {
+      leftOut?: { slug: string; reason: string }[];
+      options?: { town_districts?: Record<string, string[]> };
+    };
+    for (const l of copy.leftOut ?? []) if (l.slug === 'town/somerset') l.reason = 'The State has no education spending figure for it.';
+    if (copy.options?.town_districts) {
+      copy.options.town_districts = Object.fromEntries(Object.entries(data.towns).map(([slug, t]) => [slug, t.districts]));
+    }
+    return copy;
+  };
 
   /** Each pick list with the numbers a reader can check: ready, left out, towns, what the plan does. */
   const lists: {
@@ -117,9 +143,14 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     plan: string;
     summaryHash: string;
     planHash: string;
+    /** The P1 hashes, where P2 moved them (see undoP2). */
+    p1SummaryHash?: string;
+    p1PlanHash?: string;
   }[] = [
-    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
-    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', planHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
+    // Plan was d5b852cf… (P1): town_districts dropped the not-listed districts.
+    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: '40c89d0119b2423eaaad0ac6f941be2413b4f526c8413ad82770885a5080edfc', p1PlanHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
+    // Summary was cfa0b648… and plan 6eb3c44a… (P1): Somerset's reason, and town_districts.
+    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'faa5b3200b04c07a442a2a4ec716ef3ea34eb010440a0b0c59a00ceaebc01c64', planHash: '5844b520cd77936428d8ed3f6b76c719352e7704dc4726e08fdc5803de314a88', p1SummaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', p1PlanHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
     { name: 'one unknown slug', pick: () => ['ud/not-a-district'], ready: 0, leftOut: 1, towns: 0, plan: 'too_few', summaryHash: 'c1acdc0ddd090af2a578f22fbd4580acca973d873a5d9098d4e70591a528e3f1', planHash: '4f0bf4497748b4bfec599085a336b85a59fb602844b24eb3ebb70d816d0067c1' },
   ];
 
@@ -130,7 +161,11 @@ describe('the combiner’s default-mode outputs, pinned', () => {
       expect(summary.ready).toHaveLength(list.ready);
       expect(summary.leftOut).toHaveLength(list.leftOut);
       expect(summary.towns).toBe(list.towns);
+      if (list.name === 'Group 3') {
+        expect(summary.leftOut).toEqual([{ slug: 'town/somerset', name: 'Somerset', reason: NOT_LISTED_REASON }]);
+      }
       expect(sha(summary)).toBe(list.summaryHash);
+      if (list.p1SummaryHash) expect(sha(undoP2(summary, data))).toBe(list.p1SummaryHash);
     });
 
     it(`planCombiner for ${list.name}`, (ctx) => {
@@ -139,7 +174,12 @@ describe('the combiner’s default-mode outputs, pinned', () => {
       expect(plan.kind).toBe(list.plan);
       if (plan.kind === 'input') throw new Error('the plan should have no input problems');
       expect(plan.leftOut).toHaveLength(list.leftOut);
+      if (plan.kind === 'ready') {
+        expect(plan.options.town_districts['town/fairfield']).toEqual(['ud/maple-run-57']);
+        expect(plan.options.town_districts['town/norwich']).toEqual(['town/norwich']);
+      }
       expect(sha(plan)).toBe(list.planHash);
+      if (list.p1PlanHash) expect(sha(undoP2(plan, data))).toBe(list.p1PlanHash);
     });
   }
 

@@ -1,7 +1,12 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import type { Fy26Record } from './aoe/weighting/record.ts';
-import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerInputs } from './combiner-data.ts';
+import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerData, type CombinerInputs } from './combiner-data.ts';
+import { NOT_LISTED } from './combiner-not-listed.ts';
+import { REPO_ROOT } from './paths.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'];
 
@@ -384,6 +389,69 @@ describe('buildCombinerData', () => {
         expect(t.ell_sy25).toBeNull();
         expect(t.frl_sy25).toBeNull();
       }
+    });
+  });
+
+  describe('not-listed places (Q28, Q32)', () => {
+    it('marks the 11 not-listed places and keeps their district records', () => {
+      // The list itself: 11 places, each with its reason.
+      const byWhy = (why: string) => NOT_LISTED.filter((n) => n.why === why).map((n) => n.entity).sort();
+      expect(NOT_LISTED).toHaveLength(11);
+      expect(byWhy('no_town_government')).toEqual([
+        'town/averill',
+        'town/averys-gore',
+        'town/ferdinand',
+        'town/glastenbury',
+        'town/lewis',
+        'town/somerset',
+        'town/warners-grant',
+        'town/warrens-grant',
+      ]);
+      expect(NOT_LISTED.filter((n) => n.why === 'part_of_another_district')).toEqual([
+        { entity: 'town/fairfield', why: 'part_of_another_district', part_of: 'ud/maple-run-57' },
+      ]);
+      expect(byWhy('out_of_state')).toEqual(['town/orford-nh']);
+      expect(byWhy('interstate')).toEqual(['ud/dresden-interstate-union-school']);
+
+      // The build marks what it is given and changes nothing else.
+      const plain = buildCombinerData(fixture());
+      expect(plain.not_listed).toEqual([]);
+      const marked = buildCombinerData({ ...fixture(), notListed: [{ entity: 'town/solo', why: 'no_town_government' }] });
+      expect(marked.not_listed).toEqual([{ entity: 'town/solo', why: 'no_town_government' }]);
+      expect(marked.districts).toEqual(plain.districts);
+      expect(marked.towns).toEqual(plain.towns);
+      expect(marked.sus).toEqual(plain.sus);
+    });
+
+    it('refuses a not-listed slug that is not a district in the data', () => {
+      expect(() => buildCombinerData({ ...fixture(), notListed: [{ entity: 'town/nowhere', why: 'out_of_state' }] })).toThrow(
+        /town\/nowhere/,
+      );
+    });
+
+    describe('the real FY2026 build', () => {
+      const file = join(REPO_ROOT, 'site', 'src', 'generated', 'combiner.json');
+      const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the not-listed places';
+      const load = (ctx: { skip: (message: string) => never }): CombinerData => {
+        if (!existsSync(file)) ctx.skip(SKIP);
+        return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+      };
+
+      it('marks the 11 not-listed places and keeps their district records', (ctx) => {
+        const data = load(ctx);
+        expect(data.not_listed).toEqual(NOT_LISTED);
+        for (const n of NOT_LISTED) {
+          expect(data.districts[n.entity], n.entity).toBeDefined();
+          // Their town rows stay too: /my/ and /su/ read them.
+          for (const t of data.districts[n.entity]!.towns) expect(data.towns[t], t).toBeDefined();
+        }
+      });
+
+      it('never marks a district with positive FY2026 EdSpend spending', (ctx) => {
+        const data = load(ctx);
+        const spending = NOT_LISTED.map((n) => [n.entity, data.districts[n.entity]?.spending ?? null]);
+        expect(spending.filter(([, v]) => v !== null)).toEqual([]);
+      });
     });
   });
 });

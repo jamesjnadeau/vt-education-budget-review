@@ -26,7 +26,7 @@ import type { DeflatorRecord } from '@vt-budget/model';
 import type { PrefillSpending } from '../scripts/adm-prefill.ts';
 import { COMBINER_STEPS } from '../scripts/combiner-steps.ts';
 import { COMBINER_CARD_LABELS } from '../scripts/combiner-foundation.ts';
-import { blockedCount } from '../scripts/combiner-groups.ts';
+import { blockedCount, notListedLine } from '../scripts/combiner-groups.ts';
 import { COPY } from '../scripts/combiner-lower-limit.ts';
 import type { CombinerData } from '../scripts/combiner-view.ts';
 import { fy2025Slice, trimDeflator } from '../scripts/foundation-data.ts';
@@ -60,6 +60,8 @@ const groupCount = combiner.groupings.length;
 const suCount = Object.keys(combiner.sus).length;
 // The districts that can't be combined with the switch off (the published counts), as the island reads them.
 const blockedNow = blockedCount(combiner as unknown as CombinerData);
+// Why 11 places are not in the list (Q28, Q32); null when the build marks none.
+const notListed = notListedLine(combiner as unknown as CombinerData);
 
 /** "Why are some boxes blank?": the old notice's part about unpublished figures, shown on steps 3 to 5. */
 const WHY_BLANK = [
@@ -159,8 +161,12 @@ const WHY_BLANK = [
           <div class="combiner-pick-main">
             <label for="combiner-search">Search by district or supervisory union</label>
             <input id="combiner-search" type="search" class="combiner-search" autocomplete="off" />
-            <label class="combiner-switch"><input type="checkbox" id="combiner-show-blocked" /> Also show the <span id="combiner-blocked-count">{blockedNow}</span> districts that can't be combined yet</label>
-            <p class="field-help">Each district that can't be combined yet says why.</p>
+            <!-- Hidden while every listed district can be combined (blockedCount 0); the island keeps it in step with the mode. -->
+            <div id="combiner-show-blocked-wrap" hidden={blockedNow === 0}>
+              <label class="combiner-switch"><input type="checkbox" id="combiner-show-blocked" /> Also show the <span id="combiner-blocked-count">{blockedNow}</span> districts that can't be combined yet</label>
+              <p class="field-help">Each district that can't be combined yet says why.</p>
+            </div>
+            <p id="combiner-not-listed" class="field-help" hidden={notListed === null}>{notListed}</p>
             <div id="combiner-district-list" class="combiner-rows"></div>
           </div>
           <aside class="combiner-tray-box" aria-labelledby="combiner-tray-heading">

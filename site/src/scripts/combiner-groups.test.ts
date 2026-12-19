@@ -10,8 +10,21 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { cantRunText, checkSummary, countSourceLine, districtRows, groupRows, studentsNote, suRows, type GroupRow } from './combiner-groups.ts';
-import { admScale, nameOf, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import {
+  blockedCount,
+  cantRunText,
+  checkSummary,
+  countSourceLine,
+  countsLeftOut,
+  districtRows,
+  groupRows,
+  notListedLine,
+  readyCountText,
+  studentsNote,
+  suRows,
+  type GroupRow,
+} from './combiner-groups.ts';
+import { admScale, nameOf, NOT_LISTED_REASON, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
@@ -284,6 +297,47 @@ describe('checkSummary (synthetic)', () => {
   });
 });
 
+describe('not-listed districts (synthetic)', () => {
+  // November is ready by its own data but not listed: it must still be left out everywhere a pick is listed.
+  const NL: CombinerData = {
+    ...FIXTURE,
+    districts: { ...FIXTURE.districts, 'ud/n': ready('ud/n', 'November Unified', 'su/one', ['town/ta', 'town/tn'], 50) },
+    sus: { ...FIXTURE.sus, 'su/one': { label: 'Able Supervisory Union', districts: ['ud/a', 'ud/b', 'ud/f', 'ud/n'] } },
+    groupings: FIXTURE.groupings.map((g) => (g.number === 3 ? { ...g, members: [...g.members, 'ud/n'] } : g)),
+    not_listed: [{ entity: 'ud/n', why: 'no_town_government' }],
+  };
+
+  it('districtRows and suRows leave out not-listed districts; groupRows keeps them as members', () => {
+    expect(districtRows(NL, { query: '', showBlocked: true })).toEqual(districtRows(FIXTURE, { query: '', showBlocked: true }));
+    expect(districtRows(NL, { query: 'november', showBlocked: true })).toEqual([]);
+    expect(suRows(NL, '')).toEqual(suRows(FIXTURE, ''));
+    expect(blockedCount(NL)).toBe(blockedCount(FIXTURE));
+    const g3 = groupRows(NL).find((g) => g.number === 3)!;
+    expect(`${g3.ready}/${g3.total}`).toBe('5/7');
+    expect(g3.memberSlugs).toContain('ud/n');
+  });
+
+  it('drops a supervisory union with no listed district', () => {
+    const lonely: CombinerData = { ...NL, sus: { ...NL.sus, 'su/gore': { label: 'Gore Supervisory Union', districts: ['ud/n'] } } };
+    expect(suRows(lonely, '').map((r) => r.slug)).toEqual(['su/one', 'su/two']);
+  });
+
+  it('checkSummary leaves a not-listed pick out with the not-listed reason', () => {
+    const s = checkSummary(['ud/a', 'ud/n', 'ud/b'], NL);
+    expect(s.ready).toEqual(['ud/a', 'ud/b']);
+    expect(s.leftOut).toEqual([{ slug: 'ud/n', name: 'November Unified', reason: NOT_LISTED_REASON }]);
+    expect(countsLeftOut(s.leftOut)).toBe(false);
+  });
+
+  it('notListedLine is null when nothing is not listed, and says "has" for one place', () => {
+    expect(notListedLine(FIXTURE)).toBeNull();
+    expect(notListedLine({ ...NL, not_listed: [] })).toBeNull();
+    expect(notListedLine(NL)).toBe(
+      'Not listed: 1 place that has no school district budget of its own. November Unified has no town government.',
+    );
+  });
+});
+
 describe('the real data', () => {
   const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
   const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the real groups';
@@ -344,15 +398,48 @@ describe('the real data', () => {
     for (const l of s.leftOut) expect(l.reason).toMatch(/^The State /);
   });
 
-  it('lists 120 districts, or 131 with the blocked ones shown', (ctx) => {
+  it('lists 120 districts, with or without the blocked ones shown', (ctx) => {
+    // Was (after P1): 120 hidden / 131 shown / 11 not ready. P2 stops listing the 11 places with no
+    // school budget of their own (11 not listed, Q28/Q32), and every listed district can be combined.
     const data = load(ctx);
     const hidden = districtRows(data, { query: '', showBlocked: false });
     expect(hidden).toHaveLength(120);
     expect(hidden.every((r) => r.ready && r.reason === null)).toBe(true);
     const all = districtRows(data, { query: '', showBlocked: true });
-    expect(all).toHaveLength(131);
-    expect(all.filter((r) => !r.ready)).toHaveLength(11);
-    expect(all.filter((r) => !r.ready).every((r) => typeof r.reason === 'string' && r.reason.length > 0)).toBe(true);
+    expect(all).toHaveLength(120);
+    expect(all.filter((r) => !r.ready)).toHaveLength(0);
+    expect(blockedCount(data)).toBe(0);
+  });
+
+  it('districtRows and suRows leave out not-listed districts; groupRows keeps Group 3 at 13 with 12 ready', (ctx) => {
+    const data = load(ctx);
+    const notListed = new Set((data.not_listed ?? []).map((n) => n.entity));
+    expect(notListed.size).toBe(11);
+    const shown = districtRows(data, { query: '', showBlocked: true }).map((r) => r.slug);
+    expect(shown.filter((s) => notListed.has(s))).toEqual([]);
+    const sus = suRows(data, '');
+    expect(sus.flatMap((r) => r.districts).filter((s) => notListed.has(s))).toEqual([]);
+    expect(sus.every((r) => r.total === r.districts.length && r.ready === r.total)).toBe(true);
+    // Essex North keeps its 2 town districts; its 6 unorganized towns and gores are not listed.
+    const essex = sus.find((r) => r.slug === 'su/essex-north')!;
+    expect(essex.districts).toHaveLength(2);
+    expect(readyCountText(essex)).toBe('2 of 2 can run');
+    // Somerset stays a Group 3 member (Q40), as /groupings/3/ lists it, and is the one that can't run.
+    const g3 = groupRows(data).find((g) => g.number === 3)!;
+    expect(`${g3.ready}/${g3.total}`).toBe('12/13');
+    expect(g3.memberSlugs).toContain('town/somerset');
+    const check = checkSummary(g3.memberSlugs, data);
+    expect(check.leftOut).toEqual([{ slug: 'town/somerset', name: 'Somerset', reason: NOT_LISTED_REASON }]);
+  });
+
+  it('notListedLine names all 11 and why', (ctx) => {
+    expect(notListedLine(load(ctx))).toBe(
+      'Not listed: 11 places that have no school district budget of their own. ' +
+        'Averill, Averys Gore, Ferdinand, Glastenbury, Lewis, Somerset, Warners Grant and Warren Gore have no town government. ' +
+        'Fairfield’s schools are part of Maple Run Unified Union School District #57. ' +
+        'Orford is a town in New Hampshire. ' +
+        'Dresden is a school district that Norwich shares with Hanover, New Hampshire; Norwich’s own budget covers its part.',
+    );
   });
 
   it('lists 52 supervisory unions', (ctx) => {
