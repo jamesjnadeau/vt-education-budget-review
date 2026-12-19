@@ -1,6 +1,7 @@
 # Economics section: source reachability survey
 
-Task 1 of `docs/superpowers/plans/2026-12-05-economics-school-closures.md`.
+Task 1 of the economics school-closures plan (`docs/superpowers/plans/2026-12-05-economics-school-closures.md`
+on branch `feat/economics-section`, PR #107; the plan and analysis were not merged).
 Probed **2026-12-05** from the build sandbox. Every row below was actually requested; where a
 value is quoted it came back from the live source. Probe downloads are in
 `/workspace/scratch/econ-probe/` (not committed). Census API URLs are recorded with

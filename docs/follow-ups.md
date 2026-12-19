@@ -273,6 +273,19 @@ Left on purpose after the final whole-branch review. Nothing here changes a numb
 | The island wiring (the switch listener, `applyState`, the status lines) has no DOM test; it was walked in a browser, and several wiring mutations survive the unit tests. | `site/src/scripts/combiner-tool.ts` | Add a jsdom or browser test for the switch. |
 | The 15 districts with a grade group no town published stay out, and so do the 33 with no count or no spending. For some, the district's own budget may list the counts. Nobody has checked. | `site/src/generated/combiner.json` (`blockers`) | Look at the districts' own budget documents for grade-band counts. |
 
+## From the town economics data (branch `data/economics-sources`, split from PR #107)
+
+The data and importers from the school-closures study, without its analysis. These items were open when PR #107 was set aside. None is used by a built page.
+
+| Item | Where | Options |
+|---|---|---|
+| **OWNER: the closure-case registry stayed on `feat/economics-section`.** It records closure votes, last years open and Act 46 merger dates for 7 towns, each cited, plus the study's approved/rejected status. It needs its own schema and validator, also left behind. | `registry/school-closures.yaml`, `schemas/school-closures-1.0.schema.json`, `schoolClosuresFindings` in `tools/src/cli/validate.ts` (all on `feat/economics-section`) | Leave it there, or bring it over without the study's `status` fields. |
+| FY2020 common level of appraisal: the Tax Department's two sources disagree for every town. The rate listing is used, which moves the definition by one year at FY2020. | `warehouse/tax-rates-history/fy2020.yaml`; `tools/src/cli/tax-history-import.ts` | Pick one source for FY2020 and write down why. |
+| Walden FY2014 is a gap with a reason: its printed grand list is 14.7% off the report's own sums. | `warehouse/tax-rates-history/fy2014.yaml` (`not_published`) | Leave, or check a second copy of the report. |
+| Spending per equalized pupil jumps in small towns after they tuition out (Plymouth $11.6k to $17.2k, FY2013 to FY2015; Morgan $15.6k to $12.7k, FY2015 to FY2016). Probably small pupil counts. Not checked. | `warehouse/tax-rates-history/fy2013.yaml` to `fy2016.yaml` (`spending_per_equalized_pupil`) | Check against AOE equalized pupil counts before using. |
+| Scanned years (FY2007-FY2009, FY2014) were read by eye only for the 19 towns the study used; other towns are kept only where OCR passed the report's arithmetic. | `docs/economics/scanned-tax-reads.md` | Read the rest by eye when a study needs them. |
+| Secretary of State workbooks are not in the repo (about 110 MB); counts are. | `intake/business/sos/2026-11-29/provenance.yaml` (`held_in_repo: false`) | Re-download while signed in to re-run `npm run econ:business -- --sos`. |
+| `npm run vt:fetch` with several URLs in one call misbehaves (seen, not fixed). | `tools/src/cli/` (`vt:fetch`) | Fix, or fetch one URL per call. |
 
 ## OWNER: analytics follow-ups (from the final review of the wizard analytics branch)
 
