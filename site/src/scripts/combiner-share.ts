@@ -17,6 +17,7 @@
 
 import { COPY } from './combiner-lower-limit.ts';
 import { openingStep } from './wizard/state.ts';
+import { initialTicks, type PickerTown } from './wizard/town-picker.ts';
 
 /** Everything a combiner link can carry. Every value but the year is the form's raw text. */
 export interface CombinerShareState {
@@ -53,6 +54,12 @@ export interface CombinerShareState {
    * only when on, so a link from before it decodes to exactly the object it always did.
    */
   lowerLimits?: boolean;
+  /**
+   * The ticked towns on the Result step (full slugs, `town/…`), in result order. Optional and set
+   * only when the link carries `t`, so a link from before it decodes to exactly the object it always
+   * did, and shows every town.
+   */
+  towns?: string[];
 }
 
 /** The shape the brief names, plus the optional pooled inputs. */
@@ -72,7 +79,7 @@ type CompareField = 'frate' | 'fyield' | 'fy2025';
 
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | CompareField
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'towns' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -99,6 +106,9 @@ const COMPARE_FIELDS: readonly CompareField[] = ['frate', 'fyield', 'fy2025'];
 
 const YEAR_PARAM = 'y';
 const DISTRICTS_PARAM = 'd';
+/** The ticked towns: slugs without `town/`, comma-joined, in result order. Right after `d`. */
+export const TOWNS_PARAM = 't';
+const TOWN_PREFIX = 'town/';
 /** The lower-limit switch: `lower=1` when on, absent otherwise. After the estimate flags, before the compare fields. */
 const LOWER_PARAM = 'lower';
 
@@ -106,6 +116,7 @@ const LOWER_PARAM = 'lower';
 const COMBINER_PARAMS: readonly string[] = [
   YEAR_PARAM,
   DISTRICTS_PARAM,
+  TOWNS_PARAM,
   ...TEXT_FIELDS.map((f) => f.param),
   ...ESTIMATE_PARAMS.map((e) => e.param),
   LOWER_PARAM,
@@ -121,6 +132,8 @@ export function encodeCombiner(s: CombinerShareInput): string {
   params.set(YEAR_PARAM, String(s.year));
   const districts = s.districts.map((d) => d.trim()).filter((d) => d !== '');
   if (districts.length > 0) params.set(DISTRICTS_PARAM, districts.join(','));
+  const towns = (s.towns ?? []).map((t) => t.trim().replace(/^town\//, '')).filter((t) => t !== '');
+  if (towns.length > 0) params.set(TOWNS_PARAM, towns.join(','));
   for (const { key, param } of TEXT_FIELDS) {
     const value = s[key];
     if (value === undefined || value.trim() === '') continue;
@@ -194,7 +207,35 @@ export function decodeCombiner(
     const value = (params.get(key) ?? '').trim();
     if (value !== '') state[key] = value;
   }
+  // Set only when the link names at least one town: any other link decodes to the same state as before.
+  const towns: string[] = [];
+  for (const raw of (params.get(TOWNS_PARAM) ?? '').split(',')) {
+    const slug = `${TOWN_PREFIX}${raw.trim()}`;
+    if (raw.trim() !== '' && !towns.includes(slug)) towns.push(slug);
+  }
+  if (towns.length > 0) state.towns = towns;
   return { state, unknown, ignoredYear };
+}
+
+/**
+ * The ticked towns a link carries: undefined while every town that can be shown is ticked (the
+ * page's default view, so that link is the same as before), else the ticked ones in list order.
+ */
+export function linkTowns(ticks: ReadonlySet<string>, towns: readonly PickerTown[]): string[] | undefined {
+  const all = initialTicks(towns);
+  const ticked = towns.filter((t) => all.has(t.slug) && ticks.has(t.slug)).map((t) => t.slug);
+  return ticked.length === all.size ? undefined : ticked;
+}
+
+/**
+ * The ticks a link opens with: every town that can be shown when it carries none (an old link),
+ * else the linked towns that can be ticked; every town again when none of them can.
+ */
+export function linkTicks(linked: readonly string[] | undefined, towns: readonly PickerTown[]): Set<string> {
+  const all = initialTicks(towns);
+  if (linked === undefined) return all;
+  const ticks = new Set(linked.filter((slug) => all.has(slug)));
+  return ticks.size > 0 ? ticks : all;
 }
 
 /** A notice the page shows about a link: a title, a lead sentence, and a list. */
