@@ -13,6 +13,7 @@ import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage
 import { rebuildCombiner, type CombinerStarts } from './combiner-rebuild.ts';
 import { combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
 import { FIXTURE_DATA, FIXTURE_SPENDING, linkState } from './fixtures.ts';
+import { reportMarkup } from './report-markup.ts';
 import { reportCsv, showsNumber, type ReportLine, type ReportModel } from './report-model.ts';
 
 const generated = (name: string): string => fileURLToPath(new URL(`../../generated/${name}`, import.meta.url));
@@ -231,5 +232,18 @@ describe('combinerReport', () => {
       expect(l.source).not.toBe('');
       expect(l.status).toMatch(/^(checked by a person|not checked yet)/);
     }
+  });
+
+  it('its printed report shows only the ticked towns, tags lower limits, and names no slug', () => {
+    const { model } = run({ districts: ALL, lowerLimits: true }, { ticks: (all) => new Set([...all].filter((t) => t !== 'town/beta')) });
+    const html = reportMarkup(model);
+    const text = html.replace(/<[^>]+>/g, ' ');
+    const towns = html.slice(html.indexOf('>Town by town</h2>'), html.indexOf('>Numbers you typed</h2>'));
+    expect(towns).toContain('>Alpha<');
+    expect(towns).not.toContain('>Beta<');
+    expect(towns).toMatch(/\$\d\.\d{4} \(lower limit estimate\)/);
+    expect(text).not.toMatch(SLUG);
+    expect(text).not.toMatch(RANK_WORDS);
+    expect(text).not.toContain('has not yet signed off');
   });
 });

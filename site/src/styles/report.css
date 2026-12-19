@@ -1,0 +1,126 @@
+/* The printable report pages (/combiner/report/, /model/foundation/report/). Plain black on white,
+   US Letter portrait. The page header line and the page numbers print in the @page margin boxes
+   (Chromium browsers; others print their own header and footer). The header's words name the
+   page's own address, so each page writes that one rule in an inline <style>. */
+
+.report-page {
+  max-width: 52rem;
+}
+
+.report-site-line {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.report-print {
+  margin: 0.5rem 0 1rem;
+}
+
+.report h1 {
+  margin-top: 0.5rem;
+}
+
+.report-section h2 {
+  font-size: 1.2rem;
+  margin: 1.5rem 0 0.5rem;
+  border-bottom: 1px solid #000;
+}
+
+.report-meta {
+  margin: 0.15rem 0;
+}
+
+.report-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #999;
+  padding: 0.25rem 0.4rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0.25rem 0;
+}
+
+.report-note {
+  font-size: 0.85rem;
+  margin: 0.15rem 0;
+}
+
+.report-facts dt {
+  font-weight: 600;
+}
+
+.report-facts dd {
+  margin: 0 0 0.4rem;
+}
+
+.report-none {
+  font-weight: 600;
+}
+
+/* The tables scroll on a phone instead of pushing the page wider. */
+@media screen and (max-width: 40rem) {
+  .report-section {
+    overflow-x: auto;
+  }
+}
+
+@page {
+  size: letter portrait;
+  margin: 0.6in 0.6in 0.75in;
+  @bottom-right {
+    content: 'Page ' counter(page) ' of ' counter(pages);
+    font-size: 8pt;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-nav,
+  .skip-link,
+  .suggest-edit,
+  .site-footer,
+  .report-print,
+  .report-site-line {
+    display: none !important;
+  }
+
+  body,
+  .report {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 10.5pt;
+  }
+
+  .report a {
+    color: #000;
+  }
+
+  .report-page {
+    max-width: none;
+  }
+
+  .report-table {
+    width: 100%;
+  }
+
+  .report-table tr {
+    break-inside: avoid;
+  }
+
+  .report-section h2,
+  .report h1 {
+    break-after: avoid;
+  }
+}

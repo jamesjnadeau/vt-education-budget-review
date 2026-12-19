@@ -35,10 +35,13 @@ function modeValues(sets: readonly RawParameterSet[]): Set<string> {
   return new Set([...liveModeOptions(live.map((s) => ({ fiscal_year: s.fiscal_year, label: '' }))).map((o) => o.value), 'example']);
 }
 
-/** Put a prefill into a box: a blank result clears it. */
-function setBox(scenario: Scenario, id: string, field: string): void {
+/** Put a prefill into a box: a blank result clears it. A box it fills is a State figure. */
+function setBox(scenario: Scenario, id: string, field: string, filled: Set<string>): void {
   if (field === '') delete scenario[id];
-  else scenario[id] = field;
+  else {
+    scenario[id] = field;
+    filled.add(id);
+  }
 }
 
 /** The boxes, mode and estimates the page holds after opening `query`, with no typing. */
@@ -46,7 +49,7 @@ export function openedFoundation(
   query: string,
   sets: readonly RawParameterSet[],
   foundation: FoundationData,
-): { mode: Mode; scenario: Scenario; estimates: Map<string, InputEstimate> } {
+): { mode: Mode; scenario: Scenario; estimates: Map<string, InputEstimate>; filled: Set<string> } {
   const scenario = decodeScenario(query);
   const linked = scenario[MODE_ID];
   const opening = defaultLiveYear(liveSets([...sets]));
@@ -67,13 +70,14 @@ export function openedFoundation(
     mode.kind === 'example'
       ? (exampleParameters().inputs.get('statewide_average_per_pupil')?.value ?? null)
       : publishedStatewideAverage(sets.find((s) => s.fiscal_year === mode.year));
+  const filled = new Set<string>();
   const average = nextStatewideAverage(published, scenario['statewide-avg'] ?? '', null);
-  if (average !== null) setBox(scenario, 'statewide-avg', average.field);
+  if (average !== null) setBox(scenario, 'statewide-avg', average.field, filled);
   if (mode.kind === 'example' || foundation.set !== null) {
     const rate = nextStatewideAverage(yearBaseRate(mode, sets), scenario['foundation-rate'] ?? '', null);
-    if (rate !== null) setBox(scenario, 'foundation-rate', rate.field);
+    if (rate !== null) setBox(scenario, 'foundation-rate', rate.field, filled);
   }
-  return { mode, scenario, estimates };
+  return { mode, scenario, estimates, filled };
 }
 
 export type FoundationRebuild =
@@ -82,6 +86,8 @@ export type FoundationRebuild =
       mode: Mode;
       scenario: Scenario;
       estimates: Map<string, InputEstimate>;
+      /** The boxes the page filled on opening the link (the year's statewide average and rate). */
+      filled: Set<string>;
       computed: ModelComputed;
       extras: ReturnType<typeof decodeReportExtras>;
     }

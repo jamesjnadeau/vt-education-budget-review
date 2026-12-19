@@ -30,6 +30,8 @@ describe('openedFoundation', () => {
     const published = publishedStatewideAverage(SETS.find((s) => s.fiscal_year === 2027));
     expect(published).not.toBeNull();
     expect(openedFoundation('?mode=2027', SETS, FOUNDATION).scenario['statewide-avg']).toBe(String(published));
+    expect(openedFoundation('?mode=2027', SETS, FOUNDATION).filled).toEqual(new Set(['statewide-avg', 'foundation-rate']));
+    expect(openedFoundation('?mode=2027&statewide_avg=12345&foundation_rate=1', SETS, FOUNDATION).filled).toEqual(new Set());
     expect(openedFoundation('?mode=2027&statewide_avg=12345', SETS, FOUNDATION).scenario['statewide-avg']).toBe('12345');
     expect(openedFoundation('?mode=2027', SETS, FOUNDATION).scenario['foundation-rate']).toBeDefined();
     expect(openedFoundation('?mode=2027&foundation_rate=1.2', SETS, FOUNDATION).scenario['foundation-rate']).toBe('1.2');
