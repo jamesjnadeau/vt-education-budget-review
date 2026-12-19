@@ -6,7 +6,7 @@
  * combiner-view.ts; nothing here recomputes them.
  */
 
-import { admScale, blockedReason, isUsable, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
+import { AOE_COUNT_SOURCE, admScale, blockedReason, isUsable, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
 import type { CombinerData, CountMode, LeftOutDistrict } from './combiner-view.ts';
 import { COPY, checkLine } from './combiner-lower-limit.ts';
 
@@ -364,12 +364,46 @@ export function studentsLine(summary: CheckSummary, slug: string): string {
 }
 
 /** Which counts the Check step shows, with average daily membership glossed. */
-export function studentsNote(year: number): string {
+export function studentsNote(year: number, longTerm = false): string {
+  if (longTerm) {
+    return (
+      `Student counts are the State’s long-term counts for FY${year}. Each one is the average daily membership ` +
+      '(the number of students who live in a district and are enrolled in school) over two school years, with ' +
+      `State-placed students already in it. They come from the Agency of Education (AOE) FY${year} weighting file.`
+    );
+  }
   return (
     `Student counts are the State’s published average daily membership for FY${year} ` +
     '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
     'to the 30th day of the school year, with a part-time student counted as part of one.'
   );
+}
+
+/** True when every slug is a district with AOE's long-term counts (false for none). */
+export function allLongTerm(slugs: readonly string[], data: CombinerData): boolean {
+  return slugs.length > 0 && slugs.every((slug) => Boolean(data.districts[slug]?.adm_long_term));
+}
+
+const TOWN_SUMS = 'the State’s counts by town, added up';
+
+/** "A", "A and B", "A, B and C". */
+function listed(names: readonly string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/**
+ * Where the picks' student counts come from (Q35), for the Check step and the town table. Null
+ * for no picks.
+ */
+export function countSourceLine(slugs: readonly string[], data: CombinerData): string | null {
+  if (slugs.length === 0) return null;
+  const aoe = slugs.filter((slug) => Boolean(data.districts[slug]?.adm_long_term));
+  const sums = slugs.filter((slug) => !data.districts[slug]?.adm_long_term);
+  if (sums.length === 0) return `Student counts come from the ${AOE_COUNT_SOURCE}.`;
+  if (aoe.length === 0) return `Student counts are ${TOWN_SUMS}.`;
+  const names = (list: readonly string[]): string => listed(list.map((slug) => nameOf(slug, data)));
+  return `Student counts for ${names(aoe)} come from the ${AOE_COUNT_SOURCE}. Student counts for ${names(sums)} are ${TOWN_SUMS}.`;
 }
 
 /** The heading over the left-out list. */

@@ -44,6 +44,7 @@ import {
   type TownWhy,
 } from './combiner-strips.ts';
 import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerPlan } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import type { FormulaRow } from './wizard/formula.ts';
 import { mathNoteMarkup } from './wizard/math-view.ts';
 import { initialTicks, setAll } from './wizard/town-picker.ts';
@@ -588,7 +589,7 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
   const group = REAL.groupings.find((g) => g.number === 17)!;
   const avg = PARAMETERS.inputs.get('statewide_average_per_pupil')?.value ?? null;
 
-  function result17(statePlaced: string, districts: readonly string[] = group.members): CombinerResult {
+  function result17(statePlaced: string, districts: readonly string[] = group.members, data: CombinerData = REAL): CombinerResult {
     const state: CombinerShareState = {
       year: 2026,
       districts: [...districts],
@@ -605,7 +606,7 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
       povertyEstimate: false,
       elEstimate: false,
     };
-    const plan = planCombiner(state, REAL);
+    const plan = planCombiner(state, data);
     if (plan.kind !== 'ready') throw new Error(`group 17 is not ready: ${plan.kind}`);
     return runCombiner(PARAMETERS, plan.members, plan.options);
   }
@@ -624,12 +625,16 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
   });
 
   it('with the State-placed box blank (no member publishes it): the students row names that box', () => {
-    const result = result17('');
+    // AOE's long-term counts already hold State-placed students, so on the real data the box is not
+    // needed (Q39). The yearly-count path, which a year without AOE counts falls back to, runs on the
+    // frozen FY2026 inputs (fixtures/combiner-lower-limit-fixture.ts), where group 17 has no AOE counts.
+    const FROZEN = loadLowerLimitFixture();
+    const result = result17('', group.members, FROZEN);
     const rows = stripRowsFor(result, null, 'students', new Set(['combiner-state-placed']), COMBINER_MAPS);
     const row = rows.find((r) => r.nodeId === result.pooled.membership.longTermMembership.id);
     expect(row?.needs).toBe('State-placed students is blank');
     // Every strip still draws (no exception), and the rate rows say what they need.
-    const open = pickerTowns(result, REAL).find((t) => t.reason === null)?.slug ?? null;
+    const open = pickerTowns(result, FROZEN).find((t) => t.reason === null)?.slug ?? null;
     const billed = stripRowsFor(result, open, 'result', new Set(['combiner-state-placed']), COMBINER_MAPS)[0];
     expect(billed?.resultValue).toBeNull();
     expect(billed?.needs).toBe('State-placed students is blank');
@@ -642,11 +647,12 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
     const source = { kind: 'ran', result, noTown: noTown ?? '' } as const;
 
     it('every town is taxed by more than one district, so there is no town tree', () => {
+      // All four districts run on AOE's long-term counts now (P1), so Rockingham comes first.
       expect(towns.map((t) => [t.label, t.why])).toEqual([
+        ['Rockingham', 'blend'],
         ['Westminster', 'blend'],
         ['Athens', 'blend'],
         ['Grafton', 'blend'],
-        ['Rockingham', 'blend'],
       ]);
       expect(result.townTrees).toEqual([]);
     });
@@ -678,8 +684,9 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
 
 /** Rows per strip for group 17 with every box filled (pinned from the real build; see task-14a-report.md). */
 const REAL_ROW_COUNTS: Record<StripStep, number> = {
-  // 4 band averages, the students counted, the students entered.
-  students: 6,
+  // 4 band averages and the students counted. AOE's long-term counts have no count per year, so
+  // there is no "students entered" row (P1, Q33; it was 6 on the town sums).
+  students: 5,
   // 4 grade weights, poverty, English learners, the grade total.
   extra_weight: 7,
   sparse_small: 4,

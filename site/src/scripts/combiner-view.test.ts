@@ -27,6 +27,7 @@ import {
   readyPicks,
   subgroupEstimateText,
   nameOf,
+  toMember,
   schoolLine,
   plainText,
   planCombiner,
@@ -704,18 +705,20 @@ describe('blockedReason on the real districts', () => {
   it('reads the real withheld and no-count blockers', (ctx) => {
     if (!existsSync(file)) ctx.skip(SKIP);
     const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    // Barstow's 4 hidden town-sum counts block nothing now: it runs on AOE's long-term counts (Q27).
     const barstow = real.districts['ud/barstow-49'];
-    expect(barstow?.blockers).toHaveLength(4);
-    expect(blockedReason(barstow as CombinerDistrict)).toBe('The State hides 4 of its student counts.');
+    expect(barstow?.blockers).toEqual([]);
+    expect(barstow?.adm_long_term?.source).toBe('AOE FY2026 weighting file');
 
-    const noCount = Object.values(real.districts).filter(
-      (x) => x.blockers.length === 1 && x.blockers[0] === 'No average daily membership (students counted) is available.',
+    // The 9 left with no count at all also have no spending figure; the count reason comes first.
+    const noCount = Object.values(real.districts).filter((x) =>
+      x.blockers.includes('No average daily membership (students counted) is available.'),
     );
-    expect(noCount.length).toBeGreaterThan(0);
+    expect(noCount).toHaveLength(9);
     for (const x of noCount) expect(blockedReason(x)).toBe('The State has no student count for it.');
   });
 
-  it('gives every blocked real district a student-count reason, never "hides 0"', (ctx) => {
+  it('gives every blocked real district a count or spending reason, never "hides 0"', (ctx) => {
     if (!existsSync(file)) ctx.skip(SKIP);
     const real = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
     const blocked = Object.values(real.districts).filter((x) => x.blockers.length > 0);
@@ -725,6 +728,9 @@ describe('blockedReason on the real districts', () => {
       const reason = blockedReason(x);
       if (x.blockers.some((b) => b.startsWith('No average daily membership'))) {
         expect(reason).toBe('The State has no student count for it.');
+      } else if (x.blockers.length === 1 && x.blockers[0] === 'No published education spending.') {
+        // Ferdinand and Somerset: AOE counts, but no spending figure.
+        expect(reason).toBe('The State has no education spending figure for it.');
       } else {
         expect(withheldCount).toBeGreaterThan(0);
         expect(reason).toBe(`The State hides ${withheldCount} of its student counts.`);
@@ -822,5 +828,47 @@ describe('the real alburgh / arlington / averill example', () => {
     expect(members).toBe(64.2);
     expect(combinedDensity(readyPicks(picks, real), real)?.density2020).toBe(members);
     expect(combinedDensity(picks, real)?.density2020).not.toBe(members);
+  });
+});
+
+describe('AOE FY2026 long-term counts (Q27, Q33)', () => {
+  const AOE = {
+    bands: { prekindergarten: 5, kindergarten_through_5: 100.25, grades_6_through_8: 40, grades_9_through_12: 0 },
+    total: 145.25,
+    fiscal_year: 2026,
+    source: 'AOE FY2026 weighting file',
+    includes_state_placed: true,
+  } as const;
+  const withAoe = district('ud/aoe-1', 'Aoe Union School District #1', ['town/beta'], {
+    adm_long_term: AOE,
+    // A hidden town-sum count is kept for display only.
+    adm_years: [{ year: 2026, bands: { prekindergarten: band(null), kindergarten_through_5: band(100), grades_6_through_8: band(50), grades_9_through_12: band(40) } }],
+  });
+  const data: CombinerData = { ...DATA, districts: { ...DATA.districts, 'ud/aoe-1': withAoe } };
+
+  it('passes AOE long-term counts to the engine and no adm_years', () => {
+    const m = toMember(withAoe, data, null);
+    expect(m.membership.adm_years).toEqual([]);
+    expect(m.membership.long_term).toEqual({ bands: AOE.bands, source: 'AOE FY2026 weighting file', includes_state_placed: true });
+    // In the lowest-counts mode too: AOE's counts are never swapped for limits.
+    expect(toMember(withAoe, data, null, 'lower_limits').membership.long_term).toEqual(m.membership.long_term);
+    // A district without them keeps its yearly counts and no long_term.
+    const plain = toMember(data.districts['town/alpha']!, data, null);
+    expect(plain.membership.long_term).toBeUndefined();
+    expect(plain.membership.adm_years.map((y) => y.fiscal_year)).toEqual([2025, 2026]);
+  });
+
+  it('admScale uses the AOE total and calls it complete', () => {
+    const scale = admScale(['ud/aoe-1'], data);
+    expect(scale).toEqual({ students: 145.25, year: 2026, complete: true, longTerm: 'all' });
+    expect(admScaleText(scale)).toBe(
+      'For scale: the districts you picked have about 145 students in all (the State’s long-term count for FY2026, from the AOE FY2026 weighting file).',
+    );
+    // Mixed with a town-sum district: both added, the text keeps today's words.
+    const mixed = admScale(['ud/aoe-1', 'town/alpha'], data);
+    expect(mixed).toEqual({ students: 145.25 + 200, year: 2026, complete: true, longTerm: 'some' });
+    expect(admScaleText(mixed)).toBe(admScaleText({ students: 345.25, year: 2026, complete: true }));
+    // Without AOE counts the scale is as before (no longTerm key).
+    expect(admScale(['town/alpha'], data)).toEqual({ students: 200, year: 2026, complete: true });
   });
 });

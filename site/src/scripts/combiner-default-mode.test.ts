@@ -85,26 +85,26 @@ describe('the combiner’s default-mode outputs, pinned', () => {
   it('groupRows', (ctx) => {
     const rows = groupRows(load(ctx));
     expect(rows).toHaveLength(18);
-    expect(rows[0]!.number).toBe(17);
-    expect(sha(rows)).toBe('cf5599e3123f817183aad1e30a892bb8109bacce3026dfa168ac0d19519a950a');
+    expect(rows[0]!.number).toBe(1);
+    expect(sha(rows)).toBe('cc761cbbb56a7522b7b6c79bff56fd91717d423dda49378c4d0db52059dd8c0e');
   });
 
   it('suRows with no search', (ctx) => {
     const rows = suRows(load(ctx), '');
     expect(rows).toHaveLength(52);
-    expect(sha(rows)).toBe('c3ded83c892168ab1c78acd25cb11796ddae94d9b401b2e28e5d9632fa380a1a');
+    expect(sha(rows)).toBe('a67574359b67638113ed71624601f4dd583afbf9646c8ba4e3e5230ae39d428d');
   });
 
   it('districtRows, blocked districts hidden', (ctx) => {
     const rows = districtRows(load(ctx), { query: '', showBlocked: false });
-    expect(rows).toHaveLength(53);
-    expect(sha(rows)).toBe('19942ed5614be09e303b7a4019f3e5c8ba1d05c8b2248a469b37a0d446ece032');
+    expect(rows).toHaveLength(120);
+    expect(sha(rows)).toBe('c041f1e055fac583961e132eb9f77dfd2b06c687cbd75d5d8fd8cf9be3ecc4ad');
   });
 
   it('districtRows, blocked districts shown', (ctx) => {
     const rows = districtRows(load(ctx), { query: '', showBlocked: true });
     expect(rows).toHaveLength(131);
-    expect(sha(rows)).toBe('de1c05b8de2eda69e1d414f558d1291d420b9a13753ee3b11cb197082ce9f7fd');
+    expect(sha(rows)).toBe('db8a5a7cb9caa35a6c2bb38ab19ac03af4b361c236d6aedbafcdb08da5c44c1c');
   });
 
   /** Each pick list with the numbers a reader can check: ready, left out, towns, what the plan does. */
@@ -118,8 +118,8 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     summaryHash: string;
     planHash: string;
   }[] = [
-    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 1, leftOut: 2, towns: 6, plan: 'too_few', summaryHash: '554bb6c2b8d8c1782f81adc6ede923fbc319af95d9f66b163552293b916d175b', planHash: 'f6430344816238cedab778f91449eb3cd467b64546dc00d0d1865f5e622464c8' },
-    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 2, leftOut: 11, towns: 3, plan: 'ready', summaryHash: '8dedf8cbbde2e909745e2212ae0e014ccf2e2a6e992fd41328ef5d0954c7e5e2', planHash: 'c01b3dbff8b08af844af03c17e609f1a7091c4f1613fc7afada6411f37506349' },
+    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
+    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', planHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
     { name: 'one unknown slug', pick: () => ['ud/not-a-district'], ready: 0, leftOut: 1, towns: 0, plan: 'too_few', summaryHash: 'c1acdc0ddd090af2a578f22fbd4580acca973d873a5d9098d4e70591a528e3f1', planHash: '4f0bf4497748b4bfec599085a336b85a59fb602844b24eb3ebb70d816d0067c1' },
   ];
 
@@ -149,20 +149,20 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     const pressed = { kind: 'group', number: 3 } as const;
     const shown = leftOutLine(picks, data, pressed, true);
     const hidden = leftOutLine(picks, data, pressed, false);
-    expect(shown).toBe('These rates are for the 2 districts that can be combined, not all 13 in Group 3.');
-    expect(hidden).toBe('Only the 2 districts that can be combined are used here, not all 13 in Group 3.');
-    expect(sha({ shown, hidden })).toBe('6fcdf7b02c372eeea691c3f0c47a99e1867a0f1ae63c26d6f95491de59dc195f');
+    expect(shown).toBe('These rates are for the 12 districts that can be combined, not all 13 in Group 3.');
+    expect(hidden).toBe('Only the 12 districts that can be combined are used here, not all 13 in Group 3.');
+    expect(sha({ shown, hidden })).toBe('6ec164f665bc87b921482cedae3c62dc610d59d65a789f1f5a8ed6d0423e9247');
   });
 
   const scales = [
-    { name: 'Group 13', number: 13, students: 6111.09, hash: '3d3970b89c90683a0a388579c58ccaf5e7095469698c1f4bb9e4defc573787ba' },
-    { name: 'Group 3', number: 3, students: 1259.16, hash: 'a062f2f281a73636d741ef71bc7149917a2b9ead26fef9e59dbe7af7e9ecd14a' },
+    { name: 'Group 13', number: 13, students: 8382.85, hash: 'ffafd7d4a747eb36cd3ef24ca3d3649e6533cc02cff0a6d7945fec247f43ae8b' },
+    { name: 'Group 3', number: 3, students: 3262.21, hash: '172bf8c210e71e96299f7dd53c8d4da0fdd3c57c414ab05a288233d6224f267a' },
   ];
   for (const s of scales) {
     it(`admScale for ${s.name}`, (ctx) => {
       const data = load(ctx);
       const scale = admScale(membersOfGroup(data, s.number), data);
-      expect(scale).toMatchObject({ year: 2026, complete: false });
+      expect(scale).toMatchObject({ year: 2026, complete: true });
       expect(scale!.students).toBeCloseTo(s.students, 2);
       expect(sha(scale)).toBe(s.hash);
     });

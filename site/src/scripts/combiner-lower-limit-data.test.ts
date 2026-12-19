@@ -40,12 +40,12 @@ describe('the real lower_limit_ok flag', () => {
     return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
   };
 
-  it('has 131 districts, 53 with no blockers and 30 flagged', (ctx) => {
+  it('has 131 districts, 120 with no blockers and none flagged', (ctx) => {
     const data = load(ctx);
     const all = Object.values(data.districts);
     expect(all).toHaveLength(131);
-    expect(all.filter((d) => d.blockers.length === 0)).toHaveLength(53);
-    expect(all.filter((d) => d.lower_limit_ok === true)).toHaveLength(30);
+    expect(all.filter((d) => d.blockers.length === 0)).toHaveLength(120);
+    expect(all.filter((d) => d.lower_limit_ok === true)).toHaveLength(0);
   });
 
   it('sets the flag exactly where the derived answer says a district is usable', (ctx) => {
@@ -75,7 +75,7 @@ describe('the real lower_limit_ok flag', () => {
       return `${g.number}:${n}`;
     });
     expect(counts.join(' ')).toBe(
-      '1:3 2:6 3:6 4:3 5:4 7:4 8:5 9:6 10:7 11:4 12:3 13:3 14:1 15:6 17:7 18:3 19:5 20:6',
+      '1:3 2:8 3:12 4:4 5:7 7:6 8:6 9:8 10:7 11:6 12:16 13:3 14:1 15:9 17:7 18:3 19:5 20:6',
     );
     expect(groups.filter((g, i) => Number(counts[i]!.split(':')[1]) >= 2)).toHaveLength(17);
   });

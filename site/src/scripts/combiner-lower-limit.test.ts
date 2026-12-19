@@ -30,7 +30,8 @@ import {
   suRows,
   togglePick,
 } from './combiner-groups.ts';
-import { COPY, checkLine } from './combiner-lower-limit.ts';
+import { COPY, checkLine, effectiveMode, lowerLimitAvailable } from './combiner-lower-limit.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import { leftOutLine } from './combiner-result.ts';
 import type { CombinerShareState } from './combiner-share.ts';
 import {
@@ -864,18 +865,18 @@ describe('the real data and the count mode', () => {
     return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
   };
 
-  it('blockedCount is 78 in the published mode and 48 in the lower mode', (ctx) => {
+  it('blockedCount is 11 in both modes (no real district needs the lowest counts now)', (ctx) => {
     const data = load(ctx);
-    expect(blockedCount(data)).toBe(78);
-    expect(blockedCount(data, 'published')).toBe(78);
-    expect(blockedCount(data, 'lower_limits')).toBe(48);
+    expect(blockedCount(data)).toBe(11);
+    expect(blockedCount(data, 'published')).toBe(11);
+    expect(blockedCount(data, 'lower_limits')).toBe(11);
   });
 
   it('lists the groups in the lower mode’s order with its ready counts; 17 can run', (ctx) => {
     const rows = groupRows(load(ctx), 'lower_limits');
-    expect(rows.map((g) => g.number)).toEqual([1, 10, 13, 17, 18, 19, 20, 8, 2, 4, 9, 7, 11, 15, 5, 3, 12, 14]);
+    expect(rows.map((g) => g.number)).toEqual([1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 3, 14]);
     expect(rows.map((g) => `${g.number}:${g.ready}/${g.total}`).join(' ')).toBe(
-      '1:3/3 10:7/7 13:3/3 17:7/7 18:3/3 19:5/5 20:6/6 8:5/6 2:6/8 4:3/4 9:6/8 7:4/6 11:4/6 15:6/9 5:4/7 3:6/13 12:3/16 14:1/1',
+      '1:3/3 2:8/8 4:4/4 5:7/7 7:6/6 8:6/6 9:8/8 10:7/7 11:6/6 12:16/16 13:3/3 15:9/9 17:7/7 18:3/3 19:5/5 20:6/6 3:12/13 14:1/1',
     );
     expect(rows.filter((g) => g.canRun)).toHaveLength(17);
     expect('lower' in rows.find((g) => g.number === 17)!).toBe(false);
@@ -884,7 +885,7 @@ describe('the real data and the count mode', () => {
   it('the published mode still gives today’s order and no lower key on any group or union', (ctx) => {
     const data = load(ctx);
     const rows = groupRows(data);
-    expect(rows.map((g) => g.number)).toEqual([17, 18, 19, 10, 9, 4, 7, 8, 11, 20, 5, 2, 15, 3, 14, 1, 13, 12]);
+    expect(rows.map((g) => g.number)).toEqual([1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 3, 14]);
     expect(rows.some((g) => 'lower' in g)).toBe(false);
     expect(suRows(data, '').some((r) => 'lower' in r)).toBe(false);
   });
@@ -899,22 +900,25 @@ describe('the real data and the count mode', () => {
     }
   });
 
-  it('checks Group 3 in the lower mode as 6 ready and 7 left out, with a line for each lower-limit pick', (ctx) => {
+  it('checks Group 3 in the lower mode as 12 ready and 1 left out, with no lower-limit pick left to line up', (ctx) => {
+    // With AOE's long-term counts no Group 3 district needs the lowest counts, so the lower mode
+    // checks the group as the published mode does. The Check lines for lower-limit picks are pinned
+    // on the frozen FY2026 fixture (combiner-lower-limit-copy.test.ts) and on DATA above.
     const data = load(ctx);
     const members = data.groupings.find((g) => g.number === 3)!.members;
     const s = checkSummary(members, data, 'lower_limits');
-    expect(s.ready).toHaveLength(6);
-    expect(s.leftOut).toHaveLength(7);
+    expect(s.ready).toHaveLength(12);
+    expect(s.leftOut.map((l) => l.slug)).toEqual(['town/somerset']);
     const viaMode = s.ready.filter((slug) => (data.districts[slug]?.blockers.length ?? 0) > 0);
-    expect(s.lowerLimit?.map((l) => l.slug)).toEqual(viaMode);
-    expect(viaMode.length).toBeGreaterThan(0);
-    for (const l of s.lowerLimit ?? []) expect(l.line).toBe(checkLine(data.districts[l.slug] as CombinerDistrict, data));
+    expect(viaMode).toEqual([]);
+    expect('lowerLimit' in s).toBe(false);
     expect('lowerLimit' in checkSummary(members, data)).toBe(false);
-    expect(checkSummary(members, data).ready).toHaveLength(2);
+    expect(checkSummary(members, data).ready).toHaveLength(12);
   });
 
-  it('togglePick adds a lower-limit district only in the lower mode, on the real data', (ctx) => {
-    const data = load(ctx);
+  it('togglePick adds a lower-limit district only in the lower mode, on the frozen FY2026 inputs', () => {
+    // The real data no longer flags any district, so this runs on the frozen fixture (see its loader).
+    const data = loadLowerLimitFixture();
     const slug = Object.keys(data.districts).find((s) => data.districts[s]?.lower_limit_ok === true) as string;
     expect(togglePick([], slug, data)).toEqual([]);
     expect(togglePick([], slug, data, 'lower_limits')).toEqual([slug]);
@@ -924,15 +928,15 @@ describe('the real data and the count mode', () => {
     expect(clampOpeningStep(7, [], load(ctx), 'lower_limits')).toBe(1);
   });
 
-  it('leftOutLine for Group 3 says 6 of 13 in the lower mode and 2 of 13 in the published mode', (ctx) => {
+  it('leftOutLine for Group 3 says 12 of 13 in both modes', (ctx) => {
     const data = load(ctx);
     const members = data.groupings.find((g) => g.number === 3)!.members;
     const g3 = { kind: 'group', number: 3 } as const;
     expect(leftOutLine(members, data, g3, true, 'lower_limits')).toBe(
-      'These rates are for the 6 districts that can be combined, not all 13 in Group 3.',
+      'These rates are for the 12 districts that can be combined, not all 13 in Group 3.',
     );
     expect(leftOutLine(members, data, g3, true)).toBe(
-      'These rates are for the 2 districts that can be combined, not all 13 in Group 3.',
+      'These rates are for the 12 districts that can be combined, not all 13 in Group 3.',
     );
   });
 });
@@ -991,5 +995,36 @@ describe('Check says “at least” when a count is a lowest count', () => {
   it('a lowest-count district with no count never reads “at least no student count”', () => {
     const s = { ...LOWER, students: [{ slug: 'ud/low40', name: 'Low Forty', count: null }] };
     expect(studentsLine(s, 'ud/low40')).toBe('no student count on file');
+  });
+});
+
+describe('the switch is offered only when some district needs it (Q34)', () => {
+  const noneFlagged: CombinerData = {
+    ...DATA,
+    districts: Object.fromEntries(Object.entries(DATA.districts).map(([slug, d]) => [slug, { ...d, lower_limit_ok: false }])),
+  };
+
+  it('lowerLimitAvailable is false on data where no district is flagged, and true when one is', () => {
+    expect(Object.values(DATA.districts).some((d) => d.blockers.length > 0 && d.lower_limit_ok === true)).toBe(true);
+    expect(lowerLimitAvailable(DATA)).toBe(true);
+    expect(lowerLimitAvailable(noneFlagged)).toBe(false);
+    // A flag on a district with no blockers does not count: nothing needs the switch.
+    const flaggedButReady: CombinerData = {
+      ...noneFlagged,
+      districts: { ...noneFlagged.districts, x: { ...Object.values(noneFlagged.districts)[0]!, blockers: [], lower_limit_ok: true } },
+    };
+    expect(lowerLimitAvailable(flaggedButReady)).toBe(false);
+  });
+
+  it('effectiveMode ignores a link’s lowerLimits when the switch is unavailable', () => {
+    expect(effectiveMode({ lowerLimits: true }, DATA)).toBe('lower_limits');
+    expect(effectiveMode({}, DATA)).toBe('published');
+    expect(effectiveMode({ lowerLimits: true }, noneFlagged)).toBe('published');
+    expect(effectiveMode({ lowerLimits: false }, noneFlagged)).toBe('published');
+    // planCombiner reads it too: a link with the switch on runs in the published mode.
+    const state = choices({ lowerLimits: true, districts: Object.keys(noneFlagged.districts) });
+    const plan = planCombiner(state, noneFlagged);
+    const published = planCombiner({ ...state, lowerLimits: false }, noneFlagged);
+    expect(plan).toEqual(published);
   });
 });

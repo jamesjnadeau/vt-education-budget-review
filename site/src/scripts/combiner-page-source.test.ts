@@ -233,6 +233,27 @@ describe('the combiner page source', () => {
 });
 
 describe('the lower-limit switch, status lines and notice holders', () => {
+  it('wraps the switch so the island can hide it', () => {
+    expect(src).toMatch(
+      /<div id="combiner-lower-switch">\s*<label class="combiner-switch">[\s\S]*?id="combiner-lower-limits"[\s\S]*?<\/label>\s*<p id="combiner-lower-help"[^>]*>[^<]*<\/p>\s*<\/div>/,
+    );
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(tool).toMatch(/byId<HTMLElement>\('combiner-lower-switch'\)/);
+    expect(tool).toMatch(/lowerLimitAvailable\(data\)/);
+  });
+
+  it('no longer names Slate Valley as blocked', () => {
+    expect(src).not.toMatch(/Slate Valley/);
+    expect(src).toContain('If a district in a group can\'t be combined, the page says why.');
+  });
+
+  it('has the State-placed box in a fieldset the island can hide, and the line that takes its place', () => {
+    expect(src).toMatch(/<fieldset class="field-group" id="combiner-state-placed-group">\s*<legend>State-placed students<\/legend>/);
+    expect(src).toMatch(
+      /<p id="combiner-state-placed-included" class="field-help" hidden>State-placed students are already in these counts, so there is no box for them here\.<\/p>/,
+    );
+  });
+
   it('has each new id once', () => {
     const ids = idsIn(src);
     expect(LOWER_IDS).toHaveLength(6);
