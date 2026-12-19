@@ -32,6 +32,7 @@ carries it.
 | `legal_words_opened` | `row` (row key), `kind` (`legal` for "In legal words", `law` for "From the law"), `page` | The reader opens a legal-words fold on a math row. Once per row per page load, even if the math redraws. |
 | `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district: on the model pages, by choosing one in the "load a district" dropdown (the `change` itself, before pressing Load); on the combiner, by pressing Add / Use (a removal never fires). Once per district per page load. A shared link does not fire it. `useAll` (the group and supervisory-union buttons) fires it for every member added, including ones the combine check later rejects: it counts interest. |
 | `survey_step_reached` | `page` only | Once per page load, the first time one of the page's last two steps is shown (`funding_taxes`: `result`, `compare`; `foundation_best_guess`: `state_figure`, `compare`; `combiner`: `result`, `compare`). It exists only to trigger the survey. |
+| `results_exported` | `format` (`csv`, `report` or `print`), `page` (`combiner` or `foundation_best_guess`) | `csv`: the reader downloads the CSV on the wizard page. `report`: a report page opens and draws a report. `print`: the reader presses "Print or save as PDF" on a report page. No numbers, no link, no file text. |
 
 ### Step ids per page
 

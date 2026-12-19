@@ -138,10 +138,11 @@ describe.skipIf(!built)('the built Foundation Formula Best Guess page', () => {
     expect(h!.end).toBeLessThan(divEnd(fresh, wizard));
   });
 
-  it('has no shareable link and no look-ahead line', () => {
+  it('has no Copy shareable link button and no look-ahead line (the button is a later PR)', () => {
     expect(ids(fresh)).not.toContain('share-link');
     expect(ids(fresh)).not.toContain('share-status');
     expect(fresh).not.toContain('Want to look ahead?');
+    expect(ids(fresh)).toContain('foundation-report-open');
   });
 
   it('has every id once, every form box once, and the sources and assumptions lists once', () => {

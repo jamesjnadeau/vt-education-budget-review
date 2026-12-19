@@ -32,6 +32,8 @@ export interface EventMap {
   legal_words_opened: { row: string; kind: 'legal' | 'law' };
   district_selected: { entity: string; source: 'wizard' | 'combiner' };
   survey_step_reached: Record<string, never>;
+  // The report and CSV exports (these also carry `page`).
+  results_exported: { format: 'csv' | 'report' | 'print' };
 }
 
 // Adding an EventMap key without listing it here fails typecheck (missing property),
@@ -52,6 +54,7 @@ const EVENT_NAME_SET: Record<keyof EventMap, true> = {
   legal_words_opened: true,
   district_selected: true,
   survey_step_reached: true,
+  results_exported: true,
 };
 
 /** Every event name, for the doc-names test in track.test.ts. */

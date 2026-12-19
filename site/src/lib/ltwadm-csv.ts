@@ -8,6 +8,7 @@
  */
 import { NO_FIGURE_NOTE, displayRates, rateFlag, type DistrictCopy, type TownCopy } from './ltwadm-copy.ts';
 import { tableGroups } from './ltwadm-groups.ts';
+import { csvField } from './csv.ts';
 
 export interface CsvTown extends TownCopy {
   entity: string;
@@ -36,12 +37,8 @@ export const LTWADM_CSV_COLUMNS = [
   'note',
 ] as const;
 
-/** One CSV field: quoted when it holds a comma, a quote or a line break; null is empty. */
-export function csvField(v: string | number | null | undefined): string {
-  if (v === null || v === undefined) return '';
-  const s = String(v);
-  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-}
+// csvField lives in csv.ts (shared with the report CSVs); this file keeps its own loop: no BOM, no formula guard.
+export { csvField };
 
 const fixed = (n: number | null | undefined, digits: number) => (n === null || n === undefined ? '' : n.toFixed(digits));
 

@@ -1,0 +1,105 @@
+---
+/**
+ * /combiner/report/: the printable report of one combiner run (Q15, Q19, Q20). It loads the same
+ * generated data as the combiner page, rebuilds that run from the link in the browser with the
+ * same code (rebuildCombiner), and draws the report from one ReportModel (combinerReport). Not for
+ * search engines (lib/indexing.mjs). The site header and footer do not print (styles/report.css).
+ */
+import Base from '../../../layouts/Base.astro';
+import combiner from '../../../generated/combiner.json';
+import parameters from '../../../generated/parameters.json';
+import resolvedAdm from '../../../generated/resolved-adm.json';
+import deflator from '../../../generated/deflator.json';
+import coverage from '../../../generated/coverage.json';
+import type { DeflatorRecord } from '@vt-budget/model';
+import { realOrigin } from '../../../lib/indexing.mjs';
+import type { PrefillSpending } from '../../../scripts/adm-prefill.ts';
+import { fy2025Slice, trimDeflator } from '../../../scripts/foundation-data.ts';
+import { PRINT_WORDS } from '../../../scripts/report/report-markup.ts';
+import '../../../styles/report.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const path = `${base}/combiner/report/`;
+const origin = realOrigin(Astro.site);
+const siteLine = `Vermont School Budgets · ${origin === null ? '' : new URL(origin).host}${path}`;
+// The printed page's header names this page's own address (the @page margin box in report.css).
+const pageRule = `@page { @top-left { content: ${JSON.stringify(siteLine)}; font-size: 8pt; } }`;
+const liveParameters = JSON.stringify(parameters);
+const combinerData = JSON.stringify(combiner);
+const spending = (resolvedAdm as { spending?: Record<string, Record<string, PrefillSpending>> }).spending ?? {};
+const resolvedAdmData = JSON.stringify({ entities: {}, spending: fy2025Slice(spending, Object.keys(combiner.districts)) });
+const deflatorData = JSON.stringify(trimDeflator(deflator as DeflatorRecord, 2025));
+const dataBuilt = (coverage as { generated?: string }).generated ?? '';
+---
+
+<Base title="Combine districts: printable report | Vermont School Budgets" description="A printable report of your choices on the Combine districts page.">
+  <Fragment slot="head"><style is:inline set:html={pageRule}></style></Fragment>
+  <div class="report-page">
+    <p class="report-site-line">{siteLine}</p>
+    <button type="button" class="report-print" id="report-print">{PRINT_WORDS.print}</button>
+    <div id="report-body" aria-live="polite" data-built={dataBuilt}>{PRINT_WORDS.working}</div>
+    <noscript><p>{PRINT_WORDS.noScript}</p></noscript>
+  </div>
+</Base>
+
+<script define:vars={{ liveParameters, combinerData, resolvedAdmData, deflatorData }}>
+  window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
+  window.__VT_COMBINER__ = JSON.parse(combinerData);
+  window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
+  window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+</script>
+
+<script>
+  import { track } from '../../../lib/track';
+  import { unknownDistrictNote } from '../../../scripts/combiner-share';
+  import { rebuildCombiner } from '../../../scripts/report/combiner-rebuild';
+  import { combinerReport } from '../../../scripts/report/combiner-report';
+  import { backLink, decodeReportExtras } from '../../../scripts/report/report-links';
+  import { drawReport, withLinkNotes, type ReportOutcome } from '../../../scripts/report/report-page';
+
+  const body = document.getElementById('report-body');
+  const printButton = document.getElementById('report-print');
+  const data = window.__VT_COMBINER__ ?? { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] };
+  const rebuilt = rebuildCombiner(location.search, {
+    data,
+    sets: window.__VT_PARAMETERS__ ?? [],
+    spending: window.__VT_RESOLVED_ADM__?.spending ?? {},
+    series: window.__VT_DEFLATOR__ ?? null,
+  });
+  const notes: string[] = [];
+  const unknown = unknownDistrictNote(rebuilt.notes.unknown);
+  if (unknown) notes.push(unknown.title);
+  if (rebuilt.notes.ignoredYear !== null) {
+    notes.push(`This link asked for the year “${rebuilt.notes.ignoredYear}”. This page can only run FY${data.fiscal_year} for now, so that is shown instead.`);
+  }
+  const outcome: ReportOutcome =
+    rebuilt.kind === 'ran'
+      ? {
+          kind: 'ran',
+          model: withLinkNotes(
+            combinerReport({
+              state: rebuilt.state,
+              data,
+              result: rebuilt.result,
+              towns: rebuilt.towns,
+              ticks: rebuilt.ticks,
+              foundation: rebuilt.foundation,
+              set: rebuilt.set,
+              foundationSet: rebuilt.foundationSet,
+              starts: rebuilt.starts,
+              link: location.href,
+              dataBuilt: body?.dataset.built ?? '',
+              linkToken: decodeReportExtras(location.search).token,
+              now: new Date(),
+            }),
+            notes,
+          ),
+        }
+      : { kind: 'none', message: rebuilt.message, back: backLink(location.href) };
+  if (body) drawReport(body, outcome, () => track('results_exported', { format: 'report' }, { page: 'combiner' }));
+  if (printButton) printButton.hidden = outcome.kind !== 'ran';
+  printButton?.addEventListener('click', () => {
+    track('results_exported', { format: 'print' }, { page: 'combiner' });
+    window.print();
+  });
+</script>

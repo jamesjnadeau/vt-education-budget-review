@@ -26,7 +26,7 @@ export type InputPlan =
   | { kind: 'choose'; choices: { town: string; label: string; cla: number }[]; note: string } // cla only
   | { kind: 'refuse'; reason: string };
 
-const CLA_SOURCE = 'Vermont Department of Taxes, August 18, 2025';
+export const CLA_SOURCE = 'Vermont Department of Taxes, August 18, 2025';
 
 const CLA_CHOOSE_NOTE =
   'Each town in this district has its own common level of appraisal. Pick your town.';

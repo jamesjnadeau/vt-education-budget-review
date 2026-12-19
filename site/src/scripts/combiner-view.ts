@@ -154,8 +154,8 @@ export type CombinerPlan =
 
 const BAND_KEYS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
-const ADM_SOURCE = 'Agency of Education average daily membership, as resolved in this build';
-const SPENDING_SOURCE = 'Agency of Education EdSpend education spending';
+export const ADM_SOURCE = 'Agency of Education average daily membership, as resolved in this build';
+export const SPENDING_SOURCE = 'Agency of Education EdSpend education spending';
 
 /**
  * How the page counts a grade band the State hides. 'published' (the default)
