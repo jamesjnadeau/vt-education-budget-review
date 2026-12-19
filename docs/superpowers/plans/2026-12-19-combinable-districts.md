@@ -415,6 +415,22 @@ Page copy, `notListedLine` (names from `nameOf`; pin the printed output in the t
   5. An old link naming `town/fairfield` opens, with Fairfield left out.
 - [ ] PR title `Combiner: list 120 districts; say why 11 places with no school budget are not listed`.
 
+### P2 findings (recorded when P2 was built)
+
+**Q41, Norwich and Dresden: Norwich's FY2026 EdSpend figure covers its share of Dresden.** So Norwich gets a rate in P2, as Fairfield does. The evidence, all from files already in the repo:
+
+1. `warehouse/aoe-edspend/fy2026.yaml` (from AOE's `EdSpend_LTWADM_FY26_FY25_FY24_FY23.xlsx`, tab FY26, row 493): `town/norwich` has 816.35 pupils (LTWADM), $14,935,099 education spending, $18,294.97 per pupil. Dresden (`ud/dresden-interstate-union-school`) has no row in the file at all.
+2. `warehouse/aoe-weighting/fy2026.yaml`: `town/norwich`'s one member row counts 121.28 middle-grade (6-8) and 200 high-school (9-12) students, LTWADM 816.35. Norwich's own school (Marion Cross) runs pre-K to grade 6, so AOE counts Norwich's Dresden students (grades 7-12, Richmond Middle and Hanover High) in Norwich's district. Dresden has no row here either.
+3. Norwich's FY2027 voter brochure (`intake/su-school-administrative-unit-70/fy2027/89589_Norwich_final-fromRCBrayshaw.pdf`, p. 1, Article 5 note): the proposed budget "will result in per-pupil education spending of $19,082, which is 4.30% higher than per-pupil education spending for the current year. [Note: ... this includes the Dresden base assessment amount.]" $19,082 ÷ 1.043 = $18,295.30, which is AOE's FY2026 figure ($18,294.97) to within 33 cents. The same page says Norwich's LTWADM rises "from 816.35", AOE's FY2026 pupil count.
+4. The brochure's FY2027 totals add Norwich's own budget and its Dresden assessment before offsetting revenues ("total education spending after offsetting revenues is $15,935,268 or 7.14%"); $15,935,268 ÷ 1.0714 = $14,873,313, within 0.4% of AOE's FY2026 $14,935,099.
+
+So the town of Norwich pays school tax through one district on AOE's books, `town/norwich`, whose spending and pupils already include its Dresden share. Leaving Dresden out of the engine's town lists does not drop any Norwich spending.
+
+**Other notes.**
+- `notListedLine` takes every name from `nameOf`, as this plan asks, so the printed line says "part of Maple Run Unified Union School District #57" (the picker's name for it) rather than the shorter "Maple Run" in the draft copy above, and "Warren Gore" for `town/warrens-grant` (the Tax Department's row name, through `TAX_NAME_ALIASES`). The test pins the printed line.
+- A supervisory union's "Use these" button picks its listed districts only, so `pickOrigin` and the left-out line compare against a union's listed districts too (Essex North: 2). A study group keeps every member (Q40).
+- `combiner-result.test.ts`'s group 17 table tests used Fairfield as the one town taxed by two districts. They now run on the same build with no not-listed marks (every record is unchanged), with their assertions as they were, and a new test pins the real build (Fairfield gets a rate; 15 towns with a tree, was 14).
+
 ---
 
 ## P3: pooled rates for towns served by two districts
@@ -476,7 +492,7 @@ No open owner questions remain.
 - The workbook's counts were checked against its own weighted columns (301 of 301) and against today's 53 town sums (48 within 2%). They were not checked against an independent AOE grade-band report; none is on file.
 - Because State-placed students sit inside AOE's long-term figure, K-5 = LT ADM − the three counts includes them. K-5 carries no weight in FY2026, so the weighted total matches AOE's. The page calls them "students", not "K-5 students".
 - The workbook is FY2026 only. A later year needs AOE's next weighting workbook; until then the old path, and the switch, return by themselves (Q34).
-- Q41 relies on Norwich's EdSpend row covering its Dresden share. Not traced yet; P2 must trace it before a Norwich rate ships.
+- Q41 relies on Norwich's EdSpend row covering its Dresden share. Traced in P2 (see "P2 findings"): it does, so Norwich gets a rate.
 - The combiner still blanks the pooled per-pupil figure until a visitor enters poverty and English-learner counts. The workbook has district poverty and EL counts too (single-year, as AOE administered them). Using them is a separate decision, not in this plan.
 - Pinned site tests were found by grep. Others that read `combiner.json` (`combiner-foundation`, `combiner-plain-math`, `combiner-result`, `combiner-strips`, `combiner-view`, `district-inputs`, `journey.real`, `rate-copy`) may move; each phase's Step 4 sorts them.
 - No repo checks were run for this plan (docs and data only). `npm run build:data` was run locally to re-count; the vitest suite was not.
