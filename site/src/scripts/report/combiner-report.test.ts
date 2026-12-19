@@ -9,6 +9,7 @@ import { resultNotice } from '../combiner-lower-limit.ts';
 import { resultRows } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
 import { rateText, type CombinerData } from '../combiner-view.ts';
+import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { rebuildCombiner, type CombinerStarts } from './combiner-rebuild.ts';
 import { combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
@@ -107,15 +108,13 @@ describe('combinerReport', () => {
     expect(csv.split('\n').filter((row) => row.startsWith('town,Rate if combined,') && /,\d+\.\d{4},/.test(row)).every((row) => row.includes('lower limit estimate'))).toBe(true);
   });
 
-  it('tags lower limits on a real study group run with the lowest counts', (ctx) => {
-    let data: CombinerData;
-    try {
-      data = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
-    } catch {
-      ctx.skip();
-      return;
-    }
-    // The real group with the most towns on the lowest counts (group 2 when this was written).
+  it('tags lower limits on a study group run with the lowest counts (frozen FY2026 inputs)', () => {
+    // Since #161 the combiner uses AOE's long-term counts for every district, so no real
+    // group runs on lowest counts any more. The check runs on the frozen copy of the inputs
+    // the switch had before that change (fixtures/combiner-lower-limit-fixture.ts), as #161
+    // did for its own lowest-counts tests. The checks themselves are unchanged.
+    const data: CombinerData = loadLowerLimitFixture();
+    // The group in the copy with the most towns on the lowest counts.
     let best: { model: ReportModel; input: CombinerReportInput } | null = null;
     for (const g of data.groupings) {
       try {
