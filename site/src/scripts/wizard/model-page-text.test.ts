@@ -14,6 +14,13 @@ describe('modelPageText', () => {
     }
     expect(page).toContain('<dt>Your rate as billed today</dt><dd data-card-today>');
     expect(page).toContain('<th scope="col">Your rate as billed, an assumption</th>');
+    // The year table's payment column says "at least" only where it holds: the floor could make
+    // the 2031 to 2033 payments lower (owner decision F3(a)), so the note under the table says which years.
+    expect(page).toContain('<th scope="col">Payment from the State</th>');
+    expect(page).not.toContain('Payment from the State, at least');
+    expect(page).toContain(
+      '<p class="foundation-small">The 2030 and 2034 payments are at least this much. The 2031 to 2033 payments could be lower if the floor for a district whose students fell by a lot applies in 2030.</p>',
+    );
     expect(page).toContain(`<label for="fy2025-spending">Your district's education spending in FY2025 ($)</label>`);
     const card = page.slice(page.indexOf('<div id="foundation-card"'), page.indexOf('data-card-cap></p>'));
     expect(card).not.toMatch(/<slot\b|\{\w+\}/);
