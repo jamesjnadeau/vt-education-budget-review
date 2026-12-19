@@ -284,6 +284,70 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     }
     expect(byStep.get('start')).not.toContain('data-lower-status');
   });
+
+  it('keeps the island’s count mode in one place: every call passes it, and only setMode writes it', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    /** The text between the parentheses of the call that opens at `open`, split at top-level commas. */
+    const argsAt = (text: string, open: number): string[] => {
+      const args: string[] = [];
+      let depth = 0;
+      let from = open + 1;
+      for (let i = open; i < text.length; i += 1) {
+        const c = text[i] as string;
+        if ('([{'.includes(c)) depth += 1;
+        else if (')]}'.includes(c)) {
+          depth -= 1;
+          if (depth === 0) {
+            // A trailing comma (prettier's) is not another argument.
+            if (text.slice(from, i).trim() !== '') args.push(text.slice(from, i));
+            return args;
+          }
+        } else if (c === ',' && depth === 1) {
+          args.push(text.slice(from, i));
+          from = i + 1;
+        }
+      }
+      throw new Error('an unclosed call');
+    };
+    /** Every call of `name` in the island (not a declaration or a method; a spread `...name(` counts): its arguments. */
+    const callsOf = (name: string): string[][] =>
+      [...tool.matchAll(new RegExp(`(?<!\\w)(?<![^.]\\.)${name}\\(`, 'g'))]
+        .filter((m) => !/\bfunction\s+$/.test(tool.slice(0, m.index)))
+        .map((m) => argsAt(tool, (m.index ?? 0) + name.length));
+
+    // The mode is the last argument of each of these, and the number of arguments each takes with it.
+    const WITH_MODE: Record<string, number> = {
+      readyPicks: 3, groupRows: 2, suRows: 3, districtRows: 2, checkSummary: 3, leftOutLine: 5,
+      clampOpeningStep: 4, canLeaveDistricts: 3, togglePick: 4, admScale: 3,
+    };
+    for (const [name, count] of Object.entries(WITH_MODE)) {
+      const calls = callsOf(name);
+      expect(calls.length, `${name} is called`).toBeGreaterThan(0);
+      for (const args of calls) {
+        expect(args, `${name}(${args.join(',').replace(/\s+/g, ' ')})`).toHaveLength(count);
+        expect(args[count - 1], `${name}'s last argument`).toMatch(/\bmode\b/);
+      }
+    }
+    expect(tool).not.toMatch(/readyPicks\(picked, data\)/);
+    expect(tool).not.toMatch(/groupRows\(data\)/);
+
+    // readState adds `lowerLimits` only in a line that tests the mode.
+    const at = tool.indexOf('function readState()');
+    expect(at, 'readState').toBeGreaterThan(0);
+    const body = tool.slice(at, tool.indexOf('\n  }\n', at));
+    const lowerLines = body.split('\n').filter((line) => /\blowerLimits\b/.test(line));
+    expect(lowerLines.length, 'readState sets lowerLimits').toBeGreaterThan(0);
+    for (const line of lowerLines) expect(line, 'lowerLimits only when the mode is on').toMatch(/mode === 'lower_limits'/);
+
+    // The one write to `mode` is inside setMode.
+    const writes = [...tool.matchAll(/(?<![.\w])mode\s*=(?![=>])/g)];
+    expect(writes, 'writes to mode').toHaveLength(1);
+    const setAt = tool.indexOf('const setMode =');
+    expect(setAt, 'setMode').toBeGreaterThan(0);
+    const setEnd = tool.indexOf('\n  };\n', setAt);
+    expect(writes[0]?.index).toBeGreaterThan(setAt);
+    expect(writes[0]?.index).toBeLessThan(setEnd);
+  });
 });
 
 describe.skipIf(!existsSync(BUILT))('the built combiner page: legal terms', () => {
