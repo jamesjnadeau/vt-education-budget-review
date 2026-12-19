@@ -49,7 +49,6 @@ import {
   type ProvenanceEntryRef,
   type SnapshotReader,
 } from '../validate/rules.ts';
-import { derivedSchemaFor } from '../validate/derived-routing.ts';
 import { validateAgainst, type SchemaName } from '../validate/schemas.ts';
 import { villageToTownFindings } from '../validate/village-to-town.ts';
 
@@ -129,51 +128,6 @@ export function correctionsFindings(
 }
 
 /**
- * Checks the hand-curated school-closure cases.
- *
- * Takes parsed data rather than a path so a test can hand it a document
- * without writing a file. Every `town` slug (in `cases` and in
- * `recent_closures`) must be a real registry entity: `checkRegistryRefs` walks
- * every string and flags any entity-shaped one that does not resolve, which is
- * exactly the rule needed here. A town listed twice in `cases` (as `town` or in
- * `joined_with`) would collide on its page slug, so that is its own finding.
- */
-export function schoolClosuresFindings(
-  data: unknown,
-  file: string,
-  registry: ReadonlyMap<string, RegistryEntity>,
-): Finding[] {
-  const findings: Finding[] = [
-    ...schemaFindings('school-closures', data, file),
-    ...checkRegistryRefs(data, file, registry),
-  ];
-
-  const cases = (data as { cases?: unknown } | null)?.cases;
-  if (Array.isArray(cases)) {
-    const seen = new Set<string>();
-    for (const c of cases as Array<{ town?: unknown; joined_with?: unknown }>) {
-      const towns: string[] = [];
-      if (typeof c?.town === 'string') towns.push(c.town);
-      if (Array.isArray(c?.joined_with)) {
-        for (const t of c.joined_with) if (typeof t === 'string') towns.push(t);
-      }
-      for (const town of towns) {
-        if (seen.has(town)) {
-          findings.push({
-            severity: 'error',
-            file,
-            rule: 'school-closures-duplicate-town',
-            message: `"${town}" appears in more than one case, or twice in one. Each town belongs to one case.`,
-          });
-        }
-        seen.add(town);
-      }
-    }
-  }
-  return findings;
-}
-
-/**
  * Absolute paths of the artifacts CI fetched selectively this run, read from
  * `VALIDATE_CHANGED_ARTIFACTS` (newline- or whitespace-separated, repo-relative
  * -- exactly the list the workflow feeds `git lfs pull --include`). An artifact
@@ -229,14 +183,6 @@ function main(): number {
 
   // --- corrections register -----------------------------------------------
   findings.push(...correctionsFindings(PATHS.corrections, registry));
-
-  // --- school closure cases -----------------------------------------------
-  try {
-    const closures = readData(PATHS.schoolClosures);
-    findings.push(...schoolClosuresFindings(closures, PATHS.schoolClosures, registry));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-  }
 
   // --- village / post-office names -> town (Economics business-registry importer) -----
   try {
@@ -349,12 +295,7 @@ function main(): number {
       findings.push(...checkDerivedProvenance(data, file));
       continue;
     }
-    const route = derivedSchemaFor(rel(file));
-    if ('error' in route) {
-      findings.push({ severity: 'error', file, rule: 'derived-schema-routing', message: route.error });
-    } else {
-      findings.push(...schemaFindings(route.schema, data, file));
-    }
+    findings.push(...schemaFindings('derived-municipality', data, file));
     findings.push(...checkRegistryRefs(data, file, registry));
 
     const provenancePath = join(dirname(file), 'provenance.yaml');
