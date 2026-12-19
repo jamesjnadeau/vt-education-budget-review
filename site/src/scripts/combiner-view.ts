@@ -262,12 +262,13 @@ export function blockedReason(d: CombinerDistrict, mode: CountMode = 'published'
     return 'The State has no student count for it.';
   }
   const withheld = d.blockers.filter((b) => b.endsWith('is withheld by the state.')).length;
-  // With the switch on, a district still left out has a grade group no town published a count for.
+  // With the switch on, a district still left out because every blocker is a hidden count has a
+  // grade group no town published a count for. Any other mix keeps today's sentence.
   if (
     mode === 'lower_limits' &&
     d.lower_limit_ok !== true &&
-    withheld > 0 &&
-    !d.blockers.some((b) => b.startsWith('No published education spending'))
+    d.blockers.length > 0 &&
+    d.blockers.every((b) => b.endsWith('is withheld by the state.'))
   ) {
     return 'The State hides every town’s count for one of its grade groups, so there is no lowest student count to use.';
   }

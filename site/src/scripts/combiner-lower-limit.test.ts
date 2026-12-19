@@ -493,3 +493,53 @@ describe('planCombiner and the count mode', () => {
     expect(on.kind).toBe('ready');
   });
 });
+
+describe('review fixes', () => {
+  const NOT_AVAILABLE = 'Average daily membership for prekindergarten in 2025 is not available.';
+  const TODAY = (n: number) => `The State hides ${n} of its student counts.`;
+
+  it('admScale in the lower mode is null when the only hidden band has a limit of 0 and nothing else is published', () => {
+    const nothing = district('ud/nothing', 'Nothing', 'town/nothing', {
+      adm_years: [
+        {
+          year: 2026,
+          bands: {
+            prekindergarten: { value: null, source: 'not_published' },
+            kindergarten_through_5: withheld(0),
+            grades_6_through_8: { value: null, source: 'not_published' },
+            grades_9_through_12: { value: null, source: 'not_published' },
+          },
+        },
+      ],
+      blockers: [WITHHELD_BLOCKER('kindergarten through grade 5', 2026)],
+    });
+    const data: CombinerData = { ...DATA, districts: { ...DATA.districts, 'ud/nothing': nothing } };
+    expect(admScale(['ud/nothing'], data, 'lower_limits')).toBeNull();
+    expect(admScale(['ud/nothing'], data)).toBeNull();
+  });
+
+  it('keeps today’s sentence in the lower mode for a district whose only blockers are "is not available"', () => {
+    const only = district('ud/na', 'NA', 'town/na', { blockers: [NOT_AVAILABLE] });
+    expect(blockedReason(only, 'lower_limits')).toBe(blockedReason(only, 'published'));
+    expect(blockedReason(only, 'lower_limits')).not.toBe(NEW_SENTENCE);
+  });
+
+  it('keeps today’s sentence in the lower mode for one withheld blocker plus one "is not available"', () => {
+    const mixed = district('ud/mixed', 'Mixed', 'town/mixed', {
+      blockers: [HIDDEN_TWICE[0] as string, NOT_AVAILABLE],
+      lower_limit_ok: false,
+    });
+    expect(blockedReason(mixed, 'lower_limits')).toBe(TODAY(1));
+    expect(blockedReason(mixed, 'lower_limits')).not.toBe(NEW_SENTENCE);
+  });
+
+  it('keeps today’s sentence in the lower mode for a zero-limit withheld blocker plus the no-spending blocker', () => {
+    const zeroNoSpend = district('ud/zns', 'ZNS', 'town/zns', {
+      adm_years: years(() => withheld(0)),
+      spending: null,
+      blockers: [...HIDDEN_TWICE, 'No published education spending.'],
+      lower_limit_ok: false,
+    });
+    expect(blockedReason(zeroNoSpend, 'lower_limits')).toBe(TODAY(2));
+  });
+});
