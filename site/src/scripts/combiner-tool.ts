@@ -521,7 +521,8 @@ export function initCombinerTool(
     renderSuList();
     renderPicks();
     update();
-    // Task 11 adds the analytics event for this change here (the new mode only; no district names).
+    // Only the new state of the switch is sent: no district names, no counts.
+    track('lower_limits_toggled', { checked: lowerSwitch.checked }, { page: root.dataset.page });
   });
 
   // The tray: the picks that can be combined, each with Take out; its live line says the size and,

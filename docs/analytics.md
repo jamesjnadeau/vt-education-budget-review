@@ -24,6 +24,7 @@ carries it.
 | `district_prefill_applied` | `fiscal_year`, `adjusted`; `page` when named | The reader loads a district's numbers into the form. |
 | `estimate_suggestion_toggled` | `field` (box id; on the combiner `combiner-<key>`), `checked` (bool), `lower_limit` (model pages only); `page` when named (combiner: always) | The reader ticks or unticks "use this estimate" on a box. |
 | `town_selected` | `town` (slug), `source` = `picker` | The reader submits the "Find my town" picker. No `page`. |
+| `lower_limits_toggled` | `checked` (bool); `page` (combiner) | The reader turns the "lowest student counts" switch on or off. |
 | `wizard_step_viewed` | `step` (step id), `index` (1-based position), `page` | The first time each step is shown in a page load. A deep link counts: its opening step is viewed once. |
 | `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader changed a box by hand (typing, or choosing in a dropdown such as the district or year picker); `suggestion` = they ticked a "use this" suggestion (the model pages' suggestion boxes, and the combiner's); `prefill` = the page wrote a value into the box after it was ready (model pages only; see "What `prefill` means" below). A box typed in and also prefilled sends two events, one per source. |
 | `wizard_completed` | `page` only | Once per page load, when the finish step is shown (see section 5 for each page). |
