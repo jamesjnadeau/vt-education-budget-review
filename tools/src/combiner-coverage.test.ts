@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { blockerKind, combinerCoverage } from './combiner-coverage.ts';
+import { blockedCsv, blockerKind, combinerCoverage } from './combiner-coverage.ts';
 import type { CombinerData, CombinerDistrict } from './combiner-data.ts';
 import { REPO_ROOT } from './paths.ts';
 
@@ -30,9 +30,11 @@ function data(
   districts: CombinerDistrict[],
   towns: Record<string, string[]> = {},
   groupings: CombinerData['groupings'] = [],
+  not_listed: CombinerData['not_listed'] = [],
 ): CombinerData {
   return {
     fiscal_year: 2026,
+    not_listed,
     districts: Object.fromEntries(districts.map((d) => [d.entity, d])),
     towns: Object.fromEntries(
       Object.entries(towns).map(([slug, serving]) => [
@@ -106,6 +108,33 @@ describe('combinerCoverage', () => {
     expect(c.shared_towns).toBe(2);
     expect(c.shared_towns_one_group).toBe(1);
   });
+
+  it('leaves not-listed districts out of every count but the record count', () => {
+    const withCounts = (d: CombinerDistrict) => ({ ...d, adm_long_term: { total: 1 } }) as unknown as CombinerDistrict;
+    const c = combinerCoverage(
+      data(
+        [
+          withCounts(district('town/a', [])),
+          district('ud/b', []),
+          district('town/x', ['No published education spending.']),
+          withCounts(district('town/y', ['No published education spending.'])),
+        ],
+        // town/a is shared only with a not-listed district, so it is no longer shared.
+        { 'town/a': ['town/a', 'town/x'], 'town/b': ['ud/b'] },
+        [{ number: 1, name: 'One', members: ['town/a', 'town/x'] }],
+        [
+          { entity: 'town/x', why: 'no_town_government' },
+          { entity: 'town/y', why: 'out_of_state' },
+        ],
+      ),
+    );
+    expect(c).toMatchObject({ districts: 4, listed: 2, not_listed: 2, ready: 2, blocked: 0, long_term: 1, shared_towns: 0 });
+    expect(c.by_kinds).toEqual({});
+    expect(c.blocked_slugs).toEqual([]);
+    expect(blockedCsv(data([district('town/x', ['No published education spending.'])], {}, [], [{ entity: 'town/x', why: 'interstate' }]))).toBe(
+      'slug,label,su,kinds,blockers\n',
+    );
+  });
 });
 
 describe('the real FY2026 combiner build', () => {
@@ -116,12 +145,16 @@ describe('the real FY2026 combiner build', () => {
     return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
   };
 
-  it('pins the FY2026 build: 131 districts, 120 ready, 11 blocked, none on lowest counts', (ctx) => {
+  it('pins the FY2026 build: 120 listed, all 120 ready, 11 not listed', (ctx) => {
     const c = combinerCoverage(load(ctx));
-    expect(c).toMatchObject({ districts: 131, listed: 131, ready: 120, blocked: 11, lower_limit_ok: 0, long_term: 122 });
-    expect(c.by_kinds).toEqual({ 'no_counts+no_spending': 9, no_spending: 2 });
-    expect(c.blocked_slugs).toHaveLength(11);
-    expect(c.shared_towns).toBe(44);
+    // Was (after P1): listed 131, ready 120, blocked 11, by_kinds { no_counts+no_spending: 9, no_spending: 2 },
+    // long_term 122, shared towns 44 / 40. P2 stops listing the 11 places with no school budget of their own
+    // (Q28, Q32); their records stay, so `districts` is still 131. Fairfield and Norwich each have one listed
+    // district now, so two shared towns drop out.
+    expect(c).toMatchObject({ districts: 131, listed: 120, ready: 120, blocked: 0, not_listed: 11, lower_limit_ok: 0, long_term: 120 });
+    expect(c.by_kinds).toEqual({});
+    expect(c.blocked_slugs).toEqual([]);
+    expect(c.shared_towns).toBe(42);
     expect(c.shared_towns_one_group).toBe(40);
   });
 });

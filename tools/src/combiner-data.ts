@@ -12,6 +12,7 @@
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
 import type { Fy26Record } from './aoe/weighting/record.ts';
 import { districtLongTermCounts, type LongTermCounts } from './combiner-long-term.ts';
+import type { NotListedPlace } from './combiner-not-listed.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
 /** A town's AOE count for one subgroup: a cell as published, or null when there is no record. */
@@ -78,6 +79,11 @@ export interface CombinerInputs {
    * (`adm_long_term`) for every band, and its town-sum counts are kept for display only.
    */
   readonly weightingFy26?: Fy26Record;
+  /**
+   * Places the combiner does not list (`NOT_LISTED`). Each must be a district in the data. Their
+   * records are kept as they are; only `CombinerData.not_listed` names them.
+   */
+  readonly notListed?: ReadonlyArray<NotListedPlace>;
 }
 
 /** One public school, with the numbers § 4019(a)'s small test uses. Not an eligibility finding. */
@@ -146,6 +152,11 @@ export interface CombinerData {
   readonly towns: Record<string, CombinerTown>;
   readonly sus: Record<string, { label: string; districts: string[] }>;
   readonly groupings: { number: number; name: string; members: string[] }[];
+  /**
+   * Districts the combiner does not list, with why (Q28, Q32). Their records stay in `districts`
+   * and their towns in `towns`, because /model/, /su/ and /my/ read them.
+   */
+  readonly not_listed: NotListedPlace[];
 }
 
 const BAND_LABELS: Record<string, string> = {
@@ -385,11 +396,17 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   }
   for (const s of Object.values(sus)) s.districts.sort();
 
+  const not_listed = (inputs.notListed ?? []).map((n) => {
+    if (!(n.entity in districts)) throw new Error(`buildCombinerData: not-listed place ${n.entity} is not a district in the data`);
+    return { ...n };
+  });
+
   return {
     fiscal_year: COMBINER_FISCAL_YEAR,
     districts,
     towns,
     sus,
     groupings: inputs.groupings.map((g) => ({ number: g.number, name: g.name, members: [...g.members] })),
+    not_listed,
   };
 }
