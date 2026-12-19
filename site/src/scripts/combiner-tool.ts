@@ -139,6 +139,7 @@ import {
   readyPicks,
   rateText,
   resultStatus,
+  studentsFactLabel,
   type CombinerData,
   type CountMode,
 } from './combiner-view.ts';
@@ -806,7 +807,7 @@ export function initCombinerTool(
     renderDensity();
     renderSubgroupEstimates();
     renderFy2025();
-    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode));
+    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode), mode);
     renderResult();
     drawStrips();
   }
@@ -1192,7 +1193,7 @@ export function initCombinerTool(
       mode,
     );
     fact(
-      `Students, FY${data.fiscal_year} (average daily membership, as published)`,
+      studentsFactLabel(data.fiscal_year, scale, mode),
       scale === null
         ? 'none on file'
         : `${scale.complete ? '' : 'at least '}${Math.round(scale.students).toLocaleString('en-US')}`,

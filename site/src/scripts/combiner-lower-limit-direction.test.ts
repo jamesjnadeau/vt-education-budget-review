@@ -154,8 +154,7 @@ describe('the direction of the lower-limit rates, on the real files', () => {
   });
 
   it('5 more students in every hidden band never raise the pooled rate; 29 fall, only the one at the rate floor stays', (ctx) => {
-    const { rows, line } = load(ctx);
-    console.log(line);
+    const { rows } = load(ctx);
     const higher = rows.filter((r) => r.after > r.before + NO_CHANGE).map((r) => r.slug);
     expect(higher).toEqual([]);
     const equal = rows.filter((r) => Math.abs(r.after - r.before) <= NO_CHANGE).map((r) => r.slug);

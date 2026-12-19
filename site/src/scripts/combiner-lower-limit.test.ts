@@ -36,7 +36,9 @@ import type { CombinerShareState } from './combiner-share.ts';
 import {
   LOWER_LIMIT_HOW,
   admScale,
+  admScaleText,
   admYearsFor,
+  studentsFactLabel,
   blockedReason,
   isUsable,
   leftOutOf,
@@ -932,6 +934,32 @@ describe('the real data and the count mode', () => {
     expect(leftOutLine(members, data, g3, true)).toBe(
       'These rates are for the 2 districts that can be combined, not all 13 in Group 3.',
     );
+  });
+});
+
+describe('“as published” goes when the scale is a floor', () => {
+  const FLOOR = { students: 340, year: 2026, complete: false };
+  const WHOLE = { students: 200, year: 2026, complete: true };
+
+  it('the scale line drops “as published” for an incomplete scale in the lower mode, and says it is a floor', () => {
+    const text = admScaleText(FLOOR, 'lower_limits');
+    expect(text).not.toContain('as published');
+    expect(text).toContain('at least 340 students in all (average daily membership, FY2026)');
+    expect(text).toContain('the real number is higher');
+  });
+
+  it('the scale line is today’s text in the published mode, and for a complete scale in either mode', () => {
+    expect(admScaleText(FLOOR)).toBe(admScaleText(FLOOR, 'published'));
+    expect(admScaleText(FLOOR)).toContain('FY2026, as published)');
+    expect(admScaleText(WHOLE, 'lower_limits')).toBe(admScaleText(WHOLE));
+    expect(admScaleText(WHOLE)).toContain('about 200 students in all (average daily membership, FY2026, as published)');
+  });
+
+  it('the Result fact label drops “, as published” only for an incomplete scale in the lower mode', () => {
+    expect(studentsFactLabel(2026, FLOOR, 'lower_limits')).toBe('Students, FY2026 (average daily membership)');
+    expect(studentsFactLabel(2026, WHOLE, 'lower_limits')).toBe('Students, FY2026 (average daily membership, as published)');
+    expect(studentsFactLabel(2026, FLOOR, 'published')).toBe('Students, FY2026 (average daily membership, as published)');
+    expect(studentsFactLabel(2026, null, 'lower_limits')).toBe('Students, FY2026 (average daily membership, as published)');
   });
 });
 

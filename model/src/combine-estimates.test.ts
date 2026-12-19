@@ -84,7 +84,7 @@ describe('combineMembership carries estimates to the pooled district', () => {
     const blockers = collectBlockers(result.total).filter((b) => b.kind === 'lower_limit_input');
     expect(blockers).toHaveLength(1);
     expect(blockers[0]?.ref).toBe(FY2026_REF);
-    expect(blockers[0]?.detail).toContain("the sum of the members' counts; ud/a, ud/b are lower limits");
+    expect(blockers[0]?.detail).toContain("the sum of the members’ counts; ud/a and ud/b are lower limits");
     expect(collectBlockers(result.total)).toHaveLength(1);
     expect(result.total.value).toBe(577.5);
   });
@@ -100,7 +100,7 @@ describe('combineMembership carries estimates to the pooled district', () => {
     const strings = pool(A({ [BAND]: 'a guess' }), B({ [BAND]: 'another guess' }));
     const stringBlockers = collectBlockers(strings.total);
     expect(stringBlockers.map((b) => b.kind)).toEqual(['estimated_input']);
-    expect(stringBlockers[0]?.detail).toContain("the sum of the members' counts; ud/a, ud/b are estimates");
+    expect(stringBlockers[0]?.detail).toContain("the sum of the members’ counts; ud/a and ud/b are estimates");
     expect(stringBlockers.some((b) => b.kind === 'lower_limit_input')).toBe(false);
   });
 
@@ -108,7 +108,29 @@ describe('combineMembership carries estimates to the pooled district', () => {
     const result = pool(A(), B({ [BAND]: 'a guess' }));
     const blockers = collectBlockers(result.total);
     expect(blockers.map((b) => b.kind)).toEqual(['estimated_input']);
-    expect(blockers[0]?.detail).toContain("the sum of the members' counts; ud/b is an estimate");
+    expect(blockers[0]?.detail).toContain("the sum of the members’ counts; ud/b is an estimate");
+  });
+
+  it('lists three or more parts as “A, B and C”, and keeps the curly apostrophe', () => {
+    const ctx = createContext(syntheticParameters());
+    const three = combineMembership(
+      ctx,
+      [
+        part('ud/a', 0, 100, [50, 40], 60, { 2026: { [BAND]: LIMIT } }),
+        part('ud/b', 10, 200, [30, 30], 20, { 2026: { [BAND]: LIMIT } }),
+        part('ud/c', 5, 50, [10, 10], 10, { 2026: { [BAND]: LIMIT } }),
+      ],
+      { entity: 'ud/pool', persons_per_square_mile: 200, small_schools: [] },
+    );
+    const detail = collectBlockers(three.total).find((b) => b.kind === 'lower_limit_input')?.detail ?? '';
+    expect(detail).toContain('the sum of the members’ counts; ud/a, ud/b and ud/c are lower limits');
+    expect(detail).not.toContain("'");
+  });
+
+  it('names estimates and lower limits apart, each list in the same style', () => {
+    const mixed = pool(A({ [BAND]: 'a guess' }), B({ [BAND]: LIMIT }));
+    const detail = collectBlockers(mixed.total)[0]?.detail ?? '';
+    expect(detail).toContain('ud/a is an estimate; ud/b is a lower limit');
   });
 
   it('labels only the year it belongs to', () => {

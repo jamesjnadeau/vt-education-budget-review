@@ -699,14 +699,16 @@ export function combineMembership(
  * parts that are other estimates are named apart, so neither is mislabelled.
  */
 function pooledEstimate(parts: readonly { entity: string; lowerLimit: boolean }[]): InputEstimate {
-  const phrase = (names: readonly string[], one: string, many: string): string =>
-    `${names.join(', ')} ${names.length === 1 ? one : many}`;
+  const phrase = (names: readonly string[], one: string, many: string): string => {
+    const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names.join('');
+    return `${list} ${names.length === 1 ? one : many}`;
+  };
   const limits = parts.filter((p) => p.lowerLimit).map((p) => p.entity);
   const others = parts.filter((p) => !p.lowerLimit).map((p) => p.entity);
   const clauses: string[] = [];
   if (others.length > 0) clauses.push(phrase(others, 'is an estimate', 'are estimates'));
   if (limits.length > 0) clauses.push(phrase(limits, 'is a lower limit', 'are lower limits'));
-  const how = `the sum of the members' counts; ${clauses.join('; ')}`;
+  const how = `the sum of the members’ counts; ${clauses.join('; ')}`;
   return limits.length > 0 ? { how, lowerLimit: true } : { how };
 }
 

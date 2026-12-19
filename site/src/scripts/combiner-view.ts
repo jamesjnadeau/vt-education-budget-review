@@ -478,11 +478,19 @@ export function admScale(slugs: readonly string[], data: CombinerData, mode: Cou
   return any ? { students, year: data.fiscal_year, complete } : null;
 }
 
+/** The Result fact's label for the student count; it drops “, as published” when the lowest counts make the total a floor. */
+export function studentsFactLabel(year: number, scale: AdmScale | null, mode: CountMode = 'published'): string {
+  const floor = mode === 'lower_limits' && scale !== null && !scale.complete;
+  return `Students, FY${year} (average daily membership${floor ? '' : ', as published'})`;
+}
+
 /** The scale line, in plain words: about how many students the picked districts have. */
-export function admScaleText(scale: AdmScale | null): string {
+export function admScaleText(scale: AdmScale | null, mode: CountMode = 'published'): string {
   if (scale === null) return 'Pick districts to see how many students they have, for scale.';
   const n = Math.round(scale.students).toLocaleString('en-US');
-  const what = `(average daily membership, FY${scale.year}, as published)`;
+  // With the lowest counts on, an incomplete total includes a limit, so it is not “as published”.
+  const published = mode === 'lower_limits' && !scale.complete ? '' : ', as published';
+  const what = `(average daily membership, FY${scale.year}${published})`;
   return scale.complete
     ? `For scale: the districts you picked have about ${n} students in all ${what}.`
     : `For scale: the districts you picked have at least ${n} students in all ${what}. Some of their counts were not published, so the real number is higher.`;
