@@ -204,8 +204,7 @@ every existing call and test is unchanged.
 - **Check your group:** each lower-limit district gets a line naming its grade groups and years.
   The "What does that mean?" fold (`MEANING_TEXT`) says "When the State publishes them, these
   districts can join". With the mode on, it needs a second sentence.
-- **Result:** a notice above the table, the share line, the per-rate `lower limit estimate` chip
-  that `/model/` already draws, and the assumptions entry. Rates are **not** hidden.
+- **Result:** a notice above the table, the share line, the `estimate` chip on the headline rate (the shared wizard math box labels it so: `lower limit estimate` on a rate would read as "at least this rate", and the real rate is probably lower or the same), the `lower limit estimate` chip on the counts and the figures built from them, and the assumptions entry. Rates are **not** hidden. (As shipped; the first draft promised a per-rate `lower limit estimate` chip.)
 - **Step 9 (new formula):** the same notice. `combiner-foundation.ts` builds its card through the
   pooled result's own context, so the engine change should carry the label into it; the builder
   confirms that in the browser rather than assuming it.
