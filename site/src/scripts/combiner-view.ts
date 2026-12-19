@@ -306,7 +306,7 @@ export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
 
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
-  const mode = modeOf(state as { lowerLimits?: boolean });
+  const mode = modeOf(state);
   const ready = readyPicks(state.districts, data, mode);
   const leftOut = leftOutOf(state.districts, data, mode);
   if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };

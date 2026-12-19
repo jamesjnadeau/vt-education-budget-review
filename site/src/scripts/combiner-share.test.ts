@@ -10,7 +10,10 @@ import {
   unknownDistrictNote,
   type CombinerShareState,
 } from './combiner-share.ts';
+import { clampOpeningStep } from './combiner-groups.ts';
+import { COPY } from './combiner-lower-limit.ts';
 import { COMBINER_STEP_SET } from './combiner-steps.ts';
+import type { CombinerData } from './combiner-view.ts';
 
 const KNOWN = new Set(['town/burlington', 'town/winooski', 'town/south-burlington', 'ud/maple-run-57']);
 
@@ -318,5 +321,127 @@ describe('estimate flags', () => {
     expect(flagged?.items.join(' ')).toMatch(/Students from lower-income homes: filled from the State’s town-level counts as an estimate/);
     expect(flagged?.items.join(' ')).not.toMatch(/English learners/);
     expect(linkFigureNote(decodeCombiner('d=town/burlington', KNOWN).state, 13_497)).toBeNull();
+  });
+});
+
+describe('the lower-limit switch in the link', () => {
+  const ids = COMBINER_STEP_SET.ids;
+  const NO_DATA: CombinerData = { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] };
+
+  it('writes lower=1 only when the switch is on, after the estimate flags and before the compare fields', () => {
+    const on = encodeCombiner({
+      ...BASE,
+      poverty: '410',
+      povertyEstimate: true,
+      elEstimate: true,
+      frate: '0.9',
+      lowerLimits: true,
+    });
+    expect(on).toBe(
+      'y=2026&d=town%2Fburlington%2Ctown%2Fwinooski&factor=1&act84=0&poverty_est=1&el_est=1&lower=1&frate=0.9',
+    );
+    expect(encodeCombiner({ ...BASE, lowerLimits: true })).toBe(
+      'y=2026&d=town%2Fburlington%2Ctown%2Fwinooski&factor=1&act84=0&lower=1',
+    );
+  });
+
+  it('leaves lower out when the switch is off or absent', () => {
+    expect(encodeCombiner({ ...BASE, lowerLimits: false })).not.toContain('lower');
+    expect(encodeCombiner(BASE)).not.toContain('lower');
+    expect(encodeCombiner({ ...BASE, lowerLimits: false })).toBe(encodeCombiner(BASE));
+  });
+
+  it('decodes lower=1 to lowerLimits: true and round-trips it', () => {
+    const decoded = decodeCombiner('?y=2026&d=town/burlington,town/winooski&lower=1', KNOWN);
+    expect(decoded.state.lowerLimits).toBe(true);
+    const state: CombinerShareState = { ...BASE, lowerLimits: true, frate: '0.9' };
+    expect(decodeCombiner(encodeCombiner(state), KNOWN).state).toEqual(state);
+  });
+
+  it('decodes an old link to exactly the object it always did, with no lowerLimits key', () => {
+    const full = decodeCombiner(
+      'y=2026&d=town/burlington,town/winooski&factor=1&act84=0.05&poverty_est=1&frate=1.2',
+      KNOWN,
+    );
+    expect(full).toEqual({
+      state: {
+        year: 2026,
+        districts: ['town/burlington', 'town/winooski'],
+        factor: '1',
+        act84: '0.05',
+        density: '',
+        statePlaced: '',
+        poverty: '',
+        el: '',
+        school: '',
+        enrollment: '',
+        schoolIn: '',
+        avg: '',
+        povertyEstimate: true,
+        elEstimate: false,
+        frate: '1.2',
+      },
+      unknown: [],
+      ignoredYear: null,
+    });
+    expect('lowerLimits' in full.state).toBe(false);
+    const bare = decodeCombiner('?y=2026&d=town/burlington,town/winooski', KNOWN);
+    expect(bare).toEqual({
+      state: {
+        year: 2026,
+        districts: ['town/burlington', 'town/winooski'],
+        factor: '',
+        act84: '',
+        density: '',
+        statePlaced: '',
+        poverty: '',
+        el: '',
+        school: '',
+        enrollment: '',
+        schoolIn: '',
+        avg: '',
+        povertyEstimate: false,
+        elEstimate: false,
+      },
+      unknown: [],
+      ignoredYear: null,
+    });
+    expect(Object.keys(bare.state)).not.toContain('lowerLimits');
+  });
+
+  it('sets the key only for exactly lower=1', () => {
+    for (const q of ['lower=0', 'lower=true', 'lower=', 'lower=2', 'lower=11', 'lower']) {
+      const state = decodeCombiner(`?y=2026&d=town/burlington&${q}`, KNOWN).state;
+      expect(Object.keys(state), q).not.toContain('lowerLimits');
+    }
+    expect(decodeCombiner('?lower=%201%20', KNOWN).state.lowerLimits).toBe(true);
+  });
+
+  it('counts lower=1 as a link field, in link order, and lower=0 or a blank lower as none', () => {
+    expect(combinerLinkFields('?lower=1')).toEqual(['lower']);
+    expect(combinerLinkFields('?y=2026&d=ud/a&poverty_est=1&el_est=1&lower=1&frate=0.9')).toEqual([
+      'y', 'd', 'poverty_est', 'el_est', 'lower', 'frate',
+    ]);
+    expect(combinerLinkFields('?lower=')).toEqual([]);
+  });
+
+  it('opens a ?lower=1 link at Result, then at step 2 when no district can be combined', () => {
+    const index = combinerOpeningStep('?lower=1', '', ids);
+    expect(index).toBe(ids.indexOf('result'));
+    expect(clampOpeningStep(index, [], NO_DATA, 'lower_limits')).toBe(1);
+    expect(ids[clampOpeningStep(index, [], NO_DATA, 'lower_limits')]).toBe('districts');
+    // The year alone still opens at Start, and an old link with districts opens at Result as before.
+    expect(combinerOpeningStep('?y=2026', '', ids)).toBe(0);
+    expect(combinerOpeningStep('?d=ud/a,ud/b', '', ids)).toBe(ids.indexOf('result'));
+  });
+
+  it('adds the link note when the switch is on, and only that when nothing else was filled', () => {
+    const note = linkFigureNote({ ...BASE, lowerLimits: true }, 13_497);
+    expect(note?.items).toEqual([COPY.linkNote]);
+    expect(linkFigureNote({ ...BASE, lowerLimits: false }, 13_497)).toBeNull();
+    expect(linkFigureNote(BASE, 13_497)).toBeNull();
+    const withOthers = linkFigureNote({ ...BASE, density: '40', lowerLimits: true }, 13_497);
+    expect(withOthers?.items).toContain(COPY.linkNote);
+    expect(withOthers?.items).toHaveLength(2);
   });
 });

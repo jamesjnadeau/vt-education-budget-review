@@ -155,8 +155,8 @@ function choices(over: Partial<CombinerShareState> = {}): CombinerShareState {
   };
 }
 
-/** A state with the switch on. `lowerLimits` joins CombinerShareState with the link work; modeOf reads it. */
-const lowerState = (over: Partial<CombinerShareState> = {}): CombinerShareState & { lowerLimits: boolean } => ({
+/** A state with the switch on. */
+const lowerState = (over: Partial<CombinerShareState> = {}): CombinerShareState => ({
   ...choices(over),
   lowerLimits: true,
 });
@@ -174,8 +174,8 @@ describe('modeOf', () => {
     expect(modeOf({})).toBe('published');
     expect(modeOf({ lowerLimits: false })).toBe('published');
     expect(modeOf({ lowerLimits: true })).toBe('lower_limits');
-    // CombinerShareState has no `lowerLimits` yet (the link work adds it), hence the cast.
-    expect(modeOf(choices() as { lowerLimits?: boolean })).toBe('published');
+    // CombinerShareState carries `lowerLimits` now, so the typed state goes in as it is.
+    expect(modeOf(choices())).toBe('published');
   });
 });
 
@@ -442,7 +442,7 @@ describe('planCombiner and the count mode', () => {
   });
 
   it('with the switch on, runs the low-40 district with labelled bands', () => {
-    const plan = planCombiner({ ...two(), lowerLimits: true } as CombinerShareState, DATA);
+    const plan = planCombiner({ ...two(), lowerLimits: true }, DATA);
     expect(plan.kind).toBe('ready');
     if (plan.kind !== 'ready') return;
     expect(plan.leftOut).toEqual([]);
@@ -479,7 +479,7 @@ describe('planCombiner and the count mode', () => {
   it('in the published mode returns exactly the members it returned with no mode, with defaults for the new things', () => {
     const picks = ['ud/ready', 'ud/ready-2', 'ud/low40', 'ud/low0'];
     const plain = planCombiner(choices({ districts: picks }), DATA);
-    const off = planCombiner({ ...choices({ districts: picks }), lowerLimits: false } as CombinerShareState, DATA);
+    const off = planCombiner({ ...choices({ districts: picks }), lowerLimits: false }, DATA);
     expect(off).toStrictEqual(plain);
     if (plain.kind !== 'ready') throw new Error('expected a ready plan');
     expect(plain.lowerLimitPicks).toEqual([]);

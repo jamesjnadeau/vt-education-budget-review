@@ -15,6 +15,7 @@
  * and writes a decoded one back.
  */
 
+import { COPY } from './combiner-lower-limit.ts';
 import { openingStep } from './wizard/state.ts';
 
 /** Everything a combiner link can carry. Every value but the year is the form's raw text. */
@@ -47,6 +48,11 @@ export interface CombinerShareState {
   frate?: string;
   fyield?: string;
   fy2025?: string;
+  /**
+   * The Start switch: use the lowest count the State’s published numbers allow. Optional and set
+   * only when on, so a link from before it decodes to exactly the object it always did.
+   */
+  lowerLimits?: boolean;
 }
 
 /** The shape the brief names, plus the optional pooled inputs. */
@@ -66,7 +72,7 @@ type CompareField = 'frate' | 'fyield' | 'fy2025';
 
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | CompareField
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -93,6 +99,8 @@ const COMPARE_FIELDS: readonly CompareField[] = ['frate', 'fyield', 'fy2025'];
 
 const YEAR_PARAM = 'y';
 const DISTRICTS_PARAM = 'd';
+/** The lower-limit switch: `lower=1` when on, absent otherwise. After the estimate flags, before the compare fields. */
+const LOWER_PARAM = 'lower';
 
 /** Every param a combiner link can carry, in URL order. Any other param is not the combiner's. */
 const COMBINER_PARAMS: readonly string[] = [
@@ -100,6 +108,7 @@ const COMBINER_PARAMS: readonly string[] = [
   DISTRICTS_PARAM,
   ...TEXT_FIELDS.map((f) => f.param),
   ...ESTIMATE_PARAMS.map((e) => e.param),
+  LOWER_PARAM,
   ...COMPARE_FIELDS,
 ];
 
@@ -121,6 +130,7 @@ export function encodeCombiner(s: CombinerShareInput): string {
   for (const { key, param } of ESTIMATE_PARAMS) {
     if (s[key] === true) params.set(param, '1');
   }
+  if (s.lowerLimits === true) params.set(LOWER_PARAM, '1');
   for (const key of COMPARE_FIELDS) {
     const value = (s[key] ?? '').trim();
     if (value !== '') params.set(key, value);
@@ -178,7 +188,8 @@ export function decodeCombiner(
     const value = (params.get(param) ?? '').trim();
     if (value !== '') state[key] = value;
   }
-  // Set only when the link fills them: a link without them decodes to the same state as before.
+  // Set only when the link says lower=1: any other link decodes to the same state as before.
+  if (params.get(LOWER_PARAM)?.trim() === '1') state.lowerLimits = true;
   for (const key of COMPARE_FIELDS) {
     const value = (params.get(key) ?? '').trim();
     if (value !== '') state[key] = value;
@@ -242,6 +253,7 @@ export function linkFigureNote(state: CombinerShareState, publishedAverage: numb
       );
     }
   }
+  if (state.lowerLimits === true) items.push(COPY.linkNote);
   if (items.length === 0) return null;
   return {
     title: 'This link filled in some figures',
