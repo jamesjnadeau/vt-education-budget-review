@@ -1,0 +1,238 @@
+fiscal_year,district,towns_in_file,villages_mapped_to_town,aoe_implied_sparsity_weight,aoe_band,density_Y2020,density_Y2021,density_Y2022,density_Y2023,density_Y2024,match_Y2020,match_Y2021,match_Y2022,match_Y2023,match_Y2024,density_Y2020_land_plus_water,density_Y2021_land_plus_water,density_Y2022_land_plus_water,density_Y2023_land_plus_water,density_Y2024_land_plus_water,match_Y2020_land_plus_water,match_Y2021_land_plus_water,match_Y2022_land_plus_water,match_Y2023_land_plus_water,match_Y2024_land_plus_water
+2026,town/alburgh,Alburgh,,0.1200,0.12,72.19,73.74,74.46,74.57,74.50,false,false,false,false,false,44.26,45.21,45.65,45.72,45.67,true,true,true,true,true
+2026,town/arlington,Arlington,,0.0700,0.07,58.49,58.68,58.49,58.06,57.92,true,true,true,true,true,58.22,58.41,58.22,57.80,57.66,true,true,true,true,true
+2026,town/brighton,Brighton,,0.1500,0.15,21.87,22.64,23.44,23.45,23.74,true,true,true,true,true,21.27,22.03,22.80,22.82,23.09,true,true,true,true,true
+2026,town/burlington,Burlington,,0.0000,0,4342.93,4342.93,4344.87,4335.26,4312.55,true,true,true,true,true,2914.42,2914.42,2915.72,2909.28,2894.04,true,true,true,true,true
+2026,town/cabot,Cabot,,0.1200,0.12,38.61,38.99,39.15,39.50,39.53,true,true,true,true,true,37.33,37.69,37.85,38.19,38.21,true,true,true,true,true
+2026,town/cambridge,Cambridge,,0.0700,0.07,60.74,60.91,60.07,59.31,58.55,true,true,true,true,true,60.24,60.42,59.58,58.82,58.07,true,true,true,true,true
+2026,town/canaan,Canaan,,0.1500,0.15,27.19,27.25,27.07,27.01,27.13,true,true,true,true,true,26.88,26.94,26.76,26.70,26.82,true,true,true,true,true
+2026,town/charleston,Charleston,,0.1500,0.15,27.44,27.38,27.11,27.03,26.82,true,true,true,true,true,26.42,26.37,26.11,26.03,25.82,true,true,true,true,true
+2026,town/colchester,Colchester,,0.0000,0,482.15,485.81,486.83,486.01,490.55,true,true,true,true,true,290.33,292.53,293.15,292.65,295.39,true,true,true,true,true
+2026,town/coventry,Coventry,,0.1200,0.12,40.52,40.56,40.19,39.97,39.75,true,true,true,true,true,39.37,39.41,39.05,38.83,38.62,true,true,true,true,true
+2026,town/craftsbury,Craftsbury,,0.1500,0.15,34.15,34.15,33.90,33.77,33.56,true,true,true,true,true,33.67,33.67,33.42,33.29,33.09,true,true,true,true,true
+2026,town/danville,Danville,,0.1200,0.12,38.44,38.85,39.07,39.05,38.87,true,true,true,true,true,38.18,38.59,38.80,38.79,38.61,true,true,true,true,true
+2026,town/derby,Derby,,0.0700,0.07,93.36,93.36,92.62,92.32,92.01,true,true,true,true,true,79.74,79.74,79.11,78.85,78.59,true,true,true,true,true
+2026,town/fairfax,Fairfax,,0.0000,0,127.08,129.34,131.38,133.87,135.18,true,true,true,true,true,125.25,127.49,129.50,131.95,133.24,true,true,true,true,true
+2026,town/fletcher,Fletcher,,0.1500,0.15,35.31,35.67,35.75,35.99,36.17,true,true,true,true,false,35.07,35.44,35.51,35.75,35.93,true,true,true,true,true
+2026,town/georgia,Georgia,,0.0000,0,123.44,124.02,124.63,124.79,124.56,true,true,true,true,true,107.32,107.83,108.36,108.49,108.29,true,true,true,true,true
+2026,town/halifax,Halifax,,0.1500,0.15,19.56,19.61,19.46,19.39,19.13,true,true,true,true,true,19.52,19.57,19.42,19.34,19.09,true,true,true,true,true
+2026,town/hartford,Hartford,,0.0000,0,237.06,239.61,238.59,237.99,236.24,true,true,true,true,true,232.52,235.02,234.02,233.43,231.71,true,true,true,true,true
+2026,town/hartland,Hartland,,0.0700,0.07,76.25,77.07,76.72,76.76,76.08,true,true,true,true,true,75.73,76.54,76.19,76.23,75.55,true,true,true,true,true
+2026,town/holland,Holland,,0.1499,0.15,16.79,16.82,16.69,16.64,16.53,true,true,true,true,true,16.47,16.50,16.37,16.32,16.22,true,true,true,true,true
+2026,town/ira,Ira,,0.1499,0.15,16.62,16.75,16.62,16.66,16.57,true,true,true,true,true,16.61,16.75,16.61,16.66,16.57,true,true,true,true,true
+2026,town/jay,Jay,,0.1500,0.15,16.19,16.13,15.95,15.80,15.89,true,true,true,true,true,16.16,16.11,15.93,15.78,15.87,true,true,true,true,true
+2026,town/lincoln,Lincoln,,0.1500,0.15,29.12,29.16,29.47,29.88,30.23,true,true,true,true,true,29.00,29.04,29.34,29.76,30.11,true,true,true,true,true
+2026,town/lowell,Lowell,,0.1500,0.15,15.69,15.73,15.71,15.69,15.57,true,true,true,true,true,15.67,15.71,15.69,15.67,15.55,true,true,true,true,true
+2026,town/marlboro,Marlboro,,0.1200,0.12,42.80,43.02,43.37,43.82,43.92,true,true,true,true,true,42.40,42.62,42.97,43.41,43.51,true,true,true,true,true
+2026,town/milton,Milton,,0.0000,0,208.21,208.19,208.19,208.85,209.40,true,true,true,true,true,176.18,176.16,176.16,176.72,177.18,true,true,true,true,true
+2026,town/morgan,Morgan,,0.1500,0.15,20.45,20.38,20.12,19.93,19.80,true,true,true,true,true,18.70,18.64,18.40,18.23,18.11,true,true,true,true,true
+2026,town/newport-city,Newport City,,0.0000,0,759.15,757.95,750.95,744.98,739.69,true,true,true,true,true,583.30,582.38,577.00,572.41,568.34,true,true,true,true,true
+2026,town/newport-town,Newport Town,,0.1200,0.12,38.10,43.18,49.20,54.33,58.30,true,true,true,true,false,36.35,41.20,46.94,51.84,55.63,true,true,true,true,false
+2026,town/north-bennington,Bennington,town/north-bennington->part of Bennington,0.0000,0,364.87,365.46,364.56,362.27,360.46,true,true,true,true,true,362.69,363.28,362.38,360.11,358.31,true,true,true,true,true
+2026,town/norwich,Norwich,,0.0700,0.07,81.22,82.15,81.92,81.81,81.52,true,true,true,true,true,80.76,81.67,81.45,81.34,81.05,true,true,true,true,true
+2026,town/peacham,Peacham,,0.1500,0.15,15.27,15.42,15.42,15.40,15.34,true,true,true,true,true,14.94,15.09,15.09,15.07,15.01,true,true,true,true,true
+2026,town/pittsfield,Pittsfield,,0.1500,0.15,24.56,24.71,24.56,24.66,24.51,true,true,true,true,true,24.48,24.63,24.48,24.58,24.43,true,true,true,true,true
+2026,town/readsboro,Readsboro,,0.1499,0.15,19.51,19.57,19.54,19.40,19.26,true,true,true,true,true,19.43,19.49,19.46,19.32,19.18,true,true,true,true,true
+2026,town/rockingham,Rockingham,,0.0000,0,116.78,117.12,116.11,115.86,114.58,true,true,true,true,true,114.63,114.96,113.97,113.73,112.47,true,true,true,true,true
+2026,town/rutland-city,Rutland City,,0.0000,0,2089.37,2094.14,2078.52,2072.69,2060.78,true,true,true,true,true,2057.50,2062.20,2046.81,2041.07,2029.34,true,true,true,true,true
+2026,town/rutland-town,Rutland Town,,0.0000,0,205.72,206.98,205.93,206.66,205.61,true,true,true,true,true,203.83,205.08,204.04,204.77,203.73,true,true,true,true,true
+2026,town/st-johnsbury,Saint Johnsbury,,0.0000,0,201.23,202.28,202.61,202.99,202.61,true,true,true,true,true,199.30,200.34,200.66,201.04,200.66,true,true,true,true,true
+2026,town/sandgate,Sandgate,,0.1500,0.15,9.04,9.09,9.09,9.07,9.04,true,true,true,true,true,9.03,9.08,9.08,9.05,9.03,true,true,true,true,true
+2026,town/searsburg,Searsburg,,0.1500,0.15,5.87,5.97,5.92,5.92,5.87,true,true,true,true,true,5.84,5.93,5.89,5.89,5.84,true,true,true,true,true
+2026,town/sharon,Sharon,,0.1200,0.12,39.29,39.72,39.49,39.51,39.19,true,true,true,true,true,38.80,39.22,39.00,39.02,38.70,true,true,true,true,true
+2026,town/south-burlington,South Burlington,,0.0000,0,1230.03,1234.54,1255.59,1280.05,1321.18,true,true,true,true,true,655.53,657.93,669.15,682.19,704.11,true,true,true,true,true
+2026,town/south-hero,South Hero,,0.1200,0.12,111.90,114.51,115.45,115.45,115.79,false,false,false,false,false,35.93,36.77,37.07,37.07,37.18,false,true,true,true,true
+2026,town/springfield,Springfield,,0.0000,0,184.22,185.93,184.79,184.10,183.45,true,true,true,true,true,182.65,184.34,183.21,182.53,181.88,true,true,true,true,true
+2026,town/stamford,Stamford,,0.1500,0.15,21.83,21.99,21.96,21.86,21.76,true,true,true,true,true,21.77,21.92,21.90,21.79,21.69,true,true,true,true,true
+2026,town/stannard,Stannard,,0.1503,0.15,16.37,16.77,17.01,16.93,17.01,true,true,true,true,true,16.26,16.65,16.89,16.81,16.89,true,true,true,true,true
+2026,town/stowe,Stowe,,0.0700,0.07,72.15,73.13,73.20,73.04,73.04,true,true,true,true,true,71.99,72.97,73.03,72.87,72.87,true,true,true,true,true
+2026,town/strafford,Strafford,,0.1500,0.15,24.82,25.04,25.13,25.04,25.02,true,true,true,true,true,24.71,24.94,25.03,24.94,24.92,true,true,true,true,true
+2026,town/stratton,Stratton,,0.1500,0.15,9.62,9.71,9.67,9.69,9.65,true,true,true,true,true,9.47,9.56,9.52,9.54,9.49,true,true,true,true,true
+2026,town/thetford,Thetford,,0.0700,0.07,63.67,64.38,65.03,65.09,65.39,true,true,true,true,true,62.52,63.22,63.85,63.91,64.21,true,true,true,true,true
+2026,town/troy,Troy,,0.1200,0.12,47.72,47.80,47.58,47.53,47.55,true,true,true,true,true,47.30,47.39,47.17,47.11,47.14,true,true,true,true,true
+2026,town/vernon,Vernon,,0.0000,0,112.14,113.07,112.50,112.91,111.73,true,true,true,true,true,108.94,109.84,109.29,109.69,108.54,true,true,true,true,true
+2026,town/weathersfield,Weathersfield,,0.0700,0.07,65.23,65.96,65.76,65.62,65.14,true,true,true,true,true,64.40,65.12,64.92,64.78,64.31,true,true,true,true,true
+2026,town/westfield,Westfield,,0.1500,0.15,13.23,13.20,13.10,13.03,13.03,true,true,true,true,true,13.19,13.17,13.07,12.99,12.99,true,true,true,true,true
+2026,town/westminster,Westminster,,0.0700,0.07,66.70,67.19,66.83,66.81,66.19,true,true,true,true,true,66.32,66.80,66.45,66.43,65.81,true,true,true,true,true
+2026,town/windham,Windham,,0.1500,0.15,17.32,17.48,17.44,17.40,17.51,true,true,true,true,true,17.27,17.42,17.38,17.34,17.46,true,true,true,true,true
+2026,town/winhall,Winhall,,0.1500,0.15,26.88,26.95,26.81,26.61,26.42,true,true,true,true,true,26.59,26.66,26.52,26.32,26.14,true,true,true,true,true
+2026,town/winooski,Winooski,,0.0000,0,5828.14,6061.32,6059.87,5999.76,6061.32,true,true,true,true,true,5467.81,5686.58,5685.22,5628.83,5686.58,true,true,true,true,true
+2026,town/wolcott,Wolcott,,0.1200,0.12,42.90,43.24,43.13,43.21,42.83,true,true,true,true,true,42.51,42.84,42.74,42.82,42.44,true,true,true,true,true
+2026,town/buels-gore,Buels gore,,0.1500,0.15,6.20,6.20,6.20,6.00,6.00,true,true,true,true,true,6.20,6.20,6.20,6.00,6.00,true,true,true,true,true
+2026,town/ferdinand,Ferdinand,,0.1500,0.15,0.36,0.36,0.36,0.36,0.36,true,true,true,true,true,0.36,0.36,0.36,0.36,0.36,true,true,true,true,true
+2026,town/somerset,Somerset,,0.1500,0.15,0.16,0.16,0.16,0.16,0.16,true,true,true,true,true,0.14,0.14,0.14,0.14,0.14,true,true,true,true,true
+2026,ud/mount-anthony-union-high-14,Bennington + Pownal + Shaftsbury + Woodford,town/bennington-id->part of Bennington; town/north-bennington->part of Bennington,0.0000,0,125.76,126.13,125.83,125.24,124.65,true,true,true,true,true,125.22,125.59,125.29,124.70,124.11,true,true,true,true,true
+2026,ud/blue-mountain-21,Groton + Ryegate + Newbury,town/wells-river->part of Newbury,0.1500,0.15,28.73,29.08,29.30,29.30,29.23,true,true,true,true,true,28.36,28.70,28.92,28.92,28.85,true,true,true,true,true
+2026,ud/north-country-union-junior-high,Derby + Holland + Jay + Morgan + Newport City + Westfield,,0.1200,0.12,57.49,57.44,56.93,56.60,56.34,false,false,false,false,false,53.71,53.65,53.18,52.87,52.63,true,true,true,true,true
+2026,ud/north-country-union-high,Brighton + Charleston + Derby + Holland + Jay + Lowell + Morgan + Newport City + Newport Town + Troy + Westfield,,0.1200,0.12,42.04,42.62,43.03,43.36,43.64,true,true,true,true,true,40.21,40.76,41.15,41.47,41.73,true,true,true,true,true
+2026,ud/lake-region-union-high-24,Albany + Barton + Brownington + Glover + Irasburg + Westmore,town/barton-id->part of Barton; town/orleans-id->part of Barton,0.1500,0.15,34.22,34.17,33.83,33.64,33.40,true,true,true,true,true,33.21,33.16,32.84,32.65,32.42,true,true,true,true,true
+2026,ud/hazen-union-high-26,Greensboro + Hardwick + Woodbury,,0.1200,0.12,40.81,41.24,41.29,41.34,41.13,true,true,true,true,true,39.52,39.93,39.98,40.03,39.82,true,true,true,true,true
+2026,ud/bellows-falls-union-high-27,Athens + Grafton + Rockingham + Westminster,,0.0700,0.07,64.08,64.40,63.92,63.87,63.19,true,true,true,true,true,63.53,63.84,63.37,63.31,62.64,true,true,true,true,true
+2026,ud/twinfield-33,Marshfield + Plainfield,,0.1200,0.12,43.85,43.96,44.00,43.99,43.63,true,true,true,true,true,43.51,43.61,43.66,43.64,43.29,true,true,true,true,true
+2026,ud/waits-river-union-high-district-36,Corinth + Topsham,,0.1500,0.15,27.37,27.70,27.95,28.04,28.06,true,true,true,true,true,27.31,27.64,27.89,27.98,28.00,true,true,true,true,true
+2026,ud/barstow-49,Chittenden + Mendon,,0.1500,0.15,21.66,21.79,21.74,21.73,21.71,true,true,true,true,true,21.42,21.54,21.49,21.48,21.46,true,true,true,true,true
+2026,ud/essex-westford-educational-community-unified-union-sd-51,Essex Junction + Essex + Westford,,0.0000,0,310.31,313.94,315.95,314.26,313.41,true,true,true,true,true,307.48,311.07,313.06,311.38,310.54,true,true,true,true,true
+2026,ud/mill-river-52,Clarendon + Shrewsbury + Tinmouth + Wallingford,,0.1200,0.12,40.47,40.69,40.51,40.56,40.45,true,true,true,true,true,40.20,40.41,40.24,40.28,40.18,true,true,true,true,true
+2026,ud/otter-valley-53,Brandon + Goshen + Leicester + Pittsford + Sudbury + Whiting,,0.0700,0.07,57.15,57.42,57.26,57.40,57.48,true,true,true,true,true,56.29,56.56,56.41,56.54,56.62,true,true,true,true,true
+2026,ud/addison-northwest-54,Addison + Ferrisburgh + Panton + Vergennes + Waltham,,0.1200,0.12,65.85,65.98,66.21,66.49,66.65,false,false,false,false,false,53.11,53.21,53.39,53.62,53.75,true,true,true,true,true
+2026,ud/addison-central-55,Bridport + Cornwall + Middlebury + Ripton + Salisbury + Shoreham + Weybridge,,0.0700,0.07,62.39,62.45,62.73,63.16,63.47,true,true,true,true,true,60.49,60.54,60.82,61.23,61.53,true,true,true,true,true
+2026,ud/champlain-valley-56,Charlotte + Hinesburg + Saint George + Shelburne + Williston,,0.0000,0,196.88,197.91,198.60,198.58,199.23,true,true,true,true,true,162.84,163.69,164.25,164.24,164.78,true,true,true,true,true
+2026,ud/maple-run-57,Fairfield + Saint Albans City + Saint Albans Town,,0.0000,0,149.17,150.52,150.92,150.88,152.01,true,true,true,true,true,121.00,122.09,122.41,122.38,123.30,true,true,true,true,true
+2026,ud/lamoille-north-modified-a-058,Belvidere + Eden + Hyde Park + Johnson + Waterville,,0.1200,0.12,45.04,45.23,44.81,44.31,43.78,true,true,true,true,true,44.41,44.60,44.18,43.68,43.16,true,true,true,true,true
+2026,ud/lamoille-north-modified-b-058,Belvidere + Cambridge + Eden + Hyde Park + Johnson + Waterville,,0.1200,0.12,48.84,49.03,48.50,47.94,47.35,true,true,true,true,true,48.22,48.41,47.89,47.33,46.75,true,true,true,true,true
+2026,ud/orange-southwest-59,Braintree + Brookfield + Randolph,,0.0700,0.07,56.75,57.33,57.77,57.71,58.28,true,true,true,true,true,56.48,57.06,57.50,57.43,58.00,true,true,true,true,true
+2026,ud/harwood-60,Duxbury + Fayston + Moretown + Waitsfield + Warren + Waterbury,,0.0700,0.07,58.64,59.15,59.54,59.85,59.58,true,true,true,true,true,58.06,58.56,58.95,59.26,58.98,true,true,true,true,true
+2026,ud/mt-abraham-61,Bristol + Monkton + New Haven + Starksboro,,0.0700,0.07,57.13,57.25,57.75,58.24,58.49,true,true,true,true,true,56.58,56.71,57.19,57.68,57.93,true,true,true,true,true
+2026,ud/slate-valley-62,Benson + Castleton + Fair Haven + Hubbardton + Orwell + West Haven,,0.1200,0.12,51.09,51.24,51.10,51.11,51.07,true,true,true,true,true,48.65,48.78,48.66,48.67,48.62,true,true,true,true,true
+2026,ud/taconic-and-green-regional-63,Danby + Dorset + Landgrove + Londonderry + Manchester + Mount Tabor + Peru + Sunderland + Weston,,0.1200,0.12,36.79,37.00,36.93,36.88,36.78,true,true,true,true,true,36.61,36.82,36.75,36.69,36.59,true,true,true,true,true
+2026,ud/kingdom-east-64,Burke + Concord + Lunenburg + Lyndon + Newark + Sheffield + Sutton + Wheelock,,0.1200,0.12,39.35,39.71,39.89,39.99,39.99,true,true,true,true,true,38.79,39.15,39.32,39.43,39.43,true,true,true,true,true
+2026,ud/northeast-kingdom-choice,Bloomfield + Brunswick + East Haven + Granby + Guildhall + Kirby + Lemington + Maidstone + Norton + Victory,,0.1501,0.15,5.81,5.83,5.81,5.83,5.85,true,true,true,true,true,5.75,5.78,5.76,5.77,5.80,true,true,true,true,true
+2026,ud/champlain-islands-66,Grand Isle + Isle La Motte + North Hero,,0.1200,0.12,92.84,94.67,95.86,95.81,96.23,false,false,false,false,false,35.25,35.95,36.40,36.38,36.54,false,false,true,true,true
+2026,ud/echo-valley-community-67,Orange + Washington,,0.1500,0.15,26.86,27.23,27.48,27.53,27.54,true,true,true,true,true,26.74,27.11,27.36,27.41,27.42,true,true,true,true,true
+2026,ud/paine-mountain-68,Northfield + Williamstown,,0.0000,0,111.26,111.73,112.31,112.51,112.26,true,true,true,true,true,110.83,111.30,111.88,112.08,111.83,true,true,true,true,true
+2026,ud/wells-spring-69,Middletown Springs + Wells,,0.1200,0.12,44.38,44.67,44.47,44.56,44.38,true,true,true,true,true,43.53,43.81,43.61,43.70,43.53,true,true,true,true,true
+2026,ud/quarry-valley-70,Poultney + Proctor + West Rutland,,0.0000,0,102.34,102.75,102.09,101.90,102.04,true,true,true,true,true,100.45,100.85,100.20,100.01,100.16,true,true,true,true,true
+2026,ud/montpelier-roxbury-71,Montpelier + Roxbury,,0.0000,0,169.02,169.10,168.50,167.86,165.95,true,true,true,true,true,168.23,168.31,167.71,167.08,165.17,true,true,true,true,true
+2026,ud/west-river-valley-union-education-district-a-72,Brookline + Jamaica + Newfane + Townshend,,0.1500,0.15,31.10,31.38,31.24,31.28,31.00,true,true,true,true,true,30.80,31.09,30.94,30.98,30.71,true,true,true,true,true
+2026,ud/west-river-valley-union-education-district-b-72,Brookline + Jamaica + Newfane + Townshend + Windham,,0.1500,0.15,28.98,29.25,29.12,29.15,28.93,true,true,true,true,true,28.74,29.00,28.87,28.90,28.68,true,true,true,true,true
+2026,ud/river-valleys-73,Dover + Wardsboro,,0.1200,0.12,41.07,41.54,41.48,41.68,41.48,true,true,true,true,true,40.99,41.47,41.41,41.61,41.41,true,true,true,true,true
+2026,ud/twin-valley-75,Whitingham + Wilmington,,0.1200,0.12,46.48,46.90,46.86,46.99,47.18,true,true,true,true,true,44.01,44.40,44.36,44.49,44.67,true,true,true,true,true
+2026,ud/mountain-views,Barnard + Bridgewater + Plymouth + Pomfret + Reading + Killington + Woodstock,,0.1500,0.15,26.86,27.18,27.10,27.18,27.06,true,true,true,true,true,26.72,27.03,26.95,27.03,26.91,true,true,true,true,true
+2026,ud/green-mountain-77,Andover + Baltimore + Cavendish + Chester,,0.1200,0.12,40.26,40.71,40.59,40.59,40.38,true,true,true,true,true,40.09,40.54,40.41,40.42,40.21,true,true,true,true,true
+2026,ud/caledonia-cooperative-78,Barnet + Walden + Waterford,,0.1500,0.15,32.65,32.92,32.99,32.94,32.86,true,true,true,true,true,31.83,32.09,32.17,32.12,32.04,true,true,true,true,true
+2026,ud/white-river-79,Bethel + Royalton,,0.1200,0.12,54.62,55.15,54.83,54.77,54.30,true,false,true,true,true,54.09,54.62,54.30,54.24,53.78,true,true,true,true,true
+2026,ud/granville-hancock,Granville + Hancock,,0.1501,0.15,7.33,7.32,7.33,7.41,7.41,true,true,true,true,true,7.31,7.30,7.31,7.39,7.39,true,true,true,true,true
+2026,ud/rochester-stockbridge-81,Rochester + Stockbridge,,0.1500,0.15,17.66,17.88,17.82,17.78,17.68,true,true,true,true,true,17.56,17.78,17.72,17.68,17.59,true,true,true,true,true
+2026,ud/first-branch-82,Chelsea + Tunbridge,,0.1500,0.15,30.42,30.78,31.03,31.13,31.15,true,true,true,true,true,30.35,30.71,30.96,31.05,31.08,true,true,true,true,true
+2026,ud/ludlow-mt-holly-83,Ludlow + Mount Holly,,0.1200,0.12,42.46,42.83,42.64,42.66,42.37,true,true,true,true,true,41.97,42.33,42.14,42.17,41.88,true,true,true,true,true
+2026,ud/mettawee-84,Pawlet + Rupert,,0.1500,0.15,24.15,24.20,24.07,23.98,23.85,true,true,true,true,true,24.08,24.14,24.00,23.91,23.78,true,true,true,true,true
+2026,ud/northern-mountain-valley-85,Bakersfield + Berkshire + Montgomery + Sheldon,,0.1500,0.15,34.59,34.83,35.07,35.20,35.24,true,true,true,true,true,34.38,34.62,34.86,34.98,35.02,true,true,true,true,true
+2026,ud/mount-ascutney-86,West Windsor + Windsor,,0.0000,0,110.95,111.99,111.63,111.45,110.70,true,true,true,true,true,110.03,111.06,110.70,110.52,109.78,true,true,true,true,true
+2026,ud/southwest-vermont-union-elementary-87,Bennington + Pownal + Shaftsbury + Woodford,town/bennington-id->part of Bennington,0.0000,0,125.76,126.13,125.83,125.24,124.65,true,true,true,true,true,125.22,125.59,125.29,124.70,124.11,true,true,true,true,true
+2026,ud/enosburgh-richford-88,Enosburgh + Richford,,0.0700,0.07,56.67,56.71,56.75,56.68,56.47,true,true,true,true,true,56.19,56.24,56.28,56.20,56.00,true,true,true,true,true
+2026,ud/missisquoi-valley-89,Franklin + Highgate + Swanton,,0.0700,0.07,84.17,84.72,85.39,85.72,85.76,true,true,true,true,true,71.35,71.81,72.38,72.65,72.69,true,true,true,true,true
+2026,ud/elmore-morristown-90,Elmore + Morristown,,0.0700,0.07,70.46,71.55,73.30,75.67,77.70,true,true,true,true,true,69.63,70.71,72.44,74.78,76.78,true,true,true,true,true
+2026,ud/oxbow-91,Bradford + Newbury,town/bradford-id->part of Bradford,0.1200,0.12,54.24,54.94,55.47,55.50,55.74,true,true,false,false,false,53.81,54.50,55.03,55.06,55.30,true,true,false,false,false
+2026,ud/washington-central-92,Berlin + Calais + East Montpelier + Middlesex + Worcester,,0.1200,0.12,53.64,53.99,54.13,54.32,53.99,true,true,true,true,true,53.05,53.40,53.54,53.73,53.40,true,true,true,true,true
+2026,ud/lake-region-union-elementary-middle,Albany + Barton + Brownington + Glover + Irasburg + Westmore,town/barton-id->part of Barton; town/orleans-id->part of Barton,0.1500,0.15,34.22,34.17,33.83,33.64,33.40,true,true,true,true,true,33.21,33.16,32.84,32.65,32.42,true,true,true,true,true
+2026,ud/mountain-view-union-elementary-94,Greensboro + Hardwick + Stannard + Woodbury,,0.1200,0.12,38.37,38.80,38.86,38.90,38.72,true,true,true,true,true,37.24,37.66,37.72,37.76,37.58,true,true,true,true,true
+2026,ud/athens-grafton,Athens + Grafton,,0.1499,0.15,19.93,20.08,19.93,19.98,19.74,true,true,true,true,true,19.86,20.01,19.86,19.92,19.67,true,true,true,true,true
+2026,ud/windham-southeast-96,Brattleboro + Dummerston + Guilford + Putney,,0.0000,0,145.54,146.31,145.41,145.24,143.79,true,true,true,true,true,144.39,145.15,144.26,144.10,142.66,true,true,true,true,true
+2026,ud/barre-97,Barre City + Barre Town,,0.0000,0,474.59,476.55,476.50,476.24,472.30,true,true,true,true,true,472.07,474.03,473.97,473.71,469.80,true,true,true,true,true
+2026,ud/rivendell-interstate,Fairlee + Vershire + West Fairlee,,0.1500,0.15,28.94,29.29,29.60,29.80,29.86,true,true,true,true,true,28.45,28.80,29.10,29.30,29.36,true,true,true,true,true
+2026,ud/mount-mansfield-401,Bolton + Huntington + Jericho + Richmond + Underhill,,0.0700,0.07,78.49,78.52,78.62,78.38,78.46,true,true,true,true,true,78.05,78.08,78.18,77.94,78.02,true,true,true,true,true
+2027,town/alburgh,Alburgh,,0.1200,0.12,72.19,73.74,74.46,74.57,74.50,false,false,false,false,false,44.26,45.21,45.65,45.72,45.67,true,true,true,true,true
+2027,town/arlington,Arlington,,0.0700,0.07,58.49,58.68,58.49,58.06,57.92,true,true,true,true,true,58.22,58.41,58.22,57.80,57.66,true,true,true,true,true
+2027,town/brighton,Brighton,,0.1500,0.15,21.87,22.64,23.44,23.45,23.74,true,true,true,true,true,21.27,22.03,22.80,22.82,23.09,true,true,true,true,true
+2027,town/burlington,Burlington,,0.0000,0,4342.93,4342.93,4344.87,4335.26,4312.55,true,true,true,true,true,2914.42,2914.42,2915.72,2909.28,2894.04,true,true,true,true,true
+2027,town/cabot,Cabot,,0.1200,0.12,38.61,38.99,39.15,39.50,39.53,true,true,true,true,true,37.33,37.69,37.85,38.19,38.21,true,true,true,true,true
+2027,town/cambridge,Cambridge,,0.0700,0.07,60.74,60.91,60.07,59.31,58.55,true,true,true,true,true,60.24,60.42,59.58,58.82,58.07,true,true,true,true,true
+2027,town/canaan,Canaan,,0.1500,0.15,27.19,27.25,27.07,27.01,27.13,true,true,true,true,true,26.88,26.94,26.76,26.70,26.82,true,true,true,true,true
+2027,town/charleston,Charleston,,0.1500,0.15,27.44,27.38,27.11,27.03,26.82,true,true,true,true,true,26.42,26.37,26.11,26.03,25.82,true,true,true,true,true
+2027,town/colchester,Colchester,,0.0000,0,482.15,485.81,486.83,486.01,490.55,true,true,true,true,true,290.33,292.53,293.15,292.65,295.39,true,true,true,true,true
+2027,town/coventry,Coventry,,0.1200,0.12,40.52,40.56,40.19,39.97,39.75,true,true,true,true,true,39.37,39.41,39.05,38.83,38.62,true,true,true,true,true
+2027,town/craftsbury,Craftsbury,,0.1500,0.15,34.15,34.15,33.90,33.77,33.56,true,true,true,true,true,33.67,33.67,33.42,33.29,33.09,true,true,true,true,true
+2027,town/danville,Danville,,0.1200,0.12,38.44,38.85,39.07,39.05,38.87,true,true,true,true,true,38.18,38.59,38.80,38.79,38.61,true,true,true,true,true
+2027,town/derby,Derby,,0.0700,0.07,93.36,93.36,92.62,92.32,92.01,true,true,true,true,true,79.74,79.74,79.11,78.85,78.59,true,true,true,true,true
+2027,town/fairfax,Fairfax,,0.0000,0,127.08,129.34,131.38,133.87,135.18,true,true,true,true,true,125.25,127.49,129.50,131.95,133.24,true,true,true,true,true
+2027,town/fletcher,Fletcher,,0.1500,0.15,35.31,35.67,35.75,35.99,36.17,true,true,true,true,false,35.07,35.44,35.51,35.75,35.93,true,true,true,true,true
+2027,town/georgia,Georgia,,0.0000,0,123.44,124.02,124.63,124.79,124.56,true,true,true,true,true,107.32,107.83,108.36,108.49,108.29,true,true,true,true,true
+2027,town/halifax,Halifax,,0.1500,0.15,19.56,19.61,19.46,19.39,19.13,true,true,true,true,true,19.52,19.57,19.42,19.34,19.09,true,true,true,true,true
+2027,town/hartford,Hartford,,0.0000,0,237.06,239.61,238.59,237.99,236.24,true,true,true,true,true,232.52,235.02,234.02,233.43,231.71,true,true,true,true,true
+2027,town/hartland,Hartland,,0.0700,0.07,76.25,77.07,76.72,76.76,76.08,true,true,true,true,true,75.73,76.54,76.19,76.23,75.55,true,true,true,true,true
+2027,town/holland,Holland,,0.1500,0.15,16.79,16.82,16.69,16.64,16.53,true,true,true,true,true,16.47,16.50,16.37,16.32,16.22,true,true,true,true,true
+2027,town/ira,Ira,,0.1499,0.15,16.62,16.75,16.62,16.66,16.57,true,true,true,true,true,16.61,16.75,16.61,16.66,16.57,true,true,true,true,true
+2027,town/jay,Jay,,0.1501,0.15,16.19,16.13,15.95,15.80,15.89,true,true,true,true,true,16.16,16.11,15.93,15.78,15.87,true,true,true,true,true
+2027,town/lincoln,Lincoln,,0.1500,0.15,29.12,29.16,29.47,29.88,30.23,true,true,true,true,true,29.00,29.04,29.34,29.76,30.11,true,true,true,true,true
+2027,town/lowell,Lowell,,0.1500,0.15,15.69,15.73,15.71,15.69,15.57,true,true,true,true,true,15.67,15.71,15.69,15.67,15.55,true,true,true,true,true
+2027,town/marlboro,Marlboro,,0.1200,0.12,42.80,43.02,43.37,43.82,43.92,true,true,true,true,true,42.40,42.62,42.97,43.41,43.51,true,true,true,true,true
+2027,town/milton,Milton,,0.0000,0,208.21,208.19,208.19,208.85,209.40,true,true,true,true,true,176.18,176.16,176.16,176.72,177.18,true,true,true,true,true
+2027,town/morgan,Morgan,,0.1501,0.15,20.45,20.38,20.12,19.93,19.80,true,true,true,true,true,18.70,18.64,18.40,18.23,18.11,true,true,true,true,true
+2027,town/newport-city,Newport City,,0.0000,0,759.15,757.95,750.95,744.98,739.69,true,true,true,true,true,583.30,582.38,577.00,572.41,568.34,true,true,true,true,true
+2027,town/newport-town,Newport Town,,0.0700,0.07,38.10,43.18,49.20,54.33,58.30,false,false,false,false,true,36.35,41.20,46.94,51.84,55.63,false,false,false,false,true
+2027,town/north-bennington,Bennington,town/north-bennington->part of Bennington,0.0000,0,364.87,365.46,364.56,362.27,360.46,true,true,true,true,true,362.69,363.28,362.38,360.11,358.31,true,true,true,true,true
+2027,town/norwich,Norwich,,0.0700,0.07,81.22,82.15,81.92,81.81,81.52,true,true,true,true,true,80.76,81.67,81.45,81.34,81.05,true,true,true,true,true
+2027,town/peacham,Peacham,,0.1500,0.15,15.27,15.42,15.42,15.40,15.34,true,true,true,true,true,14.94,15.09,15.09,15.07,15.01,true,true,true,true,true
+2027,town/readsboro,Readsboro,,0.1499,0.15,19.51,19.57,19.54,19.40,19.26,true,true,true,true,true,19.43,19.49,19.46,19.32,19.18,true,true,true,true,true
+2027,town/rockingham,Rockingham,,0.0000,0,116.78,117.12,116.11,115.86,114.58,true,true,true,true,true,114.63,114.96,113.97,113.73,112.47,true,true,true,true,true
+2027,town/rutland-city,Rutland City,,0.0000,0,2089.37,2094.14,2078.52,2072.69,2060.78,true,true,true,true,true,2057.50,2062.20,2046.81,2041.07,2029.34,true,true,true,true,true
+2027,town/rutland-town,Rutland Town,,0.0000,0,205.72,206.98,205.93,206.66,205.61,true,true,true,true,true,203.83,205.08,204.04,204.77,203.73,true,true,true,true,true
+2027,town/st-johnsbury,Saint Johnsbury,,0.0000,0,201.23,202.28,202.61,202.99,202.61,true,true,true,true,true,199.30,200.34,200.66,201.04,200.66,true,true,true,true,true
+2027,town/sandgate,Sandgate,,0.1500,0.15,9.04,9.09,9.09,9.07,9.04,true,true,true,true,true,9.03,9.08,9.08,9.05,9.03,true,true,true,true,true
+2027,town/searsburg,Searsburg,,0.1500,0.15,5.87,5.97,5.92,5.92,5.87,true,true,true,true,true,5.84,5.93,5.89,5.89,5.84,true,true,true,true,true
+2027,town/sharon,Sharon,,0.1200,0.12,39.29,39.72,39.49,39.51,39.19,true,true,true,true,true,38.80,39.22,39.00,39.02,38.70,true,true,true,true,true
+2027,town/south-burlington,South Burlington,,0.0000,0,1230.03,1234.54,1255.59,1280.05,1321.18,true,true,true,true,true,655.53,657.93,669.15,682.19,704.11,true,true,true,true,true
+2027,town/south-hero,South Hero,,0.1200,0.12,111.90,114.51,115.45,115.45,115.79,false,false,false,false,false,35.93,36.77,37.07,37.07,37.18,false,true,true,true,true
+2027,town/springfield,Springfield,,0.0000,0,184.22,185.93,184.79,184.10,183.45,true,true,true,true,true,182.65,184.34,183.21,182.53,181.88,true,true,true,true,true
+2027,town/stamford,Stamford,,0.1500,0.15,21.83,21.99,21.96,21.86,21.76,true,true,true,true,true,21.77,21.92,21.90,21.79,21.69,true,true,true,true,true
+2027,town/stowe,Stowe,,0.0700,0.07,72.15,73.13,73.20,73.04,73.04,true,true,true,true,true,71.99,72.97,73.03,72.87,72.87,true,true,true,true,true
+2027,town/strafford,Strafford,,0.1500,0.15,24.82,25.04,25.13,25.04,25.02,true,true,true,true,true,24.71,24.94,25.03,24.94,24.92,true,true,true,true,true
+2027,town/thetford,Thetford,,0.0700,0.07,63.67,64.38,65.03,65.09,65.39,true,true,true,true,true,62.52,63.22,63.85,63.91,64.21,true,true,true,true,true
+2027,town/troy,Troy,,0.1200,0.12,47.72,47.80,47.58,47.53,47.55,true,true,true,true,true,47.30,47.39,47.17,47.11,47.14,true,true,true,true,true
+2027,town/vernon,Vernon,,0.0000,0,112.14,113.07,112.50,112.91,111.73,true,true,true,true,true,108.94,109.84,109.29,109.69,108.54,true,true,true,true,true
+2027,town/weathersfield,Weathersfield,,0.0700,0.07,65.23,65.96,65.76,65.62,65.14,true,true,true,true,true,64.40,65.12,64.92,64.78,64.31,true,true,true,true,true
+2027,town/westfield,Westfield,,0.1500,0.15,13.23,13.20,13.10,13.03,13.03,true,true,true,true,true,13.19,13.17,13.07,12.99,12.99,true,true,true,true,true
+2027,town/westminster,Westminster,,0.0700,0.07,66.70,67.19,66.83,66.81,66.19,true,true,true,true,true,66.32,66.80,66.45,66.43,65.81,true,true,true,true,true
+2027,town/winhall,Winhall,,0.1500,0.15,26.88,26.95,26.81,26.61,26.42,true,true,true,true,true,26.59,26.66,26.52,26.32,26.14,true,true,true,true,true
+2027,town/winooski,Winooski,,0.0000,0,5828.14,6061.32,6059.87,5999.76,6061.32,true,true,true,true,true,5467.81,5686.58,5685.22,5628.83,5686.58,true,true,true,true,true
+2027,town/wolcott,Wolcott,,0.1200,0.12,42.90,43.24,43.13,43.21,42.83,true,true,true,true,true,42.51,42.84,42.74,42.82,42.44,true,true,true,true,true
+2027,ud/mount-anthony-union-high-14,Bennington + Pownal + Shaftsbury + Woodford,town/bennington-id->part of Bennington; town/north-bennington->part of Bennington,0.0000,0,125.76,126.13,125.83,125.24,124.65,true,true,true,true,true,125.22,125.59,125.29,124.70,124.11,true,true,true,true,true
+2027,ud/blue-mountain-21,Groton + Ryegate + Newbury,town/wells-river->part of Newbury,0.1500,0.15,28.73,29.08,29.30,29.30,29.23,true,true,true,true,true,28.36,28.70,28.92,28.92,28.85,true,true,true,true,true
+2027,ud/north-country-union-junior-high,Derby + Holland + Jay + Morgan + Newport City + Westfield,,0.1200,0.12,57.49,57.44,56.93,56.60,56.34,false,false,false,false,false,53.71,53.65,53.18,52.87,52.63,true,true,true,true,true
+2027,ud/north-country-union-high,Brighton + Charleston + Derby + Holland + Jay + Lowell + Morgan + Newport City + Newport Town + Troy + Westfield,,0.1200,0.12,42.04,42.62,43.03,43.36,43.64,true,true,true,true,true,40.21,40.76,41.15,41.47,41.73,true,true,true,true,true
+2027,ud/lake-region-union-high-24,Albany + Barton + Brownington + Glover + Irasburg + Westmore,town/barton-id->part of Barton; town/orleans-id->part of Barton,0.1500,0.15,34.22,34.17,33.83,33.64,33.40,true,true,true,true,true,33.21,33.16,32.84,32.65,32.42,true,true,true,true,true
+2027,ud/hazen-union-high-26,Greensboro + Hardwick + Woodbury,,0.1200,0.12,40.81,41.24,41.29,41.34,41.13,true,true,true,true,true,39.52,39.93,39.98,40.03,39.82,true,true,true,true,true
+2027,ud/bellows-falls-union-high-27,Athens + Grafton + Rockingham + Westminster,,0.0700,0.07,64.08,64.40,63.92,63.87,63.19,true,true,true,true,true,63.53,63.84,63.37,63.31,62.64,true,true,true,true,true
+2027,ud/twinfield-33,Marshfield + Plainfield,,0.1200,0.12,43.85,43.96,44.00,43.99,43.63,true,true,true,true,true,43.51,43.61,43.66,43.64,43.29,true,true,true,true,true
+2027,ud/waits-river-union-high-district-36,Corinth + Topsham,,0.1500,0.15,27.37,27.70,27.95,28.04,28.06,true,true,true,true,true,27.31,27.64,27.89,27.98,28.00,true,true,true,true,true
+2027,ud/barstow-49,Chittenden + Mendon,,0.1500,0.15,21.66,21.79,21.74,21.73,21.71,true,true,true,true,true,21.42,21.54,21.49,21.48,21.46,true,true,true,true,true
+2027,ud/essex-westford-educational-community-unified-union-sd-51,Essex Junction + Essex + Westford,,0.0000,0,310.31,313.94,315.95,314.26,313.41,true,true,true,true,true,307.48,311.07,313.06,311.38,310.54,true,true,true,true,true
+2027,ud/mill-river-52,Clarendon + Shrewsbury + Tinmouth + Wallingford,,0.1200,0.12,40.47,40.69,40.51,40.56,40.45,true,true,true,true,true,40.20,40.41,40.24,40.28,40.18,true,true,true,true,true
+2027,ud/otter-valley-53,Brandon + Goshen + Leicester + Pittsford + Sudbury + Whiting,,0.0700,0.07,57.15,57.42,57.26,57.40,57.48,true,true,true,true,true,56.29,56.56,56.41,56.54,56.62,true,true,true,true,true
+2027,ud/addison-northwest-54,Addison + Ferrisburgh + Panton + Vergennes + Waltham,,0.1200,0.12,65.85,65.98,66.21,66.49,66.65,false,false,false,false,false,53.11,53.21,53.39,53.62,53.75,true,true,true,true,true
+2027,ud/addison-central-55,Bridport + Cornwall + Middlebury + Ripton + Salisbury + Shoreham + Weybridge,,0.0700,0.07,62.39,62.45,62.73,63.16,63.47,true,true,true,true,true,60.49,60.54,60.82,61.23,61.53,true,true,true,true,true
+2027,ud/champlain-valley-56,Charlotte + Hinesburg + Saint George + Shelburne + Williston,,0.0000,0,196.88,197.91,198.60,198.58,199.23,true,true,true,true,true,162.84,163.69,164.25,164.24,164.78,true,true,true,true,true
+2027,ud/maple-run-57,Fairfield + Saint Albans City + Saint Albans Town,,0.0000,0,149.17,150.52,150.92,150.88,152.01,true,true,true,true,true,121.00,122.09,122.41,122.38,123.30,true,true,true,true,true
+2027,ud/lamoille-north-modified-a-058,Belvidere + Eden + Hyde Park + Johnson + Waterville,,0.1200,0.12,45.04,45.23,44.81,44.31,43.78,true,true,true,true,true,44.41,44.60,44.18,43.68,43.16,true,true,true,true,true
+2027,ud/lamoille-north-modified-b-058,Belvidere + Cambridge + Eden + Hyde Park + Johnson + Waterville,,0.1200,0.12,48.84,49.03,48.50,47.94,47.35,true,true,true,true,true,48.22,48.41,47.89,47.33,46.75,true,true,true,true,true
+2027,ud/orange-southwest-59,Braintree + Brookfield + Randolph,,0.0700,0.07,56.75,57.33,57.77,57.71,58.28,true,true,true,true,true,56.48,57.06,57.50,57.43,58.00,true,true,true,true,true
+2027,ud/harwood-60,Duxbury + Fayston + Moretown + Waitsfield + Warren + Waterbury,,0.0700,0.07,58.64,59.15,59.54,59.85,59.58,true,true,true,true,true,58.06,58.56,58.95,59.26,58.98,true,true,true,true,true
+2027,ud/mt-abraham-61,Bristol + Monkton + New Haven + Starksboro,,0.0700,0.07,57.13,57.25,57.75,58.24,58.49,true,true,true,true,true,56.58,56.71,57.19,57.68,57.93,true,true,true,true,true
+2027,ud/slate-valley-62,Benson + Castleton + Fair Haven + Hubbardton + Orwell + West Haven,,0.1200,0.12,51.09,51.24,51.10,51.11,51.07,true,true,true,true,true,48.65,48.78,48.66,48.67,48.62,true,true,true,true,true
+2027,ud/taconic-and-green-regional-63,Danby + Dorset + Landgrove + Londonderry + Manchester + Mount Tabor + Peru + Sunderland + Weston,,0.1200,0.12,36.79,37.00,36.93,36.88,36.78,true,true,true,true,true,36.61,36.82,36.75,36.69,36.59,true,true,true,true,true
+2027,ud/kingdom-east-64,Burke + Concord + Lunenburg + Lyndon + Newark + Sheffield + Sutton + Wheelock,,0.1200,0.12,39.35,39.71,39.89,39.99,39.99,true,true,true,true,true,38.79,39.15,39.32,39.43,39.43,true,true,true,true,true
+2027,ud/northeast-kingdom-choice,Bloomfield + Brunswick + East Haven + Granby + Guildhall + Kirby + Lemington + Maidstone + Norton + Victory,,0.1501,0.15,5.81,5.83,5.81,5.83,5.85,true,true,true,true,true,5.75,5.78,5.76,5.77,5.80,true,true,true,true,true
+2027,ud/champlain-islands-66,Grand Isle + Isle La Motte + North Hero,,0.1200,0.12,92.84,94.67,95.86,95.81,96.23,false,false,false,false,false,35.25,35.95,36.40,36.38,36.54,false,false,true,true,true
+2027,ud/echo-valley-community-67,Orange + Washington,,0.1500,0.15,26.86,27.23,27.48,27.53,27.54,true,true,true,true,true,26.74,27.11,27.36,27.41,27.42,true,true,true,true,true
+2027,ud/paine-mountain-68,Northfield + Williamstown,,0.0000,0,111.26,111.73,112.31,112.51,112.26,true,true,true,true,true,110.83,111.30,111.88,112.08,111.83,true,true,true,true,true
+2027,ud/wells-spring-69,Middletown Springs + Wells,,0.1200,0.12,44.38,44.67,44.47,44.56,44.38,true,true,true,true,true,43.53,43.81,43.61,43.70,43.53,true,true,true,true,true
+2027,ud/quarry-valley-70,Poultney + Proctor + West Rutland,,0.0000,0,102.34,102.75,102.09,101.90,102.04,true,true,true,true,true,100.45,100.85,100.20,100.01,100.16,true,true,true,true,true
+2027,ud/montpelier-roxbury-71,Montpelier + Roxbury,,0.0000,0,169.02,169.10,168.50,167.86,165.95,true,true,true,true,true,168.23,168.31,167.71,167.08,165.17,true,true,true,true,true
+2027,ud/west-river-valley-union-education-district-a-72,Brookline + Jamaica + Newfane + Townshend,,0.1500,0.15,31.10,31.38,31.24,31.28,31.00,true,true,true,true,true,30.80,31.09,30.94,30.98,30.71,true,true,true,true,true
+2027,ud/west-river-valley-union-education-district-b-72,Brookline + Jamaica + Newfane + Townshend + Windham,,0.1500,0.15,28.98,29.25,29.12,29.15,28.93,true,true,true,true,true,28.74,29.00,28.87,28.90,28.68,true,true,true,true,true
+2027,ud/river-valleys-73,Dover + Wardsboro,,0.1200,0.12,41.07,41.54,41.48,41.68,41.48,true,true,true,true,true,40.99,41.47,41.41,41.61,41.41,true,true,true,true,true
+2027,ud/twin-valley-75,Whitingham + Wilmington,,0.1200,0.12,46.48,46.90,46.86,46.99,47.18,true,true,true,true,true,44.01,44.40,44.36,44.49,44.67,true,true,true,true,true
+2027,ud/mountain-views,Barnard + Bridgewater + Plymouth + Pomfret + Reading + Killington + Woodstock,,0.1500,0.15,26.86,27.18,27.10,27.18,27.06,true,true,true,true,true,26.72,27.03,26.95,27.03,26.91,true,true,true,true,true
+2027,ud/green-mountain-77,Andover + Baltimore + Cavendish + Chester,,0.1200,0.12,40.26,40.71,40.59,40.59,40.38,true,true,true,true,true,40.09,40.54,40.41,40.42,40.21,true,true,true,true,true
+2027,ud/caledonia-cooperative-78,Barnet + Walden + Waterford,,0.1500,0.15,32.65,32.92,32.99,32.94,32.86,true,true,true,true,true,31.83,32.09,32.17,32.12,32.04,true,true,true,true,true
+2027,ud/white-river-79,Bethel + Royalton,,0.1200,0.12,54.62,55.15,54.83,54.77,54.30,true,false,true,true,true,54.09,54.62,54.30,54.24,53.78,true,true,true,true,true
+2027,ud/granville-hancock,Granville + Hancock,,0.1500,0.15,7.33,7.32,7.33,7.41,7.41,true,true,true,true,true,7.31,7.30,7.31,7.39,7.39,true,true,true,true,true
+2027,ud/rochester-stockbridge-81,Rochester + Stockbridge,,0.1500,0.15,17.66,17.88,17.82,17.78,17.68,true,true,true,true,true,17.56,17.78,17.72,17.68,17.59,true,true,true,true,true
+2027,ud/first-branch-82,Chelsea + Tunbridge,,0.1500,0.15,30.42,30.78,31.03,31.13,31.15,true,true,true,true,true,30.35,30.71,30.96,31.05,31.08,true,true,true,true,true
+2027,ud/ludlow-mt-holly-83,Ludlow + Mount Holly,,0.1200,0.12,42.46,42.83,42.64,42.66,42.37,true,true,true,true,true,41.97,42.33,42.14,42.17,41.88,true,true,true,true,true
+2027,ud/mettawee-84,Pawlet + Rupert,,0.1500,0.15,24.15,24.20,24.07,23.98,23.85,true,true,true,true,true,24.08,24.14,24.00,23.91,23.78,true,true,true,true,true
+2027,ud/northern-mountain-valley-85,Bakersfield + Berkshire + Montgomery + Sheldon,,0.1500,0.15,34.59,34.83,35.07,35.20,35.24,true,true,true,true,true,34.38,34.62,34.86,34.98,35.02,true,true,true,true,true
+2027,ud/mount-ascutney-86,West Windsor + Windsor,,0.0000,0,110.95,111.99,111.63,111.45,110.70,true,true,true,true,true,110.03,111.06,110.70,110.52,109.78,true,true,true,true,true
+2027,ud/southwest-vermont-union-elementary-87,Bennington + Pownal + Shaftsbury + Woodford,town/bennington-id->part of Bennington,0.0000,0,125.76,126.13,125.83,125.24,124.65,true,true,true,true,true,125.22,125.59,125.29,124.70,124.11,true,true,true,true,true
+2027,ud/enosburgh-richford-88,Enosburgh + Richford,,0.0700,0.07,56.67,56.71,56.75,56.68,56.47,true,true,true,true,true,56.19,56.24,56.28,56.20,56.00,true,true,true,true,true
+2027,ud/missisquoi-valley-89,Franklin + Highgate + Swanton,,0.0700,0.07,84.17,84.72,85.39,85.72,85.76,true,true,true,true,true,71.35,71.81,72.38,72.65,72.69,true,true,true,true,true
+2027,ud/elmore-morristown-90,Elmore + Morristown,,0.0700,0.07,70.46,71.55,73.30,75.67,77.70,true,true,true,true,true,69.63,70.71,72.44,74.78,76.78,true,true,true,true,true
+2027,ud/oxbow-91,Bradford + Newbury,town/bradford-id->part of Bradford,0.1200,0.12,54.24,54.94,55.47,55.50,55.74,true,true,false,false,false,53.81,54.50,55.03,55.06,55.30,true,true,false,false,false
+2027,ud/washington-central-92,Berlin + Calais + East Montpelier + Middlesex + Worcester,,0.1200,0.12,53.64,53.99,54.13,54.32,53.99,true,true,true,true,true,53.05,53.40,53.54,53.73,53.40,true,true,true,true,true
+2027,ud/lake-region-union-elementary-middle,Albany + Barton + Brownington + Glover + Irasburg + Westmore,town/barton-id->part of Barton; town/orleans-id->part of Barton,0.1500,0.15,34.22,34.17,33.83,33.64,33.40,true,true,true,true,true,33.21,33.16,32.84,32.65,32.42,true,true,true,true,true
+2027,ud/mountain-view-union-elementary-94,Greensboro + Hardwick + Stannard + Woodbury,,0.1200,0.12,38.37,38.80,38.86,38.90,38.72,true,true,true,true,true,37.24,37.66,37.72,37.76,37.58,true,true,true,true,true
+2027,ud/athens-grafton,Athens + Grafton,,0.1499,0.15,19.93,20.08,19.93,19.98,19.74,true,true,true,true,true,19.86,20.01,19.86,19.92,19.67,true,true,true,true,true
+2027,ud/windham-southeast-96,Brattleboro + Dummerston + Guilford + Putney,,0.0000,0,145.54,146.31,145.41,145.24,143.79,true,true,true,true,true,144.39,145.15,144.26,144.10,142.66,true,true,true,true,true
+2027,ud/barre-97,Barre City + Barre Town,,0.0000,0,474.59,476.55,476.50,476.24,472.30,true,true,true,true,true,472.07,474.03,473.97,473.71,469.80,true,true,true,true,true
+2027,ud/rivendell-interstate,Fairlee + Vershire + West Fairlee,,0.1500,0.15,28.94,29.29,29.60,29.80,29.86,true,true,true,true,true,28.45,28.80,29.10,29.30,29.36,true,true,true,true,true
+2027,ud/mount-mansfield-401,Bolton + Huntington + Jericho + Richmond + Underhill,,0.0700,0.07,78.49,78.52,78.62,78.38,78.46,true,true,true,true,true,78.05,78.08,78.18,77.94,78.02,true,true,true,true,true
