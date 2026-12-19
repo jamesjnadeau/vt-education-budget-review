@@ -549,6 +549,11 @@ describe('the combiner’s card options', () => {
     expect(model.foundationLabel).toBe('Rate if combined, under the new formula, an assumption');
     expect(line(model, 'compare').label).toBe('Change from the rate under today’s rules, an assumption');
     expect(line(model, 'payment').label).toBe('The State would pay the combined district at least');
+    // In 2031 to 2033 the floor could make the payment lower, so no "at least" (owner decision F3(a)).
+    for (const year of [2031, 2032, 2033] as const) {
+      const later = line(cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS), 'payment');
+      expect([later.label, later.direction], String(year)).toEqual(['The State would pay the combined district', null]);
+    }
     const texts = [
       model.todayLabel,
       model.foundationLabel,
