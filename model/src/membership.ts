@@ -74,6 +74,17 @@ export interface AdmYear {
   readonly english_learners?: number | null;
 }
 
+/**
+ * Long-term membership by grade band as a published figure: already averaged over the
+ * window (for example AOE's two-year average), not one year's count.
+ */
+export interface LongTermBands {
+  readonly prekindergarten: number;
+  readonly kindergarten_through_5: number;
+  readonly grades_6_through_8: number;
+  readonly grades_9_through_12: number;
+}
+
 export interface SmallSchool {
   readonly name: string;
   /** § 4010(b)(3)(B): average enrollment of the two most recently completed school years. */
