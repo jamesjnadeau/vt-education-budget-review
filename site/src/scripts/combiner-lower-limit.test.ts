@@ -24,7 +24,9 @@ import {
   districtRows,
   groupRows,
   meterLabel,
+  pooledText,
   readyCountText,
+  studentsLine,
   suRows,
   togglePick,
 } from './combiner-groups.ts';
@@ -930,5 +932,36 @@ describe('the real data and the count mode', () => {
     expect(leftOutLine(members, data, g3, true)).toBe(
       'These rates are for the 2 districts that can be combined, not all 13 in Group 3.',
     );
+  });
+});
+
+describe('Check says “at least” when a count is a lowest count', () => {
+  const LOWER = checkSummary(['ud/ready', 'ud/low40'], GDATA, 'lower_limits');
+  const PUBLISHED = checkSummary(['ud/ready', 'ud/ready-2'], GDATA, 'published');
+
+  it('the pooled text starts “Pooled: at least ” when a lowest count is in the pick', () => {
+    expect(pooledText(LOWER)).toBe('Pooled: at least 340 students');
+  });
+
+  it('the lower-limit district’s students text starts “at least ”, and the other district’s does not', () => {
+    expect(studentsLine(LOWER, 'ud/low40')).toBe('at least 140 students');
+    expect(studentsLine(LOWER, 'ud/ready')).toBe('200 students');
+  });
+
+  it('in the lower mode with nothing hidden, both texts are today’s text', () => {
+    const none = checkSummary(['ud/ready', 'ud/ready-2'], GDATA, 'lower_limits');
+    expect(pooledText(none)).toBe(`Pooled: ${none.pooledStudents?.toLocaleString('en-US')} students`);
+    expect(studentsLine(none, 'ud/ready')).toBe('200 students');
+  });
+
+  it('in the published mode both texts are today’s text', () => {
+    expect(pooledText(PUBLISHED)?.startsWith('Pooled: at least')).toBe(false);
+    expect(pooledText(PUBLISHED)).toBe(`Pooled: ${PUBLISHED.pooledStudents?.toLocaleString('en-US')} students`);
+    expect(studentsLine(PUBLISHED, 'ud/ready')).toBe('200 students');
+  });
+
+  it('a lowest-count district with no count never reads “at least no student count”', () => {
+    const s = { ...LOWER, students: [{ slug: 'ud/low40', name: 'Low Forty', count: null }] };
+    expect(studentsLine(s, 'ud/low40')).toBe('no student count on file');
   });
 });

@@ -69,8 +69,8 @@ import {
   pooledText,
   readyCountText,
   startReset,
+  studentsLine,
   studentsNote,
-  studentsText,
   suCantRunText,
   suRows,
   togglePick,
@@ -569,7 +569,7 @@ export function initCombinerTool(
       checkLower.hidden = lowerLines.length === 0;
     }
     if (summary.students.length > 0) {
-      const students = list(summary.students.map((s) => `${s.name}: ${studentsText(s.count)}`));
+      const students = list(summary.students.map((s) => `${s.name}: ${studentsLine(summary, s.slug)}`));
       // A district run on lowest counts says so after its name, so its figure never stands alone.
       summary.students.forEach((s, i) => {
         if (lowerSlugs.has(s.slug)) students.children[i]?.append(el('span', 'combiner-tag', COPY.tag));

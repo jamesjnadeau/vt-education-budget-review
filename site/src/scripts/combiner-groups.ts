@@ -348,9 +348,19 @@ export function studentsText(n: number | null): string {
   return `${rounded.toLocaleString('en-US')} ${rounded === 1 ? 'student' : 'students'}`;
 }
 
-/** "Pooled: 1,300 students"; null when no district that can be combined has a count. */
+/** "Pooled: 1,300 students"; null when no district that can be combined has a count. With a lowest count in the pick it is a floor: "Pooled: at least 1,300 students". */
 export function pooledText(summary: CheckSummary): string | null {
-  return summary.pooledStudents === null ? null : `Pooled: ${studentsText(summary.pooledStudents)}`;
+  if (summary.pooledStudents === null) return null;
+  const floor = (summary.lowerLimit ?? []).length > 0 ? 'at least ' : '';
+  return `Pooled: ${floor}${studentsText(summary.pooledStudents)}`;
+}
+
+/** One ready district's students on Check: "1,200 students", or "at least 1,200 students" when its count is a lowest count. */
+export function studentsLine(summary: CheckSummary, slug: string): string {
+  const s = summary.students.find((x) => x.slug === slug);
+  if (s === undefined || s.count === null) return studentsText(null);
+  const floor = (summary.lowerLimit ?? []).some((l) => l.slug === slug) ? 'at least ' : '';
+  return `${floor}${studentsText(s.count)}`;
 }
 
 /** Which counts the Check step shows, with average daily membership glossed. */
