@@ -2,9 +2,9 @@
 
 Fixtures that check the engine against figures the State of Vermont has already published.
 
-**Six fixtures reproduce the Tax Department's FY2026 rates, and seven reproduce its FY2025
-rates.** Nine of the thirteen are Act 84 transition districts. Each is listed below with what
-it proves and what it does not.
+**Six fixtures reproduce the Tax Department's FY2027 rates, six its FY2026 rates, and seven
+its FY2025 rates.** Thirteen of the nineteen are Act 84 transition districts. Each is listed
+below with what it proves and what it does not.
 
 ## Why these matter more than the unit tests
 
@@ -25,6 +25,12 @@ verified while no fixture in this directory passes.
 
 | Fixture | Shape | Proves | Does not prove |
 |---|---|---|---|
+| `ud-champlain-valley-56-fy2027.yaml` | Five-town union district, decrease $0.17 | The FY2027 property yield ($9,401, 2026 Acts No. 169, Sec. 1(1)), the FY2027 transition share (0.60) divided by the FY2027 statewide adjustment (0.7033), and five billed rates | Anything about weighted membership |
+| `ud-addison-central-55-fy2027.yaml` | Seven-town union district, decrease $0.13 | The same, with seven billed rates | — |
+| `ud-harwood-60-fy2027.yaml` | Six-town union district, decrease $0.09 | The same, for a mid-sized decrease | Fayston's billed rate, left out (CLA ÷ SA rounding) |
+| `ud-washington-central-92-fy2027.yaml` | Five-town union district, not on the worksheet | The plain FY2027 chain with no transition, and five billed rates | — |
+| `town-burlington-fy2027.yaml` | Town district, not on the worksheet | The plain chain for the largest district by pupils | — |
+| `town-colchester-fy2027.yaml` | Town district, decrease $0.08 | The FY2027 transition for a town district, with its billed rate | — |
 | `ud-slate-valley-62-fy2026.yaml` | Six-town union district, CLAs from 0.60 to 1.04, one town reappraised | Per-pupil spending, the § 5401(13)(A) spending adjustment, the § 5402(a)(2) equalized rate, and six § 5402(b)(1) billed rates from one district rate, using the FY2026 property yield and statewide adjustment | Anything about weighted membership |
 | `town-marlboro-fy2026.yaml` | Single-town district $429 per pupil **over** the excess spending threshold | The § 5401(12) excess spending rule, the reimplemented Act 183 base ($13,497 × 1.18), and that the overage goes into the numerator | Same |
 | `ud-addison-central-55-fy2026.yaml` | Seven-town union district with an Act 84 transition decrease of $0.13 | The transition (2024 Acts No. 84, Sec. 3, as amended by Act 183, Sec. 16): 80 percent, divided by the statewide adjustment, rounded to three places, off the equalized rate, then seven billed rates | That the three-place rounding is statute (it is the Department's convention) |
@@ -52,7 +58,22 @@ Choice (Essex North; Act 183 has FY2025 provisions for Canaan and its tuition to
 yet read) and Ferdinand and Somerset (very small towns, both published at $1.00; the cause has not been read).
 None of the four has a fixture.
 
-All six fixtures take AOE's published long-term weighted ADM as an input
+**The FY2027 join.** There is no AOE spending workbook for FY2027 on file, so education
+spending comes from the AOE "Three Prior Years Comparisons" form in each district's own
+budget (`warehouse/su-*/fy2027-warned.yaml`), pupils from AOE's `FY27 LTWADM.xlsx`
+(`warehouse/aoe-weighting/fy2027.yaml`), and rates from the Tax Department's FY2027 table
+(`warehouse/tax-rates/fy2027.yaml`). Fifteen budget records were joined to a single district
+by hand (the rest are multi-district supervisory unions or an interstate district and were
+not tried). With the Act 169 yield of $9,401, the 0.7033 statewide adjustment and each
+district's Act 84 decrease at the FY2027 share of 0.60, 11 of the 15 reproduce the published
+district rate to the fourth place: Burlington, Colchester, South Burlington, Winooski,
+Champlain Valley, Addison Central, Essex Westford, Washington Central, Harwood, Maple Run
+and Mill River. That a budget printed before the vote reproduces the rate is the evidence
+that its spending line did not change. The four that do not: Springfield and Slate Valley
+(their March budgets failed and smaller ones passed on revote, so the record holds the wrong
+budget), and Mt. Abraham and Hartford (cause not read). Six of the eleven have fixtures.
+
+All the district fixtures take AOE's published long-term weighted ADM as an input
 (`weighted_membership_published`) rather than recomputing it from raw ADM. They therefore test
 the tax chain from the State's pupil count onward and say nothing about the membership engine.
 A membership fixture needs AOE's weighted long-term membership report with its grade-band

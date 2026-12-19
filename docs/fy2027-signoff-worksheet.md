@@ -21,6 +21,8 @@ James Nadeau ticked 24 boxes and committed "Sign off on what I can for now" (`39
 
 **`status` stays `draft`.** No awaiting entries remain, but `model/goldens/` has no FY2027 fixtures, and the gate in `model/src/goldens.test.ts` requires them before `status: verified`.
 
+**Update 2026-12-19:** six FY2027 golden fixtures now reproduce the Tax Department's FY2027 rates (`model/goldens/*-fy2027.yaml`; see the FY2027 join in `model/goldens/README.md`). The one thing still holding `status: draft` is the unticked `tax.excess_spending_capital_reserve_multiplier` (item 4 below): its quote is the AOE summary, not 24 V.S.A. § 2804(b). Re-cite it to the snapshot (`model/statute/2026-11-28/24-vsa-2804.txt`) or confirm it as is, then flip the status.
+
 ## Review log (2026-11-28)
 
 Boxes below were ticked by James Nadeau while walking this worksheet. A ticked box here is a reading note; **the record is `model/parameters/fy2027.yaml`**, whose signatures and `status: draft` were not changed by this log or by the fixes below.
