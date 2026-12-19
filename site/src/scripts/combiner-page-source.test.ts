@@ -289,6 +289,21 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     expect(idsIn(formText(src))).not.toContain('combiner-not-listed');
   });
 
+  it('town table: names every district of a town all its districts join, says why its rate today is blank (Q30)', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    const render = tool.slice(tool.indexOf('function renderTowns('), tool.indexOf('function renderRegister('));
+    expect(render).toMatch(/tr\.append\(el\('td', undefined, districtTodayText\(row, data\)\)\)/);
+    expect(render).not.toMatch(/nameOf\(row\.district, data\)/);
+    expect(render).toMatch(/const sharedToday = sharedTodayLine\(shown, data\);/);
+    expect(render).toMatch(/if \(row\.todayNote !== undefined\) todayCell\.append\(why\(row\.todayNote\)\)/);
+    // The shared-town line sits above the table, after the "Showing" line.
+    expect(render.indexOf('sharedTodayLine(')).toBeGreaterThan(render.indexOf('view.showing'));
+    expect(render.indexOf('sharedTodayLine(')).toBeLessThan(render.indexOf("el('table', 'combiner-towns')"));
+    const math = tool.slice(tool.indexOf('function rowMath('), tool.indexOf('function plainWalkthrough('));
+    expect(math).toMatch(/row\.todayNote \?\? row\.notComputable/);
+    expect(math).toMatch(/districtTodayText\(row, data\)/);
+  });
+
   it('wraps the show-blocked box so it can hide while every listed district can be combined', () => {
     expect(src).toMatch(
       /<div id="combiner-show-blocked-wrap" hidden=\{blockedNow === 0\}>\s*<label class="combiner-switch">\s*<input type="checkbox" id="combiner-show-blocked" \/>[\s\S]*?<\/label>\s*<p class="field-help">[^<]*<\/p>\s*<\/div>/,

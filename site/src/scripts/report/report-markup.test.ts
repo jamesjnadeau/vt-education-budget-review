@@ -98,6 +98,21 @@ describe('reportMarkup', () => {
     expect(html).toContain('<p class="report-note">1. Gamma has no common level of appraisal.</p>');
   });
 
+  it('prints a town-section line with no town as a sentence above the table, never as a row (Q30)', () => {
+    const say = 'Rate today is left blank for Alpha. Today this town pays school tax to more than one district.';
+    const html = reportMarkup(model({}, [{ ...textLine({ ...base, section: 'town', item: 'Rate today left blank' }, say), ticked: true }]));
+    const table = html.slice(html.indexOf('>Town by town</h2>'), html.indexOf('>Numbers you typed</h2>'));
+    expect(table).toContain(`<p>${say}</p>`);
+    expect(table.indexOf(say)).toBeLessThan(table.indexOf('<table'));
+    expect(table.indexOf(say)).toBeGreaterThan(table.indexOf('Showing 2 of 3 towns'));
+    expect(table.match(/<tr class="report-row">/g)).toHaveLength(2);
+    expect(table).not.toContain('<th scope="row"></th>');
+    expect(table).not.toContain('<th scope="col">Rate today left blank</th>');
+    // An unticked one is not printed.
+    const unticked = reportMarkup(model({}, [textLine({ ...base, section: 'town', item: 'Rate today left blank' }, say)]));
+    expect(unticked).not.toContain(say);
+  });
+
   it('draws every ticked town, with no cap', () => {
     const names = Array.from({ length: 21 }, (_, i) => `Town ${String.fromCharCode(65 + i)}`);
     const m = model({ shownTowns: null });

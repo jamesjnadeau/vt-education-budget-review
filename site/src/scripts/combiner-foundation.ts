@@ -103,7 +103,10 @@ export function combinerFy2025(
 export interface CombinerFoundation {
   /** The district-wide lines (payment, limit, gap): the first town's build, or one on a blank divisor. Null with no foundation set. */
   district: FoundationResult | null;
-  /** One build per town the combiner computed, in its order. A town served by more than one district has none. */
+  /**
+   * One build per town the combiner computed, in its order. A town served by more than one district has
+   * none, unless every one of them is in the pool (Q30): then it has one, on its pooled tree.
+   */
   towns: Array<{ town: string; foundation: FoundationResult }>;
 }
 

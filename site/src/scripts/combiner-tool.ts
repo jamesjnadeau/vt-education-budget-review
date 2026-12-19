@@ -87,12 +87,14 @@ import {
   combinerBoxValues,
   compareLinkFields,
   compareRows,
+  districtTodayText,
   fy2025Fill,
   fy2025LinkNote,
   fy2025TouchedAfter,
   leftOutLine,
   linkedFy2025,
   resultTableView,
+  sharedTodayLine,
   step9View,
   type PickOrigin,
 } from './combiner-result.ts';
@@ -1297,12 +1299,13 @@ export function initCombinerTool(
 
   /** The math under one town's row. The rate today is shown only when some town has one. */
   function rowMath(row: CombinerTownRow, holder: HTMLElement, anyToday: boolean): void {
-    const sides: Array<[string, CombinerTownRow['pooled']]> = [['Rate if combined', row.pooled]];
-    if (anyToday) sides.push([`Rate today, as part of ${nameOf(row.district, data)}`, row.today]);
-    for (const [title, side] of sides) {
+    const sides: Array<[string, CombinerTownRow['pooled'], string | null]> = [['Rate if combined', row.pooled, row.notComputable]];
+    // A town every serving district joins has no rate today: its note says why (Q30).
+    if (anyToday) sides.push([`Rate today, as part of ${districtTodayText(row, data)}`, row.today, row.todayNote ?? row.notComputable]);
+    for (const [title, side, whyBlank] of sides) {
       holder.append(el('h4', undefined, title));
       if (side === null) {
-        holder.append(el('p', undefined, plainText(row.notComputable ?? 'This rate was not worked out.', data)));
+        holder.append(el('p', undefined, plainText(whyBlank ?? 'This rate was not worked out.', data)));
         continue;
       }
       const tree = el('div');
@@ -1380,6 +1383,9 @@ export function initCombinerTool(
     // No town can be shown: why, once (the rows below each keep their own reason).
     if (view.none !== null) parts.push(el('p', 'field-help', view.none));
     if (view.showing !== null) parts.push(el('p', 'field-help', view.showing));
+    // Towns every serving district joins: why their rate today is blank (Q30).
+    const sharedToday = sharedTodayLine(shown, data);
+    if (sharedToday !== null) parts.push(el('p', 'field-help combiner-shared-today', sharedToday));
     const wrap = el('div', 'scroll-x');
     const table = el('table', 'combiner-towns');
     const head = el('tr');
@@ -1410,8 +1416,12 @@ export function initCombinerTool(
       const town = el('th', undefined, nameOf(row.town, data));
       town.scope = 'row';
       tr.append(town);
-      tr.append(el('td', undefined, nameOf(row.district, data)));
-      if (anyToday) tr.append(el('td', 'numeric', rateText(row.today)));
+      tr.append(el('td', undefined, districtTodayText(row, data)));
+      if (anyToday) {
+        const todayCell = el('td', 'numeric', rateText(row.today));
+        if (row.todayNote !== undefined) todayCell.append(why(row.todayNote));
+        tr.append(todayCell);
+      }
       const pooledCell = el('td', 'numeric', rateText(row.pooled));
       if (!anyToday && row.pooled === null && row.notComputable) pooledCell.append(why(row.notComputable));
       tr.append(pooledCell);

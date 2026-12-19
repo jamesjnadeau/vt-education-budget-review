@@ -150,12 +150,19 @@ export function reportMarkup(model: ReportModel): string {
           })()
         : byYear(headline);
 
-  const ticked = of('town').filter((l) => l.ticked);
+  // On the combiner, a town-section line with no town ("Rate today is left blank for …") is a sentence
+  // above the table, not a row. The foundation page's town section is by year, with no town on any line.
+  const isTownNote = (l: ReportLine): boolean => model.page === 'combiner' && l.town === '';
+  const ticked = of('town').filter((l) => l.ticked && !isTownNote(l));
+  const townNotes = of('town')
+    .filter((l) => l.ticked && isTownNote(l))
+    .map((l) => `<p>${esc(l.note)}</p>`)
+    .join('');
   const towns =
     ticked.length === 0
       ? '<p>No figures to show.</p>'
       : model.page === 'combiner'
-        ? `${model.shownTowns === null ? '' : `<p>${esc(model.shownTowns.split('. Change this')[0] ?? model.shownTowns)}.</p>`}${byTown(ticked)}`
+        ? `${model.shownTowns === null ? '' : `<p>${esc(model.shownTowns.split('. Change this')[0] ?? model.shownTowns)}.</p>`}${townNotes}${byTown(ticked)}`
         : byYear(ticked);
 
   const again =

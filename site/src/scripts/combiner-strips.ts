@@ -15,8 +15,10 @@
  *     card's), so it has tabs here but no strip.
  *
  * A town gets a tab only while it is ticked and can be worked out: a town taxed
- * by more than one district, or with no common level of appraisal, is listed
- * in the picker with the engine's reason and is never a tab.
+ * by more than one district when one of them is not in the pool, or with no
+ * common level of appraisal, is listed in the picker with the engine's reason
+ * and is never a tab. A town every serving district joins has a pooled tree
+ * (Q30) and is a tab like any other.
  */
 
 import { formatValue, type CalcNode, type CombinerResult, type MembershipResult, type StepKey } from '@vt-budget/model';
@@ -148,7 +150,8 @@ const ENGINE_LEAD = /^not computable yet: /;
 
 /**
  * Why a town cannot be shown, as a kind: `blend`, the engine made no tree for it
- * (taxed by more than one district, `runCombiner`'s only such case); `no_cla`, its
+ * (taxed by more than one district, one of them outside the pool: `runCombiner`'s
+ * only such case); `no_cla`, its
  * common level of appraisal is not on file. Null when it can be shown.
  */
 export type TownWhy = 'blend' | 'no_cla' | null;
@@ -160,7 +163,8 @@ export interface CombinerPickerTown extends PickerTown {
 
 /**
  * The picker's towns, in the result's order. A town the engine has no tree for
- * (taxed by more than one district) carries the engine's reason, in names; a
+ * (taxed by more than one district, one of them outside the pool) carries the
+ * engine's reason, in names; a
  * town with no common level of appraisal carries that reason.
  */
 export function pickerTowns(result: CombinerResult, data: CombinerData): CombinerPickerTown[] {

@@ -304,7 +304,8 @@ function run(name: string, scenario: CombinerScenario): Run {
     })),
   ];
   const pooledTowns = result.townTrees.map((t) => ({ name: `${t.town} pooled`, town: t.town, nodes: nodesUnder([t.pooled.billedRate]) }));
-  const todayTowns = result.townTrees.map((t) => ({ name: `${t.town} today`, town: t.town, nodes: nodesUnder([t.today.billedRate]) }));
+  // A town every serving district joins has no today tree (Q30).
+  const todayTowns = result.townTrees.flatMap((t) => (t.today === null ? [] : [{ name: `${t.town} today`, town: t.town, nodes: nodesUnder([t.today.billedRate]) }]));
   const nodes = nodesUnder([...district, ...pooledTowns, ...todayTowns].flatMap((t) => t.nodes));
   return { name, scenario, result, district, pooledTowns, todayTowns, nodes };
 }
@@ -363,9 +364,10 @@ describe('the combiner tag matrix', () => {
       expect(r.nodes.length, r.name).toBeGreaterThan(50);
       expect(r.pooledTowns.length, r.name).toBeGreaterThan(0);
     }
-    // A town served by two districts gets a row, no tree.
+    // A town served by two districts, both in the pool, gets a row and a pooled tree, no today tree (Q30).
     expect(runNamed('sharedTown').result.towns.map((t) => t.town)).toContain('town/shared');
-    expect(runNamed('sharedTown').pooledTowns.map((t) => t.town)).not.toContain('town/shared');
+    expect(runNamed('sharedTown').pooledTowns.map((t) => t.town)).toContain('town/shared');
+    expect(runNamed('sharedTown').todayTowns.map((t) => t.town)).not.toContain('town/shared');
     // The ticked estimates are live: the assumptions say the counts were estimated.
     expect(runNamed('estimatesTicked').result.assumptions.filter((a) => a.label.includes('estimated'))).toHaveLength(2);
     // A blank school blocks the pool.

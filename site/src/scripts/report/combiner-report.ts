@@ -19,7 +19,7 @@ import { FOUNDATION_YEARS, formatValue, type CalcNode, type CombinerResult, type
 
 import { COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation } from '../combiner-foundation.ts';
 import { resultNotice } from '../combiner-lower-limit.ts';
-import { leftOutLine, resultRows, shownTownsText } from '../combiner-result.ts';
+import { districtTodayText, leftOutLine, resultRows, sharedTodayLine, shownTownsText } from '../combiner-result.ts';
 import type { CombinerShareState } from '../combiner-share.ts';
 import { COMBINER_STEP_SET, makeCombinerMaps } from '../combiner-steps.ts';
 import { noTownText, type CombinerPickerTown } from '../combiner-strips.ts';
@@ -87,6 +87,9 @@ export const WHAT_THIS_IS =
   'A what-if: what the tax rate might be if these districts were one district. This page worked it out from the choices made on the page. The link at the end opens those choices again. It is not a forecast and not a tax bill.';
 
 const LEFT_BLANK = 'left blank';
+
+/** The status of a town's Rate today when every district that serves it is combined (Q30): not missing data, left blank. */
+export const SHARED_TODAY_STATUS = 'left blank: more than one district today';
 
 /** Each box the report lists: its share-state key and the unit its number is in (null for words). */
 const BOXES: Record<string, { key: keyof CombinerShareState; unit: Unit | null }> = {
@@ -233,20 +236,25 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   // --- Town by town (every town; the report prints the ticked ones) -------------
   const ticked = new Set(shown.map((r) => r.town));
   const anyToday = result.towns.some((r) => r.today !== null);
+  // Towns every serving district joins: the page's line above its table says why their rate today is blank (Q30).
+  const sharedToday = sharedTodayLine(shown, data);
+  if (sharedToday !== null) add({ ...textLine(at('town', 'Rate today left blank'), sharedToday), ticked: true });
   for (const row of result.towns) {
-    const place = { district: name(row.district), town: name(row.town), year };
+    const place = { district: districtTodayText(row, data), town: name(row.town), year };
     const why = plainText(row.notComputable ?? 'This rate was not worked out.', data);
-    const rateLine = (item: string, side: CombinerResult['towns'][number]['pooled']): ReportLine =>
+    // A town every serving district joins has no rate today, and so no change, for its own reason.
+    const todayWhy = row.todayNote === undefined ? why : plainText(row.todayNote, data);
+    const rateLine = (item: string, side: CombinerResult['towns'][number]['pooled'], whyBlank = why, status: string = REPORT_STATUS_WORDS.not_computable): ReportLine =>
       side === null
-        ? { ...textLine(at('town', item, place), ''), status: REPORT_STATUS_WORDS.not_computable, whyBlank: why, shown: rateText(null) }
-        : nodeLine(at('town', item, place), side.billedRate, rateText(side), why);
+        ? { ...textLine(at('town', item, place), ''), status, whyBlank, shown: rateText(null) }
+        : nodeLine(at('town', item, place), side.billedRate, rateText(side), whyBlank);
     const townLines: ReportLine[] = [];
-    if (anyToday) townLines.push(rateLine('Rate today', row.today));
+    if (anyToday) townLines.push(row.todayNote === undefined ? rateLine('Rate today', row.today) : rateLine('Rate today', row.today, todayWhy, SHARED_TODAY_STATUS));
     townLines.push(rateLine('Rate if combined', row.pooled));
     if (anyToday) {
       const words = changeText(row);
       const value = row.direction === null || row.delta === null ? '' : csvNumber(row.delta, 'rate_per_100');
-      townLines.push({ ...textLine(at('town', 'Change', place), ''), value, unit: value === '' ? '' : UNIT_WORDS.rate_per_100, note: value === '' ? '' : words, whyBlank: value === '' ? why : '', shown: words });
+      townLines.push({ ...textLine(at('town', 'Change', place), ''), value, unit: value === '' ? '' : UNIT_WORDS.rate_per_100, note: value === '' ? '' : words, whyBlank: value === '' ? todayWhy : '', shown: words });
     }
     const town = data.towns[row.town];
     townLines.push(
@@ -305,7 +313,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   }
 
   // --- The law numbers the figures rest on --------------------------------------------
-  const roots: CalcNode[] = [result.pooled.perPupil, ...result.townTrees.flatMap((t) => [t.pooled.billedRate, ...(anyToday ? [t.today.billedRate] : [])])];
+  const roots: CalcNode[] = [result.pooled.perPupil, ...result.townTrees.flatMap((t) => [t.pooled.billedRate, ...(anyToday && t.today !== null ? [t.today.billedRate] : [])])];
   if (foundation !== null) {
     for (const build of [foundation.district, ...foundation.towns.map((t) => t.foundation)]) {
       if (build !== null) for (const fy of FOUNDATION_YEARS) roots.push(...build.rootsFor(fy));

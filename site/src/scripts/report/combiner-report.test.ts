@@ -3,17 +3,17 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { collectParameters, type CalcNode, type DeflatorRecord } from '@vt-budget/model';
+import { SHARED_TOWN_TODAY_NOTE, collectParameters, type CalcNode, type DeflatorRecord } from '@vt-budget/model';
 
 import { resultNotice } from '../combiner-lower-limit.ts';
-import { resultRows } from '../combiner-result.ts';
+import { resultRows, sharedTodayLine } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
 import { rateText, type CombinerData } from '../combiner-view.ts';
 import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
-import { rebuildCombiner, type CombinerStarts } from './combiner-rebuild.ts';
-import { combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
-import { FIXTURE_DATA, FIXTURE_SPENDING, linkState } from './fixtures.ts';
+import { rebuildCombiner, type CombinerSpending, type CombinerStarts } from './combiner-rebuild.ts';
+import { SHARED_TODAY_STATUS, combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
+import { FIXTURE_DATA, FIXTURE_SHARED, FIXTURE_SPENDING, linkState } from './fixtures.ts';
 import { reportMarkup } from './report-markup.ts';
 import { reportCsv, showsNumber, type ReportLine, type ReportModel } from './report-model.ts';
 
@@ -36,10 +36,13 @@ function blockedSets(): RawParameterSet[] {
   );
 }
 
-function run(state: Partial<CombinerShareState>, opts: { sets?: RawParameterSet[]; series?: DeflatorRecord | null; data?: CombinerData; ticks?: (all: Set<string>) => Set<string> } = {}): { model: ReportModel; input: CombinerReportInput } {
+function run(
+  state: Partial<CombinerShareState>,
+  opts: { sets?: RawParameterSet[]; series?: DeflatorRecord | null; data?: CombinerData; spending?: CombinerSpending; ticks?: (all: Set<string>) => Set<string> } = {},
+): { model: ReportModel; input: CombinerReportInput } {
   const s = linkState({ ...RUNNABLE, ...state });
   const data = opts.data ?? FIXTURE_DATA;
-  const spending = opts.data === undefined ? FIXTURE_SPENDING : {};
+  const spending = opts.spending ?? (opts.data === undefined ? FIXTURE_SPENDING : {});
   const rebuilt = rebuildCombiner(`?${encodeCombiner(s)}`, { data, sets: opts.sets ?? SETS, spending, series: opts.series === undefined ? SERIES : opts.series });
   if (rebuilt.kind !== 'ran') throw new Error(`did not run: ${rebuilt.message}`);
   const input: CombinerReportInput = {
@@ -64,6 +67,10 @@ const of = (model: ReportModel, section: string, item?: string): ReportLine[] =>
   model.lines.filter((l) => l.section === section && (item === undefined || l.item === item));
 
 const ALL = ['town/alpha', 'ud/beta-1', 'ud/withheld-2'];
+/** Epsilon is served by Alpha's and Beta's districts: both picked (Q30), or Beta left out. */
+const SHARED_BOTH: Partial<CombinerShareState> = { districts: ['town/alpha', 'ud/beta-1'] };
+const SHARED_PART: Partial<CombinerShareState> = { districts: ['town/alpha', 'ud/withheld-2'], lowerLimits: true };
+const shared = (state: Partial<CombinerShareState>) => run(state, { data: FIXTURE_SHARED, spending: FIXTURE_SPENDING });
 
 describe('combinerReport', () => {
   it('town lines cover every town; the report flags only the ticked ones', () => {
@@ -95,6 +102,60 @@ describe('combinerReport', () => {
     expect(gamma?.whyBlank).not.toMatch(SLUG);
     const cla = of(model, 'town', 'Common level of appraisal').find((l) => l.town === 'Gamma');
     expect(cla).toMatchObject({ value: '', whyBlank: 'none on file', shown: 'none on file' });
+  });
+
+  it('a town every serving district joins: its rate if combined, both districts, and why its rate today is blank (Q30)', () => {
+    const { model, input } = shared({ ...SHARED_BOTH });
+    const row = input.result.towns.find((r) => r.town === 'town/epsilon')!;
+    expect(row.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+    expect(row.pooled).not.toBeNull();
+    const rate = of(model, 'town', 'Rate if combined').find((l) => l.town === 'Epsilon')!;
+    expect(rate.value).toMatch(/^\d+\.\d{4}$/);
+    expect(rate.shown).toBe(rateText(row.pooled));
+    expect(rate.status).not.toMatch(/blocked/);
+    expect(rate.district).toBe('Alpha and Beta Unified Union School District #1');
+    expect(rate.ticked).toBe(true);
+    // Its other lines name both districts too; the other towns keep their one district.
+    expect(of(model, 'town').filter((l) => l.town === 'Epsilon').map((l) => l.district)).toEqual(['Alpha and Beta Unified Union School District #1', 'Alpha and Beta Unified Union School District #1']);
+    expect(of(model, 'town', 'Rate if combined').find((l) => l.town === 'Alpha')?.district).toBe('Alpha');
+    // No town has a rate today, so there is no Rate today column; the page's line says why for Epsilon.
+    expect(of(model, 'town', 'Rate today')).toEqual([]);
+    const line = 'Rate today is left blank for Epsilon. Today this town pays school tax to more than one district.';
+    expect(sharedTodayLine(resultRows(input.result.towns, input.towns, input.ticks), FIXTURE_SHARED)).toBe(line);
+    expect(of(model, 'town', 'Rate today left blank')).toMatchObject([{ town: '', value: '', note: line, shown: line, ticked: true }]);
+    const csv = reportCsv(model).split('\n');
+    expect(csv.filter((r) => r.startsWith('town,Rate today left blank,'))).toHaveLength(1);
+    expect(csv.find((r) => r.startsWith('town,Rate today left blank,'))).toContain(line);
+    expect(csv.find((r) => r.startsWith('town,Rate if combined,') && r.includes(',Epsilon,'))).toContain(`,${rate.value},`);
+    const html = reportMarkup(model);
+    const towns = html.slice(html.indexOf('>Town by town</h2>'), html.indexOf('>Numbers you typed</h2>'));
+    expect(towns).toContain(`<p>${line}</p>`);
+    expect(towns.indexOf(line)).toBeLessThan(towns.indexOf('<table'));
+    expect(towns).toMatch(/<th scope="row">Epsilon<\/th><td>Alpha and Beta Unified Union School District #1<\/td><td>\$\d\.\d{4}/);
+  });
+
+  it('a shared town with one serving district left out still refuses in the report and the CSV', () => {
+    const { model, input } = shared({ ...SHARED_PART });
+    expect(input.result.towns.find((r) => r.town === 'town/epsilon')?.todayNote).toBeUndefined();
+    const rate = of(model, 'town', 'Rate if combined').find((l) => l.town === 'Epsilon')!;
+    expect(rate.value).toBe('');
+    expect(rate.whyBlank).toBe('not computable yet: rate blends more than one district (Alpha, Beta Unified Union School District #1)');
+    expect(rate.district).toBe('Alpha');
+    expect(of(model, 'town', 'Rate today left blank')).toEqual([]);
+  });
+
+  it('when some town has a rate today, a shared town’s Rate today and Change are blank with its note', () => {
+    const { input } = shared({ ...SHARED_BOTH });
+    // No real pool has a rate today (no member has its own density), so give Alpha one.
+    const towns = input.result.towns.map((r) => (r.town === 'town/alpha' ? { ...r, today: r.pooled, delta: 0, direction: 'none' as const } : r));
+    const model = combinerReport({ ...input, result: { ...input.result, towns } });
+    const today = of(model, 'town', 'Rate today');
+    expect(today.find((l) => l.town === 'Alpha')?.value).toMatch(/^\d+\.\d{4}$/);
+    expect(today.find((l) => l.town === 'Epsilon')).toMatchObject({ value: '', status: SHARED_TODAY_STATUS, whyBlank: SHARED_TOWN_TODAY_NOTE, shown: rateText(null), district: 'Alpha and Beta Unified Union School District #1' });
+    expect(of(model, 'town', 'Change').find((l) => l.town === 'Epsilon')).toMatchObject({ value: '', whyBlank: SHARED_TOWN_TODAY_NOTE });
+    expect(of(model, 'town', 'Rate if combined').find((l) => l.town === 'Epsilon')?.value).toMatch(/^\d+\.\d{4}$/);
+    for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
+    expect(SHARED_TODAY_STATUS).toBe('left blank: more than one district today');
   });
 
   it('tags every lower-limit rate in the CSV and the report', () => {
@@ -147,6 +208,8 @@ describe('combinerReport', () => {
       run({}, { sets: SETS.filter((s) => s.file === undefined || !FOUNDATION_FILE.test(s.file)) }),
       run({}, { sets: blockedSets() }),
       run({}, { series: null }),
+      shared({ ...SHARED_BOTH }),
+      shared({ ...SHARED_PART }),
     ];
     for (const { model } of runs) {
       for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
@@ -210,7 +273,7 @@ describe('combinerReport', () => {
   });
 
   it('no slug and no ranking word anywhere', () => {
-    for (const { model } of [run({}), run({ districts: ALL, lowerLimits: true }), run({ fyield: '9000' })]) {
+    for (const { model } of [run({}), run({ districts: ALL, lowerLimits: true }), run({ fyield: '9000' }), shared({ ...SHARED_BOTH }), shared({ ...SHARED_PART })]) {
       for (const l of model.lines) {
         for (const field of [l.item, l.district, l.town, l.status, l.from, l.whyBlank, l.note, l.source, l.shown]) {
           expect(field, `${l.section} ${l.item}`).not.toMatch(SLUG);

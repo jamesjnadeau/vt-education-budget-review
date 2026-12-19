@@ -4,8 +4,12 @@
  *
  *   - The Result table lists the ticked towns (the town picker's one shared
  *     state) and every town that cannot be shown, with the engine's reason: a
- *     town taxed by two districts, or one with no common level of appraisal, is
- *     never a tab and never ticked, but it keeps its row.
+ *     town taxed by two districts when one of them is not picked, or one with
+ *     no common level of appraisal, is never a tab and never ticked, but it
+ *     keeps its row. A town whose districts are all picked (Q30) is a town like
+ *     any other, with no rate today: its row names all its districts
+ *     (`districtTodayText`) and a line above the table says why
+ *     (`sharedTodayLine`).
  *   - Step 9 draws the foundation card from the open tab's town (the payment,
  *     limit and gap are the same for every town) and one row per ticked town.
  *   - The FY2025 box starts at the members' Agency of Education figures added
@@ -32,7 +36,7 @@ import {
 import { COMBINER_CARD_LABELS, COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
 import { COMBINER_MAPS } from './combiner-steps.ts';
 import { noTownText, planLines, type CombinerPickerTown, type StripSource } from './combiner-strips.ts';
-import { isListed, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
+import { isListed, nameOf, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 import {
   DASH,
   EARLIER_STEP_NEEDS,
@@ -83,6 +87,36 @@ export function resultTableView<T extends Pick<CombinerTownRow, 'town'>>(
 ): { rows: T[]; showing: string | null; none: string | null } {
   const shown = resultRows(rows, towns, ticks);
   return { rows: shown, showing: shownTownsText(shown.length, rows.length), none: noTownText(towns) };
+}
+
+/**
+ * The "District today" cell. A town every serving district joins (`todayNote`) names every
+ * listed district that taxes it today ("Derby and North Country Union High …"); any other
+ * row names its one district.
+ */
+export function districtTodayText(row: Pick<CombinerTownRow, 'town' | 'district' | 'todayNote'>, data: CombinerData): string {
+  if (row.todayNote === undefined) return nameOf(row.district, data);
+  const serving = (data.towns[row.town]?.districts ?? []).filter((d) => isListed(d, data));
+  const all = serving.includes(row.district) ? serving : [row.district, ...serving];
+  return andList(all.map((d) => nameOf(d, data)));
+}
+
+/**
+ * The line above the town table when some shown town has no rate today because every
+ * district that serves it is in the pool (`todayNote`); null when none does.
+ */
+export function sharedTodayLine(rows: ReadonlyArray<Pick<CombinerTownRow, 'town' | 'todayNote'>>, data: CombinerData): string | null {
+  const towns = rows.filter((r) => r.todayNote !== undefined).map((r) => nameOf(r.town, data));
+  if (towns.length === 0) return null;
+  return towns.length === 1
+    ? `Rate today is left blank for ${towns[0]}. Today this town pays school tax to more than one district.`
+    : `Rate today is left blank for ${andList(towns)}. Today each of these towns pays school tax to more than one district.`;
+}
+
+/** "A", "A and B", "A, B and C". */
+function andList(names: readonly string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 // ---------------------------------------------------------------------------

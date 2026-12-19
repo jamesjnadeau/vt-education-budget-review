@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status: P0-P3 done.** P0 #160, P1 #161, P2 #164 merged; P3 is the PR from branch `model/combiner-shared-towns` (see "P3 findings"). Open items are in `docs/follow-ups.md`.
+
 **Goal:** Take `/combiner/` from 53 of 131 districts combinable to 120 of 120 listed districts combinable, in four PRs (P0–P3), using AOE's FY2026 weighting workbook that is already hashed in `intake/`, and prove each step with one coverage command.
 
 **Architecture:** Student counts, not budgets, block 76 of the 78 districts. AOE's FY2026 weighting workbook holds every district's long-term grade counts, unhidden, in "Count" columns the importer skips today. P1 imports them, gives the engine a long-term count input that takes AOE's already-averaged counts as they are, and points the combiner at them for every district. P2 takes 11 places that have no school budget of their own off the list. P3 lets a town served by two districts get a pooled rate when every district serving it is in the pool.
@@ -476,6 +478,14 @@ When the "Rate today" column shows (`anyToday`), a row with `todayNote` puts a "
   2. Group 11 alone: Stannard still says the rate blends two districts. Add Mountain View Union Elementary: Stannard gets a pooled rate.
   3. Step 9's card lists the shared towns (it reads only the pooled tree).
 - [ ] PR title `Combiner: pooled rates for towns served by two districts when both are combined`. This is also its `/changelog/` entry, because it touches `model/src/`.
+
+### P3 findings (recorded when P3 was built)
+
+- **Counts, re-counted on the build at `bd7b23a`:** 42 towns are served by more than one listed district (as P2 left it). 40 of them get a pooled rate from one study group: Group 4 (5 towns), 5 (4), 7 (4), 12 (18), 15 (9). Stannard and Windham still refuse in their groups; Group 11 plus Mountain View Union Elementary gives Stannard a rate. Every one of the 42 gets a rate when its whole supervisory union is picked. Pinned in `combiner-result.test.ts`. The coverage command is unchanged (120 / 120 / 0, shared towns 42 / 40).
+- **No town has a rate today in any FY2026 pool** (no member gets its own density), so the "Rate today" column never shows on the site. The shared-town note reaches the visitor through the line above the table; the Rate today "Why" fold and the report's Rate today / Change reasons are built and tested but not reachable on today's data (`docs/follow-ups.md`).
+- **Engine:** the pooled trees of such towns are built after every other town's, so no other node's id moves; `combine-parity.sharedTown.txt` only gains town/shared's pooled tree (23 lines). The blend caveat no longer names a fully pooled town, so it drops out of the `sharedTown` inline snapshot.
+- **Pinned tests moved by Q30 beyond the plan's list:** tests whose premise was a refused shared town (`combine.test.ts` tree test, `combine-tags.test.ts`, `combiner-foundation.test.ts`, `combiner-strips.test.ts`, and the Windham Northeast "no town can be shown" blocks) now keep the refusal with a district outside the pool, assertions unchanged; the commit message lists each.
+- **Report and CSV (#163):** a fully pooled shared town's lines name all its districts; the page's line above the table is a town-section line that the printed report shows as a sentence above the town table; a shared town's Rate today (when that column exists) has status "left blank: more than one district today" with the note as its reason.
 
 ---
 

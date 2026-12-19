@@ -129,6 +129,9 @@ interface Scenario {
   readonly opts: CombinerOptions;
 }
 
+/** town/shared served by a third district outside every scenario's pool, so it keeps no tree (Q30). */
+const OUTSIDE_C = { 'town/shared': ['ud/a', 'ud/b', 'ud/c'] } as const;
+
 const SCENARIOS: Record<string, Scenario> = {
   twoDistrictPool: { members: [A(), B()], opts: { ...OPTIONS, consolidation_factor: 0.95, pooled_inputs: POOLED_INPUTS } },
   nullGradeCount: {
@@ -258,7 +261,9 @@ describe('stripRowsFor: the town steps', () => {
   });
 
   it('with no town (or one the engine has no tree for): spending rows without a town, and no result rows', () => {
-    const shared = run(SCENARIOS.sharedTown!);
+    // Q30: with both its districts in the pool town/shared has a pooled tree, so a third district
+    // outside the pool (ud/c) brings back the town with no tree that this test is about.
+    const shared = run(SCENARIOS.sharedTown!, { town_districts: OUTSIDE_C });
     for (const town of [null, 'town/shared', 'town/ghost']) {
       const spending = stripRowsFor(shared, town, 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
       expect(spending.map((r) => r.key), String(town)).toEqual(['spend.pooled_base', 'spend.pooled', 'spend.per_pupil']);
@@ -410,6 +415,7 @@ const DATA: CombinerData = {
   districts: {
     'ud/a': { entity: 'ud/a', label: 'ALPHA', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
     'ud/b': { entity: 'ud/b', label: 'Beta', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
+    'ud/c': { entity: 'ud/c', label: 'Gamma', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
   },
   towns: Object.fromEntries(
     ['a', 'a2', 'b', 'shared', 'nocla'].map((t) => [`town/${t}`, { label: `Town ${t.toUpperCase()}`, cla: 1, cla_source: null, published_homestead_rate: null, districts: [] }]),
@@ -420,14 +426,29 @@ const DATA: CombinerData = {
 
 describe('pickerTowns', () => {
   it('lists every town in the result’s order; a town taxed by two districts has the engine’s reason, in names', () => {
-    const towns = pickerTowns(run(SCENARIOS.sharedTown!), DATA);
+    // Q30: a third district outside the pool (Gamma) keeps town/shared refused; it used to be refused
+    // with only Alpha and Beta, both in the pool, and named "(Alpha, Beta)".
+    const towns = pickerTowns(run(SCENARIOS.sharedTown!, { town_districts: OUTSIDE_C }), DATA);
     expect(towns.map((t) => t.slug)).toEqual(['town/a', 'town/shared', 'town/b']);
     expect(towns.map((t) => t.label)).toEqual(['Town A', 'Town SHARED', 'Town B']);
     expect(towns.map((t) => t.cla)).toEqual([1, 0.9, 1]);
     expect(towns[0]?.reason).toBeNull();
-    expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta)');
+    expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta, Gamma)');
     expect(towns[2]?.reason).toBeNull();
     expect(towns.map((t) => t.why)).toEqual([null, 'blend', null]);
+  });
+
+  it('a town every serving district joins can be ticked and shown, like any town (Q30)', () => {
+    const result = run(SCENARIOS.sharedTown!);
+    const towns = pickerTowns(result, DATA);
+    expect(towns.map((t) => [t.slug, t.reason, t.why, t.cla])).toEqual([
+      ['town/a', null, null, 1],
+      ['town/shared', null, null, 0.9],
+      ['town/b', null, null, 1],
+    ]);
+    expect([...initialTicks(towns)]).toEqual(['town/a', 'town/shared', 'town/b']);
+    const rows = stripRowsFor(result, 'town/shared', 'result', NOTHING_BLANK, COMBINER_MAPS);
+    expect(rowNamed(rows, 'result.billed')?.resultValue).toBe(result.towns[1]?.pooled?.billedRate.value);
   });
 
   it('a town with no common level of appraisal is listed with that reason and cannot be ticked', () => {
@@ -640,8 +661,11 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
     expect(billed?.needs).toBe('State-placed students is blank');
   });
 
-  describe('Windham Northeast: no town can be shown', () => {
-    const result = result17('5', REAL.sus['su/windham-northeast']!.districts);
+  describe('Windham Northeast without Bellows Falls Union High: no town can be shown', () => {
+    // Q30: each Windham Northeast town is served by its own district and Bellows Falls Union High,
+    // all in the union, so the whole union now gives every town a pooled rate (next test). Without
+    // Bellows Falls every town is still served by a district outside the pool: no town can be shown.
+    const result = result17('5', REAL.sus['su/windham-northeast']!.districts.filter((s) => s !== 'ud/bellows-falls-union-high-27'));
     const towns = pickerTowns(result, REAL);
     const noTown = noTownText(towns);
     const source = { kind: 'ran', result, noTown: noTown ?? '' } as const;
@@ -679,6 +703,20 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
       }
       expect(stripFor(source, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'lines', lines: [noTown] });
     });
+  });
+
+  it('Windham Northeast whole: every town has a pooled tree and a tab (Q30)', () => {
+    const result = result17('5', REAL.sus['su/windham-northeast']!.districts);
+    const towns = pickerTowns(result, REAL);
+    expect(towns.map((t) => [t.label, t.why])).toEqual([
+      ['Rockingham', null],
+      ['Westminster', null],
+      ['Athens', null],
+      ['Grafton', null],
+    ]);
+    expect(result.townTrees.map((t) => [t.town, t.today])).toEqual(towns.map((t) => [t.slug, null]));
+    expect(noTownText(towns)).toBeNull();
+    expect(tabsView(towns, carryTicks(new Set(), new Set(), towns), null)?.towns).toHaveLength(4);
   });
 });
 
