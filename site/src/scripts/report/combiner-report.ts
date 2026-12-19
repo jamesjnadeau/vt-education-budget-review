@@ -84,7 +84,7 @@ export interface CombinerReportInput {
 export const COMBINER_REPORT_TITLE = 'Combining school districts: a what-if';
 
 export const WHAT_THIS_IS =
-  'A what-if: what the tax rate might be if these districts were one district. This page worked it out from the choices in the link. It is not a forecast and not a tax bill.';
+  'A what-if: what the tax rate might be if these districts were one district. This page worked it out from the choices made on the page. The link at the end opens those choices again. It is not a forecast and not a tax bill.';
 
 const LEFT_BLANK = 'left blank';
 

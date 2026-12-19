@@ -62,7 +62,8 @@ class Notes {
 function cell(line: ReportLine | undefined, notes: Notes): string {
   if (line === undefined) return '';
   if (line.value === '' && !showsNumber(line.shown)) {
-    const reason = line.whyBlank !== '' ? line.whyBlank : line.shown;
+    const words = line.whyBlank !== '' ? line.whyBlank : line.shown;
+    const reason = /[.?!]$/.test(words) ? words : `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;
     return `—<sup class="report-mark">${notes.mark(reason)}</sup>`;
   }
   const status = line.status !== '' && line.status !== 'worked out' ? ` (${line.status})` : '';

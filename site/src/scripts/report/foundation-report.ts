@@ -68,7 +68,7 @@ export interface FoundationReportInput {
 export const FOUNDATION_REPORT_TITLE = 'The new school funding formula: a best guess';
 
 export const FOUNDATION_WHAT_THIS_IS =
-  'A best guess at what the new school funding formula might do for one district, 2030 to 2034. This page worked it out from the choices in the link. It is not a forecast and not a tax bill.';
+  'A best guess at what the new school funding formula might do for one district, 2030 to 2034. This page worked it out from the choices made on the page. The link at the end opens those choices again. It is not a forecast and not a tax bill.';
 
 const LEFT_BLANK = 'left blank';
 
@@ -151,7 +151,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   add({ ...textLine(at('about', 'Tax year', { year: fiscalYear }), example ? yearStatus : `FY${fiscalYear}: ${yearStatus}`), status: yearStatus });
   add(textLine(at('about', 'Data built on'), dayWords(input.dataBuilt)));
   const foundationStatus = compare === null ? null : input.foundationSet !== null && !example ? yearStatusWords(input.foundationSet) : 'example numbers, not law';
-  if (foundationStatus !== null) add(textLine(at('about', 'New formula rules'), `2030 to 2034: ${foundationStatus}. ${NOT_LAW_NOTE}`));
+  if (foundationStatus !== null) add(textLine(at('about', 'New formula rules'), `2030 to 2034: ${foundationStatus}. They follow Act 73 as Act 170 changed it.`));
   add(textLine(at('about', 'District loaded'), input.districtName ?? 'No district loaded'));
   add(textLine(at('about', 'Link to this what-if'), link));
   if (statusNote !== null) add(textLine(at('about', 'The numbers changed status'), statusNote));
