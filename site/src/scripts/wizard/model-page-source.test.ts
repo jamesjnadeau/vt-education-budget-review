@@ -101,7 +101,7 @@ describe('the Result holder, for a page without the Result step', () => {
     const h = holder();
     for (const id of ['summary', 'blockers', 'walkthrough']) expect(h.text, id).toMatch(new RegExp(`\\sid="${id}"`));
     expect(h.text).not.toContain('Want to look ahead?');
-    // No shareable link on a page without Result (docs/follow-ups.md).
+    // No Copy shareable link button on a page without Result: the report button carries the link (Q16); the button itself is a later PR (docs/follow-ups.md).
     expect(h.text).not.toContain('share-link');
   });
 

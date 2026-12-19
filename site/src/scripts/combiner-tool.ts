@@ -99,6 +99,8 @@ import {
   combinerOpeningStep,
   decodeCombiner,
   linkFigureNote,
+  linkTicks,
+  linkTowns,
   shareCombinerUrl,
   unknownDistrictNote,
   type CombinerShareState,
@@ -156,6 +158,7 @@ import {
   type RawParameterSet,
 } from './model-tool.ts';
 import { track } from '../lib/track.ts';
+import { attachCombinerActions } from './report/combiner-actions.ts';
 import { userPickEntities } from './combiner-user-picks.ts';
 import { attachTrackerListeners } from './wizard/wizard-tracker-dom.ts';
 import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard/wizard-tracker.ts';
@@ -833,6 +836,9 @@ export function initCombinerTool(
   let ticks = new Set<string>();
   /** Every town listed by the last result that ran: a town new to the list starts ticked (carryTicks). */
   let known = new Set<string>();
+  /** A link's ticked towns (`t`), for the first run after it opens; then the ticks carry over (setRan). */
+  let linkedTowns: string[] | undefined;
+  let ticksFromLink = false;
   let openTown: string | null = null;
   /** Step 9's builds, one per town, on the last result that ran and the card's boxes; null while it did not run. */
   let found: CombinerFoundation | null = null;
@@ -874,7 +880,9 @@ export function initCombinerTool(
   /** The plan ran: list its towns, carrying the ticks over, and build step 9 on it. */
   function setRan(result: CombinerResult): void {
     const listed = pickerTowns(result, data);
-    ticks = carryTicks(ticks, known, listed);
+    // The first run after a link ticks its towns (every town for a link without `t`); later runs carry the ticks over.
+    ticks = ticksFromLink ? linkTicks(linkedTowns, listed) : carryTicks(ticks, known, listed);
+    ticksFromLink = false;
     known = new Set(listed.map((t) => t.slug));
     towns = listed;
     source = { kind: 'ran', result, noTown: noTownText(listed) ?? '' };
@@ -1456,6 +1464,8 @@ export function initCombinerTool(
   if (location.search !== '') {
     const decoded = decodeCombiner(location.search, knownSlugs);
     applyState(decoded.state);
+    linkedTowns = decoded.state.towns;
+    ticksFromLink = true;
     const unknown = unknownDistrictNote(decoded.unknown);
     if (unknown) notices.push(() => linkNotice(unknown, true));
     const figures = linkFigureNote(decoded.state, publishedStatewideAverage(parameterSet));
@@ -1507,7 +1517,9 @@ export function initCombinerTool(
   const shareButton = byId<HTMLButtonElement>('combiner-share');
   const shareStatus = byId<HTMLElement>('combiner-share-status');
   shareButton?.addEventListener('click', () => {
-    const url = shareCombinerUrl(`${location.origin}${location.pathname}`, readState());
+    // The ticked towns ride along only when some are unticked, so a link of the default view is as before.
+    const shown = linkTowns(ticks, towns);
+    const url = shareCombinerUrl(`${location.origin}${location.pathname}`, shown === undefined ? readState() : { ...readState(), towns: shown });
     const clipboard = navigator.clipboard;
     if (clipboard) {
       clipboard.writeText(url).then(
@@ -1521,6 +1533,29 @@ export function initCombinerTool(
     } else if (shareStatus) {
       shareStatus.textContent = url;
     }
+  });
+
+  // --- The printable report and the CSV (Result step; report/combiner-actions.ts) ------------
+  // Both read what the page holds at click time. With no run there is nothing to save.
+  attachCombinerActions(root, () => {
+    if (source.kind !== 'ran' || parameterSet === undefined) return null;
+    const shown = linkTowns(ticks, towns);
+    const box = (id: string): string => byId<HTMLInputElement>(id)?.value ?? '';
+    return {
+      share: shown === undefined ? readState() : { ...readState(), towns: shown },
+      report: {
+        // Every box as it is (readState leaves out the card's boxes that hold where they start).
+        state: { ...readState(), fy2025: box('combiner-fy2025'), frate: box('combiner-frate'), fyield: box('combiner-fyield') },
+        data,
+        result: source.result,
+        towns,
+        ticks,
+        foundation: found,
+        set: parameterSet,
+        foundationSet: foundationSetOf(rawSets),
+        starts: { publishedAverage: publishedStatewideAverage(parameterSet), baseRate, spending: foundationData.spending },
+      },
+    };
   });
 
   // The lists that follow the mode are first drawn here, after a link has set it (applyState).

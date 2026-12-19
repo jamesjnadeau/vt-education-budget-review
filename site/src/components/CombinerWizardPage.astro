@@ -17,6 +17,7 @@
  */
 import Base from '../layouts/Base.astro';
 import FoundationCard from './FoundationCard.astro';
+import ResultsActions from './ResultsActions.astro';
 import combiner from '../generated/combiner.json';
 import parameters from '../generated/parameters.json';
 import resolvedAdm from '../generated/resolved-adm.json';
@@ -413,6 +414,7 @@ const WHY_BLANK = [
             <div id="combiner-towns"></div>
 
             <div class="share-tools">
+              <ResultsActions idPrefix="combiner" />
               <button type="button" id="combiner-share">Copy shareable link</button>
               <span id="combiner-share-status" class="share-status" role="status" aria-live="polite"></span>
             </div>
