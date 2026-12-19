@@ -37,8 +37,7 @@ export const COMBINER_STEPS: readonly StepDef[] = [
       'Here is the group you picked and how many students it has. A count is the average daily membership ' +
       '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
       'to the 30th day of the school year, with a part-time student counted as part of one. State-placed students ' +
-      '(the law counts them on their own, for the newest year only, not averaged over two years) have their own box. ' +
-      'If you know how many there are, add them.',
+      '(the law counts them on their own) are already in the State’s long-term counts.',
     boxes: ['combiner-state-placed'],
     required: [],
   },

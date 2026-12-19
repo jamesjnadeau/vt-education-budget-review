@@ -88,6 +88,28 @@ describe("parseFy26", () => {
     );
   });
 
+  it("reads the grade Count columns: T031 in U061 has prek 67.73, middle 98.55, secondary 144.76", async () => {
+    const d = await parseFy26(FY26);
+    const r = d.rows.find((x) => x.town_id === "T031" && x.district_id === "U061")!;
+    expect(r.grade_counts).toEqual({ prek: 67.73, middle: 98.55, secondary: 144.76 });
+  });
+
+  it("every FY26 member row's count times its FY2026 weight equals its weighted figure within 0.02 (301 rows)", async () => {
+    const d = await parseFy26(FY26);
+    expect(d.rows).toHaveLength(301);
+    const W = { prek: -0.54, middle: 0.36, secondary: 0.39 } as const;
+    for (const r of d.rows) {
+      for (const band of ["prek", "middle", "secondary"] as const) {
+        const c = r.grade_counts![band];
+        expect(c, `${r.town_id} in ${r.district_id} ${band}`).toBeGreaterThanOrEqual(0);
+        expect(
+          Math.abs(c * W[band] - r.grade_weighted[band]),
+          `${r.town_id} in ${r.district_id} ${band}`,
+        ).toBeLessThanOrEqual(0.02);
+      }
+    }
+  });
+
   it("throws on an unrecognized layout", async () => {
     await expect(parseFy26(FY27)).rejects.toThrow();
   });
@@ -153,6 +175,22 @@ describe("strict numeric cells", () => {
     expect(() => parseFy26Sheet(rows)).toThrow(
       new RegExp(`row ${i + 1}, column 16, found "n/a"`),
     );
+    rows[i]![15] = 1;
+    rows[i]![11] = "n/a"; // grades 6-8 count
+    expect(() => parseFy26Sheet(rows)).toThrow(
+      new RegExp(`row ${i + 1}, column 12, found "n/a"`),
+    );
+  });
+
+  it("FY26: a moved grade Count or LT ADM header throws", async () => {
+    const [sheet] = await readAllSheetRows(FY26);
+    for (const [r, c] of [[10, 11], [10, 13], [10, 8]] as const) {
+      const rows = sheet!.rows.map((x) => [...x]);
+      rows[r]![c] = "Weight";
+      expect(() => parseFy26Sheet(rows), `row ${r + 1}, column ${c + 1}`).toThrow(
+        new RegExp(`at row ${r + 1}, column ${c + 1}`),
+      );
+    }
   });
 
   it("FY25: text in a used count column throws with row and column", async () => {

@@ -70,7 +70,29 @@ export interface CombinerDistrict {
   blockers: string[];
   /** True when every hidden count in the window has a limit above 0, so the district can run on lower limits. Absent in older builds. */
   lower_limit_ok?: boolean;
+  /**
+   * AOE's FY2026 long-term counts by band (the weighting file), with State-placed students already
+   * in them. When set, the page pools on these, not on `adm_years`. Absent in older builds.
+   */
+  adm_long_term?: CombinerLongTermCounts | null;
 }
+
+/** Mirrors `LongTermCounts` in tools/src/combiner-long-term.ts. */
+export interface CombinerLongTermCounts {
+  bands: {
+    prekindergarten: number;
+    kindergarten_through_5: number;
+    grades_6_through_8: number;
+    grades_9_through_12: number;
+  };
+  total: number;
+  fiscal_year: number;
+  source: string;
+  includes_state_placed: boolean;
+}
+
+/** The name the page gives AOE's weighting file wherever it says where counts come from. */
+export const AOE_COUNT_SOURCE = 'AOE FY2026 weighting file';
 
 /** An AOE cell as published: a number, a bounded withheld cell, or a withheld cell with no bounds. */
 export type TownCount =
@@ -147,6 +169,20 @@ export function modeOf(state: { lowerLimits?: boolean }): CountMode {
   return state.lowerLimits === true ? 'lower_limits' : 'published';
 }
 
+/**
+ * True when the lowest-counts switch has any use: some district is blocked and could run on its
+ * lowest counts. With AOE's long-term counts (FY2026) no district is, so the page hides the switch;
+ * it comes back by itself for a year without them (Q34). Re-exported from combiner-lower-limit.ts.
+ */
+export function lowerLimitAvailable(data: CombinerData): boolean {
+  return Object.values(data.districts).some((d) => d.blockers.length > 0 && d.lower_limit_ok === true);
+}
+
+/** The mode the page runs in: `modeOf`, but always 'published' while the switch is unavailable (a link's `lowerLimits` is then ignored). */
+export function effectiveMode(state: { lowerLimits?: boolean }, data: CombinerData): CountMode {
+  return lowerLimitAvailable(data) ? modeOf(state) : 'published';
+}
+
 /** The label a lower-limit count carries into the engine (a clause, after "because"). */
 export const LOWER_LIMIT_HOW = 'the State hid some towns’ counts, so this is the total of the towns whose counts it published';
 
@@ -201,11 +237,16 @@ export function toMember(
   school: SmallSchool | null,
   mode: CountMode = 'published',
 ): CombinerMember {
+  const longTerm = d.adm_long_term ?? null;
   return {
     entity: d.entity,
     membership: {
       entity: d.entity,
-      adm_years: admYearsFor(d, data.fiscal_year, mode),
+      // AOE's long-term counts are used as published, in every mode; the yearly counts are then not read.
+      adm_years: longTerm ? [] : admYearsFor(d, data.fiscal_year, mode),
+      ...(longTerm
+        ? { long_term: { bands: longTerm.bands, source: AOE_COUNT_SOURCE, includes_state_placed: longTerm.includes_state_placed } }
+        : {}),
       state_placed_fte: d.state_placed_fte,
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
@@ -306,7 +347,7 @@ export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
 
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
-  const mode = modeOf(state);
+  const mode = effectiveMode(state, data);
   const ready = readyPicks(state.districts, data, mode);
   const leftOut = leftOutOf(state.districts, data, mode);
   if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };
@@ -436,6 +477,8 @@ export interface AdmScale {
   year: number;
   /** False when some counts were withheld or missing, so the sum is a floor. */
   complete: boolean;
+  /** Set only when AOE's long-term counts were used: for every pick counted ('all'), or for some ('some'). */
+  longTerm?: 'all' | 'some';
 }
 
 /**
@@ -451,8 +494,20 @@ export function admScale(slugs: readonly string[], data: CombinerData, mode: Cou
   let students = 0;
   let complete = true;
   let any = false;
+  let longTerm = 0;
+  let counted = 0;
   for (const slug of slugs) {
+    // AOE's long-term count is whole: it is added as it is, State-placed students included.
+    const aoe = data.districts[slug]?.adm_long_term;
+    if (aoe) {
+      students += aoe.total;
+      any = true;
+      longTerm += 1;
+      counted += 1;
+      continue;
+    }
     const year = data.districts[slug]?.adm_years?.find((y) => y.year === data.fiscal_year);
+    if (year) counted += 1;
     if (!year) {
       complete = false;
       continue;
@@ -475,7 +530,10 @@ export function admScale(slugs: readonly string[], data: CombinerData, mode: Cou
       }
     }
   }
-  return any ? { students, year: data.fiscal_year, complete } : null;
+  if (!any) return null;
+  if (longTerm === 0) return { students, year: data.fiscal_year, complete };
+  // Rounded to the cent: a sum of figures AOE printed to 2 places.
+  return { students: Math.round(students * 100) / 100, year: data.fiscal_year, complete, longTerm: longTerm === counted && complete ? 'all' : 'some' };
 }
 
 /** The Result fact's label for the student count; it drops “, as published” when the lowest counts make the total a floor. */
@@ -488,6 +546,9 @@ export function studentsFactLabel(year: number, scale: AdmScale | null, mode: Co
 export function admScaleText(scale: AdmScale | null, mode: CountMode = 'published'): string {
   if (scale === null) return 'Pick districts to see how many students they have, for scale.';
   const n = Math.round(scale.students).toLocaleString('en-US');
+  if (scale.longTerm === 'all') {
+    return `For scale: the districts you picked have about ${n} students in all (the State’s long-term count for FY${scale.year}, from the ${AOE_COUNT_SOURCE}).`;
+  }
   // With the lowest counts on, an incomplete total includes a limit, so it is not “as published”.
   const published = mode === 'lower_limits' && !scale.complete ? '' : ', as published';
   const what = `(average daily membership, FY${scale.year}${published})`;

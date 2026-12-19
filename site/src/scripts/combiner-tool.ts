@@ -47,14 +47,16 @@ import {
 
 import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_CARD_LABELS, combinerFy2025, foundationForTowns, type CombinerFoundation } from './combiner-foundation.ts';
-import { COPY, lowerNotice } from './combiner-lower-limit.ts';
+import { COPY, effectiveMode, lowerLimitAvailable, lowerNotice } from './combiner-lower-limit.ts';
 import {
   MEANING_TEXT,
   blockedCount,
   canLeaveDistricts,
+  allLongTerm,
   cantRunText,
   checkSummary,
   clampOpeningStep,
+  countSourceLine,
   countsLeftOut,
   districtNotes,
   districtRows,
@@ -347,7 +349,8 @@ export function initCombinerTool(
    */
   let mode: CountMode = 'published';
   const setMode = (next: CountMode): void => {
-    mode = next;
+    // While no district needs the switch it is hidden, and a link's switch is ignored (Q34).
+    mode = effectiveMode({ lowerLimits: next === 'lower_limits' }, data);
   };
   // The boxes filled from the picks read these, never `picked`: the result runs
   // on the districts that can be combined, so they must describe the same ones.
@@ -502,6 +505,10 @@ export function initCombinerTool(
   // listener. The words that follow the mode: the count of districts that can't be combined, and the
   // status line under each step's heading (shown only while the switch is on).
   const lowerSwitch = byId<HTMLInputElement>('combiner-lower-limits');
+  // The switch and its help are hidden while no district needs them (lowerLimitAvailable).
+  const switchAvailable = lowerLimitAvailable(data);
+  const switchWrap = byId<HTMLElement>('combiner-lower-switch');
+  if (switchWrap) switchWrap.hidden = !switchAvailable;
   const blockedCountEl = byId<HTMLElement>('combiner-blocked-count');
   const statusLines = [...root.querySelectorAll<HTMLElement>('[data-lower-status]')];
   function drawModeWords(): void {
@@ -578,7 +585,11 @@ export function initCombinerTool(
       parts.push(students);
       const pooled = pooledText(summary);
       if (pooled) parts.push(el('p', 'combiner-pooled', pooled));
-      parts.push(el('p', 'field-help', studentsNote(data.fiscal_year)));
+      const slugs = summary.students.map((s) => s.slug);
+      parts.push(el('p', 'field-help', studentsNote(data.fiscal_year, allLongTerm(slugs, data))));
+      // Where each district's counts come from (Q35).
+      const source = countSourceLine(slugs, data);
+      if (source) parts.push(el('p', 'field-help combiner-count-source', source));
     }
     if (summary.leftOut.length > 0) {
       parts.push(el('h4', undefined, leftOutHeading(summary.leftOut.length)));
@@ -608,6 +619,12 @@ export function initCombinerTool(
     renderCheck(summary, canGoOn);
     for (const note of needNotes) note.hidden = canGoOn;
     if (canGoOn) setText(nextNoteLine, nextNote(false));
+    // AOE's long-term counts already hold State-placed students: no box for them then (Q39).
+    const included = allLongTerm(summary.students.map((s) => s.slug), data);
+    const statePlacedGroup = byId<HTMLElement>('combiner-state-placed-group');
+    const statePlacedIncluded = byId<HTMLElement>('combiner-state-placed-included');
+    if (statePlacedGroup) statePlacedGroup.hidden = included;
+    if (statePlacedIncluded) statePlacedIncluded.hidden = !included;
   }
 
   // "Go back to step 2", on the Check step and above steps 3 to 9.
@@ -1344,6 +1361,8 @@ export function initCombinerTool(
           'figures move the rate a lot. They cannot be compared with the rate the State published.',
       ),
     );
+    const countSource = countSourceLine(outcome.members.map((m) => m.entity), data);
+    if (countSource) parts.push(el('p', 'field-help combiner-count-source', countSource));
     // No town can be shown: why, once (the rows below each keep their own reason).
     if (view.none !== null) parts.push(el('p', 'field-help', view.none));
     if (view.showing !== null) parts.push(el('p', 'field-help', view.showing));
@@ -1458,7 +1477,12 @@ export function initCombinerTool(
     applyState(decoded.state);
     const unknown = unknownDistrictNote(decoded.unknown);
     if (unknown) notices.push(() => linkNotice(unknown, true));
-    const figures = linkFigureNote(decoded.state, publishedStatewideAverage(parameterSet));
+    // A link's switch is not mentioned while the switch is hidden: the page ignores it then.
+    const { lowerLimits: linkedLower, ...linkedRest } = decoded.state;
+    const figures = linkFigureNote(
+      switchAvailable && linkedLower !== undefined ? { ...linkedRest, lowerLimits: linkedLower } : linkedRest,
+      publishedStatewideAverage(parameterSet),
+    );
     if (figures) notices.push(() => linkNotice(figures, false));
     const ownFy2025 = fy2025LinkNote(decoded.state.fy2025, fy2025Sum()?.value ?? null);
     if (ownFy2025) notices.push(() => notice(ownFy2025, [], false));

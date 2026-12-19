@@ -24,6 +24,7 @@
 import {
   combineMembership,
   computeWeightedMembership,
+  MIXED_COUNTS_REASON,
   perPupilEducationSpending,
   type AdmYear,
   type MembershipInput,
@@ -215,8 +216,13 @@ export function runCombiner(
   const poolWindow = averagingWindow(params, allYears);
   const poolReasons: string[] = [];
 
+  // A member fed the State's long-term counts has no yearly counts to check. A pool that
+  // mixes the two kinds is blank (see `combineMembership`), and says so once.
+  const longTermMembers = members.filter((m) => m.membership.long_term);
+  if (longTermMembers.length > 0 && longTermMembers.length < members.length) poolReasons.push(MIXED_COUNTS_REASON);
   for (const y of poolWindow) {
     for (const m of members) {
+      if (m.membership.long_term) continue;
       const year = m.membership.adm_years.find((a) => a.fiscal_year === y);
       if (!year) poolReasons.push(`${m.entity} has no average daily membership for FY${y}.`);
       else poolReasons.push(...withheldBands(m.entity, year));
@@ -225,7 +231,9 @@ export function runCombiner(
 
   const counts: Partial<Record<PooledCount, number | null>> = {};
   for (const { key, what, unit } of COUNTS) {
-    const missing = members.filter((m) => m.membership[key] === null).map((m) => m.entity);
+    const missing = members
+      .filter((m) => m.membership[key] === null && !(key === 'state_placed_fte' && includesStatePlaced(m)))
+      .map((m) => m.entity);
     if (missing.length === 0) continue; // every member published one: their sum wins
     const entered = opts.pooled_inputs?.[key] ?? null;
     counts[key] = entered;
@@ -532,6 +540,11 @@ function blankYear(fiscal_year: number): AdmYear {
   };
 }
 
+/** True when the member's long-term counts already hold its State-placed students. */
+function includesStatePlaced(m: CombinerMember): boolean {
+  return m.membership.long_term?.includes_state_placed === true;
+}
+
 function withheldBands(entity: string, year: AdmYear): string[] {
   return BANDS.filter(([band]) => year[band] === null).map(
     ([, label]) =>
@@ -542,10 +555,13 @@ function withheldBands(entity: string, year: AdmYear): string[] {
 /** Named reasons a member's own weighted membership is blank. */
 function memberMembershipReasons(params: ParameterSet, m: CombinerMember, holdHarmless: boolean): string[] {
   const out: string[] = [];
-  const window = averagingWindow(params, m.membership.adm_years);
-  if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
-  for (const year of window) out.push(...withheldBands(m.entity, year));
+  if (!m.membership.long_term) {
+    const window = averagingWindow(params, m.membership.adm_years);
+    if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
+    for (const year of window) out.push(...withheldBands(m.entity, year));
+  }
   for (const { key, what } of COUNTS) {
+    if (key === 'state_placed_fte' && includesStatePlaced(m)) continue;
     if (m.membership[key] === null) out.push(`${m.entity}: the count of ${what} was not published.`);
   }
   if (m.membership.persons_per_square_mile === null) {

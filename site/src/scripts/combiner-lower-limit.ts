@@ -12,6 +12,10 @@ import type { CombinerResult, LowerLimitCount } from '@vt-budget/model';
 
 import { admYearsFor, isUsable, nameOf, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 
+// Whether the switch is offered, and the mode the page then runs in (Q34). They live in
+// combiner-view.ts, because planCombiner reads them and this file already imports from there.
+export { effectiveMode, lowerLimitAvailable } from './combiner-view.ts';
+
 /** The § 4010(d)(1) grade groups in the engine's order, with the engine's words for them. */
 const BANDS = [
   ['prekindergarten', 'prekindergarten'],

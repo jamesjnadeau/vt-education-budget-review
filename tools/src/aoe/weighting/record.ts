@@ -38,6 +38,8 @@ export interface Fy26MemberRow {
   readonly town_id: string;
   readonly lt_adm: number;
   readonly grade_weighted: { prek: number; middle: number; secondary: number };
+  /** Long-term grade counts (FY26 columns 9, 11, 13): prekindergarten, grades 6-8, grades 9-12. */
+  readonly grade_counts: { prek: number; middle: number; secondary: number };
   readonly poverty_count: number;
   readonly poverty_weighted: number | null;
   readonly el_count: number;
@@ -152,6 +154,7 @@ export function buildFy26(parsed: Fy26Weighting, o: BuildOptions): Fy26Record {
   for (const r of parsed.rows) {
     const districtEntity = entityOf(r.district_id);
     const townEntity = entityOf(r.town_id as string);
+    if (!r.grade_counts) throw new Error(`FY26 weighting: member row ${r.town_id} in ${r.district_id} has no grade counts`);
     const row: Fy26MemberRow = {
       town_entity: townEntity,
       town_id: r.town_id as string,
@@ -160,6 +163,11 @@ export function buildFy26(parsed: Fy26Weighting, o: BuildOptions): Fy26Record {
         prek: round(r.grade_weighted.prek),
         middle: round(r.grade_weighted.middle),
         secondary: round(r.grade_weighted.secondary),
+      },
+      grade_counts: {
+        prek: round(r.grade_counts.prek),
+        middle: round(r.grade_counts.middle),
+        secondary: round(r.grade_counts.secondary),
       },
       poverty_count: round(r.poverty_count),
       poverty_weighted: r.poverty_weighted === null ? null : round(r.poverty_weighted),

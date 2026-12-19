@@ -31,6 +31,8 @@ export interface CombinerCoverage {
   shared_towns: number;
   /** Shared towns whose serving districts are all members of one study group. */
   shared_towns_one_group: number;
+  /** Listed districts pooled on AOE's FY2026 long-term counts. */
+  long_term: number;
 }
 
 /** The sorted distinct blocker kinds of one district, joined by `+`. */
@@ -59,6 +61,7 @@ export function combinerCoverage(data: CombinerData): CombinerCoverage {
     blocked_slugs: blockedList.map((d) => d.entity).sort(),
     shared_towns: shared.length,
     shared_towns_one_group: shared.filter((t) => groups.some((g) => t.districts.every((s) => g.has(s)))).length,
+    long_term: listed.filter((d) => d.adm_long_term).length,
   };
 }
 

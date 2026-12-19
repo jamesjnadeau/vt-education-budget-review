@@ -22,6 +22,7 @@ function district(entity: string, blockers: string[], towns: string[] = [entity]
     schools: [],
     blockers,
     lower_limit_ok: false,
+    adm_long_term: null,
   };
 }
 
@@ -81,7 +82,13 @@ describe('combinerCoverage', () => {
       blocked: 2,
       by_kinds: { withheld: 1, 'no_counts+no_spending': 1 },
       blocked_slugs: ['town/b', 'town/c'],
+      long_term: 0,
     });
+  });
+
+  it('counts listed districts with AOE long-term counts', () => {
+    const withCounts = { ...district('town/a', []), adm_long_term: { total: 1 } } as unknown as CombinerDistrict;
+    expect(combinerCoverage(data([withCounts, district('town/b', [])])).long_term).toBe(1);
   });
 
   it('counts shared towns and those one study group covers', () => {
@@ -109,11 +116,11 @@ describe('the real FY2026 combiner build', () => {
     return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
   };
 
-  it('pins the FY2026 build: 131 districts, 53 ready, 78 blocked, 30 on lowest counts', (ctx) => {
+  it('pins the FY2026 build: 131 districts, 120 ready, 11 blocked, none on lowest counts', (ctx) => {
     const c = combinerCoverage(load(ctx));
-    expect(c).toMatchObject({ districts: 131, listed: 131, ready: 53, blocked: 78, lower_limit_ok: 30 });
-    expect(c.by_kinds).toEqual({ withheld: 45, no_counts: 22, 'no_counts+no_spending': 9, 'no_spending+withheld': 2 });
-    expect(c.blocked_slugs).toHaveLength(78);
+    expect(c).toMatchObject({ districts: 131, listed: 131, ready: 120, blocked: 11, lower_limit_ok: 0, long_term: 122 });
+    expect(c.by_kinds).toEqual({ 'no_counts+no_spending': 9, no_spending: 2 });
+    expect(c.blocked_slugs).toHaveLength(11);
     expect(c.shared_towns).toBe(44);
     expect(c.shared_towns_one_group).toBe(40);
   });

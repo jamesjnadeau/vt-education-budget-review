@@ -48,6 +48,21 @@ describe('FY26 warehouse record', () => {
     }
   });
 
+  it('carries grade_counts on every FY26 member row; U061 sums to prek 143.23, middle 239.12, secondary 344.6', () => {
+    for (const d of rec.districts) {
+      for (const r of d.rows) {
+        expect(r.grade_counts, `${r.town_id} in ${d.aoe_org_id}`).toBeDefined();
+        expect(Object.keys(r.grade_counts).sort()).toEqual(['middle', 'prek', 'secondary']);
+      }
+    }
+    const u061 = rec.districts.find((d) => d.aoe_org_id === 'U061')!;
+    const total = (k: 'prek' | 'middle' | 'secondary') =>
+      Math.round(u061.rows.reduce((a, r) => a + r.grade_counts[k], 0) * 100) / 100;
+    expect(total('prek')).toBe(143.23);
+    expect(total('middle')).toBe(239.12);
+    expect(total('secondary')).toBe(344.6);
+  });
+
   it('builds PublishedComponents with the FY25 district totals as prior-year counts', () => {
     const d = rec.districts[0]!;
     const c = publishedComponents(d, loadWeighting(2025));
@@ -85,6 +100,7 @@ describe('record builders refuse unmapped ids', () => {
     rows: [
       {
         district_id: 'U001', town_id: 'T999', lt_adm: 1, grade_weighted: { prek: 0, middle: 0, secondary: 0 },
+        grade_counts: { prek: 0, middle: 0, secondary: 0 },
         poverty_count: 0, poverty_weighted: 0, el_count: 0, el_weighted: 0, sparsity_weighted: 0,
         small_school_weighted: 0, ltwadm: 1,
       },
@@ -97,6 +113,10 @@ describe('record builders refuse unmapped ids', () => {
 
   it('FY26: unknown member town', () => {
     expect(() => buildFy26(sheet26, OPTS)).toThrow(/T999/);
+  });
+  it('FY26: member row with no grade counts', () => {
+    const { grade_counts: _drop, ...row } = sheet26.rows[0]!;
+    expect(() => buildFy26({ ...sheet26, rows: [{ ...row, town_id: 'T001' }] }, OPTS)).toThrow(/T001 in U001 has no grade counts/);
   });
   it('FY26: district with no published total', () => {
     expect(() => buildFy26({ ...sheet26, district_ltwadm: {}, rows: [{ ...sheet26.rows[0]!, town_id: 'T001' }] }, OPTS)).toThrow(/U001/);

@@ -7,9 +7,14 @@
  * district that has no hidden counts, then pool it again with 5 more students in
  * every hidden band (the estimates kept). More students must never raise the
  * rate; every pooled rate stays labelled `estimated`, even one at the rate floor.
+ *
+ * Runs on the frozen FY2026 copy of the switch's inputs (`fixtures/combiner-lower-limit.fixture.json`,
+ * cut from combiner.json at origin/main 9eb803e: the 30 `lower_limit_ok` districts, Alburgh, the
+ * members of groups 13 and 17, their towns and SUs, and groupings 13 and 17; see
+ * `fixtures/combiner-lower-limit-fixture.ts`), because the real data no longer needs the switch.
  */
 
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,16 +24,14 @@ import { mergeParameterSets, runCombiner, type CombinerMember, type CombinerResu
 import { loadParameterFile } from '@vt-budget/model/parameters';
 
 import { toMember, townDistricts, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { LOWER_LIMIT_FIXTURE, loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PARAMETER_DIR = join(HERE, '..', '..', '..', 'model', 'parameters');
-const GENERATED = join(HERE, '..', 'generated');
-const COMBINER_JSON = join(GENERATED, 'combiner.json');
 const FY2026_FILE = join(PARAMETER_DIR, 'fy2026.yaml');
 const FOUNDATION_FILE = join(PARAMETER_DIR, 'fy2030-foundation.yaml');
-const FILES = [COMBINER_JSON, FY2026_FILE, FOUNDATION_FILE];
-const SKIP =
-  'site/src/generated/combiner.json or a model/parameters file is missing: run `npm run build:data` to test the direction of the lower-limit rates';
+const FILES = [LOWER_LIMIT_FIXTURE, FY2026_FILE, FOUNDATION_FILE];
+const SKIP = 'a model/parameters file is missing: the direction of the lower-limit rates cannot be tested';
 
 const PARTNER = 'town/alburgh';
 const EQUAL_ONE = 'ud/north-country-union-high';
@@ -75,7 +78,7 @@ function withExtra(member: CombinerMember): CombinerMember {
 function compute(): Computed {
   if (memo) return memo;
   const parameters = mergeParameterSets(loadParameterFile(FY2026_FILE), loadParameterFile(FOUNDATION_FILE));
-  const data = JSON.parse(readFileSync(COMBINER_JSON, 'utf8')) as CombinerData;
+  const data = loadLowerLimitFixture();
   const options = {
     consolidation_factor: 1,
     pooled_act84_decrease: 0,
@@ -141,7 +144,7 @@ function compute(): Computed {
   return memo;
 }
 
-describe('the direction of the lower-limit rates, on the real files', () => {
+describe('the direction of the lower-limit rates, on the frozen FY2026 inputs', () => {
   const load = (ctx: { skip: (message: string) => never }): Computed => {
     if (!FILES.every((f) => existsSync(f))) ctx.skip(SKIP);
     return compute();
