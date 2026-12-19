@@ -187,6 +187,8 @@ const COMPARE_INPUTS = COMBINER_COMPARE_BOXES.map(
   (id) => [id.replace(/^combiner-/, '') as 'frate' | 'fyield' | 'fy2025', id] as const,
 );
 
+// report/combiner-rebuild.ts (`openedCombinerState`) repeats these defaults and applyState's fill rules
+// for the printable report; change both together.
 const DEFAULTS = { factor: '1', act84: '0' } as const;
 
 /**

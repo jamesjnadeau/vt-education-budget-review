@@ -328,6 +328,20 @@ FY2027 is `status: verified`; FY2028 is a draft with all 25 entries signed (2026
 | Four of the 15 hand-matched FY2027 districts miss the Tax Department's rate: Springfield and Slate Valley (budget passed on a revote), Mt. Abraham and Hartford (not investigated). | `model/goldens/README.md` (FY2027 join) | Look at Mt. Abraham and Hartford's budget forms. |
 | FY2028 has no golden fixtures, and four figures are the December 1 estimates. Its `status` stays `draft` until the yield act passes and fixtures reproduce the FY2028 rate table. | `model/parameters/fy2028.yaml` | Re-run the sign-off after the act. |
 
+## From the report pages and CSV export (branch `feat/report-pages-and-csv`)
+
+Plan: `docs/superpowers/plans/2026-12-19-combiner-foundation-exports.md`. The combiner's Result step and the foundation page's last step now have "Open printable report" and "Download CSV"; the reports live at `/combiner/report/` and `/model/foundation/report/`.
+
+| Item | Where | Options |
+|---|---|---|
+| Tag lower limits on the live combiner town table (Q12). The CSV and the report already say "lower limit estimate" on each such rate; the page's own table does not. | `site/src/scripts/combiner-view.ts` (town table) | Add the same words beside each lower-limit rate on the page. |
+| A "Copy shareable link" button on `/model/foundation/` (Q5). The report and the CSV already carry the link. | `site/src/pages/model/foundation/index.astro`; `site/src/scripts/report/foundation-actions.ts` | A later PR; it also closes the foundation page item above. |
+| **OWNER: long reports.** Group 2 with lowest counts on (21 towns) prints 13 Letter pages in Chromium: about 3 pages of the law's numbers and about 4 of "What this leaves out", which repeats each town's missing-count note. Nothing is cut (Q11). | `site/src/scripts/report/report-markup.ts`; `site/src/scripts/report/combiner-report.ts` | Keep as is; or group the repeated missing-count notes by reason; or move the law table to the end. |
+| Two copies of the combiner's starting values: `openedCombinerState` repeats the island's load and fill rules, so the island stays unchanged. A change to a fill rule must change both (a comment in each place says so). | `site/src/scripts/report/combiner-rebuild.ts`; `site/src/scripts/combiner-tool.ts` | Make the island call `openedCombinerState`. |
+| The printed header line names the site's host only when the build has `SITE_URL` (production, per `netlify.toml`); deploy previews and local builds print "Vermont School Budgets · /combiner/report/". | `site/src/pages/combiner/report/index.astro`; `site/src/pages/model/foundation/report/index.astro` | Check a production report's printed header once deployed. |
+| The header line and "Page N of M" use `@page` margin boxes, which only Chromium browsers print. Firefox and Safari print their own header and footer. | `site/src/styles/report.css` | Accept, or draw a header in the page body for print. |
+| `results_exported` (`csv`, `report`, `print`) has not been seen live in PostHog; the walk used a stub. | `docs/analytics.md` | Check the PostHog event list after the first deploy. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
