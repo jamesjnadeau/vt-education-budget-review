@@ -8,12 +8,17 @@
  */
 
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { mergeParameterSets, runCombiner } from '@vt-budget/model';
+import { loadParameterFile } from '@vt-budget/model/parameters';
 import { describe, expect, it } from 'vitest';
 
 import { blockedCount, canLeaveDistricts, checkSummary, groupRows, readyCountText, togglePick } from './combiner-groups.ts';
-import { blockedReason, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
+import { lowerNotice } from './combiner-lower-limit.ts';
+import type { CombinerShareState } from './combiner-share.ts';
+import { blockedReason, planCombiner, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 
 const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
 const load = (ctx: { skip: (message: string) => never }): CombinerData => {
@@ -90,5 +95,66 @@ describe('the island’s mode change, replayed on the real data', () => {
     expect(readyCountText(g13('lower_limits') as NonNullable<ReturnType<typeof g13>>)).toBe('3 of 3 can run, 2 with lowest counts');
     const off = g13('published') as NonNullable<ReturnType<typeof g13>>;
     expect(readyCountText(off)).toBe(`${off.ready} of ${off.total} can run`);
+  });
+});
+
+describe('what Result and step 9 hold on the real data, replayed as renderResult does', () => {
+  const GENERATED = join(dirname(file), '.');
+  const PARAMETER_DIR = fileURLToPath(new URL('../../../model/parameters/', import.meta.url));
+  const needs = [file, join(GENERATED, 'resolved-adm.json'), join(PARAMETER_DIR, 'fy2026.yaml')];
+
+  /**
+   * renderResult (combiner-tool.ts) reads the boxes into a state (`readState`, with `lowerLimits: true`
+   * only in the lower mode), calls `planCombiner(state, data)` and then
+   * `runCombiner(params, plan.members, plan.options)`. `readState` and the island's `params` are not
+   * exported, so this replicates them: the state of combiner-result.test.ts's real-data block, and the
+   * parameter set that test joins (FY2026 and the signed foundation file).
+   */
+  function replay(data: CombinerData, picks: readonly string[], mode: CountMode) {
+    const params = mergeParameterSets(
+      loadParameterFile(join(PARAMETER_DIR, 'fy2026.yaml')),
+      loadParameterFile(join(PARAMETER_DIR, 'fy2030-foundation.yaml')),
+    );
+    const avg = loadParameterFile(join(PARAMETER_DIR, 'fy2026.yaml')).inputs.get('statewide_average_per_pupil')?.value ?? null;
+    const state: CombinerShareState = {
+      year: 2026, districts: [...picks], factor: '1', act84: '0', density: '80', statePlaced: '10', poverty: '2000', el: '150',
+      school: '', enrollment: '', schoolIn: '', avg: avg === null ? '' : String(avg), povertyEstimate: false, elEstimate: false,
+    };
+    if (mode === 'lower_limits') state.lowerLimits = true;
+    const plan = planCombiner(state, data);
+    if (plan.kind !== 'ready') throw new Error(`not ready: ${plan.kind}`);
+    const outcome = runCombiner(params, plan.members, plan.options);
+    return { outcome, notice: lowerNotice(outcome, readyPicks(picks, data, mode), data) };
+  }
+  const skipUnlessFiles = (ctx: { skip: (message: string) => never }): CombinerData => {
+    for (const f of needs) if (!existsSync(f)) ctx.skip(`${f} is missing: run \`npm run build:data\``);
+    return load(ctx);
+  };
+
+  it('Group 13 in the lower mode: 4 counts in 2 districts, About 13 of every 100, an estimated rate, the assumptions entry', (ctx) => {
+    const data = skipUnlessFiles(ctx);
+    const picks = data.groupings.find((g) => g.number === 13)!.members;
+    const { outcome, notice } = replay(data, picks, 'lower_limits');
+    expect(outcome.lowerLimits).toHaveLength(4);
+    expect(new Set(outcome.lowerLimits.map((l) => l.entity)).size).toBe(2);
+    expect(notice).not.toBeNull();
+    expect(notice?.text.startsWith('These rates use the lowest possible student counts for 4 counts in 2 districts. ')).toBe(true);
+    expect(notice?.share?.startsWith('About 13 of every 100')).toBe(true);
+    // The engine labels the rate itself: the pooled rate of a town is `estimated`.
+    expect(outcome.townTrees.map((t) => t.pooled.billedRate.status)).toContain('estimated');
+    expect(outcome.assumptions.map((a) => a.key)).toContain('adm.lower_limits');
+  });
+
+  it('Group 17 (nothing hidden) in the lower mode: no lower limits, no notice, no assumptions entry, the published-mode result', (ctx) => {
+    const data = skipUnlessFiles(ctx);
+    const picks = data.groupings.find((g) => g.number === 17)!.members;
+    const lower = replay(data, picks, 'lower_limits');
+    const published = replay(data, picks, 'published');
+    expect(lower.outcome.lowerLimits).toEqual([]);
+    expect(lower.notice).toBeNull();
+    expect(lower.outcome.assumptions.map((a) => a.key)).not.toContain('adm.lower_limits');
+    // `ctx.nextId` is a closure per run, so compare the context by its data (parameters and tags).
+    const plain = (o: typeof lower.outcome) => ({ ...o, ctx: { parameters: o.ctx.parameters, tags: o.ctx.tags } });
+    expect(plain(lower.outcome)).toEqual(plain(published.outcome));
   });
 });

@@ -47,7 +47,7 @@ import {
 
 import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_CARD_LABELS, combinerFy2025, foundationForTowns, type CombinerFoundation } from './combiner-foundation.ts';
-import { COPY } from './combiner-lower-limit.ts';
+import { COPY, lowerNotice } from './combiner-lower-limit.ts';
 import {
   MEANING_TEXT,
   blockedCount,
@@ -238,6 +238,14 @@ function linkNotice(note: LinkNote, blocking: boolean): HTMLElement {
 /** Set a line's text only when it changes, so a live region speaks only news. */
 function setText(node: HTMLElement | null, text: string): void {
   if (node && node.textContent !== text) node.textContent = text;
+}
+
+/** Fill a lower-limit notice holder: the notice, then the share line as a second paragraph; hidden when there is none. */
+function placeLowerNotice(box: HTMLElement | null, notice: { text: string; share: string | null } | null): void {
+  if (!box) return;
+  const parts = notice === null ? [] : [el('p', undefined, notice.text), ...(notice.share === null ? [] : [el('p', undefined, notice.share)])];
+  box.replaceChildren(...parts);
+  box.hidden = notice === null;
 }
 
 /** A real button (never a submit), with a spoken name when the visible words need the row's name. */
@@ -550,9 +558,22 @@ export function initCombinerTool(
   // Check your group: who is pooled, with student counts; who is left out and why.
   function renderCheck(summary: CheckSummary, canGoOn: boolean): void {
     if (!check) return;
+    const checkLower = byId<HTMLElement>('combiner-check-lower');
     const parts: HTMLElement[] = [el('h3', undefined, groupSizeText(summary))];
+    // The Check lines for the districts run on lowest counts, in the holder beside the list (hidden when none).
+    const lowerLines = summary.lowerLimit ?? [];
+    const lowerSlugs = new Set(lowerLines.map((l) => l.slug));
+    if (checkLower) {
+      checkLower.replaceChildren(...lowerLines.flatMap((l, i) => (i === 0 ? [el('span', undefined, l.line)] : [el('br'), el('span', undefined, l.line)])));
+      checkLower.hidden = lowerLines.length === 0;
+    }
     if (summary.students.length > 0) {
-      parts.push(list(summary.students.map((s) => `${s.name}: ${studentsText(s.count)}`)));
+      const students = list(summary.students.map((s) => `${s.name}: ${studentsText(s.count)}`));
+      // A district run on lowest counts says so after its name, so its figure never stands alone.
+      summary.students.forEach((s, i) => {
+        if (lowerSlugs.has(s.slug)) students.children[i]?.append(el('span', 'combiner-tag', COPY.tag));
+      });
+      parts.push(students);
       const pooled = pooledText(summary);
       if (pooled) parts.push(el('p', 'combiner-pooled', pooled));
       parts.push(el('p', 'field-help', studentsNote(data.fiscal_year)));
@@ -563,6 +584,7 @@ export function initCombinerTool(
       if (countsLeftOut(summary.leftOut)) {
         const fold = el('details', 'notice-more');
         fold.append(el('summary', undefined, 'What does that mean?'), el('p', undefined, MEANING_TEXT));
+        if (mode === 'lower_limits') fold.append(el('p', undefined, COPY.meaningMore));
         parts.push(fold);
       }
     }
@@ -973,6 +995,8 @@ export function initCombinerTool(
 
   function drawStep9(): void {
     if (!card) return;
+    // The step's notice follows the run it shows: drawn for a run that used a lowest count, hidden otherwise.
+    placeLowerNotice(byId<HTMLElement>('combiner-lower-notice-card'), source.kind === 'ran' ? lowerNotice(source.result, readyNow(), data) : null);
     const hideTowns = (): void => {
       if (!compareTowns) return;
       compareTowns.replaceChildren();
@@ -1111,6 +1135,9 @@ export function initCombinerTool(
   function renderResult(): void {
     if (!result) return;
     result.replaceChildren();
+    // Hidden unless this run used a lowest count (set again below, after the run).
+    const lowerBox = byId<HTMLElement>('combiner-lower-notice');
+    placeLowerNotice(lowerBox, null);
     if (!params) {
       const missing = `This page has no numbers for FY${data.fiscal_year}, so it cannot work anything out.`;
       setNoRun({ kind: 'missing', message: missing });
@@ -1141,6 +1168,7 @@ export function initCombinerTool(
     const outcome = runCombiner(params, plan.members, plan.options);
     setRan(outcome);
     announce(resultStatus(plan, outcome));
+    placeLowerNotice(lowerBox, lowerNotice(outcome, readyNow(), data));
     if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
     renderSummary(outcome, result);
     renderRegister(outcome, result);

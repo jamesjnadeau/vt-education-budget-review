@@ -348,6 +348,32 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     expect(writes[0]?.index).toBeGreaterThan(setAt);
     expect(writes[0]?.index).toBeLessThan(setEnd);
   });
+
+  it('wires the notices: renderResult and drawStep9 fill their holders from lowerNotice, renderCheck draws the Check lines and the fold sentence', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    /** The body of the island's inner function `name`: from its signature to the first line that closes it at two spaces. */
+    const bodyOf = (name: string): string => {
+      const at = tool.indexOf(`  function ${name}(`);
+      expect(at, name).toBeGreaterThan(0);
+      return tool.slice(at, tool.indexOf('\n  }\n', at));
+    };
+    const result = bodyOf('renderResult');
+    expect(result, 'renderResult').toContain('lowerNotice(');
+    expect(result, 'renderResult').toContain('combiner-lower-notice');
+    expect(result, 'renderResult').not.toContain('combiner-lower-notice-card');
+    const step9 = bodyOf('drawStep9');
+    expect(step9, 'drawStep9').toContain('combiner-lower-notice-card');
+    expect(step9, 'drawStep9').toContain('lowerNotice(');
+    const check = bodyOf('renderCheck');
+    expect(check, 'renderCheck').toContain('combiner-check-lower');
+    expect(check, 'renderCheck').toContain('COPY.meaningMore');
+    expect(check, 'renderCheck').toContain('COPY.tag');
+    // The holders are filled with textContent (through el and placeLowerNotice), never innerHTML.
+    const place = tool.slice(tool.indexOf('function placeLowerNotice('), tool.indexOf('\n}\n', tool.indexOf('function placeLowerNotice(')));
+    for (const [name, text] of [['renderResult', result], ['drawStep9', step9], ['renderCheck', check], ['placeLowerNotice', place]] as const) {
+      expect(text, name).not.toMatch(/innerHTML/);
+    }
+  });
 });
 
 describe.skipIf(!existsSync(BUILT))('the built combiner page: legal terms', () => {
