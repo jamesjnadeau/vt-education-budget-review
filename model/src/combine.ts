@@ -33,7 +33,13 @@ import {
 import { collectBlockers, createContext, input, product, relabel, sum } from './node.ts';
 import { defaultAssumptions, type Assumption } from './scenario.ts';
 import { tag, type NodeTag } from './tags.ts';
-import { townRate, type ExcessSpendingAdjustments, type TownRateResult, type TownTaxInput } from './tax.ts';
+import {
+  excessSpendingInputLabels,
+  townRate,
+  type ExcessSpendingAdjustments,
+  type TownRateResult,
+  type TownTaxInput,
+} from './tax.ts';
 import type { Blocker, CalcNode, EngineContext, ParameterSet } from './types.ts';
 
 export interface CombinerMember {
@@ -463,6 +469,7 @@ export function runCombiner(
     townTrees,
     assumptions,
     caveats: caveats({
+      fiscalYear: params.fiscal_year,
       transitionYear,
       enteredCounts,
       estimatedCounts,
@@ -695,6 +702,8 @@ function act84Assumption(opts: CombinerOptions): Assumption {
 }
 
 function caveats(args: {
+  /** The parameter set's fiscal year: the bond note names the Act 169 date from FY2028. */
+  readonly fiscalYear: number;
   readonly transitionYear: boolean;
   readonly enteredCounts: readonly string[];
   readonly estimatedCounts: readonly string[];
@@ -753,7 +762,7 @@ function caveats(args: {
   ) {
     out.push(
       'The excess spending adjustments you entered (capital reserve draws, bonds approved before ' +
-        'July 1, 2024) are applied to the pooled district only. Each member’s rate today is ' +
+        `${excessSpendingInputLabels(args.fiscalYear).bondCutoffDate}) are applied to the pooled district only. Each member’s rate today is ` +
         'worked out without them.',
     );
   }

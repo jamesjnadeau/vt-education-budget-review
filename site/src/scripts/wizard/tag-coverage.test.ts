@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { STEP_KEYS, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
+import { STEP_KEYS, excessSpendingInputLabels, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
 
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -167,10 +167,17 @@ function expectedTags(): Map<string, Expected> {
   });
 
   // state_figure
+  // Two inputs are worded by fiscal year (2026 Acts No. 169, from FY2028):
+  // either wording is right here; model/src/act169-labels.test.ts pins which
+  // year gets which.
+  const byYear = (key: 'statewideAverage' | 'bondExclusion'): RegExp =>
+    new RegExp(
+      [2027, 2028].map((fy) => exact(excessSpendingInputLabels(fy)[key]).source).join('|'),
+    );
   add('state.average', {
     step: 'state_figure',
     slot: 'statewide_average',
-    label: exact('Statewide average district per pupil education spending, increased by inflation'),
+    label: byYear('statewideAverage'),
   });
   add('state.threshold', { step: 'state_figure', slot: null, label: exact('Excess spending threshold') });
   add('state.capital_reserve', {
@@ -187,7 +194,7 @@ function expectedTags(): Map<string, Expected> {
   add('state.bond', {
     step: 'state_figure',
     slot: 'bond_exclusion',
-    label: exact('Principal and interest on bonds approved before July 1, 2024'),
+    label: byYear('bondExclusion'),
   });
   add('state.net_adjustment', {
     step: 'state_figure',

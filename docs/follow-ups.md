@@ -302,6 +302,20 @@ Left for later on purpose. None sends a typed value.
 - PostHog's `disable_conversations` and any logs opt-out were not set; they are product choices for the owner.
 - Import order in `model-page.ts` and `combiner-tool.ts` (style).
 
+## From the Act 169 engine labels (branch `feat/act169-engine-labels`)
+
+Labels only: no figure changes, and FY2027 and earlier read exactly as before. The cut-over year is `ACT_169_FIRST_FISCAL_YEAR` in `model/src/tax.ts`.
+
+| Item | Where | Options |
+|---|---|---|
+| The adjustment field is still named `bondExclusionPreJuly2024`, though from FY2028 it carries bonds approved before July 1, 2026. Renaming touches the wizard, the combiner and shared links, so it was left. | `model/src/tax.ts` (`ExcessSpendingAdjustments`); callers in `model/src/combine.ts`, `site/src/scripts/model-tool.ts`, `site/src/scripts/wizard/tree-matrix.ts`, `tools/src/homestead-comparison.ts` | Rename to a year-neutral name (e.g. `bondExclusion`) in one sweep, keeping share-link keys as they are. |
+| Act 169 Sec. 12 repeals § 5401(18) and (19) (the base and the threshold) on June 30, 2029 (Sec. 16(g)). The FY2028 wording is used for FY2030 and later too, because what replaces them is not in the snapshot. | `model/src/tax.ts` (`excessSpendingInputLabels`); `site/src/scripts/excess-spending-copy.ts` | Snapshot the law that applies from FY2030 and add a second cut-over if the wording changes. |
+| The FY2028 page wording is swapped in by the script. The built HTML (and a visitor without JavaScript) always shows the FY2027 wording, even once an FY2028 set is the default year. | `site/src/components/ModelWizardPage.astro`; `site/src/scripts/excess-spending-copy.ts` | Render the default year's wording at build time once `fy2028.yaml` ships. |
+| The short box names stay the same for every year: "Statewide average spending per student" and "Old bond payments". From FY2028 the first box is the excess spending base. | `site/src/scripts/wizard/steps.ts` (`BOX_LABEL`) | Make the names year-aware too, or pick wording that fits both rules. |
+| The prefill reads the input key `statewide_average_per_pupil`. `model/parameters/fy2028.yaml` (now on main) records the excess spending base under that key (value null for now), so the key works but its name is the old one. | `site/src/scripts/model-tool.ts` (`STATEWIDE_AVERAGE_KEY`); `model/parameters/fy2028.yaml` | Keep the key (the file's description says it holds the base), or add a new key and read both. |
+| The capital reserve box and its help ("150% of this is added", 24 V.S.A. § 2804(b)) were not checked against Act 169's new § 5401(12), which says "any amount required to be added from a capital construction reserve fund under 24 V.S.A. § 2804(b)". | `site/src/components/ModelWizardPage.astro`; `tax.excess_spending_capital_reserve_multiplier` | Read § 2804(b) as of FY2028 and confirm the 150% still applies. |
+| The FY2027 parameter-file comments describe only the 118% rule (right for that year). `docs/excess-spending-threshold.md` has an Act 169 section since #151. | `model/parameters/fy2027.yaml` comments | Nothing needed unless the comments are reused for FY2028. |
+
 ## From the FY2028 parameters and FY2027 goldens (branch `feat/fy2028-params-fy2027-goldens`)
 
 FY2027 is `status: verified`; FY2028 is a draft with all 25 entries signed (2026-12-19). Readings the owner decided are recorded in `docs/fy2028-signoff-worksheet.md` (Sign-off section).
@@ -309,8 +323,8 @@ FY2027 is `status: verified`; FY2028 is a draft with all 25 entries signed (2026
 | Item | Where | Options |
 |---|---|---|
 | **OWNER: the FY2028 excess spending base is not on file.** The input is null, so every FY2028 rate stays blank until a reader types one. A 2026-05-13 committee slide (search result only) shows $16,648 at a draft 116.1%. | `model/parameters/fy2028.yaml` (`inputs.statewide_average_per_pupil`) | Enter AOE's published FY2028 base with a citation when it appears, or leave it typed by the reader. |
-| Engine labels still name the pre-Act 169 rule: "bonds approved before July 1, 2024" (Act 169 Sec. 2 moves it to July 1, 2026) and "statewide average … increased by inflation" (now the excess spending base). | `model/src/tax.ts` (`bondExclusionPreJuly2024`, the base input's label); `model/src/combine.ts` | Year-aware labels; in its own PR. |
-| The Tax Department re-issued the FY2027 rate table on 12/07 (`FY27EdTaxRates_120726.xlsx`); only Barre City and Barre Town differ from the file on hand. | `intake/tax-rates/fy2027/`; `warehouse/tax-rates/fy2027.yaml` | Import the re-issue; in its own PR. |
+| ~~Engine labels still name the pre-Act 169 rule~~ (July 1, 2024 bond date; "statewide average … increased by inflation"). Done in #153: year-aware labels from FY2028. | `model/src/tax.ts` (`excessSpendingInputLabels`); `model/src/combine.ts` | Done. |
+| ~~The Tax Department re-issued the FY2027 rate table on 12/07.~~ Done in #152 (Barre City and Barre Town filled in). | `intake/tax-rates/fy2027/`; `warehouse/tax-rates/fy2027.yaml` | Done. |
 | Four of the 15 hand-matched FY2027 districts miss the Tax Department's rate: Springfield and Slate Valley (budget passed on a revote), Mt. Abraham and Hartford (not investigated). | `model/goldens/README.md` (FY2027 join) | Look at Mt. Abraham and Hartford's budget forms. |
 | FY2028 has no golden fixtures, and four figures are the December 1 estimates. Its `status` stays `draft` until the yield act passes and fixtures reproduce the FY2028 rate table. | `model/parameters/fy2028.yaml` | Re-run the sign-off after the act. |
 

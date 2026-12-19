@@ -19,8 +19,10 @@
  *
  * 2. EXCESS SPENDING IS ADDED TO THE NUMERATOR, not applied as a separate
  *    surcharge afterwards. § 5401(12) defines it as per pupil spending above
- *    118 percent of the statewide average, and § 5401(13)(A) folds it straight
- *    into the fraction.
+ *    118 percent of the statewide average (FY2027 and earlier; from FY2028,
+ *    above the excess spending threshold, a percent of the excess spending
+ *    base, per 2026 Acts No. 169), and § 5401(13)(A) folds it straight into
+ *    the fraction.
  *
  * 3. THE BILLED RATE DIVIDES BY CLA OVER THE STATEWIDE ADJUSTMENT, not by the
  *    CLA alone. Dividing by CLA by itself is the common shorthand and it is
@@ -50,6 +52,63 @@ import {
 import type { InputEstimate } from './node.ts';
 import { tag, type NodeTag } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
+
+/**
+ * The first fiscal year under 2026 Acts No. 169's excess spending changes.
+ *
+ * Act 169 Sec. 16(c): Sec. 2 (16 V.S.A. § 4001(6)(B), the bond exclusion date
+ * "2024" becomes "2026") takes effect July 1, 2027 and applies to fiscal year
+ * 2028 and after. Sec. 16(d): Secs. 6-7 (32 V.S.A. § 5401(12), (18), (19): the
+ * threshold becomes a percent of the "excess spending base", the FY2025
+ * statewide average adjusted for inflation, with the Sec. 7 step-down from
+ * 115.5% in FY2028) take effect the same day and apply to fiscal year 2028 and
+ * after. FY2027 and earlier keep the old rule (118% of the statewide average
+ * increased by inflation; bonds approved before July 1, 2024). Snapshot:
+ * model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt.
+ *
+ * This is the one place the cut-over year is written; the engine labels, the
+ * combiner note and the wizard page all read it from here.
+ *
+ * Not handled here: Act 169 Sec. 12 repeals § 5401(18) and (19) on June 30,
+ * 2029 (Sec. 16(g)); what replaces them from FY2030 is outside this snapshot,
+ * so the FY2028 wording is used for every later year too (docs/follow-ups.md).
+ */
+export const ACT_169_FIRST_FISCAL_YEAR = 2028;
+
+/** True when a fiscal year is under Act 169's excess spending rules (FY2028 and after). */
+export function act169ExcessSpendingApplies(fiscalYear: number): boolean {
+  return fiscalYear >= ACT_169_FIRST_FISCAL_YEAR;
+}
+
+export interface ExcessSpendingInputLabels {
+  /** The date in the bond exclusion: bonds approved before this date are excluded. */
+  readonly bondCutoffDate: string;
+  /** The label of the bond exclusion input node. */
+  readonly bondExclusion: string;
+  /** The label of the statewide average (FY2028 on: excess spending base) input node. */
+  readonly statewideAverage: string;
+}
+
+/**
+ * The wording of the two excess spending inputs whose legal meaning Act 169
+ * changes, for a fiscal year. FY2027 and earlier return the wording the engine
+ * has always used, unchanged.
+ */
+export function excessSpendingInputLabels(fiscalYear: number): ExcessSpendingInputLabels {
+  if (act169ExcessSpendingApplies(fiscalYear)) {
+    return {
+      bondCutoffDate: 'July 1, 2026',
+      bondExclusion: 'Principal and interest on bonds approved before July 1, 2026',
+      statewideAverage:
+        'Excess spending base: FY2025 statewide average district per pupil education spending, adjusted for inflation',
+    };
+  }
+  return {
+    bondCutoffDate: 'July 1, 2024',
+    bondExclusion: 'Principal and interest on bonds approved before July 1, 2024',
+    statewideAverage: 'Statewide average district per pupil education spending, increased by inflation',
+  };
+}
 
 /** Where a tax node belongs in the wizard: the step it is shown on, and the key that names it. */
 const stateNode = (key: string): NodeTag => ({ step: 'state_figure', key });
@@ -109,8 +168,15 @@ export interface ExcessSpendingAdjustments {
    */
   readonly capitalReserveFivePlusYears?: number | null;
   /**
-   * Total dollars of principal and interest on voter-approved bonds approved
-   * before July 1, 2024, excluded from the comparison (16 V.S.A. § 4001(6)(B)).
+   * Total dollars of principal and interest on voter-approved bonds excluded
+   * from the comparison (16 V.S.A. § 4001(6)(B)): bonds approved before July 1,
+   * 2024 for FY2027 and earlier, and before July 1, 2026 for FY2028 and after
+   * (2026 Acts No. 169, Sec. 2; see `ACT_169_FIRST_FISCAL_YEAR`). The engine
+   * labels the input by the parameter set's fiscal year.
+   *
+   * The field keeps its old name, which names only the 2024 date: renaming it
+   * touches every caller (wizard, combiner, shared links) and is out of scope
+   * for the Act 169 label change. See docs/follow-ups.md.
    */
   readonly bondExclusionPreJuly2024?: number | null;
   /** Weighted long-term membership, to put the total-dollar adjustments per pupil. */
@@ -121,8 +187,10 @@ export interface ExcessSpendingAdjustments {
  * The per pupil spending figure compared to the excess spending threshold.
  *
  * Without adjustments this is just `perPupilSpending`. With them (Act 183), the
- * comparison adds 150% of old capital reserve draws and subtracts pre-July-2024
- * bond principal and interest, all converted to a per pupil basis. Only the
+ * comparison adds 150% of old capital reserve draws and subtracts bond principal
+ * and interest on bonds approved before the cut-off date (July 1, 2024 through
+ * FY2027; July 1, 2026 from FY2028, Act 169 Sec. 2), all converted to a per
+ * pupil basis. Only the
  * *overage* is affected: the district's base per pupil spending, used elsewhere
  * in the rate, is never reduced (32 V.S.A. § 5401(12); the exclusion "only
  * adjusts the amount over the threshold").
@@ -169,7 +237,7 @@ function comparedSpending(
 
   const bondExclusion = tag(
     ctx,
-    input(ctx, 'Principal and interest on bonds approved before July 1, 2024', hasBond ? bond : 0, 'usd', {
+    input(ctx, excessSpendingInputLabels(ctx.parameters.fiscal_year).bondExclusion, hasBond ? bond : 0, 'usd', {
       source: 'figures entered by you in this form',
     }),
     { ...stateNode('state.bond'), slot: 'bond_exclusion' },
@@ -198,16 +266,25 @@ function comparedSpending(
 }
 
 /**
- * § 5401(12): per pupil education spending above 118 percent of the statewide
- * average, increased by inflation.
+ * § 5401(12): per pupil education spending above the excess spending threshold.
  *
- * The statewide average is determined by the Secretary of Education each
- * November from passed budgets, so it is an input rather than a parameter --
- * it is a published figure for a given year, not a rule.
+ * FY2027 and earlier: the threshold is 118 percent of the statewide average
+ * district per pupil education spending, increased by inflation. FY2028 and
+ * after (2026 Acts No. 169, Secs. 6-7; see `ACT_169_FIRST_FISCAL_YEAR`): it is
+ * a percent of the "excess spending base" (§ 5401(18)), the FY2025 statewide
+ * average adjusted for inflation by the NIPA state and local government price
+ * deflator -- 115.5% in FY2028, stepping down to 112.5% in FY2032. Either way
+ * the engine multiplies one figure by `tax.excess_spending_threshold_ratio`;
+ * only the input's label changes with the year.
+ *
+ * That figure is determined by the Secretary of Education each November, so
+ * it is an input rather than a parameter -- it is a published figure for a
+ * given year, not a rule.
  *
  * Act 183 of 2024 also adjusts the *spending* side of the comparison (see
- * `comparedSpending`): 150% of old capital reserve draws is added and
- * pre-July-2024 bond principal and interest is excluded.
+ * `comparedSpending`): 150% of old capital reserve draws is added and bond
+ * principal and interest is excluded (bonds approved before July 1, 2024;
+ * before July 1, 2026 from FY2028).
  */
 export function excessSpending(
   ctx: EngineContext,
@@ -247,7 +324,7 @@ export function excessSpending(
     ctx,
     input(
       ctx,
-      'Statewide average district per pupil education spending, increased by inflation',
+      excessSpendingInputLabels(ctx.parameters.fiscal_year).statewideAverage,
       statewideAveragePerPupil,
       'usd_per_pupil',
       { source: 'Secretary of Education, determined on or before November 15' },
