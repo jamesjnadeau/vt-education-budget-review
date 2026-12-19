@@ -166,13 +166,15 @@ export function liveSets(sets: RawParameterSet[]): RawParameterSet[] {
 
 /**
  * The year the picker opens on when the reader has not chosen one: the newest
- * year with no unchecked numbers, so a draft year added ahead of its sign-off
- * (FY2028, before its yield act) is listed but does not become the default and
- * blank every result. With no fully checked year, the newest year. `sets` is
- * liveSets() output, newest first.
+ * year with no unchecked numbers whose yield is set in law. A year added ahead
+ * of its yield act (FY2028: yield carried as an estimate, value null) is listed
+ * but does not become the default. With no such year, the newest year.
+ * `sets` is liveSets() output, newest first.
  */
 export function defaultLiveYear(sets: readonly RawParameterSet[]): number | null {
-  const ready = sets.find((s) => (s.unverified_count ?? 0) === 0);
+  const yieldSet = (s: RawParameterSet) =>
+    s.parameters.some((p) => p.key === 'yield.property_dollar_equivalent' && p.value !== null && p.value !== undefined);
+  const ready = sets.find((s) => (s.unverified_count ?? 0) === 0 && yieldSet(s));
   return (ready ?? sets[0])?.fiscal_year ?? null;
 }
 
