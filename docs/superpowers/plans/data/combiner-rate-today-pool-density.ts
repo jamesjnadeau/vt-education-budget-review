@@ -1,5 +1,8 @@
 // Read-only: pooled density for every study group and supervisory union, from the AOE SBE file,
-// land area vs land + water area (Census 2023 Gazetteer), at the July 1, 2023 estimate.
+// at the July 1, 2023 estimate. Area = land + water (the owner's ruling Q43, 2026-12-19): the file's
+// ALAND_sqmi plus AWATER_SQMI from the Census 2023 Gazetteer (intake/census/fy2023/2023_gaz_cousubs_50.txt,
+// the same numbers as water_area_sq_mi in warehouse/census/vt-town-land-and-population.yaml). Land alone is
+// printed beside it. Also compares with what the page fills in today (Census 2020 over land).
 // Run: copy to a worktree root, `npm run build:data`, then `npx tsx combiner-rate-today-pool-density.ts [--xlsx <file>]`.
 import { readFileSync } from 'node:fs';
 import { readAllSheetRows } from './tools/src/aoe/adm/xlsx.ts';
@@ -19,6 +22,8 @@ const band = (d: number) => (d < 36 ? 0.15 : d < 55 ? 0.12 : d < 100 ? 0.07 : 0)
 const pools = [...data.groupings.map((g: any) => [`group ${g.number}`, g.members]), ...Object.entries(data.sus).map(([k, s]: any) => [k, s.districts])];
 let differ = 0, all = 0, unmatched = new Set<string>();
 const census2020Differ: string[] = [];
+const atOrUnder55: string[] = []; let landAtOrUnder55 = 0;
+const PRINT = new Set(['su/grand-isle', 'group 13', 'su/addison-northwest', 'su/orleans-central', 'group 1', 'group 12', 'su/north-country', 'su/orange-east', 'group 10', 'su/southwest-vermont']);
 for (const [id, ds] of pools) {
   const towns = new Set<string>();
   for (const d of ds.filter(listed)) for (const t of data.districts[d]?.towns ?? []) towns.add(t);
@@ -33,8 +38,11 @@ for (const [id, ds] of pools) {
   let p20 = 0, l20 = 0;
   for (const t of towns) { p20 += data.towns[t]?.population_2020 ?? NaN; l20 += data.towns[t]?.land_area_sq_mi ?? NaN; }
   const d20 = p20 / l20;
-  if (band(d20) !== band(dl)) census2020Differ.push(`${id}: Census 2020 ${d20.toFixed(1)} (${band(d20)}) vs AOE file 2023 ${dl.toFixed(1)} (${band(dl)})`);
+  if (band(d20) !== band(dt)) census2020Differ.push(`${id}: Census 2020 ${d20.toFixed(1)} (${band(d20)}) vs AOE file 2023 land+water ${dt.toFixed(1)} (${band(dt)})`);
+  if (dt <= 55) atOrUnder55.push(id); if (dl <= 55) landAtOrUnder55++;
+  if (PRINT.has(id)) console.log(`${id}: land+water ${dt.toFixed(1)} (${band(dt)}); land ${dl.toFixed(1)} (${band(dl)}); Census 2020 ${d20.toFixed(1)}`);
   if (band(dl) !== band(dt)) { differ++; console.log(`${id}: land ${dl.toFixed(1)} -> ${band(dl)}; land+water ${dt.toFixed(1)} -> ${band(dt)}`); }
 }
 console.log(`pools ${all}; band differs land vs land+water: ${differ}; unmatched towns: ${[...unmatched].join(', ') || 'none'}`);
-console.log(`band differs, today's Census 2020 prefill vs AOE file 2023 (land): ${census2020Differ.length}\n  ${census2020Differ.join('\n  ')}`);
+console.log(`band differs, today's Census 2020 prefill vs AOE file 2023 (land + water): ${census2020Differ.length}\n  ${census2020Differ.join('\n  ')}`);
+console.log(`pools at 55 or under (small-school carry applies): land + water ${atOrUnder55.length}, land ${landAtOrUnder55}`);
