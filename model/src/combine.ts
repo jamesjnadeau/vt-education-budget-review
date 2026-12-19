@@ -90,12 +90,22 @@ export interface CombinerOptions {
   readonly pooled_inputs_estimated?: Partial<Record<'poverty_185_fpl' | 'english_learners', boolean>>;
   /**
    * Every district that taxes each town, keyed by town slug. A town with more
-   * than one is not computed: its rate blends those districts' rates, which
-   * this engine does not model yet. A town that more than one member lists in
-   * its `towns` is treated the same way, even if it is missing here.
+   * than one is not computed while any of them is outside the pool: its rate
+   * blends those districts' rates, which this engine does not model. A town
+   * that more than one member lists in its `towns` is treated the same way,
+   * even if it is missing here. When every one of them is in the pool, the
+   * pooled district would be the town's only district, so the town gets a
+   * pooled rate and no rate today (`SHARED_TOWN_TODAY_NOTE`).
    */
   readonly town_districts: Readonly<Record<string, readonly string[]>>;
 }
+
+/**
+ * Why a town every serving district joins has no rate today (`CombinerTownRow.todayNote`).
+ * Public copy: the page shows it where the rate today would be.
+ */
+export const SHARED_TOWN_TODAY_NOTE =
+  'Rate today is blank: this town pays school tax to more than one district today, so its rate mixes their rates. The rate if combined is for one district.';
 
 export interface CombinerTownRow {
   readonly town: string;
@@ -109,8 +119,16 @@ export interface CombinerTownRow {
   /** Pooled billed rate less today's, per $100. Signed. */
   readonly delta: number | null;
   readonly direction: 'up' | 'down' | 'none' | null;
-  /** Why a side is blank, naming the member or input. Null when both sides computed. */
+  /**
+   * Why a side is blank, naming the member or input. Null when both sides computed, and on a
+   * town with `todayNote` when its pooled rate computed.
+   */
   readonly notComputable: string | null;
+  /**
+   * Set only on a town served by more than one district, all of them in the pool: why it has
+   * no rate today (`SHARED_TOWN_TODAY_NOTE`). Its pooled rate is worked out as any town's.
+   */
+  readonly todayNote?: string;
 }
 
 export interface CombinerMemberResult {
@@ -140,11 +158,12 @@ export interface CombinerResult {
   /**
    * Both rate trees for each town the loop computed, in `towns` order, kept even
    * when a rate is blank (the row then holds null; the tree shows what is missing).
-   * A town served by more than one district has a row but no entry here.
+   * A town served by more than one district has a row but no entry here, unless
+   * every one of them is in the pool: then it has a pooled tree and `today` is null.
    */
   readonly townTrees: ReadonlyArray<{
     readonly town: string;
-    readonly today: TownRateResult;
+    readonly today: TownRateResult | null;
     readonly pooled: TownRateResult;
   }>;
   readonly assumptions: Assumption[];
@@ -371,8 +390,12 @@ export function runCombiner(
       : [];
 
   const rows: CombinerTownRow[] = [];
-  const townTrees: Array<{ town: string; today: TownRateResult; pooled: TownRateResult }> = [];
+  const trees = new Map<string, { town: string; today: TownRateResult | null; pooled: TownRateResult }>();
   const multiDistrictTowns: string[] = [];
+  const memberSlugs = new Set(members.map((m) => m.entity));
+  // Towns every serving district joins (Q30), by row index: their pooled rates are built after
+  // every other town's, so no other node's id moves.
+  const fullyPooled: Array<{ index: number; town: TownTaxInput }> = [];
   const seen = new Set<string>();
   // Which members list each town. Two members listing one town means it is
   // taxed by both today, so its rate blends them, whatever town_districts says.
@@ -392,6 +415,11 @@ export function runCombiner(
       seen.add(town.town);
 
       const servedBy = [...new Set([...(opts.town_districts[town.town] ?? []), ...(listedBy.get(town.town) ?? [])])];
+      if (servedBy.length > 1 && servedBy.every((d) => memberSlugs.has(d))) {
+        fullyPooled.push({ index: rows.length, town });
+        rows.push({ town: town.town, district: m.entity, cla: town.cla, today: null, pooled: null, delta: null, direction: null, notComputable: null });
+        continue;
+      }
       if (servedBy.length > 1) {
         multiDistrictTowns.push(town.town);
         rows.push({
@@ -420,7 +448,7 @@ export function runCombiner(
         source: 'an assumption set on this page for the pooled district',
       });
 
-      townTrees.push({ town: town.town, today, pooled });
+      trees.set(town.town, { town: town.town, today, pooled });
 
       const townReasons = [...averageReason];
       if (town.cla === null) townReasons.push(`${town.town}: the common level of appraisal is not on file.`);
@@ -459,6 +487,31 @@ export function runCombiner(
         notComputable: why.length > 0 ? why.join(' ') : null,
       });
     }
+  });
+
+  // The pooled district would be each such town's only district: its rate there is the pooled
+  // rate through the town's own CLA, as for any town. There is no rate today to compare with.
+  for (const { index, town } of fullyPooled) {
+    const pooled = townRate(ctx, pooledPerPupil, town, opts.statewide_average_per_pupil, pooledAdjustments, {
+      fy2025RateDecrease: opts.pooled_act84_decrease,
+      source: 'an assumption set on this page for the pooled district',
+    });
+    trees.set(town.town, { town: town.town, today: null, pooled });
+    const townReasons = [...averageReason];
+    if (town.cla === null) townReasons.push(`${town.town}: the common level of appraisal is not on file.`);
+    const blank = pooled.billedRate.value === null;
+    rows[index] = {
+      ...(rows[index] as CombinerTownRow),
+      pooled: blank ? null : pooled,
+      notComputable: blank
+        ? `The pooled rate cannot be worked out: ${blankReasons([...pooledBlank, ...townReasons], pooled.billedRate).join(' ')}`
+        : null,
+      todayNote: SHARED_TOWN_TODAY_NOTE,
+    };
+  }
+  const townTrees = rows.flatMap((r) => {
+    const tree = trees.get(r.town);
+    return tree ? [tree] : [];
   });
 
   const lowerLimits = lowerLimitCounts(members, poolWindow);

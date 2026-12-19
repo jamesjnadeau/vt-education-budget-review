@@ -618,9 +618,14 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     expect(step9View(source, { district: null, towns: [] }, null, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
   });
 
-  describe('Windham Northeast: no town can be shown', () => {
+  describe('Windham Northeast without Bellows Falls Union High: no town can be shown', () => {
+    // Q30: every Windham Northeast town is served by its own district and Bellows Falls Union High,
+    // all in the union, so the whole union now gives each town a pooled rate (the test after this
+    // block). Leaving Bellows Falls out brings back the case these tests are about: every town is
+    // still served by a district outside the pool, so none can be shown. The 4 towns are the same.
     const su = REAL.sus['su/windham-northeast']!;
-    const wne = run(su.districts, '5');
+    const BELLOWS_FALLS = 'ud/bellows-falls-union-high-27';
+    const wne = run(su.districts.filter((s) => s !== BELLOWS_FALLS), '5');
     const noTown = noTownText(wne.towns)!;
     const found = foundationForTowns(wne.result, { boxes: boxesFor('1000000'), series: SERIES });
 

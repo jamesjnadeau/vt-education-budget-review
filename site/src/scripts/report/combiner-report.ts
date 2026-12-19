@@ -305,7 +305,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   }
 
   // --- The law numbers the figures rest on --------------------------------------------
-  const roots: CalcNode[] = [result.pooled.perPupil, ...result.townTrees.flatMap((t) => [t.pooled.billedRate, ...(anyToday ? [t.today.billedRate] : [])])];
+  const roots: CalcNode[] = [result.pooled.perPupil, ...result.townTrees.flatMap((t) => [t.pooled.billedRate, ...(anyToday && t.today !== null ? [t.today.billedRate] : [])])];
   if (foundation !== null) {
     for (const build of [foundation.district, ...foundation.towns.map((t) => t.foundation)]) {
       if (build !== null) for (const fy of FOUNDATION_YEARS) roots.push(...build.rootsFor(fy));

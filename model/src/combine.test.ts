@@ -10,6 +10,7 @@ import {
   input,
   parseParameterSet,
   runCombiner,
+  SHARED_TOWN_TODAY_NOTE,
   tag,
   tagOf,
   type CombinerMember,
@@ -381,23 +382,78 @@ describe('the combiner', () => {
     expect(row(result, 'town/a').notComputable).toBeNull();
   });
 
-  it('a town two members both list is treated as taxed by more than one district', () => {
-    // town_districts says nothing about town/shared, but ud/a and ud/b both list it.
+  it('a town every serving district joins gets a pooled rate, no rate today, and a note', () => {
+    // town_districts says nothing about town/shared, but ud/a and ud/b both list it, and both are
+    // in the pool (Q30): the combined district would be its only school district.
     const a = member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1], ['town/shared', 0.9]]);
     const b = member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1], ['town/shared', 0.9]]);
     const result = runCombiner(syntheticParameters(), [a, b], OPTIONS);
 
     expect(result.towns.map((r) => r.town)).toEqual(['town/a', 'town/shared', 'town/b']);
     const shared = row(result, 'town/shared');
-    expect(shared.notComputable).toContain('blends more than one district');
-    expect(shared.notComputable).toContain('ud/a');
-    expect(shared.notComputable).toContain('ud/b');
+    expect(shared.pooled).not.toBeNull();
+    // The pooled district's rate, through town/shared's own CLA (0.9): town/a's (CLA 1) over 0.9.
+    expect(shared.pooled?.billedRate.value).toBeCloseTo((row(result, 'town/a').pooled?.billedRate.value ?? NaN) / 0.9, 12);
     expect(shared.today).toBeNull();
-    expect(shared.pooled).toBeNull();
     expect(shared.delta).toBeNull();
     expect(shared.direction).toBeNull();
+    expect(shared.notComputable).toBeNull();
+    expect(shared.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+    expect(shared.district).toBe('ud/a');
     expect(row(result, 'town/a').notComputable).toBeNull();
     expect(row(result, 'town/b').notComputable).toBeNull();
+    expect(row(result, 'town/a').todayNote).toBeUndefined();
+    // It is not "not computable", so the blend caveat does not name it.
+    expect(result.caveats.join(' ')).not.toContain('town/shared');
+  });
+
+  it('a fully pooled shared town has a pooled tree in townTrees with today null', () => {
+    const a = member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1], ['town/shared', 0.9]]);
+    const b = member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1]]);
+    // Only town_districts says ud/b serves town/shared; ud/b is in the pool, so it counts as joined.
+    const result = runCombiner(syntheticParameters(), [a, b], {
+      ...OPTIONS,
+      town_districts: { 'town/shared': ['ud/a', 'ud/b'] },
+    });
+
+    expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/shared', 'town/b']);
+    const tree = result.townTrees.find((t) => t.town === 'town/shared');
+    const shared = row(result, 'town/shared');
+    expect(tree?.today).toBeNull();
+    expect(tree?.pooled).toBe(shared.pooled);
+    expect(tree?.pooled.billedRate.value).not.toBeNull();
+    expect(shared.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+  });
+
+  it('a fully pooled shared town whose pooled rate is blank says why, and keeps its note and tree', () => {
+    const a = member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1], ['town/shared', 0.9]]);
+    const b = member('ud/b', k5Only('ud/b', 200), null, [['town/b', 1], ['town/shared', 0.9]]);
+    const result = runCombiner(syntheticParameters(), [a, b], OPTIONS);
+
+    const shared = row(result, 'town/shared');
+    expect(shared.pooled).toBeNull();
+    expect(shared.today).toBeNull();
+    expect(shared.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+    expect(shared.notComputable).toMatch(/^The pooled rate cannot be worked out: .*ud\/b: education spending was not published\./);
+    expect(shared.notComputable).not.toContain('blends more than one district');
+    expect(result.townTrees.find((t) => t.town === 'town/shared')?.pooled.billedRate.value).toBeNull();
+  });
+
+  it('a shared town with a serving district outside the pool still refuses, though two members list it', () => {
+    const a = member('ud/a', k5Only('ud/a', 100), 1_000_000, [['town/a', 1], ['town/shared', 0.9]]);
+    const b = member('ud/b', k5Only('ud/b', 200), 2_400_000, [['town/b', 1], ['town/shared', 0.9]]);
+    const result = runCombiner(syntheticParameters(), [a, b], {
+      ...OPTIONS,
+      town_districts: { 'town/shared': ['ud/a', 'ud/b', 'ud/c'] },
+    });
+
+    const shared = row(result, 'town/shared');
+    expect(shared.notComputable).toBe('not computable yet: rate blends more than one district (ud/a, ud/b, ud/c)');
+    expect(shared.pooled).toBeNull();
+    expect(shared.today).toBeNull();
+    expect(shared.todayNote).toBeUndefined();
+    expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/b']);
+    expect(result.caveats.join(' ')).toContain('rates: town/shared.');
   });
 
   describe('small schools', () => {
@@ -637,7 +693,7 @@ describe('the combiner', () => {
         const r = row(result, tree.town);
         expect(r.today).toBe(tree.today);
         expect(r.pooled).toBe(tree.pooled);
-        expect(tree.today.billedRate.value).not.toBeNull();
+        expect(tree.today?.billedRate.value).not.toBeNull();
         expect(tree.pooled.billedRate.value).not.toBeNull();
       }
     });
@@ -651,22 +707,36 @@ describe('the combiner', () => {
       const tree = result.townTrees.find((t) => t.town === 'town/b');
       expect(tree).toBeDefined();
       expect(tree?.pooled.billedRate.value).toBeNull();
-      expect(tree?.today.billedRate.value).toBeNull();
+      expect(tree?.today?.billedRate.value).toBeNull();
       // Town A's own district is whole, so its today side computes while the pool does not.
       const a = result.townTrees.find((t) => t.town === 'town/a');
-      expect(a?.today.billedRate.value).not.toBeNull();
+      expect(a?.today?.billedRate.value).not.toBeNull();
       expect(a?.pooled.billedRate.value).toBeNull();
       expect(row(result, 'town/a').pooled).toBeNull();
       expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/b']);
     });
 
-    it('has no tree for a town two districts serve, only a row that says why', () => {
-      const result = run('sharedTown');
+    it('has no tree for a town two districts serve when one of them is not in the pool, only a row that says why', () => {
+      // Q30: the sharedTown scenario's pool now holds both districts that serve town/shared, so it
+      // gets a pooled tree. With a third serving district outside the pool, it still has none.
+      const scenario = SCENARIOS['sharedTown']!;
+      const result = runCombiner(syntheticParameters({ transition: true }), scenario.members, {
+        ...scenario.opts,
+        town_districts: { 'town/shared': ['ud/a', 'ud/b', 'ud/c'] },
+      });
       const shared = row(result, 'town/shared');
       expect(shared.notComputable).toContain(SHARED);
       expect(shared.today).toBeNull();
       expect(shared.pooled).toBeNull();
       expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/b']);
+    });
+
+    it('has a pooled tree and no today tree for a town every serving district joins', () => {
+      const result = run('sharedTown');
+      expect(result.townTrees.map((t) => t.town)).toEqual(['town/a', 'town/shared', 'town/b']);
+      const tree = result.townTrees.find((t) => t.town === 'town/shared');
+      expect(tree?.today).toBeNull();
+      expect(tree?.pooled).toBe(row(result, 'town/shared').pooled);
     });
 
     it('has one tree per town that is not shared, in every scenario', () => {
