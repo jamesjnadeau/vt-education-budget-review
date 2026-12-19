@@ -15,7 +15,7 @@
  *     on the page; the published rate (not comparable) is never exported.
  *   - Engine sentences go through `plainText`, so no slug reaches a line.
  */
-import { FOUNDATION_YEARS, collectParameters, formatValue, type CalcNode, type CombinerResult, type Parameter, type Unit } from '@vt-budget/model';
+import { FOUNDATION_YEARS, formatValue, type CalcNode, type CombinerResult, type Unit } from '@vt-budget/model';
 
 import { COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation } from '../combiner-foundation.ts';
 import { resultNotice } from '../combiner-lower-limit.ts';
@@ -42,12 +42,14 @@ import { DIRECTION_WORDS, OMISSION_FACTS, cardModel } from '../foundation-card.t
 import type { RawParameterSet } from '../foundation-params.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
 import { openedCombinerState, type CombinerStarts } from './combiner-rebuild.ts';
+import { backLink } from './report-links.ts';
 import {
   CARD_BLOCKED_WORDS,
   REPORT_STATUS_WORDS,
   UNIT_WORDS,
   boxLine,
   dayWords,
+  lawLines,
   localDate,
   madeOnText,
   nodeLine,
@@ -172,27 +174,10 @@ function figureLine(
   return { ...at, value: value === null ? '' : csvNumber(value, unit), unit: UNIT_WORDS[unit], status: '', from: '', whyBlank: '', note: '', shown, ticked: false, ...extra };
 }
 
-/** One line per law number the figures rest on, by key, with the statute it comes from. */
-export function lawLines(roots: readonly CalcNode[]): ReportLine[] {
-  const byKey = new Map<string, Parameter>();
-  for (const root of roots) for (const p of collectParameters(root)) byKey.set(p.key, p);
-  return [...byKey.values()]
-    .sort((a, b) => a.key.localeCompare(b.key))
-    .map((p) => {
-      const checked = p.citation.verified ? `checked by a person${p.citation.verified_date ? ` on ${p.citation.verified_date}` : ''}` : 'not checked yet';
-      const status = p.contingent ? `${checked}; not law yet` : checked;
-      const at = { section: 'law' as const, item: p.description, district: '', town: '', year: null, source: p.citation.statute };
-      if (typeof p.value === 'number' && Number.isFinite(p.value)) {
-        const unit = (p.unit in UNIT_WORDS ? p.unit : 'none') as Unit;
-        return { ...at, value: csvNumber(p.value, unit), unit: UNIT_WORDS[unit], status, from: '', whyBlank: '', note: '', shown: formatValue(p.value, unit), ticked: false };
-      }
-      const words = typeof p.value === 'boolean' ? (p.value ? 'yes' : 'no') : typeof p.value === 'string' ? p.value : '';
-      return { ...at, value: '', unit: '', status, from: '', whyBlank: words === '' ? 'the law has no number for this yet' : '', note: words, shown: words, ticked: false };
-    });
-}
-
 export function combinerReport(input: CombinerReportInput): ReportModel {
-  const { state, data, result, towns, ticks, set, link, now } = input;
+  const { state, data, result, towns, ticks, set, now } = input;
+  // A report link is turned back into the page's own (no report params, no /report/).
+  const link = backLink(input.link);
   const year = data.fiscal_year;
   const name = (slug: string): string => nameOf(slug, data);
   const foundation = input.foundation !== null && input.foundation.district !== null ? input.foundation : null;

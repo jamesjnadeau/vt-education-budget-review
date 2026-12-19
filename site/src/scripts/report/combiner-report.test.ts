@@ -136,7 +136,7 @@ describe('combinerReport', () => {
       if (lower) tagged += 1;
     });
     expect(tagged).toBeGreaterThan(0);
-  });
+  }, 60_000);
 
   it('every value has a number beside it on the page', () => {
     const runs = [

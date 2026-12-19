@@ -16,7 +16,7 @@
  *     "lower limit estimate" (Q12).
  *   - Every text field of the CSV goes through `csvText` (Q10).
  */
-import { formatValue, type CalcNode, type NodeStatus, type Unit } from '@vt-budget/model';
+import { collectParameters, formatValue, type CalcNode, type NodeStatus, type Parameter, type Unit } from '@vt-budget/model';
 
 import { csvDocument, csvNumber, csvText } from '../../lib/csv.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
@@ -175,6 +175,25 @@ export function boxLine(at: LinePlace, text: string, unit: Unit | null, origin: 
     shown: numeric && unit !== null ? formatValue(Number(trimmed), unit) : trimmed,
     ticked: false,
   };
+}
+
+/** One line per law number the figures rest on, by key, with the statute it comes from. */
+export function lawLines(roots: readonly CalcNode[]): ReportLine[] {
+  const byKey = new Map<string, Parameter>();
+  for (const root of roots) for (const p of collectParameters(root)) byKey.set(p.key, p);
+  return [...byKey.values()]
+    .sort((a, b) => a.key.localeCompare(b.key))
+    .map((p) => {
+      const checked = p.citation.verified ? `checked by a person${p.citation.verified_date ? ` on ${p.citation.verified_date}` : ''}` : 'not checked yet';
+      const status = p.contingent ? `${checked}; not law yet` : checked;
+      const at = { section: 'law' as const, item: p.description, district: '', town: '', year: null, source: p.citation.statute };
+      if (typeof p.value === 'number' && Number.isFinite(p.value)) {
+        const unit = (p.unit in UNIT_WORDS ? p.unit : 'none') as Unit;
+        return { ...at, value: csvNumber(p.value, unit), unit: UNIT_WORDS[unit], status, from: '', whyBlank: '', note: '', shown: formatValue(p.value, unit), ticked: false };
+      }
+      const words = typeof p.value === 'boolean' ? (p.value ? 'yes' : 'no') : typeof p.value === 'string' ? p.value : '';
+      return { ...at, value: '', unit: '', status, from: '', whyBlank: words === '' ? 'the law has no number for this yet' : '', note: words, shown: words, ticked: false };
+    });
 }
 
 /** The year's status in words: how many numbers are not checked, checked, or estimates. */

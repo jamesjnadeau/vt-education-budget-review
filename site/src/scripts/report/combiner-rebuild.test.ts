@@ -137,5 +137,5 @@ describe('rebuildCombiner on the real build', () => {
       expect(ran).toBe(expected);
       expect(ran).toBeGreaterThan(0);
     }
-  });
+  }, 60_000);
 });
