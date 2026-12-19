@@ -121,7 +121,14 @@ export interface LeftOutDistrict {
 export type CombinerPlan =
   | { kind: 'too_few'; message: string; leftOut: ReadonlyArray<LeftOutDistrict> }
   | { kind: 'input'; message: string; items: ReadonlyArray<CombinerInputProblem> }
-  | { kind: 'ready'; members: CombinerMember[]; options: CombinerOptions; leftOut: ReadonlyArray<LeftOutDistrict> };
+  | {
+      kind: 'ready';
+      members: CombinerMember[];
+      options: CombinerOptions;
+      leftOut: ReadonlyArray<LeftOutDistrict>;
+      /** Ready picks that run only because the switch is on (empty in the published mode). */
+      lowerLimitPicks: string[];
+    };
 
 const BAND_KEYS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
@@ -129,30 +136,76 @@ const ADM_SOURCE = 'Agency of Education average daily membership, as resolved in
 const SPENDING_SOURCE = 'Agency of Education EdSpend education spending';
 
 /**
+ * How the page counts a grade band the State hides. 'published' (the default)
+ * leaves it blank. 'lower_limits' fills it with the lowest the State says it
+ * can be (the total of the towns whose counts it published), labelled as such.
+ */
+export type CountMode = 'published' | 'lower_limits';
+
+/** The mode a page state asks for: lower limits only when the switch is on. */
+export function modeOf(state: { lowerLimits?: boolean }): CountMode {
+  return state.lowerLimits === true ? 'lower_limits' : 'published';
+}
+
+/** The label a lower-limit count carries into the engine (a clause, after "because"). */
+export const LOWER_LIMIT_HOW = 'the State hid some towns’ counts, so this is the total of the towns whose counts it published';
+
+/** True when the district can run in this mode: nothing blocks it, or the switch is on and every hidden count has a limit above 0. */
+export function isUsable(d: CombinerDistrict | undefined, mode: CountMode = 'published'): boolean {
+  if (d === undefined) return false;
+  if (d.blockers.length === 0) return true;
+  return mode === 'lower_limits' && d.lower_limit_ok === true;
+}
+
+/**
  * A district's membership years for one fiscal year: that year and earlier only,
  * so a later preliminary year never slides into the average. A band the State
- * withheld is null; its range is never used as a value.
+ * withheld is null; its range is never used as a value. In the 'lower_limits'
+ * mode a withheld band whose range has a lower limit above 0 takes that limit
+ * and is labelled; a limit of 0 (or no range) is not a limit, so the band stays
+ * null. The limit is a bound, never a centre.
  */
-export function admYearsFor(d: CombinerDistrict, fiscalYear: number): AdmYear[] {
+export function admYearsFor(d: CombinerDistrict, fiscalYear: number, mode: CountMode = 'published'): AdmYear[] {
   return (d.adm_years ?? [])
     .filter((y) => y.year <= fiscalYear)
     .sort((a, b) => a.year - b.year)
-    .map((y) => ({
-      fiscal_year: y.year,
-      prekindergarten: y.bands[BAND_KEYS[0]]?.value ?? null,
-      kindergarten_through_5: y.bands[BAND_KEYS[1]]?.value ?? null,
-      grades_6_through_8: y.bands[BAND_KEYS[2]]?.value ?? null,
-      grades_9_through_12: y.bands[BAND_KEYS[3]]?.value ?? null,
-    }));
+    .map((y) => {
+      const values: Record<(typeof BAND_KEYS)[number], number | null> = {
+        prekindergarten: null,
+        kindergarten_through_5: null,
+        grades_6_through_8: null,
+        grades_9_through_12: null,
+      };
+      const estimates: Partial<Record<(typeof BAND_KEYS)[number], { how: string; lowerLimit: true }>> = {};
+      for (const key of BAND_KEYS) {
+        const band = y.bands[key];
+        values[key] = band?.value ?? null;
+        const low = band?.range?.low;
+        if (mode === 'lower_limits' && band?.source === 'withheld' && typeof low === 'number' && low > 0) {
+          values[key] = low;
+          estimates[key] = { how: LOWER_LIMIT_HOW, lowerLimit: true };
+        }
+      }
+      return {
+        fiscal_year: y.year,
+        ...values,
+        ...(Object.keys(estimates).length > 0 ? { estimates } : {}),
+      };
+    });
 }
 
 /** One engine member from the data. Its own density is never published, so it is blank. */
-export function toMember(d: CombinerDistrict, data: CombinerData, school: SmallSchool | null): CombinerMember {
+export function toMember(
+  d: CombinerDistrict,
+  data: CombinerData,
+  school: SmallSchool | null,
+  mode: CountMode = 'published',
+): CombinerMember {
   return {
     entity: d.entity,
     membership: {
       entity: d.entity,
-      adm_years: admYearsFor(d, data.fiscal_year),
+      adm_years: admYearsFor(d, data.fiscal_year, mode),
       state_placed_fte: d.state_placed_fte,
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
@@ -204,11 +257,20 @@ const COUNT_FIELDS: ReadonlyArray<{
  * membership (students counted) is available." when there is no count at all,
  * and "No published education spending." for spending.
  */
-export function blockedReason(d: CombinerDistrict): string {
+export function blockedReason(d: CombinerDistrict, mode: CountMode = 'published'): string {
   if (d.blockers.some((b) => b.startsWith('No average daily membership'))) {
     return 'The State has no student count for it.';
   }
   const withheld = d.blockers.filter((b) => b.endsWith('is withheld by the state.')).length;
+  // With the switch on, a district still left out has a grade group no town published a count for.
+  if (
+    mode === 'lower_limits' &&
+    d.lower_limit_ok !== true &&
+    withheld > 0 &&
+    !d.blockers.some((b) => b.startsWith('No published education spending'))
+  ) {
+    return 'The State hides every town’s count for one of its grade groups, so there is no lowest student count to use.';
+  }
   if (withheld > 0) return `The State hides ${withheld} of its student counts.`;
   return 'The State has no education spending figure for it.';
 }
@@ -220,18 +282,18 @@ const NOT_IN_DATA = 'This district is not in the data this page was built with.'
  * Every box the page fills from the picks (density, estimates, the small-school
  * choices, the student-count scale) reads this list, never the raw picks.
  */
-export function readyPicks(slugs: readonly string[], data: CombinerData): string[] {
-  return slugs.filter((slug) => data.districts[slug]?.blockers.length === 0);
+export function readyPicks(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): string[] {
+  return slugs.filter((slug) => isUsable(data.districts[slug], mode));
 }
 
 /** The picks the result runs without, each with its reason, in pick order. */
-export function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
-  const ready = new Set(readyPicks(slugs, data));
+export function leftOutOf(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): LeftOutDistrict[] {
+  const ready = new Set(readyPicks(slugs, data, mode));
   return slugs
     .filter((slug) => !ready.has(slug))
     .map((slug) => {
       const d = data.districts[slug];
-      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d) : NOT_IN_DATA };
+      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d, mode) : NOT_IN_DATA };
     });
 }
 
@@ -243,8 +305,9 @@ export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
 
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
-  const ready = readyPicks(state.districts, data);
-  const leftOut = leftOutOf(state.districts, data);
+  const mode = modeOf(state as { lowerLimits?: boolean });
+  const ready = readyPicks(state.districts, data, mode);
+  const leftOut = leftOutOf(state.districts, data, mode);
   if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };
 
   const problems: CombinerInputProblem[] = [];
@@ -311,12 +374,15 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
   if (problems.length > 0) return { kind: 'input', message: 'Fix these boxes first:', items: problems };
 
   const members = ready.map((slug) =>
-    toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null),
+    toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null, mode),
   );
+  // The ready picks that need the switch: not ready in the published mode.
+  const lowerLimitPicks = ready.filter((slug) => !isUsable(data.districts[slug], 'published'));
   return {
     kind: 'ready',
     members,
     leftOut,
+    lowerLimitPicks,
     options: {
       consolidation_factor: factor.value as number,
       pooled_act84_decrease: act84.value as number,
@@ -375,10 +441,12 @@ export interface AdmScale {
  * The picked districts' published average daily membership for the page's
  * year, summed across all grade bands. It is the plain count, not the
  * two-year average the rate uses, and it adds no state-placed students. A band
- * the State withheld is left out and marks the sum incomplete. Null when no
+ * the State withheld is left out and marks the sum incomplete (in the
+ * 'lower_limits' mode it adds the band's limit, if above 0, and still marks the
+ * sum incomplete, so it stays a floor). Null when no
  * picked district has a published count for the year.
  */
-export function admScale(slugs: readonly string[], data: CombinerData): AdmScale | null {
+export function admScale(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): AdmScale | null {
   let students = 0;
   let complete = true;
   let any = false;
@@ -389,7 +457,16 @@ export function admScale(slugs: readonly string[], data: CombinerData): AdmScale
       continue;
     }
     for (const key of BAND_KEYS) {
-      const value = year.bands[key]?.value ?? null;
+      const band = year.bands[key];
+      const value = band?.value ?? null;
+      // In the lower mode a hidden count adds its limit (above 0); the sum stays a floor.
+      if (value === null && mode === 'lower_limits' && band?.source === 'withheld') {
+        const low = band.range?.low;
+        if (typeof low === 'number' && low > 0) {
+          students += low;
+          any = true;
+        }
+      }
       if (value === null) complete = false;
       else {
         students += value;
