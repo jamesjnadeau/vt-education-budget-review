@@ -114,6 +114,35 @@ export const FIXTURE_DATA: CombinerData = {
   groupings: [{ number: 1, name: 'Test group', members: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] }],
 };
 
+/**
+ * FIXTURE_DATA plus Epsilon, a town that Alpha's district and Beta's district both serve
+ * (Q30): picking both gives it the pooled rate and no rate today; leaving Beta out keeps
+ * the "rate blends more than one district" refusal.
+ */
+export const FIXTURE_SHARED: CombinerData = {
+  ...FIXTURE_DATA,
+  districts: {
+    ...FIXTURE_DATA.districts,
+    'town/alpha': district('town/alpha', 'ALPHA', ['town/alpha', 'town/epsilon']),
+    'ud/beta-1': district('ud/beta-1', 'Beta Unified Union School District #1', ['town/beta', 'town/gamma', 'town/epsilon']),
+  },
+  towns: {
+    ...FIXTURE_DATA.towns,
+    'town/epsilon': {
+      label: 'Epsilon',
+      cla: 0.95,
+      cla_source: 'test CLA table',
+      published_homestead_rate: 1.45,
+      land_area_sq_mi: 35,
+      population_2020: 700,
+      population_2025: 705,
+      frl_sy25: { value: 12 },
+      ell_sy25: { value: 1 },
+      districts: ['town/alpha', 'ud/beta-1'],
+    },
+  },
+};
+
 const spend = (value: number) => ({ '2025': { value, pupils: 200, pupil_measure: 'long_term_weighted_adm' } });
 
 /** FY2025 spending for every fixture district. */
