@@ -63,10 +63,12 @@ The engine reads one key per year for both the payment and the rate. `foundation
 
 Sec. 80(a) and Sec. 82(a) list the same four multipliers for the same four years, so one key per year can serve both. FY2034 has no share in either section, and the engine uses none (line 284).
 
-- [ ] **`phase_in.share.fy2030` = 0.8 agrees with Sec. 82(a)(1)**, and the same key may drive the rate adjustment.
-- [ ] **`phase_in.share.fy2031` = 0.6 agrees with Sec. 82(a)(2)**, and the same key may drive the rate adjustment.
-- [ ] **`phase_in.share.fy2032` = 0.4 agrees with Sec. 82(a)(3)**, and the same key may drive the rate adjustment.
-- [ ] **`phase_in.share.fy2033` = 0.2 agrees with Sec. 82(a)(4)**, and the same key may drive the rate adjustment.
+- [X] **`phase_in.share.fy2030` = 0.8 agrees with Sec. 82(a)(1)**, and the same key may drive the rate adjustment.
+- [X] **`phase_in.share.fy2031` = 0.6 agrees with Sec. 82(a)(2)**, and the same key may drive the rate adjustment.
+- [X] **`phase_in.share.fy2032` = 0.4 agrees with Sec. 82(a)(3)**, and the same key may drive the rate adjustment.
+- [X] **`phase_in.share.fy2033` = 0.2 agrees with Sec. 82(a)(4)**, and the same key may drive the rate adjustment.
+
+_S1–S4 ticked 2026-12-19 by the session at James Nadeau's instruction in chat ("please tick s1 to s4 for me, I missed those, I meant to approve them")._
 
 ### Proposed text for the file (not applied)
 
