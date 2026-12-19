@@ -165,6 +165,20 @@ export function liveSets(sets: RawParameterSet[]): RawParameterSet[] {
     .sort((a, b) => b.fiscal_year - a.fiscal_year);
 }
 
+/**
+ * The year the picker opens on when the reader has not chosen one: the newest
+ * year with no unchecked numbers whose yield is set in law. A year added ahead
+ * of its yield act (FY2028: yield carried as an estimate, value null) is listed
+ * but does not become the default. With no such year, the newest year.
+ * `sets` is liveSets() output, newest first.
+ */
+export function defaultLiveYear(sets: readonly RawParameterSet[]): number | null {
+  const yieldSet = (s: RawParameterSet) =>
+    s.parameters.some((p) => p.key === 'yield.property_dollar_equivalent' && p.value !== null && p.value !== undefined);
+  const ready = sets.find((s) => (s.unverified_count ?? 0) === 0 && yieldSet(s));
+  return (ready ?? sets[0])?.fiscal_year ?? null;
+}
+
 // One label per live option. It states the year's own status rather than a
 // single blanket caveat: a year with unverified numbers says how many, a
 // verified year says so, and everything else reads as draft.
@@ -797,9 +811,10 @@ export function initModelTool(
   });
 
   // Build the picker from the parameter sets themselves: one option per live
-  // fiscal year (newest first, so the most recent year is the default), then
-  // the example. Nothing here names a year, so adding fy2028.yaml to the build
-  // makes it selectable with no change to this file.
+  // fiscal year (newest first), then the example. The default is the newest
+  // year with every number checked (defaultLiveYear). Nothing here names a
+  // year, so adding a year file to the build makes it selectable with no
+  // change to this file.
   const sets = liveSets(liveParameters);
   if (modeSelect) {
     modeSelect.replaceChildren();
@@ -812,6 +827,9 @@ export function initModelTool(
     example.value = 'example';
     example.textContent = 'Example (not real Vermont law)';
     modeSelect.append(example);
+    // Open on the newest fully checked year (a shared link below can still pick another).
+    const opening = defaultLiveYear(sets);
+    if (opening !== null) modeSelect.value = String(opening);
   }
 
   // A plain tally of the grade-band counts typed for one year, shown inside its

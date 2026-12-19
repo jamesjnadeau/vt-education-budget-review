@@ -318,6 +318,7 @@ describe('blank boxes', () => {
       'FY2025 file, every box blank',
       'FY2026 file, every box blank',
       'FY2027 file, every box blank',
+      'FY2028 file, every box blank',
       'every box blank',
       'every box blank, adjusted',
     ]);

@@ -27,3 +27,26 @@ artifacts:
       row. Two rows have no homestead rate; "B" in Budget Status marks missing
       education spending data. This is the published source for
       tax.statewide_adjustment in model/parameters/fy2027.yaml.
+  - file: FY27EdTaxRates_120726.xlsx
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/FY27EdTaxRates_120726.xlsx
+    retrieved_date: "2026-12-19"
+    retrieval_method: http-fetch
+    sha256: f23b6f5571f3c7ae121dfec9d960290b28824d694d42781809e712f8650d3679
+    bytes: 31583
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: FY2027 Education Property Tax Rates
+    published_date: "2026-12-07"
+    document_page: https://tax.vermont.gov/document/fy2027-education-property-tax-rates
+    supersedes: FY27EdTaxRates_072926.xlsx
+    note: >-
+      The Department's re-issue of the FY2027 rate table; the document page
+      https://tax.vermont.gov/document/fy2027-education-property-tax-rates is
+      dated Monday, December 7, 2026. Fetched with npm run vt:fetch. Same layout
+      and 260 town rows as FY27EdTaxRates_072926.xlsx, which it supersedes (that
+      file stays here). The only rows that change are Barre City and Barre Town,
+      the two the July table left blank: both now carry district rate 1.304,
+      with homestead rates 0.9171 (Barre City) and 1.2782 (Barre Town). CLA, SA
+      (0.7033) and nonhomestead rates are unchanged on every row.

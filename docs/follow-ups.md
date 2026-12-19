@@ -303,6 +303,18 @@ Labels only: no figure changes, and FY2027 and earlier read exactly as before. T
 | The capital reserve box and its help ("150% of this is added", 24 V.S.A. § 2804(b)) were not checked against Act 169's new § 5401(12), which says "any amount required to be added from a capital construction reserve fund under 24 V.S.A. § 2804(b)". | `site/src/components/ModelWizardPage.astro`; `tax.excess_spending_capital_reserve_multiplier` | Read § 2804(b) as of FY2028 and confirm the 150% still applies. |
 | Narrative docs and the parameter-file comments still describe only the 118% rule. | `docs/excess-spending-threshold.md`; `model/parameters/fy2027.yaml` comments | Add an Act 169 section when the FY2028 parameters land. |
 
+## From the FY2028 parameters and FY2027 goldens (branch `feat/fy2028-params-fy2027-goldens`)
+
+FY2027 is `status: verified`; FY2028 is a draft with all 25 entries signed (2026-12-19). Readings the owner decided are recorded in `docs/fy2028-signoff-worksheet.md` (Sign-off section).
+
+| Item | Where | Options |
+|---|---|---|
+| **OWNER: the FY2028 excess spending base is not on file.** The input is null, so every FY2028 rate stays blank until a reader types one. A 2026-05-13 committee slide (search result only) shows $16,648 at a draft 116.1%. | `model/parameters/fy2028.yaml` (`inputs.statewide_average_per_pupil`) | Enter AOE's published FY2028 base with a citation when it appears, or leave it typed by the reader. |
+| Engine labels still name the pre-Act 169 rule: "bonds approved before July 1, 2024" (Act 169 Sec. 2 moves it to July 1, 2026) and "statewide average … increased by inflation" (now the excess spending base). | `model/src/tax.ts` (`bondExclusionPreJuly2024`, the base input's label); `model/src/combine.ts` | Year-aware labels; in its own PR. |
+| The Tax Department re-issued the FY2027 rate table on 12/07 (`FY27EdTaxRates_120726.xlsx`); only Barre City and Barre Town differ from the file on hand. | `intake/tax-rates/fy2027/`; `warehouse/tax-rates/fy2027.yaml` | Import the re-issue; in its own PR. |
+| Four of the 15 hand-matched FY2027 districts miss the Tax Department's rate: Springfield and Slate Valley (budget passed on a revote), Mt. Abraham and Hartford (not investigated). | `model/goldens/README.md` (FY2027 join) | Look at Mt. Abraham and Hartford's budget forms. |
+| FY2028 has no golden fixtures, and four figures are the December 1 estimates. Its `status` stays `draft` until the yield act passes and fixtures reproduce the FY2028 rate table. | `model/parameters/fy2028.yaml` | Re-run the sign-off after the act. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
