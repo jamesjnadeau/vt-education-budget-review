@@ -2,6 +2,12 @@
  * The lower-limit words, the share of students the State hid, the notice on
  * Result and the line on Check. Pure functions; a hand-made CombinerData for
  * the exact cases and the real combiner.json (when built) for the pinned shares.
+ *
+ * The Group 17 share and the check lines of the 30 flagged districts run on the frozen FY2026
+ * copy of the switch's inputs (`fixtures/combiner-lower-limit.fixture.json`, cut from
+ * combiner.json at origin/main 9eb803e: the 30 `lower_limit_ok` districts, Alburgh, the members
+ * of groups 13 and 17, their towns and SUs, and groupings 13 and 17; see
+ * `fixtures/combiner-lower-limit-fixture.ts`), because the real data no longer flags any.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,6 +27,7 @@ import {
   type LowerLimitShare,
 } from './combiner-lower-limit.ts';
 import type { CombinerAdmBand, CombinerAdmYear, CombinerData, CombinerDistrict } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 
 // ---------------------------------------------------------------- fixtures
 
@@ -194,8 +201,8 @@ describe('lowerLimitShare on the real data', () => {
     expect(s.counts).toBe(24);
   });
 
-  it('Group 17’s seven: nothing hidden, so no share line', (ctx) => {
-    const data = load(ctx);
+  it('Group 17’s seven: nothing hidden, so no share line', () => {
+    const data = loadLowerLimitFixture();
     const members = data.groupings.find((g) => g.number === 17)!.members;
     expect(members).toHaveLength(7);
     const s = lowerLimitShare(members, data)!;
@@ -203,8 +210,8 @@ describe('lowerLimitShare on the real data', () => {
     expect(shareLine(s)).toBeNull();
   });
 
-  it('gives each real lower-limit district a check line that names its hidden counts', (ctx) => {
-    const data = load(ctx);
+  it('gives each real lower-limit district a check line that names its hidden counts', () => {
+    const data = loadLowerLimitFixture();
     const flagged = Object.values(data.districts).filter((d) => d.blockers.length > 0 && d.lower_limit_ok === true);
     expect(flagged).toHaveLength(30);
     for (const d of flagged) {

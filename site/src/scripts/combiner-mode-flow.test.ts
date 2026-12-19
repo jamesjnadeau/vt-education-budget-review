@@ -3,8 +3,14 @@
  *
  * The island draws every list, count and gate from `mode` and `picked` each time (it keeps no
  * list of ready districts across a change), so replaying the same calls with the new mode is
- * what a click on the switch does. Real data; skipped when site/src/generated/combiner.json is
- * missing (run `npm run build:data`).
+ * what a click on the switch does.
+ *
+ * Most of these run on the frozen FY2026 copy of the switch's inputs
+ * (`fixtures/combiner-lower-limit.fixture.json`, cut from combiner.json at origin/main 9eb803e:
+ * the 30 `lower_limit_ok` districts, Alburgh, the members of groups 13 and 17, their towns and
+ * SUs, and groupings 13 and 17; see `fixtures/combiner-lower-limit-fixture.ts`). The blocked
+ * count stays on the real data, because it pins today's count; it is skipped when
+ * site/src/generated/combiner.json is missing (run `npm run build:data`).
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -17,6 +23,7 @@ import { describe, expect, it } from 'vitest';
 
 import { blockedCount, canLeaveDistricts, checkSummary, groupRows, readyCountText, togglePick } from './combiner-groups.ts';
 import { lowerNotice } from './combiner-lower-limit.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import type { CombinerShareState } from './combiner-share.ts';
 import { blockedReason, planCombiner, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 
@@ -35,7 +42,7 @@ const view = (picked: string[], data: CombinerData, mode: CountMode) => ({
 
 describe('the island’s mode change, replayed on the real data', () => {
   it('turning the switch off keeps the picks, moves lower-limit districts to the left-out list with today’s sentence, and re-gates Next', (ctx) => {
-    const data = load(ctx);
+    const data = loadLowerLimitFixture();
     const lowerOnly = Object.values(data.districts).filter((d) => d.lower_limit_ok === true);
     expect(lowerOnly.length).toBeGreaterThanOrEqual(2);
     const picks = lowerOnly.slice(0, 2).map((d) => d.entity);
@@ -63,7 +70,7 @@ describe('the island’s mode change, replayed on the real data', () => {
   });
 
   it('keeps a published district running when the switch goes off, so a mixed group drops only the lower-limit ones', (ctx) => {
-    const data = load(ctx);
+    const data = loadLowerLimitFixture();
     const published = Object.values(data.districts).filter((d) => d.blockers.length === 0).slice(0, 2).map((d) => d.entity);
     const lower = Object.values(data.districts).find((d) => d.lower_limit_ok === true)?.entity as string;
     const picks = [...published, lower];
@@ -75,7 +82,7 @@ describe('the island’s mode change, replayed on the real data', () => {
   });
 
   it('adds a lower-limit district only while the mode is on, and takes one out in either mode', (ctx) => {
-    const data = load(ctx);
+    const data = loadLowerLimitFixture();
     const lower = Object.values(data.districts).find((d) => d.lower_limit_ok === true)?.entity as string;
     expect(togglePick([], lower, data, 'published')).toEqual([]);
     expect(togglePick([], lower, data, 'lower_limits')).toEqual([lower]);
@@ -89,7 +96,7 @@ describe('the island’s mode change, replayed on the real data', () => {
   });
 
   it('words the Group 13 card by the mode: “3 of 3 can run” off, “3 of 3 can run, 2 with lowest counts” on', (ctx) => {
-    const data = load(ctx);
+    const data = loadLowerLimitFixture();
     const g13 = (mode: CountMode) => groupRows(data, mode).find((g) => g.number === 13);
     expect(g13('published')).toBeDefined();
     expect(readyCountText(g13('lower_limits') as NonNullable<ReturnType<typeof g13>>)).toBe('3 of 3 can run, 2 with lowest counts');
@@ -101,7 +108,7 @@ describe('the island’s mode change, replayed on the real data', () => {
 describe('what Result and step 9 hold on the real data, replayed as renderResult does', () => {
   const GENERATED = join(dirname(file), '.');
   const PARAMETER_DIR = fileURLToPath(new URL('../../../model/parameters/', import.meta.url));
-  const needs = [file, join(GENERATED, 'resolved-adm.json'), join(PARAMETER_DIR, 'fy2026.yaml')];
+  const needs = [join(GENERATED, 'resolved-adm.json'), join(PARAMETER_DIR, 'fy2026.yaml')];
 
   /**
    * renderResult (combiner-tool.ts) reads the boxes into a state (`readState`, with `lowerLimits: true`
@@ -128,7 +135,7 @@ describe('what Result and step 9 hold on the real data, replayed as renderResult
   }
   const skipUnlessFiles = (ctx: { skip: (message: string) => never }): CombinerData => {
     for (const f of needs) if (!existsSync(f)) ctx.skip(`${f} is missing: run \`npm run build:data\``);
-    return load(ctx);
+    return loadLowerLimitFixture();
   };
 
   it('Group 13 in the lower mode: 4 counts in 2 districts, About 13 of every 100, an estimated rate, the assumptions entry', (ctx) => {
