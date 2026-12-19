@@ -19,9 +19,8 @@
     "withheld": 45
   },
   "by_fill_tier": {
-    "counts_in_intake; spending_needs_owner_ruling_or_AOE_answer": 2,
     "in_intake_needs_reimport_and_code": 67,
-    "not_fillable": 9
+    "not_fillable": 11
   },
   "no_adm_reasons": {
     "not in resolved-adm.json entities (no EdSpend row in FY2025-FY2027 and no budget record)": 9,
@@ -43,21 +42,22 @@
   "blocked_in_weighting_fy2026_k5_negative": [],
   "by_phase": {
     "P1_aoe_weighting_counts": 67,
-    "P1_counts_then_P3_spending": 2,
-    "P2_not_a_district": 9
+    "P2_not_a_district": 11
   },
   "projected": {
     "after_P1_counts": {
       "districts": 131,
-      "ready": 120
+      "ready": 120,
+      "blocked": 11,
+      "lower_limit_ok": 0
     },
-    "after_P2_drop_non_districts": {
-      "districts": 122
+    "after_P2_not_listed": {
+      "listed": 120,
+      "ready": 120,
+      "blocked": 0,
+      "not_listed": 11
     },
-    "still_blocked_after_P1_P2": [
-      "town/ferdinand",
-      "town/somerset"
-    ]
+    "still_blocked_after_P1_P2": []
   },
   "blocked_listing_a_multi_district_town": 31,
   "ready_listing_a_multi_district_town": 4,
@@ -487,5 +487,6 @@
         "ratio": 1.958
       }
     ]
-  }
+  },
+  "decisions": "owner rulings 2026-12-19 (Q27-Q38 in the plan's Decisions section)"
 }
