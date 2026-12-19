@@ -633,6 +633,16 @@ describe('groupRows and the count mode', () => {
     const g3p = groupRows(GDATA).find((g) => g.number === 3)!;
     expect(g3p.names).toBe('Ready, Low Forty, Low Zero and 1 more');
   });
+
+  it('puts a usable lower-limit district ahead of a zero-limit one in the names line, in member order', () => {
+    const data: CombinerData = {
+      ...GDATA,
+      groupings: [{ number: 4, name: 'Group Four', members: ['ud/low0', 'ud/low40', 'ud/ready', 'ud/nocount'] }],
+    };
+    expect(groupRows(data, 'lower_limits')[0]!.names).toBe('Low Forty, Ready, Low Zero and 1 more');
+    expect(groupRows(data)[0]!.names).toBe('Ready, Low Zero, Low Forty and 1 more');
+    expect(groupRows(data, 'published')[0]!.names).toBe('Ready, Low Zero, Low Forty and 1 more');
+  });
 });
 
 describe('suRows and the count mode', () => {
@@ -768,6 +778,14 @@ describe('checkSummary and the count mode', () => {
 
   it('in the lower mode with nothing hidden among the picks: no lowerLimit key', () => {
     expect('lowerLimit' in checkSummary(['ud/ready', 'ud/ready-2'], GDATA, 'lower_limits')).toBe(false);
+  });
+
+  it('lists the lower-limit lines in pick order, not data order', () => {
+    // 'ud/low40' comes before 'ud/low40b' in the data; the picks name them the other way round.
+    const s = checkSummary(['ud/low40b', 'ud/ready', 'ud/low40'], GDATA, 'lower_limits');
+    expect(s.ready).toEqual(['ud/low40b', 'ud/ready', 'ud/low40']);
+    expect(s.lowerLimit?.map((l) => l.slug)).toEqual(['ud/low40b', 'ud/low40']);
+    expect(s.lowerLimit?.map((l) => l.name)).toEqual(['Low Forty B', 'Low Forty']);
   });
 
   it('counts a repeated lower-limit pick once', () => {

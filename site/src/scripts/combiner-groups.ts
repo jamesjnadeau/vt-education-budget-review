@@ -220,7 +220,7 @@ export function checkSummary(pickedSlugs: string[], data: CombinerData, mode: Co
   };
 }
 
-/** The Check lines for ready districts that run on lowest counts (none in the published mode). */
+/** The Check lines for lower-limit picks (none in published). A pick whose checkLine is null is skipped on purpose: line count is not pick count. */
 function lowerLimitLines(ready: readonly string[], data: CombinerData, mode: CountMode): NonNullable<CheckSummary['lowerLimit']> {
   if (mode === 'published') return [];
   return ready.flatMap((slug) => {
@@ -298,7 +298,8 @@ export function matchText(n: number, noun: 'district' | 'supervisory union'): st
 
 /** A group or union row's count: "3 of 8 can run", or with the mode "3 of 8 can run, 2 with lowest counts". */
 export function readyCountText(row: { ready: number; total: number; lower?: number }): string {
-  if ((row.lower ?? 0) > 0) return COPY.startCount({ ready: row.ready, total: row.total, lower: row.lower as number });
+  const lower = row.lower ?? 0;
+  if (lower > 0) return COPY.startCount({ ready: row.ready, total: row.total, lower });
   return `${row.ready} of ${row.total} can run`;
 }
 
