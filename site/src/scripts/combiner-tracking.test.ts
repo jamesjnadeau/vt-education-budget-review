@@ -92,7 +92,7 @@ describe('combiner-tool.ts tracker wiring', () => {
   it('the district toggle click and useAll go through setPicksByUser, not bare setPicks', () => {
     // Catches: setPicksByUser swapped back to setPicks at the toggle (missed selections).
     const toggle = bodyAfter("toggle.addEventListener('click', () => {");
-    expect(toggle).toContain('setPicksByUser(togglePick(picked, row.slug, data))');
+    expect(toggle).toContain('setPicksByUser(togglePick(picked, row.slug, data, mode))');
     expect(toggle).not.toMatch(/\bsetPicks\(/);
     // Catches: setPicksByUser swapped back to setPicks in useAll (group / SU buttons).
     const useAll = bodyAfter('function useAll(');
@@ -115,7 +115,7 @@ describe('combiner-tool.ts tracker wiring', () => {
     expect(silent.applyState.length).toBeGreaterThan(100);
     expect(silent.reset).toContain('startReset(choice)');
     expect(silent.reset).toContain('setPicks(reset.picks)');
-    expect(silent.takeOut).toContain('setPicks(togglePick(picked, slug, data))');
+    expect(silent.takeOut).toContain('setPicks(togglePick(picked, slug, data, mode))');
     for (const [name, body] of Object.entries(silent)) {
       expect(body, name).not.toContain('setPicksByUser');
       expect(body, name).not.toContain('districtSelected');
