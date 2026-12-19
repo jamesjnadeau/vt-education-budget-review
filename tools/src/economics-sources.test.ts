@@ -1,5 +1,9 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ECON_SOURCE_KEYS, econMethodFacts, econSourceRefs, longDate } from './economics-sources.ts';
+import { parse as parseYaml } from 'yaml';
+import { REPO_ROOT } from './paths.ts';
+import { ECON_SOURCE_KEYS, econMethodFacts, econSourceRefs, longDate, readWarehouseHead } from './economics-sources.ts';
 
 // These read the real intake provenance files, so a source line can never name
 // an agency or a retrieval date that the repo does not hold.
@@ -41,7 +45,28 @@ describe('econMethodFacts', () => {
     expect(f.sos.assumed_name.formed[0]).toBeLessThan(f.sos.assumed_name.ended[0] + 20);
     expect(f.zbp.min_land_share).toBe(0.8);
     expect(f.acs.first_vintage).toBe(2009);
-  });
+  }, 30_000);
+
+  it('reads the same header as a full parse of each warehouse file', () => {
+    // The head-only read must not drop a header key that sits below `towns:`.
+    for (const rel of [
+      'warehouse/business/sos-town.yaml',
+      'warehouse/business/zbp-town.yaml',
+      'warehouse/business/dol-qcew-town.yaml',
+      'warehouse/census/acs5-town.yaml',
+    ]) {
+      const path = join(REPO_ROOT, rel);
+      const head = readWarehouseHead<Record<string, unknown>>(path);
+      const full = parseYaml(readFileSync(path, 'utf8')) as Record<string, unknown>;
+      const { towns: _towns, ...rest } = full;
+      // Keys that follow `towns:` (extracted_by, unjoined, ...) are the only ones the head may omit.
+      for (const key of Object.keys(head)) expect(head[key], `${rel} ${key}`).toEqual(rest[key]);
+      for (const key of ['file_created', 'file_groups', 'placed', 'unplaced', 'first_year', 'last_year', 'share_rule', 'latest_vintage', 'sources']) {
+        if (key in rest) expect(key in head, `${rel} head is missing ${key}`).toBe(true);
+      }
+    }
+    // A full parse of 5.9 MB of YAML takes about 4 s alone, more under a loaded run.
+  }, 30_000);
 });
 
 describe('longDate', () => {
