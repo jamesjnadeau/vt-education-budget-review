@@ -35,6 +35,7 @@
         "town_id",
         "lt_adm",
         "grade_weighted",
+        "grade_counts",
         "poverty_count",
         "poverty_weighted",
         "el_count",
@@ -56,6 +57,17 @@
             "prek": { "type": "number" },
             "middle": { "type": "number" },
             "secondary": { "type": "number" }
+          }
+        },
+        "grade_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prek", "middle", "secondary"],
+          "description": "Long-term grade counts as published (FY2026 workbook columns 9, 11 and 13): prekindergarten, grades 6-8, grades 9-12.",
+          "properties": {
+            "prek": { "$ref": "#/$defs/count" },
+            "middle": { "$ref": "#/$defs/count" },
+            "secondary": { "$ref": "#/$defs/count" }
           }
         },
         "poverty_count": { "$ref": "#/$defs/count" },
