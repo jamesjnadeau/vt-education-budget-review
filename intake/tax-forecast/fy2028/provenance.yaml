@@ -1,0 +1,45 @@
+schema_version: "1.0"
+entity: source/tax-forecast
+fiscal_year: 2028
+artifacts:
+  - file: 2026-Education-Tax-Rate-Letter.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2026-Education-Tax-Rate-Letter.pdf
+    retrieved_date: "2026-12-19"
+    retrieval_method: http-fetch
+    sha256: 1967626cc494d1bbb54dbd42dedb8927124fa25f3db2fcf58ae9e9698846ffe9
+    bytes: 277828
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: 2026 Education Tax Rate Letter (FY2028 Education Tax Rate Forecast)
+    published_date: "2026-12-01"
+    document_page: https://tax.vermont.gov/property/education-property-tax-rates/forecast
+    note: >-
+      The Commissioner of Taxes' December 1 letter under 32 V.S.A. § 5402b, dated
+      December 1, 2026, four pages. Its forecast for FY2028 (page 2): homestead
+      property yield $10,613, income yield $13,275, statewide non-homestead
+      property rate $1.553 (FY2027 for reference: $9,401, $12,960, $1.643). A
+      forecast, not law: the General Assembly sets the FY2028 figures. Page 3
+      says Act 84 penny discounts continue in FY2028 at the FY2025 discount
+      reduced by 60 percent, divided by 75 percent for the statewide adjustment.
+  - file: fy28-preliminary-clas.xlsx
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/fy28-preliminary-clas.xlsx
+    retrieved_date: "2026-12-19"
+    retrieval_method: http-fetch
+    sha256: 8a63855f63987f7b4e626e523943bd5d4a47eea7847b3ea339fc67aea6582959
+    bytes: 19783
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: FY28 Preliminary CLAs
+    published_date: "2026-12-01"
+    document_page: https://tax.vermont.gov/document/fy28-preliminary-clas
+    note: >-
+      One sheet, PrelimFY28CLAs, 260 town rows. Columns: Town, Estimated CLA,
+      Estimated SACLA, Estimated Statewide Adjustment (Tax Rate CLA). Despite
+      the headers, the "Estimated SACLA" column is the statewide adjustment
+      (0.75 on every row) and the last column is CLA divided by it. Figures are
+      rounded to two places. Final CLAs are due by the end of the year (letter,
+      page 3).

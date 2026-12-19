@@ -1,6 +1,6 @@
 schema_version: "1.0"
 fiscal_year: 2027
-status: draft
+status: verified
 
 # ---------------------------------------------------------------------------
 # Values below were read from the current statute text published by the Vermont
@@ -8,41 +8,39 @@ status: draft
 #
 #     model/statute/2026-07-29/
 #
-# Every `quote` is copied from those files. When a section is re-fetched, an
-# amendment shows up as a diff against the snapshot rather than as a silently
-# wrong number.
+# with later re-citations to 2026 Acts No. 169 (the FY2027 yields and
+# nonhomestead rate) under model/statute/2026-11-28/. Every `quote` is copied
+# from those files. When a section is re-fetched, an amendment shows up as a
+# diff against the snapshot rather than as a silently wrong number.
 #
-# WHAT IS STILL OPEN, keeping the file at `status: draft`:
+# STATUS: verified (2026-12-19). Every entry, and the statewide average in
+# `inputs:`, carries verified_by: James Nadeau (the prekindergarten weight on
+# his reading of the existing system; see its verified_by line), and six golden
+# fixtures, model/goldens/*-fy2027.yaml, reproduce the Tax Department's FY2027
+# district and billed rates (Champlain Valley, Addison Central, Harwood,
+# Washington Central, Burlington, Colchester). The last open item,
+# tax.excess_spending_capital_reserve_multiplier, was re-cited to 24 V.S.A.
+# § 2804(b) (snapshot model/statute/2026-11-28/24-vsa-2804.txt) and re-signed
+# 2026-12-19; its old AOE-summary citation is kept in its structural_note.
 #
-#   1. HUMAN COUNTERSIGNATURE. Retrieval and transcription were automated. Some
-#      parameters have since been countersigned by hand (verified_by: James
-#      Nadeau); the rest still read "awaiting human countersignature." The file
-#      stays draft until a person has read model/statute/2026-07-29/ against
-#      every value and set status: verified.
+# The statewide adjustment is 0.7033, read from the Department of Taxes' FY2027
+# Education Property Tax Rates table (2026-07-29), on file at
+# intake/tax-rates/fy2027/.
 #
-#   2. THE FY2027 STATEWIDE ADJUSTMENT is 0.7033, read from the Department of
-#      Taxes' FY2027 Education Property Tax Rates table (2026-07-29), on file at
-#      intake/tax-rates/fy2027/. It replaced a 0.7-0.8 estimating range and
-#      awaits countersignature like the rest of the file.
-#
-# The Act 73 contingency that once blocked FY2027 has been resolved: the
-# maintainer determined it did NOT fire, so the pre-repeal prekindergarten
-# weight (16 V.S.A. § 4010(d)(1)(A), negative 0.54) governs FY2027 and is
-# verified. The post-2028 foundation formula Act 73 introduces is modeled as
-# contingent bands rather than point values -- `foundation.base_amount`
-# 6800-7000 and `foundation.statewide_homestead_rate` 0.9-1.1 -- so it qualifies
-# results with a range instead of blocking them.
+# The Act 73 contingency did NOT fire, so the pre-repeal prekindergarten weight
+# (16 V.S.A. § 4010(d)(1)(A), negative 0.54) governs FY2027. The foundation
+# formula keys left this file on 2026-12-17 (see the note at the end).
 #
 # See docs/parameter-verification.md and AGENT.md.
 # ---------------------------------------------------------------------------
 
 note: >-
-  Values read from current statute text snapshotted in model/statute/2026-07-29/,
-  partially countersigned by hand. Weighted membership computes: the Act 73
-  contingency did not fire, so the pre-repeal prekindergarten weight governs
-  FY2027. The statewide adjustment is the Department of Taxes' published 0.7033
-  (FY2027 rate table, 2026-07-29). The post-2028 foundation formula is modeled as
-  contingent bands.
+  Values read from current statute text snapshotted in model/statute/2026-07-29/
+  and the FY2027 yield act (2026 Acts No. 169), all countersigned by James
+  Nadeau. Reproduced by six golden fixtures against the Tax Department's FY2027
+  rate table. Verified 2026-12-19. The Act 73 contingency did not fire, so the pre-repeal
+  prekindergarten weight governs FY2027. The statewide adjustment is the
+  Department of Taxes' published 0.7033 (FY2027 rate table, 2026-07-29).
 
 # Published determinations the formula consumes, kept separate from the
 # statutory parameters below. The what-if tool offers the value of any entry
@@ -432,18 +430,29 @@ parameters:
       alongside an exclusion for principal and interest on bonds approved before
       July 1, 2024 (16 V.S.A. § 4001(6)(B)). Both shape the excess spending
       calculation, not just a number; see docs/excess-spending-threshold.md and
-      excessSpending in model/src/tax.ts.
+      excessSpending in model/src/tax.ts. Re-cited 2026-12-19 at the owner's
+      direction: the citation used to be "32 V.S.A. § 5401(12)", session law "Act
+      183 of 2024", source
+      https://education.vermont.gov/data-and-reporting/financial-reports/excess-spending-threshold,
+      quoting the AOE Excess Spending Threshold Summary and Tax Rate Impact (issued
+      August 19, 2024): district per pupil spending includes "150% of capital
+      reserve funds more than 5-years old that were previously excluded from
+      excess spending per 24 V.S.A. § 2804 (b)." Signed by James Nadeau
+      2026-08-02. The value was already 1.5; the quote is now the statute's own
+      sentence (snapshot model/statute/2026-11-28/24-vsa-2804.txt, lines 29-33).
+      James Nadeau re-read and signed 2026-12-19.
     citation:
-      statute: "32 V.S.A. § 5401(12)"
-      session_law: "Act 183 of 2024"
-      source_url: "https://education.vermont.gov/data-and-reporting/financial-reports/excess-spending-threshold"
+      statute: "24 V.S.A. § 2804(b)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/24/077/02804"
       quote: >-
-        Agency of Education, Excess Spending Threshold Summary and Tax Rate Impact
-        (issued August 19, 2024): district per pupil spending includes "150% of
-        capital reserve funds more than 5-years old that were previously excluded
-        from excess spending per 24 V.S.A. § 2804 (b)."
+        If the Agency of Education determines that any amount in the reserve fund
+        has not been used for approved school capital construction within five
+        years after deposit into the fund, then 150 percent of that amount shall be
+        added to the district's education spending in the then-current year for
+        purposes of calculating the excess spending penalty.
       verified: true
-      verified_date: "2026-08-02"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
 
   tax.income_percentage_target:

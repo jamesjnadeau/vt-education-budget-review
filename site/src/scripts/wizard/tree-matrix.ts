@@ -356,6 +356,14 @@ export function treeMatrix(): MatrixScenario[] {
   const files = listParameterFiles(PARAMETERS_DIR).sort((a, b) => a.fiscalYear - b.fiscalYear);
   for (const file of files) {
     const set = loadParameterFile(file.path);
+    // A year file with numbers nobody has signed (FY2028 before its sign-off)
+    // blocks every row on "not checked yet", which no box can clear, so it says
+    // nothing about the box wiring this matrix tests. It joins once signed.
+    // A figure carried as an estimate (value null, range central) counts as ready.
+    const ready = [...set.parameters.values()].every(
+      (p) => p.citation.verified || (p.value === null && p.range !== null && p.range.central !== null),
+    );
+    if (!ready) continue;
     scenarios.push(build(`FY${file.fiscalYear} file`, set, FILLED));
     scenarios.push(build(`FY${file.fiscalYear} file, adjusted two-year counts`, set, adjustedCounts));
     scenarios.push(build(`FY${file.fiscalYear} file, every box blank`, set, BLANK));

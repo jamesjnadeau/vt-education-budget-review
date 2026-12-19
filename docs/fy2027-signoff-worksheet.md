@@ -21,6 +21,10 @@ James Nadeau ticked 24 boxes and committed "Sign off on what I can for now" (`39
 
 **`status` stays `draft`.** No awaiting entries remain, but `model/goldens/` has no FY2027 fixtures, and the gate in `model/src/goldens.test.ts` requires them before `status: verified`.
 
+**Update 2026-12-19:** six FY2027 golden fixtures now reproduce the Tax Department's FY2027 rates (`model/goldens/*-fy2027.yaml`; see the FY2027 join in `model/goldens/README.md`). The one thing still holding `status: draft` is the unticked `tax.excess_spending_capital_reserve_multiplier` (item 4 below): its quote is the AOE summary, not 24 V.S.A. § 2804(b). Re-cite it to the snapshot (`model/statute/2026-11-28/24-vsa-2804.txt`) or confirm it as is, then flip the status.
+
+**Sign-off 2026-12-19:** James Nadeau ticked `tax.excess_spending_capital_reserve_multiplier` and chose to re-cite it to 24 V.S.A. § 2804(b). Done and signed in his name (2026-12-19); the old AOE quote and its 2026-08-02 signature are kept in the entry's `structural_note`. **`fy2027.yaml` is now `status: verified`.**
+
 ## Review log (2026-11-28)
 
 Boxes below were ticked by James Nadeau while walking this worksheet. A ticked box here is a reading note; **the record is `model/parameters/fy2027.yaml`**, whose signatures and `status: draft` were not changed by this log or by the fixes below.
@@ -396,13 +400,17 @@ _No match: the quote is paraphrase or commentary. Find the operative text by han
  137| “increased by inflation” means increasing the statewide average district per pupil
 ```
 
-## [ ] `tax.excess_spending_capital_reserve_multiplier` = 1.5 multiplier
+## [x] `tax.excess_spending_capital_reserve_multiplier` = 1.5 multiplier
 
-- Statute: 32 V.S.A. § 5401(12) — Act 183 of 2024
-- Status: signed: James Nadeau (2026-08-02)
+- Statute: 24 V.S.A. § 2804(b) (re-cited 2026-12-19; was 32 V.S.A. § 5401(12) — Act 183 of 2024)
+- Status: signed: James Nadeau (2026-12-19), re-cited to the statute at his direction. The 2026-08-02 signature on the AOE-summary quote below is superseded; that quote is kept in the YAML's `structural_note`.
 - Structural note: Act 183 of 2024 adds this to the spending side of the excess spending test, alongside an exclusion for principal and interest on bonds approved before July 1, 2024 (16 V.S.A. § 4001(6)(B)). Both shape the excess spending calculation, not just a number; see docs/excess-spending-threshold.md and excessSpending in model/src/tax.ts.
 
-**Quote in file:**
+**Quote in file now** (snapshot `model/statute/2026-11-28/24-vsa-2804.txt`, lines 29-33):
+
+> If the Agency of Education determines that any amount in the reserve fund has not been used for approved school capital construction within five years after deposit into the fund, then 150 percent of that amount shall be added to the district's education spending in the then-current year for purposes of calculating the excess spending penalty.
+
+**Quote before 2026-12-19:**
 
 > Agency of Education, Excess Spending Threshold Summary and Tax Rate Impact (issued August 19, 2024): district per pupil spending includes "150% of capital reserve funds more than 5-years old that were previously excluded from excess spending per 24 V.S.A. § 2804 (b)."
 

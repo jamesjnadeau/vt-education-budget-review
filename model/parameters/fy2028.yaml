@@ -1,0 +1,618 @@
+schema_version: "1.0"
+fiscal_year: 2028
+status: draft
+
+# ---------------------------------------------------------------------------
+# FY2028 runs July 1, 2027 to June 30, 2028. Written 2026-12-19, before the
+# General Assembly has set the FY2028 yields or nonhomestead rate.
+#
+# SIGNED 2026-12-19 by James Nadeau, on the boxes he ticked in
+# docs/fy2028-signoff-worksheet.md (all 25 entries). An automated session
+# transcribed them from the snapshots named in each entry's structural note or
+# the worksheet; each now carries verified: true, verified_date "2026-12-19",
+# verified_by: James Nadeau. The one input, the excess spending base
+# (statewide_average_per_pupil), has no value and stays unverified. The file
+# stays status: draft: there are no FY2028 golden fixtures, and four figures
+# are still estimates (below).
+#
+# FOUR FIGURES ARE CARRIED AS ESTIMATES, not values. Each has value: null and
+# a one-point range whose `central` is a Department of Taxes figure published
+# December 1, 2026 (intake/tax-forecast/fy2028/). The engine computes from an
+# estimate and labels every result that uses it "estimated" (model/src/node.ts,
+# isEstimated), whether or not the citation is signed:
+#
+#   yield.property_dollar_equivalent   $10,613   Dec. 1 letter, p. 2
+#   yield.income_dollar_equivalent     $13,275   Dec. 1 letter, p. 2
+#   tax.nonhomestead_base_rate         $1.553    Dec. 1 letter, p. 2
+#   tax.statewide_adjustment           0.75      FY28 Preliminary CLAs sheet
+#
+# When the FY2028 yield act passes, replace each with `value:` and the act's
+# sentence, drop the range, and have it signed.
+#
+# WHAT CHANGES FROM FY2027 (all need a person's read):
+#   - Excess spending: 2026 Acts No. 169, Secs. 6 and 7 apply from FY2028. The
+#     threshold is 115.5 percent of the "excess spending base" (the FY2025
+#     statewide average per pupil spending, inflated by the NIPA deflator and
+#     rounded up to a whole dollar). The engine's threshold is
+#     statewide_average_per_pupil x tax.excess_spending_threshold_ratio, so the
+#     input below holds the base and the ratio is 1.155. The Secretary's FY2028
+#     base is not on file, so that input is null.
+#   - Bond exclusion: Act 169, Sec. 2 moves the 16 V.S.A. § 4001(6)(B) cut-off
+#     from bonds approved before July 1, 2024 to before July 1, 2026, from
+#     FY2028. Not a parameter; the engine's input is still named for 2024 (see
+#     the worksheet).
+#   - Act 84 transition share: 40 percent in FY2028 (Act 84, Sec. 3(c)(3), as
+#     amended by Act 183, Sec. 16).
+#   - The capital reserve multiplier is cited to 24 V.S.A. § 2804(b), not to the
+#     AOE summary the FY2027 entry quotes.
+#
+# The weights, the hold harmless suspension, and the rate definitions are the
+# same codified text that governs FY2027; the alternate versions in the
+# snapshots start July 1, 2029 (if the Act 73 contingency is met) and so do not
+# reach FY2028.
+#
+# See docs/parameter-verification.md and AGENT.md.
+# ---------------------------------------------------------------------------
+
+note: >-
+  Draft. All 25 entries countersigned by James Nadeau (2026-12-19). The yields,
+  the nonhomestead rate and the statewide adjustment are the Department of
+  Taxes' December 1, 2026 figures, carried as estimates until the FY2028 yield
+  act passes. The excess spending threshold follows 2026 Acts No. 169 (115.5
+  percent of the excess spending base); the base for FY2028 is not on file.
+
+# Published determinations the formula consumes, kept separate from the
+# statutory parameters below. The what-if tool offers the value of any entry
+# here as the default for its matching field.
+inputs:
+  # 32 V.S.A. § 5401(18), as added by 2026 Acts No. 169, Sec. 6 (effective
+  # July 1, 2027, FY2028 on): the "excess spending base". The engine multiplies
+  # it by tax.excess_spending_threshold_ratio (1.155 for FY2028) to get the
+  # threshold. The key keeps its FY2025-FY2027 name so the engine reads it.
+  # Null: the Secretary determines it on or before November 15 and no FY2028
+  # figure is on file. Do not derive it from the FY2027 $13,958: the base is
+  # re-inflated each year, and a computed figure is not the Secretary's.
+  statewide_average_per_pupil:
+    value: null
+    unit: usd_per_pupil
+    description: >-
+      excess spending base: the statewide average district per pupil education
+      spending for fiscal year 2025, adjusted for inflation, as determined by the
+      Secretary of Education on or before November 15
+    citation:
+      statute: 32 V.S.A. § 5401(18)
+      session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 6, eff. July 1, 2027, applies to FY2028 and after (Sec. 16(d))"
+      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      quote: >-
+        "Excess spending base" means the statewide average district per pupil
+        education spending for fiscal year 2025, as adjusted for inflation. The
+        excess spending base shall be adjusted for inflation by adjusting the
+        excess spending base by the change in the National Income and Product
+        Accounts (NIPA) implicit price deflator for state and local government
+        consumption expenditures published by the U.S. Department of Commerce,
+        Bureau of Economic Analysis, as of November 15, from fiscal year 2025
+        through the fiscal year for which the amount is being determined, and
+        rounding upward to the nearest whole dollar amount.
+      verified: false
+      verified_date: null
+      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (lines 214-222); awaiting the Secretary's FY2028 figure and a human countersignature"
+
+parameters:
+  # --- Long-term membership -------------------------------------------------
+
+  membership.long_term_membership_years:
+    value: 2
+    unit: years
+    description: number of school years averaged into long-term membership
+    applies_to: all school districts
+    citation:
+      statute: "16 V.S.A. § 4001(7)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04001"
+      quote: >-
+        "Long-term membership" of a school district in any school year means the:
+        (A) average of the district's average daily membership, excluding full-time
+        equivalent enrollment of State-placed students, over two school years, the
+        latter of which is the current school year, plus (B) full-time equivalent
+        enrollment of State-placed students for the most recent of the two years.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  membership.hold_harmless_applies:
+    value: false
+    unit: boolean
+    description: whether the hold harmless floor under § 4010(e) applies in this fiscal year
+    applies_to: all school districts
+    citation:
+      statute: "16 V.S.A. § 4010(e)"
+      session_law: "2022 Acts and Resolves No. 127, Sec. 8(b)"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        "[Subsection (e) not in effect July 1, 2024-June 30, 2029.]" FY2028 runs
+        from July 1, 2027 to June 30, 2028, which falls inside that window, so the
+        hold harmless floor does not apply.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Grade level weights --------------------------------------------------
+  # 16 V.S.A. § 4010(d)(1). ADDITIVE increments on a base count of 1: a
+  # prekindergarten pupil counts 0.46, K-5 1.00, grades 6-8 1.36, grades 9-12
+  # 1.39. See the same block in fy2027.yaml.
+
+  weights.grade.prekindergarten:
+    value: -0.54
+    unit: multiplier
+    description: additional grade level weight for prekindergarten pupils
+    applies_to: prekindergarten pupils
+    citation:
+      statute: "16 V.S.A. § 4010(d)(1)(A)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(A) prekindergarten—negative 0.54;"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.grade.kindergarten_through_5:
+    value: 0
+    unit: multiplier
+    description: additional grade level weight for pupils in kindergarten through grade five
+    applies_to: pupils in kindergarten through grade five
+    citation:
+      statute: "16 V.S.A. § 4010(d)(1)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        § 4010(d)(1) lists additional grade level weights only for prekindergarten,
+        grades six through eight, and grades nine through 12. Kindergarten through
+        grade five is listed as a counting category under § 4010(b)(1)(B) but is
+        assigned no additional weight, so it carries zero and forms the baseline
+        against which the other grade weights are increments.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.grade.6_through_8:
+    value: 0.36
+    unit: multiplier
+    description: additional grade level weight for pupils in grades six through eight
+    applies_to: pupils in grades six through eight
+    citation:
+      statute: "16 V.S.A. § 4010(d)(1)(B)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(B) grades six through eight—0.36"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.grade.9_through_12:
+    value: 0.39
+    unit: multiplier
+    description: additional grade level weight for pupils in grades nine through 12
+    applies_to: pupils in grades nine through 12
+    citation:
+      statute: "16 V.S.A. § 4010(d)(1)(C)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(C) grades nine through 12—0.39."
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Category weights -----------------------------------------------------
+
+  weights.poverty_185_fpl:
+    value: 1.03
+    unit: multiplier
+    description: additional weight for pupils whose family is at or below 185 percent of the Federal Poverty Level
+    applies_to: pupils at or below 185 percent of FPL
+    citation:
+      statute: "16 V.S.A. § 4010(d)(2)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        The Secretary shall next apply a weight for pupils whose family is at or
+        below 185 percent of FPL. Each pupil included in long-term membership whose
+        family is at or below 185 percent of FPL shall receive an additional
+        weighting amount of 1.03.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.english_learner:
+    value: 2.49
+    unit: multiplier
+    description: additional weight for English learner pupils
+    applies_to: EL pupils as described under 16 V.S.A. § 4013
+    citation:
+      statute: "16 V.S.A. § 4010(d)(3)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        The Secretary shall next apply a weight for EL pupils. Each EL pupil
+        included in long-term membership shall receive an additional weighting
+        amount of 2.49.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Sparsity (low population density) ------------------------------------
+  # Applies to EVERY pupil in a qualifying district, not to a subset.
+
+  weights.sparsity.density_under_36:
+    value: 0.15
+    unit: multiplier
+    description: additional weight for each pupil in a district with fewer than 36 persons per square mile
+    applies_to: all pupils in districts below 36 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(4)(A)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(A) 0.15, where the number of persons per square mile is fewer than 36 persons;"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.sparsity.density_36_to_55:
+    value: 0.12
+    unit: multiplier
+    description: additional weight for each pupil in a district with 36 or more but fewer than 55 persons per square mile
+    applies_to: all pupils in districts from 36 to under 55 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(4)(B)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(B) 0.12, where the number of persons per square mile is 36 or more but fewer than 55 persons; or"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.sparsity.density_55_to_100:
+    value: 0.07
+    unit: multiplier
+    description: additional weight for each pupil in a district with 55 or more but fewer than 100 persons per square mile
+    applies_to: all pupils in districts from 55 to under 100 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(4)(C)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: "(C) 0.07, where the number of persons per square mile is 55 or more but fewer than 100."
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Small schools --------------------------------------------------------
+  # Gated on district density: the small school weight applies only where the
+  # district has 55 or fewer persons per square mile.
+
+  weights.small_school.density_ceiling:
+    value: 55
+    unit: count
+    description: maximum persons per square mile for a district to receive any small school weight
+    applies_to: districts at or below 55 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        If the number of persons per square mile residing within the land area of
+        the geographic boundaries of a school district as of July 1 of the year of
+        determination is 55 or fewer, then, for each pupil listed under subdivision
+        (b)(3)(C) of this section (pupils who attend small schools):
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.small_school.enrollment_under_100:
+    value: 0.21
+    unit: multiplier
+    description: additional weight per pupil at a school with fewer than 100 pupils in average two-year enrollment
+    applies_to: pupils at schools under 100 average two-year enrollment, in districts at or below 55 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)(A)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (A) where the school has fewer than 100 pupils in average two-year
+        enrollment, the school district shall receive an additional weighting amount
+        of 0.21 for each pupil included in the small school's average two-year
+        enrollment; or
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  weights.small_school.enrollment_100_to_250:
+    value: 0.07
+    unit: multiplier
+    description: additional weight per pupil at a school with 100 or more but fewer than 250 pupils in average two-year enrollment
+    applies_to: pupils at schools from 100 to under 250 average two-year enrollment, in districts at or below 55 persons per square mile
+    citation:
+      statute: "16 V.S.A. § 4010(d)(5)(B)"
+      session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
+      source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
+      quote: >-
+        (B) where the small school has 100 or more but fewer than 250 pupils, the
+        school district shall receive an additional weighting amount of 0.07 for
+        each pupil included in the small school's average two-year enrollment.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Property tax mechanics -----------------------------------------------
+
+  tax.homestead_base_rate:
+    value: 1.00
+    unit: rate_per_100
+    description: base homestead education property tax rate, before the spending adjustment
+    applies_to: all homestead property
+    citation:
+      statute: "32 V.S.A. § 5402(a)(2)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05402"
+      quote: >-
+        The tax rate for homestead property shall be $1.00 multiplied by the
+        education property tax spending adjustment for the municipality per $100.00
+        of equalized education property value as most recently determined under
+        section 5405 of this title.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.nonhomestead_base_rate:
+    value: null
+    unit: rate_per_100
+    description: nonhomestead education property tax rate, before division by the statewide adjustment
+    applies_to: all nonhomestead property
+    structural_note: >-
+      Carried as an estimate: the Department of Taxes' December 1, 2026 forecast
+      for FY2028. Each year's yield act sets this rate "notwithstanding" the
+      codified § 5402(a)(1), which still reads $1.59. Replace with the FY2028
+      act's figure when it passes.
+    range:
+      low: 1.553
+      high: 1.553
+      central: 1.553
+      basis: >-
+        One-point range: the Commissioner of Taxes' FY2028 forecast under 32 V.S.A.
+        § 5402b(a), "Statewide Non-homestead Property Rate ... $1.553" (2026
+        Education Tax Rate Letter, December 1, 2026, page 2;
+        intake/tax-forecast/fy2028/). A forecast, not law, and not an uncertainty
+        band.
+    citation:
+      statute: "32 V.S.A. § 5402(a)(1); FY2028 rate not yet set by the General Assembly"
+      session_law: null
+      source_url: "https://tax.vermont.gov/sites/tax/files/documents/2026-Education-Tax-Rate-Letter.pdf"
+      quote: >-
+        The tax rate for nonhomestead property shall be $1.59 per $100.00 divided
+        by the statewide adjustment. (Codified text; annual yield acts override the
+        $1.59, and none has yet been enacted for FY2028.)
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.spending_adjustment_floor:
+    value: 1
+    unit: ratio
+    description: floor on the education property tax spending adjustment
+    applies_to: every municipality
+    citation:
+      statute: "32 V.S.A. § 5401(13)(A)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      quote: >-
+        "Education property tax spending adjustment" means the greater of one or a
+        fraction in which the numerator is the district's per pupil education
+        spending plus excess spending for the school year, and the denominator is
+        the property dollar equivalent yield for the school year.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.excess_spending_threshold_ratio:
+    value: 1.155
+    unit: ratio
+    description: multiple of the excess spending base above which excess spending applies
+    applies_to: districts exceeding the threshold
+    structural_note: >-
+      FY2028 changes the rule. For FY2025-FY2027 the threshold was 118 percent of
+      the statewide average increased by inflation (§ 5401(12)(B)). From FY2028,
+      2026 Acts No. 169, Sec. 6 rewrites § 5401(12) to "exceeds the excess
+      spending threshold" and adds § 5401(18)-(19); Sec. 7 sets the threshold at
+      115.5 percent of the excess spending base in FY2028 (114.5 in FY2029, 113.5
+      in FY2030, 113 in FY2031, 112.5 in FY2032). The engine keeps its shape:
+      threshold = statewide_average_per_pupil (now the excess spending base) x
+      this ratio.
+    citation:
+      statute: "2026 Acts and Resolves No. 169, Sec. 7(1), notwithstanding 32 V.S.A. § 5401(19)"
+      session_law: "2026 Acts and Resolves No. 169 (H.949), Sec. 7, eff. July 1, 2027, applies to FY2028 and after (Sec. 16(d))"
+      source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf"
+      quote: >-
+        Notwithstanding 32 V.S.A. § 5401(19), beginning in fiscal year 2028, the
+        excess spending threshold shall annually decrease according to the
+        following schedule until reaching the statutory excess spending threshold
+        in fiscal year 2032: (1) in fiscal year 2028, 115.5 percent of the excess
+        spending base;
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.excess_spending_capital_reserve_multiplier:
+    value: 1.5
+    unit: multiplier
+    description: share of capital reserve fund draws more than five years old counted toward the excess spending comparison
+    applies_to: districts drawing on capital reserve funds more than five years old
+    structural_note: >-
+      Cited to the statute, 24 V.S.A. § 2804(b). The FY2027 entry quotes the
+      AOE's Excess Spending Threshold Summary instead (left unticked in
+      docs/fy2027-signoff-worksheet.md). From FY2028, § 5401(12) as rewritten by
+      Act 169, Sec. 6 still adds "any amount required to be added from a capital
+      construction reserve fund under 24 V.S.A. § 2804(b)".
+    citation:
+      statute: "24 V.S.A. § 2804(b)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/24/077/02804"
+      quote: >-
+        If the Agency of Education determines that any amount in the reserve fund
+        has not been used for approved school capital construction within five
+        years after deposit into the fund, then 150 percent of that amount shall be
+        added to the district's education spending in the then-current year for
+        purposes of calculating the excess spending penalty.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.income_percentage_target:
+    value: 0.02
+    unit: ratio
+    description: income percentage that the income dollar equivalent yield is set to produce
+    applies_to: homesteads claiming an income adjustment
+    citation:
+      statute: "32 V.S.A. § 5401(16)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/32/135/05401"
+      quote: >-
+        "Income dollar equivalent yield" means the amount of per pupil education
+        spending that would result in a district having an income percentage in
+        subdivision 6066(a)(2) of this title of 2.0 percent.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Annually set amounts -------------------------------------------------
+  # The DEFINITIONS are statutory; the VALUES are set each year by the yield
+  # act, which has not passed for FY2028. Each is carried as the December 1
+  # forecast (value null, one-point range), never as the FY2027 figure.
+  #
+  # A reading for the owner: 32 V.S.A. § 5402b(b) says the yields "shall be the
+  # same as in the prior fiscal year, unless set otherwise by the General
+  # Assembly" (model/statute/2026-12-19/32-vsa-5402b.txt, lines 29-31). On a
+  # strict reading, FY2028 is $9,401 / $12,960 until an act passes. The forecast
+  # is used here because it is what districts budget on and the General
+  # Assembly has set the yields every year. See the worksheet.
+
+  yield.property_dollar_equivalent:
+    value: null
+    unit: usd_per_pupil
+    description: property dollar equivalent yield -- per pupil education spending producing a $1.00 homestead rate
+    applies_to: all homestead property
+    range:
+      low: 10613
+      high: 10613
+      central: 10613
+      basis: >-
+        One-point range: the Commissioner of Taxes' FY2028 forecast under 32 V.S.A.
+        § 5402b(a), "Homestead Property Yield ... $10,613" (2026 Education Tax Rate
+        Letter, December 1, 2026, page 2; intake/tax-forecast/fy2028/). A forecast,
+        not law, and not an uncertainty band.
+    citation:
+      statute: "32 V.S.A. § 5402b; definition at § 5401(15); FY2028 yield not yet set by the General Assembly"
+      session_law: null
+      source_url: "https://tax.vermont.gov/sites/tax/files/documents/2026-Education-Tax-Rate-Letter.pdf"
+      quote: >-
+        "Property dollar equivalent yield" means the amount of per pupil education
+        spending that would result in a district having a homestead tax rate of
+        $1.00 per $100.00 of equalized education property value.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  yield.income_dollar_equivalent:
+    value: null
+    unit: usd_per_pupil
+    description: income dollar equivalent yield -- per pupil education spending producing a 2.0 percent income percentage
+    applies_to: homesteads claiming an income adjustment
+    range:
+      low: 13275
+      high: 13275
+      central: 13275
+      basis: >-
+        One-point range: the Commissioner of Taxes' FY2028 forecast under 32 V.S.A.
+        § 5402b(a), "Income Yield ... $13,275" (2026 Education Tax Rate Letter,
+        December 1, 2026, page 2; intake/tax-forecast/fy2028/). A forecast, not
+        law, and not an uncertainty band.
+    citation:
+      statute: "32 V.S.A. § 5402b; definition at § 5401(16); FY2028 yield not yet set by the General Assembly"
+      session_law: null
+      source_url: "https://tax.vermont.gov/sites/tax/files/documents/2026-Education-Tax-Rate-Letter.pdf"
+      quote: >-
+        "Income dollar equivalent yield" means the amount of per pupil education
+        spending that would result in a district having an income percentage in
+        subdivision 6066(a)(2) of this title of 2.0 percent.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.statewide_adjustment:
+    value: null
+    unit: ratio
+    description: ratio of the aggregate education property tax grand list to the aggregate equalized education property tax grand list
+    applies_to: every municipality
+    structural_note: >-
+      Carried as an estimate until the Department of Taxes publishes the FY2028
+      rate table (the FY2027 figure, 0.7033, came from that table). The
+      preliminary sheet rounds to two places, so billed rates computed from it
+      will not match final rates to the fourth place.
+    range:
+      low: 0.75
+      high: 0.75
+      central: 0.75
+      basis: >-
+        One-point range: the "Estimated SACLA" column of the Department of Taxes'
+        FY28 Preliminary CLAs sheet, 0.75 on all 260 town rows (December 1, 2026;
+        intake/tax-forecast/fy2028/fy28-preliminary-clas.xlsx). The December 1
+        letter, page 3, also divides "by 75% to reflect the statewide adjustment".
+        Preliminary, rounded to two places, and not an uncertainty band.
+    citation:
+      statute: "32 V.S.A. § 5401(17)"
+      session_law: null
+      source_url: "https://tax.vermont.gov/document/fy28-preliminary-clas"
+      quote: >-
+        "Statewide adjustment" means the ratio of the aggregate education property
+        tax grand list of all municipalities to the aggregate value of the equalized
+        education property tax grand list of all municipalities.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  # --- Act 127 tax rate transition (2024 Acts No. 84, Sec. 3) -----------------
+  # Uncodified session law, so the citation is the act. The per-district FY2025
+  # decrease it multiplies is an engine input, not a parameter.
+
+  tax.transition.phase_out_share:
+    value: 0.4
+    unit: ratio
+    description: share of a district's fiscal year 2025 Act 84 homestead rate decrease that applies in FY2028
+    applies_to: school districts with a relative percent decrease in share of long-term weighted membership under Act 84 Sec. 3(b)
+    citation:
+      statute: "2024 Acts and Resolves No. 84, Sec. 3(c)(3)"
+      session_law: "2024 Acts and Resolves No. 183, Sec. 16, eff. July 1, 2025 (Sec. 25(b))"
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT183/ACT183%20As%20Enacted.pdf"
+      quote: >-
+        (3) A district shall receive a decrease to its homestead property tax rate
+        in fiscal year 2028 equal to 40 percent of the rate decrease it received
+        under subsection (b) of this section.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
+
+  tax.transition.rate_floor:
+    value: 1
+    unit: rate_per_100
+    description: lowest homestead property tax rate an Act 84 decrease may produce
+    applies_to: school districts receiving an Act 84 Sec. 3 decrease
+    citation:
+      statute: "2024 Acts and Resolves No. 84, Sec. 3(d)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/Documents/2024/Docs/ACTS/ACT084/ACT084%20As%20Enacted.pdf"
+      quote: >-
+        Notwithstanding subsection (c) of this section, 16 V.S.A. chapter 133,
+        32 V.S.A. chapter 135, or any other provision of law to the contrary, if a
+        tax rate decrease under this section would cause a district to have a
+        homestead property tax rate of less than $1.00, the rate shall instead be
+        $1.00.
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau

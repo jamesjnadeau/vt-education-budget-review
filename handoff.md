@@ -11,7 +11,11 @@ engine, site. The warehouse holds AOE's education spending, pupils and tax rates
 town for FY2023–FY2026, ADM by resident district, Act 127 subgroup counts by town, and Census
 land area. All twenty Act 170 groupings are transcribed. FY2025 parameters are 27/27
 countersigned (`status: verified`, 2026-11-29; seven FY2025 golden fixtures). FY2026 parameters are 25/25 verified
-and countersigned (`status: verified`, 2026-11-25). FY2027 is 27/27 verified, `status: draft`.
+and countersigned (`status: verified`, 2026-11-25). FY2027 is 27/27 countersigned and
+`status: verified` (2026-12-19; six FY2027 golden fixtures).
+FY2028 has a draft file: yields and nonhomestead rate carried as the December 1 forecast,
+all 25 entries countersigned 2026-12-19; the excess spending base is not on file
+(`docs/fy2028-signoff-worksheet.md`).
 The engine models the Act 127 tax-rate transition (2024 Acts No. 84, Sec. 3, as amended by
 Act 183) and reproduces the Tax Department's published FY2026 district rate for 86 of the 97
 districts that match one-to-one. Before the transition was modelled, it reproduced 51. Six
@@ -45,7 +49,10 @@ golden fixtures pass, and none is marked as a known disagreement.
    yield-act figures ($9,401 / $12,960) were already settled; the statewide adjustment,
    0.7033, was entered 2026-11-27 from the Department's FY2027 rate table, now on file at
    `intake/tax-rates/fy2027/`. James countersigned 24 entries 2026-12-07 (none awaiting; see the Sign-off
-   section of `docs/fy2027-signoff-worksheet.md`). Still `draft`: add FY2027 golden fixtures, then flip the status. (The rate tables for FY2020 to
+   section of `docs/fy2027-signoff-worksheet.md`). Six FY2027 golden fixtures were added
+   2026-12-19, and `tax.excess_spending_capital_reserve_multiplier` was re-cited to
+   24 V.S.A. § 2804(b) and re-signed the same day, so `fy2027.yaml` is now
+   `status: verified`. **Done.** (The rate tables for FY2020 to
    FY2027 are in `warehouse/tax-rates/`; `tax-rates:import` reads every year on file. The
    `/my/` pages show any of those years; the combiner and budget pages stay on FY2026.)
 2. **Billed-rate rounding.** The Department divides by CLA ÷ SA rounded to four places, and
@@ -345,6 +352,6 @@ npm run typecheck                             # clean
 npx vitest run model/src/goldens.test.ts     # 42 passed, 0 expected fail
 npm test                                      # 1278 passed, 33 skipped, 0 failed (before build:data)
 npm run validate                              # 0 errors, 22 warnings (LFS pointers)
-npm run params                                # FY2025 27/27 and FY2026 25/25 verified; FY2027 27/27, draft
+npm run params                                # FY2025 27/27, FY2026 25/25, FY2027 25/25 verified; FY2028 25/25 signed, draft
 gh run list --branch main --workflow validate.yml -L 3   # latest: success
 ```

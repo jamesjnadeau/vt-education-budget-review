@@ -51,9 +51,14 @@ const SHARED_WEIGHTS = [
   'weights.small_school.enrollment_100_to_250',
   'tax.homestead_base_rate',
   'tax.spending_adjustment_floor',
-  'tax.excess_spending_threshold_ratio',
   'tax.income_percentage_target',
 ] as const;
+
+/**
+ * Shared only through FY2027: 2026 Acts No. 169, Sec. 7 sets the FY2028 excess
+ * spending threshold at 115.5 percent of the excess spending base (1.18 before).
+ */
+const SHARED_THROUGH_FY2027 = ['tax.excess_spending_threshold_ratio'] as const;
 
 describe('the shipped parameter files', () => {
   it('all parse', () => {
@@ -85,6 +90,17 @@ describe('years that share a statutory basis agree', () => {
           `governed these since July 1, 2024, so a difference is a transcription slip ` +
           `unless an amendment says otherwise.`,
       ).toBe(1);
+    });
+  }
+
+  for (const key of SHARED_THROUGH_FY2027) {
+    it(`${key} is identical across FY2025-FY2027 and changes as Act 169 says from FY2028`, () => {
+      const through2027 = new Set(
+        [...sets].filter(([fy]) => fy <= 2027).map(([, s]) => JSON.stringify(s.parameters.get(key)?.value ?? null)),
+      );
+      expect(through2027.size, `${key} differs across FY2025-FY2027`).toBe(1);
+      const fy2028 = sets.get(2028);
+      if (fy2028) expect(fy2028.parameters.get(key)?.value).toBe(1.155);
     });
   }
 

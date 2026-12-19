@@ -1,0 +1,76 @@
+# Washington Central Unified Union School District, FY2027.
+#
+# A five-town union district that is not on the Act 84 worksheet, so no decrease. This fixture checks the plain chain with no transition: spending / pupils / $9,401, then five billed rates.
+#
+# What the State published: the Department of Taxes' FY2027 rate table gives a
+# district rate of 1.7416 and the billed homestead rates below.
+# The chain, with the real numbers:
+#
+#   education spending (district budget, AOE form)          $36,337,813
+#   / AOE FY2027 long-term weighted ADM                      2,219.40
+#   = per weighted pupil                                     $16,372.81
+#   / property yield $9,401 (2026 Acts No. 169, Sec. 1(1))  = 1.741603
+#   no Act 84 decrease (not on AOE's worksheet)
+#   = district rate                                          1.7416
+#
+# Education spending is the figure on the AOE "Three Prior Years Comparisons"
+# form in the budget the district put to voters (stamped PRELIMINARY /
+# ESTIMATES ONLY because its tax lines used the December forecast yield). The
+# spending line did not change before the rates were set: with AOE's FY2027
+# pupil count and the enacted yield it reproduces the Tax Department's district
+# rate to the fourth place, which a changed budget would not.
+# Budget: intake/su-washington-central/fy2027/46f4928c9c8eee7638f458e92d07180fc50d5d1a.pdf (pp. 31, 33),
+# transcribed in warehouse/su-washington-central/fy2027-warned.yaml.
+# Pupils: intake/aoe-weighting/fy2027/FY27 LTWADM.xlsx (warehouse/aoe-weighting/fy2027.yaml).
+# CLAs and rates: intake/tax-rates/fy2027/FY27EdTaxRates_072926.xlsx
+# (warehouse/tax-rates/fy2027.yaml).
+entity: ud/washington-central-92
+fiscal_year: 2027
+
+source:
+  publisher: Vermont Department of Taxes, Vermont Agency of Education, and the district
+  document: >-
+    Department of Taxes "FY2027 Education Property Tax Rates",
+    FY27EdTaxRates_072926.xlsx dated 2026-07-29 (intake/tax-rates/fy2027/);
+    AOE FY27 LTWADM.xlsx (intake/aoe-weighting/fy2027/); education spending
+    from intake/su-washington-central/fy2027/46f4928c9c8eee7638f458e92d07180fc50d5d1a.pdf
+  url: https://tax.vermont.gov/document/fy2027-education-property-tax-rates
+  retrieved: "2026-12-19"
+  retrieved_by: Claude Code session, for James Nadeau
+
+inputs:
+  # AOE's published long-term weighted ADM, used as the divisor. This fixture
+  # tests the tax chain from the State's pupil count onward.
+  weighted_membership_published: 2219.4
+  education_spending: 36337813
+  # The FY2027 determination in the `inputs:` block of model/parameters/fy2027.yaml
+  # ($16,470 threshold / 1.18). This district is below the threshold.
+  statewide_average_per_pupil: 13958
+  act84_transition:
+    fy2025_rate_decrease: 0
+    source: >-
+      not listed in AOE "FY25 to FY29 Act 127 Tax Rate Discount by District",
+      2024-02-08, which lists only districts eligible for a discount
+      (intake/aoe-guidance/2024-02-08-act-84-tax-rate-discount/)
+  towns:
+    - { town: town/berlin, cla: 0.6431 }
+    - { town: town/calais, cla: 1.0000 }
+    - { town: town/east-montpelier, cla: 0.5431 }
+    - { town: town/middlesex, cla: 0.5647 }
+    - { town: town/worcester, cla: 1.0344 }
+
+expected:
+  # The Tax Department's "District Rate" column, after any Act 84 decrease.
+  equalized_homestead_rate: 1.7416
+  # The Tax Department's "Homestead Rate" column.
+  town_rates:
+    - { town: town/berlin, billed_rate: 1.9046 }
+    - { town: town/calais, billed_rate: 1.2248 }
+    - { town: town/east-montpelier, billed_rate: 2.2554 }
+    - { town: town/middlesex, billed_rate: 2.1691 }
+    - { town: town/worcester, billed_rate: 1.1841 }
+
+tolerance:
+  # One unit in the fourth place: the Department rounds CLA / SA to four places
+  # before dividing and the engine does not.
+  rates: 0.0001

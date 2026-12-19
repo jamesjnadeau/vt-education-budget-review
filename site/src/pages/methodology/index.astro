@@ -25,7 +25,7 @@ interface Parameter {
   contingent: boolean;
   is_law: boolean;
   structural_note: string | null;
-  range: { low: number; high: number; basis: string } | null;
+  range: { low: number; high: number; central?: number | null; basis: string } | null;
 }
 interface ParameterSet {
   file: string;
@@ -214,7 +214,12 @@ const counts = registry.counts as Record<string, number>;
                     <span style="color:var(--text-muted);font-size:.88rem">{p.description}</span>
                   </td>
                   <td class="numeric">
-                    {p.value === null ? <span class="tag missing-input">not set</span> : String(p.value)}
+                    {/* A year not yet set by law carries the state's forecast as an estimate (value null, range central). */}
+                    {p.value === null && p.range?.central != null && (
+                      <>{String(p.range.central)}<br /><span class="tag estimated">estimate</span></>
+                    )}
+                    {p.value === null && p.range?.central == null && <span class="tag missing-input">not set</span>}
+                    {p.value !== null && String(p.value)}
                     {p.contingent && <br />}
                     {p.contingent && <span class="tag contingent">contingent</span>}
                     {/* A proposal must never read as a rule anywhere it is shown. */}
