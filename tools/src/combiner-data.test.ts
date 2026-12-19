@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import type { Fy26Record } from './aoe/weighting/record.ts';
 import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerInputs } from './combiner-data.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'];
@@ -271,6 +272,85 @@ describe('buildCombinerData', () => {
         { year: 2026, band: 'grades_6_through_8', source: 'withheld', low: null },
       ]);
       expect(admHiddenCounts(null)).toEqual([]);
+    });
+  });
+
+  describe('AOE FY2026 long-term counts (Q27)', () => {
+    /** A weighting record with one member row per listed district. */
+    function weighting(rows: Record<string, { lt: number; prek: number; middle: number; secondary: number }>): Fy26Record {
+      return {
+        fiscal_year: 2026,
+        districts: Object.entries(rows).map(([entity, r], i) => ({
+          entity,
+          aoe_org_id: `U${String(i + 1).padStart(3, '0')}`,
+          rows: [
+            {
+              town_entity: 'town/aa',
+              town_id: 'T001',
+              lt_adm: r.lt,
+              grade_weighted: { prek: 0, middle: 0, secondary: 0 },
+              grade_counts: { prek: r.prek, middle: r.middle, secondary: r.secondary },
+              poverty_count: 0,
+              poverty_weighted: 0,
+              el_count: 0,
+              el_weighted: 0,
+              sparsity_weighted: 0,
+              small_school_weighted: 0,
+              ltwadm: 0,
+            },
+          ],
+          ltwadm_published: r.lt,
+          poverty_count: 0,
+          el_count: 0,
+        })),
+      } as unknown as Fy26Record;
+    }
+
+    it('gives a district with a weighting row its AOE long-term counts and no count blockers', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      const beta = d.districts['ud/beta']!;
+      expect(beta.blockers).toEqual([]);
+      expect(beta.lower_limit_ok).toBe(false);
+      expect(beta.adm_long_term).toEqual({
+        bands: { prekindergarten: 5, kindergarten_through_5: 45, grades_6_through_8: 20, grades_9_through_12: 30 },
+        total: 100,
+        fiscal_year: 2026,
+        source: 'AOE FY2026 weighting file',
+        includes_state_placed: true,
+      });
+
+      // Only the spending sentence stays when spending is missing.
+      const f = fixture();
+      delete (f.resolved.spending as Record<string, unknown>)['ud/beta'];
+      const noSpend = buildCombinerData({ ...f, weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      expect(noSpend.districts['ud/beta']!.blockers).toEqual(['No published education spending.']);
+      expect(noSpend.districts['ud/beta']!.lower_limit_ok).toBe(false);
+    });
+
+    it('uses the AOE counts even when the town sums were complete', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/alpha': { lt: 50, prek: 0, middle: 10, secondary: 0 } }) });
+      expect(d.districts['ud/alpha']!.blockers).toEqual([]);
+      expect(d.districts['ud/alpha']!.adm_long_term?.total).toBe(50);
+      expect(d.districts['ud/alpha']!.adm_long_term?.bands.kindergarten_through_5).toBe(40);
+    });
+
+    it('keeps the no-count blocker for a district with no weighting row', () => {
+      const f = fixture();
+      delete (f.resolved.entities as Record<string, unknown>)['ud/alpha'];
+      const d = buildCombinerData({ ...f, weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      expect(d.districts['ud/alpha']!.adm_long_term).toBeNull();
+      expect(d.districts['ud/alpha']!.blockers).toEqual(['No average daily membership (students counted) is available.']);
+      // Without a weighting record at all, every district keeps today's path.
+      const none = buildCombinerData(fixture());
+      expect(none.districts['ud/beta']!.adm_long_term).toBeNull();
+      expect(none.districts['ud/beta']!.blockers).toHaveLength(1);
+    });
+
+    it('keeps adm_years for display', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      const beta = d.districts['ud/beta']!;
+      expect(beta.adm_years).not.toBeNull();
+      expect(beta.adm_years!.find((y) => y.year === 2025)!.bands['grades_6_through_8']!.source).toBe('withheld');
     });
   });
 
