@@ -52,7 +52,8 @@ export type SchemaName =
   | 'econ-zcta'
   | 'econ-sos'
   | 'village-to-town'
-  | 'econ-tax-history';
+  | 'econ-tax-history'
+  | 'school-closures';
 
 const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   budget: 'urn:vt-budget:schema:budget:1.0',
@@ -84,6 +85,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'econ-sos': 'urn:vt-budget:schema:econ-sos:1.0',
   'village-to-town': 'urn:vt-budget:schema:village-to-town:1.0',
   'econ-tax-history': 'urn:vt-budget:schema:econ-tax-history:1.0',
+  'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };
 
 export interface SchemaError {

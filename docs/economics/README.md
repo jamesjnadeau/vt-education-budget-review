@@ -25,6 +25,11 @@ artifacts under `intake/`. Do not hand-edit a warehouse file; re-run its importe
 `registry/village-to-town.yaml` maps village and post-office names to their town. The Secretary of
 State importer uses it to place a business whose address is a village.
 
+`registry/school-closures.yaml` lists towns whose school closed: 4 cases with the closure vote, the
+last school year open and the Act 46 merger, plus 3 closures from 2019 on. Every date cites a primary
+document (town plan, State Board item, AOE report). `npm run validate` checks it against
+`schemas/school-closures-1.0.schema.json` and the town registry.
+
 ## Things to know before using it
 
 - **Secretary of State workbooks are not in the repo** (about 110 MB). Their hashes and how to
