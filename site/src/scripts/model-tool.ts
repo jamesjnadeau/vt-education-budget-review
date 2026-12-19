@@ -83,6 +83,7 @@ import {
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
+import { excessSpendingCopy, excessSpendingLabeller } from './excess-spending-copy.ts';
 import { liveModeOptions, modeAfterLoad, parseMode, type Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import {
@@ -785,6 +786,16 @@ export function initModelTool(
 
   renderAssumptions(assumptions);
 
+  // The excess spending boxes are built with the FY2027-and-earlier wording;
+  // an Act 169 year (FY2028 on) swaps in the new wording, and switching back
+  // restores the built markup (see excess-spending-copy.ts).
+  const statewideHelp = document.getElementById('statewide-avg')?.nextElementSibling ?? null;
+  const showExcessSpendingCopy = excessSpendingLabeller({
+    averageLabel: document.querySelector<HTMLElement>('label[for="statewide-avg"]'),
+    averageHelp: statewideHelp?.classList.contains('field-help') ? statewideHelp : null,
+    bondLabel: document.querySelector<HTMLElement>('label[for="bond-exclusion"]'),
+  });
+
   // Build the picker from the parameter sets themselves: one option per live
   // fiscal year (newest first, so the most recent year is the default), then
   // the example. Nothing here names a year, so adding fy2028.yaml to the build
@@ -891,6 +902,7 @@ export function initModelTool(
     const laterYear = parameters.fiscal_year;
     const earlierYear = laterYear - 1;
     setAdmYearLabels(earlierYear, laterYear);
+    showExcessSpendingCopy(excessSpendingCopy(parameters));
     const adjustedYears = document.querySelector<HTMLElement>('[data-adjusted-years]');
     if (adjustedYears) {
       adjustedYears.textContent =
