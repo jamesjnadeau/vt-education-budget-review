@@ -99,7 +99,7 @@ For each of the four entries, the text after the existing Sec. 80 quote is the S
 Pick one:
 
 - [ ] **A. Add the Sec. 82(a) quote only.** `statute` stays "Sec. 80(a)(N)".
-- [ ] **B. Add the quote and change `statute` to "Secs. 80(a)(N) and 82(a)(N)".** (recommended)
+- [X] **B. Add the quote and change `statute` to "Secs. 80(a)(N) and 82(a)(N)".** (recommended)
 
 Why B: the same key sits under the rate row on the page ("Share of the gap kept this year", line 348). Its law chip and the `/methodology/` table print `citation.statute` (`site/src/scripts/wizard/formula.ts:170`, `site/src/scripts/model-tool.ts:632`). Today that row's chip names only the payment section. I tried B on a scratch copy of the file. `site/src/scripts/wizard/math-baseline.test.ts` still passed, so no hash needs re-pinning. `formula.test.ts` had one failure, a 5-second timeout in "names on each Needs line only boxes…", and it fails the same way on unchanged `main` in this sandbox. I reverted the scratch edit.
 
@@ -209,10 +209,10 @@ Check by hand for FY2030: $79,894,398.90 + 0.8 × $17,688,412.10 = $94,045,128.5
 ### 2.5 Readings
 
 **T1. The payment gap matches Sec. 80, apart from the R4 approximation you signed.** The engine restates FY2025 spending and the base by the same price change and rounds each up, as Sec. 80(c)(2) and § 4001(16) say. So in FY2030 the gap is the statute's FY2030 gap expressed in today's dollars. The only difference is R4: in FY2031–2033 the statute keeps the gap at FY2030 prices while the payment keeps rising, and the card does not shrink the gap.
-- [ ] I agree the engine's payment phase-in matches Sec. 80(a) and (c)(2)–(3), apart from R4.
+- [X] I agree the engine's payment phase-in matches Sec. 80(a) and (c)(2)–(3), apart from R4.
 
 **T2. "Education spending in fiscal year 2025" is AOE's published FY2025 education spending figure.** Act 170 does not define the term. The card fills the box from `warehouse/aoe-edspend/fy2025.yaml`. For Burlington that is $94,424,438, the same figure the FY2025 LTWADM sheet carries (`warehouse/aoe-weighting/fy2025.yaml`). The Secretary will set the real figure "on or before November 15" (Sec. 80(c)(3)), and later corrections to FY2025 could move it. Options: (a) accept AOE's published figure as the box's default, labeled as AOE's; (b) wait for the Secretary's figure. **Recommendation: (a).** It is the figure the State uses for FY2025 today, and the reader can change it.
-- [ ] (a) I accept AOE's published FY2025 education spending as the default.
+- [X] (a) I accept AOE's published FY2025 education spending as the default.
 - [ ] (b) Other (note).
 
 **T3. One statewide-rate box stands for three rates the law keeps apart.** The engine uses the box (lines 262–268) for:
@@ -225,7 +225,7 @@ Options:
 (b) add a second box for the no-transition FY2030 rate (engine change);
 (c) one statewide box per year (engine change).
 **Recommendation: (a).** No source gives any of the three numbers. Two or five what-if boxes add inputs without adding facts.
-- [ ] (a) I accept one box, labeled.
+- [X] (a) I accept one box, labeled.
 - [ ] (b) or (c): I want separate boxes (note which).
 
 **T4. The FY2029 rate "for the school district" is the district's equalized rate, before the town's CLA, and the adjustment is billed through the CLA divisor with the rest.** The engine takes the current equalized district rate (after any Act 84 decrease) and divides the whole sum by the town divisor (line 361). The statute does not say whether the Sec. 82 adjustment is divided by the CLA. A union district has one district rate but a different billed rate in each member town, so only the equalized rate is "for the school district". With one CLA box, reading the FY2029 rate as the billed rate instead gives the same answer: everything is divided by the same divisor. The two readings part only when a town's CLA changes between FY2029 and FY2030. The card has one CLA box for both years.
@@ -233,7 +233,7 @@ Options:
 (a) accept: equalized rate, adjustment divided by the CLA;
 (b) the billed FY2029 rate, with the adjustment added after the CLA (engine change, and it needs a second CLA box).
 **Recommendation: (a).**
-- [ ] (a) I accept.
+- [A] (a) I accept.
 - [ ] (b) Other (note).
 
 **T5. R2, worded more sharply: the supplemental tax is part of "the homestead property tax rate imposed pursuant to 32 V.S.A. § 5402".** You signed R2 ("the adjustment applies to the total rate"). Because the adjustment is simply added, the real choice is a different one. Either Sec. 82(a)'s rate is the statewide rate plus the § 5402(f) supplemental tax plus the adjustment (what the engine does), or Sec. 82(a)'s "shall equal … notwithstanding § 5402" replaces the supplemental tax in FY2030–2033, leaving statewide + adjustment only. § 5402(f) itself:
@@ -243,7 +243,7 @@ Options:
 `model/statute/2026-12-16/32-vsa-5402.txt` lines 150–152 (first sentence of (f)(1))
 
 The tax is "imposed" under § 5402, so it is part of "the homestead property tax rate imposed pursuant to 32 V.S.A. § 5402". That supports the engine. Burlington FY2030 under the other reading: 1.00 + 0.8 × 0.679291 = 1.5434 equalized, 1.4236 billed, against the engine's 1.7087 and 1.5760.
-- [ ] I confirm R2 in this form: the supplemental tax stays in FY2030–2033, and the adjustment is added on top.
+- [X] I confirm R2 in this form: the supplemental tax stays in FY2030–2033, and the adjustment is added on top.
 
 ## 3. The floor (hold harmless)
 
@@ -333,7 +333,7 @@ Options:
 (a) the floor applies to the payment;
 (b) it does not (then leaving it out is exactly right and F2–F3 fall away).
 **Recommendation: (a)**, but flag it as a drafting gap: (f)'s "(d)" was added by Act 73 Sec. 35.
-- [ ] (a) The floor applies to the § 4010(f) payment.
+- [X] (a) The floor applies to the § 4010(f) payment. but flag it as a drafting gap: (f)'s "(d)" was added by Act 73 Sec. 35.
 - [ ] (b) It does not.
 
 **F2. In FY2030, "actual weighted long-term membership the previous year" means FY2029's figure under the weights in force in FY2029.**
@@ -341,7 +341,7 @@ Options:
 (a) FY2029 as actually computed, with today's weights. This is the plain meaning of "actual". The floor then binds widely in FY2030.
 (b) FY2029 recomputed with the new weights. This is the reason on record for leaving the floor out. The statute does not say it.
 **Recommendation: (a) as the reading of the words**, with a note that the State's practice is unknown.
-- [ ] (a) FY2029 as actually computed.
+- [X] (a) FY2029 as actually computed. make note of this as this might not be what was intended
 - [ ] (b) FY2029 recomputed with the new weights.
 
 **F3. What the page should do.**
@@ -350,7 +350,7 @@ Options:
 (b) model the floor (engine change; see section 5);
 (c) leave everything as it is.
 **Recommendation: (a).** The page has no FY2029 figure, F1 and F2 are open, and a stand-in would move four years of numbers by tens of millions for a large district. Fixing the words keeps the page honest without guessing.
-- [ ] (a) Keep it out; fix the omission line and the "at least" labels.
+- [X] (a) Keep it out; fix the omission line and the "at least" labels.
 - [ ] (b) Model the floor.
 - [ ] (c) Leave as is.
 
