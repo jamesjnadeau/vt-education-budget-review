@@ -101,6 +101,12 @@ export interface CombinerDistrict {
   readonly act84_decrease: number | null;
   readonly schools: CombinerSchool[];
   readonly blockers: string[];
+  /**
+   * True only when the district has blockers, every blocker is a withheld grade
+   * count, and every hidden count in the two-year window has a lower limit above 0.
+   * Such a district can be pooled on those limits (as a bound, never a value).
+   */
+  readonly lower_limit_ok: boolean;
 }
 
 export interface CombinerTown {
@@ -174,24 +180,46 @@ function latestSpending(
   return typeof v === 'number' && v > 0 ? v : null;
 }
 
-function admBlockers(years: AdmYear[] | null): string[] {
-  if (!years || years.length === 0) {
-    return ['No average daily membership (students counted) is available.'];
-  }
-  const out: string[] = [];
-  // The two latest years up to the fiscal year are the ones the average uses.
-  // Later years are preliminary counts for a year that has not been taxed yet.
+/** One grade count the state hides (or does not give) in the two-year window the average uses. */
+export interface AdmHiddenCount {
+  readonly year: number;
+  readonly band: string;
+  readonly source: 'withheld' | 'unavailable';
+  /** The published lower limit of a withheld count; null when there is none, and for an unavailable count. */
+  readonly low: number | null;
+}
+
+/**
+ * The hidden grade counts in the two latest years up to the fiscal year, oldest
+ * year first. Later years are preliminary counts for a year that has not been
+ * taxed yet. `admBlockers` words each one; `lower_limit_ok` reads the limits.
+ */
+export function admHiddenCounts(years: AdmYear[] | null): ReadonlyArray<AdmHiddenCount> {
+  if (!years || years.length === 0) return [];
+  const out: AdmHiddenCount[] = [];
   const usable = years.filter((y) => y.year <= COMBINER_FISCAL_YEAR);
   for (const y of [...usable].sort((a, b) => b.year - a.year).slice(0, 2).sort((a, b) => a.year - b.year)) {
     for (const [band, b] of Object.entries(y.bands)) {
       if (b.source === 'withheld') {
-        out.push(`Average daily membership for ${BAND_LABELS[band] ?? band} in ${y.year} is withheld by the state.`);
+        const low = b.range?.low;
+        out.push({ year: y.year, band, source: 'withheld', low: typeof low === 'number' ? low : null });
       } else if (b.source === 'unknown' || b.value === null) {
-        out.push(`Average daily membership for ${BAND_LABELS[band] ?? band} in ${y.year} is not available.`);
+        out.push({ year: y.year, band, source: 'unavailable', low: null });
       }
     }
   }
   return out;
+}
+
+function admBlockers(years: AdmYear[] | null): string[] {
+  if (!years || years.length === 0) {
+    return ['No average daily membership (students counted) is available.'];
+  }
+  return admHiddenCounts(years).map((h) =>
+    h.source === 'withheld'
+      ? `Average daily membership for ${BAND_LABELS[h.band] ?? h.band} in ${h.year} is withheld by the state.`
+      : `Average daily membership for ${BAND_LABELS[h.band] ?? h.band} in ${h.year} is not available.`,
+  );
 }
 
 export function buildCombinerData(inputs: CombinerInputs): CombinerData {
@@ -262,6 +290,14 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     if (spending === null) blockers.push('No published education spending.');
     blockers.push(...admBlockers(adm_years));
     if (!memberTowns.get(slug)?.size) blockers.push('No member towns are listed for it.');
+    // Every blocker must be a withheld grade count with a limit above 0. The
+    // blocker count check rules out the spending, no-count and no-town blockers;
+    // the source check rules out the unavailable counts.
+    const hidden = admHiddenCounts(adm_years);
+    const lower_limit_ok =
+      blockers.length > 0 &&
+      blockers.length === hidden.length &&
+      hidden.every((h) => h.source === 'withheld' && h.low !== null && h.low > 0);
     districts[slug] = {
       entity: slug,
       label: resolved.labels[slug]?.name ?? e.name,
@@ -279,6 +315,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       act84_decrease: resolved.act84[slug]?.value ?? null,
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
+      lower_limit_ok,
     };
   }
 

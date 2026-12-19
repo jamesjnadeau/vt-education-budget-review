@@ -32,7 +32,7 @@ import {
 import { COMBINER_CARD_LABELS, COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
 import { COMBINER_MAPS } from './combiner-steps.ts';
 import { noTownText, planLines, type CombinerPickerTown, type StripSource } from './combiner-strips.ts';
-import { readyPicks, type CombinerData } from './combiner-view.ts';
+import { readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 import {
   DASH,
   EARLIER_STEP_NEEDS,
@@ -330,11 +330,17 @@ export function pickOrigin(picked: readonly string[], data: CombinerData, presse
  * no rates (`ratesShown` false), so it says "Only the N districts that can be
  * combined are used here, …" instead. Null otherwise.
  */
-export function leftOutLine(picked: readonly string[], data: CombinerData, pressed: PickOrigin | null, ratesShown: boolean): string | null {
+export function leftOutLine(
+  picked: readonly string[],
+  data: CombinerData,
+  pressed: PickOrigin | null,
+  ratesShown: boolean,
+  mode: CountMode = 'published',
+): string | null {
   const origin = pickOrigin(picked, data, pressed);
   if (origin === null) return null;
   const all = new Set(membersOf(origin, data));
-  const ready = readyPicks([...all], data).length;
+  const ready = readyPicks([...all], data, mode).length;
   if (ready >= all.size || ready < 2) return null;
   const where = origin.kind === 'group' ? `Group ${origin.number}` : (data.sus[origin.slug]?.label ?? origin.slug);
   return ratesShown

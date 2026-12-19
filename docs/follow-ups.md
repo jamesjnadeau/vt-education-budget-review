@@ -258,6 +258,22 @@ Tests, comments and tidying. None changes what a visitor sees.
 | **The Result notice can read as "never matches".** With the count gone, the first sentence says the page's math "does not match the rate the State published for every district"; most districts do match (86 of 97 one-to-one, per `docs/act-127-transition.md`). A lead like "For some districts, ..." is truer (final re-review, minor 2). The no-count test only catches "N of M", 47 and 97, so "86 out of 98" or "seven" would pass (minor 4). | `site/src/components/CombinerWizardPage.astro:379`; `site/src/scripts/combiner-page-source.test.ts:205-206` | Reword the lead; widen the test to any digit or number word in that notice. Goes with the OWNER row above. |
 | **The engine's Act 84 help text names a "rate today" the page never shows.** `model/src/combine.ts:639` (final re-review, minor 6); engine labels are frozen in phase 1. Also `plainText` converts only district and town ids; no other id kind appears today (minor 7). | `model/src/combine.ts:639`; `site/src/scripts/combiner-tool.ts` (`plainText`) | Reword the engine text in a later engine task; add other id kinds to `plainText` when one appears. |
 
+## From the combiner's lowest student counts (branch `feat/combiner-lower-limit-page`)
+
+Left on purpose after the final whole-branch review. Nothing here changes a number.
+
+| Item | Where | Options |
+|---|---|---|
+| **OWNER: the "lowest counts" hint shows with the switch off.** With "also show the districts that can't be combined" ticked, the 30 districts that can run on lowest counts read "You can use its lowest counts: turn that on at step 1." The plan asked for it, but the spec's goal is that the switch off changes nothing. A static-HTML parity check cannot see it. | `site/src/scripts/combiner-groups.ts` (`districtNotes`, `canUseLower`) | Keep it (it tells a visitor the districts can run), or show the hint only with the switch on. |
+| **OWNER: the headline rate's chip reads "estimate", not "lower limit estimate".** The shared wizard math box labels it. "Lower limit estimate" on a rate would read as "at least this rate", and the real rate is probably lower or the same, so the plain label is the honest one. The notice, the line under the rate, the assumptions entry and the caveat give the direction. The spec now records this as shipped. | `site/src/scripts/wizard/math-view.ts:193`; `site/src/scripts/model-tool.ts:338` | Leave, or give rate rows their own label. |
+| The "lower limit estimate" chip also sits on spending per weighted student, which a lowest count makes too high, not too low. The result notice now says so in words. | `site/src/scripts/model-tool.ts:338` (`statusLabel`) | Give per-pupil nodes a chip that does not read as "at least". |
+| The status line on steps 2 to 9 has no link back to step 1 (the spec promised one; the plan's string dropped it). | `site/src/scripts/combiner-lower-limit.ts` (`COPY.statusLine`); `combiner-tool.ts` (`[data-lower-status]`) | Add the step link the wizard already uses. |
+| The two-year window is written in three places: `WINDOW_YEARS = 2` on the page, `.slice(0, 2)` in the build, and the engine's `membership.long_term_membership_years`. They agree today. | `site/src/scripts/combiner-lower-limit.ts`; `tools/src/combiner-data.ts`; `model/src/combine.ts` | Read the parameter in both places, or add a test that fails when they differ. |
+| Tests tied to today's data: `combiner-default-mode.test.ts` pins 13 sha256 hashes, and `combiner-lower-limit-data.test.ts` pins 131 / 53 / 30 and the per-group counts. A data refresh breaks them on purpose. | `site/src/scripts/combiner-default-mode.test.ts`; `site/src/scripts/combiner-lower-limit-data.test.ts` | After merge, keep only the readable asserts in the hash test. |
+| The island wiring (the switch listener, `applyState`, the status lines) has no DOM test; it was walked in a browser, and several wiring mutations survive the unit tests. | `site/src/scripts/combiner-tool.ts` | Add a jsdom or browser test for the switch. |
+| The 15 districts with a grade group no town published stay out, and so do the 33 with no count or no spending. For some, the district's own budget may list the counts. Nobody has checked. | `site/src/generated/combiner.json` (`blockers`) | Look at the districts' own budget documents for grade-band counts. |
+
+
 ## OWNER: analytics follow-ups (from the final review of the wizard analytics branch)
 
 Left for later on purpose. None sends a typed value.

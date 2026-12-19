@@ -23,6 +23,7 @@ export interface EventMap {
   district_prefill_applied: { fiscal_year: number; adjusted: boolean };
   estimate_suggestion_toggled: { field: string; checked: boolean; lower_limit?: boolean };
   town_selected: { town: string; source: 'picker' };
+  lower_limits_toggled: { checked: boolean };
   // New wizard events (these also carry `page`).
   wizard_step_viewed: { step: string; index: number };
   wizard_field_changed: { field: string; step: string; source: 'typed' | 'suggestion' | 'prefill' };
@@ -43,6 +44,7 @@ const EVENT_NAME_SET: Record<keyof EventMap, true> = {
   district_prefill_applied: true,
   estimate_suggestion_toggled: true,
   town_selected: true,
+  lower_limits_toggled: true,
   wizard_step_viewed: true,
   wizard_field_changed: true,
   wizard_completed: true,

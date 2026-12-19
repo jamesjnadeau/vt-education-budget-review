@@ -47,8 +47,10 @@ import {
 
 import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_CARD_LABELS, combinerFy2025, foundationForTowns, type CombinerFoundation } from './combiner-foundation.ts';
+import { COPY, lowerNotice } from './combiner-lower-limit.ts';
 import {
   MEANING_TEXT,
+  blockedCount,
   canLeaveDistricts,
   cantRunText,
   checkSummary,
@@ -67,8 +69,8 @@ import {
   pooledText,
   readyCountText,
   startReset,
+  studentsLine,
   studentsNote,
-  studentsText,
   suCantRunText,
   suRows,
   togglePick,
@@ -137,7 +139,9 @@ import {
   readyPicks,
   rateText,
   resultStatus,
+  studentsFactLabel,
   type CombinerData,
+  type CountMode,
 } from './combiner-view.ts';
 import { clearFoundationCard, renderFoundationCard, yearFromSlider } from './foundation-card-view.ts';
 import { foundationOrNull, foundationSetOf } from './foundation-params.ts';
@@ -237,6 +241,14 @@ function setText(node: HTMLElement | null, text: string): void {
   if (node && node.textContent !== text) node.textContent = text;
 }
 
+/** Fill a lower-limit notice holder: the notice, then the share line as a second paragraph; hidden when there is none. */
+function placeLowerNotice(box: HTMLElement | null, notice: { text: string; share: string | null } | null): void {
+  if (!box) return;
+  const parts = notice === null ? [] : [el('p', undefined, notice.text), ...(notice.share === null ? [] : [el('p', undefined, notice.share)])];
+  box.replaceChildren(...parts);
+  box.hidden = notice === null;
+}
+
 /** A real button (never a submit), with a spoken name when the visible words need the row's name. */
 function button(text: string, className: string, label?: string): HTMLButtonElement {
   const b = el('button', className, text);
@@ -326,9 +338,20 @@ export function initCombinerTool(
   let picked: string[] = [];
   /** The study group or union whose "Use" button set the picks, for the left-out line (pickOrigin). */
   let pressed: PickOrigin | null = null;
+  /**
+   * Which student counts the page uses: the published ones, or with the switch on the lowest the
+   * State's numbers allow. `setMode` is the only writer. Nothing below keeps a list of the ready
+   * districts across a change of it: every list, count and gate is read from `mode` and `picked`
+   * when it is drawn, so turning the switch off leaves the picks as they are and the districts
+   * that need it drop to the left-out lists.
+   */
+  let mode: CountMode = 'published';
+  const setMode = (next: CountMode): void => {
+    mode = next;
+  };
   // The boxes filled from the picks read these, never `picked`: the result runs
   // on the districts that can be combined, so they must describe the same ones.
-  const readyNow = (): string[] => readyPicks(picked, data);
+  const readyNow = (): string[] => readyPicks(picked, data, mode);
 
   // --- Year ----------------------------------------------------------------
   const yearSelect = byId<HTMLSelectElement>('combiner-year');
@@ -407,21 +430,31 @@ export function initCombinerTool(
     });
   }
 
-  // The study groups, in groupRows' order (the order never changes, so they are drawn once).
+  // The study groups, in groupRows' order. Redrawn at load and on every change of the mode, because
+  // each card's count ("3 of 3 can run, 2 with lowest counts") and its button depend on it.
   function groupItem(row: GroupRow): HTMLLIElement {
     const li = rowItem(row.name, [row.names], !row.canRun);
     li.append(meter(row), el('span', 'combiner-count', readyCountText(row)));
     const { use, parts } = useButton('Use this group', `Use this group: ${row.name}`, cantRunText(row), `combiner-group-${row.number}-why`);
+    use.dataset.group = String(row.number);
     use.addEventListener('click', () => useAll(row.memberSlugs, { kind: 'group', number: row.number }));
     li.append(...parts);
     return li;
   }
   const groupList = byId<HTMLElement>('combiner-group-list');
-  if (groupList) {
+  function renderGroupList(): void {
+    if (!groupList) return;
+    // A redraw by a pressed "Use" button must not drop its focus: find the same group's button again.
+    const active = document.activeElement;
+    const keep = active instanceof HTMLButtonElement && groupList.contains(active) ? (active.dataset.group ?? null) : null;
     const ul = el('ul', 'combiner-list');
-    ul.append(...groupRows(data).map(groupItem));
+    ul.append(...groupRows(data, mode).map(groupItem));
     groupList.replaceChildren(ul);
+    if (keep !== null) {
+      [...groupList.querySelectorAll<HTMLButtonElement>('button[data-group]')].find((b) => b.dataset.group === keep)?.focus();
+    }
   }
+  // First drawn in the load block below, once a link has set the mode (`applyState`).
 
   // The supervisory unions, filtered by their search box.
   function suItem(row: SuRow): HTMLLIElement {
@@ -433,20 +466,21 @@ export function initCombinerTool(
     li.append(...parts);
     return li;
   }
-  const renderSuList = (): void => fillList(suList, suRows(data, suSearch?.value ?? ''), 'supervisory union', suItem);
+  const renderSuList = (): void => fillList(suList, suRows(data, suSearch?.value ?? '', mode), 'supervisory union', suItem);
   suSearch?.addEventListener('input', renderSuList);
-  renderSuList();
 
   // Step 2's list: Add / Take out on the districts that can be combined; the others only with
   // the switch on, each with its reason and no button.
   function districtItem(row: DistrictRow): HTMLLIElement {
     const li = rowItem(row.name, districtNotes(row), !row.ready);
+    // A district that runs only on lowest counts says so, right after its name.
+    if (row.lowerLimit) li.querySelector('strong')?.after(el('span', 'combiner-tag', COPY.tag));
     if (row.ready) {
       const word = picked.includes(row.slug) ? 'Take out' : 'Add';
       const toggle = button(word, 'combiner-toggle', `${word} ${row.name}`);
       toggle.dataset.slug = row.slug;
       toggle.addEventListener('click', () => {
-        setPicksByUser(togglePick(picked, row.slug, data));
+        setPicksByUser(togglePick(picked, row.slug, data, mode));
         // The list was redrawn: keep focus on this district's button, which now says the other word.
         buttonFor(districtList?.rows, row.slug)?.focus();
       });
@@ -457,12 +491,40 @@ export function initCombinerTool(
   const renderDistrictList = (): void =>
     fillList(
       districtList,
-      districtRows(data, { query: search?.value ?? '', showBlocked: showBlocked?.checked === true }),
+      districtRows(data, { query: search?.value ?? '', showBlocked: showBlocked?.checked === true, mode }),
       'district',
       districtItem,
     );
   search?.addEventListener('input', renderDistrictList);
   showBlocked?.addEventListener('change', renderDistrictList);
+
+  // The lower-limit switch (step 1). It is outside the form, like the show-blocked box, so it has its own
+  // listener. The words that follow the mode: the count of districts that can't be combined, and the
+  // status line under each step's heading (shown only while the switch is on).
+  const lowerSwitch = byId<HTMLInputElement>('combiner-lower-limits');
+  const blockedCountEl = byId<HTMLElement>('combiner-blocked-count');
+  const statusLines = [...root.querySelectorAll<HTMLElement>('[data-lower-status]')];
+  function drawModeWords(): void {
+    const on = mode === 'lower_limits';
+    // A browser can bring back a ticked box on a reload; the box always shows the mode.
+    if (lowerSwitch) lowerSwitch.checked = on;
+    if (blockedCountEl) blockedCountEl.textContent = String(blockedCount(data, mode));
+    for (const line of statusLines) {
+      line.textContent = on ? COPY.statusLine : '';
+      line.hidden = !on;
+    }
+  }
+  lowerSwitch?.addEventListener('change', () => {
+    setMode(lowerSwitch.checked ? 'lower_limits' : 'published');
+    drawModeWords();
+    // Every list is drawn again from `mode` and `picked` (the district list inside renderPicks): the picks stay as they are.
+    renderGroupList();
+    renderSuList();
+    renderPicks();
+    update();
+    // Only the new state of the switch is sent: no district names, no counts.
+    track('lower_limits_toggled', { checked: lowerSwitch.checked }, { page: root.dataset.page });
+  });
 
   // The tray: the picks that can be combined, each with Take out; its live line says the size and,
   // while the group can't run, asks for two.
@@ -476,7 +538,7 @@ export function initCombinerTool(
           const out = button('Take out', 'combiner-toggle', `Take out ${name}`);
           out.dataset.slug = slug;
           out.addEventListener('click', () => {
-            setPicks(togglePick(picked, slug, data));
+            setPicks(togglePick(picked, slug, data, mode));
             // The pressed button is gone: focus the next one, or the one before it, or the search
             // box once the tray is empty.
             const left = [...tray.querySelectorAll<HTMLButtonElement>('button[data-slug]')];
@@ -498,9 +560,22 @@ export function initCombinerTool(
   // Check your group: who is pooled, with student counts; who is left out and why.
   function renderCheck(summary: CheckSummary, canGoOn: boolean): void {
     if (!check) return;
+    const checkLower = byId<HTMLElement>('combiner-check-lower');
     const parts: HTMLElement[] = [el('h3', undefined, groupSizeText(summary))];
+    // The Check lines for the districts run on lowest counts, in the holder beside the list (hidden when none).
+    const lowerLines = summary.lowerLimit ?? [];
+    const lowerSlugs = new Set(lowerLines.map((l) => l.slug));
+    if (checkLower) {
+      checkLower.replaceChildren(...lowerLines.flatMap((l, i) => (i === 0 ? [el('span', undefined, l.line)] : [el('br'), el('span', undefined, l.line)])));
+      checkLower.hidden = lowerLines.length === 0;
+    }
     if (summary.students.length > 0) {
-      parts.push(list(summary.students.map((s) => `${s.name}: ${studentsText(s.count)}`)));
+      const students = list(summary.students.map((s) => `${s.name}: ${studentsLine(summary, s.slug)}`));
+      // A district run on lowest counts says so after its name, so its figure never stands alone.
+      summary.students.forEach((s, i) => {
+        if (lowerSlugs.has(s.slug)) students.children[i]?.append(el('span', 'combiner-tag', COPY.tag));
+      });
+      parts.push(students);
       const pooled = pooledText(summary);
       if (pooled) parts.push(el('p', 'combiner-pooled', pooled));
       parts.push(el('p', 'field-help', studentsNote(data.fiscal_year)));
@@ -511,6 +586,7 @@ export function initCombinerTool(
       if (countsLeftOut(summary.leftOut)) {
         const fold = el('details', 'notice-more');
         fold.append(el('summary', undefined, 'What does that mean?'), el('p', undefined, MEANING_TEXT));
+        if (mode === 'lower_limits') fold.append(el('p', undefined, COPY.meaningMore));
         parts.push(fold);
       }
     }
@@ -525,8 +601,8 @@ export function initCombinerTool(
 
   /** Everything drawn from the picks on steps 2 and 3, and the "Go back to step 2" lines on steps 3 to 9. */
   function renderPicks(): void {
-    const summary = checkSummary(picked, data);
-    const canGoOn = canLeaveDistricts(picked, data);
+    const summary = checkSummary(picked, data, mode);
+    const canGoOn = canLeaveDistricts(picked, data, mode);
     renderDistrictList();
     renderTray(summary, canGoOn);
     renderCheck(summary, canGoOn);
@@ -660,6 +736,8 @@ export function initCombinerTool(
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
+    // The link carries the switch only when it is on (an off switch leaves the field out).
+    if (mode === 'lower_limits') state.lowerLimits = true;
     // The card's three boxes, by compareLinkFields: the FY2025 box and the statewide rate only when they
     // differ from what the page fills in (the members' sum, the base rate).
     const box = (id: string): string => byId<HTMLInputElement>(id)?.value ?? '';
@@ -672,6 +750,9 @@ export function initCombinerTool(
 
   function applyState(state: CombinerShareState): void {
     picked = [...state.districts];
+    // The switch first, before any list is drawn: the link's `lower=1` turns it on, any other link leaves it off.
+    setMode(state.lowerLimits === true ? 'lower_limits' : 'published');
+    if (lowerSwitch) lowerSwitch.checked = mode === 'lower_limits';
     for (const [key, id] of TEXT_INPUTS) {
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
@@ -726,7 +807,7 @@ export function initCombinerTool(
     renderDensity();
     renderSubgroupEstimates();
     renderFy2025();
-    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data));
+    if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode), mode);
     renderResult();
     drawStrips();
   }
@@ -916,6 +997,8 @@ export function initCombinerTool(
 
   function drawStep9(): void {
     if (!card) return;
+    // The step's notice follows the run it shows: drawn for a run that used a lowest count, hidden otherwise.
+    placeLowerNotice(byId<HTMLElement>('combiner-lower-notice-card'), source.kind === 'ran' ? lowerNotice(source.result, readyNow(), data) : null);
     const hideTowns = (): void => {
       if (!compareTowns) return;
       compareTowns.replaceChildren();
@@ -1036,7 +1119,7 @@ export function initCombinerTool(
   const leftOutLines = [byId<HTMLElement>('combiner-left-out'), byId<HTMLElement>('combiner-left-out-card')];
   function drawLeftOut(): void {
     // With no town to show there are no rates, so the line does not say "These rates".
-    const text = source.kind === 'ran' ? leftOutLine(picked, data, pressed, source.noTown === '') : null;
+    const text = source.kind === 'ran' ? leftOutLine(picked, data, pressed, source.noTown === '', mode) : null;
     for (const line of leftOutLines) {
       if (!line) continue;
       setText(line, text ?? '');
@@ -1054,6 +1137,9 @@ export function initCombinerTool(
   function renderResult(): void {
     if (!result) return;
     result.replaceChildren();
+    // Hidden unless this run used a lowest count (set again below, after the run).
+    const lowerBox = byId<HTMLElement>('combiner-lower-notice');
+    placeLowerNotice(lowerBox, null);
     if (!params) {
       const missing = `This page has no numbers for FY${data.fiscal_year}, so it cannot work anything out.`;
       setNoRun({ kind: 'missing', message: missing });
@@ -1084,6 +1170,7 @@ export function initCombinerTool(
     const outcome = runCombiner(params, plan.members, plan.options);
     setRan(outcome);
     announce(resultStatus(plan, outcome));
+    placeLowerNotice(lowerBox, lowerNotice(outcome, readyNow(), data));
     if (plan.leftOut.length > 0) result.append(el('p', 'combiner-message', leftOutText(plan.leftOut)));
     renderSummary(outcome, result);
     renderRegister(outcome, result);
@@ -1103,9 +1190,10 @@ export function initCombinerTool(
     const scale = admScale(
       outcome.members.map((m) => m.entity),
       data,
+      mode,
     );
     fact(
-      `Students, FY${data.fiscal_year} (average daily membership, as published)`,
+      studentsFactLabel(data.fiscal_year, scale, mode),
       scale === null
         ? 'none on file'
         : `${scale.complete ? '' : 'at least '}${Math.round(scale.students).toLocaleString('en-US')}`,
@@ -1388,7 +1476,7 @@ export function initCombinerTool(
   // Where the page opens: `#step-N`, else by what the link carries; never past step 2 without two
   // districts that can be combined.
   const ids = COMBINER_STEP_SET.ids;
-  const opening = clampOpeningStep(combinerOpeningStep(location.search, location.hash, ids), picked, data);
+  const opening = clampOpeningStep(combinerOpeningStep(location.search, location.hash, ids), picked, data, mode);
   checkLinkNotes?.append(...notices.map((make) => make()));
   if (opening === ids.indexOf('result')) linkNotes?.append(...notices.map((make) => make()));
 
@@ -1435,6 +1523,10 @@ export function initCombinerTool(
     }
   });
 
+  // The lists that follow the mode are first drawn here, after a link has set it (applyState).
+  drawModeWords();
+  renderGroupList();
+  renderSuList();
   renderPicks();
   update();
 
@@ -1452,7 +1544,7 @@ export function initCombinerTool(
     // Only step 2 is gated: on past it needs two districts that can be combined. The shell says
     // nothing when it stops a move, so the line beside Next does (afterMove).
     canLeave: (from) => {
-      if (from !== districtsStep || canLeaveDistricts(picked, data)) return true;
+      if (from !== districtsStep || canLeaveDistricts(picked, data, mode)) return true;
       blocked = true;
       return false;
     },
