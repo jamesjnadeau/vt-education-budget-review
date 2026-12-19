@@ -36,7 +36,16 @@ const KEPT = OLD_IDS.filter((id) => !REMOVED.includes(id));
 const OUTSIDE_FORM = [
   'combiner-search', 'combiner-su-search', 'combiner-show-blocked', 'combiner-group-list', 'combiner-su-list',
   'combiner-district-list', 'combiner-tray',
+  // The lower-limit switch and the holders it fills. (combiner-check-lower is not listed: it sits on Check,
+  // which is a panel of the form; it is a plain paragraph, not a box, so it feeds no listener.)
+  'combiner-lower-limits', 'combiner-lower-help', 'combiner-blocked-count', 'combiner-lower-notice',
+  'combiner-lower-notice-card',
 ];
+/** The lower-limit ids (phase 2): the switch on Start, the count in the show-blocked label, and the hidden holders. */
+const LOWER_IDS = [...OUTSIDE_FORM.slice(-5), 'combiner-check-lower'];
+/** The panels (steps 2 to 9) that each carry one hidden status line under the heading. */
+const STATUS_STEPS = COMBINER_STEPS.slice(1).map((s) => s.id);
+const STATUS_LINE = '<p class="field-help combiner-lower-status" data-lower-status hidden></p>';
 
 /** Every `id="…"` in a text, repeats kept. */
 const idsIn = (text: string): string[] => [...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
@@ -218,6 +227,62 @@ describe('the combiner page source', () => {
     }
     // The warning that the rate does not match the State's goes on Result.
     expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
+  });
+});
+
+describe('the lower-limit switch, status lines and notice holders', () => {
+  it('has each new id once', () => {
+    const ids = idsIn(src);
+    expect(LOWER_IDS).toHaveLength(6);
+    for (const id of LOWER_IDS) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+  });
+
+  it('puts the switch outside the form and outside every step’s boxes, off, with its words from COPY', () => {
+    expect(idsIn(formText(src))).not.toContain('combiner-lower-limits');
+    expect(STEP_BOXES).not.toContain('combiner-lower-limits');
+    expect(src).toMatch(/import \{[^}]*\bCOPY\b[^}]*\} from '\.\.\/scripts\/combiner-lower-limit\.ts';/);
+    expect(src).toMatch(
+      /<label class="combiner-switch">\s*<input type="checkbox" id="combiner-lower-limits"(?![^>]*\schecked)[^>]*\/>\s*\{COPY\.switchLabel\}\s*<\/label>/,
+    );
+    expect(src).toMatch(/<p id="combiner-lower-help" class="field-help">\{COPY\.switchHelp\}<\/p>/);
+    expect(panels(src).get('start')).toContain('id="combiner-lower-limits"');
+  });
+
+  it('draws the blocked number in a span of its own, in the show-blocked label, from blockedCount', () => {
+    expect(src).toMatch(/import \{[^}]*\bblockedCount\b[^}]*\} from '\.\.\/scripts\/combiner-groups\.ts';/);
+    expect(src).toMatch(
+      /<label[^>]*>\s*<input type="checkbox" id="combiner-show-blocked" \/> Also show the <span id="combiner-blocked-count">\{[^}]+\}<\/span> districts that can't be combined yet<\/label>/,
+    );
+  });
+
+  it('holds the notices and the Check line hidden, in the places they are drawn', () => {
+    const byStep = panels(src);
+    expect(src).toMatch(/id="combiner-lower-notice"[^>]*\shidden(?=[\s>])/);
+    expect(src).toMatch(/id="combiner-lower-notice-card"[^>]*\shidden(?=[\s>])/);
+    expect(src).toMatch(/id="combiner-check-lower"[^>]*\shidden(?=[\s>])/);
+    // The Result notice sits above the result table; the card's, in step 9; the Check line, on Check.
+    const result = byStep.get('result') ?? '';
+    expect(result.indexOf('id="combiner-lower-notice"')).toBeGreaterThan(0);
+    expect(result.indexOf('id="combiner-lower-notice"')).toBeLessThan(result.indexOf('id="combiner-towns"'));
+    expect(byStep.get('compare')).toContain('id="combiner-lower-notice-card"');
+    expect(byStep.get('students')).toContain('id="combiner-check-lower"');
+  });
+
+  it('keeps the notices out of the form unless they sit on a form panel (only the Check line does)', () => {
+    const form = idsIn(formText(src));
+    for (const id of ['combiner-lower-notice', 'combiner-lower-notice-card']) expect(form, id).not.toContain(id);
+  });
+
+  it('has one hidden status line right after the heading of each of steps 2 to 9, and none on Start', () => {
+    const byStep = panels(src);
+    expect(STATUS_STEPS).toHaveLength(8);
+    expect(src.match(/data-lower-status/g)).toHaveLength(8);
+    for (const id of STATUS_STEPS) {
+      const text = byStep.get(id) ?? '';
+      expect(text.split(STATUS_LINE), id).toHaveLength(2);
+      expect(text, id).toMatch(new RegExp(`</h2>\\s*${STATUS_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    }
+    expect(byStep.get('start')).not.toContain('data-lower-status');
   });
 });
 
