@@ -191,9 +191,11 @@ describe('the combiner page source', () => {
   });
 
   it('keeps the sign-off sentence word for word (a public statement; only its owner may change it), on Result', () => {
-    // The old page's sentence, as it stood before the wizard (spec, "Decided by the owner" 2).
+    // Reworded 2026-12-19 at the owner's direction: fy2026.yaml is status: verified,
+    // all 27 entries countersigned by James Nadeau (2026-11-25). The old sentence said
+    // "A person has not yet signed off on that check."
     const SIGN_OFF =
-      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person has not yet signed off on that check.";
+      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person signed off on that check on November 25, 2026.";
     const flat = (text: string) => text.replace(/\s+/g, ' ');
     expect(flat(src).split(SIGN_OFF)).toHaveLength(2);
     expect(flat(panels(src).get('result') ?? '')).toContain(SIGN_OFF);
