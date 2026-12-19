@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countStatutoryParameters, isFoundationSet, parameterSetLabel } from './parameter-sets.ts';
+import { countStatutoryParameters, isForecastSet, isFoundationSet, parameterSetLabel } from './parameter-sets.ts';
 
 function set(file: string, unverified: number, total: number, fiscalYear = 2030) {
   return { file, fiscal_year: fiscalYear, unverified_count: unverified, parameters: new Array(total).fill(null) };
@@ -33,11 +33,39 @@ describe('countStatutoryParameters', () => {
   it('counts a foundation set alone as nothing', () => {
     expect(countStatutoryParameters([SETS[4]!])).toEqual({ unverified: 0, total: 0 });
   });
+
+  it('leaves out a year whose yield is not set yet, so its draft numbers do not swell the count', () => {
+    const fy2028 = {
+      file: 'model/parameters/fy2028.yaml',
+      fiscal_year: 2028,
+      unverified_count: 25,
+      parameters: [{ key: 'yield.property_dollar_equivalent', value: null }, ...new Array(24).fill(null)],
+    };
+    expect(countStatutoryParameters([...SETS, fy2028])).toEqual(countStatutoryParameters(SETS));
+  });
+
+  it('still counts a year whose yield is set', () => {
+    const fy2027 = { ...SETS[2]!, unverified_count: 1, parameters: [{ key: 'yield.property_dollar_equivalent', value: 9401 }] };
+    expect(countStatutoryParameters([fy2027])).toEqual({ unverified: 1, total: 1 });
+  });
+});
+
+describe('isForecastSet', () => {
+  it('is true only when the property yield has no value', () => {
+    expect(isForecastSet({ parameters: [{ key: 'yield.property_dollar_equivalent', value: null }] })).toBe(true);
+    expect(isForecastSet({ parameters: [{ key: 'yield.property_dollar_equivalent', value: 9401 }] })).toBe(false);
+    expect(isForecastSet(SETS[0]!)).toBe(false);
+  });
 });
 
 describe('parameterSetLabel', () => {
   it('keeps the plain year for a main year file', () => {
     expect(parameterSetLabel(SETS[2]!)).toBe('FY2027');
+  });
+
+  it('says a main year file is a forecast when its yield is not set', () => {
+    const fy2028 = { file: 'model/parameters/fy2028.yaml', fiscal_year: 2028, parameters: [{ key: 'yield.property_dollar_equivalent', value: null }] };
+    expect(parameterSetLabel(fy2028)).toBe('FY2028 (the state has not set its yields yet)');
   });
 
   it('tells the two FY2030 files apart', () => {

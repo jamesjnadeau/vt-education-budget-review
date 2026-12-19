@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { liveSets, type RawParameterSet } from './model-tool.ts';
+import { defaultLiveYear, liveSets, type RawParameterSet } from './model-tool.ts';
 
 function raw(file: string | undefined, fiscalYear: number): RawParameterSet {
   return { fiscal_year: fiscalYear, status: 'draft', note: null, parameters: [], ...(file === undefined ? {} : { file }) };
@@ -25,5 +25,31 @@ describe('liveSets', () => {
       raw('model/parameters/fy2030-foundation.yaml', 2030),
     ]);
     expect(live.map((s) => s.fiscal_year)).toEqual([2027, 2025]);
+  });
+});
+
+describe('defaultLiveYear', () => {
+  const counted = (fiscalYear: number, unverified: number): RawParameterSet => ({
+    ...raw(`model/parameters/fy${fiscalYear}.yaml`, fiscalYear),
+    unverified_count: unverified,
+  });
+
+  it('opens on the newest year with every number checked, not a newer draft year', () => {
+    // FY2028 exists as a draft with nothing signed; the picker still lists it,
+    // but a reader who picks nothing lands on FY2027, which can compute.
+    const sets = liveSets([counted(2026, 0), counted(2027, 0), counted(2028, 25)]);
+    expect(defaultLiveYear(sets)).toBe(2027);
+  });
+
+  it('opens on the newest year when it is fully checked', () => {
+    expect(defaultLiveYear(liveSets([counted(2027, 0), counted(2028, 0)]))).toBe(2028);
+  });
+
+  it('falls back to the newest year when no year is fully checked', () => {
+    expect(defaultLiveYear(liveSets([counted(2027, 3), counted(2028, 25)]))).toBe(2028);
+  });
+
+  it('has no default without a live year', () => {
+    expect(defaultLiveYear([])).toBeNull();
   });
 });
