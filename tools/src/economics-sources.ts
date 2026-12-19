@@ -184,9 +184,21 @@ interface SosWarehouse {
   unplaced: Record<string, { records: number }>;
 }
 
+/**
+ * Parse only the header of a warehouse file: everything above its top-level
+ * `towns:` key. Those files are 1 to 2 MB and the per-town rows are never
+ * needed for the method facts; parsing them costs about 4 s over the four
+ * files. A file with no `towns:` key is parsed whole.
+ */
+export function readWarehouseHead<T>(path: string): T {
+  const text = readFileSync(path, 'utf8');
+  const at = text.search(/^towns:/m);
+  return parseYaml(at < 0 ? text : text.slice(0, at)) as T;
+}
+
 /** What each source covers, from the warehouse headers, for the method page. */
 export function econMethodFacts(root: string = REPO_ROOT): MethodFacts {
-  const read = <T>(rel: string): T => parseYaml(readFileSync(join(root, rel), 'utf8')) as T;
+  const read = <T>(rel: string): T => readWarehouseHead<T>(join(root, rel));
   const sos = read<SosWarehouse>('warehouse/business/sos-town.yaml');
   const zbp = read<{ first_year: number; last_year: number; share_rule: { min_share: number } }>('warehouse/business/zbp-town.yaml');
   const dol = read<{ first_year: number; last_year: number }>('warehouse/business/dol-qcew-town.yaml');
