@@ -11,7 +11,10 @@ status: draft
 # contingent: true. The readings the worksheet flags (R1-R10, the July 1, 2029
 # start conditions, the phase-in shares, the 10% cap through FY2034) are his to
 # stand behind; the quotes were checked against the snapshots by script. The
-# file stays status: draft (no golden fixtures cover it). With every entry
+# file stays status: draft until the formula starts (owner decision
+# 2026-12-19): no district has been paid under it, so no published figure can
+# reproduce it, and the owner chose not to mark it verified on signatures alone.
+# With every entry
 # verified the engine computes from these values in the live modes and the
 # foundation compare card shows numbers there, labeled "not law yet". Example
 # mode uses the SYNTHETIC set in model/src/foundation-example.ts, which has
@@ -47,7 +50,9 @@ note: >-
   Foundation formula parameters under 16 V.S.A. §§ 4001(16), 4010(d) and 4011(b)
   as they read when the formula starts (July 1, 2029, if the Act 73 Sec. 70(f)(1)
   conditions are met), and the Act 170 of 2026 transition rules (Secs. 80 to 82).
-  All unverified and contingent. See docs/foundation-signoff-worksheet.md.
+  All 21 entries signed by James Nadeau (2026-12-17); all contingent, not law
+  yet. The file stays draft until the formula starts. See
+  docs/foundation-signoff-worksheet.md.
 
 parameters:
   foundation_formula.base_amount:
