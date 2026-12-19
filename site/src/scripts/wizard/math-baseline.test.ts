@@ -13,8 +13,13 @@ import { treeMatrix } from './tree-matrix.ts';
  * step, and the compare box over every foundation year. The hash was taken from
  * the code before the focus change, so a change that moves one byte of today's
  * markup fails here.
+ *
+ * Re-pinned 2026-12-19: fy2027.yaml's capital reserve multiplier was re-cited
+ * from 32 V.S.A. § 5401(12) to 24 V.S.A. § 2804(b). A dump of every part before
+ * and after reproduced the old hash (b2ddc8ec...) and differed only in that
+ * entry's two citation strings (the law chip and the "Law:" line).
  */
-const BASELINE = 'b2ddc8ec81fcbf86be2c39ae6b27c1551e5882a1f88fe1285c10aae5ff5e5043';
+const BASELINE = 'f4e9a9302bce40aebb42eaa195ec3f584919c6d5b59ddb0d4ffd91e2b452da8e';
 
 it('draws the same markup as before the focus change when no box is selected', () => {
   const parts: string[] = [];

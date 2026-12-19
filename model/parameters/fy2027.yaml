@@ -1,6 +1,6 @@
 schema_version: "1.0"
 fiscal_year: 2027
-status: draft
+status: verified
 
 # ---------------------------------------------------------------------------
 # Values below were read from the current statute text published by the Vermont
@@ -13,18 +13,15 @@ status: draft
 # from those files. When a section is re-fetched, an amendment shows up as a
 # diff against the snapshot rather than as a silently wrong number.
 #
-# STATUS: still draft, for one reason. Every entry, and the statewide average
-# in `inputs:`, carries verified_by: James Nadeau (the prekindergarten weight on
+# STATUS: verified (2026-12-19). Every entry, and the statewide average in
+# `inputs:`, carries verified_by: James Nadeau (the prekindergarten weight on
 # his reading of the existing system; see its verified_by line), and six golden
 # fixtures, model/goldens/*-fy2027.yaml, reproduce the Tax Department's FY2027
 # district and billed rates (Champlain Valley, Addison Central, Harwood,
-# Washington Central, Burlington, Colchester). What is left is the owner's call
-# on tax.excess_spending_capital_reserve_multiplier: its quote is an AOE summary,
-# not the statute (24 V.S.A. § 2804(b), snapshot model/statute/2026-11-28/
-# 24-vsa-2804.txt), and it was left unticked in docs/fy2027-signoff-worksheet.md.
-# Its 2026-08-02 signature stands and is not edited here. Once that entry is
-# re-cited or confirmed, set status: verified (the parser and the golden gate
-# both allow it now).
+# Washington Central, Burlington, Colchester). The last open item,
+# tax.excess_spending_capital_reserve_multiplier, was re-cited to 24 V.S.A.
+# § 2804(b) (snapshot model/statute/2026-11-28/24-vsa-2804.txt) and re-signed
+# 2026-12-19; its old AOE-summary citation is kept in its structural_note.
 #
 # The statewide adjustment is 0.7033, read from the Department of Taxes' FY2027
 # Education Property Tax Rates table (2026-07-29), on file at
@@ -41,8 +38,7 @@ note: >-
   Values read from current statute text snapshotted in model/statute/2026-07-29/
   and the FY2027 yield act (2026 Acts No. 169), all countersigned by James
   Nadeau. Reproduced by six golden fixtures against the Tax Department's FY2027
-  rate table. Draft only until the capital reserve multiplier's citation is
-  settled. The Act 73 contingency did not fire, so the pre-repeal
+  rate table. Verified 2026-12-19. The Act 73 contingency did not fire, so the pre-repeal
   prekindergarten weight governs FY2027. The statewide adjustment is the
   Department of Taxes' published 0.7033 (FY2027 rate table, 2026-07-29).
 
@@ -434,18 +430,29 @@ parameters:
       alongside an exclusion for principal and interest on bonds approved before
       July 1, 2024 (16 V.S.A. § 4001(6)(B)). Both shape the excess spending
       calculation, not just a number; see docs/excess-spending-threshold.md and
-      excessSpending in model/src/tax.ts.
+      excessSpending in model/src/tax.ts. Re-cited 2026-12-19 at the owner's
+      direction: the citation used to be "32 V.S.A. § 5401(12)", session law "Act
+      183 of 2024", source
+      https://education.vermont.gov/data-and-reporting/financial-reports/excess-spending-threshold,
+      quoting the AOE Excess Spending Threshold Summary and Tax Rate Impact (issued
+      August 19, 2024): district per pupil spending includes "150% of capital
+      reserve funds more than 5-years old that were previously excluded from
+      excess spending per 24 V.S.A. § 2804 (b)." Signed by James Nadeau
+      2026-08-02. The value was already 1.5; the quote is now the statute's own
+      sentence (snapshot model/statute/2026-11-28/24-vsa-2804.txt, lines 29-33).
+      James Nadeau re-read and signed 2026-12-19.
     citation:
-      statute: "32 V.S.A. § 5401(12)"
-      session_law: "Act 183 of 2024"
-      source_url: "https://education.vermont.gov/data-and-reporting/financial-reports/excess-spending-threshold"
+      statute: "24 V.S.A. § 2804(b)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/statutes/section/24/077/02804"
       quote: >-
-        Agency of Education, Excess Spending Threshold Summary and Tax Rate Impact
-        (issued August 19, 2024): district per pupil spending includes "150% of
-        capital reserve funds more than 5-years old that were previously excluded
-        from excess spending per 24 V.S.A. § 2804 (b)."
+        If the Agency of Education determines that any amount in the reserve fund
+        has not been used for approved school capital construction within five
+        years after deposit into the fund, then 150 percent of that amount shall be
+        added to the district's education spending in the then-current year for
+        purposes of calculating the excess spending penalty.
       verified: true
-      verified_date: "2026-08-02"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
 
   tax.income_percentage_target:
