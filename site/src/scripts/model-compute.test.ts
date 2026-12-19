@@ -4,46 +4,10 @@ import { FOUNDATION_YEARS, exampleFoundationParameters, type CalcNode, type Para
 
 import type { Mode } from './adjusted-mode.ts';
 import type { RawParameterSet } from './foundation-params.ts';
-import { computeModel, parametersFor, type BoxReader } from './model-compute.ts';
+import { computeModel, parametersFor } from './model-compute.ts';
 import { exampleParameters, homesteadBaseRate } from './model-tool.ts';
-import { buildScenario, treeMatrix, type Boxes, type FoundationSetup, type MatrixScenario } from './wizard/tree-matrix.ts';
-
-const blankable = (n: number | null | undefined): string => (n === null || n === undefined ? '' : String(n));
-
-/** A reader over a matrix scenario's boxes, by the page's DOM ids; the card boxes only when the scenario has the card. */
-export function readerFor(boxes: Boxes, foundation: FoundationSetup | null): BoxReader {
-  const ids: Record<string, string> = {
-    'prek-1': blankable(boxes.earlier.prek),
-    'k5-1': blankable(boxes.earlier.k5),
-    'g68-1': blankable(boxes.earlier.g68),
-    'g912-1': blankable(boxes.earlier.g912),
-    'prek-2': blankable(boxes.later.prek),
-    'k5-2': blankable(boxes.later.k5),
-    'g68-2': blankable(boxes.later.g68),
-    'g912-2': blankable(boxes.later.g912),
-    'state-placed': blankable(boxes.statePlaced),
-    econ: blankable(boxes.poverty),
-    el: blankable(boxes.english),
-    'econ-prior': blankable(boxes.povertyEarlier),
-    'el-prior': blankable(boxes.englishEarlier),
-    density: blankable(boxes.density),
-    'small-school-name': boxes.smallSchoolName,
-    'small-school-enrollment': blankable(boxes.smallSchoolEnrollment),
-    'prior-year-membership': blankable(boxes.priorYear),
-    spending: blankable(boxes.spending),
-    cla: blankable(boxes.cla),
-    'statewide-avg': blankable(boxes.statewideAverage),
-    'capital-reserve': blankable(boxes.capitalReserve),
-    'bond-exclusion': blankable(boxes.bondExclusion),
-    'act84-decrease': blankable(boxes.act84Decrease),
-  };
-  if (foundation !== null) {
-    ids['fy2025-spending'] = blankable(foundation.boxes.fy2025Spending);
-    ids['foundation-rate'] = blankable(foundation.boxes.statewideRate);
-    ids['foundation-yield'] = blankable(foundation.boxes.supplementalYield);
-  }
-  return (id) => ids[id] ?? null;
-}
+import { readerFor } from './wizard/matrix-reader.ts';
+import { buildScenario, treeMatrix, type MatrixScenario } from './wizard/tree-matrix.ts';
 
 /** A node's shape and figures, all the way down. */
 function signature(node: CalcNode): unknown {
