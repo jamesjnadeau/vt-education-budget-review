@@ -29,6 +29,8 @@ export interface WeightingRow {
   readonly lt_adm: number;
   /** Published weighted amounts; preK can be negative. */
   readonly grade_weighted: { prek: number; middle: number; secondary: number };
+  /** FY26 only: the long-term grade counts the weighted amounts are built on (columns 9, 11, 13). */
+  readonly grade_counts?: { prek: number; middle: number; secondary: number };
   readonly poverty_count: number;
   readonly poverty_weighted: number | null;
   readonly el_count: number;
@@ -141,8 +143,11 @@ export function parseFy26Sheet(sheet: Cell[][]): Fy26Weighting {
     [8, 13, "Secondary, 9-12"],
     [8, 15, "Econ disadvan"],
     [8, 17, "ELL"],
+    [10, 8, "plus SPS"],
     [10, 9, "Count"],
     [10, 10, "Weight"],
+    [10, 11, "Count"],
+    [10, 13, "Count"],
     [10, 15, "Count"],
     [10, 16, "Weight"],
     [10, 17, "Count"],
@@ -185,6 +190,11 @@ export function parseFy26Sheet(sheet: Cell[][]): Fy26Weighting {
           prek: n(10),
           middle: n(12),
           secondary: n(14),
+        },
+        grade_counts: {
+          prek: n(9),
+          middle: n(11),
+          secondary: n(13),
         },
         poverty_count: n(15),
         poverty_weighted: n(16),

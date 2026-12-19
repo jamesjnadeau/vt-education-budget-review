@@ -10,6 +10,8 @@
  */
 
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
+import type { Fy26Record } from './aoe/weighting/record.ts';
+import { districtLongTermCounts, type LongTermCounts } from './combiner-long-term.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
 /** A town's AOE count for one subgroup: a cell as published, or null when there is no record. */
@@ -71,6 +73,11 @@ export interface CombinerInputs {
     readonly small_screen_met: boolean | null;
     readonly small_screen_blank_reason: string | null;
   }>;
+  /**
+   * AOE's FY2026 weighting record. A district in it is pooled on AOE's long-term counts
+   * (`adm_long_term`) for every band, and its town-sum counts are kept for display only.
+   */
+  readonly weightingFy26?: Fy26Record;
 }
 
 /** One public school, with the numbers § 4019(a)'s small test uses. Not an eligibility finding. */
@@ -107,6 +114,11 @@ export interface CombinerDistrict {
    * Such a district can be pooled on those limits (as a bound, never a value).
    */
   readonly lower_limit_ok: boolean;
+  /**
+   * AOE's FY2026 long-term counts by band, from the weighting file, when the district is in
+   * it. The combiner pools on these, not on `adm_years`, which stays for display.
+   */
+  readonly adm_long_term: LongTermCounts | null;
 }
 
 export interface CombinerTown {
@@ -277,6 +289,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   // A town district serves its own town.
   for (const slug of slugs) if (bySlug.get(slug)!.type === 'town') addMember(slug, slug);
 
+  const weightingByEntity = new Map((inputs.weightingFy26?.districts ?? []).map((d) => [d.entity, d] as const));
+
   for (const slug of [...slugs].sort()) {
     const e = bySlug.get(slug)!;
     const raw = resolved.entities[slug];
@@ -286,14 +300,17 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
           .sort((a, b) => a.year - b.year)
       : null;
     const spending = latestSpending(resolved.spending[slug]);
+    const weightingRow = weightingByEntity.get(slug);
+    const adm_long_term = weightingRow ? districtLongTermCounts(weightingRow) : null;
     const blockers: string[] = [];
     if (spending === null) blockers.push('No published education spending.');
-    blockers.push(...admBlockers(adm_years));
+    // AOE's long-term counts stand in for the town sums, so their hidden counts block nothing.
+    if (!adm_long_term) blockers.push(...admBlockers(adm_years));
     if (!memberTowns.get(slug)?.size) blockers.push('No member towns are listed for it.');
     // Every blocker must be a withheld grade count with a limit above 0. The
     // blocker count check rules out the spending, no-count and no-town blockers;
     // the source check rules out the unavailable counts.
-    const hidden = admHiddenCounts(adm_years);
+    const hidden = adm_long_term ? [] : admHiddenCounts(adm_years);
     const lower_limit_ok =
       blockers.length > 0 &&
       blockers.length === hidden.length &&
@@ -316,6 +333,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
       lower_limit_ok,
+      adm_long_term,
     };
   }
 

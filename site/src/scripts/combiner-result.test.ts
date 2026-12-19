@@ -46,6 +46,7 @@ import {
   linkedValue,
   noTownCard,
   pickOrigin,
+  planCardModel,
   resultRows,
   resultTableView,
   shownTownsText,
@@ -55,6 +56,7 @@ import { decodeCombiner, encodeCombiner, type CombinerShareState } from './combi
 import { COMBINER_MAPS, COMBINER_STEP_SET, withCardBoxes } from './combiner-steps.ts';
 import { carryTicks, noTownText, pickerTowns, planLines } from './combiner-strips.ts';
 import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import { DASH, EARLIER_STEP_NEEDS, cardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
 import { stepRows } from './wizard/formula.ts';
@@ -398,16 +400,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
   const avg = FY2026.inputs.get('statewide_average_per_pupil')?.value ?? null;
   const group = (n: number) => REAL.groupings.find((g) => g.number === n)!;
 
-  function run(districts: readonly string[], statePlaced: string) {
+  function run(districts: readonly string[], statePlaced: string, data: CombinerData = REAL) {
     const state: CombinerShareState = {
       year: 2026, districts: [...districts], factor: '1', act84: '0', density: '80', statePlaced, poverty: '2000', el: '150',
       school: '', enrollment: '', schoolIn: '', avg: avg === null ? '' : String(avg), povertyEstimate: false, elEstimate: false,
     };
-    const plan = planCombiner(state, REAL);
+    const plan = planCombiner(state, data);
     if (plan.kind !== 'ready') throw new Error(`not ready: ${plan.kind}`);
     const result = runCombiner(PARAMETERS, plan.members, plan.options);
     const members = plan.members.map((m) => m.entity);
-    return { result, members, towns: pickerTowns(result, REAL) };
+    return { result, members, towns: pickerTowns(result, data) };
   }
   /** The boxes as the page reads them: FY2025 from the members' sum, the base rate 1.00, a yield of 12,000. */
   const boxesFor = (fy2025: string) =>
@@ -452,12 +454,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       const row = compareRows(typed.result, found, 2034, new Set([richford]))[0]!;
       expect(row.combinedFoundationText).toBe(formatValue(billed, 'rate_per_100'));
       expect(row.combinedFoundationText).toBe('$0.8402');
-      expect(row.combinedTodayText).toBe('$1.3240');
-      expect(row.differenceText).toBe('$0.4838 less');
+      // On AOE's long-term counts (P1, Q27); it was $1.3240 and $0.4838 less on the town sums.
+      expect(row.combinedTodayText).toBe('$1.2760');
+      expect(row.differenceText).toBe('$0.4358 less');
     });
 
     it('State-placed blank: the card’s lines are dashes naming the State-placed box; every ticked row is dashes', () => {
-      const blankRun = run(group(17).members, '');
+      // AOE's long-term counts already hold State-placed students, so the real data does not need the
+      // box (Q39). The yearly-count path (a year without AOE counts) runs on the frozen FY2026 inputs,
+      // where group 17 has no AOE counts (fixtures/combiner-lower-limit-fixture.ts).
+      const blankRun = run(group(17).members, '', loadLowerLimitFixture());
       const blankFound = foundationForTowns(blankRun.result, { boxes: boxesFor(String(sum!.value)), series: SERIES });
       const ticks = carryTicks(new Set(), new Set(), blankRun.towns);
       const open = [...ticks][0]!;
@@ -494,12 +500,12 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     });
   });
 
-  it('group 2: three of eight can be combined, and the line says so', () => {
+  it('group 2: all eight can be combined on AOE’s long-term counts, so there is no left-out line', () => {
+    // It was 3 of 8 on the town sums (P1, Q27). The line's words are pinned on Group 3 in combiner-default-mode.test.ts.
     const g = group(2);
-    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 }, true)).toBe(
-      'These rates are for the 3 districts that can be combined, not all 8 in Group 2.',
-    );
-    expect(leftOutLine(g.members, REAL, null, true)).toBe('These rates are for the 3 districts that can be combined, not all 8 in Group 2.');
+    expect(g.members.filter((s) => REAL.districts[s]?.blockers.length === 0)).toHaveLength(8);
+    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 }, true)).toBeNull();
+    expect(leftOutLine(g.members, REAL, null, true)).toBeNull();
     expect(leftOutLine(g.members.slice(1), REAL, { kind: 'group', number: 2 }, true)).toBeNull();
   });
 
@@ -572,6 +578,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       real.lines.map((l) => (l.id === 'extra_spending' ? [l.id, 'Spending above that, at most', 'at_most'] : [l.id, l.label, l.direction])),
     );
     expect([view.model.todayLabel, view.model.foundationLabel, view.model.yearWords]).toEqual([real.todayLabel, real.foundationLabel, real.yearWords]);
+    // Every year, too: in 2031 to 2033 the payment and the spending under the limit carry no direction (the floor, F3(a)).
+    const realBuild = foundationForTowns(run(group(17).members, '10').result, { boxes: boxesFor('172393810'), series: SERIES }).district!;
+    for (const year of FOUNDATION_YEARS) {
+      const realYear = cardModel(realBuild, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+      const under = year === 2031 || year === 2032 || year === 2033 ? ['Spending above that', null] : ['Spending above that, at most', 'at_most'];
+      expect(planCardModel(year).lines.map((l) => [l.id, l.label, l.direction]), String(year)).toEqual(
+        realYear.lines.map((l) => (l.id === 'extra_spending' ? [l.id, ...under] : [l.id, l.label, l.direction])),
+      );
+    }
+    expect(planCardModel(2031).lines.find((l) => l.id === 'payment')?.label).toBe('The State would pay the combined district');
     // Too few districts, and a page with no parameter set, say so too.
     const few = planCombiner({ ...state, districts: [group(17).members[0]!] }, REAL);
     if (few.kind === 'ready') throw new Error('one district should not run');
@@ -649,16 +665,14 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       expect(needs(fixed, 'statewide_part')).toBe(NO_TOWN_NEEDS);
     });
 
-    it('the left-out line does not speak of rates when there are none', () => {
+    it('no district is left out on AOE’s long-term counts, so there is no left-out line either way', () => {
+      // It was 2 of 4 on the town sums (P1, Q27). The no-rates wording ("Only the N districts … are used
+      // here") is pinned on Group 3 in combiner-default-mode.test.ts.
       const ready = su.districts.filter((s) => REAL.districts[s]?.blockers.length === 0).length;
-      expect(ready).toBe(2);
+      expect(ready).toBe(4);
       const origin = { kind: 'union', slug: 'su/windham-northeast' } as const;
-      expect(leftOutLine(su.districts, REAL, origin, false)).toBe(
-        'Only the 2 districts that can be combined are used here, not all 4 in Windham Northeast Supervisory Union.',
-      );
-      expect(leftOutLine(su.districts, REAL, origin, true)).toBe(
-        'These rates are for the 2 districts that can be combined, not all 4 in Windham Northeast Supervisory Union.',
-      );
+      expect(leftOutLine(su.districts, REAL, origin, false)).toBeNull();
+      expect(leftOutLine(su.districts, REAL, origin, true)).toBeNull();
     });
   });
 

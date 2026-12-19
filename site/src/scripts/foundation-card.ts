@@ -10,7 +10,13 @@
  *      payment is "at least" (special education and the newcomer weight are
  *      left out), extra spending is "at most" below the limit and "at least" at
  *      it, the limit is "at least" (it is built from the same lower base), and
- *      the two parts of the rate are assumptions.
+ *      the two parts of the rate are assumptions. Except in 2031 to 2033: the
+ *      floor (16 V.S.A. § 4010(e)) is left out too, and Act 170 Sec. 80 measures
+ *      the move from the 2030 payment, so a floor that raises the 2030 payment
+ *      LOWERS the 2031 to 2033 payments. There the payment and the spending
+ *      under the limit carry no direction, only a note (owner decision F3(a),
+ *      docs/foundation-transition-review-worksheet.md §3). 2030 can only go up,
+ *      and 2034 has no move left and the same counts as 2033, so both keep theirs.
  *   2. While ANY node under ANY year's roots is unverified, the card shows no
  *      number at all: every line is a dash, and the strip draws every year, so
  *      the union of the five years' roots is what counts.
@@ -92,6 +98,8 @@ export interface CardLabels {
   changeFromToday: string;
   /** The payment line (its direction words included). */
   payment: string;
+  /** The payment line in 2031 to 2033 (`FLOOR_LOWERS_YEARS`): no direction words, since the floor could make it lower. */
+  paymentFloorYears: string;
   /** The statewide part line (its direction words included). */
   statewidePart: string;
   /** The extra part line (its direction words included). */
@@ -166,6 +174,7 @@ export const MODEL_CARD_LABELS: Readonly<CardLabels> = {
   foundationRate: 'Your rate under the new formula, an assumption',
   changeFromToday: 'Change from today’s rate',
   payment: 'The State would pay your district at least',
+  paymentFloorYears: 'The State would pay your district',
   statewidePart: 'The statewide part of your rate, an assumption',
   extraPart: 'Your district’s extra part of the rate, an assumption',
   studentsNeeds: 'We need your student counts. Fill in the boxes on the Students step.',
@@ -177,6 +186,45 @@ export const MODEL_CARD_LABELS: Readonly<CardLabels> = {
   budgetNote: 'We assume your budget is in those dollars too.',
   rateUnitNote: RATE_UNIT_NOTE,
 };
+
+/**
+ * The years whose payment the left-out floor could make LOWER. The floor (96.5% of last
+ * year's actual weighted membership, 16 V.S.A. § 4010(e)) could raise the 2030 payment; Act
+ * 170 Sec. 80 measures the move from the 2030 payment, so that lowers each later year of the
+ * move. 2034 has no move left. Owner decision F3(a), docs/foundation-transition-review-worksheet.md §3.
+ */
+export const FLOOR_LOWERS_YEARS: ReadonlySet<FoundationYear> = new Set<FoundationYear>([2031, 2032, 2033]);
+/** Under the payment in `FLOOR_LOWERS_YEARS`, while it shows a number. */
+export const FLOOR_PAYMENT_NOTE = 'This could be lower if the floor for a district whose students fell by a lot applies in 2030.';
+/** Under the spending above the payment (under the limit) in `FLOOR_LOWERS_YEARS`, while it shows a number. */
+export const FLOOR_EXTRA_NOTE = 'This could be higher if the floor for a district whose students fell by a lot applies in 2030.';
+
+/** The payment line's words for a year: "at least" in 2030 and 2034, no direction in `FLOOR_LOWERS_YEARS`. */
+export function paymentWords(year: FoundationYear, words: Pick<CardLabels, 'payment' | 'paymentFloorYears'>): {
+  label: string;
+  direction: Direction | null;
+  note: string | null;
+} {
+  return FLOOR_LOWERS_YEARS.has(year)
+    ? { label: words.paymentFloorYears, direction: null, note: FLOOR_PAYMENT_NOTE }
+    : { label: words.payment, direction: 'at_least', note: null };
+}
+
+/**
+ * The spending-above-the-payment line's words. Over the limit it is the limit, which does not
+ * rest on the payment, so "at least" every year. Under it, "at most" mirrors the payment's
+ * "at least", so in `FLOOR_LOWERS_YEARS` it has no direction either.
+ */
+export function extraSpendingWords(year: FoundationYear, overCap: boolean): {
+  label: string;
+  direction: Direction | null;
+  note: string | null;
+} {
+  if (overCap) return { label: 'Spending above that, capped at the new formula’s limit, at least', direction: 'at_least', note: OVER_CAP_NOTE };
+  return FLOOR_LOWERS_YEARS.has(year)
+    ? { label: 'Spending above that', direction: null, note: FLOOR_EXTRA_NOTE }
+    : { label: 'Spending above that, at most', direction: 'at_most', note: null };
+}
 
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
 /** The card's need line for a node with no number and no blank box under it (exported so a page can tell it apart). */
@@ -227,8 +275,8 @@ function plainNeed(detail: string, studentsNeeds: string): string {
 export const OMISSION_FACTS: ReadonlyArray<{ readonly text: string; readonly direction: Direction }> = [
   { text: 'special education and newcomer counts: the State payment would be higher', direction: 'at_least' },
   {
-    text: 'the floor that protects a district whose students fell by a lot: the payment would be higher for that district',
-    direction: 'at_least',
+    text: 'the floor that protects a district whose students fell by a lot: the 2030 payment could be higher, and the 2031 to 2033 payments lower, because the move to the new formula is measured from the 2030 payment',
+    direction: 'assumption',
   },
   { text: 'small and sparse school grants: the payment would be higher', direction: 'at_least' },
   {
@@ -369,18 +417,20 @@ export function cardModel(
 
   const yieldNeeds = y.extraPartBilled.blockers.some((b) => /yield above 0/i.test(b.detail)) ? YIELD_NEEDS : null;
   const compareNeeds = needsFor(y.billedRate, [...paymentBoxes, 'spending', 'foundation-rate', 'cla']);
+  const pay = paymentWords(year, words);
+  const extra = extraSpendingWords(year, overCap);
 
   const lines: CardLine[] = [
-    line('payment', words.payment, y.payment, 'usd', 'at_least', needsFor(y.payment, paymentBoxes)),
+    line('payment', pay.label, y.payment, 'usd', pay.direction, needsFor(y.payment, paymentBoxes), undefined, pay.note),
     line(
       'extra_spending',
-      overCap ? 'Spending above that, capped at the new formula’s limit, at least' : 'Spending above that, at most',
+      extra.label,
       y.supplemental,
       'usd',
-      overCap ? 'at_least' : 'at_most',
+      extra.direction,
       needsFor(y.supplemental, [...paymentBoxes, 'spending']),
       undefined,
-      overCap ? OVER_CAP_NOTE : null,
+      extra.note,
     ),
     line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, membershipBoxes)),
     line(

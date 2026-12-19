@@ -40,6 +40,8 @@ import {
   OMISSION_FACTS,
   SLIDER_WORDS,
   cardModel,
+  extraSpendingWords,
+  paymentWords,
   type CardLabels,
   type CardLine,
   type CardModel,
@@ -138,14 +140,16 @@ export function planCardModel(year: FoundationYear, words: CardLabels = COMBINER
     needs: null,
     note: null,
   });
+  const pay = paymentWords(year, words);
+  const extra = extraSpendingWords(year, false);
   return {
     year,
     yearWords: SLIDER_WORDS[year],
     blocked: 'none',
     topLine: null,
     lines: [
-      line('payment', words.payment, 'at_least'),
-      line('extra_spending', 'Spending above that, at most', 'at_most'),
+      line('payment', pay.label, pay.direction),
+      line('extra_spending', extra.label, extra.direction),
       line('limit', 'The new formula’s limit on that spending, at least', 'at_least'),
       line('statewide_part', words.statewidePart, 'assumption'),
       line('extra_part', words.extraPart, 'assumption'),

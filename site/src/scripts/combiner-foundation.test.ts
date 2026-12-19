@@ -48,6 +48,7 @@ import {
 import type { CombinerShareState } from './combiner-share.ts';
 import { COMBINER_STEP_SET, COMBINER_STEPS } from './combiner-steps.ts';
 import { planCombiner, type CombinerData } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import { DASH, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
@@ -549,6 +550,11 @@ describe('the combiner’s card options', () => {
     expect(model.foundationLabel).toBe('Rate if combined, under the new formula, an assumption');
     expect(line(model, 'compare').label).toBe('Change from the rate under today’s rules, an assumption');
     expect(line(model, 'payment').label).toBe('The State would pay the combined district at least');
+    // In 2031 to 2033 the floor could make the payment lower, so no "at least" (owner decision F3(a)).
+    for (const year of [2031, 2032, 2033] as const) {
+      const later = line(cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS), 'payment');
+      expect([later.label, later.direction], String(year)).toEqual(['The State would pay the combined district', null]);
+    }
     const texts = [
       model.todayLabel,
       model.foundationLabel,
@@ -624,7 +630,11 @@ const REAL_FILES = ['combiner.json', 'resolved-adm.json', 'deflator.json'].map((
 
 describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('group 17 on the real files: the State-placed box', () => {
   const read = <T,>(file: string): T => JSON.parse(readFileSync(join(GENERATED, file), 'utf8')) as T;
-  const DATA = read<CombinerData>('combiner.json');
+  // AOE's long-term counts already hold State-placed students, so on the real combiner data the box is
+  // not needed (P1, Q39). These tests are about the yearly-count path a year without AOE counts falls
+  // back to, so group 17 comes from the frozen FY2026 inputs (fixtures/combiner-lower-limit-fixture.ts),
+  // where it has no AOE counts. Spending and the deflator are still the real files.
+  const DATA = loadLowerLimitFixture();
   const SPENDING = read<{ spending: Record<string, Record<string, PrefillSpending>> }>('resolved-adm.json').spending;
   const SERIES = trimDeflator(read<DeflatorRecord>('deflator.json'), 2025);
   const PARAMETERS = mergeParameterSets(FY2026, SIGNED_FOUNDATION);

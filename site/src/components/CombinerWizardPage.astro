@@ -123,8 +123,11 @@ const WHY_BLANK = [
         </p>
 
         <!-- The switch is not in the form: like the show-blocked box, it has its own listener and never reruns the result by typing. -->
-        <label class="combiner-switch"><input type="checkbox" id="combiner-lower-limits" aria-describedby="combiner-lower-help" /> {COPY.switchLabel}</label>
-        <p id="combiner-lower-help" class="field-help">{COPY.switchHelp}</p>
+        <!-- Hidden by the island when no district needs it (lowerLimitAvailable): it comes back by itself for a year without AOE's long-term counts. -->
+        <div id="combiner-lower-switch">
+          <label class="combiner-switch"><input type="checkbox" id="combiner-lower-limits" aria-describedby="combiner-lower-help" /> {COPY.switchLabel}</label>
+          <p id="combiner-lower-help" class="field-help">{COPY.switchHelp}</p>
+        </div>
 
         <!-- One chooser per card. The island shows the one for the card picked. -->
         <div class="combiner-chooser" data-chooser="group" hidden>
@@ -133,9 +136,7 @@ const WHY_BLANK = [
             Act 170 of 2026 put districts into groups that study joining into larger ones. These are
             the {groupCount} groups on the state's final list, as updated on November 12, 2026. Picking a group fills in
             its districts. You can then add or take out districts. To read more,
-            see <a href={`${base}/groupings/`}>merger study groups</a>. Some groups have districts that can't
-            be combined yet, because the State withheld some of their student counts. For example,
-            Slate Valley's union district can't be combined yet for that reason.
+            see <a href={`${base}/groupings/`}>merger study groups</a>. If a district in a group can't be combined, the page says why.
           </p>
           <div id="combiner-group-list" class="combiner-rows"></div>
         </div>
@@ -188,7 +189,8 @@ const WHY_BLANK = [
                 <summary>Why are some boxes blank?</summary>
                 {WHY_BLANK.map((p) => <p>{p}</p>)}
               </details>
-              <fieldset class="field-group">
+              <p id="combiner-state-placed-included" class="field-help" hidden>State-placed students are already in these counts, so there is no box for them here.</p>
+              <fieldset class="field-group" id="combiner-state-placed-group">
                 <legend>State-placed students</legend>
                 <div class="controls">
                   <div class="field">
