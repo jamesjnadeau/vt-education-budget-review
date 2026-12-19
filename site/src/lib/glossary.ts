@@ -22,6 +22,7 @@ export const GLOSSARY_TERMS = {
   excessSpending: 'Excess spending threshold',
   foundationFormula: 'Foundation formula',
   grandList: 'Grand list',
+  lowerLimit: 'Lower limit',
   nonHomestead: 'Non-homestead',
   perPupilSpending: 'Per pupil spending',
   reappraisal: 'Reappraisal',

@@ -44,6 +44,8 @@ Here are the words, in ABC order. The laws come last, in date order.
 
 **Joint Fiscal Office (JFO).** The Legislature's own team of number people. They are not on anybody's side. When you want a straight estimate of what a bill costs, their fiscal notes are the place to look.
 
+**Lower limit.** The least a number could be. When the State hides a small count to protect students’ privacy, we add up the counts it did publish. The real count is at least that much, and may be more.
+
 **Non-homestead.** Everything that is not the house you live in. Second homes, rental buildings, businesses, camps, bare land. The state sets one non-homestead rate for the whole state. It used to be called the non-residential rate.
 
 **Per pupil spending.** A district's spending divided by its student count. The number your district prints usually divides by the weighted student count, not by kids in seats. So it will not match the math you do on a napkin.
