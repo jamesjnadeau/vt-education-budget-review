@@ -865,11 +865,12 @@ describe('the real data and the count mode', () => {
     return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
   };
 
-  it('blockedCount is 11 in both modes (no real district needs the lowest counts now)', (ctx) => {
+  it('blockedCount is 0 in both modes (no real district needs the lowest counts now)', (ctx) => {
+    // Was 11 / 11 / 11 (P1): those 11 are not listed now (Q28/Q32), and every listed district can be combined.
     const data = load(ctx);
-    expect(blockedCount(data)).toBe(11);
-    expect(blockedCount(data, 'published')).toBe(11);
-    expect(blockedCount(data, 'lower_limits')).toBe(11);
+    expect(blockedCount(data)).toBe(0);
+    expect(blockedCount(data, 'published')).toBe(0);
+    expect(blockedCount(data, 'lower_limits')).toBe(0);
   });
 
   it('lists the groups in the lower mode’s order with its ready counts; 17 can run', (ctx) => {

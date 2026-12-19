@@ -52,6 +52,7 @@ import {
   shownTownsText,
   step9View,
 } from './combiner-result.ts';
+import { suRows } from './combiner-groups.ts';
 import { decodeCombiner, encodeCombiner, type CombinerShareState } from './combiner-share.ts';
 import { COMBINER_MAPS, COMBINER_STEP_SET, withCardBoxes } from './combiner-steps.ts';
 import { carryTicks, noTownText, pickerTowns, planLines } from './combiner-strips.ts';
@@ -399,6 +400,12 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
   const PARAMETERS = mergeParameterSets(FY2026, SIGNED_FOUNDATION);
   const avg = FY2026.inputs.get('statewide_average_per_pupil')?.value ?? null;
   const group = (n: number) => REAL.groupings.find((g) => g.number === n)!;
+  /**
+   * The build as it was before P2 (Q28, Q32): every record is the same, only nothing is marked not
+   * listed. Fairfield's town is then taxed by two districts (Fairfield and Maple Run), so it is the
+   * reason row the group 17 table tests below need. On the real build Maple Run alone serves it.
+   */
+  const PRE_P2: CombinerData = { ...REAL, not_listed: [] };
 
   function run(districts: readonly string[], statePlaced: string, data: CombinerData = REAL) {
     const state: CombinerShareState = {
@@ -416,7 +423,7 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     combinerBoxValues((id) => ({ 'combiner-fy2025': fy2025, 'combiner-frate': '1', 'combiner-fyield': '12000' })[id] ?? null, 1);
 
   describe('group 17', () => {
-    const typed = run(group(17).members, '10');
+    const typed = run(group(17).members, '10', PRE_P2);
     const sum = combinerFy2025(typed.members, SPENDING);
     const found = foundationForTowns(typed.result, { boxes: boxesFor(fy2025Fill(false, sum, typed.members.length).value ?? ''), series: SERIES });
     const byLabel = (label: string) => typed.towns.find((t) => t.label === label)!.slug;
@@ -676,8 +683,29 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     });
   });
 
+  it('a union’s “Use these” picks (its listed districts) are still that union, with no left-out line', () => {
+    // Essex North lists 2 districts; its 6 unorganized towns and gores are not listed (Q28, Q32).
+    const essex = suRows(REAL, '').find((r) => r.slug === 'su/essex-north')!;
+    expect(essex.districts).toHaveLength(2);
+    const origin = { kind: 'union', slug: 'su/essex-north' } as const;
+    expect(pickOrigin(essex.districts, REAL, origin)).toEqual(origin);
+    expect(pickOrigin(essex.districts, REAL, null)).toEqual(origin);
+    expect(leftOutLine(essex.districts, REAL, origin, true)).toBeNull();
+  });
+
+  it('group 17 on the real build: Fairfield is served by Maple Run alone, so all 15 towns get a rate (Q41)', () => {
+    const real = run(group(17).members, '10');
+    const fairfield = real.towns.find((t) => t.label === 'Fairfield')!.slug;
+    const row = real.result.towns.find((t) => t.town === fairfield)!;
+    expect(row.notComputable ?? '').not.toMatch(/more than one district/);
+    expect(row.pooled?.billedRate.value).toEqual(expect.any(Number));
+    expect(real.result.townTrees).toHaveLength(15);
+    // Before P2 the same group had 14 towns with a tree: Fairfield was a reason row.
+    expect(run(group(17).members, '10', PRE_P2).result.townTrees).toHaveLength(14);
+  });
+
   it('resultTableView on group 17: the ticked towns and the reason rows, with “Showing N of M”', () => {
-    const g17 = run(group(17).members, '10');
+    const g17 = run(group(17).members, '10', PRE_P2);
     const ticks = new Set([g17.towns.find((t) => t.label === 'Sheldon')!.slug]);
     const view = resultTableView(g17.result.towns, g17.towns, ticks);
     expect(view.rows).toEqual(resultRows(g17.result.towns, g17.towns, ticks));

@@ -6,7 +6,7 @@
  * combiner-view.ts; nothing here recomputes them.
  */
 
-import { AOE_COUNT_SOURCE, admScale, blockedReason, isUsable, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
+import { AOE_COUNT_SOURCE, admScale, blockedReason, isListed, isUsable, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
 import type { CombinerData, CountMode, LeftOutDistrict } from './combiner-view.ts';
 import { COPY, checkLine } from './combiner-lower-limit.ts';
 
@@ -84,12 +84,12 @@ function lowerKey(n: number): { lower?: number } {
 /** How many of the slugs run only because the mode is on: usable in the mode, not in the published mode. */
 function lowerCount(slugs: readonly string[], data: CombinerData, mode: CountMode): number {
   if (mode === 'published') return 0;
-  return slugs.filter((s) => isUsable(data.districts[s], mode) && !isUsable(data.districts[s], 'published')).length;
+  return slugs.filter((s) => isUsable(data.districts[s], mode, data) && !isUsable(data.districts[s], 'published', data)).length;
 }
 
-/** How many districts the mode cannot use (the picker's "show blocked" list, and the count above it). */
+/** How many listed districts the mode cannot use (the picker's "show blocked" list, and the count above it). */
 export function blockedCount(data: CombinerData, mode: CountMode = 'published'): number {
-  return Object.values(data.districts).filter((d) => !isUsable(d, mode)).length;
+  return Object.values(data.districts).filter((d) => isListed(d.entity, data) && !isUsable(d, mode, data)).length;
 }
 
 /**
@@ -148,18 +148,25 @@ function matches(query: string, ...texts: string[]): boolean {
   return q === '' || texts.some((t) => t.toLowerCase().includes(q));
 }
 
-/** The supervisory unions whose name contains the query, by name. */
+/**
+ * The supervisory unions whose name contains the query, by name, each with its listed districts
+ * only (a not-listed place is not a district a visitor can pick). A union with none is left out.
+ */
 export function suRows(data: CombinerData, query: string, mode: CountMode = 'published'): SuRow[] {
   return Object.entries(data.sus)
     .filter(([, su]) => matches(query, su.label))
-    .map(([slug, su]) => ({
-      slug,
-      name: su.label,
-      districts: [...su.districts],
-      total: su.districts.length,
-      ready: readyPicks(su.districts, data, mode).length,
-      ...lowerKey(lowerCount(su.districts, data, mode)),
-    }))
+    .map(([slug, su]) => {
+      const districts = su.districts.filter((s) => isListed(s, data));
+      return {
+        slug,
+        name: su.label,
+        districts,
+        total: districts.length,
+        ready: readyPicks(districts, data, mode).length,
+        ...lowerKey(lowerCount(districts, data, mode)),
+      };
+    })
+    .filter((row) => row.total > 0)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -177,10 +184,11 @@ export function districtRows(
 ): DistrictRow[] {
   const mode = opts.mode ?? 'published';
   return Object.entries(data.districts)
+    .filter(([slug]) => isListed(slug, data))
     .map(([slug, d]): DistrictRow & { search: string } => {
       const su = d.su ? data.sus[d.su]?.label : undefined;
       const name = nameOf(slug, data);
-      const ready = isUsable(d, mode);
+      const ready = isUsable(d, mode, data);
       const needsSwitch = d.blockers.length > 0 && d.lower_limit_ok === true;
       return {
         slug,
@@ -232,7 +240,7 @@ function lowerLimitLines(ready: readonly string[], data: CombinerData, mode: Cou
 
 // --- Steps 1 to 3: the island's decisions and words -------------------------
 
-/** How many rows a search list draws before "N more: keep typing", so a 131-row list stays light on a phone. */
+/** How many rows a search list draws before "N more: keep typing", so a 120-row list stays light on a phone. */
 export const LIST_LIMIT = 50;
 
 /** The Check step's fold under the left-out list (the spec's words). */
@@ -418,4 +426,37 @@ export function leftOutHeading(n: number): string {
  */
 export function countsLeftOut(leftOut: readonly LeftOutDistrict[]): boolean {
   return leftOut.some((d) => d.reason.includes('student count'));
+}
+
+/** "1 place" / "11 places". */
+const places = (n: number): string => `${n} ${n === 1 ? 'place' : 'places'}`;
+
+/**
+ * Step 2's line on why some places are not in the list (Q28, Q32): how many, then each reason with
+ * names from `nameOf`. Null when the build marks none.
+ */
+export function notListedLine(data: CombinerData): string | null {
+  const all = data.not_listed ?? [];
+  if (all.length === 0) return null;
+  const one = all.length === 1;
+  const parts = [
+    `Not listed: ${places(all.length)} that ${one ? 'has' : 'have'} no school district budget of ${one ? 'its' : 'their'} own.`,
+  ];
+  const noTown = all.filter((n) => n.why === 'no_town_government').map((n) => nameOf(n.entity, data));
+  if (noTown.length > 0) parts.push(`${listed(noTown)} ${noTown.length === 1 ? 'has' : 'have'} no town government.`);
+  for (const n of all.filter((x) => x.why === 'part_of_another_district')) {
+    const whole = n.part_of ? nameOf(n.part_of, data) : 'another district';
+    parts.push(`${nameOf(n.entity, data)}’s schools are part of ${whole}.`);
+  }
+  for (const n of all.filter((x) => x.why === 'out_of_state')) {
+    // The State writes a New Hampshire town as "ORFORD NH"; the sentence says the state in words.
+    parts.push(`${nameOf(n.entity, data).replace(/ NH$/, '')} is a town in New Hampshire.`);
+  }
+  for (const n of all.filter((x) => x.why === 'interstate')) {
+    const towns = listed((data.districts[n.entity]?.towns ?? []).map((t) => nameOf(t, data)));
+    parts.push(
+      `Dresden is a school district that ${towns} shares with Hanover, New Hampshire; ${towns}’s own budget covers its part.`,
+    );
+  }
+  return parts.join(' ');
 }

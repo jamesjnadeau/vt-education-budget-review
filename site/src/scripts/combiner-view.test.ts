@@ -23,11 +23,16 @@ import {
   combinedDensity,
   combinedDensityText,
   combinedSubgroupEstimate,
+  isListed,
+  isUsable,
   leftOutText,
+  lowerLimitAvailable,
+  NOT_LISTED_REASON,
   readyPicks,
   subgroupEstimateText,
   nameOf,
   toMember,
+  townDistricts,
   schoolLine,
   plainText,
   planCombiner,
@@ -870,5 +875,94 @@ describe('AOE FY2026 long-term counts (Q27, Q33)', () => {
     expect(admScaleText(mixed)).toBe(admScaleText({ students: 345.25, year: 2026, complete: true }));
     // Without AOE counts the scale is as before (no longTerm key).
     expect(admScale(['town/alpha'], data)).toEqual({ students: 200, year: 2026, complete: true });
+  });
+});
+
+describe('not-listed districts (Q28, Q32)', () => {
+  // Gore is ready by its own data but not listed: only the not-listed mark keeps it out.
+  const gore = district('town/gore', 'GORE', ['town/gore', 'town/beta']);
+  const data: CombinerData = {
+    ...DATA,
+    districts: { ...DATA.districts, 'town/gore': gore },
+    towns: {
+      ...DATA.towns,
+      'town/beta': { ...DATA.towns['town/beta']!, districts: ['town/gore', 'ud/beta-1'] },
+      'town/gore': { label: 'Gore', cla: 1, cla_source: 'test', published_homestead_rate: null, districts: ['town/gore'] },
+    },
+    not_listed: [{ entity: 'town/gore', why: 'no_town_government' }],
+  };
+
+  it('isListed and isUsable say no for a not-listed district; older data lists every district', () => {
+    expect(isListed('town/gore', data)).toBe(false);
+    expect(isListed('town/alpha', data)).toBe(true);
+    const { not_listed: _drop, ...older } = data;
+    expect(isListed('town/gore', older)).toBe(true);
+    expect(isUsable(gore, 'published', data)).toBe(false);
+    expect(isUsable(gore, 'lower_limits', data)).toBe(false);
+    expect(isUsable(gore)).toBe(true);
+    expect(readyPicks(['town/gore', 'town/alpha', 'ud/beta-1'], data)).toEqual(['town/alpha', 'ud/beta-1']);
+    expect(blockedReason(gore, 'published', data)).toBe(NOT_LISTED_REASON);
+    expect(lowerLimitAvailable({ ...data, districts: { ...data.districts, 'town/gore': { ...gore, blockers: ['x'], lower_limit_ok: true } } })).toBe(false);
+  });
+
+  it('townDistricts leaves the not-listed district out of every town', () => {
+    const towns = townDistricts(data);
+    expect(towns['town/beta']).toEqual(['ud/beta-1']);
+    expect(towns['town/gore']).toEqual([]);
+    expect(towns['town/alpha']).toEqual(['town/alpha']);
+  });
+
+  it('a link that picks a not-listed district runs without it and names the reason', () => {
+    const plan = planCombiner(choices({ districts: ['town/gore', 'town/alpha', 'ud/beta-1'] }), data);
+    expect(plan.kind).toBe('ready');
+    if (plan.kind !== 'ready') return;
+    expect(plan.members.map((m) => m.entity)).toEqual(['town/alpha', 'ud/beta-1']);
+    expect(plan.leftOut).toEqual([{ slug: 'town/gore', name: 'Gore', reason: NOT_LISTED_REASON }]);
+    expect(plan.options.town_districts['town/beta']).toEqual(['ud/beta-1']);
+    expect(leftOutText(plan.leftOut)).toBe('Left out: Gore (It is not listed: it has no school district budget of its own).');
+  });
+
+  describe('on the real data', () => {
+    const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
+    const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the not-listed districts';
+    const load = (ctx: { skip: (message: string) => never }): CombinerData => {
+      if (!existsSync(file)) ctx.skip(SKIP);
+      return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    };
+    const paid = { statePlaced: '0', poverty: '0', el: '0', density: '60' };
+
+    it('townDistricts drops not-listed districts, so Fairfield is served by Maple Run alone and Norwich by Norwich', (ctx) => {
+      const real = load(ctx);
+      // The records still say two districts each; only the engine's view drops the not-listed one.
+      expect(real.towns['town/fairfield']?.districts).toEqual(['town/fairfield', 'ud/maple-run-57']);
+      expect(real.towns['town/norwich']?.districts).toEqual(['town/norwich', 'ud/dresden-interstate-union-school']);
+      const towns = townDistricts(real);
+      expect(towns['town/fairfield']).toEqual(['ud/maple-run-57']);
+      expect(towns['town/norwich']).toEqual(['town/norwich']);
+      const shared = Object.values(towns).filter((list) => list.length > 1);
+      expect(shared).toHaveLength(42);
+    });
+
+    it('a link that picks town/fairfield shows it left out with the not-listed reason', (ctx) => {
+      const real = load(ctx);
+      const plan = planCombiner(choices({ districts: ['town/fairfield', 'ud/maple-run-57', 'town/alburgh'], ...paid }), real);
+      expect(plan.kind).toBe('ready');
+      if (plan.kind !== 'ready') return;
+      expect(plan.leftOut).toEqual([{ slug: 'town/fairfield', name: 'Fairfield', reason: NOT_LISTED_REASON }]);
+      // Fairfield's town row is no longer refused as a blend of two districts: Maple Run alone serves it.
+      const row = runCombiner(exampleParameters(), plan.members, plan.options).towns.find((t) => t.town === 'town/fairfield');
+      expect(row).toBeDefined();
+      expect(row!.notComputable ?? '').not.toMatch(/more than one district/);
+      expect(row!.pooled).not.toBeNull();
+    });
+
+    it('Norwich’s town row is worked out when Norwich is picked (its budget covers its Dresden share, Q41)', (ctx) => {
+      const real = load(ctx);
+      const plan = planCombiner(choices({ districts: ['town/norwich', 'town/alburgh'], ...paid }), real);
+      if (plan.kind !== 'ready') throw new Error(`expected a ready plan, got ${plan.kind}`);
+      const row = runCombiner(exampleParameters(), plan.members, plan.options).towns.find((t) => t.town === 'town/norwich');
+      expect(row!.notComputable ?? '').not.toMatch(/more than one district/);
+      expect(row!.pooled).not.toBeNull();
+    });
   });
 });
