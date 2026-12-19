@@ -14,7 +14,8 @@ countersigned (`status: verified`, 2026-11-29; seven FY2025 golden fixtures). FY
 and countersigned (`status: verified`, 2026-11-25). FY2027 is 27/27 verified, `status: draft`
 (six FY2027 golden fixtures since 2026-12-19; only the capital reserve citation is left).
 FY2028 has a draft file: yields and nonhomestead rate carried as the December 1 forecast,
-everything else unsigned (`docs/fy2028-signoff-worksheet.md`).
+all 25 entries countersigned 2026-12-19; the excess spending base is not on file
+(`docs/fy2028-signoff-worksheet.md`).
 The engine models the Act 127 tax-rate transition (2024 Acts No. 84, Sec. 3, as amended by
 Act 183) and reproduces the Tax Department's published FY2026 district rate for 86 of the 97
 districts that match one-to-one. Before the transition was modelled, it reproduced 51. Six

@@ -6,11 +6,14 @@ status: draft
 # FY2028 runs July 1, 2027 to June 30, 2028. Written 2026-12-19, before the
 # General Assembly has set the FY2028 yields or nonhomestead rate.
 #
-# NOTHING IN THIS FILE IS SIGNED. Every statutory entry was transcribed by an
-# automated session from the snapshots named in its verified_by line and
-# carries verified: false, so the engine refuses to compute from it until a
-# person reads it (docs/parameter-verification.md). The review list is
-# docs/fy2028-signoff-worksheet.md.
+# SIGNED 2026-12-19 by James Nadeau, on the boxes he ticked in
+# docs/fy2028-signoff-worksheet.md (all 25 entries). An automated session
+# transcribed them from the snapshots named in each entry's structural note or
+# the worksheet; each now carries verified: true, verified_date "2026-12-19",
+# verified_by: James Nadeau. The one input, the excess spending base
+# (statewide_average_per_pupil), has no value and stays unverified. The file
+# stays status: draft: there are no FY2028 golden fixtures, and four figures
+# are still estimates (below).
 #
 # FOUR FIGURES ARE CARRIED AS ESTIMATES, not values. Each has value: null and
 # a one-point range whose `central` is a Department of Taxes figure published
@@ -52,11 +55,11 @@ status: draft
 # ---------------------------------------------------------------------------
 
 note: >-
-  Draft. Nothing is signed yet. The yields, the nonhomestead rate and the
-  statewide adjustment are the Department of Taxes' December 1, 2026 forecast,
-  carried as estimates until the FY2028 yield act passes. The excess spending
-  threshold follows 2026 Acts No. 169 (115.5 percent of the excess spending
-  base); the base for FY2028 is not on file.
+  Draft. All 25 entries countersigned by James Nadeau (2026-12-19). The yields,
+  the nonhomestead rate and the statewide adjustment are the Department of
+  Taxes' December 1, 2026 figures, carried as estimates until the FY2028 yield
+  act passes. The excess spending threshold follows 2026 Acts No. 169 (115.5
+  percent of the excess spending base); the base for FY2028 is not on file.
 
 # Published determinations the formula consumes, kept separate from the
 # statutory parameters below. The what-if tool offers the value of any entry
@@ -112,9 +115,9 @@ parameters:
         equivalent enrollment of State-placed students, over two school years, the
         latter of which is the current school year, plus (B) full-time equivalent
         enrollment of State-placed students for the most recent of the two years.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/16-vsa-4001.txt (lines 96-101); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   membership.hold_harmless_applies:
     value: false
@@ -129,9 +132,9 @@ parameters:
         "[Subsection (e) not in effect July 1, 2024-June 30, 2029.]" FY2028 runs
         from July 1, 2027 to June 30, 2028, which falls inside that window, so the
         hold harmless floor does not apply.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt (line 102; re-fetched 2026-12-19, unchanged); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Grade level weights --------------------------------------------------
   # 16 V.S.A. § 4010(d)(1). ADDITIVE increments on a base count of 1: a
@@ -148,9 +151,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(A) prekindergarten—negative 0.54;"
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt (line 72); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.grade.kindergarten_through_5:
     value: 0
@@ -167,9 +170,9 @@ parameters:
         grade five is listed as a counting category under § 4010(b)(1)(B) but is
         assigned no additional weight, so it carries zero and forms the baseline
         against which the other grade weights are increments.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt (lines 71-74); a reading, not a quoted sentence; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.grade.6_through_8:
     value: 0.36
@@ -181,9 +184,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(B) grades six through eight—0.36"
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.grade.9_through_12:
     value: 0.39
@@ -195,9 +198,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(C) grades nine through 12—0.39."
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Category weights -----------------------------------------------------
 
@@ -215,9 +218,9 @@ parameters:
         below 185 percent of FPL. Each pupil included in long-term membership whose
         family is at or below 185 percent of FPL shall receive an additional
         weighting amount of 1.03.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.english_learner:
     value: 2.49
@@ -232,9 +235,9 @@ parameters:
         The Secretary shall next apply a weight for EL pupils. Each EL pupil
         included in long-term membership shall receive an additional weighting
         amount of 2.49.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Sparsity (low population density) ------------------------------------
   # Applies to EVERY pupil in a qualifying district, not to a subset.
@@ -249,9 +252,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(A) 0.15, where the number of persons per square mile is fewer than 36 persons;"
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.sparsity.density_36_to_55:
     value: 0.12
@@ -263,9 +266,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(B) 0.12, where the number of persons per square mile is 36 or more but fewer than 55 persons; or"
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.sparsity.density_55_to_100:
     value: 0.07
@@ -277,9 +280,9 @@ parameters:
       session_law: "2021 Acts and Resolves No. 127 (Adj. Sess.), § 4"
       source_url: "https://legislature.vermont.gov/statutes/section/16/133/04010"
       quote: "(C) 0.07, where the number of persons per square mile is 55 or more but fewer than 100."
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Small schools --------------------------------------------------------
   # Gated on district density: the small school weight applies only where the
@@ -299,9 +302,9 @@ parameters:
         the geographic boundaries of a school district as of July 1 of the year of
         determination is 55 or fewer, then, for each pupil listed under subdivision
         (b)(3)(C) of this section (pupils who attend small schools):
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.small_school.enrollment_under_100:
     value: 0.21
@@ -317,9 +320,9 @@ parameters:
         enrollment, the school district shall receive an additional weighting amount
         of 0.21 for each pupil included in the small school's average two-year
         enrollment; or
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   weights.small_school.enrollment_100_to_250:
     value: 0.07
@@ -334,9 +337,9 @@ parameters:
         (B) where the small school has 100 or more but fewer than 250 pupils, the
         school district shall receive an additional weighting amount of 0.07 for
         each pupil included in the small school's average two-year enrollment.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-29/16-vsa-4010.txt; awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Property tax mechanics -----------------------------------------------
 
@@ -354,9 +357,9 @@ parameters:
         education property tax spending adjustment for the municipality per $100.00
         of equalized education property value as most recently determined under
         section 5405 of this title.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5402.txt (lines 17-19); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.nonhomestead_base_rate:
     value: null
@@ -386,9 +389,9 @@ parameters:
         The tax rate for nonhomestead property shall be $1.59 per $100.00 divided
         by the statewide adjustment. (Codified text; annual yield acts override the
         $1.59, and none has yet been enacted for FY2028.)
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5402.txt (lines 15-16); estimate from intake/tax-forecast/fy2028/2026-Education-Tax-Rate-Letter.pdf; awaiting the FY2028 yield act"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.spending_adjustment_floor:
     value: 1
@@ -404,9 +407,9 @@ parameters:
         fraction in which the numerator is the district's per pupil education
         spending plus excess spending for the school year, and the denominator is
         the property dollar equivalent yield for the school year.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (lines 183-188); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.excess_spending_threshold_ratio:
     value: 1.155
@@ -432,9 +435,9 @@ parameters:
         following schedule until reaching the statutory excess spending threshold
         in fiscal year 2032: (1) in fiscal year 2028, 115.5 percent of the excess
         spending base;
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt (Sec. 7); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.excess_spending_capital_reserve_multiplier:
     value: 1.5
@@ -457,9 +460,9 @@ parameters:
         years after deposit into the fund, then 150 percent of that amount shall be
         added to the district's education spending in the then-current year for
         purposes of calculating the excess spending penalty.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-11-28/24-vsa-2804.txt (lines 29-33); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.income_percentage_target:
     value: 0.02
@@ -474,9 +477,9 @@ parameters:
         "Income dollar equivalent yield" means the amount of per pupil education
         spending that would result in a district having an income percentage in
         subdivision 6066(a)(2) of this title of 2.0 percent.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (lines 209-210); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Annually set amounts -------------------------------------------------
   # The DEFINITIONS are statutory; the VALUES are set each year by the yield
@@ -512,9 +515,9 @@ parameters:
         "Property dollar equivalent yield" means the amount of per pupil education
         spending that would result in a district having a homestead tax rate of
         $1.00 per $100.00 of equalized education property value.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (lines 205-207); estimate from intake/tax-forecast/fy2028/2026-Education-Tax-Rate-Letter.pdf; awaiting the FY2028 yield act"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   yield.income_dollar_equivalent:
     value: null
@@ -538,9 +541,9 @@ parameters:
         "Income dollar equivalent yield" means the amount of per pupil education
         spending that would result in a district having an income percentage in
         subdivision 6066(a)(2) of this title of 2.0 percent.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (lines 209-210); estimate from intake/tax-forecast/fy2028/2026-Education-Tax-Rate-Letter.pdf; awaiting the FY2028 yield act"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.statewide_adjustment:
     value: null
@@ -570,9 +573,9 @@ parameters:
         "Statewide adjustment" means the ratio of the aggregate education property
         tax grand list of all municipalities to the aggregate value of the equalized
         education property tax grand list of all municipalities.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-12-16/32-vsa-5401.txt (line 211); estimate from intake/tax-forecast/fy2028/fy28-preliminary-clas.xlsx; awaiting the final FY2028 rate table"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   # --- Act 127 tax rate transition (2024 Acts No. 84, Sec. 3) -----------------
   # Uncodified session law, so the citation is the act. The per-district FY2025
@@ -591,9 +594,9 @@ parameters:
         (3) A district shall receive a decrease to its homestead property tax rate
         in fiscal year 2028 equal to 40 percent of the rate decrease it received
         under subsection (b) of this section.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt (lines 59-63); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
 
   tax.transition.rate_floor:
     value: 1
@@ -610,6 +613,6 @@ parameters:
         tax rate decrease under this section would cause a district to have a
         homestead property tax rate of less than $1.00, the rate shall instead be
         $1.00.
-      verified: false
-      verified_date: null
-      verified_by: "automated retrieval 2026-12-19; snapshot in model/statute/2026-10-22/act-2024-084-secs-3-5.txt (line 117 on); awaiting human countersignature"
+      verified: true
+      verified_date: "2026-12-19"
+      verified_by: James Nadeau
