@@ -1,0 +1,2732 @@
+# FY2019 town education tax rates, common level of appraisal, equalized grand list and
+# spending per equalized pupil.
+#
+# Rates, CLA and grand list: Vermont Department of Taxes annual report, intake/tax-rates-history/fy2019/PVR-Annual_Report-2018_Grand-List-Data.pdf
+# (text layer: intake/tax-rates-history/fy2019/PVR-Annual_Report-2018_Grand-List-Data.txt).
+# Spending per equalized pupil: Agency of Education workbook (the Tax Department does not publish it).
+# Where the two sources disagree about a rate, the Tax Department is used; AOE never fills a Tax Department gap.
+#
+# CLA is a fraction (1.025 = 102.50%). Rates are per $100. equalized_grand_list is as printed (1% of value).
+# Do not hand-edit: re-run npm run tax-history:import so the record matches the hashed artifacts.
+schema_version: "1.0"
+fiscal_year: 2019
+source:
+  tax_department:
+    file: intake/tax-rates-history/fy2019/PVR-Annual_Report-2018_Grand-List-Data.pdf
+    sha256: 386b69aeebd224f714d692e5a21a95f8fe959c07ceedec66a47d381803df9cbe
+    text: intake/tax-rates-history/fy2019/PVR-Annual_Report-2018_Grand-List-Data.txt
+    transcription: null
+    pages:
+      rates: 81-93
+      grand_list: 40-52
+      effective: ""
+      base_rates: 80
+  aoe_spending:
+    file: intake/tax-rates-history/fy2019/FY19_Cohort_School_Spending_by_School_Type_v2_Web.xlsx
+    sha256: ba11574c5bfabf06bc252fb47d141149e4edb3db02e0367f9879beb3b5026604
+    sheet: SpendData FY19rpt
+    note: 'The workbook is the FY19 report ("FY19 Cohort School Spending by School Type v2 Web") but
+      every column heading in it still says "FY 2018". Its values differ from the FY2018 workbook
+      for 110 of 117 town districts, so it is taken as FY2019 data under a stale heading. Plymouth
+      has no row: its pupils are in Windsor Central MUSD 76A/76B.'
+statewide_base:
+  homestead_rate: 1
+  nonresidential_rate: 1.58
+  property_yield: 10220
+  source_page: 80
+  sentence: The homestead base rate remained the same at 1.00.
+  note: From tax year 2016 the homestead rate is driven by the homestead property yield; the base rate
+    stays 1.00. A town's equalized rate relative to this base is therefore spending per pupil
+    relative to the yield, not the pre-2016 spending adjustment.
+towns:
+  - entity: town/addison
+    homestead_rate: 1.5457
+    nonresidential_rate: 1.4818
+    cla: 1.0127
+    equalized_grand_list: 2037140
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/albany
+    homestead_rate: 1.3438
+    nonresidential_rate: 1.4062
+    cla: 1.1039
+    equalized_grand_list: 898030
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15833.59
+    statewide_base_rate: 1
+  - entity: town/alburgh
+    homestead_rate: 1.6119
+    nonresidential_rate: 1.512
+    cla: 1.0653
+    equalized_grand_list: 2643760
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17214.01
+    statewide_base_rate: 1
+  - entity: town/andover
+    homestead_rate: 1.3491
+    nonresidential_rate: 1.4699
+    cla: 1.0087
+    equalized_grand_list: 1471320
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/arlington
+    homestead_rate: 1.5686
+    nonresidential_rate: 1.4437
+    cla: 1.1123
+    equalized_grand_list: 2831530
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17544.12
+    statewide_base_rate: 1
+  - entity: town/athens
+    homestead_rate: 1.4806
+    nonresidential_rate: 1.4464
+    cla: 1.0933
+    equalized_grand_list: 333460
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16364.09
+    statewide_base_rate: 1
+  - entity: town/bakersfield
+    homestead_rate: 1.3239
+    nonresidential_rate: 1.5778
+    cla: 0.987
+    equalized_grand_list: 1184090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13549.21
+    statewide_base_rate: 1
+  - entity: town/baltimore
+    homestead_rate: 1.4585
+    nonresidential_rate: 1.5648
+    cla: 0.9717
+    equalized_grand_list: 205530
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/barnard
+    homestead_rate: 1.487
+    nonresidential_rate: 1.3891
+    cla: 1.0333
+    equalized_grand_list: 2787370
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15538.26
+    statewide_base_rate: 1
+  - entity: town/barnet
+    homestead_rate: 1.3848
+    nonresidential_rate: 1.4296
+    cla: 1.0644
+    equalized_grand_list: 2325990
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/barre-city
+    homestead_rate: 1.2698
+    nonresidential_rate: 1.5658
+    cla: 0.9795
+    equalized_grand_list: 5062780
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 12918.63
+    statewide_base_rate: 1
+  - entity: town/barre-town
+    homestead_rate: 1.4396
+    nonresidential_rate: 1.8041
+    cla: 0.8532
+    equalized_grand_list: 7336470
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12590.89
+    statewide_base_rate: 1
+  - entity: town/barton-id
+    homestead_rate: 1.3755
+    nonresidential_rate: 1.625
+    cla: 0.9605
+    equalized_grand_list: 1624480
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12992.65
+    statewide_base_rate: 1
+  - entity: town/belvidere
+    homestead_rate: 1.5729
+    nonresidential_rate: 1.6517
+    cla: 0.9319
+    equalized_grand_list: 319710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/bennington-id
+    homestead_rate: 1.4601
+    nonresidential_rate: 1.6698
+    cla: 0.9448
+    equalized_grand_list: 10072520
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14120.01
+    statewide_base_rate: 1
+  - entity: town/benson
+    homestead_rate: 1.2767
+    nonresidential_rate: 1.4647
+    cla: 1.0892
+    equalized_grand_list: 949320
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/berkshire
+    homestead_rate: 1.2657
+    nonresidential_rate: 1.5651
+    cla: 1.0291
+    equalized_grand_list: 1236170
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13058.37
+    statewide_base_rate: 1
+  - entity: town/berlin
+    homestead_rate: 1.6683
+    nonresidential_rate: 1.5422
+    cla: 1.0214
+    equalized_grand_list: 4496020
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16892.47
+    statewide_base_rate: 1
+  - entity: town/bethel
+    homestead_rate: 1.5086
+    nonresidential_rate: 1.4664
+    cla: 1.0502
+    equalized_grand_list: 1870230
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/bloomfield
+    homestead_rate: 1.4157
+    nonresidential_rate: 1.4501
+    cla: 1.0611
+    equalized_grand_list: 282560
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/bolton
+    homestead_rate: 1.498
+    nonresidential_rate: 1.5862
+    cla: 0.9607
+    equalized_grand_list: 1322320
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/bradford-id
+    homestead_rate: 1.4271
+    nonresidential_rate: 1.5008
+    cla: 1.0022
+    equalized_grand_list: 2169060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14601.07
+    statewide_base_rate: 1
+  - entity: town/braintree
+    homestead_rate: 1.4419
+    nonresidential_rate: 1.5518
+    cla: 1.0145
+    equalized_grand_list: 997220
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/brandon
+    homestead_rate: 1.3277
+    nonresidential_rate: 1.5189
+    cla: 1.0273
+    equalized_grand_list: 3212200
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/brattleboro
+    homestead_rate: 1.5825
+    nonresidential_rate: 1.5144
+    cla: 1.0372
+    equalized_grand_list: 10691050
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16360.02
+    statewide_base_rate: 1
+  - entity: town/bridgewater
+    homestead_rate: 1.7771
+    nonresidential_rate: 1.7002
+    cla: 0.9141
+    equalized_grand_list: 1934670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/bridport
+    homestead_rate: 1.6015
+    nonresidential_rate: 1.6073
+    cla: 0.991
+    equalized_grand_list: 1445840
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/brighton
+    homestead_rate: 1.3832
+    nonresidential_rate: 1.4677
+    cla: 1.0725
+    equalized_grand_list: 1294720
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15419.06
+    statewide_base_rate: 1
+  - entity: town/bristol
+    homestead_rate: 1.527
+    nonresidential_rate: 1.565
+    cla: 1.0073
+    equalized_grand_list: 3274670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/brookfield
+    homestead_rate: 1.329
+    nonresidential_rate: 1.4303
+    cla: 1.0725
+    equalized_grand_list: 1512240
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/brookline
+    homestead_rate: 1.7995
+    nonresidential_rate: 1.66
+    cla: 1.0033
+    equalized_grand_list: 706300
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15133.99
+    statewide_base_rate: 1
+  - entity: town/brownington
+    homestead_rate: 1.2512
+    nonresidential_rate: 1.5255
+    cla: 1.072
+    equalized_grand_list: 766600
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12589.26
+    statewide_base_rate: 1
+  - entity: town/brunswick
+    homestead_rate: 1.211
+    nonresidential_rate: 1.6517
+    cla: 0.9543
+    equalized_grand_list: 126120
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/buels-gore
+    homestead_rate: 1.0641
+    nonresidential_rate: 1.6812
+    cla: 0.8116
+    equalized_grand_list: 37250
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 20357.75
+    statewide_base_rate: 1
+  - entity: town/burke
+    homestead_rate: 1.5094
+    nonresidential_rate: 1.5687
+    cla: 1.0045
+    equalized_grand_list: 2624590
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/burlington
+    homestead_rate: 1.8498
+    nonresidential_rate: 1.9765
+    cla: 0.7765
+    equalized_grand_list: 47853690
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 15111.81
+    statewide_base_rate: 1
+  - entity: town/cabot
+    homestead_rate: 1.7543
+    nonresidential_rate: 1.591
+    cla: 0.9984
+    equalized_grand_list: 1599620
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17805.24
+    statewide_base_rate: 1
+  - entity: town/calais
+    homestead_rate: 1.6934
+    nonresidential_rate: 1.6039
+    cla: 0.9653
+    equalized_grand_list: 2091380
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15911.63
+    statewide_base_rate: 1
+  - entity: town/cambridge
+    homestead_rate: 1.4704
+    nonresidential_rate: 1.5698
+    cla: 0.9933
+    equalized_grand_list: 5399930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14596.31
+    statewide_base_rate: 1
+  - entity: town/canaan
+    homestead_rate: 1.4555
+    nonresidential_rate: 1.3662
+    cla: 1.1651
+    equalized_grand_list: 771470
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17203.19
+    statewide_base_rate: 1
+  - entity: town/castleton
+    homestead_rate: 1.4753
+    nonresidential_rate: 1.5948
+    cla: 0.9727
+    equalized_grand_list: 4920980
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/cavendish
+    homestead_rate: 1.2883
+    nonresidential_rate: 1.4037
+    cla: 1.1367
+    equalized_grand_list: 2476020
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/charleston
+    homestead_rate: 1.4284
+    nonresidential_rate: 1.485
+    cla: 1.0338
+    equalized_grand_list: 977270
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15796.48
+    statewide_base_rate: 1
+  - entity: town/charlotte
+    homestead_rate: 1.4866
+    nonresidential_rate: 1.6077
+    cla: 0.9766
+    equalized_grand_list: 9463700
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/chelsea
+    homestead_rate: 1.613
+    nonresidential_rate: 1.625
+    cla: 0.9827
+    equalized_grand_list: 1187910
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/chester
+    homestead_rate: 1.2141
+    nonresidential_rate: 1.3228
+    cla: 1.1773
+    equalized_grand_list: 3556090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/chittenden
+    homestead_rate: 1.418
+    nonresidential_rate: 1.5811
+    cla: 1.0069
+    equalized_grand_list: 1704320
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/clarendon
+    homestead_rate: 1.379
+    nonresidential_rate: 1.4297
+    cla: 1.0961
+    equalized_grand_list: 2454250
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/colchester
+    homestead_rate: 1.5303
+    nonresidential_rate: 1.705
+    cla: 0.9126
+    equalized_grand_list: 23528160
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14492.92
+    statewide_base_rate: 1
+  - entity: town/concord
+    homestead_rate: 1.5985
+    nonresidential_rate: 1.5846
+    cla: 0.9629
+    equalized_grand_list: 1216720
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/corinth
+    homestead_rate: 1.3024
+    nonresidential_rate: 1.4394
+    cla: 1.0857
+    equalized_grand_list: 1366790
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/cornwall
+    homestead_rate: 1.5651
+    nonresidential_rate: 1.5707
+    cla: 0.9576
+    equalized_grand_list: 2224270
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/coventry
+    homestead_rate: 1.417
+    nonresidential_rate: 1.5681
+    cla: 1.0253
+    equalized_grand_list: 1110460
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14592.34
+    statewide_base_rate: 1
+  - entity: town/craftsbury
+    homestead_rate: 1.5555
+    nonresidential_rate: 1.4522
+    cla: 1.0362
+    equalized_grand_list: 1310310
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17296.48
+    statewide_base_rate: 1
+  - entity: town/danby
+    homestead_rate: 1.2411
+    nonresidential_rate: 1.2619
+    cla: 1.2128
+    equalized_grand_list: 1467530
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/danville
+    homestead_rate: 1.4912
+    nonresidential_rate: 1.5318
+    cla: 1.0291
+    equalized_grand_list: 2881080
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15720.8
+    statewide_base_rate: 1
+  - entity: town/derby
+    homestead_rate: 1.3643
+    nonresidential_rate: 1.6132
+    cla: 0.9972
+    equalized_grand_list: 5279630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12502.2
+    statewide_base_rate: 1
+  - entity: town/dorset
+    homestead_rate: 1.4873
+    nonresidential_rate: 1.463
+    cla: 1.0818
+    equalized_grand_list: 6455810
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/dover
+    homestead_rate: 1.4598
+    nonresidential_rate: 1.5216
+    cla: 1.0298
+    equalized_grand_list: 9479250
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15492.39
+    statewide_base_rate: 1
+  - entity: town/dummerston
+    homestead_rate: 1.6639
+    nonresidential_rate: 1.5186
+    cla: 1.0368
+    equalized_grand_list: 2556060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17801.62
+    statewide_base_rate: 1
+  - entity: town/duxbury
+    homestead_rate: 1.6286
+    nonresidential_rate: 1.6114
+    cla: 0.9672
+    equalized_grand_list: 1706400
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/east-haven
+    homestead_rate: 1.6351
+    nonresidential_rate: 1.4816
+    cla: 1.0285
+    equalized_grand_list: 251310
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/east-montpelier
+    homestead_rate: 1.9218
+    nonresidential_rate: 1.6488
+    cla: 0.9532
+    equalized_grand_list: 3179900
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 19644.66
+    statewide_base_rate: 1
+  - entity: town/eden
+    homestead_rate: 1.5831
+    nonresidential_rate: 1.6625
+    cla: 0.9629
+    equalized_grand_list: 1294780
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/elmore
+    homestead_rate: 1.4318
+    nonresidential_rate: 1.5989
+    cla: 0.9596
+    equalized_grand_list: 1672280
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/enosburgh
+    homestead_rate: 1.2859
+    nonresidential_rate: 1.4812
+    cla: 1.0516
+    equalized_grand_list: 1988440
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14018.89
+    statewide_base_rate: 1
+  - entity: town/essex-town
+    homestead_rate: 1.536
+    nonresidential_rate: 1.6539
+    cla: 0.9415
+    equalized_grand_list: 27908190
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/fair-haven
+    homestead_rate: 1.2377
+    nonresidential_rate: 1.42
+    cla: 1.0802
+    equalized_grand_list: 1695020
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/fairfax
+    homestead_rate: 1.3977
+    nonresidential_rate: 1.6807
+    cla: 0.9213
+    equalized_grand_list: 4804060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13428.68
+    statewide_base_rate: 1
+  - entity: town/fairfield
+    homestead_rate: 1.5577
+    nonresidential_rate: 1.72
+    cla: 0.9128
+    equalized_grand_list: 1932020
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/fairlee
+    homestead_rate: 1.6891
+    nonresidential_rate: 1.4854
+    cla: 0.9896
+    equalized_grand_list: 2112920
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/fayston
+    homestead_rate: 1.5882
+    nonresidential_rate: 1.5715
+    cla: 0.9976
+    equalized_grand_list: 3708720
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/ferrisburgh
+    homestead_rate: 1.6007
+    nonresidential_rate: 1.5344
+    cla: 1.0226
+    equalized_grand_list: 5171870
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/fletcher
+    homestead_rate: 1.6171
+    nonresidential_rate: 1.7204
+    cla: 0.8867
+    equalized_grand_list: 1379690
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15177.45
+    statewide_base_rate: 1
+  - entity: town/franklin
+    homestead_rate: 1.3123
+    nonresidential_rate: 1.5425
+    cla: 1.0112
+    equalized_grand_list: 1557710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13463.94
+    statewide_base_rate: 1
+  - entity: town/georgia
+    homestead_rate: 1.3984
+    nonresidential_rate: 1.6086
+    cla: 0.9555
+    equalized_grand_list: 6162010
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14037.42
+    statewide_base_rate: 1
+  - entity: town/glastenbury
+    homestead_rate: 1.068
+    nonresidential_rate: 1.6875
+    cla: 0.9607
+    equalized_grand_list: 35060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/glover
+    homestead_rate: 1.4162
+    nonresidential_rate: 1.5511
+    cla: 0.9917
+    equalized_grand_list: 1410370
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14774.07
+    statewide_base_rate: 1
+  - entity: town/goshen
+    homestead_rate: 1.5009
+    nonresidential_rate: 1.717
+    cla: 0.8973
+    equalized_grand_list: 296510
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/grafton
+    homestead_rate: 1.3852
+    nonresidential_rate: 1.3623
+    cla: 1.1171
+    equalized_grand_list: 1440290
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16021.9
+    statewide_base_rate: 1
+  - entity: town/granby
+    homestead_rate: 1.0265
+    nonresidential_rate: 1.5446
+    cla: 1.008
+    equalized_grand_list: 183560
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/grand-isle
+    homestead_rate: 1.5387
+    nonresidential_rate: 1.4978
+    cla: 1.0566
+    equalized_grand_list: 4076890
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16588.74
+    statewide_base_rate: 1
+  - entity: town/granville
+    homestead_rate: 1.7224
+    nonresidential_rate: 1.5924
+    cla: 0.9948
+    equalized_grand_list: 406550
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/greensboro
+    homestead_rate: 1.6409
+    nonresidential_rate: 1.561
+    cla: 1.0237
+    equalized_grand_list: 2420530
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 10248.88
+    statewide_base_rate: 1
+  - entity: town/groton
+    homestead_rate: 1.4949
+    nonresidential_rate: 1.5058
+    cla: 1.0203
+    equalized_grand_list: 1186030
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/guildhall
+    homestead_rate: 0.8698
+    nonresidential_rate: 1.3088
+    cla: 1.0966
+    equalized_grand_list: 327590
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/guilford
+    homestead_rate: 1.7014
+    nonresidential_rate: 1.5673
+    cla: 1.0083
+    equalized_grand_list: 2366040
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17581.36
+    statewide_base_rate: 1
+  - entity: town/halifax
+    homestead_rate: 1.229
+    nonresidential_rate: 1.4444
+    cla: 1.0514
+    equalized_grand_list: 1237130
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/hancock
+    homestead_rate: 1.6325
+    nonresidential_rate: 1.5905
+    cla: 1.0117
+    equalized_grand_list: 334800
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/hardwick
+    homestead_rate: 1.7008
+    nonresidential_rate: 1.5805
+    cla: 0.9901
+    equalized_grand_list: 1877040
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16936.91
+    statewide_base_rate: 1
+  - entity: town/hartford
+    homestead_rate: 1.6369
+    nonresidential_rate: 1.6365
+    cla: 0.9578
+    equalized_grand_list: 14105930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 16151.89
+    statewide_base_rate: 1
+  - entity: town/hartland
+    homestead_rate: 1.554
+    nonresidential_rate: 1.5088
+    cla: 1.0162
+    equalized_grand_list: 4245010
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16631.75
+    statewide_base_rate: 1
+  - entity: town/highgate
+    homestead_rate: 1.2523
+    nonresidential_rate: 1.459
+    cla: 1.0627
+    equalized_grand_list: 3771350
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13756.9
+    statewide_base_rate: 1
+  - entity: town/hinesburg
+    homestead_rate: 1.4487
+    nonresidential_rate: 1.5667
+    cla: 0.998
+    equalized_grand_list: 6184550
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/holland
+    homestead_rate: 1.6631
+    nonresidential_rate: 1.7193
+    cla: 0.9064
+    equalized_grand_list: 623930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16600.35
+    statewide_base_rate: 1
+  - entity: town/hubbardton
+    homestead_rate: 1.4752
+    nonresidential_rate: 1.5554
+    cla: 0.9751
+    equalized_grand_list: 1113370
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/huntington
+    homestead_rate: 1.5146
+    nonresidential_rate: 1.5844
+    cla: 0.9736
+    equalized_grand_list: 2210710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16048.54
+    statewide_base_rate: 1
+  - entity: town/hyde-park
+    homestead_rate: 1.4991
+    nonresidential_rate: 1.5742
+    cla: 0.9893
+    equalized_grand_list: 2750790
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/ira
+    homestead_rate: 1.3674
+    nonresidential_rate: 1.5173
+    cla: 1.0093
+    equalized_grand_list: 447420
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14552.37
+    statewide_base_rate: 1
+  - entity: town/irasburg
+    homestead_rate: 1.3995
+    nonresidential_rate: 1.6274
+    cla: 0.9979
+    equalized_grand_list: 1064700
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13466.59
+    statewide_base_rate: 1
+  - entity: town/isle-lamotte
+    homestead_rate: 1.3834
+    nonresidential_rate: 1.4431
+    cla: 1.0194
+    equalized_grand_list: 1229330
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15479.68
+    statewide_base_rate: 1
+  - entity: town/jamaica
+    homestead_rate: 1.7991
+    nonresidential_rate: 1.5637
+    cla: 1.0149
+    equalized_grand_list: 2497660
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17409.17
+    statewide_base_rate: 1
+  - entity: town/jay
+    homestead_rate: 1.5382
+    nonresidential_rate: 1.5767
+    cla: 1.0197
+    equalized_grand_list: 3143410
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16520.52
+    statewide_base_rate: 1
+  - entity: town/jericho
+    homestead_rate: 1.4524
+    nonresidential_rate: 1.5379
+    cla: 1.0053
+    equalized_grand_list: 6591710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/johnson
+    homestead_rate: 1.5102
+    nonresidential_rate: 1.5859
+    cla: 0.9766
+    equalized_grand_list: 2221330
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/killington
+    homestead_rate: 1.6067
+    nonresidential_rate: 1.5285
+    cla: 0.9943
+    equalized_grand_list: 7330630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/kirby
+    homestead_rate: 1.5245
+    nonresidential_rate: 1.4699
+    cla: 1.1062
+    equalized_grand_list: 537870
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/landgrove
+    homestead_rate: 1.4873
+    nonresidential_rate: 1.5905
+    cla: 0.9873
+    equalized_grand_list: 1062540
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/leicester
+    homestead_rate: 1.2594
+    nonresidential_rate: 1.4408
+    cla: 1.0641
+    equalized_grand_list: 1659440
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/lemington
+    homestead_rate: 1.4226
+    nonresidential_rate: 1.5463
+    cla: 1.0098
+    equalized_grand_list: 168220
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/lincoln
+    homestead_rate: 1.4836
+    nonresidential_rate: 1.4649
+    cla: 1.086
+    equalized_grand_list: 1620940
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/londonderry
+    homestead_rate: 1.4434
+    nonresidential_rate: 1.5436
+    cla: 1.0106
+    equalized_grand_list: 4008670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/lowell
+    homestead_rate: 1.3817
+    nonresidential_rate: 1.6253
+    cla: 0.9792
+    equalized_grand_list: 823920
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13233.97
+    statewide_base_rate: 1
+  - entity: town/ludlow
+    homestead_rate: 1.6741
+    nonresidential_rate: 1.6353
+    cla: 0.97
+    equalized_grand_list: 13918850
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/lunenburg
+    homestead_rate: 1.4287
+    nonresidential_rate: 1.5472
+    cla: 1.044
+    equalized_grand_list: 1031670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/lyndon
+    homestead_rate: 1.5028
+    nonresidential_rate: 1.6132
+    cla: 1.0024
+    equalized_grand_list: 3674460
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/maidstone
+    homestead_rate: 0.9383
+    nonresidential_rate: 1.4118
+    cla: 1.0444
+    equalized_grand_list: 629050
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/manchester
+    homestead_rate: 1.5253
+    nonresidential_rate: 1.5261
+    cla: 1.0436
+    equalized_grand_list: 11289890
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/marlboro
+    homestead_rate: 1.736
+    nonresidential_rate: 1.6139
+    cla: 1.0062
+    equalized_grand_list: 1498530
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17368.99
+    statewide_base_rate: 1
+  - entity: town/marshfield
+    homestead_rate: 1.8641
+    nonresidential_rate: 1.7296
+    cla: 0.8897
+    equalized_grand_list: 1358050
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/mendon
+    homestead_rate: 1.3348
+    nonresidential_rate: 1.4883
+    cla: 1.0253
+    equalized_grand_list: 1723350
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/middlebury
+    homestead_rate: 1.8578
+    nonresidential_rate: 1.8645
+    cla: 0.8154
+    equalized_grand_list: 9231570
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/middlesex
+    homestead_rate: 1.8097
+    nonresidential_rate: 1.5606
+    cla: 0.973
+    equalized_grand_list: 2301620
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 19287.29
+    statewide_base_rate: 1
+  - entity: town/middletown-springs
+    homestead_rate: 1.3592
+    nonresidential_rate: 1.4593
+    cla: 1.0098
+    equalized_grand_list: 878880
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/milton
+    homestead_rate: 1.4332
+    nonresidential_rate: 1.6109
+    cla: 0.9588
+    equalized_grand_list: 12114140
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 14366.48
+    statewide_base_rate: 1
+  - entity: town/monkton
+    homestead_rate: 1.5402
+    nonresidential_rate: 1.5726
+    cla: 0.9799
+    equalized_grand_list: 2555860
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/montgomery
+    homestead_rate: 1.1442
+    nonresidential_rate: 1.5319
+    cla: 1.0359
+    equalized_grand_list: 1554150
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12060.4
+    statewide_base_rate: 1
+  - entity: town/montpelier
+    homestead_rate: 1.6012
+    nonresidential_rate: 1.7116
+    cla: 0.8967
+    equalized_grand_list: 9256710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/moretown
+    homestead_rate: 1.6433
+    nonresidential_rate: 1.626
+    cla: 0.9569
+    equalized_grand_list: 2320750
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/morgan
+    homestead_rate: 1.2953
+    nonresidential_rate: 1.5454
+    cla: 1.0454
+    equalized_grand_list: 1660780
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12003.63
+    statewide_base_rate: 1
+  - entity: town/morristown
+    homestead_rate: 1.3797
+    nonresidential_rate: 1.5407
+    cla: 1.0048
+    equalized_grand_list: 6222390
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/mt-holly
+    homestead_rate: 1.4697
+    nonresidential_rate: 1.4358
+    cla: 1.0605
+    equalized_grand_list: 2565270
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/mt-tabor
+    homestead_rate: 1.3217
+    nonresidential_rate: 1.492
+    cla: 1.0577
+    equalized_grand_list: 216970
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/new-haven
+    homestead_rate: 1.5943
+    nonresidential_rate: 1.6339
+    cla: 0.955
+    equalized_grand_list: 2998090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/newark
+    homestead_rate: 1.4311
+    nonresidential_rate: 1.4631
+    cla: 1.074
+    equalized_grand_list: 885170
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/newbury
+    homestead_rate: 1.4031
+    nonresidential_rate: 1.5926
+    cla: 1.0141
+    equalized_grand_list: 1936550
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12507.13
+    statewide_base_rate: 1
+  - entity: town/newfane
+    homestead_rate: 1.754
+    nonresidential_rate: 1.6169
+    cla: 0.9809
+    equalized_grand_list: 2517390
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15133.98
+    statewide_base_rate: 1
+  - entity: town/newport-city
+    homestead_rate: 1.4242
+    nonresidential_rate: 1.6065
+    cla: 0.9729
+    equalized_grand_list: 3296790
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13648.82
+    statewide_base_rate: 1
+  - entity: town/newport-town
+    homestead_rate: 1.4227
+    nonresidential_rate: 1.4612
+    cla: 1.0777
+    equalized_grand_list: 1796110
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16276.93
+    statewide_base_rate: 1
+  - entity: town/north-bennington
+    homestead_rate: 1.5783
+    nonresidential_rate: 1.6665
+    cla: 0.9464
+    equalized_grand_list: 748350
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16164.27
+    statewide_base_rate: 1
+  - entity: town/north-hero
+    homestead_rate: 1.5614
+    nonresidential_rate: 1.6039
+    cla: 0.9764
+    equalized_grand_list: 3040330
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15719.72
+    statewide_base_rate: 1
+  - entity: town/northfield
+    homestead_rate: 1.4617
+    nonresidential_rate: 1.595
+    cla: 0.9618
+    equalized_grand_list: 3369910
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/norton
+    homestead_rate: 1.8777
+    nonresidential_rate: 1.6757
+    cla: 0.9418
+    equalized_grand_list: 327980
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/norwich
+    homestead_rate: 1.8487
+    nonresidential_rate: 1.6075
+    cla: 0.9809
+    equalized_grand_list: 7636930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 18571.11
+    statewide_base_rate: 1
+  - entity: town/orange
+    homestead_rate: 1.3092
+    nonresidential_rate: 1.5505
+    cla: 1.0135
+    equalized_grand_list: 997600
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/orleans-id
+    homestead_rate: 1.3237
+    nonresidential_rate: 1.6164
+    cla: 0.9615
+    equalized_grand_list: 530330
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12537.24
+    statewide_base_rate: 1
+  - entity: town/orwell
+    homestead_rate: 1.535
+    nonresidential_rate: 1.5762
+    cla: 1.0146
+    equalized_grand_list: 1463280
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15239.25
+    statewide_base_rate: 1
+  - entity: town/panton
+    homestead_rate: 1.6502
+    nonresidential_rate: 1.5819
+    cla: 0.968
+    equalized_grand_list: 1070270
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/pawlet
+    homestead_rate: 1.3731
+    nonresidential_rate: 1.617
+    cla: 1.0224
+    equalized_grand_list: 1678290
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/peacham
+    homestead_rate: 1.4992
+    nonresidential_rate: 1.3568
+    cla: 1.1182
+    equalized_grand_list: 1272930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17841.75
+    statewide_base_rate: 1
+  - entity: town/peru
+    homestead_rate: 1.4718
+    nonresidential_rate: 1.5739
+    cla: 1.007
+    equalized_grand_list: 2134660
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/pittsfield
+    homestead_rate: 1.2655
+    nonresidential_rate: 1.4029
+    cla: 1.1058
+    equalized_grand_list: 918370
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14565.56
+    statewide_base_rate: 1
+  - entity: town/pittsford
+    homestead_rate: 1.3955
+    nonresidential_rate: 1.5728
+    cla: 0.97
+    equalized_grand_list: 3317820
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/plainfield
+    homestead_rate: 1.7727
+    nonresidential_rate: 1.6448
+    cla: 0.9388
+    equalized_grand_list: 1232080
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/plymouth
+    homestead_rate: 1.6744
+    nonresidential_rate: 1.5661
+    cla: 1.0122
+    equalized_grand_list: 2399390
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/pomfret
+    homestead_rate: 1.6738
+    nonresidential_rate: 1.5937
+    cla: 0.9736
+    equalized_grand_list: 2584480
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/poultney
+    homestead_rate: 1.4161
+    nonresidential_rate: 1.5374
+    cla: 1.0211
+    equalized_grand_list: 3197060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/pownal
+    homestead_rate: 1.3522
+    nonresidential_rate: 1.492
+    cla: 1.0409
+    equalized_grand_list: 2579910
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15100.95
+    statewide_base_rate: 1
+  - entity: town/proctor
+    homestead_rate: 1.536
+    nonresidential_rate: 1.5676
+    cla: 1.0016
+    equalized_grand_list: 1134990
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/putney
+    homestead_rate: 1.6665
+    nonresidential_rate: 1.534
+    cla: 0.997
+    equalized_grand_list: 2420850
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17582.77
+    statewide_base_rate: 1
+  - entity: town/randolph
+    homestead_rate: 1.4179
+    nonresidential_rate: 1.526
+    cla: 1.0283
+    equalized_grand_list: 4339320
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/reading
+    homestead_rate: 1.647
+    nonresidential_rate: 1.5668
+    cla: 1.0291
+    equalized_grand_list: 1236900
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/readsboro
+    homestead_rate: 1.2214
+    nonresidential_rate: 1.4355
+    cla: 1.0701
+    equalized_grand_list: 943950
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/richford
+    homestead_rate: 1.1476
+    nonresidential_rate: 1.5257
+    cla: 1.1008
+    equalized_grand_list: 1478830
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12146.6
+    statewide_base_rate: 1
+  - entity: town/richmond
+    homestead_rate: 1.5623
+    nonresidential_rate: 1.6543
+    cla: 0.9315
+    equalized_grand_list: 4972650
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/ripton
+    homestead_rate: 1.7649
+    nonresidential_rate: 1.7713
+    cla: 0.9007
+    equalized_grand_list: 714430
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/rochester
+    homestead_rate: 1.4071
+    nonresidential_rate: 1.3829
+    cla: 1.103
+    equalized_grand_list: 1504160
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/rockingham
+    homestead_rate: 1.6807
+    nonresidential_rate: 1.6039
+    cla: 0.9949
+    equalized_grand_list: 4499060
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16781.3
+    statewide_base_rate: 1
+  - entity: town/roxbury
+    homestead_rate: 1.6911
+    nonresidential_rate: 1.5344
+    cla: 0.9711
+    equalized_grand_list: 773630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/royalton
+    homestead_rate: 1.4989
+    nonresidential_rate: 1.5536
+    cla: 1.0002
+    equalized_grand_list: 2585540
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/rupert
+    homestead_rate: 1.1476
+    nonresidential_rate: 1.3515
+    cla: 1.1181
+    equalized_grand_list: 1337930
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/rutland-city
+    homestead_rate: 1.4639
+    nonresidential_rate: 1.6054
+    cla: 0.9942
+    equalized_grand_list: 9613030
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14725.16
+    statewide_base_rate: 1
+  - entity: town/rutland-town
+    homestead_rate: 1.3953
+    nonresidential_rate: 1.5232
+    cla: 1.0117
+    equalized_grand_list: 6155810
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14791.51
+    statewide_base_rate: 1
+  - entity: town/ryegate
+    homestead_rate: 1.4843
+    nonresidential_rate: 1.4951
+    cla: 1.0117
+    equalized_grand_list: 1298820
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/salisbury
+    homestead_rate: 1.6247
+    nonresidential_rate: 1.6305
+    cla: 0.9696
+    equalized_grand_list: 2008740
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/sandgate
+    homestead_rate: 1.4951
+    nonresidential_rate: 1.5606
+    cla: 1.1388
+    equalized_grand_list: 555420
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15469.05
+    statewide_base_rate: 1
+  - entity: town/searsburg
+    homestead_rate: 1.5622
+    nonresidential_rate: 1.5507
+    cla: 1.0169
+    equalized_grand_list: 408850
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16267.38
+    statewide_base_rate: 1
+  - entity: town/shaftsbury
+    homestead_rate: 1.2746
+    nonresidential_rate: 1.4615
+    cla: 1.075
+    equalized_grand_list: 3226490
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14054.72
+    statewide_base_rate: 1
+  - entity: town/sharon
+    homestead_rate: 1.4607
+    nonresidential_rate: 1.4639
+    cla: 1.0431
+    equalized_grand_list: 1481630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16111.77
+    statewide_base_rate: 1
+  - entity: town/sheffield
+    homestead_rate: 1.5626
+    nonresidential_rate: 1.5613
+    cla: 0.9911
+    equalized_grand_list: 573560
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/shelburne
+    homestead_rate: 1.5246
+    nonresidential_rate: 1.6488
+    cla: 0.9507
+    equalized_grand_list: 16105190
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/sheldon
+    homestead_rate: 1.2965
+    nonresidential_rate: 1.5279
+    cla: 1.0033
+    equalized_grand_list: 2311090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13701.83
+    statewide_base_rate: 1
+  - entity: town/shoreham
+    homestead_rate: 1.5439
+    nonresidential_rate: 1.5495
+    cla: 0.9941
+    equalized_grand_list: 1454950
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/shrewsbury
+    homestead_rate: 1.3916
+    nonresidential_rate: 1.4428
+    cla: 1.0612
+    equalized_grand_list: 1452600
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/somerset
+    homestead_rate: 1.0028
+    nonresidential_rate: 1.5844
+    cla: 0.9172
+    equalized_grand_list: 145260
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/south-burlington
+    homestead_rate: 1.5506
+    nonresidential_rate: 1.6718
+    cla: 0.9328
+    equalized_grand_list: 32119390
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 14977.68
+    statewide_base_rate: 1
+  - entity: town/south-hero
+    homestead_rate: 1.585
+    nonresidential_rate: 1.5682
+    cla: 0.9743
+    equalized_grand_list: 4955280
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16320.66
+    statewide_base_rate: 1
+  - entity: town/springfield
+    homestead_rate: 1.7321
+    nonresidential_rate: 1.6604
+    cla: 0.9925
+    equalized_grand_list: 5388200
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16845.54
+    statewide_base_rate: 1
+  - entity: town/st-albans-city
+    homestead_rate: 1.5587
+    nonresidential_rate: 1.7211
+    cla: 0.9107
+    equalized_grand_list: 5578500
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/st-albans-town
+    homestead_rate: 1.3804
+    nonresidential_rate: 1.5242
+    cla: 1.0187
+    equalized_grand_list: 8705520
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/st-george
+    homestead_rate: 1.5364
+    nonresidential_rate: 1.5242
+    cla: 0.9306
+    equalized_grand_list: 841670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/st-johnsbury
+    homestead_rate: 1.2093
+    nonresidential_rate: 1.4518
+    cla: 1.0816
+    equalized_grand_list: 5120250
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13450.32
+    statewide_base_rate: 1
+  - entity: town/stamford
+    homestead_rate: 1.3031
+    nonresidential_rate: 1.4873
+    cla: 1.0167
+    equalized_grand_list: 906800
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14147.93
+    statewide_base_rate: 1
+  - entity: town/stannard
+    homestead_rate: 1.386
+    nonresidential_rate: 1.683
+    cla: 0.9788
+    equalized_grand_list: 189080
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 10268.06
+    statewide_base_rate: 1
+  - entity: town/starksboro
+    homestead_rate: 1.5573
+    nonresidential_rate: 1.596
+    cla: 0.9879
+    equalized_grand_list: 1692520
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/stockbridge
+    homestead_rate: 1.5388
+    nonresidential_rate: 1.5124
+    cla: 1.0038
+    equalized_grand_list: 1095180
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/stowe
+    homestead_rate: 1.5192
+    nonresidential_rate: 1.6421
+    cla: 0.9445
+    equalized_grand_list: 23412460
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 14939.25
+    statewide_base_rate: 1
+  - entity: town/strafford
+    homestead_rate: 1.4658
+    nonresidential_rate: 1.5233
+    cla: 1.0307
+    equalized_grand_list: 1759480
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15536.99
+    statewide_base_rate: 1
+  - entity: town/stratton
+    homestead_rate: 1.6367
+    nonresidential_rate: 1.6326
+    cla: 0.9513
+    equalized_grand_list: 8109070
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16187.94
+    statewide_base_rate: 1
+  - entity: town/sudbury
+    homestead_rate: 1.2665
+    nonresidential_rate: 1.4112
+    cla: 1.1103
+    equalized_grand_list: 853680
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/sunderland
+    homestead_rate: 0.9938
+    nonresidential_rate: 1.4955
+    cla: 0.9787
+    equalized_grand_list: 1532830
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/sutton
+    homestead_rate: 1.431
+    nonresidential_rate: 1.3545
+    cla: 1.1135
+    equalized_grand_list: 909410
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/swanton
+    homestead_rate: 1.2772
+    nonresidential_rate: 1.5156
+    cla: 1.0281
+    equalized_grand_list: 6329940
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13265.64
+    statewide_base_rate: 1
+  - entity: town/thetford
+    homestead_rate: 1.903
+    nonresidential_rate: 1.6591
+    cla: 0.9467
+    equalized_grand_list: 3694710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 18521.09
+    statewide_base_rate: 1
+  - entity: town/tinmouth
+    homestead_rate: 1.5263
+    nonresidential_rate: 1.5825
+    cla: 0.9915
+    equalized_grand_list: 794770
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/topsham
+    homestead_rate: 1.2867
+    nonresidential_rate: 1.422
+    cla: 1.0818
+    equalized_grand_list: 1002030
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/townshend
+    homestead_rate: 1.8072
+    nonresidential_rate: 1.4566
+    cla: 0.9962
+    equalized_grand_list: 1842760
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 18979.76
+    statewide_base_rate: 1
+  - entity: town/troy
+    homestead_rate: 1.4335
+    nonresidential_rate: 1.5216
+    cla: 0.9945
+    equalized_grand_list: 1365500
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15437
+    statewide_base_rate: 1
+  - entity: town/tunbridge
+    homestead_rate: 1.3809
+    nonresidential_rate: 1.4227
+    cla: 1.0597
+    equalized_grand_list: 1534660
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/underhill-town
+    homestead_rate: 1.4937
+    nonresidential_rate: 1.5816
+    cla: 0.9819
+    equalized_grand_list: 3990200
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/vergennes
+    homestead_rate: 1.6187
+    nonresidential_rate: 1.5518
+    cla: 1.0011
+    equalized_grand_list: 2244190
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/vernon
+    homestead_rate: 1.3314
+    nonresidential_rate: 1.4052
+    cla: 1.0791
+    equalized_grand_list: 3702890
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15299.77
+    statewide_base_rate: 1
+  - entity: town/vershire
+    homestead_rate: 1.8241
+    nonresidential_rate: 1.6041
+    cla: 0.9439
+    equalized_grand_list: 731680
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/victory
+    homestead_rate: 1.9836
+    nonresidential_rate: 1.5081
+    cla: 1.0397
+    equalized_grand_list: 180500
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/waitsfield
+    homestead_rate: 1.5846
+    nonresidential_rate: 1.5679
+    cla: 0.9829
+    equalized_grand_list: 3814520
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/walden
+    homestead_rate: 1.3658
+    nonresidential_rate: 1.5533
+    cla: 1.0316
+    equalized_grand_list: 898700
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/wallingford
+    homestead_rate: 1.3443
+    nonresidential_rate: 1.4635
+    cla: 1.0314
+    equalized_grand_list: 2228190
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/waltham
+    homestead_rate: 1.6293
+    nonresidential_rate: 1.5619
+    cla: 1.0015
+    equalized_grand_list: 466090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/wardsboro
+    homestead_rate: 1.3746
+    nonresidential_rate: 1.4373
+    cla: 1.1105
+    equalized_grand_list: 1556570
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15443.33
+    statewide_base_rate: 1
+  - entity: town/warren
+    homestead_rate: 1.6327
+    nonresidential_rate: 1.6155
+    cla: 0.9691
+    equalized_grand_list: 7395380
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/washington
+    homestead_rate: 1.2801
+    nonresidential_rate: 1.516
+    cla: 1.0138
+    equalized_grand_list: 1039440
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/waterbury
+    homestead_rate: 1.6183
+    nonresidential_rate: 1.6013
+    cla: 0.967
+    equalized_grand_list: 7716790
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/waterford
+    homestead_rate: 1.5583
+    nonresidential_rate: 1.6088
+    cla: 0.9808
+    equalized_grand_list: 1868300
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/waterville
+    homestead_rate: 1.7266
+    nonresidential_rate: 1.8132
+    cla: 0.8783
+    equalized_grand_list: 608340
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/weathersfield
+    homestead_rate: 1.5978
+    nonresidential_rate: 1.6382
+    cla: 0.9547
+    equalized_grand_list: 3401590
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15750
+    statewide_base_rate: 1
+  - entity: town/wells
+    homestead_rate: 1.2707
+    nonresidential_rate: 1.5073
+    cla: 1.0173
+    equalized_grand_list: 1775710
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/wells-river
+    homestead_rate: 1.5881
+    nonresidential_rate: 1.5997
+    cla: 1.0305
+    equalized_grand_list: 266910
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/west-fairlee
+    homestead_rate: 1.9144
+    nonresidential_rate: 1.6835
+    cla: 0.9844
+    equalized_grand_list: 712560
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/west-haven
+    homestead_rate: 1.3242
+    nonresidential_rate: 1.5873
+    cla: 1.0409
+    equalized_grand_list: 300090
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/west-rutland
+    homestead_rate: 1.317
+    nonresidential_rate: 1.4299
+    cla: 1.076
+    equalized_grand_list: 1775230
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/west-windsor
+    homestead_rate: 1.8526
+    nonresidential_rate: 1.5542
+    cla: 1.0056
+    equalized_grand_list: 2607050
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 18574.19
+    statewide_base_rate: 1
+  - entity: town/westfield
+    homestead_rate: 1.2866
+    nonresidential_rate: 1.4611
+    cla: 1.0856
+    equalized_grand_list: 657180
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13920.94
+    statewide_base_rate: 1
+  - entity: town/westford
+    homestead_rate: 1.4934
+    nonresidential_rate: 1.6081
+    cla: 0.9604
+    equalized_grand_list: 2517670
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/westminster
+    homestead_rate: 1.6388
+    nonresidential_rate: 1.5576
+    cla: 1.0179
+    equalized_grand_list: 2790280
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16924.72
+    statewide_base_rate: 1
+  - entity: town/westmore
+    homestead_rate: 1.4041
+    nonresidential_rate: 1.493
+    cla: 1.0531
+    equalized_grand_list: 1444540
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 15270.19
+    statewide_base_rate: 1
+  - entity: town/weston
+    homestead_rate: 1.5834
+    nonresidential_rate: 1.6933
+    cla: 0.9506
+    equalized_grand_list: 2087860
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/weybridge
+    homestead_rate: 1.603
+    nonresidential_rate: 1.6088
+    cla: 0.9815
+    equalized_grand_list: 1341880
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/wheelock
+    homestead_rate: 1.5537
+    nonresidential_rate: 1.5524
+    cla: 1.0044
+    equalized_grand_list: 615860
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/whiting
+    homestead_rate: 1.3108
+    nonresidential_rate: 1.4996
+    cla: 1.041
+    equalized_grand_list: 346940
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/whitingham
+    homestead_rate: 1.9696
+    nonresidential_rate: 1.556
+    cla: 1.022
+    equalized_grand_list: 2626080
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/williamstown
+    homestead_rate: 1.5562
+    nonresidential_rate: 1.7733
+    cla: 0.8716
+    equalized_grand_list: 3350900
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/williston
+    homestead_rate: 1.492
+    nonresidential_rate: 1.6136
+    cla: 0.947
+    equalized_grand_list: 20802810
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/wilmington
+    homestead_rate: 2.1233
+    nonresidential_rate: 1.7004
+    cla: 0.9011
+    equalized_grand_list: 8383630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/windham
+    homestead_rate: 1.7808
+    nonresidential_rate: 1.547
+    cla: 1.0467
+    equalized_grand_list: 937700
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17786.27
+    statewide_base_rate: 1
+  - entity: town/windsor
+    homestead_rate: 1.1869
+    nonresidential_rate: 1.4768
+    cla: 1.0376
+    equalized_grand_list: 2357830
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 12977.94
+    statewide_base_rate: 1
+  - entity: town/winhall
+    homestead_rate: 2.1225
+    nonresidential_rate: 1.6307
+    cla: 0.9685
+    equalized_grand_list: 7238500
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 21017.83
+    statewide_base_rate: 1
+  - entity: town/winooski
+    homestead_rate: 1.4777
+    nonresidential_rate: 1.7281
+    cla: 0.8851
+    equalized_grand_list: 6337630
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: true
+    spending_per_equalized_pupil: 13808.32
+    statewide_base_rate: 1
+  - entity: town/wolcott
+    homestead_rate: 1.5372
+    nonresidential_rate: 1.5466
+    cla: 1.0052
+    equalized_grand_list: 1498290
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16049
+    statewide_base_rate: 1
+  - entity: town/woodbury
+    homestead_rate: 1.5751
+    nonresidential_rate: 1.4847
+    cla: 1.0322
+    equalized_grand_list: 1265280
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 16566.76
+    statewide_base_rate: 1
+  - entity: town/woodford
+    homestead_rate: 1.2808
+    nonresidential_rate: 1.5095
+    cla: 1.0664
+    equalized_grand_list: 540240
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 13206.28
+    statewide_base_rate: 1
+  - entity: town/woodstock
+    homestead_rate: 1.7025
+    nonresidential_rate: 1.6197
+    cla: 0.9778
+    equalized_grand_list: 9160600
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: null
+    statewide_base_rate: 1
+  - entity: town/worcester
+    homestead_rate: 1.7382
+    nonresidential_rate: 1.5895
+    cla: 0.9784
+    equalized_grand_list: 948830
+    effective_homestead_rate: null
+    effective_nonresidential_rate: null
+    active_tif: false
+    spending_per_equalized_pupil: 17254.7
+    statewide_base_rate: 1
+not_published:
+  - field: spending_per_equalized_pupil
+    scope: towns
+    entities:
+      - town/addison
+      - town/andover
+      - town/baltimore
+      - town/barnet
+      - town/belvidere
+      - town/benson
+      - town/bethel
+      - town/bloomfield
+      - town/bolton
+      - town/braintree
+      - town/brandon
+      - town/bridgewater
+      - town/bridport
+      - town/bristol
+      - town/brookfield
+      - town/brunswick
+      - town/burke
+      - town/castleton
+      - town/cavendish
+      - town/charlotte
+      - town/chelsea
+      - town/chester
+      - town/chittenden
+      - town/clarendon
+      - town/concord
+      - town/corinth
+      - town/cornwall
+      - town/danby
+      - town/dorset
+      - town/duxbury
+      - town/east-haven
+      - town/eden
+      - town/elmore
+      - town/essex-town
+      - town/fair-haven
+      - town/fairfield
+      - town/fairlee
+      - town/fayston
+      - town/ferrisburgh
+      - town/goshen
+      - town/granby
+      - town/granville
+      - town/groton
+      - town/guildhall
+      - town/halifax
+      - town/hancock
+      - town/hinesburg
+      - town/hubbardton
+      - town/hyde-park
+      - town/jericho
+      - town/johnson
+      - town/killington
+      - town/kirby
+      - town/landgrove
+      - town/leicester
+      - town/lemington
+      - town/lincoln
+      - town/londonderry
+      - town/ludlow
+      - town/lunenburg
+      - town/lyndon
+      - town/maidstone
+      - town/manchester
+      - town/marshfield
+      - town/mendon
+      - town/middlebury
+      - town/middletown-springs
+      - town/monkton
+      - town/montpelier
+      - town/moretown
+      - town/morristown
+      - town/mt-holly
+      - town/mt-tabor
+      - town/new-haven
+      - town/newark
+      - town/northfield
+      - town/norton
+      - town/orange
+      - town/panton
+      - town/pawlet
+      - town/peru
+      - town/pittsford
+      - town/plainfield
+      - town/plymouth
+      - town/pomfret
+      - town/poultney
+      - town/proctor
+      - town/randolph
+      - town/reading
+      - town/readsboro
+      - town/richmond
+      - town/ripton
+      - town/rochester
+      - town/roxbury
+      - town/royalton
+      - town/rupert
+      - town/ryegate
+      - town/salisbury
+      - town/sheffield
+      - town/shelburne
+      - town/shoreham
+      - town/shrewsbury
+      - town/st-albans-city
+      - town/st-albans-town
+      - town/st-george
+      - town/starksboro
+      - town/stockbridge
+      - town/sudbury
+      - town/sunderland
+      - town/sutton
+      - town/tinmouth
+      - town/topsham
+      - town/tunbridge
+      - town/underhill-town
+      - town/vergennes
+      - town/vershire
+      - town/victory
+      - town/waitsfield
+      - town/walden
+      - town/wallingford
+      - town/waltham
+      - town/warren
+      - town/washington
+      - town/waterbury
+      - town/waterford
+      - town/waterville
+      - town/wells
+      - town/wells-river
+      - town/west-fairlee
+      - town/west-haven
+      - town/west-rutland
+      - town/westford
+      - town/weston
+      - town/weybridge
+      - town/wheelock
+      - town/whiting
+      - town/whitingham
+      - town/williamstown
+      - town/williston
+      - town/wilmington
+      - town/woodstock
+    reason: The AOE workbook FY19_Cohort_School_Spending_by_School_Type_v2_Web.xlsx has no
+      town-school-district row for these towns that year (their pupils belong to a union or other
+      district, or the town is not listed).
+  - field: spending_per_equalized_pupil
+    scope: towns
+    entities:
+      - town/glastenbury
+      - town/somerset
+    reason: The AOE workbook prints 0 for these towns' own district rows (a gore or unorganized place
+      has no pupils; for a town in a union district the pupils are counted on the union's row). A
+      printed 0 is no figure, not $0 per pupil.
+spending_without_tax_data:
+  - entity: town/ferdinand
+    spending_per_equalized_pupil: 20200
+unplaced:
+  - Shaftsbury ID
+no_grand_list:
+  - Averill
+  - Averys Gore
+  - Essex County Unified UTG
+  - Ferdinand
+  - Lewis
+  - Warners Grant
+  - Warren Gore
+extracted_by: tools/src/cli/tax-history-import.ts (npm run tax-history:import)
+extracted_date: 2026-12-05

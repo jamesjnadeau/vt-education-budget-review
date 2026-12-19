@@ -1,0 +1,248 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/vt-secretary-of-state
+fiscal_year: 2026
+artifacts:
+  - file: Assumed_Name.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 10771477e6c45e741bbd44db5103a059a279dec169e52639784e0a96dd6ee3d5
+    bytes: 36884667
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Assumed Names (trade names)"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Assumed_Name.xlsx. The workbook has two
+      sheets, Business Details (read) and Principal List (people, never read).
+      181130 rows in Business Details.
+  - file: Domestic_Business_Corporation.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 5e5ceb7ca6b8db9ef411eeee1699131ef9b4e2f414c07e0b8d1645247705f8a7
+    bytes: 16200211
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Domestic Business Corporation"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Domestic_Business_Corporation.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 54172 rows in Business Details.
+  - file: Domestic_Limited_Liability_Company.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: db08eddad33a04549167a300172cfe2ef045d3446c985578e7fd2fba5cd0f73d
+    bytes: 24152464
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Domestic Limited Liability Company"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Domestic_Limited_Liability_Company.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 121015 rows in Business Details.
+  - file: Domestic_Mutual_Benefit_EnterPrise.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 631b6f4cb7aeec111a5d6e9f32902a52dc794e845bca33609948a731bd459266
+    bytes: 26171
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Domestic Mutual Benefit Enterprise"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Domestic_Mutual_Benefit_EnterPrise.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 65 rows in Business Details.
+  - file: Domestic_Nonprofit_Corporation.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: d2083b8dd1e76f5082de1cbaa8b64453beadd74db32bb8d400dea6b34d97e3d1
+    bytes: 11401572
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Domestic Nonprofit Corporation"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Domestic_Nonprofit_Corporation.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 20572 rows in Business Details.
+  - file: Foreign_Business_Corporation.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 54141ac610a46def13d7f7d23823431ca732f10c03b0623e28493efe512f1baf
+    bytes: 15458748
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Foreign Business Corporation"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Foreign_Business_Corporation.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 40561 rows in Business Details.
+  - file: Foreign_Limited_Liability_Company.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 75ccf0984f9bf9e6ca363b1cf2fdf908da63d645e5e8b4b8407ee1306573ad45
+    bytes: 5427848
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Foreign Limited Liability Company"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Foreign_Limited_Liability_Company.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 23603 rows in Business Details.
+  - file: Foreign_Mutual_Benefit_Enterprise.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: dece849ff83638c4ba254e99e5a366dcbcac017e194b504346c8c33767d44657
+    bytes: 5705
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Foreign Mutual Benefit Enterprise"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Foreign_Mutual_Benefit_Enterprise.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 1 rows in Business Details.
+  - file: Foreign_Nonprofit_Corporation.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: d17b2f4921ee2efc84c565fe18e5fc1be427069de80347a8f072cc814f21ab3f
+    bytes: 1892116
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Foreign Nonprofit Corporation"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Foreign_Nonprofit_Corporation.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 2451 rows in Business Details.
+  - file: LimitedLiabilityPartnership.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 016ee7c948458f0376f4d529ed14999653e1e39587c0a519ac69afa9da22ad40
+    bytes: 361616
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Limited partnerships (domestic and foreign;
+      the file is named LimitedLiabilityPartnership)"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as LimitedLiabilityPartnership.xlsx. The
+      workbook has two sheets, Business Details (read) and Principal List
+      (people, never read). 1749 rows in Business Details.
+  - file: Partnerships.xlsx
+    source_url: https://bizfilings.vermont.gov/bulk-download
+    retrieved_date: 2026-12-05
+    retrieval_method: manual-download
+    sha256: 53f8e578e172ff0002b1a876dd00681fd76cb9535f9ea318f41eed6446243d71
+    bytes: 654660
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --sos (file saved from the signed-in
+      page; see note)
+    document_type: spreadsheet
+    publisher: Vermont Secretary of State, Business Services Division
+    title: "Weekly Full Data Download: Partnerships (domestic and foreign)"
+    document_page: https://bizfilings.vermont.gov/bulk-download
+    published_date: 2026-11-29
+    held_in_repo: false
+    note: raw file not committed; held in scratch and re-downloadable from the page
+      while signed in. Made by the registry 2026-11-29 and rebuilt every Sunday,
+      so a later download differs. The page button POSTs to
+      api.bizfilings.vermont.gov/api/DataSales/bulkdownloadfile/NAME and the
+      browser saves the response as Partnerships.xlsx. The workbook has two
+      sheets, Business Details (read) and Principal List (people, never read).
+      2250 rows in Business Details.

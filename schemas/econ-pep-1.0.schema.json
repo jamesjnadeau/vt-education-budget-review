@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-pep:1.0",
+  "title": "Yearly population estimates by Vermont town, 2000-2025",
+  "description": "July 1 population estimates from the Census Population Estimates Program, stitched from three county-subdivision files. These are modelled estimates, never counts: none equals a decennial census figure. Where two files cover the same year the later file is kept and `year_sources` records which file each year came from. A subdivision with no registry town is listed in `unjoined`, never dropped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sources", "year_sources", "source_exceptions", "towns", "unjoined", "series_notes", "extracted_by"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "url", "retrieved", "artifact", "sha256"],
+        "properties": {
+          "file": { "type": "string", "minLength": 1 },
+          "url": { "type": "string", "pattern": "^https://www2\\.census\\.gov/programs-surveys/popest/datasets/" },
+          "retrieved": { "type": "string", "format": "date" },
+          "artifact": { "type": "string", "pattern": "^intake/census/[^/]+/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "year_sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For each year, the file its values were taken from: the latest file that carries that year.",
+      "patternProperties": { "^[0-9]{4}$": { "type": "string", "minLength": 1 } }
+    },
+    "source_exceptions": {
+      "type": "array",
+      "description": "Town-years that came from a different file than year_sources names (the town is absent from the winning file). Normally empty.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "year", "file"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "year": { "type": "integer" },
+          "file": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "geoid", "years"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$", "description": "The GEOID in the most recent file that carries the town." },
+          "other_geoids": {
+            "type": "object",
+            "description": "Files whose GEOID for this town differs from `geoid` (Ferrisburgh, Alburgh, Enosburgh were respelled).",
+            "additionalProperties": { "type": "string", "pattern": "^[0-9]{10}$" }
+          },
+          "years": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "July 1 estimate by year. A year the files do not carry is absent: a gap, not zero.",
+            "patternProperties": { "^[0-9]{4}$": { "type": "integer", "minimum": 0 } }
+          }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name", "file"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "file": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "series_notes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "What a reader must know: these are estimates, which file wins in overlap years, and where a step may be a change of file."
+    },
+    "extracted_by": { "type": "string", "minLength": 1 }
+  }
+}

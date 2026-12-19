@@ -1,0 +1,734 @@
+# Village, hamlet and post-office names that are not town names, and the town each lies in.
+#
+# Used by tools/src/econ/sos.ts to place a Secretary of State record whose principal-office city is,
+# for example, "Morrisville" (a village in the town of Morristown). Hand-made for the Economics
+# section: there was no such list in the repository. Built from the 2,368 city spellings in the
+# 2026-11-29 download that matched no town name, working down from the most common (every spelling
+# of 25 or more records is here or deliberately left out; see docs/economics/sos-profile.md).
+#
+# Rules this list follows:
+#  - A name goes to the town the place is in, not to the town its ZIP code mostly covers. ZIP
+#    areas for post offices such as West Burke, East Hardwick or Derby Line reach into the
+#    next town, and a placement by ZIP would be wrong for them.
+#  - Left out on purpose, because the sources disagree or the place straddles two towns:
+#    Bomoseen, East St. Johnsbury, West Bolton.
+#    Those records fall back to ZIP code and are otherwise reported unplaced.
+#  - "town" is the entity the economics data uses (Census county subdivisions joined to the
+#    registry). North Bennington and Orleans are villages inside Bennington and Barton, and the
+#    registry's school-district-style entries for them are not used here.
+#  - Essex Junction became its own city in 2022. A record that says "Essex Junction" goes to
+#    town/essex-junction; one that says "Essex Center" goes to town/essex-town. Anyone adding the two
+#    for a combined Essex count should do so on purpose.
+schema_version: '1.0'
+villages:
+- name: West Addison
+  town: town/addison
+  kind: village
+- name: East Albany
+  town: town/albany
+  kind: village
+- name: Alburg
+  town: town/alburgh
+  kind: old_spelling
+- name: Alburg Springs
+  town: town/alburgh
+  kind: village
+- name: South Alburg
+  town: town/alburgh
+  kind: village
+- name: East Arlington
+  town: town/arlington
+  kind: village
+- name: West Arlington
+  town: town/arlington
+  kind: village
+- name: East Barnard
+  town: town/barnard
+  kind: village
+- name: McIndoe Falls
+  town: town/barnet
+  kind: village
+- name: Passumpsic
+  town: town/barnet
+  kind: village
+- name: West Barnet
+  town: town/barnet
+  kind: village
+- name: Graniteville
+  town: town/barre-town
+  kind: village
+- name: South Barre
+  town: town/barre-town
+  kind: village
+- name: Websterville
+  town: town/barre-town
+  kind: village
+- name: Orleans
+  town: town/barton-id
+  kind: village
+- name: Belvidere Center
+  town: town/belvidere
+  kind: village
+- name: North Bennington
+  town: town/bennington-id
+  kind: village
+- name: Old Bennington
+  town: town/bennington-id
+  kind: village
+- name: East Berkshire
+  town: town/berkshire
+  kind: village
+- name: West Berkshire
+  town: town/berkshire
+  kind: village
+- name: West Berlin
+  town: town/berlin
+  kind: village
+- name: Bolton Valley
+  town: town/bolton
+  kind: village
+- name: East Braintree
+  town: town/braintree
+  kind: village
+- name: West Braintree
+  town: town/braintree
+  kind: village
+- name: Forestdale
+  town: town/brandon
+  kind: village
+- name: North Brattleboro
+  town: town/brattleboro
+  kind: village
+- name: West Brattleboro
+  town: town/brattleboro
+  kind: village
+- name: Bridgewater Cn
+  town: town/bridgewater
+  kind: abbreviation
+- name: Bridgewater Co
+  town: town/bridgewater
+  kind: abbreviation
+- name: Bridgewater Corners
+  town: town/bridgewater
+  kind: village
+- name: Bridgewater Cr
+  town: town/bridgewater
+  kind: abbreviation
+- name: West Bridgewater
+  town: town/bridgewater
+  kind: village
+- name: Island Pond
+  town: town/brighton
+  kind: village
+- name: East Brookfield
+  town: town/brookfield
+  kind: village
+- name: West Brookfield
+  town: town/brookfield
+  kind: village
+- name: East Burke
+  town: town/burke
+  kind: village
+- name: West Burke
+  town: town/burke
+  kind: village
+- name: Adamant
+  town: town/calais
+  kind: village
+- name: East Calais
+  town: town/calais
+  kind: village
+- name: North Montpelier
+  town: town/calais
+  kind: village
+- name: Jeffersonville
+  town: town/cambridge
+  kind: village
+- name: Beecher Falls
+  town: town/canaan
+  kind: village
+- name: Hydeville
+  town: town/castleton
+  kind: village
+- name: Proctorsville
+  town: town/cavendish
+  kind: village
+- name: East Charleston
+  town: town/charleston
+  kind: village
+- name: West Charleston
+  town: town/charleston
+  kind: village
+- name: Chester Depot
+  town: town/chester
+  kind: village
+- name: North Chittenden
+  town: town/chittenden
+  kind: village
+- name: Clarendon Spgs
+  town: town/clarendon
+  kind: abbreviation
+- name: Clarendon Springs
+  town: town/clarendon
+  kind: village
+- name: East Clarendon
+  town: town/clarendon
+  kind: village
+- name: North Clarendon
+  town: town/clarendon
+  kind: village
+- name: North Concord
+  town: town/concord
+  kind: village
+- name: East Corinth
+  town: town/corinth
+  kind: village
+- name: West Cornwall
+  town: town/cornwall
+  kind: village
+- name: Craftsbury Cmn
+  town: town/craftsbury
+  kind: abbreviation
+- name: Craftsbury Com
+  town: town/craftsbury
+  kind: abbreviation
+- name: Craftsbury Common
+  town: town/craftsbury
+  kind: village
+- name: North Danville
+  town: town/danville
+  kind: village
+- name: West Danville
+  town: town/danville
+  kind: village
+- name: Derby Line
+  town: town/derby
+  kind: village
+- name: East Dorset
+  town: town/dorset
+  kind: village
+- name: South Dorset
+  town: town/dorset
+  kind: village
+- name: East Dover
+  town: town/dover
+  kind: village
+- name: Mount Snow
+  town: town/dover
+  kind: village
+- name: West Dover
+  town: town/dover
+  kind: village
+- name: East Dummerston
+  town: town/dummerston
+  kind: village
+- name: West Dummerston
+  town: town/dummerston
+  kind: village
+- name: South Duxbury
+  town: town/duxbury
+  kind: village
+- name: Eden Mills
+  town: town/eden
+  kind: village
+- name: Lake Elmore
+  town: town/elmore
+  kind: village
+- name: Enosburg
+  town: town/enosburgh
+  kind: old_spelling
+- name: Enosburg Fall
+  town: town/enosburgh
+  kind: abbreviation
+- name: Enosburg Falls
+  town: town/enosburgh
+  kind: village
+- name: Enosburgh Falls
+  town: town/enosburgh
+  kind: village
+- name: Essex Jct
+  town: town/essex-junction
+  kind: abbreviation
+- name: Essex Jct.
+  town: town/essex-junction
+  kind: abbreviation
+- name: Essex Center
+  town: town/essex-town
+  kind: village
+- name: Essex Ctr
+  town: town/essex-town
+  kind: abbreviation
+- name: Fairhaven
+  town: town/fair-haven
+  kind: abbreviation
+- name: East Fairfield
+  town: town/fairfield
+  kind: village
+- name: Ely
+  town: town/fairlee
+  kind: village
+- name: North Fayston
+  town: town/fayston
+  kind: village
+- name: Ferrisburg
+  town: town/ferrisburgh
+  kind: old_spelling
+- name: North Ferrisburg
+  town: town/ferrisburgh
+  kind: old_spelling
+- name: North Ferrisburgh
+  town: town/ferrisburgh
+  kind: village
+- name: West Glover
+  town: town/glover
+  kind: village
+- name: East Granville
+  town: town/granville
+  kind: village
+- name: Greensboro Ben
+  town: town/greensboro
+  kind: abbreviation
+- name: Greensboro Bend
+  town: town/greensboro
+  kind: village
+- name: Greensboro Bnd
+  town: town/greensboro
+  kind: abbreviation
+- name: West Halifax
+  town: town/halifax
+  kind: village
+- name: East Hardwick
+  town: town/hardwick
+  kind: village
+- name: Quechee
+  town: town/hartford
+  kind: village
+- name: WRJ
+  town: town/hartford
+  kind: abbreviation
+- name: West Hartford
+  town: town/hartford
+  kind: village
+- name: West River Jct
+  town: town/hartford
+  kind: abbreviation
+- name: White Riv Jct
+  town: town/hartford
+  kind: abbreviation
+- name: White River
+  town: town/hartford
+  kind: abbreviation
+- name: White River Jc
+  town: town/hartford
+  kind: abbreviation
+- name: White River Jct
+  town: town/hartford
+  kind: abbreviation
+- name: White River Jt
+  town: town/hartford
+  kind: abbreviation
+- name: White River Ju
+  town: town/hartford
+  kind: abbreviation
+- name: White River Junction
+  town: town/hartford
+  kind: village
+- name: White Rivr Jct
+  town: town/hartford
+  kind: abbreviation
+- name: White Rvr Jct
+  town: town/hartford
+  kind: abbreviation
+- name: Wilder
+  town: town/hartford
+  kind: village
+- name: Hartland 4 Corners
+  town: town/hartland
+  kind: village
+- name: Hartland 4 Crn
+  town: town/hartland
+  kind: abbreviation
+- name: Hartland Four Corners
+  town: town/hartland
+  kind: village
+- name: North Hartland
+  town: town/hartland
+  kind: village
+- name: East Highgate
+  town: town/highgate
+  kind: village
+- name: Highgate Center
+  town: town/highgate
+  kind: village
+- name: Highgate Ctr
+  town: town/highgate
+  kind: abbreviation
+- name: Highgate Falls
+  town: town/highgate
+  kind: village
+- name: Highgate Spgs
+  town: town/highgate
+  kind: abbreviation
+- name: Highgate Spr
+  town: town/highgate
+  kind: abbreviation
+- name: Highgate Sprgs
+  town: town/highgate
+  kind: abbreviation
+- name: Highgate Sprin
+  town: town/highgate
+  kind: abbreviation
+- name: Highgate Springs
+  town: town/highgate
+  kind: village
+- name: Huntington Center
+  town: town/huntington
+  kind: village
+- name: Huntington Ctr
+  town: town/huntington
+  kind: abbreviation
+- name: North Hyde Park
+  town: town/hyde-park
+  kind: village
+- name: Isle Lamotte
+  town: town/isle-lamotte
+  kind: old_spelling
+- name: East Jamaica
+  town: town/jamaica
+  kind: village
+- name: Jericho Center
+  town: town/jericho
+  kind: village
+- name: Jericho Ctr
+  town: town/jericho
+  kind: abbreviation
+- name: Sherburne
+  town: town/killington
+  kind: old_spelling
+- name: Rawsonville
+  town: town/londonderry
+  kind: hamlet
+- name: South Londonderry
+  town: town/londonderry
+  kind: village
+- name: Gilman
+  town: town/lunenburg
+  kind: village
+- name: Lyndon Center
+  town: town/lyndon
+  kind: village
+- name: Lyndon Ctr
+  town: town/lyndon
+  kind: abbreviation
+- name: Lyndonville
+  town: town/lyndon
+  kind: village
+- name: Manchester Cente
+  town: town/manchester
+  kind: abbreviation
+- name: Manchester Center
+  town: town/manchester
+  kind: village
+- name: Manchester Ct
+  town: town/manchester
+  kind: abbreviation
+- name: Manchester Ctr
+  town: town/manchester
+  kind: abbreviation
+- name: Manchester Vil
+  town: town/manchester
+  kind: abbreviation
+- name: Manchester Village
+  town: town/manchester
+  kind: village
+- name: Manchester Vlg
+  town: town/manchester
+  kind: abbreviation
+- name: Manchestr Ctr
+  town: town/manchester
+  kind: abbreviation
+- name: West Marlboro
+  town: town/marlboro
+  kind: village
+- name: East Middlebury
+  town: town/middlebury
+  kind: village
+- name: North Middlesex
+  town: town/middlesex
+  kind: village
+- name: Middletown Spg
+  town: town/middletown-springs
+  kind: abbreviation
+- name: Middletown Spr
+  town: town/middletown-springs
+  kind: abbreviation
+- name: Montgomery Center
+  town: town/montgomery
+  kind: village
+- name: Montgomery Ctr
+  town: town/montgomery
+  kind: abbreviation
+- name: Morrisville
+  town: town/morristown
+  kind: village
+- name: Belmont
+  town: town/mt-holly
+  kind: village
+- name: South Newbury
+  town: town/newbury
+  kind: village
+- name: Wells River
+  town: town/newbury
+  kind: village
+- name: West Newbury
+  town: town/newbury
+  kind: village
+- name: South Newfane
+  town: town/newfane
+  kind: village
+- name: Williamsville
+  town: town/newfane
+  kind: village
+- name: Newport Center
+  town: town/newport-town
+  kind: village
+- name: Newport Ctr
+  town: town/newport-town
+  kind: abbreviation
+- name: Nfld Falls
+  town: town/northfield
+  kind: abbreviation
+- name: Northfield Fal
+  town: town/northfield
+  kind: abbreviation
+- name: Northfield Fall
+  town: town/northfield
+  kind: abbreviation
+- name: Northfield Falls
+  town: town/northfield
+  kind: village
+- name: Northfield Fls
+  town: town/northfield
+  kind: abbreviation
+- name: Northfieldfall
+  town: town/northfield
+  kind: abbreviation
+- name: East Barre
+  town: town/orange
+  kind: village
+- name: East Orange
+  town: town/orange
+  kind: village
+- name: West Pawlet
+  town: town/pawlet
+  kind: village
+- name: Florence
+  town: town/pittsford
+  kind: village
+- name: North Pomfret
+  town: town/pomfret
+  kind: village
+- name: South Pomfret
+  town: town/pomfret
+  kind: village
+- name: East Poultney
+  town: town/poultney
+  kind: village
+- name: North Pownal
+  town: town/pownal
+  kind: village
+- name: East Randolph
+  town: town/randolph
+  kind: village
+- name: Randolph Center
+  town: town/randolph
+  kind: village
+- name: Randolph Ctr
+  town: town/randolph
+  kind: abbreviation
+- name: South Reading
+  town: town/reading
+  kind: village
+- name: Jonesville
+  town: town/richmond
+  kind: village
+- name: Bellows Falls
+  town: town/rockingham
+  kind: village
+- name: Cambridgeport
+  town: town/rockingham
+  kind: village
+- name: Saxtons River
+  town: town/rockingham
+  kind: village
+- name: Town of Rockingham
+  town: town/rockingham
+  kind: abbreviation
+- name: South Royalton
+  town: town/royalton
+  kind: village
+- name: East Rupert
+  town: town/rupert
+  kind: village
+- name: West Rupert
+  town: town/rupert
+  kind: village
+- name: Center Rutland
+  town: town/rutland-town
+  kind: village
+- name: Ctr Rutland
+  town: town/rutland-town
+  kind: abbreviation
+- name: East Ryegate
+  town: town/ryegate
+  kind: village
+- name: South Ryegate
+  town: town/ryegate
+  kind: village
+- name: Sheldon Spring
+  town: town/sheldon
+  kind: village
+- name: Sheldon Springs
+  town: town/sheldon
+  kind: village
+- name: Cuttingsville
+  town: town/shrewsbury
+  kind: village
+- name: North Shrewsbury
+  town: town/shrewsbury
+  kind: village
+- name: South Burlingt
+  town: town/south-burlington
+  kind: abbreviation
+- name: North Springfield
+  town: town/springfield
+  kind: village
+- name: Saint Albans Bay
+  town: town/st-albans-town
+  kind: village
+- name: St Albans Bay
+  town: town/st-albans-town
+  kind: village
+- name: South Starksboro
+  town: town/starksboro
+  kind: village
+- name: Gaysville
+  town: town/stockbridge
+  kind: village
+- name: Moscow
+  town: town/stowe
+  kind: village
+- name: South Strafford
+  town: town/strafford
+  kind: village
+- name: Stratton Mountain
+  town: town/stratton
+  kind: village
+- name: Stratton Mtn
+  town: town/stratton
+  kind: abbreviation
+- name: West Swanton
+  town: town/swanton
+  kind: village
+- name: East Thetford
+  town: town/thetford
+  kind: village
+- name: North Thetford
+  town: town/thetford
+  kind: village
+- name: Post Mills
+  town: town/thetford
+  kind: village
+- name: Thetford Center
+  town: town/thetford
+  kind: village
+- name: Thetford Ctr
+  town: town/thetford
+  kind: abbreviation
+- name: Thetford Hill
+  town: town/thetford
+  kind: village
+- name: East Topsham
+  town: town/topsham
+  kind: village
+- name: West Topsham
+  town: town/topsham
+  kind: village
+- name: West Townshend
+  town: town/townshend
+  kind: village
+- name: North Troy
+  town: town/troy
+  kind: village
+- name: Underhill Center
+  town: town/underhill-town
+  kind: village
+- name: Underhill Ctr
+  town: town/underhill-town
+  kind: abbreviation
+- name: South Walden
+  town: town/walden
+  kind: village
+- name: East Wallingford
+  town: town/wallingford
+  kind: village
+- name: South Wardsboro
+  town: town/wardsboro
+  kind: village
+- name: West Wardsboro
+  town: town/wardsboro
+  kind: village
+- name: Waterbury Cent
+  town: town/waterbury
+  kind: abbreviation
+- name: Waterbury Center
+  town: town/waterbury
+  kind: village
+- name: Waterbury Ctr
+  town: town/waterbury
+  kind: abbreviation
+- name: Ascutney
+  town: town/weathersfield
+  kind: village
+- name: Perkinsville
+  town: town/weathersfield
+  kind: village
+- name: Brownsville
+  town: town/west-windsor
+  kind: village
+- name: Westminster St
+  town: town/westminster
+  kind: abbreviation
+- name: Westminster Station
+  town: town/westminster
+  kind: village
+- name: Westminster W
+  town: town/westminster
+  kind: abbreviation
+- name: Westminster We
+  town: town/westminster
+  kind: abbreviation
+- name: Westminster West
+  town: town/westminster
+  kind: village
+- name: Jacksonville
+  town: town/whitingham
+  kind: village
+- name: Bondville
+  town: town/winhall
+  kind: village
+- name: North Wolcott
+  town: town/wolcott
+  kind: village
+- name: South Woodbury
+  town: town/woodbury
+  kind: village
+- name: South Woodstock
+  town: town/woodstock
+  kind: village
+- name: Taftsville
+  town: town/woodstock
+  kind: village
+- name: West Woodstock
+  town: town/woodstock
+  kind: village

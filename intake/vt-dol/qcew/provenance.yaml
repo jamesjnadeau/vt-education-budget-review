@@ -1,0 +1,53 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/vt-department-of-labor
+fiscal_year: 2025
+artifacts:
+  - file: vtqcew_town_a-g.xlsx
+    source_url: https://labor.vermont.gov/sites/labor/files/documents/LMI/vtqcew_town_a-g.xlsx
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 06ec9efe9fc891b80d9847ee01f226ef2aa9b1394739429bd396d3c794d65571
+    bytes: 21961208
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --dol
+    document_type: spreadsheet
+    publisher: Vermont Department of Labor
+    title: Quarterly Census of Employment and Wages by town, A-G
+    document_page: https://labor.vermont.gov/document/vtqcewtowna-g
+    note: One sheet, one row per town, period, ownership and industry; annual rows
+      for every year from 2000 and quarterly rows through 2026 Q2. The importer
+      reads the annual, all-industries rows (industry_code 10). Fetched through
+      the vermont.gov fetch tool code (tools/src/fetch/vermont.ts).
+  - file: vtqcew_town_h-r.xlsx
+    source_url: https://labor.vermont.gov/sites/labor/files/documents/LMI/vtqcew_town_h-r.xlsx
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: f791d4ffa9fdcc9e16a10bf5c3e315f0bdf347b1b19b68ab7936c21dd53a21ed
+    bytes: 22563305
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --dol
+    document_type: spreadsheet
+    publisher: Vermont Department of Labor
+    title: Quarterly Census of Employment and Wages by town, H-R
+    document_page: https://labor.vermont.gov/document/vtqcewtownh-r
+    note: One sheet, one row per town, period, ownership and industry; annual rows
+      for every year from 2000 and quarterly rows through 2026 Q2. The importer
+      reads the annual, all-industries rows (industry_code 10). Fetched through
+      the vermont.gov fetch tool code (tools/src/fetch/vermont.ts).
+  - file: vtqcew_town_s-w.xlsx
+    source_url: https://labor.vermont.gov/sites/labor/files/documents/LMI/vtqcew_town_s-w.xlsx
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 70b620582f4a2423d24a4263a07f438494a922c4fde3abf31ae224a7f3f05158
+    bytes: 19483220
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: npm run econ:business -- --dol
+    document_type: spreadsheet
+    publisher: Vermont Department of Labor
+    title: Quarterly Census of Employment and Wages by town, S-W
+    document_page: https://labor.vermont.gov/document/vtqcewtowns-w
+    note: One sheet, one row per town, period, ownership and industry; annual rows
+      for every year from 2000 and quarterly rows through 2026 Q2. The importer
+      reads the annual, all-industries rows (industry_code 10). Fetched through
+      the vermont.gov fetch tool code (tools/src/fetch/vermont.ts).

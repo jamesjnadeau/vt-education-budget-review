@@ -18,6 +18,7 @@ export const PATHS = {
   vedChronic: join(REPO_ROOT, 'intake', 'aoe-ved', '2026-chronic-absenteeism', 'rows.csv'),
   vedStudentInfo: join(REPO_ROOT, 'intake', 'aoe-ved', '2026-student-information', 'rows.csv'),
   jointDistricts: join(REPO_ROOT, 'registry', 'joint-districts.yaml'),
+  villageToTown: join(REPO_ROOT, 'registry', 'village-to-town.yaml'),
   intake: join(REPO_ROOT, 'intake'),
   warehouse: join(REPO_ROOT, 'warehouse'),
   assessmentDir: join(REPO_ROOT, 'warehouse', 'aoe-assessment'),

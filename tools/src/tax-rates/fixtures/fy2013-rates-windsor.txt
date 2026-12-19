@@ -1,0 +1,11 @@
+                               2012 Taxes and Tax Rates
+                                             Windsor
+                          Education     Education                       Education     Education     Municipal /
+                         Homestead    NonResidential
+                                      Non-Residential      Municipal    Homestead     Residential
+                                                                                    Non-Residential Local Agr
+Town Name                  Taxes          Taxes             Taxes        Tax Rate      Tax Rate      Tax Rate
+Andover                    758,915      1,401,668           504,377       1.2613         1.3665        0.3100
+Plymouth                   607,994      2,787,722          1,099,554      1.0608         1.2421        0.3900
+Pomfret                  1,815,925      1,802,148           886,622       1.5789         1.4249        0.3672
+County Totals            60,833,211     71,668,535         50,214,945

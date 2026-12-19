@@ -1,0 +1,19 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/us-census-bureau
+fiscal_year: 2024
+artifacts:
+  - file: vt-county-subdivisions.json
+    source_url: https://api.census.gov/data/2024/acs/acs5?get=NAME,B01003_001E,B01003_001M,B19013_001E,B19013_001M,B17001_001E,B17001_001M,B17001_002E,B17001_002M,B19083_001E,B19083_001M,B25004_006E,B25004_006M,B25001_001E,B25001_001M&for=county%20subdivision:*&in=state:50
+    retrieved_date: 2026-12-05
+    retrieval_method: http-fetch
+    sha256: 7316c0cd1a9208b06ff7c1343e25b0d5fc1a70ed715b755dd8d3eb23d326205a
+    bytes: 40258
+    media_type: application/json
+    retrieved_by: npm run econ:census
+    document_type: other
+    note: "2020-2024 American Community Survey 5-year estimates (vintage 2024),
+      Vermont county subdivisions: B01003 population, B19013 median household
+      income, B17001 poverty, B19083 Gini index, B25004_006 vacant for seasonal
+      use, B25001 housing units; each estimate with its margin of error. Dollar
+      figures are in this vintage's own dollars."

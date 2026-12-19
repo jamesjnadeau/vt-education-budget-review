@@ -1,0 +1,22 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2011
+artifacts:
+  - file: 2011AnnualReport.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2011AnnualReport.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 5778ed393ca29213d5d90f9f8c97a9e15df47146904ed820146d8034f7a22a80
+    bytes: 1149314
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2011 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2011 rates (the report file year is the fiscal year: it shows the 2010
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The .txt beside it is pdftotext -layout output of this
+      PDF.
