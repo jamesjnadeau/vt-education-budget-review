@@ -401,6 +401,7 @@ The owner took the default on each of these three, and approved the design.
    check" about the FY2026 numbers. `fy2026.yaml` has 27 entries `verified: true`, 0 false, and 26
    carry `verified_by: James Nadeau` (counted by script). *Default:* leave the sentence alone in
    this work and list it for you, since it is a public statement about a sign-off. It may be stale.
+   *Decided 2026-12-19:* reworded to "A person signed off on that check on November 25, 2026."
 3. **On `/model/` (phase 2), what should the picker do with a town that another district also
    serves?** 44 towns are served by more than one district, and `/model/` today shows a rate for
    them anyway: it uses the one CLA in the box, and the town's real bill blends the rates of both
