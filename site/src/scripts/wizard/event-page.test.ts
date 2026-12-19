@@ -20,6 +20,6 @@ describe('the combiner sends the page id on every event', () => {
     expect(calls.map((c) => c.event).sort()).toEqual(['estimate_suggestion_toggled', 'lower_limits_toggled']);
     for (const c of calls) expect(c.props, c.event).not.toMatch(/value/);
     // The switch event carries only whether it is on.
-    expect(calls.find((c) => c.event === 'lower_limits_toggled')?.props.trim()).toBe('checked: lowerSwitch.checked');
+    expect((calls.find((c) => c.event === 'lower_limits_toggled')?.props ?? '').trim()).toBe('checked: lowerSwitch.checked');
   });
 });
