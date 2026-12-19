@@ -515,12 +515,16 @@ export function initCombinerTool(
   const switchWrap = byId<HTMLElement>('combiner-lower-switch');
   if (switchWrap) switchWrap.hidden = !switchAvailable;
   const blockedCountEl = byId<HTMLElement>('combiner-blocked-count');
+  // The show-blocked box and its help are hidden while every listed district can be combined.
+  const showBlockedWrap = byId<HTMLElement>('combiner-show-blocked-wrap');
   const statusLines = [...root.querySelectorAll<HTMLElement>('[data-lower-status]')];
   function drawModeWords(): void {
     const on = mode === 'lower_limits';
     // A browser can bring back a ticked box on a reload; the box always shows the mode.
     if (lowerSwitch) lowerSwitch.checked = on;
-    if (blockedCountEl) blockedCountEl.textContent = String(blockedCount(data, mode));
+    const blocked = blockedCount(data, mode);
+    if (blockedCountEl) blockedCountEl.textContent = String(blocked);
+    if (showBlockedWrap) showBlockedWrap.hidden = blocked === 0;
     for (const line of statusLines) {
       line.textContent = on ? COPY.statusLine : '';
       line.hidden = !on;
