@@ -1,6 +1,6 @@
 # /model/ gives the State's rate for a real district: design
 
-**Date:** 2026-12-20. **Status:** owner's questions settled 2026-12-20; awaiting approval of the doc. **Base:** `origin/main` at `8787bef`.
+**Date:** 2026-12-20. **Status:** approved by the owner 2026-12-20. **Base:** `origin/main` at `8787bef`.
 **Depends on:** draft PR #172 (`model/combiner-rate-today`), which adds the engine input this design extends. Build on `main` after #172 merges.
 
 **Background:** this is item 3 of the next-steps list in #148, and findings D1, D2 and D3 in the law and AOE audit (`docs/law-and-aoe-audit/README.md`, PR #171).
