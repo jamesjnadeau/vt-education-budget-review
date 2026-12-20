@@ -1,6 +1,12 @@
 """Join/consistency audit of AOE warehouse datasets. Run from repo root: python3 <this>."""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import yaml, json, collections, glob, os
-R = '/workspace/scratch/wt-law-audit/'
+R = _REPO + '/'
 L = lambda p: yaml.safe_load(open(R + p))
 reg = {n: {r['slug']: r for r in json.load(open(R + f'registry/entities/{n}.json'))['records']} for n in ['town', 'ud', 'sd', 'su']}
 allreg = {}

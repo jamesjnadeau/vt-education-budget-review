@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Third pass: boundary cases, FY2027 small-school vs band, FY2028 land-only effect, UTGs. python3 repro3.py"""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import openpyxl, yaml, collections, json
 from openpyxl.utils import column_index_from_string as ci
-REPO='/workspace/scratch/wt-law-audit'
-wb=openpyxl.load_workbook('/workspace/scratch/fy28calc.xlsx',data_only=True); m=wb['ModelData']
+REPO=_REPO
+wb=openpyxl.load_workbook(FY28_CALC,data_only=True); m=wb['ModelData']
 def cv(r,c): v=m.cell(r,ci(c)).value; return v
 sbe=yaml.safe_load(open(f'{REPO}/warehouse/aoe-sparsity/sbe-2025.yaml')); TOWN={t['entity']:t for t in sbe['towns']}
 w26=yaml.safe_load(open(f'{REPO}/warehouse/aoe-weighting/fy2026.yaml')); w27=yaml.safe_load(open(f'{REPO}/warehouse/aoe-weighting/fy2027.yaml'))

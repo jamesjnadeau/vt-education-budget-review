@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Second pass: corrected checks (small-school by weight, area classification, two-year sizing,
 LT ADM drift, town-coded SPS entries). Run after repro.py: python3 repro2.py"""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import json, csv, math, collections
 import openpyxl, yaml
 from openpyxl.utils import column_index_from_string as ci
-REPO = '/workspace/scratch/wt-law-audit'; OUT = '/workspace/scratch/law-audit/membership'
+REPO = _REPO; OUT = _HERE
 L = []
 def log(*a):
     s = ' '.join(str(x) for x in a); print(s); L.append(s)
@@ -20,7 +26,7 @@ for d in w26['districts']:
     ID2ENT[d['aoe_org_id']] = d['entity']
     for r in d['rows']: ID2ENT[r['town_id']] = r['town_entity']
 
-wb = openpyxl.load_workbook('/workspace/scratch/fy28calc.xlsx', data_only=True); m = wb['ModelData']
+wb = openpyxl.load_workbook(FY28_CALC, data_only=True); m = wb['ModelData']
 def cv(r, c): return m.cell(r, ci(c)).value
 def num(v): return v if isinstance(v, (int, float)) else 0
 rows = []

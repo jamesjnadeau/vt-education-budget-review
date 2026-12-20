@@ -1,6 +1,12 @@
 """Detail: list every non-reproducing town for the best variant, with district-level diagnostics."""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import sys, collections
-sys.path.insert(0, '/workspace/scratch/law-audit/tax')
+sys.path.insert(0, _HERE)
 from load import *
 from reproduce import run, YIELD, SA, DEC, SHARE
 

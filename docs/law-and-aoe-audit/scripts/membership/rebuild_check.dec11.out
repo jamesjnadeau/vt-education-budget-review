@@ -1,0 +1,6 @@
+148 LEAs; reproduction gaps >0.05: 0
+max |gap| 0.03
+{'lea': 'U059', 'name': 'Orange Southwest USD #059', 'calc': 1434.45, 'two': 1434.45, 'one': 1460.34, 'gap': 0.0, 'pct': 1.8, 'R': 417.01099999999997, 'Fa': 417.01099999999997, 'Fc': 442.145, 'miss': 0, 'wpg': 25.89}
+{'lea': 'U092', 'name': 'Washington Central Unified Union School District', 'calc': 2185.28, 'two': 2185.29, 'one': 2178.07, 'gap': 0.01, 'pct': -0.33, 'R': 432.313, 'Fa': 432.313, 'Fc': 425.3, 'miss': 0, 'wpg': -7.22}
+single-vs-two pct: mean -0.8495945945945946 min -13.26 max 5.94
+statewide calc total 137816.19 two 137815.68 single 136702.83

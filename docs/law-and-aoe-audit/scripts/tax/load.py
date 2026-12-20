@@ -1,6 +1,12 @@
 """Shared loaders for the TAX audit scripts (read-only on the repo)."""
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import yaml, re, functools
-REPO = '/workspace/scratch/wt-law-audit'
+REPO = _REPO
 
 @functools.lru_cache(None)
 def Y(rel):

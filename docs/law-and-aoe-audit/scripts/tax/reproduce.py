@@ -9,8 +9,14 @@ Variants tested (no district-specific tuning):
   blend: union-town weighting by weighted LTWADM vs unweighted long-term ADM (FY2026 only; FY2025 has no town split)
   div:   billed = district_rate / round(CLA/SA, 4) vs / (CLA/SA) exact
 """
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import sys, json, itertools
-sys.path.insert(0, '/workspace/scratch/law-audit/tax')
+sys.path.insert(0, _HERE)
 from load import *
 
 YIELD = {2025: 9893, 2026: 8596, 2027: 9401}

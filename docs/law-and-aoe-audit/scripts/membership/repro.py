@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """Membership (LTWADM) audit reproductions. Read-only against the repo.
 
-Run: python3 /workspace/scratch/law-audit/membership/repro.py
+Run: python3 docs/law-and-aoe-audit/scripts/membership/repro.py
 Writes results JSON + a text log next to this file.
 """
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import json, csv, math, collections, sys
 import openpyxl, yaml
 from openpyxl.utils import column_index_from_string as ci
 
-REPO = '/workspace/scratch/wt-law-audit'
-OUT = '/workspace/scratch/law-audit/membership'
-FY28 = '/workspace/scratch/fy28calc.xlsx'
+REPO = _REPO
+OUT = _HERE
+FY28 = FY28_CALC
 log_lines = []
 def log(*a):
     s = ' '.join(str(x) for x in a)

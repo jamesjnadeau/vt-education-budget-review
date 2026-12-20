@@ -1,5 +1,11 @@
+import os as _os
+_HERE = _os.path.dirname(_os.path.abspath(__file__))
+_REPO = _os.path.abspath(_os.path.join(_HERE, '..', '..', '..', '..'))
+# The FY2028 calculator: the newest version in intake by default; set FY28_CALC to check another.
+FY28_CALC = _os.environ.get('FY28_CALC', _os.path.join(_REPO, 'intake', 'aoe-weighting', 'fy2028', 'FY28 LTWADM Calculator 2026-12-18.xlsx'))
+
 import openpyxl,yaml,json,glob,collections,re
-R='/workspace/scratch/wt-law-audit/'
+R=_REPO + '/'
 reg={r['slug']:r for r in json.load(open(R+'registry/entities/town.json'))['records']}
 byid={r['aoe_org_id']:s for s,r in reg.items()}
 ed={y:yaml.safe_load(open(R+f'warehouse/aoe-edspend/fy{y}.yaml')) for y in (2025,2026)}
