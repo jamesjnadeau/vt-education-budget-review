@@ -22,7 +22,12 @@ import {
   type MembershipResult,
   type PublishedWeights,
 } from './index.ts';
+import { input } from './node.ts';
 import { loadParameterFile } from './parameters/index.ts';
+
+function spendingNode(ctx: EngineContext, value: number): CalcNode {
+  return input(ctx, 'Education spending', value, 'usd', { source: 'test fixture' });
+}
 
 const FY2026_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'parameters', 'fy2026.yaml');
 const SOURCE = 'AOE FY2026 weighting file';
@@ -391,6 +396,202 @@ describe('state parts snapshot: membership', () => {
   });
 });
 
+describe('state parts snapshot: published parts that move the total', () => {
+  // Milton's published amounts, with sparsity and small school non-zero.
+  const SPARSE: PublishedWeights = { ...PUBLISHED, sparsity: 30, small_school: 12 };
+  const PARTS_SUM = -86.87 + 110.35 + 163.01 + 640.98 + 114.54;
+
+  it('published sparsity and small school flow into the total at density 40', () => {
+    const r = run({ ...MILTON, published_weights: SPARSE, persons_per_square_mile: 40 });
+    expect(r.fromPublishedWeights).toBe(true);
+    // long-term membership 1475.46 + grade/poverty/EL amounts + 30 + 12, by hand
+    expect(r.total).toBeCloseTo(1475.46 + PARTS_SUM + 30 + 12, 6);
+    expect(r).toMatchInlineSnapshot(`
+      {
+        "fromLongTermCounts": true,
+        "fromPublishedWeights": true,
+        "keyed": {
+          "sparse.before_floor": 2459.4700000000003,
+          "sparse.rule_floor": 0,
+          "sparse.small_school.published": 12,
+          "sparse.weight.published": 30,
+          "sparse.weighted_total": 2459.4700000000003,
+          "students.band.g68": 306.52,
+          "students.band.g912": 417.98,
+          "students.band.k5": 590.09,
+          "students.band.prek": 160.87,
+          "students.band_mean.g68": 306.52,
+          "students.band_mean.g912": 417.98,
+          "students.band_mean.k5": 590.09,
+          "students.band_mean.prek": 160.87,
+          "students.rule_window": 0,
+          "students.rule_window#2": 0,
+          "students.rule_window#3": 0,
+          "students.rule_window#4": 0,
+          "students.state_placed": 0,
+          "students.total": 1475.46,
+          "weights.english.published": 114.54,
+          "weights.grade.g68.published": 110.35,
+          "weights.grade.g912.published": 163.01,
+          "weights.grade.k5": 0,
+          "weights.grade.prek.published": -86.87,
+          "weights.poverty.published": 640.98,
+        },
+        "total": 2459.4700000000003,
+      }
+    `);
+  });
+
+  it('published sparsity and small school flow into the total at density 80, with a named school ignored', () => {
+    const r = run({
+      ...MILTON,
+      published_weights: SPARSE,
+      persons_per_square_mile: 80,
+      small_schools: [{ name: 'Hill School', average_two_year_enrollment: 80 }],
+    });
+    expect(r.fromPublishedWeights).toBe(true);
+    expect(r.total).toBeCloseTo(1475.46 + PARTS_SUM + 30 + 12, 6);
+    expect(r).toMatchInlineSnapshot(`
+      {
+        "fromLongTermCounts": true,
+        "fromPublishedWeights": true,
+        "keyed": {
+          "sparse.before_floor": 2459.4700000000003,
+          "sparse.rule_floor": 0,
+          "sparse.small_school.published": 12,
+          "sparse.weight.published": 30,
+          "sparse.weighted_total": 2459.4700000000003,
+          "students.band.g68": 306.52,
+          "students.band.g912": 417.98,
+          "students.band.k5": 590.09,
+          "students.band.prek": 160.87,
+          "students.band_mean.g68": 306.52,
+          "students.band_mean.g912": 417.98,
+          "students.band_mean.k5": 590.09,
+          "students.band_mean.prek": 160.87,
+          "students.rule_window": 0,
+          "students.rule_window#2": 0,
+          "students.rule_window#3": 0,
+          "students.rule_window#4": 0,
+          "students.state_placed": 0,
+          "students.total": 1475.46,
+          "weights.english.published": 114.54,
+          "weights.grade.g68.published": 110.35,
+          "weights.grade.g912.published": 163.01,
+          "weights.grade.k5": 0,
+          "weights.grade.prek.published": -86.87,
+          "weights.poverty.published": 640.98,
+        },
+        "total": 2459.4700000000003,
+      }
+    `);
+  });
+
+  it('a published ltwadm 5 above the sum of the parts is reference only', () => {
+    const r = run({ ...MILTON, published_weights: { ...SPARSE, ltwadm: 2417.47 + 5 } });
+    expect(r.total).toBeCloseTo(1475.46 + PARTS_SUM + 30 + 12, 6);
+    expect(r).toMatchInlineSnapshot(`
+      {
+        "fromLongTermCounts": true,
+        "fromPublishedWeights": true,
+        "keyed": {
+          "sparse.before_floor": 2459.4700000000003,
+          "sparse.rule_floor": 0,
+          "sparse.small_school.published": 12,
+          "sparse.weight.published": 30,
+          "sparse.weighted_total": 2459.4700000000003,
+          "students.band.g68": 306.52,
+          "students.band.g912": 417.98,
+          "students.band.k5": 590.09,
+          "students.band.prek": 160.87,
+          "students.band_mean.g68": 306.52,
+          "students.band_mean.g912": 417.98,
+          "students.band_mean.k5": 590.09,
+          "students.band_mean.prek": 160.87,
+          "students.rule_window": 0,
+          "students.rule_window#2": 0,
+          "students.rule_window#3": 0,
+          "students.rule_window#4": 0,
+          "students.state_placed": 0,
+          "students.total": 1475.46,
+          "weights.english.published": 114.54,
+          "weights.grade.g68.published": 110.35,
+          "weights.grade.g912.published": 163.01,
+          "weights.grade.k5": 0,
+          "weights.grade.prek.published": -86.87,
+          "weights.poverty.published": 640.98,
+        },
+        "total": 2459.4700000000003,
+      }
+    `);
+  });
+});
+
+describe('state parts snapshot: excess spending live', () => {
+  it('spending above the threshold adds excess to the rate', () => {
+    const ctx = newCtx();
+    const m = computeWeightedMembership(ctx, withPublished(MILTON));
+    const perPupil = perWeightedPupil(ctx, spendingNode(ctx, 40_000_000), m.total);
+    const rate = townRate(
+      ctx,
+      perPupil,
+      { town: 'town/milton', cla: 0.8848, cla_source: 'test fixture' },
+      13_497,
+      {},
+      { fy2025RateDecrease: 0.07, source: 'test fixture' },
+    );
+    const k = keyedValues(ctx, rate.billedRate);
+    // by hand: per pupil 40,000,000 / 2417.47 less the 15926.46 threshold
+    expect(k['state.excess']).toBeCloseTo(40_000_000 / 2417.47 - 15926.46, 6);
+    expect(k['state.excess']).toBeGreaterThan(0);
+    expect(k).toMatchInlineSnapshot(`
+      {
+        "result.billed": 1.5701775934584756,
+        "sparse.before_floor": 2417.4700000000003,
+        "sparse.rule_floor": 0,
+        "sparse.small_school.published": 0,
+        "sparse.weight.published": 0,
+        "sparse.weighted_total": 2417.4700000000003,
+        "spend.cla": 0.8848,
+        "spend.cla_ratio": 1.22277501381979,
+        "spend.per_pupil": 16546.22394486798,
+        "state.act84_after": 1.919973928540712,
+        "state.act84_decrease": 0.077,
+        "state.act84_floor": 1.919973928540712,
+        "state.act84_input": 0.07,
+        "state.act84_phased": 0.05600000000000001,
+        "state.adjustment": 1.996973928540712,
+        "state.average": 13497,
+        "state.equalized": 1.996973928540712,
+        "state.excess": 619.7639448679802,
+        "state.plus_excess": 17165.98788973596,
+        "state.threshold": 15926.46,
+        "state.vs_yield": 1.996973928540712,
+        "students.band.g68": 306.52,
+        "students.band.g912": 417.98,
+        "students.band.k5": 590.09,
+        "students.band.prek": 160.87,
+        "students.band_mean.g68": 306.52,
+        "students.band_mean.g912": 417.98,
+        "students.band_mean.k5": 590.09,
+        "students.band_mean.prek": 160.87,
+        "students.rule_window": 0,
+        "students.rule_window#2": 0,
+        "students.rule_window#3": 0,
+        "students.rule_window#4": 0,
+        "students.state_placed": 0,
+        "students.total": 1475.46,
+        "weights.english.published": 114.54,
+        "weights.grade.g68.published": 110.35,
+        "weights.grade.g912.published": 163.01,
+        "weights.grade.k5": 0,
+        "weights.grade.prek.published": -86.87,
+        "weights.poverty.published": 640.98,
+      }
+    `);
+  });
+});
+
 describe('state parts snapshot: rate chain', () => {
   it('rate chain', () => {
     const ctx = newCtx();
@@ -451,8 +652,3 @@ describe('state parts snapshot: rate chain', () => {
     `);
   });
 });
-
-import { input } from './node.ts';
-function spendingNode(ctx: EngineContext, value: number): CalcNode {
-  return input(ctx, 'Education spending', value, 'usd', { source: 'test fixture' });
-}
