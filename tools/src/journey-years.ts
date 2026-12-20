@@ -11,7 +11,7 @@
  * Pure: plain records in, a plain object out.
  */
 
-import { normalizeTown, TAX_NAME_ALIASES } from './combiner-data.ts';
+import { taxKey as key, taxRateRowName } from './combiner-data.ts';
 
 export interface RateSource {
   readonly publisher: string;
@@ -60,23 +60,9 @@ export interface JourneyYearsInputs {
   readonly generated: string;
 }
 
-/** Apostrophes come and go between years ("Avery's Gore" in FY2023, "Averys Gore" after). */
-const key = (name: string): string => normalizeTown(name.replace(/['\u2019]/g, ''));
-
-/**
- * Names a registry town's row may carry beyond the combiner's aliases, where
- * the match is certain for every year this file covers (FY2020 on).
- *
- * - Underhill: the table has one "Underhill" row. The registry's other
- *   candidate, Underhill ID, closed on 2015-07-01, so from FY2020 the row can
- *   only be Underhill Town. (The combiner leaves it unmatched; that is its call
- *   for CLA and is not changed here.)
- * - Warrens Grant: printed "Warren Gore" in most years, "Warren's Gore" in FY2023.
- */
-const EXTRA_NAMES: Record<string, string[]> = {
-  'underhill town': ['underhill'],
-  'warrens grant': ['warrens gore'],
-};
+// The name rule (apostrophes dropped, the combiner's aliases, then Underhill and Warren
+// Gore) lives in combiner-data.ts beside TAX_NAME_ALIASES, so the combiner's published rate
+// reads the Tax table the same way: `taxKey`, `TAX_RATE_EXTRA_NAMES`, `taxRateRowName`.
 
 const round2 = (n: number): number => Math.round(n * 100) / 100;
 
@@ -97,7 +83,7 @@ export function buildJourneyYears(inputs: JourneyYearsInputs): JourneyYears {
       const towns: JourneyYear['towns'] = {};
       for (const e of [...registryTowns].sort((a, b) => a.slug.localeCompare(b.slug))) {
         const own = key(e.name);
-        const name = [TAX_NAME_ALIASES[own] ?? own, ...(EXTRA_NAMES[own] ?? [])].find((n) => rows.has(n));
+        const name = taxRateRowName(own, (n) => rows.has(n));
         const row = name === undefined ? undefined : rows.get(name);
         if (name !== undefined) used.add(name);
         const values = admTowns.get(e.slug);

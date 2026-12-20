@@ -51,7 +51,10 @@ export interface CombinerInputs {
   readonly groupings: ReadonlyArray<{ readonly number: number; readonly name: string; readonly members: readonly string[] }>;
   /** Tax Department FY2026 rows. */
   readonly taxRates: ReadonlyArray<{ readonly town: string; readonly cla: number; readonly homestead_rate?: number | null }>;
-  /** EdSpend `towns[]`: published homestead rate and the union districts that serve each town. */
+  /**
+   * EdSpend `towns[]`: the union districts that serve each town. Its `homestead_rate` (AOE's copy)
+   * is not read: the published rate comes from `taxRates` (owner decision Q9, 2026-12-20).
+   */
   readonly edspendTowns: ReadonlyArray<{
     readonly entity: string;
     readonly homestead_rate?: number | null;
@@ -145,6 +148,10 @@ export interface CombinerTown {
   readonly label: string;
   readonly cla: number | null;
   readonly cla_source: string | null;
+  /**
+   * The Tax Department table's FY2026 homestead rate, matched with `taxRateRowName` (the rule
+   * the /my/ pages use), so it equals journey-years.json's rate for the town.
+   */
   readonly published_homestead_rate: number | null;
   /** Census land area (not total area), square miles. Null when the Census file has no row. */
   readonly land_area_sq_mi: number | null;
@@ -234,6 +241,37 @@ export const TAX_NAME_ALIASES: Record<string, string> = {
   'bradford id': 'bradford',
   'warrens grant': 'warren gore',
 };
+
+/** Apostrophes come and go between years ("Avery's Gore" in FY2023, "Averys Gore" after). */
+export function taxKey(name: string): string {
+  return normalizeTown(name.replace(/['\u2019]/g, ''));
+}
+
+/**
+ * Names a registry town's row may carry beyond the combiner's aliases, where
+ * the match is certain for every year the Tax tables on file cover (FY2020 on).
+ * Used for the published homestead rate (here and in journey-years.ts), not for
+ * the combiner's CLA, which keeps TAX_NAME_ALIASES only.
+ *
+ * - Underhill: the table has one "Underhill" row. The registry's other
+ *   candidate, Underhill ID, closed on 2015-07-01, so from FY2020 the row can
+ *   only be Underhill Town. (The combiner's CLA join leaves it unmatched; that
+ *   is its call for CLA and is not changed here.)
+ * - Warrens Grant: printed "Warren Gore" in most years, "Warren's Gore" in FY2023.
+ */
+export const TAX_RATE_EXTRA_NAMES: Record<string, string[]> = {
+  'underhill town': ['underhill'],
+  'warrens grant': ['warrens gore'],
+};
+
+/**
+ * The Tax table row name (a `taxKey`) that holds a registry town's published
+ * rate: its own key or alias first, then its extra names; the first one the
+ * table has. `own` is `taxKey(registry name)`.
+ */
+export function taxRateRowName(own: string, has: (name: string) => boolean): string | undefined {
+  return [TAX_NAME_ALIASES[own] ?? own, ...(TAX_RATE_EXTRA_NAMES[own] ?? [])].find(has);
+}
 
 function isDistrictLike(e: RegistryEntity): boolean {
   return e.type === 'ud' || (e.type === 'town' && !e.operated_by && !e.reporting_only);
@@ -395,7 +433,9 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
 
   // Tax Department rows by normalised name.
   const taxByName = new Map(inputs.taxRates.map((r) => [normalizeTown(r.town), r] as const));
-  const edspendByTown = new Map(inputs.edspendTowns.map((t) => [t.entity, t] as const));
+  // The published homestead rate comes from the same table, read with the name rule
+  // the /my/ pages use (journey-years.ts), so both pages compare with one rate.
+  const taxByRateKey = new Map(inputs.taxRates.map((r) => [taxKey(r.town), r] as const));
 
   const districtsOfTown = new Map<string, string[]>();
   for (const d of Object.values(districts)) {
@@ -426,7 +466,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     if (!e) continue;
     const key = normalizeTown(e.name);
     const row = taxByName.get(TAX_NAME_ALIASES[key] ?? key);
-    const rate = edspendByTown.get(slug)?.homestead_rate;
+    const rateName = taxRateRowName(taxKey(e.name), (n) => taxByRateKey.has(n));
+    const rate = rateName === undefined ? undefined : taxByRateKey.get(rateName)?.homestead_rate;
     const st = sparsityByTown.get(slug);
     const statePopulation = st?.population[String(densityYear)];
     const hasState = st !== undefined && typeof statePopulation === 'number';
