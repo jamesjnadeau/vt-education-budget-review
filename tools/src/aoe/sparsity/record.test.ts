@@ -13,6 +13,7 @@ import { censusVintage, joinWater, parseCensusPopEstimates, type JoinedMunicipal
 import {
   buildSparsityRecord,
   importSparsity,
+  loadSparsityRecord,
   registryTownEntities,
   renderSparsityRecord,
   SPARSITY_GAZETTEER,
@@ -70,6 +71,19 @@ describe.skipIf(!isFetched(SPARSITY_XLSX) || !existsSync(SPARSITY_RECORD_PATH))(
       vintage: '2023 Census Gazetteer, county subdivisions',
     });
     expect(readFileSync(SPARSITY_RECORD_PATH, 'utf8') === renderSparsityRecord(rec)).toBe(true);
+  });
+});
+
+describe('loadSparsityRecord', () => {
+  it.skipIf(!existsSync(SPARSITY_RECORD_PATH))('reads the warehouse record as written', () => {
+    const rec = loadSparsityRecord();
+    expect(rec?.population_years).toEqual([2020, 2021, 2022, 2023, 2024]);
+    expect(rec?.area_measure).toBe('aland_plus_awater');
+    expect(rec?.towns.find((t) => t.entity === 'town/addison')?.population['2023']).toBe(1354);
+  });
+
+  it('gives null when the record is missing', () => {
+    expect(loadSparsityRecord(join(tmpdir(), 'no-such-dir', 'sbe-2025.yaml'))).toBeNull();
   });
 });
 

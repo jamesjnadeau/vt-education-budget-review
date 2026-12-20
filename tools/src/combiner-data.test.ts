@@ -3,6 +3,8 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
+import type { SparsityRecord, SparsityTown } from '@vt-budget/model';
+
 import type { Fy26Record } from './aoe/weighting/record.ts';
 import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerData, type CombinerInputs } from './combiner-data.ts';
 import { NOT_LISTED } from './combiner-not-listed.ts';
@@ -149,6 +151,86 @@ describe('buildCombinerData', () => {
     expect(data.towns['town/aa']).toMatchObject({ land_area_sq_mi: 10, population_2020: 500, population_2025: 520, county: 'Addison' });
     expect(data.towns['town/bb']).toMatchObject({ land_area_sq_mi: null, population_2020: null, population_2025: null, county: null });
     expect(data.towns['town/cc']!.land_area_sq_mi).toBeNull();
+  });
+
+  describe('the AOE sparsity record (plan 2026-12-19-combiner-rate-today, P1)', () => {
+    const town = (entity: string, municipality: string, p2023: number, land: number, water: number, part_of?: string): SparsityTown => ({
+      entity,
+      municipality,
+      geographic_area: `${municipality} town`,
+      population: { '2022': p2023 - 5, '2023': p2023, '2024': p2023 + 5 },
+      land_sq_mi: land,
+      water_sq_mi: water,
+      ...(part_of ? { part_of } : {}),
+    });
+    const record = (over: Partial<SparsityRecord> = {}): SparsityRecord => ({
+      schema_version: '1.0',
+      source: 'intake/sbe/x/edu-sbe-schools-sparsity-pop-density-2025.xlsx',
+      document_date: '2025-10-10',
+      census_vintage: 2024,
+      area_measure: 'aland_plus_awater',
+      water_source: { file: 'intake/census/fy2023/2023_gaz_cousubs_50.txt', sha256: 'x', vintage: '2023 Census Gazetteer, county subdivisions' },
+      population_years: [2022, 2023, 2024],
+      towns: [
+        town('town/aa', 'AA', 500, 10, 2),
+        town('town/bb', 'BB', 300, 20, 0),
+        // A village: it carries its whole town's figures.
+        town('town/cc', 'Big Town', 900, 30, 1.5, 'Big Town'),
+      ],
+      not_matched: [],
+      ...over,
+    });
+
+    it('gives each town its July 1, 2023 estimate, land area and water area from the sparsity record, and a village its town’s figures', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record() });
+      expect(data.towns['town/aa']).toMatchObject({
+        state_population: 500,
+        state_land_sq_mi: 10,
+        state_water_sq_mi: 2,
+        state_municipality: 'AA',
+        state_part_of: null,
+      });
+      expect(data.towns['town/cc']).toMatchObject({
+        state_population: 900,
+        state_land_sq_mi: 30,
+        state_water_sq_mi: 1.5,
+        state_municipality: 'Big Town',
+        state_part_of: 'Big Town',
+      });
+    });
+
+    it('sets state_density to 2023 for FY2026, vintage 2024, area land plus water', () => {
+      expect(buildCombinerData({ ...fixture(), sparsity: record() }).state_density).toEqual({
+        population_year: 2023,
+        census_vintage: 2024,
+        source: 'Agency of Education, Schools Sparsity and Population Density 2025',
+        area: 'land_plus_water',
+        water_source: '2023 Census Gazetteer, county subdivisions',
+      });
+    });
+
+    it('leaves the state fields null for a town the record lacks', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record() });
+      expect(data.towns['town/solo']).toMatchObject({
+        state_population: null,
+        state_land_sq_mi: null,
+        state_water_sq_mi: null,
+        state_municipality: null,
+        state_part_of: null,
+      });
+    });
+
+    it('takes no other year: a record without July 1, 2023 gives every town null and no state_density', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record({ population_years: [2022, 2024] }) });
+      expect(data.state_density).toBeUndefined();
+      expect(data.towns['town/aa']).toMatchObject({ state_population: null, state_land_sq_mi: null, state_municipality: null });
+    });
+
+    it('without a record, no state_density and every state field null', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.state_density).toBeUndefined();
+      expect(data.towns['town/aa']!.state_population).toBeNull();
+    });
   });
 
   it('lists each district\'s schools, sorted, by the district that operates them', () => {
@@ -451,6 +533,24 @@ describe('buildCombinerData', () => {
         const data = load(ctx);
         const spending = NOT_LISTED.map((n) => [n.entity, data.districts[n.entity]?.spending ?? null]);
         expect(spending.filter(([, v]) => v !== null)).toEqual([]);
+      });
+
+      it('every town of every listed district has a state figure (0 missing)', (ctx) => {
+        const data = load(ctx);
+        const notListed = new Set(NOT_LISTED.map((n) => n.entity));
+        const towns = new Set<string>();
+        for (const d of Object.values(data.districts)) if (!notListed.has(d.entity)) for (const t of d.towns) towns.add(t);
+        expect(towns.size).toBeGreaterThan(200);
+        const missing = [...towns].filter((t) => {
+          const row = data.towns[t];
+          return !row || row.state_population == null || row.state_land_sq_mi == null || row.state_water_sq_mi == null;
+        });
+        expect(missing).toEqual([]);
+        expect(data.state_density).toMatchObject({ population_year: 2023, census_vintage: 2024, area: 'land_plus_water' });
+        // The six villages carry their town's figures and name it.
+        expect(data.towns['town/orleans-id']).toMatchObject({ state_municipality: 'Barton', state_part_of: 'Barton' });
+        expect(data.towns['town/wells-river']).toMatchObject({ state_municipality: 'Newbury', state_part_of: 'Newbury' });
+        expect(data.towns['town/newbury']).toMatchObject({ state_municipality: 'Newbury', state_part_of: null });
       });
     });
   });
