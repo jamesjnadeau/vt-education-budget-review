@@ -8,7 +8,7 @@ import { runCombiner, type DeflatorRecord } from '@vt-budget/model';
 import { combinerFy2025 } from '../combiner-foundation.ts';
 import { fy2025Fill } from '../combiner-result.ts';
 import { encodeCombiner } from '../combiner-share.ts';
-import { MIN_DISTRICTS_MESSAGE, combinedDensity, combinedSubgroupEstimate, planCombiner, readyPicks, stateDensity, type CombinerData, type CountMode } from '../combiner-view.ts';
+import { MIN_DISTRICTS_MESSAGE, combinedDensity, combinedSubgroupEstimate, planCombiner, pooledAct84Start, readyPicks, stateDensity, type CombinerData, type CountMode } from '../combiner-view.ts';
 import { foundationOrNull, foundationSetOf, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { initialTicks } from '../wizard/town-picker.ts';
@@ -86,6 +86,40 @@ describe('rebuildCombiner', () => {
       expect(rebuilt.result.townTrees.map((t) => t.pooled.billedRate.value)).toEqual(page.townTrees.map((t) => t.pooled.billedRate.value));
       expect(rebuilt.result.townTrees.map((t) => t.pooled.billedRate.status)).toEqual(page.townTrees.map((t) => t.pooled.billedRate.status));
     }
+  });
+
+  it('starts the pooled Act 84 decrease where the page does: the picks’ largest (Act 84 Sec. 3(g)(1)), and runs it', () => {
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: {
+        ...FIXTURE_DATA.districts,
+        'town/alpha': { ...FIXTURE_DATA.districts['town/alpha']!, act84_decrease: 0.05 },
+        'ud/beta-1': { ...FIXTURE_DATA.districts['ud/beta-1']!, act84_decrease: 0.12 },
+      },
+    };
+    const s = linkState({ factor: '1', povertyEstimate: true, elEstimate: true, statePlaced: '0' });
+    const rebuilt = rebuildCombiner(`?${encodeCombiner(s)}`, { ...inputs, data });
+    if (rebuilt.kind !== 'ran') throw new Error('did not run');
+    expect(rebuilt.state.act84).toBe(String(pooledAct84Start(readyPicks(s.districts, data), data).value));
+    expect(rebuilt.state.act84).toBe('0.12');
+    const params = foundationOrNull(params2026, foundationSetOf(SETS), false, null, () => {})?.parameters ?? params2026;
+    const runWith = (act84: string) => {
+      const plan = planCombiner({ ...openedCombinerState(s, data, STARTS), act84 }, data);
+      if (plan.kind !== 'ready') throw new Error('fixture plan did not run');
+      return runCombiner(params, plan.members, plan.options);
+    };
+    const page = runWith('0.12');
+    expect(rebuilt.result.townTrees.map((t) => t.pooled.billedRate.value)).toEqual(page.townTrees.map((t) => t.pooled.billedRate.value));
+    expect(rebuilt.result.assumptions.find((a) => a.key === 'pooled_act84_decrease')?.value).toBe(0.12);
+    // The fixture's equalized rate sits at Act 84's $1.00 floor (Sec. 3(d)), so its rates do not move with the
+    // decrease; combiner-act84-start.test.ts shows real towns' rates moving.
+    const zero = runWith('0');
+    expect(zero.assumptions.find((a) => a.key === 'pooled_act84_decrease')?.value).toBe(0);
+    // A link that carries a figure keeps it.
+    const linked = rebuildCombiner(`?${encodeCombiner({ ...s, act84: '0' })}`, { ...inputs, data });
+    if (linked.kind !== 'ran') throw new Error('did not run');
+    expect(linked.state.act84).toBe('0');
+    expect(linked.result.townTrees.map((t) => t.pooled.billedRate.value)).toEqual(zero.townTrees.map((t) => t.pooled.billedRate.value));
   });
 
   it('ticks follow t, and every town without it', () => {

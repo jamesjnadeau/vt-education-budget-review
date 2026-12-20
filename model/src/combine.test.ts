@@ -558,6 +558,13 @@ describe('the combiner', () => {
     const byKey = new Map(result.assumptions.map((a) => [a.key, a]));
     expect(byKey.get('consolidation_factor')?.value).toBe(0.9);
     expect(byKey.get('pooled_act84_decrease')?.value).toBe(0.02);
+    // The start follows 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17 (owner decision on PR #172,
+    // 2026-12-20); the old rationale said the snapshotted text did not say what a newly formed district would get.
+    const act84 = byKey.get('pooled_act84_decrease')?.rationale ?? '';
+    expect(act84).toContain('2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17');
+    expect(act84).toContain('the greatest decrease under the section available to any of the merged districts');
+    expect(act84).toContain('starts at the largest FY2025 decrease of the members');
+    expect(act84).not.toMatch(/does not say what a newly formed district/);
     for (const a of result.assumptions) expect(a.rationale.length).toBeGreaterThan(40);
     expect(result.caveats.some((c) => /differ/.test(c) && /published/.test(c))).toBe(true);
     // 3,400,000 x 0.9 = 3,060,000.

@@ -129,9 +129,13 @@ import {
   type TabStep,
 } from './combiner-strips.ts';
 import {
+  COUNT_MISTAKE_LINK,
+  COUNT_MISTAKE_PATH,
+  COUNT_MISTAKE_TEXT,
   admScale,
   admScaleText,
   blockerList,
+  countMistakeLine,
   changeText,
   combinedSubgroupEstimate,
   subgroupEstimateText,
@@ -141,6 +145,8 @@ import {
   nameOf,
   plainText,
   planCombiner,
+  pooledAct84Start,
+  pooledAct84Text,
   readyPicks,
   publishedRateNote,
   rateText,
@@ -194,8 +200,12 @@ const COMPARE_INPUTS = COMBINER_COMPARE_BOXES.map(
 );
 
 // report/combiner-rebuild.ts (`openedCombinerState`) repeats these defaults and applyState's fill rules
-// for the printable report; change both together.
-const DEFAULTS = { factor: '1', act84: '0' } as const;
+// for the printable report; change both together. The Act 84 box is not here: it follows the picks
+// (renderAct84, Act 84 Sec. 3(g)(1)), as the density box does.
+const DEFAULTS = { factor: '1' } as const;
+
+/** The site's base path, for links the island draws (as my-picker.ts does). */
+const SITE_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /**
  * How the page moves to a step (0-based) and which step is open: the wizard's, once it is built at the end of
@@ -258,6 +268,18 @@ function placeLowerNotice(box: HTMLElement | null, notice: { text: string; share
   const parts = notice === null ? [] : [el('p', undefined, notice.text), ...(notice.share === null ? [] : [el('p', undefined, notice.share)])];
   box.replaceChildren(...parts);
   box.hidden = notice === null;
+}
+
+/**
+ * The Result step's sentence that the State's FY2026 weighted counts, which the page uses for each district, include
+ * the counting mistake the State has said it made, with a link to the page about it (owner decision on PR #172, 2026-12-20).
+ */
+function countMistakeParagraph(): HTMLElement {
+  const p = el('p', 'field-help combiner-count-mistake', `${COUNT_MISTAKE_TEXT} `);
+  const link = el('a', undefined, COUNT_MISTAKE_LINK);
+  link.href = `${SITE_BASE}${COUNT_MISTAKE_PATH}`;
+  p.append(link);
+  return p;
 }
 
 /** A real button (never a submit), with a spoken name when the visible words need the row's name. */
@@ -696,6 +718,28 @@ export function initCombinerTool(
     update();
   });
 
+  // --- The pooled Act 84 decrease, from the picks' largest ---------------------
+  // 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17: a combined district gets the greatest
+  // decrease of the districts it joins. The box starts there and follows the picks until the visitor types in it
+  // or opens a link that carries a figure; the button puts the start back (owner decision on PR #172, 2026-12-20).
+  const act84Input = byId<HTMLInputElement>('combiner-act84');
+  const act84Note = byId<HTMLElement>('combiner-act84-note');
+  const act84Use = byId<HTMLButtonElement>('combiner-act84-use');
+  let act84Touched = false;
+  function renderAct84(): void {
+    const start = String(pooledAct84Start(readyNow(), data).value);
+    setText(act84Note, pooledAct84Text(readyNow(), data));
+    if (act84Use) act84Use.hidden = !act84Touched || act84Input?.value === start;
+    if (act84Input && !act84Touched) act84Input.value = start;
+  }
+  act84Input?.addEventListener('input', () => {
+    act84Touched = true;
+  });
+  act84Use?.addEventListener('click', () => {
+    act84Touched = false;
+    update();
+  });
+
   // --- Estimates for lower-income students and English learners -----------
   // A box holds the page's estimate only while its checkbox is ticked: typing
   // unticks it, so a typed number is never labeled an estimate.
@@ -805,6 +849,8 @@ export function initCombinerTool(
       if (input && value !== '') input.value = value;
     }
     if (state.density !== '') densityTouched = true;
+    // A linked Act 84 figure is the sharer's own: it stays as the picks change.
+    if (state.act84 !== '') act84Touched = true;
     // A linked FY2025 number is the sharer's own: it stays as the picks change.
     fy2025Touched = fy2025TouchedAfter(fy2025Touched, { kind: 'link', value: state.fy2025 });
     const pc = subgroupChecks.get('poverty');
@@ -845,6 +891,7 @@ export function initCombinerTool(
     renderSchoolIn();
     renderSchoolList();
     renderDensity();
+    renderAct84();
     renderSubgroupEstimates();
     renderFy2025();
     if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode), mode);
@@ -1416,6 +1463,8 @@ export function initCombinerTool(
     );
     const countSource = countSourceLine(outcome.members.map((m) => m.entity), data);
     if (countSource) parts.push(el('p', 'field-help combiner-count-source', countSource));
+    // The State's weighted counts include the counting mistake it has said it made (/ltwadm-error/).
+    if (countMistakeLine(outcome.members.map((m) => m.entity), data)) parts.push(countMistakeParagraph());
     // No town can be shown: why, once (the rows below each keep their own reason).
     if (view.none !== null) parts.push(el('p', 'field-help', view.none));
     if (view.showing !== null) parts.push(el('p', 'field-help', view.showing));
@@ -1549,6 +1598,7 @@ export function initCombinerTool(
     const figures = linkFigureNote(
       switchAvailable && linkedLower !== undefined ? { ...linkedRest, lowerLimits: linkedLower } : linkedRest,
       publishedStatewideAverage(parameterSet),
+      pooledAct84Start(readyNow(), data).value,
     );
     if (figures) notices.push(() => linkNotice(figures, false));
     const ownFy2025 = fy2025LinkNote(decoded.state.fy2025, fy2025Sum()?.value ?? null);

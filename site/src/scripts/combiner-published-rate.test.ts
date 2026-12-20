@@ -7,7 +7,7 @@ import { runCombiner } from '@vt-budget/model';
 
 import { liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from './model-tool.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
-import { PUBLISHED_RATE_GAP, nameOf, planCombiner, publishedRateNote, stateDensity, type CombinerData } from './combiner-view.ts';
+import { PUBLISHED_RATE_GAP, nameOf, planCombiner, pooledAct84Start, publishedRateNote, readyPicks, stateDensity, type CombinerData } from './combiner-view.ts';
 import { FIXTURE_DATA } from './report/fixtures.ts';
 
 /**
@@ -66,7 +66,8 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
           year: data.fiscal_year,
           districts: members,
           factor: '1',
-          act84: '0',
+          // The page's start (Act 84 Sec. 3(g)(1)): it moves only the rate if combined, never a member's rate today.
+          act84: String(pooledAct84Start(readyPicks(members, data), data).value),
           density: density === undefined ? '' : String(density),
           statePlaced: '',
           poverty: '',

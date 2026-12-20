@@ -193,7 +193,9 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
       'Here the State turns spending per weighted student into a tax rate. It compares that spending to a yield, a dollar amount the State sets each year. ' +
       'In some years, spending far above the statewide average (called excess spending) adds to the rate. ' +
       'Act 84 (a 2024 law that lowers the rate for some districts, by less each year) can cut it. ' +
-      'No one has said what cut a combined district would get, so that box is a guess.',
+      // Was 'No one has said what cut a combined district would get, so that box is a guess.' Act 84 Sec. 3(g)(1),
+      // added by Act 183 Sec. 17, says what it gets (owner decision on PR #172, 2026-12-20).
+      'The law says a combined district gets the largest cut any of its districts had, so that box starts there.',
   },
   {
     id: 'result',

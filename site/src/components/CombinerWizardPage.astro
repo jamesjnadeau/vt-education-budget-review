@@ -371,13 +371,16 @@ const WHY_BLANK = [
                   <div class="field">
                     <label for="combiner-act84">Pooled Act 84 decrease, dollars per $100</label>
                     <input id="combiner-act84" type="number" min="0" step="any" />
+                    <small id="combiner-act84-note" class="field-help"></small>
+                    <button type="button" id="combiner-act84-use" class="combiner-remove" hidden>Use the largest cut</button>
                   </div>
                 </div>
                 <p class="field-help">
                   Act 84 of 2024 gives some districts a short-term cut in their tax rate. The cut shrinks each
-                  year until 2029. For “today,” each district's own cut is used. No one has said what cut a
-                  combined district would get, so this starts at 0. This is a guess, not a published figure.
-                  Enter it in dollars per $100 of property value (13 cents is 0.13).
+                  year until 2029. For “today,” each district’s own cut is used. The law says a combined district
+                  gets the largest cut any of its districts had (Act 84, Sec. 3(g)(1), added by Act 183 of 2024,
+                  Sec. 17). So this box starts at the largest FY2025 cut of the districts you picked, and follows
+                  your picks until you type in it. Enter it in dollars per $100 of property value (13 cents is 0.13).
                 </p>
               </fieldset>
             </div>

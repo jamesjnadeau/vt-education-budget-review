@@ -231,6 +231,39 @@ describe('the combiner page source', () => {
     expect(island).not.toMatch(/\bcombinedDensity(Text)?\b/);
   });
 
+  it('starts the Act 84 box at the picks’ largest cut, citing Act 84 Sec. 3(g)(1) as Act 183 Sec. 17 added it (owner, PR #172, 2026-12-20)', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const HELP =
+      'Act 84 of 2024 gives some districts a short-term cut in their tax rate. The cut shrinks each year until 2029. ' +
+      'For “today,” each district’s own cut is used. The law says a combined district gets the largest cut any of its ' +
+      'districts had (Act 84, Sec. 3(g)(1), added by Act 183 of 2024, Sec. 17). So this box starts at the largest FY2025 ' +
+      'cut of the districts you picked, and follows your picks until you type in it. Enter it in dollars per $100 of ' +
+      'property value (13 cents is 0.13).';
+    expect(flat(src)).toContain(HELP);
+    expect(src).not.toContain('No one has said');
+    expect(src).toContain('<small id="combiner-act84-note" class="field-help"></small>');
+    expect(src).toContain('<button type="button" id="combiner-act84-use" class="combiner-remove" hidden>Use the largest cut</button>');
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    // The box follows the picks until the visitor types or a link carries a figure, like the density box.
+    expect(island).toContain("const DEFAULTS = { factor: '1' } as const;");
+    expect(island).toMatch(/\bpooledAct84Start\(readyNow\(\), data\)/);
+    expect(island).toMatch(/\bpooledAct84Text\(readyNow\(\), data\)/);
+    expect(island).toContain("if (state.act84 !== '') act84Touched = true;");
+    expect(island).toMatch(/act84Input\?\.addEventListener\('input', \(\) => \{\s*act84Touched = true;/);
+    expect(island).toMatch(/act84Use\?\.addEventListener\('click', \(\) => \{\s*act84Touched = false;/);
+    // A link's figure is listed only when it is not the start for its picks.
+    expect(island).toMatch(/linkFigureNote\([\s\S]{0,300}pooledAct84Start\(readyNow\(\), data\)\.value,?\s*\)/);
+  });
+
+  it('says beside the count source on Result that the State’s weighted counts include its counting mistake, linking /ltwadm-error/', () => {
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(island).toContain('if (countMistakeLine(outcome.members.map((m) => m.entity), data)) parts.push(countMistakeParagraph());');
+    // After the count source line, and through the site's base path.
+    expect(island.indexOf('countMistakeParagraph());')).toBeGreaterThan(island.indexOf("'field-help combiner-count-source', countSource"));
+    expect(island).toContain("const SITE_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');");
+    expect(island).toContain('link.href = `${SITE_BASE}${COUNT_MISTAKE_PATH}`;');
+  });
+
   it('glosses the common level of appraisal where the Start step first names it', () => {
     expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
       "common level of appraisal (how close the town's listed property values are to what homes really sell for)",

@@ -771,9 +771,11 @@ function act84Assumption(opts: CombinerOptions): Assumption {
       'The Act 84 transition decrease is a figure the Agency of Education worked out once, ' +
       'district by district, from the drop in each district’s share of long-term weighted ' +
       'membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so ' +
-      'it is not on the Agency’s FY2025 worksheet, and the statute text this project has ' +
-      'snapshotted does not say what a newly formed district would get. It starts at 0, the ' +
-      'figure for a district not on the worksheet, and you can change it. Each member’s rate ' +
+      'it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: ' +
+      '“the combined district shall receive the greatest decrease under the section available ' +
+      'to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts ' +
+      'No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the ' +
+      'members on the worksheet (0 when none has one), and you can change it. Each member’s rate ' +
       'today uses its own published decrease. In a year without the transition it has no effect.',
     userAdjustable: true,
   };

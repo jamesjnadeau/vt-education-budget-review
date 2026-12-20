@@ -882,6 +882,68 @@ export function stateDensityText(d: StateDensity | null): string {
   return text;
 }
 
+/**
+ * Where the pooled Act 84 box starts. 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17
+ * (snapshot model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt; in effect on passage, Sec. 25(a)(3)): when a
+ * district whose rate was decreased merges, "the combined district shall receive the greatest decrease under the
+ * section available to any of the merged districts." Every district's decrease phases out on the same schedule
+ * (Sec. 3(c)), so the greatest FY2025 decrease gives the greatest decrease in any year; the box takes the FY2025 figure,
+ * as each member's does. A pick whose decrease is not on file (null) is left out of the start and named in `unknown`:
+ * the law's "greatest" can only be read from the figures on file, and the note says so. 0 when no pick has a decrease
+ * on file (owner decision on PR #172, 2026-12-20; review PR #171 findings C1, E5).
+ */
+export interface PooledAct84Start {
+  /** The start, dollars per $100 (the FY2025 decrease). */
+  value: number;
+  /** The picks with that decrease, in pick order; empty when it is 0. */
+  from: string[];
+  /** The picks with no decrease on file, in pick order. */
+  unknown: string[];
+}
+
+export function pooledAct84Start(slugs: readonly string[], data: CombinerData): PooledAct84Start {
+  const known: Array<{ slug: string; value: number }> = [];
+  const unknown: string[] = [];
+  for (const slug of slugs) {
+    const value = data.districts[slug]?.act84_decrease ?? null;
+    if (value === null) unknown.push(slug);
+    else known.push({ slug, value });
+  }
+  const value = known.reduce((max, k) => Math.max(max, k.value), 0);
+  const from = value > 0 ? known.filter((k) => k.value === value).map((k) => k.slug) : [];
+  return { value, from, unknown };
+}
+
+/** The line under the pooled Act 84 box: where its start comes from, for the picks. */
+export function pooledAct84Text(slugs: readonly string[], data: CombinerData): string {
+  if (slugs.length === 0) return 'Pick districts and this box starts at the largest cut among them.';
+  const start = pooledAct84Start(slugs, data);
+  const names = (list: readonly string[]): string => andList(list.map((slug) => nameOf(slug, data)));
+  if (start.unknown.length === slugs.length) return `No cut is on file for ${names(start.unknown)}, so it starts at 0.`;
+  const text =
+    start.value > 0
+      ? `It starts at $${start.value.toFixed(2)}, the FY2025 cut for ${names(start.from)}. That is the largest cut of the districts you picked.`
+      : 'It starts at 0, because none of the districts you picked got a cut.';
+  if (start.unknown.length === 0) return text;
+  return `${text} The cut for ${names(start.unknown)} ${start.unknown.length === 1 ? 'is' : 'are'} not on file, so the start leaves ${start.unknown.length === 1 ? 'it' : 'them'} out.`;
+}
+
+/**
+ * The Result step's sentence beside the count source, and the report's (owner decision on PR #172, 2026-12-20;
+ * review PR #171 finding MEMBERSHIP-9): AOE's FY2026 weighted amounts, which the page uses for each district, carry
+ * the one-year poverty and English learner count AOE said was a mistake (/ltwadm-error/). No verdict.
+ */
+export const COUNT_MISTAKE_TEXT =
+  'The State’s FY2026 weighted student counts, which this page uses for each district, include the counting mistake the State has said it made.';
+export const COUNT_MISTAKE_LINK = 'Read about the mistake.';
+/** The page about the mistake, under the site's base path. */
+export const COUNT_MISTAKE_PATH = '/ltwadm-error/';
+
+/** True when some pick uses AOE's FY2026 weighted amounts, so the count-mistake sentence applies. */
+export function countMistakeLine(slugs: readonly string[], data: CombinerData): boolean {
+  return slugs.some((slug) => Boolean(data.districts[slug]?.aoe_weights));
+}
+
 export interface SubgroupEstimate {
   /** Sum of the published cells: a lower limit where any town withheld its count. */
   sum: number;

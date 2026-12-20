@@ -8,11 +8,11 @@ import { SHARED_TOWN_TODAY_NOTE, collectParameters, type CalcNode, type Deflator
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { resultRows, sharedTodayLine } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
-import { changeText, combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
+import { COUNT_MISTAKE_LINK, COUNT_MISTAKE_TEXT, changeText, combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
 import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { rebuildCombiner, type CombinerSpending, type CombinerStarts } from './combiner-rebuild.ts';
-import { SHARED_TODAY_STATUS, combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
+import { SHARED_TODAY_STATUS, act84SourceLine, combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
 import { FIXTURE_DATA, FIXTURE_SHARED, FIXTURE_SPENDING, linkState } from './fixtures.ts';
 import { reportMarkup } from './report-markup.ts';
 import { reportCsv, showsNumber, type ReportLine, type ReportModel } from './report-model.ts';
@@ -334,6 +334,44 @@ describe('combinerReport', () => {
     // Alpha and Beta publish every lunch count: an estimate. Beta withholds an English learner count: a lower limit.
     expect(combinerOrigins(full({ povertyEstimate: true }), FIXTURE_DATA, starts)['combiner-poverty']).toBe('estimate');
     expect(combinerOrigins(full({ el: '6', elEstimate: true, lowerLimits: true }), FIXTURE_DATA, starts)['combiner-el']).toBe('lower_limit');
+  });
+
+  it('starts the Act 84 box at the largest decrease of the districts combined, and says where it comes from (Act 84 Sec. 3(g)(1))', () => {
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: { ...FIXTURE_DATA.districts, 'ud/beta-1': { ...FIXTURE_DATA.districts['ud/beta-1']!, act84_decrease: 0.12 } },
+    };
+    const { model } = run({}, { data, spending: FIXTURE_SPENDING });
+    const box = of(model, 'state', 'Act 84 rate decrease');
+    expect(box.map((l) => l.value)).toEqual(['0.12']);
+    expect(box[0]?.from).toBe('State figure');
+    expect(of(model, 'source', 'Act 84 decrease').map((l) => l.note || l.shown)).toEqual([
+      'The largest FY2025 Act 84 decrease of the districts combined (Beta Unified Union School District #1), from the Agency of Education Act 84 tax rate discount worksheet. ' +
+        'The law gives a combined district the largest decrease of the districts it joins: 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17.',
+    ]);
+    expect(act84SourceLine(['Beta Unified Union School District #1'])).toBe(of(model, 'source', 'Act 84 decrease')[0]?.shown);
+    // A link that carries 0 keeps it, and it was typed.
+    const typed = run({ act84: '0' }, { data, spending: FIXTURE_SPENDING }).model;
+    expect(of(typed, 'typed', 'Act 84 rate decrease').map((l) => l.value)).toEqual(['0']);
+    expect(of(typed, 'source', 'Act 84 decrease')).toEqual([]);
+    // No district combined has a decrease: 0, where the page starts, as before.
+    const none = run({}).model;
+    expect(of(none, 'state', 'Act 84 rate decrease').map((l) => [l.value, l.from])).toEqual([['0', 'where the page starts']]);
+    expect(of(none, 'source', 'Act 84 decrease')).toEqual([]);
+  });
+
+  it('says the State’s weighted counts include the counting mistake, under the student-count source, only when they are used', () => {
+    expect(of(run({}).model, 'source', 'Counting mistake')).toEqual([]);
+    const path = generated('combiner.json');
+    const data = JSON.parse(readFileSync(path, 'utf8')) as CombinerData;
+    const members = data.groupings.find((g) => g.number === 13)!.members;
+    const { model } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data, spending: {} });
+    const lines = of(model, 'source', 'Counting mistake');
+    expect(lines.map((l) => l.shown)).toEqual([`${COUNT_MISTAKE_TEXT} ${COUNT_MISTAKE_LINK} https://example.org/ltwadm-error/`]);
+    // Right after the student-count source.
+    const sources = of(model, 'source').map((l) => l.item);
+    expect(sources.indexOf('Counting mistake')).toBe(sources.indexOf('Student counts') + 1);
+    expect(reportCsv(model)).toContain('https://example.org/ltwadm-error/');
   });
 
   it('puts typed boxes under typed and the rest under State figures', () => {

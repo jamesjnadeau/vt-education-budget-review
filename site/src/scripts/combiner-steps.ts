@@ -81,7 +81,7 @@ export const COMBINER_STEPS: readonly StepDef[] = [
       'Here the State turns spending per weighted student into a tax rate. It compares that spending to a yield, a dollar amount the State sets each year. ' +
       'In some years, spending far above the statewide average (called excess spending) adds to the rate. ' +
       'Act 84 (a 2024 law that lowers the rate for some districts, by less each year) can cut it. ' +
-      'No one has said what cut a combined district would get, so that box is a guess.',
+      'The law says a combined district gets the largest cut any of its districts had, so that box starts there.',
     boxes: ['combiner-avg', 'combiner-act84'],
     required: ['combiner-avg', 'combiner-act84'],
   },
