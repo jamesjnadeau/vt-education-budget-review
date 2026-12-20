@@ -1,7 +1,7 @@
 # /model/ gives the State's rate for a real district: design
 
-**Date:** 2026-12-20. **Status:** approved by the owner 2026-12-20. **Base:** `origin/main` at `8787bef`.
-**Depends on:** draft PR #172 (`model/combiner-rate-today`), which adds the engine input this design extends. Build on `main` after #172 merges.
+**Date:** 2026-12-20. **Status:** approved by the owner 2026-12-20. **Base:** written on `origin/main` at `8787bef`; re-checked on `origin/main` at `435f53a`, which includes #172 and #171 (see "Corrections after #172 merged" at the end).
+**Depends on:** PR #172 (`model/combiner-rate-today`), which adds the engine input this design extends. Merged; build on `main`.
 
 **Background:** this is item 3 of the next-steps list in #148, and findings D1, D2 and D3 in the law and AOE audit (`docs/law-and-aoe-audit/README.md`, PR #171).
 
@@ -19,12 +19,14 @@ Today it does not match, for three reasons:
 
 ## Goals
 
-1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a one-town district whose town only that district bills (45 in FY2026; owner's decision Q1). For the other districts it matches once the reader picks a town that only this district bills. Towns also billed by a union get their blended rate from `/combiner/`, not here.
+1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a one-town district whose town only that district bills (45 in FY2026 on the builder check, 44 on the page's data; owner's decision Q1). For the other districts it matches once the reader picks a town that only this district bills. Towns also billed by a union get their blended rate from `/combiner/`, not here.
    - **Measured by the builder check** (a throwaway probe on the 8787bef warehouse files): of the 62 one-town FY2026 districts, 17 towns are also billed by a union, which leaves 45 to test. With D1, D2 and D3 the billed rate matches in 34 of 45. Rounding the equalized rate to 4 places as well (§5b, owner's decision Q2) raises that to 39.
-   - **The 6 left are documented causes outside the pupil count:**
-     - bond exclusions we can't see: Norwich, Hartford, Canaan (TAX-3);
+   - **Re-measured on the page's own data and engine (plan 2026-12-20):** `/model/` reads `combiner.json`, which lists Norwich as also billed by the Dresden interstate union, so the page's population is **44**. Run through the real engine with the boxes a district load fills and compared with the Tax Department table: D1 alone matches 25 of 44, D1+D2+D3 32, and with §5b **37**.
+   - **The 7 left are documented causes outside the pupil count:**
+     - bond exclusions we can't see: Hartford, Canaan (TAX-3); Norwich has the same cause but is outside the 44;
      - Buels Gore, an unorganized gore with a rate fixed at 1.00 (TAX-13);
-     - Burlington and South Burlington, whose district rate is 0.0001 off (TAX-7).
+     - Burlington and South Burlington, whose district rate is 0.0001 off (TAX-7);
+     - Ferdinand and Somerset show no rate: AOE lists $0 FY2026 spending for them, the page fills no spending, so the rate waits for that box (§3 already says so).
    - Modified unions (TAX-5) and the Mountain Views towns are blended towns, so they're outside the test.
 2. **Every part of the count stays visible.** The step-by-step math still shows long-term membership, each weight, and the total. Parts taken from AOE are labelled as AOE's figure, with the source file.
 3. **Editing a box changes only its own part.** If the reader types a figure, only the part of the count that figure feeds switches to the page's own arithmetic. The rest stays AOE's, so a reader can test one change at a time.
@@ -147,11 +149,11 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
   - per-part published input (each part alone, the dependency rule, the two throws);
   - the D2 and D3 rounding, with a fraction below .5 so round-to-nearest is actually exercised;
   - the combiner's output unchanged with all parts given.
-- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (45 today):
+- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (44 on the page's data; see Goal 1):
   - run `computeModel` with the prefilled boxes and published parts;
   - assert the weighted count equals `ltwadm_published` (within 0.01);
-  - assert the billed rate equals the Tax table to 4 places;
-  - check failures against an allow-list in the test, each entry with its audit reason: Norwich, Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7).
+  - assert the billed rate equals the Tax table (`warehouse/tax-rates/fy2026.yaml`, not `combiner.json`'s `published_homestead_rate`, which is AOE's copy and differs in 15 towns) to 4 places;
+  - check failures against an allow-list in the test, each entry with its audit reason: Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7); and Ferdinand and Somerset, whose rate is blank because the spending box is.
     - Georgia, Halifax, South Hero, Stowe, Winhall and Winooski must match: they depend on §5b.
 
   Milton is a named case: 2,417.47 pupils, billed 1.2462.
@@ -161,7 +163,7 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
   - Colchester, FY2026;
   - Fayston, FY2027 Harwood.
 
-  Keep Cornwall FY2025 (a different cause). All 126 golden assertions pass with D2 and D3 in the builder check's scratch run.
+  Keep Cornwall FY2025 (a different cause). All 126 golden assertions pass with D2 and D3 in the builder check's scratch run. **With §5b, three more FY2025 Addison Central billed rates (Ripton, Shoreham, Weybridge) move past 0.0001:** the FY2025 chain gives a district rate of 1.4973 at 4 places where the Department published 1.4974, the FY2025 intermediate rounding that is a non-goal (the Cornwall cause). They join Cornwall in that fixture's left-out comment, so the file count stays at 123.
 - **Pinned tests that move.** The builder check applied D2 and D3 to a scratch copy: 35 tests fail in 6 files on main, and the same 34 on a #172 copy.
 
   | File | Failing tests | Why |
@@ -175,10 +177,11 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 
   - Each re-pin is listed in the PR with its reason.
   - `formula.test.ts` needs a hint on each new rounding row. Add new hint keys whose text says "the State rounds this to … places". The existing `rounded` hint says 3 places, and `rounded_up` says "as the law says", which the anti-goals forbid.
+  - **Re-measured on `435f53a` with D2, D3, §5b and the two new hints** (the plan's list is authoritative): `tag-coverage.test.ts` (64 tests, one table edit per rounded key) and `combine-tags.test.ts` (12, same) need the hints; `combine-parity.test.ts` 12 snapshot and tree pins; `goldens.test.ts` the 3 FY2025 rows above; `ltwadm-correction.test.ts` 2; `ltwadm-copy.test.ts` 1 (Pownal's public line moves from "about 1.9 cents" to "about 1.8 cents" per $100); `engine.test.ts`, `combine.test.ts`, `combine-lower-limit.test.ts`, `combiner-foundation.test.ts`, `card-boxes.test.ts` and `math-baseline.test.ts` 1 each. `formula.test.ts` passes once its recombine check knows the two hints. Canaan's "$0.0244" does not move with §5b.
 - **Math-baseline hash.**
   - The old hash `f4e9a93…` reproduces on the old code.
-  - D2 and D3 change 93 of 415 math-box entries: 52 CLA ÷ SA rows on the spending/town step and 41 threshold rows on the state step.
-  - No billed value shown in the matrix scenarios changes.
+  - D2 and D3 change 93 of 415 math-box entries: 52 CLA ÷ SA rows on the spending/town step and 41 threshold rows on the state step. With §5b and the hint lines, 115 of 415 change (measured on `435f53a`).
+  - No billed value shown in the matrix scenarios changes under D2 and D3; §5b moves equalized rates to 4 places.
   - Re-pin following the procedure in the test's header, and say so in the PR.
 
 ## Constraints
@@ -190,7 +193,7 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 
 ## Owner's decisions (2026-12-20)
 
-1. **Q1, match promise.** "Matches the State's rate" covers one-town districts whose town only that district bills (45 in FY2026), with the allow-list in §6. Other districts match once the reader picks a town only this district bills.
+1. **Q1, match promise.** "Matches the State's rate" covers one-town districts whose town only that district bills (45 in FY2026 on the builder check; 44 on the page's data, see the corrections below), with the allow-list in §6. Other districts match once the reader picks a town only this district bills.
 2. **Q2, equalized rate.** Round the equalized rate to 4 places before dividing by CLA ÷ SA (§5b), labelled as State practice.
 3. **Q3, shared links.** Shared links carry the district, so they show the State's figures the sharer saw (§3).
 4. **Approach.** AOE's published parts, part by part (approach 1).
@@ -199,3 +202,18 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 
 - How the State's long-term counts and the two-year boxes sit together on the student step.
 - Exact copy wording, within AGENT.md and the lines above.
+
+## Corrections after #172 merged (plan 2026-12-20)
+
+The plan (`docs/superpowers/plans/2026-12-20-model-matches-state.md`) re-read every file and symbol this design cites on `435f53a` and ran the real chain. The line numbers cited above still hold (`model-compute.ts:179`, `membership.ts:437,440,594,588-592,867-872`, `combine.ts:303,621,657`, `model-tool.ts:982-989,1080-1084,1277,1361`, `share-link.ts:39`, `district-inputs.ts:54`, `math-view.ts:22`, `goldens.test.ts:225`, `fy2025.yaml:550-551`). What changed:
+
+1. **Population and counts (Goal 1, §6).** 44 districts on the page's data, not 45 (Norwich, see Goal 1). 37 of 44 match the Tax table with D1+D2+D3+§5b. Ferdinand and Somerset join the allow-list as "no rate: spending box blank".
+2. **Which published rate.** The test compares with the Tax Department table in `warehouse/tax-rates/fy2026.yaml`, joined on the `combiner.json` town label. `combiner.json`'s `published_homestead_rate` is AOE's EdSpend copy and is 0.0001 off the Tax table in 15 towns (Arlington among them).
+3. **Goldens with §5b (§6).** Three FY2025 Addison Central rows leave the fixture, for the Cornwall cause.
+4. **Tests that move (§6).** Re-measured list above; the plan carries each re-pin with its value.
+5. **Where §5b rounds (§5b).** The plan rounds the `state.equalized` node in place (base rate × spending adjustment, to 4 places) rather than adding a node. That equals rounding the rate after the Act 84 step, because the Act 84 decrease is rounded to 3 places and its floor is $1.00. `TownRateResult.equalizedRate` therefore carries the 4-place rate, so the foundation card's "today" figure moves with it.
+6. **Labels on published nodes (§3).** #172's published nodes carry no `data` hint, and the combiner draws them as plain chips. The plan makes the `/model/` formula maps draw them, and AOE's long-term band inputs, as `data` chips, so `/combiner/` is unchanged.
+7. **Density with a published sparsity amount (§1).** No density is read while sparsity is published (as #172). If small school is worked out while sparsity is published, the engine still builds the density input, so the math shows the density the small-school test read.
+8. **"Edited" (§3).** Two numbers count as the same when they are equal as numbers (`622.310` = `622.31`); other text compares trimmed.
+9. **The report (§3).** "The report page" is `/model/foundation/report/`, which rebuilds from the link with no district data. Its link already carries a report-only `district` param that the back link strips. The plan makes `district` a share field (DOM id `load-entity`), stops the back link from stripping it, and embeds a small per-district table (published parts and what a load fills) in the report page at build time.
+10. **Public text that moves.** Besides the math boxes, `/ltwadm-error/` reads the engine through `ltwadm-correction.json`: Pownal's line changes from "about 1.9 cents" to "about 1.8 cents" per $100, and Troy, Newport City, Newport Town and Westfield are no longer flagged as rebuilt more than 0.0001 off (25 → 21).
