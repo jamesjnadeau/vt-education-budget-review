@@ -558,6 +558,21 @@ describe('the combiner', () => {
     const byKey = new Map(result.assumptions.map((a) => [a.key, a]));
     expect(byKey.get('consolidation_factor')?.value).toBe(0.9);
     expect(byKey.get('pooled_act84_decrease')?.value).toBe(0.02);
+    // The start follows 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17 (owner decision on PR #172,
+    // 2026-12-20); the old rationale said the snapshotted text did not say what a newly formed district would get.
+    const act84 = byKey.get('pooled_act84_decrease')?.rationale ?? '';
+    expect(act84).toContain('2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17');
+    expect(act84).toContain('the greatest decrease under the section available to any of the merged districts');
+    expect(act84).toContain('starts at the largest FY2025 decrease of the members');
+    expect(act84).not.toMatch(/does not say what a newly formed district/);
+    // The page's caveat says the same in plain words (was "...which starts at 0 because no published figure exists
+    // for a district that has not been formed").
+    const transition = result.caveats.find((c) => c.startsWith('This year the Act 84 transition')) ?? '';
+    expect(transition).toBe(
+      'This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. ' +
+        'The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts ' +
+        'combined, because the law gives a combined district that decrease.',
+    );
     for (const a of result.assumptions) expect(a.rationale.length).toBeGreaterThan(40);
     expect(result.caveats.some((c) => /differ/.test(c) && /published/.test(c))).toBe(true);
     // 3,400,000 x 0.9 = 3,060,000.
@@ -748,3 +763,85 @@ describe('the combiner', () => {
     });
   });
 });
+
+describe('members with AOE’s published weighted amounts (plan 2026-12-19-combiner-rate-today, P2)', () => {
+  const LONG_TERM_SOURCE = 'AOE FY2026 weighting file';
+  /** A member as the page builds it from AOE's figures: long-term bands, published amounts and counts, no density. */
+  const aoeMember = (entity: string, town: string, k5: number, smallSchool: number): CombinerMember => ({
+    ...member(entity, k5Only(entity, null), 1_000_000 * (k5 / 100), [[town, 1]]),
+    membership: {
+      entity,
+      adm_years: [],
+      long_term: {
+        bands: { prekindergarten: 0, kindergarten_through_5: k5, grades_6_through_8: 0, grades_9_through_12: 0 },
+        source: LONG_TERM_SOURCE,
+        includes_state_placed: true,
+      },
+      published_weights: {
+        grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+        poverty: 0,
+        english_learner: 0,
+        sparsity: k5 * 0.1,
+        small_school: smallSchool,
+        ltwadm: k5 * 1.1 + smallSchool,
+        source: LONG_TERM_SOURCE,
+      },
+      state_placed_fte: null,
+      poverty_185_fpl: 0,
+      english_learners: 0,
+      persons_per_square_mile: null,
+      small_schools: [],
+      source: 'test fixture',
+    },
+  });
+
+  it('a member with published weights and counts has a rate today, and no density or count reason', () => {
+    const result = runCombiner(syntheticParameters(), [aoeMember('ud/a', 'town/a', 100, 5), aoeMember('ud/b', 'town/b', 200, 0)], {
+      ...OPTIONS,
+      pooled_persons_per_square_mile: 40,
+    });
+    for (const m of result.members) {
+      expect(m.reasons, m.entity).toEqual([]);
+      expect(m.perPupil.value, m.entity).not.toBeNull();
+    }
+    expect(result.members[0]?.membership.total.value).toBeCloseTo(115, 10);
+    for (const r of result.towns) {
+      expect(r.today, r.town).not.toBeNull();
+      expect(r.delta, r.town).not.toBeNull();
+      expect(r.notComputable ?? '', r.town).not.toMatch(/density|poverty|English learner/);
+    }
+    // The pool carries the members' small-school amounts at 40 people per square mile.
+    const carried = collectNodes(result.pooled.membership.total).filter((n) => tagOf(result.ctx, n)?.key === 'sparse.small_school.carried');
+    expect(carried.map((n) => n.value)).toEqual([5]);
+  });
+
+  it('a member without them keeps today’s density and count reasons', () => {
+    const plain = (entity: string, town: string) =>
+      member(entity, { ...k5Only(entity, 100), persons_per_square_mile: null, poverty_185_fpl: null, english_learners: null }, 1_000_000, [[town, 1]]);
+    const result = runCombiner(syntheticParameters(), [aoeMember('ud/a', 'town/a', 100, 5), plain('ud/b', 'town/b')], {
+      ...OPTIONS,
+      pooled_persons_per_square_mile: 40,
+      pooled_inputs: { state_placed_fte: null, poverty_185_fpl: 10, english_learners: 0 },
+    });
+    const b = result.members.find((m) => m.entity === 'ud/b');
+    expect(b?.reasons.join(' ')).toMatch(/population density \(persons per square mile\) is blank/);
+    expect(b?.reasons.join(' ')).toMatch(/pupils at or below 185 percent of the federal poverty level was not published/);
+    expect(b?.reasons.join(' ')).toMatch(/English learner pupils was not published/);
+    expect(row(result, 'town/b').today).toBeNull();
+    expect(row(result, 'town/a').today).not.toBeNull();
+    // One member lacks published weights: the pool carries no small-school amount.
+    expect(collectNodes(result.pooled.membership.total).filter((n) => tagOf(result.ctx, n)?.key === 'sparse.small_school.carried')).toEqual([]);
+  });
+});
+
+/** Every node under `root` (root included), each once. */
+function collectNodes(root: CombinerResult['pooled']['membership']['total']): Array<typeof root> {
+  const seen = new Map<string, typeof root>();
+  const go = (n: typeof root) => {
+    if (seen.has(n.id)) return;
+    seen.set(n.id, n);
+    n.inputs.forEach(go);
+  };
+  go(root);
+  return [...seen.values()];
+}

@@ -85,6 +85,31 @@ export interface LongTermBands {
   readonly grades_9_through_12: number;
 }
 
+/**
+ * A district's weighted amounts as AOE published them (its FY2026 weighting file), each the extra
+ * pupils one § 4010(d) weight adds, summed over the district's town rows. AOE rounds each row, so
+ * recomputing them from counts times weights does not reproduce its LTWADM; taken as published,
+ * long-term membership plus these is AOE's LTWADM (plan 2026-12-19-combiner-rate-today, Q42).
+ */
+export interface PublishedWeights {
+  readonly grade: {
+    readonly prekindergarten: number;
+    readonly grades_6_through_8: number;
+    readonly grades_9_through_12: number;
+  };
+  readonly poverty: number;
+  readonly english_learner: number;
+  readonly sparsity: number;
+  readonly small_school: number;
+  /** AOE's published weighted long-term membership, for reference: the engine adds its own total. */
+  readonly ltwadm: number;
+  readonly source: string;
+}
+
+/** Why a pool above the small-school density ceiling carries none of its members' small-school amounts. */
+export const CARRIED_SMALL_SCHOOL_ABOVE_CEILING =
+  'The combined district has more than 55 people per square mile, so its small schools get no extra weight. The law gives that weight only where a district has 55 or fewer.';
+
 export interface SmallSchool {
   readonly name: string;
   /** § 4010(b)(3)(B): average enrollment of the two most recently completed school years. */
@@ -123,6 +148,19 @@ export interface MembershipInput {
     Partial<Record<'poverty_185_fpl' | 'english_learners' | 'persons_per_square_mile', string | InputEstimate>>
   >;
   readonly small_schools: readonly SmallSchool[];
+  /**
+   * AOE's own weighted amounts for this district. Only with `long_term`. When set, the prek,
+   * 6-8 and 9-12 grade amounts, poverty, English learner, sparsity and small school are each
+   * one input taken as published; no density is read and no named school is weighted. The
+   * poverty and English learner counts are still shown, for display only.
+   */
+  readonly published_weights?: PublishedWeights | null;
+  /**
+   * The members' published small-school amounts, summed, for a pool whose every member has
+   * `published_weights`. Set only by `combineMembership`. Weighted only where the pooled
+   * density is at or under the small-school ceiling; named schools are then not read.
+   */
+  readonly carried_small_school?: { readonly amount: number; readonly source: string } | null;
   /**
    * The district's actual weighted long-term membership in the previous year,
    * needed only where § 4010(e) hold harmless is in force. Supply null when it
@@ -167,6 +205,8 @@ export interface MembershipResult {
   readonly total: CalcNode;
   /** Set only when the membership was built from `long_term` counts. */
   readonly fromLongTermCounts?: true;
+  /** Set only when the weighted amounts were taken as published (`published_weights`). */
+  readonly fromPublishedWeights?: true;
 }
 
 /** Why a pool that mixes long-term and yearly counts is blank. */
@@ -235,7 +275,7 @@ function bandLongTermMembership(
     const given = tag(
       ctx,
       input(ctx, `Long-term membership, ${label}`, data.long_term.bands[band], 'pupils', { source: data.long_term.source }),
-      { step: 'students', key: `students.band_mean.${short}` },
+      { step: 'students', key: `students.band_mean.${short}`, slot: null },
     );
     return tag(
       ctx,
@@ -334,6 +374,58 @@ export function smallSchoolTier(averageTwoYearEnrollment: number | null): string
 }
 
 /**
+ * § 4010(d)(4): the sparsity weight from the district's density. The density is an input node of
+ * its own (the page's density box), built first, as it always has been.
+ */
+function pushSparsityWeight(ctx: EngineContext, data: MembershipInput, longTermMembership: CalcNode, out: CalcNode[]): void {
+  tag(
+    ctx,
+    input(ctx, 'Persons per square mile in the district', data.persons_per_square_mile, 'count', {
+      source: data.source,
+      estimate: data.estimates?.persons_per_square_mile,
+    }),
+    { step: 'sparse_small', key: 'sparse.density', slot: 'density' },
+  );
+  const band = sparsityBand(data.persons_per_square_mile);
+  if (band) {
+    out.push(
+      tag(ctx, applyWeight(ctx, 'Additional weighting for low population density', longTermMembership, band, 'pupils'), {
+        step: 'sparse_small',
+        key: 'sparse.weight',
+      }),
+    );
+    return;
+  }
+  out.push(
+    tag(
+      ctx,
+      input(
+        ctx,
+        'Additional weighting for low population density',
+        data.persons_per_square_mile === null ? null : 0,
+        'pupils',
+        {
+          source: 'computed from district population density',
+          notes:
+            data.persons_per_square_mile === null
+              ? ['District population density was not supplied, so the sparsity weight cannot be determined.']
+              : ['This district is at or above 100 persons per square mile, so no sparsity weight applies.'],
+        },
+      ),
+      { step: 'sparse_small', key: 'sparse.weight', slot: null },
+    ),
+  );
+}
+
+/** AOE's published amount for one weighted grade band. */
+function publishedGradeAmount(published: PublishedWeights, band: Band): number | null {
+  if (band === 'prekindergarten') return published.grade.prekindergarten;
+  if (band === 'grades_6_through_8') return published.grade.grades_6_through_8;
+  if (band === 'grades_9_through_12') return published.grade.grades_9_through_12;
+  return null;
+}
+
+/**
  * @param blankReason Set only by `combineMembership` for a pool it will not add up: every
  *   band is blank with this reason.
  */
@@ -342,7 +434,12 @@ export function computeWeightedMembership(
   data: MembershipInput,
   blankReason?: string,
 ): MembershipResult {
+  if (data.published_weights && !data.long_term) throw new Error('published_weights needs long_term counts');
   const longTerm = blankReason === undefined ? (data.long_term ?? null) : null;
+  // AOE's own weighted amounts, taken as published (only with its long-term counts).
+  const published = longTerm ? (data.published_weights ?? null) : null;
+  const publishedAmount = (label: string, value: number, where: { readonly step: StepKey; readonly key: string }): CalcNode =>
+    tag(ctx, input(ctx, label, value, 'pupils', { source: (published as PublishedWeights).source }), { ...where, slot: null });
   // --- Long-term membership, § 4001(7) -------------------------------------
   const bandMemberships = new Map<Band, CalcNode>();
   for (const band of BANDS) {
@@ -383,11 +480,18 @@ export function computeWeightedMembership(
   for (const band of BANDS) {
     const membership = bandMemberships.get(band.key);
     if (!membership) continue;
+    // K-5 carries no weight and AOE prints no amount for it: it stays computed.
+    const amount = published === null || band.short === 'k5' ? null : publishedGradeAmount(published, band.key);
     gradeWeightIncrements.push(
-      tag(ctx, applyWeight(ctx, `Additional weighting for ${band.label}`, membership, band.weight, 'pupils'), {
-        step: 'extra_weight',
-        key: `weights.grade.${band.short}`,
-      }),
+      amount !== null
+        ? publishedAmount(`Additional weighting for ${band.label}, as the Agency of Education published it`, amount, {
+            step: 'extra_weight',
+            key: `weights.grade.${band.short}.published`,
+          })
+        : tag(ctx, applyWeight(ctx, `Additional weighting for ${band.label}`, membership, band.weight, 'pupils'), {
+            step: 'extra_weight',
+            key: `weights.grade.${band.short}`,
+          }),
     );
   }
 
@@ -419,17 +523,23 @@ export function computeWeightedMembership(
       { step: 'extra_weight', key: 'weights.poverty_185.later', slot: 'poverty_185.later' },
     );
   demographicWeightIncrements.push(
-    tag(
-      ctx,
-      applyWeight(
-        ctx,
-        'Additional weighting for pupils at or below 185 percent of the federal poverty level',
-        povertyCount,
-        'weights.poverty_185_fpl',
-        'pupils',
-      ),
-      { step: 'extra_weight', key: 'weights.poverty' },
-    ),
+    published
+      ? publishedAmount(
+          'Additional weighting for pupils at or below 185 percent of the federal poverty level, as the Agency of Education published it',
+          published.poverty,
+          { step: 'extra_weight', key: 'weights.poverty.published' },
+        )
+      : tag(
+          ctx,
+          applyWeight(
+            ctx,
+            'Additional weighting for pupils at or below 185 percent of the federal poverty level',
+            povertyCount,
+            'weights.poverty_185_fpl',
+            'pupils',
+          ),
+          { step: 'extra_weight', key: 'weights.poverty' },
+        ),
   );
 
   const englishLearnerCount =
@@ -443,56 +553,35 @@ export function computeWeightedMembership(
       { step: 'extra_weight', key: 'weights.english_learners.later', slot: 'english_learners.later' },
     );
   demographicWeightIncrements.push(
-    tag(
-      ctx,
-      applyWeight(
-        ctx,
-        'Additional weighting for English learner pupils',
-        englishLearnerCount,
-        'weights.english_learner',
-        'pupils',
-      ),
-      { step: 'extra_weight', key: 'weights.english' },
-    ),
+    published
+      ? publishedAmount('Additional weighting for English learner pupils, as the Agency of Education published it', published.english_learner, {
+          step: 'extra_weight',
+          key: 'weights.english.published',
+        })
+      : tag(
+          ctx,
+          applyWeight(
+            ctx,
+            'Additional weighting for English learner pupils',
+            englishLearnerCount,
+            'weights.english_learner',
+            'pupils',
+          ),
+          { step: 'extra_weight', key: 'weights.english' },
+        ),
   );
 
   // Sparsity applies to every pupil in a qualifying district, not a subset.
-  const density = tag(
-    ctx,
-    input(ctx, 'Persons per square mile in the district', data.persons_per_square_mile, 'count', {
-      source: data.source,
-      estimate: data.estimates?.persons_per_square_mile,
-    }),
-    { step: 'sparse_small', key: 'sparse.density', slot: 'density' },
-  );
-  const band = sparsityBand(data.persons_per_square_mile);
-  if (band) {
+  if (published) {
+    // AOE's own amount: no density is read, so none is shown.
     demographicWeightIncrements.push(
-      tag(ctx, applyWeight(ctx, 'Additional weighting for low population density', longTermMembership, band, 'pupils'), {
+      publishedAmount('Additional weighting for low population density, as the Agency of Education published it', published.sparsity, {
         step: 'sparse_small',
-        key: 'sparse.weight',
+        key: 'sparse.weight.published',
       }),
     );
   } else {
-    demographicWeightIncrements.push(
-      tag(
-        ctx,
-        input(
-          ctx,
-          'Additional weighting for low population density',
-          data.persons_per_square_mile === null ? null : 0,
-          'pupils',
-          {
-            source: 'computed from district population density',
-            notes:
-              data.persons_per_square_mile === null
-                ? ['District population density was not supplied, so the sparsity weight cannot be determined.']
-                : ['This district is at or above 100 persons per square mile, so no sparsity weight applies.'],
-          },
-        ),
-        { step: 'sparse_small', key: 'sparse.weight', slot: null },
-      ),
-    );
+    pushSparsityWeight(ctx, data, longTermMembership, demographicWeightIncrements);
   }
 
   // Small schools, gated on the district's density, § 4010(d)(5).
@@ -502,7 +591,33 @@ export function computeWeightedMembership(
       ? data.persons_per_square_mile <= ceiling.value
       : null;
 
-  if (eligibleForSmallSchool === true) {
+  if (published) {
+    demographicWeightIncrements.push(
+      publishedAmount('Additional weighting for small schools, as the Agency of Education published it', published.small_school, {
+        step: 'sparse_small',
+        key: 'sparse.small_school.published',
+      }),
+    );
+  } else if (data.carried_small_school && eligibleForSmallSchool !== null) {
+    // A pool of members with AOE's amounts carries their small-school amounts (Q44), only where the
+    // pooled density is at or under the ceiling. Named schools are not read: they are in the amounts.
+    demographicWeightIncrements.push(
+      tag(
+        ctx,
+        input(
+          ctx,
+          'Additional weighting for small schools, carried from the districts’ published amounts',
+          eligibleForSmallSchool ? data.carried_small_school.amount : 0,
+          'pupils',
+          {
+            source: data.carried_small_school.source,
+            ...(eligibleForSmallSchool ? {} : { notes: [CARRIED_SMALL_SCHOOL_ABOVE_CEILING] }),
+          },
+        ),
+        { step: 'sparse_small', key: 'sparse.small_school.carried', slot: null },
+      ),
+    );
+  } else if (eligibleForSmallSchool === true) {
     for (const school of data.small_schools) {
       const tier = smallSchoolTier(school.average_two_year_enrollment);
       if (!tier) continue;
@@ -558,7 +673,7 @@ export function computeWeightedMembership(
           source: longTerm.source,
           notes: ['AOE published this district’s two-year average, not each year’s count.'],
         }),
-        { step: 'students', key: 'students.entered' },
+        { step: 'students', key: 'students.entered', slot: null },
       )
     : tag(
         ctx,
@@ -619,6 +734,7 @@ export function computeWeightedMembership(
     holdHarmlessFloor: floor,
     total,
     ...(longTerm ? { fromLongTermCounts: true as const } : {}),
+    ...(published ? { fromPublishedWeights: true as const } : {}),
   };
 }
 
@@ -746,8 +862,19 @@ export function combineMembership(
     if (withLongTerm.length < parts.length) return computeWeightedMembership(ctx, pooledInput, MIXED_COUNTS_REASON);
     const band = (k: Band): number =>
       Math.round(withLongTerm.reduce((a, p) => a + p.long_term!.bands[k], 0) * 1e6) / 1e6;
+    // Every member has AOE's own amounts: the pool carries their small-school amounts (Q44), and
+    // works the other weights out from the summed counts. A mix carries nothing.
+    const withPublished = parts.filter((p) => p.published_weights);
+    const carried =
+      withPublished.length === parts.length
+        ? {
+            amount: Math.round(withPublished.reduce((a, p) => a + p.published_weights!.small_school, 0) * 1e6) / 1e6,
+            source: [...new Set(withPublished.map((p) => p.published_weights!.source))].join('; '),
+          }
+        : null;
     return computeWeightedMembership(ctx, {
       ...pooledInput,
+      ...(carried ? { carried_small_school: carried, small_schools: [] } : {}),
       long_term: {
         bands: {
           prekindergarten: band('prekindergarten'),

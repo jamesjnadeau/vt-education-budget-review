@@ -9,11 +9,11 @@
  * is never turned into a value.
  */
 
-import { densityYearFor, type SparsityRecord } from '@vt-budget/model';
+import { densityYearFor, type PublishedWeights, type SparsityRecord } from '@vt-budget/model';
 
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
 import type { Fy26Record } from './aoe/weighting/record.ts';
-import { districtLongTermCounts, type LongTermCounts } from './combiner-long-term.ts';
+import { districtLongTermCounts, districtPublishedWeights, type LongTermCounts } from './combiner-long-term.ts';
 import type { NotListedPlace } from './combiner-not-listed.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
@@ -133,6 +133,12 @@ export interface CombinerDistrict {
    * it. The combiner pools on these, not on `adm_years`, which stays for display.
    */
   readonly adm_long_term: LongTermCounts | null;
+  /**
+   * AOE's own FY2026 weighted amounts for the district (grade, poverty, English learner, sparsity,
+   * small school) and its LTWADM, from the weighting file, when the district is in it. The
+   * combiner takes them as published for each member (plan 2026-12-19-combiner-rate-today, Q42).
+   */
+  readonly aoe_weights: PublishedWeights | null;
 }
 
 export interface CombinerTown {
@@ -370,18 +376,20 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       towns: [...(memberTowns.get(slug) ?? [])].sort(),
       adm_years,
       spending,
-      // Not published per district: the subgroup table is by town of residence.
-      // The page sums the picked towns' cells (CombinerTown.ell_sy25/frl_sy25)
-      // as a labeled estimate; the free-or-reduced-lunch count is not the 185%
-      // poverty count the law uses.
+      // Not published per district outside AOE's weighting file: the subgroup table is by town of
+      // residence. A district in the weighting file takes AOE's own counts (sums of its member
+      // rows, Q42); for any other the page sums the picked towns' cells (CombinerTown.ell_sy25 /
+      // frl_sy25) as a labeled estimate. The free-or-reduced-lunch count is not the 185% poverty
+      // count the law uses.
       state_placed_fte: null,
-      poverty_185_fpl: null,
-      english_learners: null,
+      poverty_185_fpl: weightingRow ? weightingRow.poverty_count : null,
+      english_learners: weightingRow ? weightingRow.el_count : null,
       act84_decrease: resolved.act84[slug]?.value ?? null,
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
       lower_limit_ok,
       adm_long_term,
+      aoe_weights: weightingRow ? districtPublishedWeights(weightingRow) : null,
     };
   }
 

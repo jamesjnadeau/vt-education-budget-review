@@ -439,6 +439,34 @@ describe('buildCombinerData', () => {
       expect(beta.adm_years).not.toBeNull();
       expect(beta.adm_years!.find((y) => y.year === 2025)!.bands['grades_6_through_8']!.source).toBe('withheld');
     });
+
+    it('gives a district in the record its AOE amounts and its poverty and EL counts (plan 2026-12-19-combiner-rate-today, P2)', () => {
+      const rec = weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) as unknown as {
+        districts: Array<{ rows: Array<Record<string, unknown>>; poverty_count: number; el_count: number; ltwadm_published: number }>;
+      };
+      const beta = rec.districts[0]!;
+      Object.assign(beta.rows[0]!, { poverty_weighted: 12.5, el_weighted: 3.25, sparsity_weighted: 7, small_school_weighted: 1.5 });
+      Object.assign(beta, { poverty_count: 12.5, el_count: 2, ltwadm_published: 100 + 12.5 + 3.25 + 7 + 1.5 });
+      const d = buildCombinerData({ ...fixture(), weightingFy26: rec as unknown as Fy26Record }).districts['ud/beta']!;
+      expect(d.aoe_weights).toEqual({
+        grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+        poverty: 12.5,
+        english_learner: 3.25,
+        sparsity: 7,
+        small_school: 1.5,
+        ltwadm: 124.25,
+        source: 'AOE FY2026 weighting file',
+      });
+      expect(d.poverty_185_fpl).toBe(12.5);
+      expect(d.english_learners).toBe(2);
+    });
+
+    it('leaves both null for a district not in the record', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      expect(d.districts['ud/alpha']!.aoe_weights).toBeNull();
+      expect(d.districts['ud/alpha']!.poverty_185_fpl).toBeNull();
+      expect(d.districts['ud/alpha']!.english_learners).toBeNull();
+    });
   });
 
   describe('town subgroup cells', () => {
@@ -551,6 +579,18 @@ describe('buildCombinerData', () => {
         expect(data.towns['town/orleans-id']).toMatchObject({ state_municipality: 'Barton', state_part_of: 'Barton' });
         expect(data.towns['town/wells-river']).toMatchObject({ state_municipality: 'Newbury', state_part_of: 'Newbury' });
         expect(data.towns['town/newbury']).toMatchObject({ state_municipality: 'Newbury', state_part_of: null });
+      });
+
+      it('gives every listed district AOE’s amounts and its poverty and EL counts (Alburgh 177.35 and 0)', (ctx) => {
+        const data = load(ctx);
+        const notListed = new Set(NOT_LISTED.map((n) => n.entity));
+        const listed = Object.values(data.districts).filter((d) => !notListed.has(d.entity));
+        expect(listed).toHaveLength(120);
+        expect(listed.filter((d) => d.aoe_weights === null || d.poverty_185_fpl === null || d.english_learners === null).map((d) => d.entity)).toEqual([]);
+        const alburgh = data.districts['town/alburgh']!;
+        expect(alburgh.poverty_185_fpl).toBe(177.35);
+        expect(alburgh.english_learners).toBe(0);
+        expect(alburgh.aoe_weights).toMatchObject({ sparsity: 33.71, small_school: 11.69, ltwadm: 553.17 });
       });
     });
   });

@@ -133,6 +133,29 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     return copy;
   };
 
+  /**
+   * Plan 2026-12-19-combiner-rate-today P2 moves a plan's members and its pooled entries: each member gains AOE's
+   * published amounts (`published_weights`) and its poverty and EL counts (were null), and the pooled poverty and
+   * EL entries are no longer read when every pick has AOE's amounts (the boxes are hidden; were the state's typed 0).
+   * Put those back and the hash from before P2 must come back: nothing else moved.
+   */
+  const undoAoe = (value: unknown): unknown => {
+    const copy = JSON.parse(JSON.stringify(value)) as {
+      members?: { membership: Record<string, unknown> }[];
+      options?: { pooled_inputs?: Record<string, number | null> };
+    };
+    for (const m of copy.members ?? []) {
+      delete m.membership['published_weights'];
+      m.membership['poverty_185_fpl'] = null;
+      m.membership['english_learners'] = null;
+    }
+    if (copy.options?.pooled_inputs) {
+      copy.options.pooled_inputs['poverty_185_fpl'] = 0;
+      copy.options.pooled_inputs['english_learners'] = 0;
+    }
+    return copy;
+  };
+
   /** Each pick list with the numbers a reader can check: ready, left out, towns, what the plan does. */
   const lists: {
     name: string;
@@ -146,11 +169,15 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     /** The P1 hashes, where P2 moved them (see undoP2). */
     p1SummaryHash?: string;
     p1PlanHash?: string;
+    /** The plan hash before AOE's weighted amounts (plan 2026-12-19-combiner-rate-today P2; see undoAoe). */
+    preAoePlanHash?: string;
   }[] = [
-    // Plan was d5b852cf… (P1): town_districts dropped the not-listed districts.
-    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: '40c89d0119b2423eaaad0ac6f941be2413b4f526c8413ad82770885a5080edfc', p1PlanHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
-    // Summary was cfa0b648… and plan 6eb3c44a… (P1): Somerset's reason, and town_districts.
-    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'faa5b3200b04c07a442a2a4ec716ef3ea34eb010440a0b0c59a00ceaebc01c64', planHash: '5844b520cd77936428d8ed3f6b76c719352e7704dc4726e08fdc5803de314a88', p1SummaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', p1PlanHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
+    // Plan was d5b852cf… (P1): town_districts dropped the not-listed districts. Then 40c89d01… until
+    // plan 2026-12-19-combiner-rate-today P2 (AOE weighted amounts, this plan; see undoAoe).
+    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: '5a76123e8a6d6fe7a642b03979ac4664dbb876b6f64a05ad504fdd9ee6729a15', preAoePlanHash: '40c89d0119b2423eaaad0ac6f941be2413b4f526c8413ad82770885a5080edfc', p1PlanHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
+    // Summary was cfa0b648… and plan 6eb3c44a… (P1): Somerset's reason, and town_districts. Then plan 5844b520…
+    // until plan 2026-12-19-combiner-rate-today P2 (AOE weighted amounts, this plan; see undoAoe).
+    { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'faa5b3200b04c07a442a2a4ec716ef3ea34eb010440a0b0c59a00ceaebc01c64', planHash: '8087c7edebdfaa28c1cd7167448a043c2bdc7b50975d1f89abf941f6292c3112', preAoePlanHash: '5844b520cd77936428d8ed3f6b76c719352e7704dc4726e08fdc5803de314a88', p1SummaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', p1PlanHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
     { name: 'one unknown slug', pick: () => ['ud/not-a-district'], ready: 0, leftOut: 1, towns: 0, plan: 'too_few', summaryHash: 'c1acdc0ddd090af2a578f22fbd4580acca973d873a5d9098d4e70591a528e3f1', planHash: '4f0bf4497748b4bfec599085a336b85a59fb602844b24eb3ebb70d816d0067c1' },
   ];
 
@@ -177,9 +204,13 @@ describe('the combiner’s default-mode outputs, pinned', () => {
       if (plan.kind === 'ready') {
         expect(plan.options.town_districts['town/fairfield']).toEqual(['ud/maple-run-57']);
         expect(plan.options.town_districts['town/norwich']).toEqual(['town/norwich']);
+        // Every member carries AOE's amounts and counts; the hidden boxes' entries are not read (P2 of the rate-today plan).
+        expect(plan.members.every((m) => m.membership.published_weights && m.membership.poverty_185_fpl !== null && m.membership.english_learners !== null)).toBe(true);
+        expect(plan.options.pooled_inputs).toEqual({ state_placed_fte: 0, poverty_185_fpl: null, english_learners: null });
       }
       expect(sha(plan)).toBe(list.planHash);
-      if (list.p1PlanHash) expect(sha(undoP2(plan, data))).toBe(list.p1PlanHash);
+      if (list.preAoePlanHash) expect(sha(undoAoe(plan))).toBe(list.preAoePlanHash);
+      if (list.p1PlanHash) expect(sha(undoP2(undoAoe(plan), data))).toBe(list.p1PlanHash);
     });
   }
 

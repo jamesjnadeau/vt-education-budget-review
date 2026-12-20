@@ -53,7 +53,27 @@ describe('the combiner page words', () => {
     }
   });
 
-  it('promises no "rate today" column: no town has one (each district’s own density is never published)', () => {
+  it('says the rate today is this page’s own math, not the State’s published rate', () => {
+    // Was: 'promises no "rate today" column ...' (no town had one before AOE's weighted amounts; plan
+    // 2026-12-19-combiner-rate-today, P2). Members now have a rate today, so the page says whose math it is.
+    const tool = read('scripts/combiner-tool.ts').replace(/'\s*\+\s*'/g, '').replace(/\s+/g, ' ');
+    expect(tool).toContain(
+      'These rates rest on the figures above. Small changes in those figures move the rate a lot. The rate today is this ' +
+        'page’s own math for today, done the same way as the rate if combined. For most districts it is the rate the State ' +
+        'published. Where it is not, the town’s rate today has a note that gives both.',
+    );
+    // Was '... For most districts it is the rate the State published, but not for all.' (owner decision on PR #172,
+    // 2026-12-20: name the towns where they differ). The note comes from publishedRateNote, beside a shared town's.
+    expect(tool).toContain('const differs = row.todayNote === undefined ? publishedRateNote(row, data) : null;');
+    expect(tool).toContain('if (differs !== null) todayCell.append(why(differs));');
+    // The math fold's heading, once some town has a rate today.
+    expect(tool).toContain("el('h4', undefined, anyToday ? 'Published rate' : 'Published rate (not comparable)')");
+    expect(tool).toContain(
+      'This page works out its own rate today the same way as the rate if combined, so the change comes from combining, ' +
+        'not from a difference between the two.',
+    );
+    // Never a count of how many match, and never "the State's rate" for the page's own figure.
+    expect(tool).not.toMatch(/rate today is the State/i);
     expect(pageText()).not.toMatch(/rate today is beside|beside it, the rate today/i);
     expect(read('scripts/combiner-steps.ts')).not.toMatch(/rate today is beside/);
   });

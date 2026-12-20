@@ -37,6 +37,8 @@ export interface CombinerCoverage {
   shared_towns_one_group: number;
   /** Listed districts pooled on AOE's FY2026 long-term counts. */
   long_term: number;
+  /** Listed districts that carry AOE's FY2026 published weighted amounts (plan 2026-12-19-combiner-rate-today, P2). */
+  published_weights: number;
 }
 
 /** The sorted distinct blocker kinds of one district, joined by `+`. */
@@ -76,6 +78,7 @@ export function combinerCoverage(data: CombinerData): CombinerCoverage {
     shared_towns: shared.length,
     shared_towns_one_group: shared.filter((serving) => groups.some((g) => serving.every((s) => g.has(s)))).length,
     long_term: listed.filter((d) => d.adm_long_term).length,
+    published_weights: listed.filter((d) => d.aoe_weights).length,
   };
 }
 

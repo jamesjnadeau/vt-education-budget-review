@@ -56,6 +56,9 @@ instead be $1.00."
   leaves keeps its decrease.
 - A dissolved district's successors get none.
 
+The combiner (`/combiner/`) starts its pooled Act 84 box at the largest FY2025 decrease of the picked
+districts for this reason (PR #172); each member's rate today keeps its own decrease.
+
 **Income percentage.** Under Sec. 3(e), a district's income percentage "shall be calculated
 according to the decrease under this section." This is **not modelled** (see the gaps below).
 

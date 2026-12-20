@@ -3,7 +3,7 @@
  *
  * `openedCombinerState` repeats the combiner island's load order and fill rules
  * (combiner-tool.ts: `DEFAULTS`, `applyState`, the statewide average and rate
- * prefills, `renderDensity`, `renderSubgroupEstimates`, `renderFy2025`) so the
+ * prefills, `renderDensity`, `renderAct84`, `renderSubgroupEstimates`, `renderFy2025`) so the
  * boxes hold what the page holds after opening the same link with no typing.
  * The island keeps its own copy of those rules; a change to a fill rule there
  * must change this file too (combiner-rebuild.test.ts pins each fill to the
@@ -24,6 +24,7 @@ import {
   combinedSubgroupEstimate,
   modeOf,
   planCombiner,
+  pooledAct84Start,
   readyPicks,
   stateDensity,
   type CombinerData,
@@ -43,8 +44,11 @@ export interface CombinerStarts {
   spending: CombinerSpending;
 }
 
-/** The page's starting values for blank boxes (combiner-tool.ts `DEFAULTS`). */
-const DEFAULTS = { factor: '1', act84: '0' } as const;
+/**
+ * The page's starting values for blank boxes (combiner-tool.ts `DEFAULTS`). The Act 84 box follows the picks
+ * instead (`pooledAct84Start`, Act 84 Sec. 3(g)(1)), as the density box does.
+ */
+const DEFAULTS = { factor: '1' } as const;
 
 /**
  * The boxes as the page holds them after opening `linked` with no typing, in
@@ -60,6 +64,7 @@ export function openedCombinerState(linked: CombinerShareState, data: CombinerDa
   if (opened.avg.trim() === '') opened.avg = nextStatewideAverage(starts.publishedAverage, '', null)?.field ?? '';
   if ((opened.frate ?? '').trim() === '') opened.frate = nextStatewideAverage(starts.baseRate, '', null)?.field ?? '';
   if (opened.density.trim() === '') opened.density = String(stateDensity(ready, data)?.density ?? '');
+  if (opened.act84.trim() === '') opened.act84 = String(pooledAct84Start(ready, data).value);
   if (opened.povertyEstimate) opened.poverty = String(combinedSubgroupEstimate(ready, data, 'frl')?.sum ?? '');
   if (opened.elEstimate) opened.el = String(combinedSubgroupEstimate(ready, data, 'ell')?.sum ?? '');
   // A linked FY2025 figure that is not a number is ignored like a blank (linkedFy2025).
