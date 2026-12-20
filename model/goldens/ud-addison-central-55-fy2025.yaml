@@ -56,11 +56,12 @@ expected:
   town_rates:
     - { town: town/bridport, billed_rate: 1.1978 }
     # Cornwall (published 2.1210) is left out. The chain gives a district rate of
-    # 1.497348, and the Department published 1.4974; within tolerance, but divided
-    # by Cornwall's CLA of 0.7060 the gap grows to 0.00018, past one unit in the
-    # fourth place. Same cause as Williston and Colchester in FY2026: the
-    # Department rounds an intermediate step the statute does not. See handoff.md,
-    # "Billed-rate rounding".
+    # 1.4973 (1.627348 rounded to 1.6273 as the Department does, less 0.130; it
+    # was 1.497348 before that rounding), and the Department published 1.4974;
+    # within tolerance, but divided by Cornwall's CLA of 0.7060 the gap grows to
+    # 0.00018 (2.12082 against 2.1210), past one unit in the fourth place. Same
+    # cause as Williston and Colchester in FY2026: the Department rounds an
+    # intermediate step the statute does not. See handoff.md, "Billed-rate rounding".
     #
     # Ripton (published 2.0431), Shoreham (1.1532) and Weybridge (1.9429) are
     # left out for the Cornwall cause too. With the district rate rounded to 4

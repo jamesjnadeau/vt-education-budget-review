@@ -871,6 +871,16 @@ describe("the State's rounding", () => {
     expect(keyed(c, result.billedRate, 'spend.cla').value).toBe(0.6156);
   });
 
+  it('rounds the CLA over SA, not the CLA itself', () => {
+    // A 5-place CLA: 0.61564 / 0.7236 = 0.850801...; rounding the CLA first would give
+    // 0.6156 / 0.7236 = 0.850746... -> 0.8507.
+    const c = yearCtx(2026);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 0.61564, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    expect(keyed(c, result.billedRate, 'spend.cla').value).toBe(0.61564);
+    expect(result.claDivisor.value).toBe(0.8508);
+  });
+
   it('CLA over SA to 4 places, a fraction above one half', () => {
     // 0.8 / 1.03 = 0.776699...; a floor would give 0.7766.
     const c = createContext(syntheticParameters({ overrides: { 'tax.statewide_adjustment': 1.03 } }));
