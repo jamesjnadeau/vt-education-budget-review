@@ -31,6 +31,8 @@ export function realOrigin(site) {
 const YEARLESS_STUB = /^\/my\/(town|district|union|grouping)\/([^/]+)\/$/;
 const YEAR_PAGE = /^\/my\/(\d{4})\/(.+)$/;
 const THANKS = new Set(['/who-made-this/thanks/', '/contribute/thanks/']);
+/** The printable report pages: rebuilt in the browser from a link, so there is nothing to index. */
+const REPORTS = new Set(['/combiner/report/', '/model/foundation/report/']);
 
 /**
  * @param {string} pathname
@@ -47,6 +49,7 @@ export function indexingFor(pathname, defaultYear = DEFAULT_YEAR) {
   if (path === '/contact/') return { index: false, canonicalPath: '/who-made-this/', sitemap: false };
   if (path === '/contact/thanks/') return { index: false, canonicalPath: '/who-made-this/thanks/', sitemap: false };
   if (THANKS.has(path)) return { index: false, canonicalPath: path, sitemap: false };
+  if (REPORTS.has(path)) return { index: false, canonicalPath: path, sitemap: false };
 
   const yearPage = YEAR_PAGE.exec(path);
   if (yearPage && Number(yearPage[1]) !== defaultYear) {

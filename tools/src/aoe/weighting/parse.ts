@@ -1,7 +1,7 @@
 /**
- * Parsers for the three AOE weighting workbooks filed under
- * intake/aoe-weighting/: FY26 (Weighting FINAL summary), FY25 (the Task Force's
- * district-level data) and FY27 (LTWADM by LEA).
+ * Parsers for the AOE weighting workbooks filed under intake/aoe-weighting/:
+ * FY26 (Weighting FINAL summary), FY25 (the Task Force's district-level data),
+ * FY27 (LTWADM by LEA) and the preliminary FY28 LTWADM calculator (ModelData).
  *
  * Pure functions: a path in, typed rows out. Each one checks the header cells
  * it relies on and throws if they moved, because a shifted column would put
@@ -29,6 +29,8 @@ export interface WeightingRow {
   readonly lt_adm: number;
   /** Published weighted amounts; preK can be negative. */
   readonly grade_weighted: { prek: number; middle: number; secondary: number };
+  /** FY26 only: the long-term grade counts the weighted amounts are built on (columns 9, 11, 13). */
+  readonly grade_counts?: { prek: number; middle: number; secondary: number };
   readonly poverty_count: number;
   readonly poverty_weighted: number | null;
   readonly el_count: number;
@@ -141,8 +143,11 @@ export function parseFy26Sheet(sheet: Cell[][]): Fy26Weighting {
     [8, 13, "Secondary, 9-12"],
     [8, 15, "Econ disadvan"],
     [8, 17, "ELL"],
+    [10, 8, "plus SPS"],
     [10, 9, "Count"],
     [10, 10, "Weight"],
+    [10, 11, "Count"],
+    [10, 13, "Count"],
     [10, 15, "Count"],
     [10, 16, "Weight"],
     [10, 17, "Count"],
@@ -185,6 +190,11 @@ export function parseFy26Sheet(sheet: Cell[][]): Fy26Weighting {
           prek: n(10),
           middle: n(12),
           secondary: n(14),
+        },
+        grade_counts: {
+          prek: n(9),
+          middle: n(11),
+          secondary: n(13),
         },
         poverty_count: n(15),
         poverty_weighted: n(16),
@@ -250,6 +260,193 @@ export function parseFy25Sheet(sheet: Cell[][]): Fy25Weighting {
     ed_spending[id] = n(cSpend);
   }
   return { rows, ed_spending };
+}
+
+/**
+ * FY28 member row: the FY26 fields plus the K-5 count, the prior- and
+ * current-year poverty and EL counts behind the two-year averages, the
+ * small-school counts, and the town's area and population from the
+ * calculator's lookup tables.
+ */
+export interface Fy28Row extends WeightingRow {
+  readonly town_id: string;
+  readonly grade_counts: { prek: number; k5: number; middle: number; secondary: number };
+  readonly poverty_counts_by_year: { prior: number; current: number };
+  readonly el_counts_by_year: { prior: number; current: number };
+  readonly small_school_counts: { under_100: number; from_100_to_250: number };
+  readonly town_area_sq_mi: number;
+  readonly town_population: number;
+  readonly ltwadm: number;
+}
+
+export interface Fy28District {
+  readonly ltwadm: number;
+  readonly area_sq_mi: number;
+  readonly population: number;
+  /** As the calculator prints it (column BU, one decimal). */
+  readonly persons_per_square_mile: number;
+}
+
+export interface Fy28Weighting {
+  /** The ModelData "Data as of" date (cell B3), YYYY-MM-DD. */
+  data_as_of: string;
+  /** The population header over the area table (e.g. "2025 census"). */
+  population_basis: string;
+  rows: Fy28Row[];
+  districts: Record<string, Fy28District>;
+  town_total_ltwadm: Record<string, number>;
+  statewide_ltwadm: number;
+}
+
+export async function parseFy28(path: string): Promise<Fy28Weighting> {
+  return parseFy28Sheet(await sheetNamed(path, "ModelData", "FY28 LTWADM calculator"));
+}
+
+/**
+ * Parses the FY28 LTWADM calculator's ModelData sheet (exported so tests can
+ * feed altered rows). The layout is the FY26 workbook's with a K-5 count and
+ * weight inserted after pre-K, so every later column sits two to the right.
+ * Columns AP-BC and BK-BU are lookup tables keyed by TORO code (district id +
+ * town id), not aligned with the data rows, so they are joined by that key.
+ */
+export function parseFy28Sheet(sheet: Cell[][]): Fy28Weighting {
+  const L = "FY28 LTWADM calculator";
+  const headers: [number, number, string][] = [
+    [5, 31, "District Members"],
+    [5, 33, "District"],
+    [6, 9, "Grade weights"],
+    [6, 17, "FRL weights"],
+    [6, 19, "EL weights"],
+    [6, 21, "Sparsity weights"],
+    [6, 27, "Small school weights"],
+    [7, 8, "LT ADM"],
+    [7, 17, "(2 Yr Avg)"],
+    [7, 19, "(2 Yr Avg)"],
+    [8, 9, "EEE/pK"],
+    [8, 11, "Elem K-5"],
+    [8, 13, "Middle, 6-8"],
+    [8, 15, "Secondary, 9-12"],
+    [8, 17, "Econ disadvan"],
+    [8, 19, "ELL"],
+    [9, 36, "Town"],
+    [9, 48, "Prior Year"],
+    [9, 49, "Current Year"],
+    [9, 50, "2 Yr Avg"],
+    [9, 52, "Prior Year"],
+    [9, 53, "Current Year"],
+    [9, 54, "2 Yr Avg"],
+    [10, 8, "plus SPS"],
+    [10, 9, "Count"],
+    [10, 10, "Weight"],
+    [10, 11, "Count"],
+    [10, 12, "Weight"],
+    [10, 13, "Count"],
+    [10, 15, "Count"],
+    [10, 17, "Count"],
+    [10, 18, "Weight"],
+    [10, 19, "Count"],
+    [10, 20, "Weight"],
+    [10, 27, "Count"],
+    [10, 28, "Weight"],
+    [10, 29, "Count"],
+    [10, 30, "Weight"],
+    [10, 32, "Weight ADM"],
+    [10, 34, "Weight ADM"],
+    [10, 36, "LTW ADM"],
+    [10, 48, "FRL"],
+    [10, 52, "ELL"],
+    [12, 45, "TOROtown"],
+    [13, 70, "District"],
+    [13, 71, "District Pop"],
+    [13, 72, "District"],
+    [14, 68, "Area, mi2"],
+    [14, 70, "Area, mi2"],
+    [14, 72, "Sparsity"],
+    [15, 65, "TOROtown"],
+  ];
+  for (const [r, c, want] of headers) expectCell(L, sheet, r, c, want);
+  const population_basis = str(sheet[14]?.[69]);
+  if (!/census/i.test(population_basis))
+    throw new Error(`${L}: expected a census population header at row 15, column 70, found "${population_basis}"`);
+
+  const asOf = sheet[2]?.[1] as unknown;
+  if (!(asOf instanceof Date)) throw new Error(`${L}: expected the "Data as of" date at row 3, column 2`);
+  const data_as_of = asOf.toISOString().slice(0, 10);
+
+  // Lookup tables: TORO key -> row index.
+  const keyed = (col: number): Map<string, number> => {
+    const m = new Map<string, number>();
+    for (const [i, r] of sheet.entries()) {
+      if (i < 16) continue;
+      const k = str(r[col]);
+      if (k) m.set(k, i);
+    }
+    return m;
+  };
+  const twoYear = keyed(45);
+  const areas = keyed(65);
+
+  const rows: Fy28Row[] = [];
+  const districts: Record<string, Fy28District> = {};
+  const town_total_ltwadm: Record<string, number> = {};
+  let statewide: number | null = null;
+
+  for (const [i, r] of sheet.entries()) {
+    if (i < 16) continue;
+    const n = (c: number) => numAt(L, sheet, i, c);
+    const town = str(r[0]);
+    if (town === "Z999") {
+      statewide = n(34);
+      continue;
+    }
+    if (!ID.test(town)) continue;
+    const district = str(r[2]);
+    if (!ID.test(district)) throw new Error(`${L}: row for ${town} has district id "${district}"`);
+    const key = str(r[4]);
+    if (key !== `${district}${town}`) throw new Error(`${L}: row ${i + 1} has TORO "${key}", expected ${district}${town}`);
+    const ai = areas.get(key);
+    if (ai === undefined) throw new Error(`${L}: ${key} has no row in the area table (columns BK-BU)`);
+    const a = (c: number) => numAt(L, sheet, ai, c);
+
+    if (n(8) > 0) {
+      if (n(12) !== 0) throw new Error(`${L}: ${key} has a K-5 weight of ${n(12)}; the statute gives K-5 none`);
+      const ti = twoYear.get(key);
+      if (ti === undefined) throw new Error(`${L}: ${key} has no row in the two-year table (columns AP-BC)`);
+      const t = (c: number) => numAt(L, sheet, ti, c);
+      rows.push({
+        district_id: district,
+        town_id: town,
+        lt_adm: n(8),
+        grade_weighted: { prek: n(10), middle: n(14), secondary: n(16) },
+        grade_counts: { prek: n(9), k5: n(11), middle: n(13), secondary: n(15) },
+        poverty_count: n(17),
+        poverty_weighted: n(18),
+        poverty_counts_by_year: { prior: t(48), current: t(49) },
+        el_count: n(19),
+        el_weighted: n(20),
+        el_counts_by_year: { prior: t(52), current: t(53) },
+        sparsity_weighted: n(22) + n(24) + n(26),
+        small_school_counts: { under_100: n(27), from_100_to_250: n(29) },
+        small_school_weighted: n(28) + n(30),
+        town_area_sq_mi: a(68),
+        town_population: a(69),
+        ltwadm: n(32),
+      });
+    }
+    if (town === district) {
+      if (n(34) > 0) {
+        districts[district] = {
+          ltwadm: n(34),
+          area_sq_mi: a(70),
+          population: a(71),
+          persons_per_square_mile: a(72),
+        };
+      }
+      if (town.startsWith("T") && n(36) > 0) town_total_ltwadm[town] = n(36);
+    }
+  }
+  if (statewide === null) throw new Error(`${L}: no Z999 statewide row`);
+  return { data_as_of, population_basis, rows, districts, town_total_ltwadm, statewide_ltwadm: statewide };
 }
 
 export async function parseFy27(path: string): Promise<Fy27Row[]> {

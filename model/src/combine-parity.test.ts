@@ -218,7 +218,6 @@ describe('runCombiner parity pin', () => {
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
           "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
-          "Some towns are taxed by more than one district, and their rate blends those districts’ rates: town/shared. The engine does not model that blend yet, so they are shown as not computable rather than given a number.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -247,8 +246,12 @@ describe('runCombiner parity pin', () => {
             "cla": 0.9,
             "delta": null,
             "direction": null,
-            "notComputable": "not computable yet: rate blends more than one district (ud/a, ud/b)",
-            "pooled": null,
+            "notComputable": null,
+            "pooled": {
+              "label": "town/shared homestead education tax rate as billed",
+              "status": "ok",
+              "value": 1.2592592592592593,
+            },
             "today": null,
             "town": "town/shared",
           },

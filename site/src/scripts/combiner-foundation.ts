@@ -37,6 +37,7 @@ export const COMBINER_CARD_LABELS: Readonly<CardLabels> = {
   foundationRate: 'Rate if combined, under the new formula, an assumption',
   changeFromToday: 'Change from the rate under today’s rules',
   payment: 'The State would pay the combined district at least',
+  paymentFloorYears: 'The State would pay the combined district',
   statewidePart: 'The statewide part of the rate, an assumption',
   extraPart: 'The combined district’s extra part of the rate, an assumption',
   studentsNeeds: `We need the student counts of the whole group. Fill in the box on the “${COMBINER_STEP_SET.titleOf('students')}” step.`,
@@ -102,7 +103,10 @@ export function combinerFy2025(
 export interface CombinerFoundation {
   /** The district-wide lines (payment, limit, gap): the first town's build, or one on a blank divisor. Null with no foundation set. */
   district: FoundationResult | null;
-  /** One build per town the combiner computed, in its order. A town served by more than one district has none. */
+  /**
+   * One build per town the combiner computed, in its order. A town served by more than one district has
+   * none, unless every one of them is in the pool (Q30): then it has one, on its pooled tree.
+   */
   towns: Array<{ town: string; foundation: FoundationResult }>;
 }
 

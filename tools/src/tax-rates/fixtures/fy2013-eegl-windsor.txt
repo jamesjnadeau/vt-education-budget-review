@@ -1,0 +1,11 @@
+                  Equalized Education Grand List
+                    Effective January 1, 2013
+                                Windsor
+                                                                  Total Equalized
+Town Name       Total Taxable    Education    Education             Education
+                Parcel Count     Grand List     CLA       COD       Grand List
+Andover                552       1,627,429     112.19     12.17      1,450,560
+Baltimore              111         193,960     102.91      3.98        188,480
+Plymouth              1,177      2,817,508     102.50     11.07      2,748,860
+Pomfret                597       2,414,875     102.86     17.24      2,347,730
+County Totals       34,538       92,621,180                        91,493,210

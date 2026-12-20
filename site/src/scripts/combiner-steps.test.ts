@@ -156,8 +156,7 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
       'Here is the group you picked and how many students it has. A count is the average daily membership ' +
       '(the number of students who live in a district and are enrolled in school). The State counts them from the 11th ' +
       'to the 30th day of the school year, with a part-time student counted as part of one. State-placed students ' +
-      '(the law counts them on their own, for the newest year only, not averaged over two years) have their own box. ' +
-      'If you know how many there are, add them.',
+      '(the law counts them on their own) are already in the State’s long-term counts.',
   },
   {
     id: 'extra_weight',
@@ -462,7 +461,8 @@ function runOf(name: string, scenario: CombinerScenario): Run {
     },
     ...result.members.map((m) => ({ label: `${m.entity} alone`, roots: [m.perPupil, m.spending, ...membershipRoots(m.membership)] })),
     ...result.townTrees.map((t) => ({ label: `${t.town} pooled`, roots: [t.pooled.billedRate] })),
-    ...result.townTrees.map((t) => ({ label: `${t.town} today`, roots: [t.today.billedRate] })),
+    // A town every serving district joins has no today tree (Q30).
+    ...result.townTrees.flatMap((t) => (t.today === null ? [] : [{ label: `${t.town} today`, roots: [t.today.billedRate] }])),
   ];
   return { name, result, ctx: result.ctx, trees, nodes: nodesUnder(trees.flatMap((t) => t.roots)) };
 }

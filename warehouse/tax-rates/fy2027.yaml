@@ -1,13 +1,13 @@
 # FY2027 per-town common level of appraisal (CLA) and education tax rates.
 #
-# Transcribed from intake/tax-rates/fy2027/FY27EdTaxRates_072926.xlsx
+# Transcribed from intake/tax-rates/fy2027/FY27EdTaxRates_120726.xlsx
 # by npm run tax-rates:import. Do not hand-edit: re-run the import instead, so the
 # record always matches the hashed artifact.
 #
 # CLA is the fraction the sheet stores (0.6659 = 66.59%). Rates are per $100.
 fiscal_year: 2027
-source: intake/tax-rates/fy2027/FY27EdTaxRates_072926.xlsx
-sha256: e231349108215e4b023dab1145bf80f24aee295f9c7282d4f5de1ea659640b35
+source: intake/tax-rates/fy2027/FY27EdTaxRates_120726.xlsx
+sha256: f23b6f5571f3c7ae121dfec9d960290b28824d694d42781809e712f8650d3679
 towns:
   - town: Addison
     school_code: "001"
@@ -110,16 +110,16 @@ towns:
     cla: 1
     statewide_adjustment: 0.7033
     cla_over_sa: 1.4219
-    district_rate: null
-    homestead_rate: null
+    district_rate: 1.304
+    homestead_rate: 0.9171
     nonhomestead_rate: 1.1555
   - town: Barre Town
     school_code: "012"
     cla: 0.7175
     statewide_adjustment: 0.7033
     cla_over_sa: 1.0202
-    district_rate: null
-    homestead_rate: null
+    district_rate: 1.304
+    homestead_rate: 1.2782
     nonhomestead_rate: 1.6105
   - town: Barton
     school_code: "013"

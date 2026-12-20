@@ -9,7 +9,12 @@
  * is never turned into a value.
  */
 
+import { densityYearFor, type SparsityRecord } from '@vt-budget/model';
+
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
+import type { Fy26Record } from './aoe/weighting/record.ts';
+import { districtLongTermCounts, type LongTermCounts } from './combiner-long-term.ts';
+import type { NotListedPlace } from './combiner-not-listed.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
 /** A town's AOE count for one subgroup: a cell as published, or null when there is no record. */
@@ -71,6 +76,22 @@ export interface CombinerInputs {
     readonly small_screen_met: boolean | null;
     readonly small_screen_blank_reason: string | null;
   }>;
+  /**
+   * AOE's FY2026 weighting record. A district in it is pooled on AOE's long-term counts
+   * (`adm_long_term`) for every band, and its town-sum counts are kept for display only.
+   */
+  readonly weightingFy26?: Fy26Record;
+  /**
+   * Places the combiner does not list (`NOT_LISTED`). Each must be a district in the data. Their
+   * records are kept as they are; only `CombinerData.not_listed` names them.
+   */
+  readonly notListed?: ReadonlyArray<NotListedPlace>;
+  /**
+   * AOE's sparsity record (`warehouse/aoe-sparsity/sbe-2025.yaml`): each town's July 1 population
+   * estimates, land area and water area. The combiner's density box starts from it (plan
+   * 2026-12-19-combiner-rate-today, P1). Optional: without it no town carries a State figure.
+   */
+  readonly sparsity?: SparsityRecord | null;
 }
 
 /** One public school, with the numbers § 4019(a)'s small test uses. Not an eligibility finding. */
@@ -101,6 +122,17 @@ export interface CombinerDistrict {
   readonly act84_decrease: number | null;
   readonly schools: CombinerSchool[];
   readonly blockers: string[];
+  /**
+   * True only when the district has blockers, every blocker is a withheld grade
+   * count, and every hidden count in the two-year window has a lower limit above 0.
+   * Such a district can be pooled on those limits (as a bound, never a value).
+   */
+  readonly lower_limit_ok: boolean;
+  /**
+   * AOE's FY2026 long-term counts by band, from the weighting file, when the district is in
+   * it. The combiner pools on these, not on `adm_years`, which stays for display.
+   */
+  readonly adm_long_term: LongTermCounts | null;
 }
 
 export interface CombinerTown {
@@ -119,8 +151,35 @@ export interface CombinerTown {
   readonly ell_sy25: TownCount;
   /** AOE SY25 free-or-reduced-lunch count for students resident in the town. Not the 185% poverty count. */
   readonly frl_sy25: TownCount;
+  /**
+   * From AOE's sparsity record, at the July 1 estimate `CombinerData.state_density` names
+   * (`densityYearFor(COMBINER_FISCAL_YEAR)`): the population, the Census land and water area, and
+   * the municipality whose figures these are. Null when the record has no row for the town.
+   * A village (Orleans ID, Wells River, ...) carries its whole town's figures; `state_part_of`
+   * names that town, and is null for every other town. Optional only so callers that build a town
+   * by hand need not list them; `buildCombinerData` always writes all five.
+   */
+  readonly state_population?: number | null;
+  readonly state_land_sq_mi?: number | null;
+  readonly state_water_sq_mi?: number | null;
+  readonly state_municipality?: string | null;
+  readonly state_part_of?: string | null;
   readonly districts: string[];
 }
+
+/** Where the towns' State density figures come from. Absent when the build has no sparsity record for the year. */
+export interface CombinerStateDensity {
+  /** The July 1 estimate used: `densityYearFor(fiscal_year)` (FY2026: 2023). */
+  readonly population_year: number;
+  /** The Census estimates series (Vintage 2024). */
+  readonly census_vintage: number;
+  readonly source: string;
+  /** Area is land plus water, the way AOE measures (`sparsityArea`; the owner's ruling Q43). */
+  readonly area: 'land_plus_water';
+  readonly water_source: string;
+}
+
+export const STATE_DENSITY_SOURCE = 'Agency of Education, Schools Sparsity and Population Density 2025';
 
 export interface CombinerData {
   readonly fiscal_year: 2026;
@@ -128,6 +187,13 @@ export interface CombinerData {
   readonly towns: Record<string, CombinerTown>;
   readonly sus: Record<string, { label: string; districts: string[] }>;
   readonly groupings: { number: number; name: string; members: string[] }[];
+  /**
+   * Districts the combiner does not list, with why (Q28, Q32). Their records stay in `districts`
+   * and their towns in `towns`, because /model/, /su/ and /my/ read them.
+   */
+  readonly not_listed: NotListedPlace[];
+  /** Where the towns' `state_*` figures come from; absent when there are none. */
+  readonly state_density?: CombinerStateDensity;
 }
 
 const BAND_LABELS: Record<string, string> = {
@@ -174,24 +240,46 @@ function latestSpending(
   return typeof v === 'number' && v > 0 ? v : null;
 }
 
-function admBlockers(years: AdmYear[] | null): string[] {
-  if (!years || years.length === 0) {
-    return ['No average daily membership (students counted) is available.'];
-  }
-  const out: string[] = [];
-  // The two latest years up to the fiscal year are the ones the average uses.
-  // Later years are preliminary counts for a year that has not been taxed yet.
+/** One grade count the state hides (or does not give) in the two-year window the average uses. */
+export interface AdmHiddenCount {
+  readonly year: number;
+  readonly band: string;
+  readonly source: 'withheld' | 'unavailable';
+  /** The published lower limit of a withheld count; null when there is none, and for an unavailable count. */
+  readonly low: number | null;
+}
+
+/**
+ * The hidden grade counts in the two latest years up to the fiscal year, oldest
+ * year first. Later years are preliminary counts for a year that has not been
+ * taxed yet. `admBlockers` words each one; `lower_limit_ok` reads the limits.
+ */
+export function admHiddenCounts(years: AdmYear[] | null): ReadonlyArray<AdmHiddenCount> {
+  if (!years || years.length === 0) return [];
+  const out: AdmHiddenCount[] = [];
   const usable = years.filter((y) => y.year <= COMBINER_FISCAL_YEAR);
   for (const y of [...usable].sort((a, b) => b.year - a.year).slice(0, 2).sort((a, b) => a.year - b.year)) {
     for (const [band, b] of Object.entries(y.bands)) {
       if (b.source === 'withheld') {
-        out.push(`Average daily membership for ${BAND_LABELS[band] ?? band} in ${y.year} is withheld by the state.`);
+        const low = b.range?.low;
+        out.push({ year: y.year, band, source: 'withheld', low: typeof low === 'number' ? low : null });
       } else if (b.source === 'unknown' || b.value === null) {
-        out.push(`Average daily membership for ${BAND_LABELS[band] ?? band} in ${y.year} is not available.`);
+        out.push({ year: y.year, band, source: 'unavailable', low: null });
       }
     }
   }
   return out;
+}
+
+function admBlockers(years: AdmYear[] | null): string[] {
+  if (!years || years.length === 0) {
+    return ['No average daily membership (students counted) is available.'];
+  }
+  return admHiddenCounts(years).map((h) =>
+    h.source === 'withheld'
+      ? `Average daily membership for ${BAND_LABELS[h.band] ?? h.band} in ${h.year} is withheld by the state.`
+      : `Average daily membership for ${BAND_LABELS[h.band] ?? h.band} in ${h.year} is not available.`,
+  );
 }
 
 export function buildCombinerData(inputs: CombinerInputs): CombinerData {
@@ -249,6 +337,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   // A town district serves its own town.
   for (const slug of slugs) if (bySlug.get(slug)!.type === 'town') addMember(slug, slug);
 
+  const weightingByEntity = new Map((inputs.weightingFy26?.districts ?? []).map((d) => [d.entity, d] as const));
+
   for (const slug of [...slugs].sort()) {
     const e = bySlug.get(slug)!;
     const raw = resolved.entities[slug];
@@ -258,10 +348,21 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
           .sort((a, b) => a.year - b.year)
       : null;
     const spending = latestSpending(resolved.spending[slug]);
+    const weightingRow = weightingByEntity.get(slug);
+    const adm_long_term = weightingRow ? districtLongTermCounts(weightingRow) : null;
     const blockers: string[] = [];
     if (spending === null) blockers.push('No published education spending.');
-    blockers.push(...admBlockers(adm_years));
+    // AOE's long-term counts stand in for the town sums, so their hidden counts block nothing.
+    if (!adm_long_term) blockers.push(...admBlockers(adm_years));
     if (!memberTowns.get(slug)?.size) blockers.push('No member towns are listed for it.');
+    // Every blocker must be a withheld grade count with a limit above 0. The
+    // blocker count check rules out the spending, no-count and no-town blockers;
+    // the source check rules out the unavailable counts.
+    const hidden = adm_long_term ? [] : admHiddenCounts(adm_years);
+    const lower_limit_ok =
+      blockers.length > 0 &&
+      blockers.length === hidden.length &&
+      hidden.every((h) => h.source === 'withheld' && h.low !== null && h.low > 0);
     districts[slug] = {
       entity: slug,
       label: resolved.labels[slug]?.name ?? e.name,
@@ -279,6 +380,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       act84_decrease: resolved.act84[slug]?.value ?? null,
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
+      lower_limit_ok,
+      adm_long_term,
     };
   }
 
@@ -294,6 +397,14 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   }
 
   const censusByTown = new Map((inputs.censusTowns ?? []).map((t) => [t.entity, t] as const));
+  // AOE's sparsity record at the July 1 estimate the fiscal year uses. No fallback to another
+  // year: a record without it gives no State figure at all.
+  const densityYear = densityYearFor(COMBINER_FISCAL_YEAR);
+  const sparsity = inputs.sparsity?.population_years.includes(densityYear) ? inputs.sparsity : null;
+  if (sparsity && sparsity.area_measure !== 'aland_plus_awater') {
+    throw new Error(`buildCombinerData: the sparsity record's area is ${sparsity.area_measure}, expected aland_plus_awater`);
+  }
+  const sparsityByTown = new Map((sparsity?.towns ?? []).map((t) => [t.entity, t] as const));
   const subgroupByTown = new Map((inputs.subgroupTowns ?? []).map((t) => [t.slug, t] as const));
   const subgroupCell = (slug: string, kind: 'ell' | 'nslelg'): TownCount => {
     const t = subgroupByTown.get(slug);
@@ -308,6 +419,9 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     const key = normalizeTown(e.name);
     const row = taxByName.get(TAX_NAME_ALIASES[key] ?? key);
     const rate = edspendByTown.get(slug)?.homestead_rate;
+    const st = sparsityByTown.get(slug);
+    const statePopulation = st?.population[String(densityYear)];
+    const hasState = st !== undefined && typeof statePopulation === 'number';
     towns[slug] = {
       label: row?.town ?? e.name,
       cla: row ? row.cla : null,
@@ -319,6 +433,11 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       county: censusByTown.get(slug)?.county ?? null,
       ell_sy25: subgroupCell(slug, 'ell'),
       frl_sy25: subgroupCell(slug, 'nslelg'),
+      state_population: hasState ? statePopulation : null,
+      state_land_sq_mi: hasState ? st.land_sq_mi : null,
+      state_water_sq_mi: hasState ? st.water_sq_mi : null,
+      state_municipality: hasState ? st.municipality : null,
+      state_part_of: hasState ? (st.part_of ?? null) : null,
       districts: serving.sort(),
     };
   }
@@ -330,11 +449,28 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   }
   for (const s of Object.values(sus)) s.districts.sort();
 
+  const not_listed = (inputs.notListed ?? []).map((n) => {
+    if (!(n.entity in districts)) throw new Error(`buildCombinerData: not-listed place ${n.entity} is not a district in the data`);
+    return { ...n };
+  });
+
   return {
     fiscal_year: COMBINER_FISCAL_YEAR,
     districts,
     towns,
     sus,
     groupings: inputs.groupings.map((g) => ({ number: g.number, name: g.name, members: [...g.members] })),
+    not_listed,
+    ...(sparsity
+      ? {
+          state_density: {
+            population_year: densityYear,
+            census_vintage: sparsity.census_vintage,
+            source: STATE_DENSITY_SOURCE,
+            area: 'land_plus_water' as const,
+            water_source: sparsity.water_source.vintage,
+          },
+        }
+      : {}),
   };
 }

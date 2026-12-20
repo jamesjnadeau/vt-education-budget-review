@@ -21,6 +21,7 @@ import {
   formatValue,
   mergeParameterSets,
   runCombiner,
+  SHARED_TOWN_TODAY_NOTE,
   type CombinerMember,
   type CombinerOptions,
   type CombinerResult,
@@ -38,6 +39,7 @@ import {
   combinerBoxValues,
   compareLinkFields,
   compareRows,
+  districtTodayText,
   fy2025Fill,
   fy2025LinkNote,
   fy2025TouchedAfter,
@@ -46,15 +48,20 @@ import {
   linkedValue,
   noTownCard,
   pickOrigin,
+  planCardModel,
   resultRows,
   resultTableView,
+  sharedTodayLine,
   shownTownsText,
   step9View,
 } from './combiner-result.ts';
+import { suRows } from './combiner-groups.ts';
 import { decodeCombiner, encodeCombiner, type CombinerShareState } from './combiner-share.ts';
 import { COMBINER_MAPS, COMBINER_STEP_SET, withCardBoxes } from './combiner-steps.ts';
 import { carryTicks, noTownText, pickerTowns, planLines } from './combiner-strips.ts';
-import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { MIN_DISTRICTS_MESSAGE, isListed, planCombiner, townDistricts, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
+import { FIXTURE_SHARED } from './report/fixtures.ts';
 import { DASH, EARLIER_STEP_NEEDS, cardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
 import { stepRows } from './wizard/formula.ts';
@@ -99,6 +106,49 @@ describe('resultRows: the ticked towns, and every town that cannot be shown', ()
     expect(shownTownsText(3, 4)).toBe('Showing 3 of 4 towns. Change this in “Which towns do you want to see?”');
     expect(shownTownsText(4, 4)).toBeNull();
     expect(shownTownsText(0, 0)).toBeNull();
+  });
+});
+
+describe('towns every serving district joins (Q30)', () => {
+  const NOTE = SHARED_TOWN_TODAY_NOTE;
+  const THREE: CombinerData = {
+    ...FIXTURE_SHARED,
+    districts: { ...FIXTURE_SHARED.districts, 'ud/withheld-2': { ...FIXTURE_SHARED.districts['ud/withheld-2']!, towns: ['town/delta', 'town/epsilon'] } },
+    towns: { ...FIXTURE_SHARED.towns, 'town/epsilon': { ...FIXTURE_SHARED.towns['town/epsilon']!, districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'] } },
+  };
+
+  it('districtTodayText names both districts for a shared town', () => {
+    expect(districtTodayText({ town: 'town/epsilon', district: 'town/alpha', todayNote: NOTE }, FIXTURE_SHARED)).toBe(
+      'Alpha and Beta Unified Union School District #1',
+    );
+    // Three districts read as a list.
+    expect(districtTodayText({ town: 'town/epsilon', district: 'town/alpha', todayNote: NOTE }, THREE)).toBe(
+      'Alpha, Beta Unified Union School District #1 and Withheld Union School District #2',
+    );
+    // A row with no note names its one district, as before.
+    expect(districtTodayText({ town: 'town/beta', district: 'ud/beta-1' }, FIXTURE_SHARED)).toBe('Beta Unified Union School District #1');
+    // A refused shared town (no note) also keeps the one district its row names.
+    expect(districtTodayText({ town: 'town/epsilon', district: 'town/alpha' }, FIXTURE_SHARED)).toBe('Alpha');
+  });
+
+  it('districtTodayText leaves out a not-listed district', () => {
+    const marked: CombinerData = { ...THREE, not_listed: [{ entity: 'ud/withheld-2', why: 'interstate' }] };
+    expect(districtTodayText({ town: 'town/epsilon', district: 'town/alpha', todayNote: NOTE }, marked)).toBe(
+      'Alpha and Beta Unified Union School District #1',
+    );
+  });
+
+  it('sharedTodayLine lists the shared towns, and is null when there are none', () => {
+    const shared = { town: 'town/epsilon', district: 'town/alpha', todayNote: NOTE };
+    const plain = { town: 'town/alpha', district: 'town/alpha' };
+    expect(sharedTodayLine([plain, shared], FIXTURE_SHARED)).toBe(
+      'Rate today is left blank for Epsilon. Today this town pays school tax to more than one district.',
+    );
+    expect(sharedTodayLine([shared, plain, { town: 'town/beta', district: 'ud/beta-1', todayNote: NOTE }, { town: 'town/delta', district: 'ud/withheld-2', todayNote: NOTE }], FIXTURE_SHARED)).toBe(
+      'Rate today is left blank for Epsilon, Beta and Delta. Today each of these towns pays school tax to more than one district.',
+    );
+    expect(sharedTodayLine([plain], FIXTURE_SHARED)).toBeNull();
+    expect(sharedTodayLine([], FIXTURE_SHARED)).toBeNull();
   });
 });
 
@@ -397,24 +447,30 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
   const PARAMETERS = mergeParameterSets(FY2026, SIGNED_FOUNDATION);
   const avg = FY2026.inputs.get('statewide_average_per_pupil')?.value ?? null;
   const group = (n: number) => REAL.groupings.find((g) => g.number === n)!;
+  /**
+   * The build as it was before P2 (Q28, Q32): every record is the same, only nothing is marked not
+   * listed. Fairfield's town is then taxed by two districts (Fairfield and Maple Run), so it is the
+   * reason row the group 17 table tests below need. On the real build Maple Run alone serves it.
+   */
+  const PRE_P2: CombinerData = { ...REAL, not_listed: [] };
 
-  function run(districts: readonly string[], statePlaced: string) {
+  function run(districts: readonly string[], statePlaced: string, data: CombinerData = REAL) {
     const state: CombinerShareState = {
       year: 2026, districts: [...districts], factor: '1', act84: '0', density: '80', statePlaced, poverty: '2000', el: '150',
       school: '', enrollment: '', schoolIn: '', avg: avg === null ? '' : String(avg), povertyEstimate: false, elEstimate: false,
     };
-    const plan = planCombiner(state, REAL);
+    const plan = planCombiner(state, data);
     if (plan.kind !== 'ready') throw new Error(`not ready: ${plan.kind}`);
     const result = runCombiner(PARAMETERS, plan.members, plan.options);
     const members = plan.members.map((m) => m.entity);
-    return { result, members, towns: pickerTowns(result, REAL) };
+    return { result, members, towns: pickerTowns(result, data) };
   }
   /** The boxes as the page reads them: FY2025 from the members' sum, the base rate 1.00, a yield of 12,000. */
   const boxesFor = (fy2025: string) =>
     combinerBoxValues((id) => ({ 'combiner-fy2025': fy2025, 'combiner-frate': '1', 'combiner-fyield': '12000' })[id] ?? null, 1);
 
   describe('group 17', () => {
-    const typed = run(group(17).members, '10');
+    const typed = run(group(17).members, '10', PRE_P2);
     const sum = combinerFy2025(typed.members, SPENDING);
     const found = foundationForTowns(typed.result, { boxes: boxesFor(fy2025Fill(false, sum, typed.members.length).value ?? ''), series: SERIES });
     const byLabel = (label: string) => typed.towns.find((t) => t.label === label)!.slug;
@@ -452,12 +508,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       const row = compareRows(typed.result, found, 2034, new Set([richford]))[0]!;
       expect(row.combinedFoundationText).toBe(formatValue(billed, 'rate_per_100'));
       expect(row.combinedFoundationText).toBe('$0.8402');
-      expect(row.combinedTodayText).toBe('$1.3240');
-      expect(row.differenceText).toBe('$0.4838 less');
+      // On AOE's long-term counts (P1, Q27); it was $1.3240 and $0.4838 less on the town sums.
+      expect(row.combinedTodayText).toBe('$1.2760');
+      expect(row.differenceText).toBe('$0.4358 less');
     });
 
     it('State-placed blank: the card’s lines are dashes naming the State-placed box; every ticked row is dashes', () => {
-      const blankRun = run(group(17).members, '');
+      // AOE's long-term counts already hold State-placed students, so the real data does not need the
+      // box (Q39). The yearly-count path (a year without AOE counts) runs on the frozen FY2026 inputs,
+      // where group 17 has no AOE counts (fixtures/combiner-lower-limit-fixture.ts).
+      const blankRun = run(group(17).members, '', loadLowerLimitFixture());
       const blankFound = foundationForTowns(blankRun.result, { boxes: boxesFor(String(sum!.value)), series: SERIES });
       const ticks = carryTicks(new Set(), new Set(), blankRun.towns);
       const open = [...ticks][0]!;
@@ -494,12 +554,62 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     });
   });
 
-  it('group 2: three of eight can be combined, and the line says so', () => {
-    const g = group(2);
-    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 }, true)).toBe(
-      'These rates are for the 3 districts that can be combined, not all 8 in Group 2.',
+  it('Q30: five study groups give a pooled rate to 40 of the 42 shared towns; Stannard and Windham still refuse in theirs', () => {
+    const shared = Object.entries(townDistricts(REAL)).filter(([, ds]) => ds.length > 1).map(([t]) => t);
+    expect(shared).toHaveLength(42);
+    const byGroup: Record<number, number> = {};
+    const pooled = new Set<string>();
+    const refused = new Set<string>();
+    for (const g of REAL.groupings) {
+      const ready = g.members.filter((s) => REAL.districts[s]?.blockers.length === 0 && isListed(s, REAL));
+      if (ready.length < 2) continue; // group 14: one district, nothing to run
+      const { result } = run(g.members, '');
+      for (const row of result.towns) {
+        if (row.todayNote !== undefined) {
+          expect(row.todayNote, row.town).toBe(SHARED_TOWN_TODAY_NOTE);
+          expect(row.pooled?.billedRate.value, row.town).toEqual(expect.any(Number));
+          expect([row.today, row.delta, row.direction, row.notComputable], row.town).toEqual([null, null, null, null]);
+          expect(result.townTrees.find((t) => t.town === row.town)?.today, row.town).toBeNull();
+          expect(districtTodayText(row, REAL), row.town).toMatch(/ and /);
+          byGroup[g.number] = (byGroup[g.number] ?? 0) + 1;
+          pooled.add(row.town);
+        } else if ((row.notComputable ?? '').includes('rate blends more than one district')) {
+          refused.add(REAL.towns[row.town]?.label ?? row.town);
+        }
+      }
+    }
+    expect(byGroup).toEqual({ 4: 5, 5: 4, 7: 4, 12: 18, 15: 9 });
+    expect(pooled.size).toBe(40);
+    expect(shared.filter((t) => !pooled.has(t)).map((t) => REAL.towns[t]?.label).sort()).toEqual(['Stannard', 'Windham']);
+    expect([...refused].sort()).toEqual(['Stannard', 'Windham']);
+  });
+
+  it('Q30: Group 11 refuses Stannard; with Mountain View Union Elementary added, Stannard gets a pooled rate', () => {
+    const stannard = 'town/stannard';
+    const mountainView = 'ud/mountain-view-union-elementary-94';
+    expect(townDistricts(REAL)[stannard]).toEqual(['town/stannard', mountainView]);
+    const alone = run(group(11).members, '');
+    expect(alone.members).not.toContain(mountainView);
+    const before = alone.result.towns.find((r) => r.town === stannard)!;
+    expect(before.notComputable).toBe(`not computable yet: rate blends more than one district (town/stannard, ${mountainView})`);
+    expect(before.todayNote).toBeUndefined();
+    expect(alone.towns.find((t) => t.slug === stannard)?.reason).toMatch(/^rate blends more than one district \(Stannard, /);
+    const added = run([...group(11).members, mountainView], '');
+    const after = added.result.towns.find((r) => r.town === stannard)!;
+    expect(after.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+    expect(after.pooled?.billedRate.value).toEqual(expect.any(Number));
+    expect(added.towns.find((t) => t.slug === stannard)?.reason).toBeNull();
+    expect(sharedTodayLine(added.result.towns, REAL)).toBe(
+      'Rate today is left blank for Stannard. Today this town pays school tax to more than one district.',
     );
-    expect(leftOutLine(g.members, REAL, null, true)).toBe('These rates are for the 3 districts that can be combined, not all 8 in Group 2.');
+  });
+
+  it('group 2: all eight can be combined on AOE’s long-term counts, so there is no left-out line', () => {
+    // It was 3 of 8 on the town sums (P1, Q27). The line's words are pinned on Group 3 in combiner-default-mode.test.ts.
+    const g = group(2);
+    expect(g.members.filter((s) => REAL.districts[s]?.blockers.length === 0)).toHaveLength(8);
+    expect(leftOutLine(g.members, REAL, { kind: 'group', number: 2 }, true)).toBeNull();
+    expect(leftOutLine(g.members, REAL, null, true)).toBeNull();
     expect(leftOutLine(g.members.slice(1), REAL, { kind: 'group', number: 2 }, true)).toBeNull();
   });
 
@@ -572,6 +682,16 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       real.lines.map((l) => (l.id === 'extra_spending' ? [l.id, 'Spending above that, at most', 'at_most'] : [l.id, l.label, l.direction])),
     );
     expect([view.model.todayLabel, view.model.foundationLabel, view.model.yearWords]).toEqual([real.todayLabel, real.foundationLabel, real.yearWords]);
+    // Every year, too: in 2031 to 2033 the payment and the spending under the limit carry no direction (the floor, F3(a)).
+    const realBuild = foundationForTowns(run(group(17).members, '10').result, { boxes: boxesFor('172393810'), series: SERIES }).district!;
+    for (const year of FOUNDATION_YEARS) {
+      const realYear = cardModel(realBuild, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS);
+      const under = year === 2031 || year === 2032 || year === 2033 ? ['Spending above that', null] : ['Spending above that, at most', 'at_most'];
+      expect(planCardModel(year).lines.map((l) => [l.id, l.label, l.direction]), String(year)).toEqual(
+        realYear.lines.map((l) => (l.id === 'extra_spending' ? [l.id, ...under] : [l.id, l.label, l.direction])),
+      );
+    }
+    expect(planCardModel(2031).lines.find((l) => l.id === 'payment')?.label).toBe('The State would pay the combined district');
     // Too few districts, and a page with no parameter set, say so too.
     const few = planCombiner({ ...state, districts: [group(17).members[0]!] }, REAL);
     if (few.kind === 'ready') throw new Error('one district should not run');
@@ -595,9 +715,14 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     expect(step9View(source, { district: null, towns: [] }, null, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
   });
 
-  describe('Windham Northeast: no town can be shown', () => {
+  describe('Windham Northeast without Bellows Falls Union High: no town can be shown', () => {
+    // Q30: every Windham Northeast town is served by its own district and Bellows Falls Union High,
+    // all in the union, so the whole union now gives each town a pooled rate (the test after this
+    // block). Leaving Bellows Falls out brings back the case these tests are about: every town is
+    // still served by a district outside the pool, so none can be shown. The 4 towns are the same.
     const su = REAL.sus['su/windham-northeast']!;
-    const wne = run(su.districts, '5');
+    const BELLOWS_FALLS = 'ud/bellows-falls-union-high-27';
+    const wne = run(su.districts.filter((s) => s !== BELLOWS_FALLS), '5');
     const noTown = noTownText(wne.towns)!;
     const found = foundationForTowns(wne.result, { boxes: boxesFor('1000000'), series: SERIES });
 
@@ -649,21 +774,58 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       expect(needs(fixed, 'statewide_part')).toBe(NO_TOWN_NEEDS);
     });
 
-    it('the left-out line does not speak of rates when there are none', () => {
+    it('no district is left out on AOE’s long-term counts, so there is no left-out line either way', () => {
+      // It was 2 of 4 on the town sums (P1, Q27). The no-rates wording ("Only the N districts … are used
+      // here") is pinned on Group 3 in combiner-default-mode.test.ts.
       const ready = su.districts.filter((s) => REAL.districts[s]?.blockers.length === 0).length;
-      expect(ready).toBe(2);
+      expect(ready).toBe(4);
       const origin = { kind: 'union', slug: 'su/windham-northeast' } as const;
-      expect(leftOutLine(su.districts, REAL, origin, false)).toBe(
-        'Only the 2 districts that can be combined are used here, not all 4 in Windham Northeast Supervisory Union.',
-      );
-      expect(leftOutLine(su.districts, REAL, origin, true)).toBe(
-        'These rates are for the 2 districts that can be combined, not all 4 in Windham Northeast Supervisory Union.',
-      );
+      expect(leftOutLine(su.districts, REAL, origin, false)).toBeNull();
+      expect(leftOutLine(su.districts, REAL, origin, true)).toBeNull();
     });
   });
 
+  it('Windham Northeast whole: each of its 4 towns gets a pooled rate and names both districts (Q30)', () => {
+    const su = REAL.sus['su/windham-northeast']!;
+    const whole = run(su.districts, '5');
+    expect(noTownText(whole.towns)).toBeNull();
+    expect(carryTicks(new Set(), new Set(), whole.towns).size).toBe(4);
+    expect(whole.result.towns.map((r) => [REAL.towns[r.town]?.label, r.todayNote === SHARED_TOWN_TODAY_NOTE, typeof r.pooled?.billedRate.value])).toEqual([
+      ['Rockingham', true, 'number'],
+      ['Westminster', true, 'number'],
+      ['Athens', true, 'number'],
+      ['Grafton', true, 'number'],
+    ]);
+    const rockingham = whole.result.towns[0]!;
+    expect(districtTodayText(rockingham, REAL)).toBe('Rockingham and Bellows Falls Union High School District #27');
+    expect(sharedTodayLine(whole.result.towns, REAL)).toBe(
+      'Rate today is left blank for Rockingham, Westminster, Athens and Grafton. Today each of these towns pays school tax to more than one district.',
+    );
+  });
+
+  it('a union’s “Use these” picks (its listed districts) are still that union, with no left-out line', () => {
+    // Essex North lists 2 districts; its 6 unorganized towns and gores are not listed (Q28, Q32).
+    const essex = suRows(REAL, '').find((r) => r.slug === 'su/essex-north')!;
+    expect(essex.districts).toHaveLength(2);
+    const origin = { kind: 'union', slug: 'su/essex-north' } as const;
+    expect(pickOrigin(essex.districts, REAL, origin)).toEqual(origin);
+    expect(pickOrigin(essex.districts, REAL, null)).toEqual(origin);
+    expect(leftOutLine(essex.districts, REAL, origin, true)).toBeNull();
+  });
+
+  it('group 17 on the real build: Fairfield is served by Maple Run alone, so all 15 towns get a rate (Q41)', () => {
+    const real = run(group(17).members, '10');
+    const fairfield = real.towns.find((t) => t.label === 'Fairfield')!.slug;
+    const row = real.result.towns.find((t) => t.town === fairfield)!;
+    expect(row.notComputable ?? '').not.toMatch(/more than one district/);
+    expect(row.pooled?.billedRate.value).toEqual(expect.any(Number));
+    expect(real.result.townTrees).toHaveLength(15);
+    // Before P2 the same group had 14 towns with a tree: Fairfield was a reason row.
+    expect(run(group(17).members, '10', PRE_P2).result.townTrees).toHaveLength(14);
+  });
+
   it('resultTableView on group 17: the ticked towns and the reason rows, with “Showing N of M”', () => {
-    const g17 = run(group(17).members, '10');
+    const g17 = run(group(17).members, '10', PRE_P2);
     const ticks = new Set([g17.towns.find((t) => t.label === 'Sheldon')!.slug]);
     const view = resultTableView(g17.result.towns, g17.towns, ticks);
     expect(view.rows).toEqual(resultRows(g17.result.towns, g17.towns, ticks));

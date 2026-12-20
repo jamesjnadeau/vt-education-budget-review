@@ -25,7 +25,7 @@ interface Parameter {
   contingent: boolean;
   is_law: boolean;
   structural_note: string | null;
-  range: { low: number; high: number; basis: string } | null;
+  range: { low: number; high: number; central?: number | null; basis: string } | null;
 }
 interface ParameterSet {
   file: string;
@@ -163,6 +163,11 @@ const counts = registry.counts as Record<string, number>;
     The <a href={`${base}/methodology/small-sparse/`}>small and sparse schools page</a>
     covers the part that needed the last two.
   </p>
+  <p>
+    How many people live in each square mile of a district sets its FY2026 sparsity weight. The{' '}
+    <a href={`${base}/methodology/sparsity-weights/`}>sparsity weights page</a> shows each district's
+    weight two ways: counting land only, and counting land and water.
+  </p>
 
   <h2>Numbers from the law, and their sources</h2>
   <p>
@@ -214,7 +219,12 @@ const counts = registry.counts as Record<string, number>;
                     <span style="color:var(--text-muted);font-size:.88rem">{p.description}</span>
                   </td>
                   <td class="numeric">
-                    {p.value === null ? <span class="tag missing-input">not set</span> : String(p.value)}
+                    {/* A year not yet set by law carries the state's forecast as an estimate (value null, range central). */}
+                    {p.value === null && p.range?.central != null && (
+                      <>{String(p.range.central)}<br /><span class="tag estimated">estimate</span></>
+                    )}
+                    {p.value === null && p.range?.central == null && <span class="tag missing-input">not set</span>}
+                    {p.value !== null && String(p.value)}
                     {p.contingent && <br />}
                     {p.contingent && <span class="tag contingent">contingent</span>}
                     {/* A proposal must never read as a rule anywhere it is shown. */}

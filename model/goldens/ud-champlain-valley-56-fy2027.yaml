@@ -1,0 +1,77 @@
+# Champlain Valley Unified School District, FY2027.
+#
+# A five-town union district with the largest Act 84 decrease of the set ($0.17). This fixture checks the one where a wrong FY2027 share (0.60) or a missing division by the 0.7033 statewide adjustment shows most.
+#
+# What the State published: the Department of Taxes' FY2027 rate table gives a
+# district rate of 1.5529 and the billed homestead rates below.
+# The chain, with the real numbers:
+#
+#   education spending (district budget, AOE form)          $91,374,880
+#   / AOE FY2027 long-term weighted ADM                      5,724.51
+#   = per weighted pupil                                     $15,962.04
+#   / property yield $9,401 (2026 Acts No. 169, Sec. 1(1))  = 1.697909
+#   Act 84 decrease: FY2025 $0.17 x FY2027 share 0.60 / SA 0.7033,
+#   rounded to three places (Department convention)          - 0.145
+#   = district rate                                          1.5529
+#
+# Education spending is the figure on the AOE "Three Prior Years Comparisons"
+# form in the budget the district put to voters (stamped PRELIMINARY /
+# ESTIMATES ONLY because its tax lines used the December forecast yield). The
+# spending line did not change before the rates were set: with AOE's FY2027
+# pupil count and the enacted yield it reproduces the Tax Department's district
+# rate to the fourth place, which a changed budget would not.
+# Budget: intake/su-champlain-valley/fy2027/FY27 Annual Report - FULL PDF.pdf (pp. 27-28, 31, 61-62, 158-159, 170),
+# transcribed in warehouse/su-champlain-valley/fy2027-warned.yaml.
+# Pupils: intake/aoe-weighting/fy2027/FY27 LTWADM.xlsx (warehouse/aoe-weighting/fy2027.yaml).
+# CLAs and rates: intake/tax-rates/fy2027/FY27EdTaxRates_072926.xlsx
+# (warehouse/tax-rates/fy2027.yaml).
+entity: ud/champlain-valley-56
+fiscal_year: 2027
+
+source:
+  publisher: Vermont Department of Taxes, Vermont Agency of Education, and the district
+  document: >-
+    Department of Taxes "FY2027 Education Property Tax Rates",
+    FY27EdTaxRates_072926.xlsx dated 2026-07-29 (intake/tax-rates/fy2027/);
+    AOE FY27 LTWADM.xlsx (intake/aoe-weighting/fy2027/); education spending
+    from intake/su-champlain-valley/fy2027/FY27 Annual Report - FULL PDF.pdf
+  url: https://tax.vermont.gov/document/fy2027-education-property-tax-rates
+  retrieved: "2026-12-19"
+  retrieved_by: Claude Code session, for James Nadeau
+
+inputs:
+  # AOE's published long-term weighted ADM, used as the divisor. This fixture
+  # tests the tax chain from the State's pupil count onward.
+  weighted_membership_published: 5724.51
+  education_spending: 91374880
+  # The FY2027 determination in the `inputs:` block of model/parameters/fy2027.yaml
+  # ($16,470 threshold / 1.18). This district is below the threshold.
+  statewide_average_per_pupil: 13958
+  act84_transition:
+    fy2025_rate_decrease: 0.17
+    source: >-
+      AOE "FY25 to FY29 Act 127 Tax Rate Discount by District", 2024-02-08, row
+      "Champlain Valley USD", FY25 column (line 32 of the text beside the PDF;
+      intake/aoe-guidance/2024-02-08-act-84-tax-rate-discount/, warehouse/aoe-act84/fy2025.yaml)
+  towns:
+    - { town: town/charlotte, cla: 0.8166 }
+    - { town: town/hinesburg, cla: 1.0748 }
+    - { town: town/shelburne, cla: 0.5444 }
+    - { town: town/st-george, cla: 1.0000 }
+    - { town: town/williston, cla: 0.5779 }
+
+expected:
+  # The Tax Department's "District Rate" column, after any Act 84 decrease.
+  equalized_homestead_rate: 1.5529
+  # The Tax Department's "Homestead Rate" column.
+  town_rates:
+    - { town: town/charlotte, billed_rate: 1.3374 }
+    - { town: town/hinesburg, billed_rate: 1.0162 }
+    - { town: town/shelburne, billed_rate: 2.0061 }
+    - { town: town/st-george, billed_rate: 1.0921 }
+    - { town: town/williston, billed_rate: 1.8899 }
+
+tolerance:
+  # One unit in the fourth place: the Department rounds CLA / SA to four places
+  # before dividing and the engine does not.
+  rates: 0.0001

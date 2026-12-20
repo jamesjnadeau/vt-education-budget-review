@@ -17,6 +17,7 @@
  */
 import Base from '../layouts/Base.astro';
 import FoundationCard from './FoundationCard.astro';
+import ResultsActions from './ResultsActions.astro';
 import combiner from '../generated/combiner.json';
 import parameters from '../generated/parameters.json';
 import resolvedAdm from '../generated/resolved-adm.json';
@@ -25,6 +26,9 @@ import type { DeflatorRecord } from '@vt-budget/model';
 import type { PrefillSpending } from '../scripts/adm-prefill.ts';
 import { COMBINER_STEPS } from '../scripts/combiner-steps.ts';
 import { COMBINER_CARD_LABELS } from '../scripts/combiner-foundation.ts';
+import { blockedCount, notListedLine } from '../scripts/combiner-groups.ts';
+import { COPY } from '../scripts/combiner-lower-limit.ts';
+import type { CombinerData } from '../scripts/combiner-view.ts';
 import { fy2025Slice, trimDeflator } from '../scripts/foundation-data.ts';
 import type { StepDef } from '../scripts/wizard/steps.ts';
 import '../styles/combiner.css';
@@ -54,7 +58,10 @@ const compare = step('compare');
 
 const groupCount = combiner.groupings.length;
 const suCount = Object.keys(combiner.sus).length;
-const blockedCount = Object.values(combiner.districts).filter((d) => d.blockers.length > 0).length;
+// The districts that can't be combined with the switch off (the published counts), as the island reads them.
+const blockedNow = blockedCount(combiner as unknown as CombinerData);
+// Why 11 places are not in the list (Q28, Q32); null when the build marks none.
+const notListed = notListedLine(combiner as unknown as CombinerData);
 
 /** "Why are some boxes blank?": the old notice's part about unpublished figures, shown on steps 3 to 5. */
 const WHY_BLANK = [
@@ -117,6 +124,13 @@ const WHY_BLANK = [
           years show here but cannot be picked.
         </p>
 
+        <!-- The switch is not in the form: like the show-blocked box, it has its own listener and never reruns the result by typing. -->
+        <!-- Hidden by the island when no district needs it (lowerLimitAvailable): it comes back by itself for a year without AOE's long-term counts. -->
+        <div id="combiner-lower-switch">
+          <label class="combiner-switch"><input type="checkbox" id="combiner-lower-limits" aria-describedby="combiner-lower-help" /> {COPY.switchLabel}</label>
+          <p id="combiner-lower-help" class="field-help">{COPY.switchHelp}</p>
+        </div>
+
         <!-- One chooser per card. The island shows the one for the card picked. -->
         <div class="combiner-chooser" data-chooser="group" hidden>
           <h3>Pick a merger study group</h3>
@@ -124,9 +138,7 @@ const WHY_BLANK = [
             Act 170 of 2026 put districts into groups that study joining into larger ones. These are
             the {groupCount} groups on the state's final list, as updated on November 12, 2026. Picking a group fills in
             its districts. You can then add or take out districts. To read more,
-            see <a href={`${base}/groupings/`}>merger study groups</a>. Some groups have districts that can't
-            be combined yet, because the State withheld some of their student counts. For example,
-            Slate Valley's union district can't be combined yet for that reason.
+            see <a href={`${base}/groupings/`}>merger study groups</a>. If a district in a group can't be combined, the page says why.
           </p>
           <div id="combiner-group-list" class="combiner-rows"></div>
         </div>
@@ -143,13 +155,18 @@ const WHY_BLANK = [
 
       <section class="wizard-panel" data-wizard-panel data-step="districts">
         <h2 tabindex="-1">{districts.title}</h2>
+        <p class="field-help combiner-lower-status" data-lower-status hidden></p>
         <p class="wizard-ask">{districts.ask}</p>
         <div class="combiner-pick">
           <div class="combiner-pick-main">
             <label for="combiner-search">Search by district or supervisory union</label>
             <input id="combiner-search" type="search" class="combiner-search" autocomplete="off" />
-            <label class="combiner-switch"><input type="checkbox" id="combiner-show-blocked" /> Also show the {blockedCount} districts that can't be combined yet</label>
-            <p class="field-help">Each district that can't be combined yet says why.</p>
+            <!-- Hidden while every listed district can be combined (blockedCount 0); the island keeps it in step with the mode. -->
+            <div id="combiner-show-blocked-wrap" hidden={blockedNow === 0}>
+              <label class="combiner-switch"><input type="checkbox" id="combiner-show-blocked" /> Also show the <span id="combiner-blocked-count">{blockedNow}</span> districts that can't be combined yet</label>
+              <p class="field-help">Each district that can't be combined yet says why.</p>
+            </div>
+            <p id="combiner-not-listed" class="field-help" hidden={notListed === null}>{notListed}</p>
             <div id="combiner-district-list" class="combiner-rows"></div>
           </div>
           <aside class="combiner-tray-box" aria-labelledby="combiner-tray-heading">
@@ -166,17 +183,20 @@ const WHY_BLANK = [
       <form id="combiner-form">
         <section class="wizard-panel" data-wizard-panel data-step="students">
           <h2 tabindex="-1">{students.title}</h2>
+          <p class="field-help combiner-lower-status" data-lower-status hidden></p>
           <p class="wizard-ask">{students.ask}</p>
           <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
             <div class="wizard-boxes">
               <div id="combiner-check" class="combiner-check"></div>
+              <p id="combiner-check-lower" class="field-help combiner-check-lower" hidden></p>
               <div id="combiner-check-link-notes"></div>
               <details class="notice-more combiner-why-blank">
                 <summary>Why are some boxes blank?</summary>
                 {WHY_BLANK.map((p) => <p>{p}</p>)}
               </details>
-              <fieldset class="field-group">
+              <p id="combiner-state-placed-included" class="field-help" hidden>State-placed students are already in these counts, so there is no box for them here.</p>
+              <fieldset class="field-group" id="combiner-state-placed-group">
                 <legend>State-placed students</legend>
                 <div class="controls">
                   <div class="field">
@@ -196,6 +216,7 @@ const WHY_BLANK = [
 
         <section class="wizard-panel" data-wizard-panel data-step="extra_weight">
           <h2 tabindex="-1">{weights.title}</h2>
+          <p class="field-help combiner-lower-status" data-lower-status hidden></p>
           <p class="wizard-ask">{weights.ask}</p>
           <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
@@ -246,6 +267,7 @@ const WHY_BLANK = [
 
         <section class="wizard-panel" data-wizard-panel data-step="sparse_small">
           <h2 tabindex="-1">{sparse.title}</h2>
+          <p class="field-help combiner-lower-status" data-lower-status hidden></p>
           <p class="wizard-ask">{sparse.ask}</p>
           <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
@@ -262,10 +284,11 @@ const WHY_BLANK = [
                     <input id="combiner-density" type="number" min="0" step="any" />
                     <small class="field-help">
                       How spread out people are (the law calls this sparsity), for the combined district.
-                      It starts from the Census figure for the towns you picked. You can change it.
+                      It starts from the State’s figure for the towns you picked, measured the way the Agency of
+                      Education does, including lake water. You can change it.
                     </small>
                     <small id="combiner-density-note" class="field-help"></small>
-                    <button type="button" id="combiner-density-use" class="combiner-remove" hidden>Use the Census figure</button>
+                    <button type="button" id="combiner-density-use" class="combiner-remove" hidden>Use the State’s figure</button>
                   </div>
                 </div>
               </fieldset>
@@ -299,6 +322,7 @@ const WHY_BLANK = [
 
         <section class="wizard-panel" data-wizard-panel data-step="spending_town">
           <h2 tabindex="-1">{spendingStep.title}</h2>
+          <p class="field-help combiner-lower-status" data-lower-status hidden></p>
           <p class="wizard-ask">{spendingStep.ask}</p>
           <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-tabs" data-tabs="spending_town" hidden></div>
@@ -324,6 +348,7 @@ const WHY_BLANK = [
 
         <section class="wizard-panel" data-wizard-panel data-step="state_figure">
           <h2 tabindex="-1">{stateFigure.title}</h2>
+          <p class="field-help combiner-lower-status" data-lower-status hidden></p>
           <p class="wizard-ask">{stateFigure.ask}</p>
           <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
           <div class="wizard-cols">
@@ -364,6 +389,7 @@ const WHY_BLANK = [
 
       <section class="wizard-panel" data-wizard-panel data-step="result">
         <h2 tabindex="-1">{result.title}</h2>
+        <p class="field-help combiner-lower-status" data-lower-status hidden></p>
         <p class="wizard-ask">{result.ask}</p>
         <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
         <div class="wizard-tabs" data-tabs="result" hidden></div>
@@ -382,12 +408,14 @@ const WHY_BLANK = [
               </p>
               <p>
                 The law's numbers this page uses for FY2026 were checked against the text of the law. A
-                person has not yet signed off on that check.
+                person signed off on that check on November 25, 2026.
               </p>
             </div>
 
             <p id="combiner-left-out" hidden></p>
             <p id="combiner-result-status" class="field-help" role="status"></p>
+            <!-- Drawn by the island when the switch is on and a lower limit is used; empty and hidden otherwise. -->
+            <div id="combiner-lower-notice" class="notice" hidden></div>
 
             <details id="combiner-town-picker" class="combiner-town-picker" hidden>
               <summary>Which towns do you want to see?</summary>
@@ -395,6 +423,7 @@ const WHY_BLANK = [
             <div id="combiner-towns"></div>
 
             <div class="share-tools">
+              <ResultsActions idPrefix="combiner" />
               <button type="button" id="combiner-share">Copy shareable link</button>
               <span id="combiner-share-status" class="share-status" role="status" aria-live="polite"></span>
             </div>
@@ -414,9 +443,11 @@ const WHY_BLANK = [
       <!-- The last step: a look ahead at the new formula (not law yet). The card is outside the form. -->
       <section class="wizard-panel" data-wizard-panel data-step="compare">
         <h2 tabindex="-1">{compare.title}</h2>
+        <p class="field-help combiner-lower-status" data-lower-status hidden></p>
         <p class="wizard-ask">{compare.ask}</p>
         <p class="notice" data-need-districts hidden><button type="button" class="combiner-go-back" data-go-step="2">Go back to step 2</button>. You need at least two districts that can be combined.</p>
         <p id="combiner-left-out-card" hidden></p>
+        <div id="combiner-lower-notice-card" class="notice" hidden></div>
         <div class="wizard-tabs" data-tabs="compare" hidden></div>
         <FoundationCard
           id="combiner-foundation-card"

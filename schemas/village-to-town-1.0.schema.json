@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:village-to-town:1.0",
+  "title": "Village, hamlet and post-office names mapped to the town they lie in",
+  "description": "Hand-made list used to place a Secretary of State record whose principal-office city is a village or post-office name rather than a town (for example Morrisville, in the town of Morristown). Each name maps to one town. The town is the one the place is in, not the one its ZIP code mostly covers. Existence of each town is checked by validate against the registry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "villages"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "villages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "town", "kind"],
+        "properties": {
+          "name": { "type": "string", "minLength": 2, "description": "The name as it appears (or may appear) in a city field. Case, punctuation and St./Mt. spellings are normalised before matching." },
+          "town": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "kind": { "enum": ["village", "hamlet", "post_office", "abbreviation", "old_spelling"] }
+        }
+      }
+    }
+  }
+}

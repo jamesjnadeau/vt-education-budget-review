@@ -44,6 +44,7 @@ import {
   type TownWhy,
 } from './combiner-strips.ts';
 import { MIN_DISTRICTS_MESSAGE, planCombiner, type CombinerData, type CombinerPlan } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import type { FormulaRow } from './wizard/formula.ts';
 import { mathNoteMarkup } from './wizard/math-view.ts';
 import { initialTicks, setAll } from './wizard/town-picker.ts';
@@ -127,6 +128,9 @@ interface Scenario {
   readonly members: readonly CombinerMember[];
   readonly opts: CombinerOptions;
 }
+
+/** town/shared served by a third district outside every scenario's pool, so it keeps no tree (Q30). */
+const OUTSIDE_C = { 'town/shared': ['ud/a', 'ud/b', 'ud/c'] } as const;
 
 const SCENARIOS: Record<string, Scenario> = {
   twoDistrictPool: { members: [A(), B()], opts: { ...OPTIONS, consolidation_factor: 0.95, pooled_inputs: POOLED_INPUTS } },
@@ -257,7 +261,9 @@ describe('stripRowsFor: the town steps', () => {
   });
 
   it('with no town (or one the engine has no tree for): spending rows without a town, and no result rows', () => {
-    const shared = run(SCENARIOS.sharedTown!);
+    // Q30: with both its districts in the pool town/shared has a pooled tree, so a third district
+    // outside the pool (ud/c) brings back the town with no tree that this test is about.
+    const shared = run(SCENARIOS.sharedTown!, { town_districts: OUTSIDE_C });
     for (const town of [null, 'town/shared', 'town/ghost']) {
       const spending = stripRowsFor(shared, town, 'spending_town', NOTHING_BLANK, COMBINER_MAPS);
       expect(spending.map((r) => r.key), String(town)).toEqual(['spend.pooled_base', 'spend.pooled', 'spend.per_pupil']);
@@ -409,6 +415,7 @@ const DATA: CombinerData = {
   districts: {
     'ud/a': { entity: 'ud/a', label: 'ALPHA', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
     'ud/b': { entity: 'ud/b', label: 'Beta', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
+    'ud/c': { entity: 'ud/c', label: 'Gamma', su: null, towns: [], adm_years: null, spending: null, state_placed_fte: null, poverty_185_fpl: null, english_learners: null, act84_decrease: null, blockers: [] },
   },
   towns: Object.fromEntries(
     ['a', 'a2', 'b', 'shared', 'nocla'].map((t) => [`town/${t}`, { label: `Town ${t.toUpperCase()}`, cla: 1, cla_source: null, published_homestead_rate: null, districts: [] }]),
@@ -419,14 +426,29 @@ const DATA: CombinerData = {
 
 describe('pickerTowns', () => {
   it('lists every town in the result’s order; a town taxed by two districts has the engine’s reason, in names', () => {
-    const towns = pickerTowns(run(SCENARIOS.sharedTown!), DATA);
+    // Q30: a third district outside the pool (Gamma) keeps town/shared refused; it used to be refused
+    // with only Alpha and Beta, both in the pool, and named "(Alpha, Beta)".
+    const towns = pickerTowns(run(SCENARIOS.sharedTown!, { town_districts: OUTSIDE_C }), DATA);
     expect(towns.map((t) => t.slug)).toEqual(['town/a', 'town/shared', 'town/b']);
     expect(towns.map((t) => t.label)).toEqual(['Town A', 'Town SHARED', 'Town B']);
     expect(towns.map((t) => t.cla)).toEqual([1, 0.9, 1]);
     expect(towns[0]?.reason).toBeNull();
-    expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta)');
+    expect(towns[1]?.reason).toBe('rate blends more than one district (Alpha, Beta, Gamma)');
     expect(towns[2]?.reason).toBeNull();
     expect(towns.map((t) => t.why)).toEqual([null, 'blend', null]);
+  });
+
+  it('a town every serving district joins can be ticked and shown, like any town (Q30)', () => {
+    const result = run(SCENARIOS.sharedTown!);
+    const towns = pickerTowns(result, DATA);
+    expect(towns.map((t) => [t.slug, t.reason, t.why, t.cla])).toEqual([
+      ['town/a', null, null, 1],
+      ['town/shared', null, null, 0.9],
+      ['town/b', null, null, 1],
+    ]);
+    expect([...initialTicks(towns)]).toEqual(['town/a', 'town/shared', 'town/b']);
+    const rows = stripRowsFor(result, 'town/shared', 'result', NOTHING_BLANK, COMBINER_MAPS);
+    expect(rowNamed(rows, 'result.billed')?.resultValue).toBe(result.towns[1]?.pooled?.billedRate.value);
   });
 
   it('a town with no common level of appraisal is listed with that reason and cannot be ticked', () => {
@@ -588,7 +610,7 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
   const group = REAL.groupings.find((g) => g.number === 17)!;
   const avg = PARAMETERS.inputs.get('statewide_average_per_pupil')?.value ?? null;
 
-  function result17(statePlaced: string, districts: readonly string[] = group.members): CombinerResult {
+  function result17(statePlaced: string, districts: readonly string[] = group.members, data: CombinerData = REAL): CombinerResult {
     const state: CombinerShareState = {
       year: 2026,
       districts: [...districts],
@@ -605,7 +627,7 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
       povertyEstimate: false,
       elEstimate: false,
     };
-    const plan = planCombiner(state, REAL);
+    const plan = planCombiner(state, data);
     if (plan.kind !== 'ready') throw new Error(`group 17 is not ready: ${plan.kind}`);
     return runCombiner(PARAMETERS, plan.members, plan.options);
   }
@@ -624,29 +646,37 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
   });
 
   it('with the State-placed box blank (no member publishes it): the students row names that box', () => {
-    const result = result17('');
+    // AOE's long-term counts already hold State-placed students, so on the real data the box is not
+    // needed (Q39). The yearly-count path, which a year without AOE counts falls back to, runs on the
+    // frozen FY2026 inputs (fixtures/combiner-lower-limit-fixture.ts), where group 17 has no AOE counts.
+    const FROZEN = loadLowerLimitFixture();
+    const result = result17('', group.members, FROZEN);
     const rows = stripRowsFor(result, null, 'students', new Set(['combiner-state-placed']), COMBINER_MAPS);
     const row = rows.find((r) => r.nodeId === result.pooled.membership.longTermMembership.id);
     expect(row?.needs).toBe('State-placed students is blank');
     // Every strip still draws (no exception), and the rate rows say what they need.
-    const open = pickerTowns(result, REAL).find((t) => t.reason === null)?.slug ?? null;
+    const open = pickerTowns(result, FROZEN).find((t) => t.reason === null)?.slug ?? null;
     const billed = stripRowsFor(result, open, 'result', new Set(['combiner-state-placed']), COMBINER_MAPS)[0];
     expect(billed?.resultValue).toBeNull();
     expect(billed?.needs).toBe('State-placed students is blank');
   });
 
-  describe('Windham Northeast: no town can be shown', () => {
-    const result = result17('5', REAL.sus['su/windham-northeast']!.districts);
+  describe('Windham Northeast without Bellows Falls Union High: no town can be shown', () => {
+    // Q30: each Windham Northeast town is served by its own district and Bellows Falls Union High,
+    // all in the union, so the whole union now gives every town a pooled rate (next test). Without
+    // Bellows Falls every town is still served by a district outside the pool: no town can be shown.
+    const result = result17('5', REAL.sus['su/windham-northeast']!.districts.filter((s) => s !== 'ud/bellows-falls-union-high-27'));
     const towns = pickerTowns(result, REAL);
     const noTown = noTownText(towns);
     const source = { kind: 'ran', result, noTown: noTown ?? '' } as const;
 
     it('every town is taxed by more than one district, so there is no town tree', () => {
+      // All four districts run on AOE's long-term counts now (P1), so Rockingham comes first.
       expect(towns.map((t) => [t.label, t.why])).toEqual([
+        ['Rockingham', 'blend'],
         ['Westminster', 'blend'],
         ['Athens', 'blend'],
         ['Grafton', 'blend'],
-        ['Rockingham', 'blend'],
       ]);
       expect(result.townTrees).toEqual([]);
     });
@@ -674,12 +704,27 @@ describe.skipIf(!existsSync(COMBINER_JSON))('group 17 and Windham Northeast on t
       expect(stripFor(source, null, 'state_figure', NOTHING_BLANK, COMBINER_MAPS)).toEqual({ kind: 'lines', lines: [noTown] });
     });
   });
+
+  it('Windham Northeast whole: every town has a pooled tree and a tab (Q30)', () => {
+    const result = result17('5', REAL.sus['su/windham-northeast']!.districts);
+    const towns = pickerTowns(result, REAL);
+    expect(towns.map((t) => [t.label, t.why])).toEqual([
+      ['Rockingham', null],
+      ['Westminster', null],
+      ['Athens', null],
+      ['Grafton', null],
+    ]);
+    expect(result.townTrees.map((t) => [t.town, t.today])).toEqual(towns.map((t) => [t.slug, null]));
+    expect(noTownText(towns)).toBeNull();
+    expect(tabsView(towns, carryTicks(new Set(), new Set(), towns), null)?.towns).toHaveLength(4);
+  });
 });
 
 /** Rows per strip for group 17 with every box filled (pinned from the real build; see task-14a-report.md). */
 const REAL_ROW_COUNTS: Record<StripStep, number> = {
-  // 4 band averages, the students counted, the students entered.
-  students: 6,
+  // 4 band averages and the students counted. AOE's long-term counts have no count per year, so
+  // there is no "students entered" row (P1, Q33; it was 6 on the town sums).
+  students: 5,
   // 4 grade weights, poverty, English learners, the grade total.
   extra_weight: 7,
   sparse_small: 4,

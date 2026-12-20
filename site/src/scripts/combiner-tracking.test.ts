@@ -92,7 +92,7 @@ describe('combiner-tool.ts tracker wiring', () => {
   it('the district toggle click and useAll go through setPicksByUser, not bare setPicks', () => {
     // Catches: setPicksByUser swapped back to setPicks at the toggle (missed selections).
     const toggle = bodyAfter("toggle.addEventListener('click', () => {");
-    expect(toggle).toContain('setPicksByUser(togglePick(picked, row.slug, data))');
+    expect(toggle).toContain('setPicksByUser(togglePick(picked, row.slug, data, mode))');
     expect(toggle).not.toMatch(/\bsetPicks\(/);
     // Catches: setPicksByUser swapped back to setPicks in useAll (group / SU buttons).
     const useAll = bodyAfter('function useAll(');
@@ -115,10 +115,26 @@ describe('combiner-tool.ts tracker wiring', () => {
     expect(silent.applyState.length).toBeGreaterThan(100);
     expect(silent.reset).toContain('startReset(choice)');
     expect(silent.reset).toContain('setPicks(reset.picks)');
-    expect(silent.takeOut).toContain('setPicks(togglePick(picked, slug, data))');
+    expect(silent.takeOut).toContain('setPicks(togglePick(picked, slug, data, mode))');
     for (const [name, body] of Object.entries(silent)) {
       expect(body, name).not.toContain('setPicksByUser');
       expect(body, name).not.toContain('districtSelected');
+    }
+  });
+  it('sends lower_limits_toggled once, from the switch change listener, with the checkbox state', () => {
+    // Catches: the event sent from another place (setMode, applyState, the start-card reset), sent twice,
+    // or fed something other than the checkbox state (a district name, a mode word, a typed value).
+    expect(source.match(/lower_limits_toggled/g)).toHaveLength(1);
+    const call = "track('lower_limits_toggled', { checked: lowerSwitch.checked }, { page: root.dataset.page });";
+    expect(source.match(/track\('lower_limits_toggled'/g)).toHaveLength(1);
+    expect(source).toContain(call);
+    const listener = bodyAfter("lowerSwitch?.addEventListener('change', () => {");
+    expect(listener).toContain(call);
+    for (const [name, body] of Object.entries({
+      setMode: bodyAfter('const setMode = (next: CountMode): void => {'),
+      applyState: bodyAfter('function applyState('),
+    })) {
+      expect(body, name).not.toContain('lower_limits_toggled');
     }
   });
 });

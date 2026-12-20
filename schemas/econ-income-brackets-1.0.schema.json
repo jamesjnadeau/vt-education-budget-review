@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-income-brackets:1.0",
+  "title": "Household income brackets by Vermont town (2000 SF3 P052, ACS B19001)",
+  "description": "Households per income bracket for each registry town: the 2000 census long form (SF3 P052, 1999 incomes) and every ACS 5-year vintage from 2009 (B19001, each bracket with its margin of error). These exist so a combined case such as Granville-Hancock can get a median household income: medians cannot be summed, so the brackets are summed across the towns and the median is interpolated inside the bracket holding the 50th-percentile household. The 16 brackets have the same bounds in every vintage (`bracket_bounds`) but are in the dollars of their own year, so combine brackets only within one period. Census suppression sentinels are never stored as numbers: the estimate is null and `blank_reason` says why.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "latest_vintage", "bracket_bounds", "sources", "towns", "unjoined", "extracted_by"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "latest_vintage": { "type": "integer", "minimum": 2009 },
+    "bracket_bounds": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "description": "The 16 brackets in table order, shared by SF3 P052002-P052017 and ACS B19001_002-017 in every vintage. Continuous bounds: '$10,000 to $14,999' is lower 10000, upper 15000. The last bracket is open-ended (upper null).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["lower", "upper"],
+        "properties": {
+          "lower": { "type": "integer", "minimum": 0 },
+          "upper": { "type": ["integer", "null"], "minimum": 1 }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per API table: period, dataset, variables asked for, when retrieved, and the hashed artifact in intake/. The URL has no API key in it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["period", "dataset", "variables", "retrieved", "artifact", "sha256"],
+        "properties": {
+          "period": { "type": "string", "pattern": "^(2000|acs-[0-9]{4})$" },
+          "dataset": { "type": "string", "pattern": "^https://api\\.census\\.gov/data/(2000/dec/sf3|[0-9]{4}/acs/acs5)$" },
+          "variables": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "retrieved": { "type": "string", "format": "date" },
+          "artifact": { "type": "string", "pattern": "^intake/census/econ-[^/]+/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "geoid", "geoid_by_period", "acs"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$", "description": "The latest period's county subdivision GEOID." },
+          "geoid_by_period": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The GEOID each period used. Differs only for respelled towns (Ferrisburgh, Alburgh, Enosburgh).",
+            "patternProperties": { "^(2000|acs-[0-9]{4})$": { "type": "string", "pattern": "^[0-9]{10}$" } }
+          },
+          "decennial_2000": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["total", "brackets"],
+            "description": "2000 SF3 P052: households by 1999 household income. A sample count with no margin published.",
+            "properties": {
+              "total": { "type": "integer", "minimum": 0 },
+              "brackets": {
+                "type": "array",
+                "minItems": 16,
+                "maxItems": 16,
+                "items": { "type": "integer", "minimum": 0 },
+                "description": "Households per bracket, in `bracket_bounds` order. Sums to `total`."
+              }
+            }
+          },
+          "acs": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": { "^[0-9]{4}$": { "$ref": "#/$defs/acs_brackets" } }
+          }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "description": "County subdivisions in a period that matched no registry town, by name. Never silently dropped.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name", "period"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "period": { "type": "string", "pattern": "^(2000|acs-[0-9]{4})$" }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["estimate", "moe"],
+      "properties": {
+        "estimate": { "type": ["integer", "null"], "minimum": 0 },
+        "moe": { "type": ["number", "null"], "minimum": 0, "description": "90% margin of error. Null when Census did not publish one for a real estimate, or when the estimate is blank." },
+        "blank_reason": {
+          "enum": ["suppressed", "not_computed"],
+          "description": "Present exactly when the estimate is null."
+        }
+      },
+      "if": { "properties": { "estimate": { "type": "null" } } },
+      "then": { "required": ["blank_reason"], "properties": { "moe": { "type": "null" } } },
+      "else": { "not": { "required": ["blank_reason"] } }
+    },
+    "acs_brackets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "brackets"],
+      "properties": {
+        "total": { "$ref": "#/$defs/measure", "description": "B19001_001: all households." },
+        "brackets": {
+          "type": "array",
+          "minItems": 16,
+          "maxItems": 16,
+          "items": { "$ref": "#/$defs/measure" },
+          "description": "B19001_002-017 in `bracket_bounds` order, in the dollars of the vintage's own year."
+        }
+      }
+    }
+  }
+}

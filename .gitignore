@@ -37,3 +37,8 @@ site/src/generated/
 # register itself, not these files.
 derived/corrections/*.md
 derived/corrections/*.csv
+
+# Secretary of State bulk-download workbooks: about 110 MB, deliberately not kept in the repository.
+# Their provenance.yaml (sha256, bytes, source URL, "held_in_repo: false") is committed; the files are
+# re-downloadable from https://bizfilings.vermont.gov/bulk-download while signed in.
+intake/business/sos/**/*.xlsx

@@ -1,0 +1,27 @@
+---
+/**
+ * The Result step's export buttons: "Open printable report" and "Download CSV", a line on what
+ * each does, and a status line (role="status") that says why nothing happened when there is no
+ * result yet. The page's island wires the buttons by id (`<prefix>-report-open`, `<prefix>-csv`).
+ * `data-built` carries the data build's day (coverage.json), which the CSV and report print.
+ * Its CSS belongs to the pages that render it, so /model/ (which never does) keeps its own files.
+ */
+import coverage from '../generated/coverage.json';
+import { ACTION_WORDS } from '../scripts/report/export-dom.ts';
+import '../styles/results-actions.css';
+
+interface Props {
+  idPrefix: 'combiner' | 'foundation';
+}
+const { idPrefix } = Astro.props;
+const built = (coverage as { generated?: string }).generated ?? '';
+---
+
+<div class="results-actions" data-results-actions data-built={built}>
+  <div class="results-actions-row">
+    <button type="button" id={`${idPrefix}-report-open`}>{ACTION_WORDS.report}</button>
+    <button type="button" id={`${idPrefix}-csv`}>{ACTION_WORDS.csv}</button>
+  </div>
+  <p class="field-help">{ACTION_WORDS.help}</p>
+  <p id={`${idPrefix}-actions-status`} class="share-status" role="status" aria-live="polite"></p>
+</div>

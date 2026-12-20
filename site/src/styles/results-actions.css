@@ -1,0 +1,23 @@
+/* The Result step's export buttons (components/ResultsActions.astro). Only the combiner page and
+   /model/foundation/ render them, so this file never reaches /model/. */
+.results-actions {
+  flex-basis: 100%;
+  margin: 0.5rem 0;
+}
+
+.results-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.results-actions .field-help {
+  margin: 0.4rem 0 0;
+}
+
+/* The buttons do nothing on paper. */
+@media print {
+  .results-actions {
+    display: none !important;
+  }
+}

@@ -2,6 +2,8 @@
 import Base from '../../layouts/Base.astro';
 import smallSparse from '../../generated/small-sparse.json';
 import registry from '../../generated/registry.json';
+import sparsityWeights from '../../generated/sparsity-weights.json';
+import { entityLabel } from '../../lib/display';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -18,6 +20,8 @@ interface SchoolRow {
   density: number | null;
   population_pep_2025: number | null;
   density_pep_2025: number | null;
+  water_area_sq_mi: number | null;
+  density_land_and_water: number | null;
   average_enrollment: number | null;
   average_grade_size: number | null;
   small_screen_met: boolean | null;
@@ -39,6 +43,14 @@ const data = smallSparse as unknown as {
   population_series_held: string[];
   enrollment_school_years: number[];
   series_sensitive_towns: { town: string; decennial_density: number; acs_density: number; pep_density: number }[];
+  water_comparison: {
+    cutoff: number;
+    population_series: string;
+    towns: { town: string; density_land: number; density_land_and_water: number; schools: string[] }[];
+    schools: number;
+    towns_compared: number;
+    statute: { statute: string; source_url: string | null; quote: string | null };
+  } | null;
   schools: SchoolRow[];
 };
 
@@ -63,6 +75,17 @@ function verdict(met: boolean | null): { label: string; cls: string } {
 }
 
 const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
+
+// Land vs land + water (informational; the sparse test stays on land).
+const AOE_FILE = (sparsityWeights as { sources: { aoe_file: { url: string | null } } }).sources.aoe_file.url ?? undefined;
+const water = data.water_comparison;
+const crossing = new Set((water?.towns ?? []).map((t) => t.town));
+const townName = (slug: string) => entityLabel(slug, registry.entities as Array<{ slug: string; name: string }>);
+const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const listOf = (items: string[]) =>
+  items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+// The 4019 citation names the act section; the page shows the plain section.
+const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/, '$1') ?? '16 V.S.A. § 4019';
 ---
 
 <Base
@@ -94,13 +117,69 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
     </details>
   </div>
 
+  {water && (
+    <section id="land-or-water" class="land-water">
+      <h2>Land only, or land and water?</h2>
+      <p>
+        <strong>Density</strong> means how many people live in each square mile. To find it, you divide
+        the number of people in a town by the town's size.
+      </p>
+      <p>
+        But what is a town's size? Many Vermont towns have lakes, ponds or rivers inside their borders,
+        like the towns on Lake Champlain or Lake Memphremagog. If you count the water, the town is bigger.
+        The same people are then spread over more square miles, so the density goes down.
+      </p>
+      <ul>
+        <li>
+          <strong>The law for these grants says land.</strong> It calls a place sparse when fewer than{' '}
+          {water.cutoff} people live in each square mile of its <em>land</em>{' '}
+          ({water.statute.source_url ? <a href={water.statute.source_url} rel="noopener">{statuteShort}</a> : statuteShort}).
+        </li>
+        <li>
+          <strong>The Agency of Education does the same for this test.</strong> Its{' '}
+          <a href={AOE_FILE} rel="noopener">2025 file of town populations</a> divides by land only.
+        </li>
+        <li>
+          <strong>For a different rule, the Agency counts water.</strong> That rule is the FY2026{' '}
+          <em>sparsity weight</em>: extra weight for each student in a school district where few people
+          live. For it, the Agency measures districts on town maps that include lakes. See{' '}
+          <a href={`${base}/methodology/sparsity-weights/`}>land and water in the FY2026 sparsity weights</a>.
+        </li>
+      </ul>
+      <p>
+        <strong>The sparse test on this page uses land only, as the law says.</strong> The table below also
+        shows the density with water counted. That column is there only so you can compare. It does not
+        change any result.
+      </p>
+      <p>
+        Both density columns use the same people: the 2020 Census count. Land and water areas both come
+        from the Census Bureau's 2023 map file of towns.
+      </p>
+      {water.towns.length > 0 ? (
+        <p>
+          If water were counted, {count(water.towns.length, 'town', 'towns')} with a school would drop
+          under {water.cutoff} people per square mile:{' '}
+          {listOf(water.towns.map((t) => `${townName(t.town)} (${t.density_land.toFixed(1)} on land, ${t.density_land_and_water.toFixed(1)} with water)`))}.
+          That is {count(water.schools, 'school', 'schools')}. The other{' '}
+          {water.towns_compared - water.towns.length} towns with a school stay on the same side of{' '}
+          {water.cutoff} either way.
+        </p>
+      ) : (
+        <p>
+          Counting water would not move any of the {water.towns_compared} towns with a school across the
+          line of {water.cutoff} people per square mile.
+        </p>
+      )}
+    </section>
+  )}
+
   <h2>What the law asks for</h2>
   <p>
-    Two tests, both simple math. A school is <strong>small</strong> if its <em>average grade size</em>
+    Two tests, both simple math. A school is <strong>small</strong> if its <em>average grade size</em>{' '}
     is under 12. We get that by taking the school's October 1 student count (kindergarten through
     grade 12), averaging the last two years, and dividing by the number of grades above
-    pre-K. A school is <strong>sparse</strong> if its town has fewer than 55 people per square mile
-    <em>of land</em>. Both numbers, and where in the law we read them, are in
+    pre-K. A school is <strong>sparse</strong> if its town has fewer than 55 people per square mile{' '}
+    <em>of land</em>. Both numbers, and where in the law we read them, are in{' '}
     <a href={`${base}/methodology/small-sparse/`}>the settings file</a>. The law starts on
     July 1, 2029, and only if the state meets some conditions first, so this is a look at
     today's schools, not a 2029 list.
@@ -118,7 +197,8 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
   </p>
 
   <h2>What is here, and what is not</h2>
-  <table class="scroll-x">
+  <div class="scroll-x">
+  <table>
     <caption>What we have for the two tests</caption>
     <tbody>
       <tr>
@@ -168,6 +248,7 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
       </tr>
     </tbody>
   </table>
+  </div>
 
   {withoutTown > 0 && (
     <p class="note">
@@ -196,7 +277,8 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
     </p>
   )}
 
-  <table class="scroll-x">
+  <div class="scroll-x">
+  <table>
     <caption>
       {rows.length} schools where we know the town. FY{data.fiscal_year} view,
       figured against <code>{data.parameter_set_ref}</code>.
@@ -208,8 +290,10 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
         <th scope="col">Grades</th>
         <th scope="col">Average grade size</th>
         <th scope="col">Land area (sq mi)</th>
+        <th scope="col">Water area (sq mi)</th>
         <th scope="col">Population (2020)</th>
-        <th scope="col">Density (2020)</th>
+        <th scope="col">Density, land only (2020 count)</th>
+        <th scope="col">Density, land and water (2020 count, to compare only)</th>
         <th scope="col">Population (July 2025 est.)</th>
         <th scope="col">Density (July 2025 est.)</th>
         <th scope="col">Small test (average grade size under 12)</th>
@@ -225,8 +309,10 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
           <td>{row.grades_as_stated ?? '—'}</td>
           <td>{row.average_grade_size ?? '—'}</td>
           <td>{row.land_area_sq_mi?.toFixed(1) ?? '—'}</td>
+          <td>{row.water_area_sq_mi?.toFixed(1) ?? '—'}</td>
           <td>{row.population ?? '—'}</td>
           <td>{row.density?.toFixed(1) ?? '—'}</td>
+          <td>{row.density_land_and_water?.toFixed(1) ?? '—'}{row.municipality && crossing.has(row.municipality) && <small class="blank-reason"> under {water?.cutoff} only with water</small>}</td>
           <td>{row.population_pep_2025 ?? '—'}</td>
           <td>{row.density_pep_2025?.toFixed(1) ?? '—'}</td>
           <td><span class={`tag ${verdict(row.small_screen_met).cls}`}>{verdict(row.small_screen_met).label}</span>{row.small_screen_blank_reason && <small class="blank-reason"> {row.small_screen_blank_reason}</small>}</td>
@@ -236,10 +322,11 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
       ))}
     </tbody>
   </table>
+  </div>
 
   <h2>What a blank means</h2>
   <p>
-    There are four kinds, and the site never shows two of them the same way. See
+    There are four kinds, and the site never shows two of them the same way. See{' '}
     <a href={`${base}/methodology/#blanks`}>the how-it-works page</a> for the full list.
   </p>
   <ul>
@@ -266,3 +353,11 @@ const withoutTown = data.counts['schools'] - data.counts['with_municipality'];
     Generated {new Date(data.generated).toISOString().slice(0, 10)}.
   </p>
 </Base>
+
+<style>
+  .land-water {
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+    margin: 1.5rem 0 2rem;
+  }
+</style>

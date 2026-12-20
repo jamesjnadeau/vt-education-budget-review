@@ -1,0 +1,11 @@
+ACTUAL TAXES AND TAX RATES
+                                                  2016 ACTUAL Taxes and Tax Rates
+                                                                  Windsor
+                                      Education       Education                   Education    Education                Local
+                                     Homestead      NonResidential
+                                                    Non-Residential     Municipal Homestead      Non-       Municipal Agreement
+            Town Name                  Taxes            Taxes            Taxes     Tax Rate   Residential   Tax Rate Tax Rate
+           Andover                      714,120        1,372,366         634,778    1.2048       1.2729        0.3800       0
+           Plymouth                     875,598        3,131,666       1,209,885    1.8082       1.5784        0.4900       0
+           Pomfret                    1,493,453        2,121,560         961,666    1.4459       1.4559        0.3852   0.0004
+            County Totals            60,221,115      79,515,101       59,018,265

@@ -1,6 +1,14 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
-import { buildCombinerData, type CombinerInputs } from './combiner-data.ts';
+import type { SparsityRecord, SparsityTown } from '@vt-budget/model';
+
+import type { Fy26Record } from './aoe/weighting/record.ts';
+import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerData, type CombinerInputs } from './combiner-data.ts';
+import { NOT_LISTED } from './combiner-not-listed.ts';
+import { REPO_ROOT } from './paths.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'];
 
@@ -145,6 +153,86 @@ describe('buildCombinerData', () => {
     expect(data.towns['town/cc']!.land_area_sq_mi).toBeNull();
   });
 
+  describe('the AOE sparsity record (plan 2026-12-19-combiner-rate-today, P1)', () => {
+    const town = (entity: string, municipality: string, p2023: number, land: number, water: number, part_of?: string): SparsityTown => ({
+      entity,
+      municipality,
+      geographic_area: `${municipality} town`,
+      population: { '2022': p2023 - 5, '2023': p2023, '2024': p2023 + 5 },
+      land_sq_mi: land,
+      water_sq_mi: water,
+      ...(part_of ? { part_of } : {}),
+    });
+    const record = (over: Partial<SparsityRecord> = {}): SparsityRecord => ({
+      schema_version: '1.0',
+      source: 'intake/sbe/x/edu-sbe-schools-sparsity-pop-density-2025.xlsx',
+      document_date: '2025-10-10',
+      census_vintage: 2024,
+      area_measure: 'aland_plus_awater',
+      water_source: { file: 'intake/census/fy2023/2023_gaz_cousubs_50.txt', sha256: 'x', vintage: '2023 Census Gazetteer, county subdivisions' },
+      population_years: [2022, 2023, 2024],
+      towns: [
+        town('town/aa', 'AA', 500, 10, 2),
+        town('town/bb', 'BB', 300, 20, 0),
+        // A village: it carries its whole town's figures.
+        town('town/cc', 'Big Town', 900, 30, 1.5, 'Big Town'),
+      ],
+      not_matched: [],
+      ...over,
+    });
+
+    it('gives each town its July 1, 2023 estimate, land area and water area from the sparsity record, and a village its town’s figures', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record() });
+      expect(data.towns['town/aa']).toMatchObject({
+        state_population: 500,
+        state_land_sq_mi: 10,
+        state_water_sq_mi: 2,
+        state_municipality: 'AA',
+        state_part_of: null,
+      });
+      expect(data.towns['town/cc']).toMatchObject({
+        state_population: 900,
+        state_land_sq_mi: 30,
+        state_water_sq_mi: 1.5,
+        state_municipality: 'Big Town',
+        state_part_of: 'Big Town',
+      });
+    });
+
+    it('sets state_density to 2023 for FY2026, vintage 2024, area land plus water', () => {
+      expect(buildCombinerData({ ...fixture(), sparsity: record() }).state_density).toEqual({
+        population_year: 2023,
+        census_vintage: 2024,
+        source: 'Agency of Education, Schools Sparsity and Population Density 2025',
+        area: 'land_plus_water',
+        water_source: '2023 Census Gazetteer, county subdivisions',
+      });
+    });
+
+    it('leaves the state fields null for a town the record lacks', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record() });
+      expect(data.towns['town/solo']).toMatchObject({
+        state_population: null,
+        state_land_sq_mi: null,
+        state_water_sq_mi: null,
+        state_municipality: null,
+        state_part_of: null,
+      });
+    });
+
+    it('takes no other year: a record without July 1, 2023 gives every town null and no state_density', () => {
+      const data = buildCombinerData({ ...fixture(), sparsity: record({ population_years: [2022, 2024] }) });
+      expect(data.state_density).toBeUndefined();
+      expect(data.towns['town/aa']).toMatchObject({ state_population: null, state_land_sq_mi: null, state_municipality: null });
+    });
+
+    it('without a record, no state_density and every state field null', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.state_density).toBeUndefined();
+      expect(data.towns['town/aa']!.state_population).toBeNull();
+    });
+  });
+
   it('lists each district\'s schools, sorted, by the district that operates them', () => {
     const row = (name: string, operated_by: string | null) => ({
       name,
@@ -162,6 +250,195 @@ describe('buildCombinerData', () => {
     expect(data.districts['ud/alpha']!.schools.map((s) => s.name)).toEqual(['Ace School', 'Zed School']);
     expect(data.districts['ud/beta']!.schools).toHaveLength(1);
     expect(data.districts['town/solo']!.schools).toEqual([]);
+  });
+
+  describe('lower_limit_ok', () => {
+    const BETA_SENTENCE = 'Average daily membership for grades 6 through 8 in 2025 is withheld by the state.';
+
+    // Edit the fixture's ud/beta entity map for one case.
+    function betaWith(years: Record<string, Record<string, unknown>>) {
+      const f = fixture();
+      (f.resolved.entities as Record<string, unknown>)['ud/beta'] = years;
+      return f;
+    }
+    const withheld = (range?: Record<string, unknown>) => ({
+      value: null,
+      source: 'withheld',
+      ...(range === undefined ? {} : { range }),
+    });
+
+    it('is true for a district whose only blocker is a withheld band with a limit above 0', () => {
+      const d = buildCombinerData(fixture()).districts['ud/beta']!;
+      expect(d.lower_limit_ok).toBe(true);
+      expect(d.blockers).toEqual([BETA_SENTENCE]);
+    });
+
+    it('is false for a ready district and for one with no spending', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.districts['ud/alpha']!.lower_limit_ok).toBe(false);
+      expect(data.districts['town/solo']!.lower_limit_ok).toBe(false);
+    });
+
+    it('leaves every district\'s blockers as the fixture gave before', () => {
+      const data = buildCombinerData(fixture());
+      expect(data.districts['ud/alpha']!.blockers).toEqual([]);
+      expect(data.districts['ud/beta']!.blockers).toEqual([BETA_SENTENCE]);
+      expect(data.districts['town/solo']!.blockers).toEqual(['No published education spending.']);
+    });
+
+    it.each([
+      ['a limit of 0', { low: 0, low_exclusive: true, high: null }],
+      ['a null limit', { low: null, high: null }],
+      ['no range key', undefined],
+    ])('is false when the hidden count has %s', (_name, range) => {
+      const f = betaWith({
+        '2024': published(),
+        '2025': { ...published(), grades_6_through_8: withheld(range) },
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual([BETA_SENTENCE]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a second band is unknown, even if the withheld one has a limit', () => {
+      const f = betaWith({
+        '2024': published(),
+        '2025': {
+          ...published(),
+          grades_6_through_8: withheld({ low: 5, low_exclusive: true, high: null }),
+          prekindergarten: { value: null, source: 'unknown' },
+        },
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual([
+        'Average daily membership for prekindergarten in 2025 is not available.',
+        'Average daily membership for grades 6 through 8 in 2025 is withheld by the state.',
+      ]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a hidden count comes with no spending', () => {
+      const f = fixture();
+      delete (f.resolved.spending as Record<string, unknown>)['ud/beta'];
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual(['No published education spending.', BETA_SENTENCE]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false when a hidden count comes with no member towns', () => {
+      const f = fixture();
+      const beta = f.registry.find((e) => e.slug === 'ud/beta') as unknown as { member_towns: string[] };
+      beta.member_towns = [];
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.towns).toEqual([]);
+      expect(d.blockers).toEqual([BETA_SENTENCE, 'No member towns are listed for it.']);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('is false for a hidden count in a year outside the two-year window', () => {
+      const f = betaWith({
+        '2024': { ...published(), grades_6_through_8: withheld({ low: 5, low_exclusive: true, high: null }) },
+        '2025': published(),
+        '2026': published(),
+      });
+      const d = buildCombinerData(f).districts['ud/beta']!;
+      expect(d.blockers).toEqual([]);
+      expect(d.lower_limit_ok).toBe(false);
+    });
+
+    it('lists hidden counts over the same window, ascending, with the limit or null', () => {
+      const years = [
+        { year: 2024, bands: { ...published(), kindergarten_through_5: withheld({ low: 3, high: null }) } },
+        { year: 2025, bands: { ...published(), grades_9_through_12: withheld({ low: 0, high: null }), prekindergarten: { value: null, source: 'unknown' } } },
+        { year: 2026, bands: { ...published(), grades_6_through_8: withheld() } },
+        { year: 2027, bands: { ...published(), grades_6_through_8: withheld({ low: 9, high: null }) } },
+      ] as unknown as AdmYear[];
+      expect(admHiddenCounts(years)).toEqual([
+        { year: 2025, band: 'prekindergarten', source: 'unavailable', low: null },
+        { year: 2025, band: 'grades_9_through_12', source: 'withheld', low: 0 },
+        { year: 2026, band: 'grades_6_through_8', source: 'withheld', low: null },
+      ]);
+      expect(admHiddenCounts(null)).toEqual([]);
+    });
+  });
+
+  describe('AOE FY2026 long-term counts (Q27)', () => {
+    /** A weighting record with one member row per listed district. */
+    function weighting(rows: Record<string, { lt: number; prek: number; middle: number; secondary: number }>): Fy26Record {
+      return {
+        fiscal_year: 2026,
+        districts: Object.entries(rows).map(([entity, r], i) => ({
+          entity,
+          aoe_org_id: `U${String(i + 1).padStart(3, '0')}`,
+          rows: [
+            {
+              town_entity: 'town/aa',
+              town_id: 'T001',
+              lt_adm: r.lt,
+              grade_weighted: { prek: 0, middle: 0, secondary: 0 },
+              grade_counts: { prek: r.prek, middle: r.middle, secondary: r.secondary },
+              poverty_count: 0,
+              poverty_weighted: 0,
+              el_count: 0,
+              el_weighted: 0,
+              sparsity_weighted: 0,
+              small_school_weighted: 0,
+              ltwadm: 0,
+            },
+          ],
+          ltwadm_published: r.lt,
+          poverty_count: 0,
+          el_count: 0,
+        })),
+      } as unknown as Fy26Record;
+    }
+
+    it('gives a district with a weighting row its AOE long-term counts and no count blockers', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      const beta = d.districts['ud/beta']!;
+      expect(beta.blockers).toEqual([]);
+      expect(beta.lower_limit_ok).toBe(false);
+      expect(beta.adm_long_term).toEqual({
+        bands: { prekindergarten: 5, kindergarten_through_5: 45, grades_6_through_8: 20, grades_9_through_12: 30 },
+        total: 100,
+        fiscal_year: 2026,
+        source: 'AOE FY2026 weighting file',
+        includes_state_placed: true,
+      });
+
+      // Only the spending sentence stays when spending is missing.
+      const f = fixture();
+      delete (f.resolved.spending as Record<string, unknown>)['ud/beta'];
+      const noSpend = buildCombinerData({ ...f, weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      expect(noSpend.districts['ud/beta']!.blockers).toEqual(['No published education spending.']);
+      expect(noSpend.districts['ud/beta']!.lower_limit_ok).toBe(false);
+    });
+
+    it('uses the AOE counts even when the town sums were complete', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/alpha': { lt: 50, prek: 0, middle: 10, secondary: 0 } }) });
+      expect(d.districts['ud/alpha']!.blockers).toEqual([]);
+      expect(d.districts['ud/alpha']!.adm_long_term?.total).toBe(50);
+      expect(d.districts['ud/alpha']!.adm_long_term?.bands.kindergarten_through_5).toBe(40);
+    });
+
+    it('keeps the no-count blocker for a district with no weighting row', () => {
+      const f = fixture();
+      delete (f.resolved.entities as Record<string, unknown>)['ud/alpha'];
+      const d = buildCombinerData({ ...f, weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      expect(d.districts['ud/alpha']!.adm_long_term).toBeNull();
+      expect(d.districts['ud/alpha']!.blockers).toEqual(['No average daily membership (students counted) is available.']);
+      // Without a weighting record at all, every district keeps today's path.
+      const none = buildCombinerData(fixture());
+      expect(none.districts['ud/beta']!.adm_long_term).toBeNull();
+      expect(none.districts['ud/beta']!.blockers).toHaveLength(1);
+    });
+
+    it('keeps adm_years for display', () => {
+      const d = buildCombinerData({ ...fixture(), weightingFy26: weighting({ 'ud/beta': { lt: 100, prek: 5, middle: 20, secondary: 30 } }) });
+      const beta = d.districts['ud/beta']!;
+      expect(beta.adm_years).not.toBeNull();
+      expect(beta.adm_years!.find((y) => y.year === 2025)!.bands['grades_6_through_8']!.source).toBe('withheld');
+    });
   });
 
   describe('town subgroup cells', () => {
@@ -194,6 +471,87 @@ describe('buildCombinerData', () => {
         expect(t.ell_sy25).toBeNull();
         expect(t.frl_sy25).toBeNull();
       }
+    });
+  });
+
+  describe('not-listed places (Q28, Q32)', () => {
+    it('marks the 11 not-listed places and keeps their district records', () => {
+      // The list itself: 11 places, each with its reason.
+      const byWhy = (why: string) => NOT_LISTED.filter((n) => n.why === why).map((n) => n.entity).sort();
+      expect(NOT_LISTED).toHaveLength(11);
+      expect(byWhy('no_town_government')).toEqual([
+        'town/averill',
+        'town/averys-gore',
+        'town/ferdinand',
+        'town/glastenbury',
+        'town/lewis',
+        'town/somerset',
+        'town/warners-grant',
+        'town/warrens-grant',
+      ]);
+      expect(NOT_LISTED.filter((n) => n.why === 'part_of_another_district')).toEqual([
+        { entity: 'town/fairfield', why: 'part_of_another_district', part_of: 'ud/maple-run-57' },
+      ]);
+      expect(byWhy('out_of_state')).toEqual(['town/orford-nh']);
+      expect(byWhy('interstate')).toEqual(['ud/dresden-interstate-union-school']);
+
+      // The build marks what it is given and changes nothing else.
+      const plain = buildCombinerData(fixture());
+      expect(plain.not_listed).toEqual([]);
+      const marked = buildCombinerData({ ...fixture(), notListed: [{ entity: 'town/solo', why: 'no_town_government' }] });
+      expect(marked.not_listed).toEqual([{ entity: 'town/solo', why: 'no_town_government' }]);
+      expect(marked.districts).toEqual(plain.districts);
+      expect(marked.towns).toEqual(plain.towns);
+      expect(marked.sus).toEqual(plain.sus);
+    });
+
+    it('refuses a not-listed slug that is not a district in the data', () => {
+      expect(() => buildCombinerData({ ...fixture(), notListed: [{ entity: 'town/nowhere', why: 'out_of_state' }] })).toThrow(
+        /town\/nowhere/,
+      );
+    });
+
+    describe('the real FY2026 build', () => {
+      const file = join(REPO_ROOT, 'site', 'src', 'generated', 'combiner.json');
+      const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the not-listed places';
+      const load = (ctx: { skip: (message: string) => never }): CombinerData => {
+        if (!existsSync(file)) ctx.skip(SKIP);
+        return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+      };
+
+      it('marks the 11 not-listed places and keeps their district records', (ctx) => {
+        const data = load(ctx);
+        expect(data.not_listed).toEqual(NOT_LISTED);
+        for (const n of NOT_LISTED) {
+          expect(data.districts[n.entity], n.entity).toBeDefined();
+          // Their town rows stay too: /my/ and /su/ read them.
+          for (const t of data.districts[n.entity]!.towns) expect(data.towns[t], t).toBeDefined();
+        }
+      });
+
+      it('never marks a district with positive FY2026 EdSpend spending', (ctx) => {
+        const data = load(ctx);
+        const spending = NOT_LISTED.map((n) => [n.entity, data.districts[n.entity]?.spending ?? null]);
+        expect(spending.filter(([, v]) => v !== null)).toEqual([]);
+      });
+
+      it('every town of every listed district has a state figure (0 missing)', (ctx) => {
+        const data = load(ctx);
+        const notListed = new Set(NOT_LISTED.map((n) => n.entity));
+        const towns = new Set<string>();
+        for (const d of Object.values(data.districts)) if (!notListed.has(d.entity)) for (const t of d.towns) towns.add(t);
+        expect(towns.size).toBeGreaterThan(200);
+        const missing = [...towns].filter((t) => {
+          const row = data.towns[t];
+          return !row || row.state_population == null || row.state_land_sq_mi == null || row.state_water_sq_mi == null;
+        });
+        expect(missing).toEqual([]);
+        expect(data.state_density).toMatchObject({ population_year: 2023, census_vintage: 2024, area: 'land_plus_water' });
+        // The six villages carry their town's figures and name it.
+        expect(data.towns['town/orleans-id']).toMatchObject({ state_municipality: 'Barton', state_part_of: 'Barton' });
+        expect(data.towns['town/wells-river']).toMatchObject({ state_municipality: 'Newbury', state_part_of: 'Newbury' });
+        expect(data.towns['town/newbury']).toMatchObject({ state_municipality: 'Newbury', state_part_of: null });
+      });
     });
   });
 });

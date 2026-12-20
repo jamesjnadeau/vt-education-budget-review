@@ -18,7 +18,7 @@ import type { PublishedComponents } from '@vt-budget/model';
 import { parse as parseYaml } from 'yaml';
 
 import { PATHS } from '../../paths.ts';
-import type { Fy25Weighting, Fy26Weighting, Fy27Row } from './parse.ts';
+import type { Fy25Weighting, Fy26Weighting, Fy27Row, Fy28Weighting } from './parse.ts';
 
 export const COUNTS_AS_ADMINISTERED_SOURCE =
   'intake/aoe-guidance/2026-12-11-ltwadm-calculation-error/press-release.txt';
@@ -38,6 +38,8 @@ export interface Fy26MemberRow {
   readonly town_id: string;
   readonly lt_adm: number;
   readonly grade_weighted: { prek: number; middle: number; secondary: number };
+  /** Long-term grade counts (FY26 columns 9, 11, 13): prekindergarten, grades 6-8, grades 9-12. */
+  readonly grade_counts: { prek: number; middle: number; secondary: number };
   readonly poverty_count: number;
   readonly poverty_weighted: number | null;
   readonly el_count: number;
@@ -70,7 +72,12 @@ interface RecordHead {
   readonly schema_version: '1.0';
   readonly source: string;
   readonly fiscal_year: number;
-  readonly counts_as_administered: 'single_year';
+  /**
+   * How AOE counted poverty and English learners in this file: one year
+   * (FY2025-FY2027, the admitted error) or the two-year average the statute
+   * requires (the FY2028 calculator from its Dec. 4 version on).
+   */
+  readonly counts_as_administered: 'single_year' | 'two_year';
   readonly counts_as_administered_source: string;
   readonly extracted_by: string;
   readonly extracted_date: string;
@@ -117,7 +124,55 @@ export interface Fy27Record extends RecordHead {
   readonly districts: ReadonlyArray<Fy27District>;
 }
 
-export type WeightingRecord = Fy25Record | Fy26Record | Fy27Record;
+export interface Fy28MemberRow {
+  readonly town_entity: string;
+  readonly town_id: string;
+  readonly lt_adm: number;
+  readonly grade_weighted: { prek: number; middle: number; secondary: number };
+  /** Long-term grade counts, with K-5 (which carries no weight). */
+  readonly grade_counts: { prek: number; k5: number; middle: number; secondary: number };
+  /** Two-year average, then the two years it averages. */
+  readonly poverty_count: number;
+  readonly poverty_counts_by_year: { prior: number; current: number };
+  readonly poverty_weighted: number;
+  readonly el_count: number;
+  readonly el_counts_by_year: { prior: number; current: number };
+  readonly el_weighted: number;
+  readonly sparsity_weighted: number;
+  /** Small-school two-year enrollment counts as printed; union member rows can carry a weight with count 0. */
+  readonly small_school_counts: { under_100: number; from_100_to_250: number };
+  readonly small_school_weighted: number;
+  /** The calculator's town area (VCGI, includes water) and population. */
+  readonly town_area_sq_mi: number;
+  readonly town_population: number;
+  readonly ltwadm: number;
+}
+
+export interface Fy28District {
+  readonly entity: string;
+  readonly aoe_org_id: string;
+  readonly rows: ReadonlyArray<Fy28MemberRow>;
+  readonly ltwadm_published: number;
+  readonly poverty_count: number;
+  readonly el_count: number;
+  readonly area_sq_mi: number;
+  readonly population: number;
+  readonly persons_per_square_mile: number;
+}
+
+export interface Fy28Record extends RecordHead {
+  /** AOE has not certified FY2028 LTWADM; the calculator is re-posted as data are verified. */
+  readonly status: 'preliminary';
+  /** The calculator's "Data as of" date. */
+  readonly data_as_of: string;
+  /** The calculator's population header, e.g. "2025 census". */
+  readonly population_basis: string;
+  readonly statewide_ltwadm: number;
+  readonly districts: ReadonlyArray<Fy28District>;
+  readonly towns: ReadonlyArray<Fy26Town>;
+}
+
+export type WeightingRecord = Fy25Record | Fy26Record | Fy27Record | Fy28Record;
 
 const round = (n: number, places = 4): number => {
   const f = 10 ** places;
@@ -132,12 +187,12 @@ function resolver(ids: IdMap, label: string): (id: string) => string {
   };
 }
 
-function head(fiscal_year: number, o: BuildOptions): RecordHead {
+function head(fiscal_year: number, o: BuildOptions, counts: RecordHead['counts_as_administered'] = 'single_year'): RecordHead {
   return {
     schema_version: '1.0',
     source: o.source,
     fiscal_year,
-    counts_as_administered: 'single_year',
+    counts_as_administered: counts,
     counts_as_administered_source: COUNTS_AS_ADMINISTERED_SOURCE,
     extracted_by: o.extracted_by,
     extracted_date: o.extracted_date,
@@ -152,6 +207,7 @@ export function buildFy26(parsed: Fy26Weighting, o: BuildOptions): Fy26Record {
   for (const r of parsed.rows) {
     const districtEntity = entityOf(r.district_id);
     const townEntity = entityOf(r.town_id as string);
+    if (!r.grade_counts) throw new Error(`FY26 weighting: member row ${r.town_id} in ${r.district_id} has no grade counts`);
     const row: Fy26MemberRow = {
       town_entity: townEntity,
       town_id: r.town_id as string,
@@ -160,6 +216,11 @@ export function buildFy26(parsed: Fy26Weighting, o: BuildOptions): Fy26Record {
         prek: round(r.grade_weighted.prek),
         middle: round(r.grade_weighted.middle),
         secondary: round(r.grade_weighted.secondary),
+      },
+      grade_counts: {
+        prek: round(r.grade_counts.prek),
+        middle: round(r.grade_counts.middle),
+        secondary: round(r.grade_counts.secondary),
       },
       poverty_count: round(r.poverty_count),
       poverty_weighted: r.poverty_weighted === null ? null : round(r.poverty_weighted),
@@ -255,6 +316,89 @@ export function buildFy27(rows: ReadonlyArray<Fy27Row>, sheetTotal: number, o: B
   };
 }
 
+export function buildFy28(parsed: Fy28Weighting, o: BuildOptions): Fy28Record {
+  const entityOf = resolver(o.ids, 'FY28 LTWADM calculator');
+  const byDistrict = new Map<string, Fy28MemberRow[]>();
+  const townShares = new Map<string, { entity: string; aoe_org_id: string; ltwadm: number }[]>();
+
+  for (const r of parsed.rows) {
+    const districtEntity = entityOf(r.district_id);
+    const row: Fy28MemberRow = {
+      town_entity: entityOf(r.town_id),
+      town_id: r.town_id,
+      lt_adm: round(r.lt_adm),
+      grade_weighted: {
+        prek: round(r.grade_weighted.prek),
+        middle: round(r.grade_weighted.middle),
+        secondary: round(r.grade_weighted.secondary),
+      },
+      grade_counts: {
+        prek: round(r.grade_counts.prek),
+        k5: round(r.grade_counts.k5),
+        middle: round(r.grade_counts.middle),
+        secondary: round(r.grade_counts.secondary),
+      },
+      poverty_count: round(r.poverty_count),
+      poverty_counts_by_year: { prior: round(r.poverty_counts_by_year.prior), current: round(r.poverty_counts_by_year.current) },
+      poverty_weighted: round(r.poverty_weighted as number),
+      el_count: round(r.el_count),
+      el_counts_by_year: { prior: round(r.el_counts_by_year.prior), current: round(r.el_counts_by_year.current) },
+      el_weighted: round(r.el_weighted as number),
+      sparsity_weighted: round(r.sparsity_weighted),
+      small_school_counts: {
+        under_100: round(r.small_school_counts.under_100),
+        from_100_to_250: round(r.small_school_counts.from_100_to_250),
+      },
+      small_school_weighted: round(r.small_school_weighted),
+      town_area_sq_mi: round(r.town_area_sq_mi),
+      town_population: round(r.town_population),
+      ltwadm: round(r.ltwadm),
+    };
+    byDistrict.set(r.district_id, [...(byDistrict.get(r.district_id) ?? []), row]);
+    townShares.set(r.town_id, [
+      ...(townShares.get(r.town_id) ?? []),
+      { entity: districtEntity, aoe_org_id: r.district_id, ltwadm: round(r.ltwadm) },
+    ]);
+  }
+
+  const districts: Fy28District[] = [...byDistrict.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, rows]) => {
+      const d = parsed.districts[id];
+      if (d === undefined) throw new Error(`FY28 LTWADM calculator: district ${id} has no published LTWADM total`);
+      return {
+        entity: entityOf(id),
+        aoe_org_id: id,
+        rows,
+        ltwadm_published: round(d.ltwadm),
+        poverty_count: round(rows.reduce((a, r) => a + r.poverty_count, 0)),
+        el_count: round(rows.reduce((a, r) => a + r.el_count, 0)),
+        area_sq_mi: round(d.area_sq_mi),
+        population: round(d.population),
+        persons_per_square_mile: round(d.persons_per_square_mile),
+      };
+    });
+
+  const towns: Fy26Town[] = Object.entries(parsed.town_total_ltwadm)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([id, total]) => ({
+      entity: entityOf(id),
+      aoe_org_id: id,
+      total_ltwadm: round(total),
+      by_district: (townShares.get(id) ?? []).sort((a, b) => a.aoe_org_id.localeCompare(b.aoe_org_id)),
+    }));
+
+  return {
+    ...head(2028, o, 'two_year'),
+    status: 'preliminary',
+    data_as_of: parsed.data_as_of,
+    population_basis: parsed.population_basis,
+    statewide_ltwadm: round(parsed.statewide_ltwadm),
+    districts,
+    towns,
+  };
+}
+
 /** AOE id -> entity, from the FY26 edspend record's towns[] and districts[]. */
 export function edspendIdMap(): IdMap {
   const doc = parseYaml(readFileSync(join(PATHS.warehouse, 'aoe-edspend', 'fy2026.yaml'), 'utf8')) as {
@@ -280,7 +424,8 @@ const cache = new Map<number, WeightingRecord>();
 export function loadWeighting(fy: 2025): Fy25Record;
 export function loadWeighting(fy: 2026): Fy26Record;
 export function loadWeighting(fy: 2027): Fy27Record;
-export function loadWeighting(fy: 2025 | 2026 | 2027): WeightingRecord {
+export function loadWeighting(fy: 2028): Fy28Record;
+export function loadWeighting(fy: 2025 | 2026 | 2027 | 2028): WeightingRecord {
   const hit = cache.get(fy);
   if (hit) return hit;
   const rec = parseYaml(readFileSync(weightingPath(fy), 'utf8')) as WeightingRecord;

@@ -24,6 +24,7 @@
 import {
   combineMembership,
   computeWeightedMembership,
+  MIXED_COUNTS_REASON,
   perPupilEducationSpending,
   type AdmYear,
   type MembershipInput,
@@ -33,7 +34,13 @@ import {
 import { collectBlockers, createContext, input, product, relabel, sum } from './node.ts';
 import { defaultAssumptions, type Assumption } from './scenario.ts';
 import { tag, type NodeTag } from './tags.ts';
-import { townRate, type ExcessSpendingAdjustments, type TownRateResult, type TownTaxInput } from './tax.ts';
+import {
+  excessSpendingInputLabels,
+  townRate,
+  type ExcessSpendingAdjustments,
+  type TownRateResult,
+  type TownTaxInput,
+} from './tax.ts';
 import type { Blocker, CalcNode, EngineContext, ParameterSet } from './types.ts';
 
 export interface CombinerMember {
@@ -83,12 +90,22 @@ export interface CombinerOptions {
   readonly pooled_inputs_estimated?: Partial<Record<'poverty_185_fpl' | 'english_learners', boolean>>;
   /**
    * Every district that taxes each town, keyed by town slug. A town with more
-   * than one is not computed: its rate blends those districts' rates, which
-   * this engine does not model yet. A town that more than one member lists in
-   * its `towns` is treated the same way, even if it is missing here.
+   * than one is not computed while any of them is outside the pool: its rate
+   * blends those districts' rates, which this engine does not model. A town
+   * that more than one member lists in its `towns` is treated the same way,
+   * even if it is missing here. When every one of them is in the pool, the
+   * pooled district would be the town's only district, so the town gets a
+   * pooled rate and no rate today (`SHARED_TOWN_TODAY_NOTE`).
    */
   readonly town_districts: Readonly<Record<string, readonly string[]>>;
 }
+
+/**
+ * Why a town every serving district joins has no rate today (`CombinerTownRow.todayNote`).
+ * Public copy: the page shows it where the rate today would be.
+ */
+export const SHARED_TOWN_TODAY_NOTE =
+  'Rate today is blank: this town pays school tax to more than one district today, so its rate mixes their rates. The rate if combined is for one district.';
 
 export interface CombinerTownRow {
   readonly town: string;
@@ -102,8 +119,16 @@ export interface CombinerTownRow {
   /** Pooled billed rate less today's, per $100. Signed. */
   readonly delta: number | null;
   readonly direction: 'up' | 'down' | 'none' | null;
-  /** Why a side is blank, naming the member or input. Null when both sides computed. */
+  /**
+   * Why a side is blank, naming the member or input. Null when both sides computed, and on a
+   * town with `todayNote` when its pooled rate computed.
+   */
   readonly notComputable: string | null;
+  /**
+   * Set only on a town served by more than one district, all of them in the pool: why it has
+   * no rate today (`SHARED_TOWN_TODAY_NOTE`). Its pooled rate is worked out as any town's.
+   */
+  readonly todayNote?: string;
 }
 
 export interface CombinerMemberResult {
@@ -133,15 +158,30 @@ export interface CombinerResult {
   /**
    * Both rate trees for each town the loop computed, in `towns` order, kept even
    * when a rate is blank (the row then holds null; the tree shows what is missing).
-   * A town served by more than one district has a row but no entry here.
+   * A town served by more than one district has a row but no entry here, unless
+   * every one of them is in the pool: then it has a pooled tree and `today` is null.
    */
   readonly townTrees: ReadonlyArray<{
     readonly town: string;
-    readonly today: TownRateResult;
+    readonly today: TownRateResult | null;
     readonly pooled: TownRateResult;
   }>;
   readonly assumptions: Assumption[];
   readonly caveats: string[];
+  /**
+   * The student counts used at their lower limit: for each member in order, each year
+   * of the averaging window, each band, where the member's count is a lower limit.
+   * Empty when there are none.
+   */
+  readonly lowerLimits: readonly LowerLimitCount[];
+}
+
+/** One student count the State hid, taken at the total of the towns it did publish. */
+export interface LowerLimitCount {
+  readonly entity: string;
+  readonly fiscal_year: number;
+  readonly band: 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
+  readonly value: number;
 }
 
 type Band = 'prekindergarten' | 'kindergarten_through_5' | 'grades_6_through_8' | 'grades_9_through_12';
@@ -195,8 +235,13 @@ export function runCombiner(
   const poolWindow = averagingWindow(params, allYears);
   const poolReasons: string[] = [];
 
+  // A member fed the State's long-term counts has no yearly counts to check. A pool that
+  // mixes the two kinds is blank (see `combineMembership`), and says so once.
+  const longTermMembers = members.filter((m) => m.membership.long_term);
+  if (longTermMembers.length > 0 && longTermMembers.length < members.length) poolReasons.push(MIXED_COUNTS_REASON);
   for (const y of poolWindow) {
     for (const m of members) {
+      if (m.membership.long_term) continue;
       const year = m.membership.adm_years.find((a) => a.fiscal_year === y);
       if (!year) poolReasons.push(`${m.entity} has no average daily membership for FY${y}.`);
       else poolReasons.push(...withheldBands(m.entity, year));
@@ -205,7 +250,9 @@ export function runCombiner(
 
   const counts: Partial<Record<PooledCount, number | null>> = {};
   for (const { key, what, unit } of COUNTS) {
-    const missing = members.filter((m) => m.membership[key] === null).map((m) => m.entity);
+    const missing = members
+      .filter((m) => m.membership[key] === null && !(key === 'state_placed_fte' && includesStatePlaced(m)))
+      .map((m) => m.entity);
     if (missing.length === 0) continue; // every member published one: their sum wins
     const entered = opts.pooled_inputs?.[key] ?? null;
     counts[key] = entered;
@@ -343,8 +390,12 @@ export function runCombiner(
       : [];
 
   const rows: CombinerTownRow[] = [];
-  const townTrees: Array<{ town: string; today: TownRateResult; pooled: TownRateResult }> = [];
+  const trees = new Map<string, { town: string; today: TownRateResult | null; pooled: TownRateResult }>();
   const multiDistrictTowns: string[] = [];
+  const memberSlugs = new Set(members.map((m) => m.entity));
+  // Towns every serving district joins (Q30), by row index: their pooled rates are built after
+  // every other town's, so no other node's id moves.
+  const fullyPooled: Array<{ index: number; town: TownTaxInput }> = [];
   const seen = new Set<string>();
   // Which members list each town. Two members listing one town means it is
   // taxed by both today, so its rate blends them, whatever town_districts says.
@@ -364,6 +415,11 @@ export function runCombiner(
       seen.add(town.town);
 
       const servedBy = [...new Set([...(opts.town_districts[town.town] ?? []), ...(listedBy.get(town.town) ?? [])])];
+      if (servedBy.length > 1 && servedBy.every((d) => memberSlugs.has(d))) {
+        fullyPooled.push({ index: rows.length, town });
+        rows.push({ town: town.town, district: m.entity, cla: town.cla, today: null, pooled: null, delta: null, direction: null, notComputable: null });
+        continue;
+      }
       if (servedBy.length > 1) {
         multiDistrictTowns.push(town.town);
         rows.push({
@@ -392,7 +448,7 @@ export function runCombiner(
         source: 'an assumption set on this page for the pooled district',
       });
 
-      townTrees.push({ town: town.town, today, pooled });
+      trees.set(town.town, { town: town.town, today, pooled });
 
       const townReasons = [...averageReason];
       if (town.cla === null) townReasons.push(`${town.town}: the common level of appraisal is not on file.`);
@@ -433,6 +489,34 @@ export function runCombiner(
     }
   });
 
+  // The pooled district would be each such town's only district: its rate there is the pooled
+  // rate through the town's own CLA, as for any town. There is no rate today to compare with.
+  for (const { index, town } of fullyPooled) {
+    const pooled = townRate(ctx, pooledPerPupil, town, opts.statewide_average_per_pupil, pooledAdjustments, {
+      fy2025RateDecrease: opts.pooled_act84_decrease,
+      source: 'an assumption set on this page for the pooled district',
+    });
+    trees.set(town.town, { town: town.town, today: null, pooled });
+    const townReasons = [...averageReason];
+    if (town.cla === null) townReasons.push(`${town.town}: the common level of appraisal is not on file.`);
+    const blank = pooled.billedRate.value === null;
+    rows[index] = {
+      ...(rows[index] as CombinerTownRow),
+      pooled: blank ? null : pooled,
+      notComputable: blank
+        ? `The pooled rate cannot be worked out: ${blankReasons([...pooledBlank, ...townReasons], pooled.billedRate).join(' ')}`
+        : null,
+      todayNote: SHARED_TOWN_TODAY_NOTE,
+    };
+  }
+  const townTrees = rows.flatMap((r) => {
+    const tree = trees.get(r.town);
+    return tree ? [tree] : [];
+  });
+
+  const lowerLimits = lowerLimitCounts(members, poolWindow);
+  if (lowerLimits.length > 0) assumptions.push(lowerLimitAssumption(lowerLimits.length));
+
   return {
     pooled: {
       membership: pooledMembership,
@@ -446,13 +530,50 @@ export function runCombiner(
     townTrees,
     assumptions,
     caveats: caveats({
+      fiscalYear: params.fiscal_year,
       transitionYear,
       enteredCounts,
       estimatedCounts,
       multiDistrictTowns,
       adjustments: opts.adjustments,
       anyToday: rows.some((r) => r.today !== null),
+      lowerLimits,
     }),
+    lowerLimits,
+  };
+}
+
+/** Each member's lower-limit counts in the window: member, year (ascending), band order. */
+function lowerLimitCounts(members: readonly CombinerMember[], window: readonly number[]): LowerLimitCount[] {
+  const out: LowerLimitCount[] = [];
+  for (const m of members) {
+    for (const fiscal_year of window) {
+      const year = m.membership.adm_years.find((a) => a.fiscal_year === fiscal_year);
+      if (!year) continue;
+      for (const [band] of BANDS) {
+        const value = year[band];
+        const estimate = year.estimates?.[band];
+        if (typeof estimate === 'object' && estimate !== null && estimate.lowerLimit === true && typeof value === 'number') {
+          out.push({ entity: m.entity, fiscal_year, band, value });
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function lowerLimitAssumption(count: number): Assumption {
+  return {
+    key: 'adm.lower_limits',
+    label: 'Student counts at their lower limit',
+    value: count,
+    unit: 'count',
+    rationale:
+      `For ${count} count${count === 1 ? '' : 's'}, the State hid a town’s student count. We used the total of the towns it did publish, ` +
+      'which is the least the real count could be. Nothing was added for the hidden part. ' +
+      'The real counts are higher. More students means a lower rate, so the real rates are probably lower ' +
+      'than these, or the same.',
+    userAdjustable: false,
   };
 }
 
@@ -472,6 +593,11 @@ function blankYear(fiscal_year: number): AdmYear {
   };
 }
 
+/** True when the member's long-term counts already hold its State-placed students. */
+function includesStatePlaced(m: CombinerMember): boolean {
+  return m.membership.long_term?.includes_state_placed === true;
+}
+
 function withheldBands(entity: string, year: AdmYear): string[] {
   return BANDS.filter(([band]) => year[band] === null).map(
     ([, label]) =>
@@ -482,10 +608,13 @@ function withheldBands(entity: string, year: AdmYear): string[] {
 /** Named reasons a member's own weighted membership is blank. */
 function memberMembershipReasons(params: ParameterSet, m: CombinerMember, holdHarmless: boolean): string[] {
   const out: string[] = [];
-  const window = averagingWindow(params, m.membership.adm_years);
-  if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
-  for (const year of window) out.push(...withheldBands(m.entity, year));
+  if (!m.membership.long_term) {
+    const window = averagingWindow(params, m.membership.adm_years);
+    if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
+    for (const year of window) out.push(...withheldBands(m.entity, year));
+  }
   for (const { key, what } of COUNTS) {
+    if (key === 'state_placed_fte' && includesStatePlaced(m)) continue;
     if (m.membership[key] === null) out.push(`${m.entity}: the count of ${what} was not published.`);
   }
   if (m.membership.persons_per_square_mile === null) {
@@ -642,6 +771,8 @@ function act84Assumption(opts: CombinerOptions): Assumption {
 }
 
 function caveats(args: {
+  /** The parameter set's fiscal year: the bond note names the Act 169 date from FY2028. */
+  readonly fiscalYear: number;
   readonly transitionYear: boolean;
   readonly enteredCounts: readonly string[];
   readonly estimatedCounts: readonly string[];
@@ -649,6 +780,7 @@ function caveats(args: {
   readonly adjustments: ExcessSpendingAdjustments | undefined;
   /** True when at least one town row has a rate today; only then is there a change to explain. */
   readonly anyToday: boolean;
+  readonly lowerLimits: readonly LowerLimitCount[];
 }): string[] {
   const out = [
     args.anyToday
@@ -699,8 +831,16 @@ function caveats(args: {
   ) {
     out.push(
       'The excess spending adjustments you entered (capital reserve draws, bonds approved before ' +
-        'July 1, 2024) are applied to the pooled district only. Each member’s rate today is ' +
+        `${excessSpendingInputLabels(args.fiscalYear).bondCutoffDate}) are applied to the pooled district only. Each member’s rate today is ` +
         'worked out without them.',
+    );
+  }
+  if (args.lowerLimits.length > 0) {
+    const districts = new Set(args.lowerLimits.map((l) => l.entity)).size;
+    out.push(
+      'Some student counts are lower limits: the State hid a town’s count, so we used the towns it did publish. ' +
+        'The real counts are higher, so the pooled rates are probably lower than shown, or the same. ' +
+        `Lower limits used: ${args.lowerLimits.length}, in ${districts} district${districts === 1 ? '' : 's'}.`,
     );
   }
   return out;

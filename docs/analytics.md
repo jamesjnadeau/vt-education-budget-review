@@ -24,6 +24,7 @@ carries it.
 | `district_prefill_applied` | `fiscal_year`, `adjusted`; `page` when named | The reader loads a district's numbers into the form. |
 | `estimate_suggestion_toggled` | `field` (box id; on the combiner `combiner-<key>`), `checked` (bool), `lower_limit` (model pages only); `page` when named (combiner: always) | The reader ticks or unticks "use this estimate" on a box. |
 | `town_selected` | `town` (slug), `source` = `picker` | The reader submits the "Find my town" picker. No `page`. |
+| `lower_limits_toggled` | `checked` (bool); `page` (combiner) | The reader turns the "lowest student counts" switch on or off. |
 | `wizard_step_viewed` | `step` (step id), `index` (1-based position), `page` | The first time each step is shown in a page load. A deep link counts: its opening step is viewed once. |
 | `wizard_field_changed` | `field` (box id), `step` (the step that holds the box), `source` (`typed`, `suggestion`, `prefill`), `page` | A box changes. Once per box per source per page load. `typed` = the reader changed a box by hand (typing, or choosing in a dropdown such as the district or year picker); `suggestion` = they ticked a "use this" suggestion (the model pages' suggestion boxes, and the combiner's); `prefill` = the page wrote a value into the box after it was ready (model pages only; see "What `prefill` means" below). A box typed in and also prefilled sends two events, one per source. |
 | `wizard_completed` | `page` only | Once per page load, when the finish step is shown (see section 5 for each page). |
@@ -31,6 +32,7 @@ carries it.
 | `legal_words_opened` | `row` (row key), `kind` (`legal` for "In legal words", `law` for "From the law"), `page` | The reader opens a legal-words fold on a math row. Once per row per page load, even if the math redraws. |
 | `district_selected` | `entity` (district slug), `source` (`wizard` or `combiner`), `page` | The reader picks a district: on the model pages, by choosing one in the "load a district" dropdown (the `change` itself, before pressing Load); on the combiner, by pressing Add / Use (a removal never fires). Once per district per page load. A shared link does not fire it. `useAll` (the group and supervisory-union buttons) fires it for every member added, including ones the combine check later rejects: it counts interest. |
 | `survey_step_reached` | `page` only | Once per page load, the first time one of the page's last two steps is shown (`funding_taxes`: `result`, `compare`; `foundation_best_guess`: `state_figure`, `compare`; `combiner`: `result`, `compare`). It exists only to trigger the survey. |
+| `results_exported` | `format` (`csv`, `report` or `print`), `page` (`combiner` or `foundation_best_guess`) | `csv`: the reader downloads the CSV on the wizard page. `report`: a report page opens and draws a report. `print`: the reader presses "Print or save as PDF" on a report page. No numbers, no link, no file text. |
 
 ### Step ids per page
 

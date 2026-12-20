@@ -14,6 +14,7 @@ describe('isBudgetRecordPath', () => {
     'warehouse/aoe-adm-subgroups/sy25.yaml',
     'warehouse/aoe-adm-subgroups-su/su-sy24.yaml',
     'warehouse/aoe-edspend/fy2026.yaml',
+    'warehouse/aoe-sparsity/sbe-2025.yaml',
     'warehouse/census/land-area.yaml',
     'warehouse/small-sparse/x.yaml',
   ])('does not treat %s as a budget record', (path) => {

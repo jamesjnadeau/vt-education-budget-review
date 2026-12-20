@@ -4,8 +4,12 @@
  *
  *   - The Result table lists the ticked towns (the town picker's one shared
  *     state) and every town that cannot be shown, with the engine's reason: a
- *     town taxed by two districts, or one with no common level of appraisal, is
- *     never a tab and never ticked, but it keeps its row.
+ *     town taxed by two districts when one of them is not picked, or one with
+ *     no common level of appraisal, is never a tab and never ticked, but it
+ *     keeps its row. A town whose districts are all picked (Q30) is a town like
+ *     any other, with no rate today: its row names all its districts
+ *     (`districtTodayText`) and a line above the table says why
+ *     (`sharedTodayLine`).
  *   - Step 9 draws the foundation card from the open tab's town (the payment,
  *     limit and gap are the same for every town) and one row per ticked town.
  *   - The FY2025 box starts at the members' Agency of Education figures added
@@ -32,7 +36,7 @@ import {
 import { COMBINER_CARD_LABELS, COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
 import { COMBINER_MAPS } from './combiner-steps.ts';
 import { noTownText, planLines, type CombinerPickerTown, type StripSource } from './combiner-strips.ts';
-import { readyPicks, type CombinerData } from './combiner-view.ts';
+import { isListed, nameOf, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
 import {
   DASH,
   EARLIER_STEP_NEEDS,
@@ -40,6 +44,8 @@ import {
   OMISSION_FACTS,
   SLIDER_WORDS,
   cardModel,
+  extraSpendingWords,
+  paymentWords,
   type CardLabels,
   type CardLine,
   type CardModel,
@@ -81,6 +87,36 @@ export function resultTableView<T extends Pick<CombinerTownRow, 'town'>>(
 ): { rows: T[]; showing: string | null; none: string | null } {
   const shown = resultRows(rows, towns, ticks);
   return { rows: shown, showing: shownTownsText(shown.length, rows.length), none: noTownText(towns) };
+}
+
+/**
+ * The "District today" cell. A town every serving district joins (`todayNote`) names every
+ * listed district that taxes it today ("Derby and North Country Union High …"); any other
+ * row names its one district.
+ */
+export function districtTodayText(row: Pick<CombinerTownRow, 'town' | 'district' | 'todayNote'>, data: CombinerData): string {
+  if (row.todayNote === undefined) return nameOf(row.district, data);
+  const serving = (data.towns[row.town]?.districts ?? []).filter((d) => isListed(d, data));
+  const all = serving.includes(row.district) ? serving : [row.district, ...serving];
+  return andList(all.map((d) => nameOf(d, data)));
+}
+
+/**
+ * The line above the town table when some shown town has no rate today because every
+ * district that serves it is in the pool (`todayNote`); null when none does.
+ */
+export function sharedTodayLine(rows: ReadonlyArray<Pick<CombinerTownRow, 'town' | 'todayNote'>>, data: CombinerData): string | null {
+  const towns = rows.filter((r) => r.todayNote !== undefined).map((r) => nameOf(r.town, data));
+  if (towns.length === 0) return null;
+  return towns.length === 1
+    ? `Rate today is left blank for ${towns[0]}. Today this town pays school tax to more than one district.`
+    : `Rate today is left blank for ${andList(towns)}. Today each of these towns pays school tax to more than one district.`;
+}
+
+/** "A", "A and B", "A, B and C". */
+function andList(names: readonly string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -138,14 +174,16 @@ export function planCardModel(year: FoundationYear, words: CardLabels = COMBINER
     needs: null,
     note: null,
   });
+  const pay = paymentWords(year, words);
+  const extra = extraSpendingWords(year, false);
   return {
     year,
     yearWords: SLIDER_WORDS[year],
     blocked: 'none',
     topLine: null,
     lines: [
-      line('payment', words.payment, 'at_least'),
-      line('extra_spending', 'Spending above that, at most', 'at_most'),
+      line('payment', pay.label, pay.direction),
+      line('extra_spending', extra.label, extra.direction),
       line('limit', 'The new formula’s limit on that spending, at least', 'at_least'),
       line('statewide_part', words.statewidePart, 'assumption'),
       line('extra_part', words.extraPart, 'assumption'),
@@ -304,10 +342,12 @@ const sameSet = (a: readonly string[], b: readonly string[]): boolean => {
   return x.size === y.size && [...x].every((s) => y.has(s));
 };
 
+// A union's members are its listed districts (what its "Use these" button picks); a study group keeps
+// every member, so Group 3 still says "not all 13" with Somerset not listed (Q40).
 const membersOf = (origin: PickOrigin, data: CombinerData): string[] | null =>
   origin.kind === 'group'
     ? (data.groupings.find((g) => g.number === origin.number)?.members ?? null)
-    : (data.sus[origin.slug]?.districts ?? null);
+    : (data.sus[origin.slug]?.districts.filter((s) => isListed(s, data)) ?? null);
 
 /**
  * The group or union the picks are, while they are exactly its districts: the
@@ -319,7 +359,7 @@ export function pickOrigin(picked: readonly string[], data: CombinerData, presse
   if (pressed !== null && sameSet(membersOf(pressed, data) ?? [], picked)) return pressed;
   const group = data.groupings.find((g) => sameSet(g.members, picked));
   if (group) return { kind: 'group', number: group.number };
-  const union = Object.entries(data.sus).find(([, su]) => sameSet(su.districts, picked));
+  const union = Object.entries(data.sus).find(([slug]) => sameSet(membersOf({ kind: 'union', slug }, data) ?? [], picked));
   return union ? { kind: 'union', slug: union[0] } : null;
 }
 
@@ -330,11 +370,17 @@ export function pickOrigin(picked: readonly string[], data: CombinerData, presse
  * no rates (`ratesShown` false), so it says "Only the N districts that can be
  * combined are used here, …" instead. Null otherwise.
  */
-export function leftOutLine(picked: readonly string[], data: CombinerData, pressed: PickOrigin | null, ratesShown: boolean): string | null {
+export function leftOutLine(
+  picked: readonly string[],
+  data: CombinerData,
+  pressed: PickOrigin | null,
+  ratesShown: boolean,
+  mode: CountMode = 'published',
+): string | null {
   const origin = pickOrigin(picked, data, pressed);
   if (origin === null) return null;
   const all = new Set(membersOf(origin, data));
-  const ready = readyPicks([...all], data).length;
+  const ready = readyPicks([...all], data, mode).length;
   if (ready >= all.size || ready < 2) return null;
   const where = origin.kind === 'group' ? `Group ${origin.number}` : (data.sus[origin.slug]?.label ?? origin.slug);
   return ratesShown

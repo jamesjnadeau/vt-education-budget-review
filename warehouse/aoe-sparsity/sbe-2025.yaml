@@ -1,0 +1,2882 @@
+# AOE's "Schools Sparsity and Population Density 2025" (State Board of Education, 2025-10-10):
+# every municipality's July 1 population estimates (Census Vintage 2024) and land area, plus
+# water area from the Census 2023 Gazetteer, keyed by registry town entity. A sparsity density
+# divides by land + water (sparsityArea in model/src/population-density.ts; owner ruling Q43).
+# Villages carry their whole town's figures and say so in part_of.
+#
+# Transcribed by npm run sparsity:import. Do not hand-edit: re-run the import instead, so the
+# record always matches the hashed artifacts.
+schema_version: "1.0"
+source: intake/sbe/2025-10-10-schools-sparsity-pop-density/edu-sbe-schools-sparsity-pop-density-2025.xlsx
+document_date: 2025-10-10
+census_vintage: 2024
+area_measure: aland_plus_awater
+water_source:
+  file: intake/census/fy2023/2023_gaz_cousubs_50.txt
+  sha256: d90edf169953b8f5550f46a8cec66fef4dea50abd8eff4cc09fecdd2ae2a62a3
+  vintage: 2023 Census Gazetteer, county subdivisions
+population_years:
+  - 2020
+  - 2021
+  - 2022
+  - 2023
+  - 2024
+towns:
+  - entity: town/addison
+    municipality: Addison
+    geographic_area: Addison town
+    population:
+      "2020": 1353
+      "2021": 1350
+      "2022": 1351
+      "2023": 1354
+      "2024": 1351
+    land_sq_mi: 41.587186188924
+    water_sq_mi: 7.401
+  - entity: town/albany
+    municipality: Albany
+    geographic_area: Albany town
+    population:
+      "2020": 971
+      "2021": 972
+      "2022": 961
+      "2023": 959
+      "2024": 951
+    land_sq_mi: 38.544682737722
+    water_sq_mi: 0.438
+  - entity: town/alburgh
+    municipality: Alburgh
+    geographic_area: Alburgh town
+    population:
+      "2020": 2101
+      "2021": 2146
+      "2022": 2167
+      "2023": 2170
+      "2024": 2168
+    land_sq_mi: 29.101802340006
+    water_sq_mi: 18.364
+  - entity: town/andover
+    municipality: Andover
+    geographic_area: Andover town
+    population:
+      "2020": 571
+      "2021": 578
+      "2022": 580
+      "2023": 581
+      "2024": 575
+    land_sq_mi: 28.849788159178
+    water_sq_mi: 0.058
+  - entity: town/arlington
+    municipality: Arlington
+    geographic_area: Arlington town
+    population:
+      "2020": 2458
+      "2021": 2466
+      "2022": 2458
+      "2023": 2440
+      "2024": 2434
+    land_sq_mi: 42.026427021082
+    water_sq_mi: 0.19
+  - entity: town/athens
+    municipality: Athens
+    geographic_area: Athens town
+    population:
+      "2020": 394
+      "2021": 398
+      "2022": 394
+      "2023": 395
+      "2024": 390
+    land_sq_mi: 13.952929751574
+    water_sq_mi: 0.076
+  - entity: town/averill
+    municipality: Averill
+    geographic_area: Averill town
+    population:
+      "2020": 16
+      "2021": 16
+      "2022": 16
+      "2023": 16
+      "2024": 16
+    land_sq_mi: 36.011701879636
+    water_sq_mi: 2.053
+  - entity: town/averys-gore
+    municipality: Avery's gore
+    geographic_area: Avery's gore
+    population:
+      "2020": 0
+      "2021": 0
+      "2022": 0
+      "2023": 0
+      "2024": 0
+    land_sq_mi: 18.227004373888
+    water_sq_mi: 0.033
+  - entity: town/bakersfield
+    municipality: Bakersfield
+    geographic_area: Bakersfield town
+    population:
+      "2020": 1282
+      "2021": 1293
+      "2022": 1294
+      "2023": 1301
+      "2024": 1297
+    land_sq_mi: 42.081563158886
+    water_sq_mi: 0.099
+  - entity: town/baltimore
+    municipality: Baltimore
+    geographic_area: Baltimore town
+    population:
+      "2020": 231
+      "2021": 233
+      "2022": 233
+      "2023": 234
+      "2024": 234
+    land_sq_mi: 4.754541881624
+    water_sq_mi: 0.009
+  - entity: town/barnard
+    municipality: Barnard
+    geographic_area: Barnard town
+    population:
+      "2020": 991
+      "2021": 1002
+      "2022": 999
+      "2023": 1005
+      "2024": 997
+    land_sq_mi: 48.033983792796
+    water_sq_mi: 0.237
+  - entity: town/barnet
+    municipality: Barnet
+    geographic_area: Barnet town
+    population:
+      "2020": 1656
+      "2021": 1671
+      "2022": 1676
+      "2023": 1668
+      "2024": 1654
+    land_sq_mi: 42.325696997894
+    water_sq_mi: 1.312
+  - entity: town/barre-city
+    municipality: Barre City
+    geographic_area: Barre city
+    population:
+      "2020": 8478
+      "2021": 8478
+      "2022": 8445
+      "2023": 8405
+      "2024": 8304
+    land_sq_mi: 3.987492729426
+    water_sq_mi: 0.032
+  - entity: town/barre-town
+    municipality: Barre Town
+    geographic_area: Barre town
+    population:
+      "2020": 7924
+      "2021": 7992
+      "2022": 8023
+      "2023": 8054
+      "2024": 8019
+    land_sq_mi: 30.573051733046
+    water_sq_mi: 0.152
+  - entity: town/barton-id
+    municipality: Barton
+    geographic_area: Barton town
+    population:
+      "2020": 2865
+      "2021": 2854
+      "2022": 2821
+      "2023": 2795
+      "2024": 2773
+    land_sq_mi: 42.734515695166
+    water_sq_mi: 1.625
+    part_of: Barton
+  - entity: town/belvidere
+    municipality: Belvidere
+    geographic_area: Belvidere town
+    population:
+      "2020": 355
+      "2021": 357
+      "2022": 351
+      "2023": 348
+      "2024": 343
+    land_sq_mi: 35.60092294251
+    water_sq_mi: 0.054
+  - entity: town/bennington-id
+    municipality: Bennington
+    geographic_area: Bennington town
+    population:
+      "2020": 15306
+      "2021": 15331
+      "2022": 15293
+      "2023": 15197
+      "2024": 15121
+    land_sq_mi: 41.9493838419
+    water_sq_mi: 0.252
+    part_of: Bennington
+  - entity: town/benson
+    municipality: Benson
+    geographic_area: Benson town
+    population:
+      "2020": 972
+      "2021": 973
+      "2022": 973
+      "2023": 969
+      "2024": 965
+    land_sq_mi: 43.880958325114
+    water_sq_mi: 1.533
+  - entity: town/berkshire
+    municipality: Berkshire
+    geographic_area: Berkshire town
+    population:
+      "2020": 1570
+      "2021": 1580
+      "2022": 1600
+      "2023": 1605
+      "2024": 1598
+    land_sq_mi: 41.690189322178
+    water_sq_mi: 0.22
+  - entity: town/berlin
+    municipality: Berlin
+    geographic_area: Berlin town
+    population:
+      "2020": 2850
+      "2021": 2880
+      "2022": 2895
+      "2023": 2904
+      "2024": 2876
+    land_sq_mi: 36.040667251676
+    water_sq_mi: 0.681
+  - entity: town/bethel
+    municipality: Bethel
+    geographic_area: Bethel town
+    population:
+      "2020": 1942
+      "2021": 1956
+      "2022": 1940
+      "2023": 1932
+      "2024": 1916
+    land_sq_mi: 45.496432645336
+    water_sq_mi: 0.265
+  - entity: town/bloomfield
+    municipality: Bloomfield
+    geographic_area: Bloomfield town
+    population:
+      "2020": 217
+      "2021": 218
+      "2022": 218
+      "2023": 219
+      "2024": 220
+    land_sq_mi: 40.167826588072
+    water_sq_mi: 0.237
+  - entity: town/bolton
+    municipality: Bolton
+    geographic_area: Bolton town
+    population:
+      "2020": 1295
+      "2021": 1292
+      "2022": 1294
+      "2023": 1293
+      "2024": 1292
+    land_sq_mi: 41.764749479398
+    water_sq_mi: 0.276
+  - entity: town/bradford-id
+    municipality: Bradford
+    geographic_area: Bradford town
+    population:
+      "2020": 2791
+      "2021": 2813
+      "2022": 2830
+      "2023": 2832
+      "2024": 2844
+    land_sq_mi: 29.659814711098
+    water_sq_mi: 0.224
+    part_of: Bradford
+  - entity: town/braintree
+    municipality: Braintree
+    geographic_area: Braintree town
+    population:
+      "2020": 1205
+      "2021": 1217
+      "2022": 1222
+      "2023": 1222
+      "2024": 1223
+    land_sq_mi: 38.44448888262
+    water_sq_mi: 0.106
+  - entity: town/brandon
+    municipality: Brandon
+    geographic_area: Brandon town
+    population:
+      "2020": 4122
+      "2021": 4136
+      "2022": 4113
+      "2023": 4113
+      "2024": 4116
+    land_sq_mi: 39.734971882994
+    water_sq_mi: 0.224
+  - entity: town/brattleboro
+    municipality: Brattleboro
+    geographic_area: Brattleboro town
+    population:
+      "2020": 12167
+      "2021": 12221
+      "2022": 12133
+      "2023": 12109
+      "2024": 11975
+    land_sq_mi: 32.055673374394
+    water_sq_mi: 0.585
+  - entity: town/bridgewater
+    municipality: Bridgewater
+    geographic_area: Bridgewater town
+    population:
+      "2020": 903
+      "2021": 913
+      "2022": 909
+      "2023": 911
+      "2024": 902
+    land_sq_mi: 49.483020737776
+    water_sq_mi: 0.136
+  - entity: town/bridport
+    municipality: Bridport
+    geographic_area: Bridport town
+    population:
+      "2020": 1227
+      "2021": 1227
+      "2022": 1232
+      "2023": 1242
+      "2024": 1247
+    land_sq_mi: 43.690868341352
+    water_sq_mi: 2.582
+  - entity: town/brighton
+    municipality: Brighton
+    geographic_area: Brighton town
+    population:
+      "2020": 1156
+      "2021": 1197
+      "2022": 1239
+      "2023": 1240
+      "2024": 1255
+    land_sq_mi: 52.867806314692
+    water_sq_mi: 1.478
+  - entity: town/bristol
+    municipality: Bristol
+    geographic_area: Bristol town
+    population:
+      "2020": 3775
+      "2021": 3765
+      "2022": 3768
+      "2023": 3781
+      "2024": 3779
+    land_sq_mi: 40.54769072416
+    water_sq_mi: 0.661
+  - entity: town/brookfield
+    municipality: Brookfield
+    geographic_area: Brookfield town
+    population:
+      "2020": 1249
+      "2021": 1264
+      "2022": 1275
+      "2023": 1278
+      "2024": 1279
+    land_sq_mi: 40.87919404034
+    water_sq_mi: 0.356
+  - entity: town/brookline
+    municipality: Brookline
+    geographic_area: Brookline town
+    population:
+      "2020": 542
+      "2021": 546
+      "2022": 543
+      "2023": 545
+      "2024": 539
+    land_sq_mi: 12.853404306156
+    water_sq_mi: 0.111
+  - entity: town/brownington
+    municipality: Brownington
+    geographic_area: Brownington town
+    population:
+      "2020": 1043
+      "2021": 1044
+      "2022": 1036
+      "2023": 1032
+      "2024": 1026
+    land_sq_mi: 28.08153436874
+    water_sq_mi: 0.279
+  - entity: town/brunswick
+    municipality: Brunswick
+    geographic_area: Brunswick town
+    population:
+      "2020": 86
+      "2021": 86
+      "2022": 85
+      "2023": 85
+      "2024": 86
+    land_sq_mi: 24.789552654646
+    water_sq_mi: 0.529
+  - entity: town/buels-gore
+    municipality: Buels gore
+    geographic_area: Buels gore
+    population:
+      "2020": 31
+      "2021": 31
+      "2022": 31
+      "2023": 30
+      "2024": 30
+    land_sq_mi: 4.997920891222
+    water_sq_mi: 0.004
+  - entity: town/burke
+    municipality: Burke
+    geographic_area: Burke town
+    population:
+      "2020": 1644
+      "2021": 1652
+      "2022": 1654
+      "2023": 1645
+      "2024": 1643
+    land_sq_mi: 33.563022918332
+    water_sq_mi: 0.137
+  - entity: town/burlington
+    municipality: Burlington
+    geographic_area: Burlington city
+    population:
+      "2020": 44745
+      "2021": 44745
+      "2022": 44765
+      "2023": 44666
+      "2024": 44432
+    land_sq_mi: 10.302957737998
+    water_sq_mi: 5.05
+  - entity: town/cabot
+    municipality: Cabot
+    geographic_area: Cabot town
+    population:
+      "2020": 1434
+      "2021": 1448
+      "2022": 1454
+      "2023": 1467
+      "2024": 1468
+    land_sq_mi: 37.136047892124
+    water_sq_mi: 1.279
+  - entity: town/calais
+    municipality: Calais
+    geographic_area: Calais town
+    population:
+      "2020": 1666
+      "2021": 1674
+      "2022": 1674
+      "2023": 1676
+      "2024": 1668
+    land_sq_mi: 37.930473992734
+    water_sq_mi: 0.624
+  - entity: town/cambridge
+    municipality: Cambridge
+    geographic_area: Cambridge town
+    population:
+      "2020": 3823
+      "2021": 3834
+      "2022": 3781
+      "2023": 3733
+      "2024": 3685
+    land_sq_mi: 62.942134525594
+    water_sq_mi: 0.518
+  - entity: town/canaan
+    municipality: Canaan
+    geographic_area: Canaan town
+    population:
+      "2020": 898
+      "2021": 900
+      "2022": 894
+      "2023": 892
+      "2024": 896
+    land_sq_mi: 33.02190057923
+    water_sq_mi: 0.387
+  - entity: town/castleton
+    municipality: Castleton
+    geographic_area: Castleton town
+    population:
+      "2020": 4445
+      "2021": 4454
+      "2022": 4447
+      "2023": 4449
+      "2024": 4455
+    land_sq_mi: 38.941845787817996
+    water_sq_mi: 3.452
+  - entity: town/cavendish
+    municipality: Cavendish
+    geographic_area: Cavendish town
+    population:
+      "2020": 1395
+      "2021": 1411
+      "2022": 1406
+      "2023": 1408
+      "2024": 1396
+    land_sq_mi: 39.400129556718
+    water_sq_mi: 0.221
+  - entity: town/charleston
+    municipality: Charleston
+    geographic_area: Charleston town
+    population:
+      "2020": 1018
+      "2021": 1016
+      "2022": 1006
+      "2023": 1003
+      "2024": 995
+    land_sq_mi: 37.105518420882
+    water_sq_mi: 1.43
+  - entity: town/charlotte
+    municipality: Charlotte
+    geographic_area: Charlotte town
+    population:
+      "2020": 3912
+      "2021": 3914
+      "2022": 3916
+      "2023": 3900
+      "2024": 3897
+    land_sq_mi: 41.251669728556
+    water_sq_mi: 9.111
+  - entity: town/chelsea
+    municipality: Chelsea
+    geographic_area: Chelsea town
+    population:
+      "2020": 1233
+      "2021": 1248
+      "2022": 1258
+      "2023": 1263
+      "2024": 1264
+    land_sq_mi: 40.051046949356
+    water_sq_mi: 0.048
+  - entity: town/chester
+    municipality: Chester
+    geographic_area: Chester town
+    population:
+      "2020": 2985
+      "2021": 3018
+      "2022": 3005
+      "2023": 3002
+      "2024": 2993
+    land_sq_mi: 55.710742908542
+    water_sq_mi: 0.259
+  - entity: town/chittenden
+    municipality: Chittenden
+    geographic_area: Chittenden town
+    population:
+      "2020": 1232
+      "2021": 1235
+      "2022": 1228
+      "2023": 1228
+      "2024": 1225
+    land_sq_mi: 72.735261174978
+    water_sq_mi: 1.226
+  - entity: town/clarendon
+    municipality: Clarendon
+    geographic_area: Clarendon town
+    population:
+      "2020": 2396
+      "2021": 2411
+      "2022": 2405
+      "2023": 2413
+      "2024": 2409
+    land_sq_mi: 31.286553171068
+    water_sq_mi: 0.215
+  - entity: town/colchester
+    municipality: Colchester
+    geographic_area: Colchester town
+    population:
+      "2020": 17502
+      "2021": 17635
+      "2022": 17672
+      "2023": 17642
+      "2024": 17807
+    land_sq_mi: 36.299842080196
+    water_sq_mi: 23.984
+  - entity: town/concord
+    municipality: Concord
+    geographic_area: Concord town
+    population:
+      "2020": 1139
+      "2021": 1139
+      "2022": 1136
+      "2023": 1139
+      "2024": 1149
+    land_sq_mi: 51.284620932525996
+    water_sq_mi: 2.185
+  - entity: town/corinth
+    municipality: Corinth
+    geographic_area: Corinth town
+    population:
+      "2020": 1459
+      "2021": 1479
+      "2022": 1493
+      "2023": 1498
+      "2024": 1501
+    land_sq_mi: 48.241611687704
+    water_sq_mi: 0.11
+  - entity: town/cornwall
+    municipality: Cornwall
+    geographic_area: Cornwall town
+    population:
+      "2020": 1209
+      "2021": 1225
+      "2022": 1249
+      "2023": 1273
+      "2024": 1294
+    land_sq_mi: 28.567985822948
+    water_sq_mi: 0.17
+  - entity: town/coventry
+    municipality: Coventry
+    geographic_area: Coventry town
+    population:
+      "2020": 1095
+      "2021": 1096
+      "2022": 1086
+      "2023": 1080
+      "2024": 1074
+    land_sq_mi: 27.021932642326
+    water_sq_mi: 0.789
+  - entity: town/craftsbury
+    municipality: Craftsbury
+    geographic_area: Craftsbury town
+    population:
+      "2020": 1332
+      "2021": 1332
+      "2022": 1322
+      "2023": 1317
+      "2024": 1309
+    land_sq_mi: 38.999884254356
+    water_sq_mi: 0.558
+  - entity: town/danby
+    municipality: Danby
+    geographic_area: Danby town
+    population:
+      "2020": 1283
+      "2021": 1291
+      "2022": 1285
+      "2023": 1290
+      "2024": 1284
+    land_sq_mi: 41.544292959438
+    water_sq_mi: 0.127
+  - entity: town/danville
+    municipality: Danville
+    geographic_area: Danville town
+    population:
+      "2020": 2330
+      "2021": 2355
+      "2022": 2368
+      "2023": 2367
+      "2024": 2356
+    land_sq_mi: 60.616238316902
+    water_sq_mi: 0.411
+  - entity: town/derby
+    municipality: Derby
+    geographic_area: Derby town
+    population:
+      "2020": 4573
+      "2021": 4573
+      "2022": 4537
+      "2023": 4522
+      "2024": 4507
+    land_sq_mi: 48.982933705336
+    water_sq_mi: 8.364
+  - entity: town/dorset
+    municipality: Dorset
+    geographic_area: Dorset town
+    population:
+      "2020": 2136
+      "2021": 2148
+      "2022": 2148
+      "2023": 2140
+      "2024": 2140
+    land_sq_mi: 47.371801102104
+    water_sq_mi: 0.129
+  - entity: town/dover
+    municipality: Dover
+    geographic_area: Dover town
+    population:
+      "2020": 1801
+      "2021": 1825
+      "2022": 1828
+      "2023": 1840
+      "2024": 1835
+    land_sq_mi: 35.768241016414
+    water_sq_mi: 0.087
+  - entity: town/dummerston
+    municipality: Dummerston
+    geographic_area: Dummerston town
+    population:
+      "2020": 1863
+      "2021": 1877
+      "2022": 1877
+      "2023": 1880
+      "2024": 1864
+    land_sq_mi: 30.695912478262
+    water_sq_mi: 0.24
+  - entity: town/duxbury
+    municipality: Duxbury
+    geographic_area: Duxbury town
+    population:
+      "2020": 1416
+      "2021": 1429
+      "2022": 1436
+      "2023": 1446
+      "2024": 1444
+    land_sq_mi: 42.967481147722
+    water_sq_mi: 0.204
+  - entity: town/east-haven
+    municipality: East Haven
+    geographic_area: East Haven town
+    population:
+      "2020": 272
+      "2021": 273
+      "2022": 271
+      "2023": 272
+      "2024": 273
+    land_sq_mi: 37.252807067434
+    water_sq_mi: 0.045
+  - entity: town/east-montpelier
+    municipality: East Montpelier
+    geographic_area: East Montpelier town
+    population:
+      "2020": 2596
+      "2021": 2604
+      "2022": 2605
+      "2023": 2617
+      "2024": 2604
+    land_sq_mi: 31.748121509682
+    water_sq_mi: 0.255
+  - entity: town/eden
+    municipality: Eden
+    geographic_area: Eden town
+    population:
+      "2020": 1339
+      "2021": 1341
+      "2022": 1323
+      "2023": 1305
+      "2024": 1287
+    land_sq_mi: 62.923153751274
+    water_sq_mi: 0.986
+  - entity: town/elmore
+    municipality: Elmore
+    geographic_area: Elmore town
+    population:
+      "2020": 880
+      "2021": 886
+      "2022": 885
+      "2023": 881
+      "2024": 876
+    land_sq_mi: 38.92924380464
+    water_sq_mi: 0.547
+  - entity: town/enosburgh
+    municipality: Enosburgh
+    geographic_area: Enosburgh town
+    population:
+      "2020": 2804
+      "2021": 2809
+      "2022": 2812
+      "2023": 2806
+      "2024": 2794
+    land_sq_mi: 47.598098187018
+    water_sq_mi: 0.489
+  - entity: town/essex-junction
+    municipality: Essex Junction
+    geographic_area: Essex Junction city
+    population:
+      "2020": 10587
+      "2021": 10804
+      "2022": 10967
+      "2023": 10862
+      "2024": 10787
+    land_sq_mi: 4.569082419148
+    water_sq_mi: 0.193
+  - entity: town/essex-town
+    municipality: Essex
+    geographic_area: Essex town
+    population:
+      "2020": 11495
+      "2021": 11559
+      "2022": 11545
+      "2023": 11502
+      "2024": 11497
+    land_sq_mi: 34.340654740248
+    water_sq_mi: 0.316
+  - entity: town/fair-haven
+    municipality: Fair Haven
+    geographic_area: Fair Haven town
+    population:
+      "2020": 2730
+      "2021": 2742
+      "2022": 2726
+      "2023": 2723
+      "2024": 2710
+    land_sq_mi: 17.50860214318
+    water_sq_mi: 0.712
+  - entity: town/fairfax
+    municipality: Fairfax
+    geographic_area: Fairfax town
+    population:
+      "2020": 5050
+      "2021": 5140
+      "2022": 5221
+      "2023": 5320
+      "2024": 5372
+    land_sq_mi: 39.739095838456
+    water_sq_mi: 0.579
+  - entity: town/fairfield
+    municipality: Fairfield
+    geographic_area: Fairfield town
+    population:
+      "2020": 1991
+      "2021": 2015
+      "2022": 2020
+      "2023": 2026
+      "2024": 2034
+    land_sq_mi: 67.31051687802
+    water_sq_mi: 1.079
+  - entity: town/fairlee
+    municipality: Fairlee
+    geographic_area: Fairlee town
+    population:
+      "2020": 988
+      "2021": 1001
+      "2022": 1014
+      "2023": 1029
+      "2024": 1033
+    land_sq_mi: 19.967633271308
+    water_sq_mi: 1.084
+  - entity: town/fayston
+    municipality: Fayston
+    geographic_area: Fayston town
+    population:
+      "2020": 1370
+      "2021": 1391
+      "2022": 1401
+      "2023": 1414
+      "2024": 1408
+    land_sq_mi: 36.506332518612
+    water_sq_mi: 0.009
+  - entity: town/ferdinand
+    municipality: Ferdinand
+    geographic_area: Ferdinand town
+    population:
+      "2020": 19
+      "2021": 19
+      "2022": 19
+      "2023": 19
+      "2024": 19
+    land_sq_mi: 52.859820953128
+    water_sq_mi: 0.227
+  - entity: town/ferrisburgh
+    municipality: Ferrisburgh
+    geographic_area: Ferrisburgh town
+    population:
+      "2020": 2642
+      "2021": 2641
+      "2022": 2652
+      "2023": 2675
+      "2024": 2690
+    land_sq_mi: 47.483411993346
+    water_sq_mi: 13.722
+  - entity: town/fletcher
+    municipality: Fletcher
+    geographic_area: Fletcher town
+    population:
+      "2020": 1354
+      "2021": 1368
+      "2022": 1371
+      "2023": 1380
+      "2024": 1387
+    land_sq_mi: 38.347377665886
+    water_sq_mi: 0.258
+  - entity: town/franklin
+    municipality: Franklin
+    geographic_area: Franklin town
+    population:
+      "2020": 1370
+      "2021": 1381
+      "2022": 1396
+      "2023": 1405
+      "2024": 1405
+    land_sq_mi: 38.585017269254
+    water_sq_mi: 2.279
+  - entity: town/georgia
+    municipality: Georgia
+    geographic_area: Georgia town
+    population:
+      "2020": 4857
+      "2021": 4880
+      "2022": 4904
+      "2023": 4910
+      "2024": 4901
+    land_sq_mi: 39.347520456504
+    water_sq_mi: 5.91
+  - entity: town/glastenbury
+    municipality: Glastenbury
+    geographic_area: Glastenbury town
+    population:
+      "2020": 7
+      "2021": 7
+      "2022": 7
+      "2023": 7
+      "2024": 7
+    land_sq_mi: 44.41230340327
+    water_sq_mi: 0.005
+  - entity: town/glover
+    municipality: Glover
+    geographic_area: Glover town
+    population:
+      "2020": 1114
+      "2021": 1115
+      "2022": 1106
+      "2023": 1103
+      "2024": 1096
+    land_sq_mi: 37.557858921696
+    water_sq_mi: 0.974
+  - entity: town/goshen
+    municipality: Goshen
+    geographic_area: Goshen town
+    population:
+      "2020": 174
+      "2021": 176
+      "2022": 179
+      "2023": 182
+      "2024": 185
+    land_sq_mi: 20.58060147057
+    water_sq_mi: 0.162
+  - entity: town/grafton
+    municipality: Grafton
+    geographic_area: Grafton town
+    population:
+      "2020": 644
+      "2021": 648
+      "2022": 644
+      "2023": 646
+      "2024": 638
+    land_sq_mi: 38.13648566467
+    water_sq_mi: 0.1
+  - entity: town/granby
+    municipality: Granby
+    geographic_area: Granby town
+    population:
+      "2020": 77
+      "2021": 78
+      "2022": 79
+      "2023": 78
+      "2024": 79
+    land_sq_mi: 38.719328641484
+    water_sq_mi: 0.093
+  - entity: town/grand-isle
+    municipality: Grand Isle
+    geographic_area: Grand Isle town
+    population:
+      "2020": 2080
+      "2021": 2122
+      "2022": 2153
+      "2023": 2149
+      "2024": 2162
+    land_sq_mi: 16.41346049987
+    water_sq_mi: 18.595
+  - entity: town/granville
+    municipality: Granville
+    geographic_area: Granville town
+    population:
+      "2020": 301
+      "2021": 300
+      "2022": 301
+      "2023": 305
+      "2024": 304
+    land_sq_mi: 50.885415788952
+    water_sq_mi: 0.098
+  - entity: town/greensboro
+    municipality: Greensboro
+    geographic_area: Greensboro town
+    population:
+      "2020": 807
+      "2021": 803
+      "2022": 795
+      "2023": 786
+      "2024": 783
+    land_sq_mi: 37.801902026734
+    water_sq_mi: 1.75
+  - entity: town/groton
+    municipality: Groton
+    geographic_area: Groton town
+    population:
+      "2020": 982
+      "2021": 989
+      "2022": 991
+      "2023": 996
+      "2024": 986
+    land_sq_mi: 53.828227703754
+    water_sq_mi: 1.206
+  - entity: town/guildhall
+    municipality: Guildhall
+    geographic_area: Guildhall town
+    population:
+      "2020": 258
+      "2021": 258
+      "2022": 256
+      "2023": 255
+      "2024": 256
+    land_sq_mi: 32.969744376662
+    water_sq_mi: 0.029
+  - entity: town/guilford
+    municipality: Guilford
+    geographic_area: Guilford town
+    population:
+      "2020": 2122
+      "2021": 2137
+      "2022": 2125
+      "2023": 2129
+      "2024": 2107
+    land_sq_mi: 39.545661053068
+    water_sq_mi: 0.13
+  - entity: town/halifax
+    municipality: Halifax
+    geographic_area: Halifax town
+    population:
+      "2020": 777
+      "2021": 779
+      "2022": 773
+      "2023": 770
+      "2024": 760
+    land_sq_mi: 39.717825479276
+    water_sq_mi: 0.096
+  - entity: town/hancock
+    municipality: Hancock
+    geographic_area: Hancock town
+    population:
+      "2020": 354
+      "2021": 354
+      "2022": 354
+      "2023": 357
+      "2024": 358
+    land_sq_mi: 38.478056204398
+    water_sq_mi: 0.107
+  - entity: town/hardwick
+    municipality: Hardwick
+    geographic_area: Hardwick town
+    population:
+      "2020": 2913
+      "2021": 2962
+      "2022": 2973
+      "2023": 2981
+      "2024": 2968
+    land_sq_mi: 38.265635625364
+    water_sq_mi: 0.395
+  - entity: town/hartford
+    municipality: Hartford
+    geographic_area: Hartford town
+    population:
+      "2020": 10694
+      "2021": 10809
+      "2022": 10763
+      "2023": 10736
+      "2024": 10657
+    land_sq_mi: 45.11091250105
+    water_sq_mi: 0.881
+  - entity: town/hartland
+    municipality: Hartland
+    geographic_area: Hartland town
+    population:
+      "2020": 3449
+      "2021": 3486
+      "2022": 3470
+      "2023": 3472
+      "2024": 3441
+    land_sq_mi: 45.230222652274
+    water_sq_mi: 0.314
+  - entity: town/highgate
+    municipality: Highgate
+    geographic_area: Highgate town
+    population:
+      "2020": 3472
+      "2021": 3505
+      "2022": 3534
+      "2023": 3564
+      "2024": 3562
+    land_sq_mi: 51.026028345822
+    water_sq_mi: 9.033
+  - entity: town/hinesburg
+    municipality: Hinesburg
+    geographic_area: Hinesburg town
+    population:
+      "2020": 4701
+      "2021": 4717
+      "2022": 4727
+      "2023": 4713
+      "2024": 4742
+    land_sq_mi: 39.298217933818
+    water_sq_mi: 0.387
+  - entity: town/holland
+    municipality: Holland
+    geographic_area: Holland town
+    population:
+      "2020": 637
+      "2021": 638
+      "2022": 633
+      "2023": 631
+      "2024": 627
+    land_sq_mi: 37.931075925752
+    water_sq_mi: 0.736
+  - entity: town/hubbardton
+    municipality: Hubbardton
+    geographic_area: Hubbardton town
+    population:
+      "2020": 733
+      "2021": 739
+      "2022": 733
+      "2023": 734
+      "2024": 732
+    land_sq_mi: 27.22236861528
+    water_sq_mi: 1.363
+  - entity: town/huntington
+    municipality: Huntington
+    geographic_area: Huntington town
+    population:
+      "2020": 1927
+      "2021": 1926
+      "2022": 1924
+      "2023": 1929
+      "2024": 1936
+    land_sq_mi: 38.227867127724
+    water_sq_mi: 0.098
+  - entity: town/hyde-park
+    municipality: Hyde Park
+    geographic_area: Hyde Park town
+    population:
+      "2020": 3013
+      "2021": 3035
+      "2022": 3022
+      "2023": 2993
+      "2024": 2958
+    land_sq_mi: 37.67051074393
+    water_sq_mi: 1.351
+  - entity: town/ira
+    municipality: Ira
+    geographic_area: Ira town
+    population:
+      "2020": 370
+      "2021": 373
+      "2022": 370
+      "2023": 371
+      "2024": 369
+    land_sq_mi: 22.263007344696
+    water_sq_mi: 0.007
+  - entity: town/irasburg
+    municipality: Irasburg
+    geographic_area: Irasburg town
+    population:
+      "2020": 1238
+      "2021": 1236
+      "2022": 1226
+      "2023": 1223
+      "2024": 1214
+    land_sq_mi: 40.271307715602
+    water_sq_mi: 0.268
+  - entity: town/isle-lamotte
+    municipality: Isle La Motte
+    geographic_area: Isle La Motte town
+    population:
+      "2020": 486
+      "2021": 495
+      "2022": 499
+      "2023": 499
+      "2024": 498
+    land_sq_mi: 7.884609405406
+    water_sq_mi: 10.526
+  - entity: town/jamaica
+    municipality: Jamaica
+    geographic_area: Jamaica town
+    population:
+      "2020": 998
+      "2021": 1005
+      "2022": 999
+      "2023": 1001
+      "2024": 989
+    land_sq_mi: 48.946110385392
+    water_sq_mi: 0.536
+  - entity: town/jay
+    municipality: Jay
+    geographic_area: Jay town
+    population:
+      "2020": 549
+      "2021": 547
+      "2022": 541
+      "2023": 536
+      "2024": 539
+    land_sq_mi: 33.915456823932
+    water_sq_mi: 0.048
+  - entity: town/jericho
+    municipality: Jericho
+    geographic_area: Jericho town
+    population:
+      "2020": 5095
+      "2021": 5111
+      "2022": 5118
+      "2023": 5107
+      "2024": 5108
+    land_sq_mi: 35.455360944102
+    water_sq_mi: 0.158
+  - entity: town/johnson
+    municipality: Johnson
+    geographic_area: Johnson town
+    population:
+      "2020": 3483
+      "2021": 3493
+      "2022": 3455
+      "2023": 3415
+      "2024": 3378
+    land_sq_mi: 45.319936154688
+    water_sq_mi: 0.377
+  - entity: town/killington
+    municipality: Killington
+    geographic_area: Killington town
+    population:
+      "2020": 1399
+      "2021": 1407
+      "2022": 1399
+      "2023": 1404
+      "2024": 1397
+    land_sq_mi: 47.33132332673
+    water_sq_mi: 0.271
+  - entity: town/kirby
+    municipality: Kirby
+    geographic_area: Kirby town
+    population:
+      "2020": 575
+      "2021": 582
+      "2022": 582
+      "2023": 588
+      "2024": 587
+    land_sq_mi: 24.695670408938
+    water_sq_mi: 0.049
+  - entity: town/landgrove
+    municipality: Landgrove
+    geographic_area: Landgrove town
+    population:
+      "2020": 173
+      "2021": 174
+      "2022": 173
+      "2023": 172
+      "2024": 172
+    land_sq_mi: 8.855088751568
+    water_sq_mi: 0.04
+  - entity: town/leicester
+    municipality: Leicester
+    geographic_area: Leicester town
+    population:
+      "2020": 990
+      "2021": 997
+      "2022": 1003
+      "2023": 1011
+      "2024": 1018
+    land_sq_mi: 20.83665466442
+    water_sq_mi: 0.932
+  - entity: town/lemington
+    municipality: Lemington
+    geographic_area: Lemington town
+    population:
+      "2020": 88
+      "2021": 88
+      "2022": 87
+      "2023": 87
+      "2024": 87
+    land_sq_mi: 35.429590952214
+    water_sq_mi: 0.144
+  - entity: town/lewis
+    municipality: Lewis
+    geographic_area: Lewis town
+    population:
+      "2020": 0
+      "2021": 0
+      "2022": 0
+      "2023": 0
+      "2024": 0
+    land_sq_mi: 38.88553705824
+    water_sq_mi: 0.128
+  - entity: town/lincoln
+    municipality: Lincoln
+    geographic_area: Lincoln town
+    population:
+      "2020": 1328
+      "2021": 1330
+      "2022": 1344
+      "2023": 1363
+      "2024": 1379
+    land_sq_mi: 45.610577910106
+    water_sq_mi: 0.19
+  - entity: town/londonderry
+    municipality: Londonderry
+    geographic_area: Londonderry town
+    population:
+      "2020": 1918
+      "2021": 1930
+      "2022": 1923
+      "2023": 1934
+      "2024": 1923
+    land_sq_mi: 35.468168719646
+    water_sq_mi: 0.503
+  - entity: town/lowell
+    municipality: Lowell
+    geographic_area: Lowell town
+    population:
+      "2020": 887
+      "2021": 889
+      "2022": 888
+      "2023": 887
+      "2024": 880
+    land_sq_mi: 56.526023150376
+    water_sq_mi: 0.08
+  - entity: town/ludlow
+    municipality: Ludlow
+    geographic_area: Ludlow town
+    population:
+      "2020": 2169
+      "2021": 2192
+      "2022": 2183
+      "2023": 2179
+      "2024": 2164
+    land_sq_mi: 34.750080775966
+    water_sq_mi: 0.527
+  - entity: town/lunenburg
+    municipality: Lunenburg
+    geographic_area: Lunenburg town
+    population:
+      "2020": 1255
+      "2021": 1259
+      "2022": 1252
+      "2023": 1256
+      "2024": 1262
+    land_sq_mi: 45.173171834652
+    water_sq_mi: 0.627
+  - entity: town/lyndon
+    municipality: Lyndon
+    geographic_area: Lyndon town
+    population:
+      "2020": 5487
+      "2021": 5559
+      "2022": 5620
+      "2023": 5649
+      "2024": 5651
+    land_sq_mi: 39.340698806368
+    water_sq_mi: 0.355
+  - entity: town/maidstone
+    municipality: Maidstone
+    geographic_area: Maidstone town
+    population:
+      "2020": 210
+      "2021": 210
+      "2022": 208
+      "2023": 207
+      "2024": 208
+    land_sq_mi: 30.694704751206
+    water_sq_mi: 1.517
+  - entity: town/manchester
+    municipality: Manchester
+    geographic_area: Manchester town
+    population:
+      "2020": 4480
+      "2021": 4502
+      "2022": 4500
+      "2023": 4481
+      "2024": 4462
+    land_sq_mi: 41.954227877592
+    water_sq_mi: 0.124
+  - entity: town/marlboro
+    municipality: Marlboro
+    geographic_area: Marlboro town
+    population:
+      "2020": 1727
+      "2021": 1736
+      "2022": 1750
+      "2023": 1768
+      "2024": 1772
+    land_sq_mi: 40.349083330278
+    water_sq_mi: 0.38
+  - entity: town/marshfield
+    municipality: Marshfield
+    geographic_area: Marshfield town
+    population:
+      "2020": 1584
+      "2021": 1583
+      "2022": 1578
+      "2023": 1579
+      "2024": 1563
+    land_sq_mi: 43.310912312988
+    water_sq_mi: 0.422
+  - entity: town/mendon
+    municipality: Mendon
+    geographic_area: Mendon town
+    population:
+      "2020": 1166
+      "2021": 1177
+      "2022": 1178
+      "2023": 1177
+      "2024": 1178
+    land_sq_mi: 37.957597272132
+    water_sq_mi: 0.036
+  - entity: town/middlebury
+    municipality: Middlebury
+    geographic_area: Middlebury town
+    population:
+      "2020": 9149
+      "2021": 9145
+      "2022": 9158
+      "2023": 9194
+      "2024": 9214
+    land_sq_mi: 39.231304526708
+    water_sq_mi: 0.394
+  - entity: town/middlesex
+    municipality: Middlesex
+    geographic_area: Middlesex town
+    population:
+      "2020": 1779
+      "2021": 1796
+      "2022": 1807
+      "2023": 1817
+      "2024": 1814
+    land_sq_mi: 39.490599046848
+    water_sq_mi: 0.305
+  - entity: town/middletown-springs
+    municipality: Middletown Springs
+    geographic_area: Middletown Springs town
+    population:
+      "2020": 790
+      "2021": 796
+      "2022": 792
+      "2023": 793
+      "2024": 791
+    land_sq_mi: 22.699476350596
+    water_sq_mi: 0.009
+  - entity: town/milton
+    municipality: Milton
+    geographic_area: Milton town
+    population:
+      "2020": 10741
+      "2021": 10740
+      "2022": 10740
+      "2023": 10774
+      "2024": 10802
+    land_sq_mi: 51.586581268074
+    water_sq_mi: 9.381
+  - entity: town/monkton
+    municipality: Monkton
+    geographic_area: Monkton town
+    population:
+      "2020": 2076
+      "2021": 2096
+      "2022": 2131
+      "2023": 2170
+      "2024": 2196
+    land_sq_mi: 35.893382466144
+    water_sq_mi: 0.376
+  - entity: town/montgomery
+    municipality: Montgomery
+    geographic_area: Montgomery town
+    population:
+      "2020": 1188
+      "2021": 1203
+      "2022": 1213
+      "2023": 1220
+      "2024": 1220
+    land_sq_mi: 56.348713528916
+    water_sq_mi: 0.078
+  - entity: town/montpelier
+    municipality: Montpelier
+    geographic_area: Montpelier city
+    population:
+      "2020": 8070
+      "2021": 8071
+      "2022": 8041
+      "2023": 8006
+      "2024": 7915
+    land_sq_mi: 10.057233544852
+    water_sq_mi: 0.195
+  - entity: town/moretown
+    municipality: Moretown
+    geographic_area: Moretown town
+    population:
+      "2020": 1747
+      "2021": 1760
+      "2022": 1762
+      "2023": 1756
+      "2024": 1752
+    land_sq_mi: 39.7135636854
+    water_sq_mi: 0.357
+  - entity: town/morgan
+    municipality: Morgan
+    geographic_area: Morgan town
+    population:
+      "2020": 638
+      "2021": 636
+      "2022": 628
+      "2023": 622
+      "2024": 618
+    land_sq_mi: 31.205634686112
+    water_sq_mi: 2.918
+  - entity: town/morristown
+    municipality: Morristown
+    geographic_area: Morristown town
+    population:
+      "2020": 5441
+      "2021": 5533
+      "2022": 5691
+      "2023": 5907
+      "2024": 6094
+    land_sq_mi: 50.78032229947
+    water_sq_mi: 0.519
+  - entity: town/mt-holly
+    municipality: Mount Holly
+    geographic_area: Mount Holly town
+    population:
+      "2020": 1391
+      "2021": 1399
+      "2022": 1392
+      "2023": 1398
+      "2024": 1389
+    land_sq_mi: 49.097789011684
+    water_sq_mi: 0.455
+  - entity: town/mt-tabor
+    municipality: Mount Tabor
+    geographic_area: Mount Tabor town
+    population:
+      "2020": 209
+      "2021": 211
+      "2022": 209
+      "2023": 211
+      "2024": 209
+    land_sq_mi: 44.108099429
+    water_sq_mi: 0.143
+  - entity: town/new-haven
+    municipality: New Haven
+    geographic_area: New Haven town
+    population:
+      "2020": 1701
+      "2021": 1703
+      "2022": 1722
+      "2023": 1739
+      "2024": 1744
+    land_sq_mi: 41.154879362584
+    water_sq_mi: 0.35
+  - entity: town/newark
+    municipality: Newark
+    geographic_area: Newark town
+    population:
+      "2020": 584
+      "2021": 588
+      "2022": 589
+      "2023": 586
+      "2024": 580
+    land_sq_mi: 36.773673790534
+    water_sq_mi: 0.466
+  - entity: town/newbury
+    municipality: Newbury
+    geographic_area: Newbury town
+    population:
+      "2020": 2292
+      "2021": 2335
+      "2022": 2368
+      "2023": 2369
+      "2024": 2379
+    land_sq_mi: 64.048237604684
+    water_sq_mi: 0.522
+  - entity: town/newfane
+    municipality: Newfane
+    geographic_area: Newfane town
+    population:
+      "2020": 1645
+      "2021": 1666
+      "2022": 1660
+      "2023": 1658
+      "2024": 1649
+    land_sq_mi: 39.761190911508
+    water_sq_mi: 0.269
+  - entity: town/newport-city
+    municipality: Newport City
+    geographic_area: Newport city
+    population:
+      "2020": 4447
+      "2021": 4440
+      "2022": 4399
+      "2023": 4364
+      "2024": 4333
+    land_sq_mi: 5.85789707278
+    water_sq_mi: 1.766
+  - entity: town/newport-town
+    municipality: Newport Town
+    geographic_area: Newport town
+    population:
+      "2020": 1582
+      "2021": 1793
+      "2022": 2043
+      "2023": 2256
+      "2024": 2421
+    land_sq_mi: 41.527280919216
+    water_sq_mi: 1.995
+  - entity: town/north-bennington
+    municipality: Bennington
+    geographic_area: Bennington town
+    population:
+      "2020": 15306
+      "2021": 15331
+      "2022": 15293
+      "2023": 15197
+      "2024": 15121
+    land_sq_mi: 41.9493838419
+    water_sq_mi: 0.252
+    part_of: Bennington
+  - entity: town/north-hero
+    municipality: North Hero
+    geographic_area: North Hero town
+    population:
+      "2020": 939
+      "2021": 957
+      "2022": 967
+      "2023": 969
+      "2024": 973
+    land_sq_mi: 13.454406818336
+    water_sq_mi: 32.548
+  - entity: town/northfield
+    municipality: Northfield
+    geographic_area: Northfield town
+    population:
+      "2020": 5911
+      "2021": 5910
+      "2022": 5930
+      "2023": 5939
+      "2024": 5915
+    land_sq_mi: 44.631813201126
+    water_sq_mi: 0.129
+  - entity: town/norton
+    municipality: Norton
+    geographic_area: Norton town
+    population:
+      "2020": 156
+      "2021": 156
+      "2022": 156
+      "2023": 155
+      "2024": 157
+    land_sq_mi: 38.389467803212
+    water_sq_mi: 0.404
+  - entity: town/norwich
+    municipality: Norwich
+    geographic_area: Norwich town
+    population:
+      "2020": 3614
+      "2021": 3655
+      "2022": 3645
+      "2023": 3640
+      "2024": 3627
+    land_sq_mi: 44.494276332788
+    water_sq_mi: 0.257
+  - entity: town/orange
+    municipality: Orange
+    geographic_area: Orange town
+    population:
+      "2020": 1056
+      "2021": 1067
+      "2022": 1075
+      "2023": 1080
+      "2024": 1080
+    land_sq_mi: 38.687335071458
+    water_sq_mi: 0.28
+  - entity: town/orleans-id
+    municipality: Barton
+    geographic_area: Barton town
+    population:
+      "2020": 2865
+      "2021": 2854
+      "2022": 2821
+      "2023": 2795
+      "2024": 2773
+    land_sq_mi: 42.734515695166
+    water_sq_mi: 1.625
+    part_of: Barton
+  - entity: town/orwell
+    municipality: Orwell
+    geographic_area: Orwell town
+    population:
+      "2020": 1247
+      "2021": 1246
+      "2022": 1248
+      "2023": 1254
+      "2024": 1255
+    land_sq_mi: 47.220281163734
+    water_sq_mi: 2.501
+  - entity: town/panton
+    municipality: Panton
+    geographic_area: Panton town
+    population:
+      "2020": 652
+      "2021": 661
+      "2022": 665
+      "2023": 666
+      "2024": 666
+    land_sq_mi: 15.479756210902
+    water_sq_mi: 6.553
+  - entity: town/pawlet
+    municipality: Pawlet
+    geographic_area: Pawlet town
+    population:
+      "2020": 1418
+      "2021": 1423
+      "2022": 1410
+      "2023": 1406
+      "2024": 1398
+    land_sq_mi: 42.843637000712
+    water_sq_mi: 0.208
+  - entity: town/peacham
+    municipality: Peacham
+    geographic_area: Peacham town
+    population:
+      "2020": 713
+      "2021": 720
+      "2022": 720
+      "2023": 719
+      "2024": 716
+    land_sq_mi: 46.68220671382
+    water_sq_mi: 1.033
+  - entity: town/peru
+    municipality: Peru
+    geographic_area: Peru town
+    population:
+      "2020": 528
+      "2021": 529
+      "2022": 527
+      "2023": 527
+      "2024": 526
+    land_sq_mi: 37.371231886772
+    water_sq_mi: 0.116
+  - entity: town/pittsfield
+    municipality: Pittsfield
+    geographic_area: Pittsfield town
+    population:
+      "2020": 503
+      "2021": 506
+      "2022": 503
+      "2023": 505
+      "2024": 502
+    land_sq_mi: 20.478322278566
+    water_sq_mi: 0.066
+  - entity: town/pittsford
+    municipality: Pittsford
+    geographic_area: Pittsford town
+    population:
+      "2020": 2880
+      "2021": 2896
+      "2022": 2884
+      "2023": 2890
+      "2024": 2891
+    land_sq_mi: 43.287057000918
+    water_sq_mi: 0.254
+  - entity: town/plainfield
+    municipality: Plainfield
+    geographic_area: Plainfield town
+    population:
+      "2020": 1236
+      "2021": 1244
+      "2022": 1252
+      "2023": 1250
+      "2024": 1243
+    land_sq_mi: 21.002704007152
+    water_sq_mi: 0.083
+  - entity: town/plymouth
+    municipality: Plymouth
+    geographic_area: Plymouth town
+    population:
+      "2020": 638
+      "2021": 644
+      "2022": 639
+      "2023": 647
+      "2024": 650
+    land_sq_mi: 48.174451947518
+    water_sq_mi: 0.561
+  - entity: town/pomfret
+    municipality: Pomfret
+    geographic_area: Pomfret town
+    population:
+      "2020": 913
+      "2021": 933
+      "2022": 940
+      "2023": 952
+      "2024": 956
+    land_sq_mi: 39.475159600072
+    water_sq_mi: 0.077
+  - entity: town/poultney
+    municipality: Poultney
+    geographic_area: Poultney town
+    population:
+      "2020": 3010
+      "2021": 3024
+      "2022": 3007
+      "2023": 3007
+      "2024": 2995
+    land_sq_mi: 42.55769333443
+    water_sq_mi: 1.058
+  - entity: town/pownal
+    municipality: Pownal
+    geographic_area: Pownal town
+    population:
+      "2020": 3264
+      "2021": 3282
+      "2022": 3276
+      "2023": 3267
+      "2024": 3258
+    land_sq_mi: 46.774780073748
+    water_sq_mi: 0.259
+  - entity: town/proctor
+    municipality: Proctor
+    geographic_area: Proctor town
+    population:
+      "2020": 1739
+      "2021": 1742
+      "2022": 1729
+      "2023": 1724
+      "2024": 1712
+    land_sq_mi: 7.414603193684
+    water_sq_mi: 0.168
+  - entity: town/putney
+    municipality: Putney
+    geographic_area: Putney town
+    population:
+      "2020": 2616
+      "2021": 2632
+      "2022": 2616
+      "2023": 2612
+      "2024": 2597
+    land_sq_mi: 26.658237685794
+    water_sq_mi: 0.07
+  - entity: town/randolph
+    municipality: Randolph
+    geographic_area: Randolph town
+    population:
+      "2020": 4770
+      "2021": 4817
+      "2022": 4857
+      "2023": 4846
+      "2024": 4917
+    land_sq_mi: 47.969444912986
+    water_sq_mi: 0.151
+  - entity: town/reading
+    municipality: Reading
+    geographic_area: Reading town
+    population:
+      "2020": 684
+      "2021": 691
+      "2022": 688
+      "2023": 687
+      "2024": 684
+    land_sq_mi: 41.094572546796
+    water_sq_mi: 0.187
+  - entity: town/readsboro
+    municipality: Readsboro
+    geographic_area: Readsboro town
+    population:
+      "2020": 705
+      "2021": 707
+      "2022": 706
+      "2023": 701
+      "2024": 696
+    land_sq_mi: 36.130437124982
+    water_sq_mi: 0.148
+  - entity: town/richford
+    municipality: Richford
+    geographic_area: Richford town
+    population:
+      "2020": 2326
+      "2021": 2325
+      "2022": 2326
+      "2023": 2325
+      "2024": 2318
+    land_sq_mi: 42.932482159727996
+    water_sq_mi: 0.273
+  - entity: town/richmond
+    municipality: Richmond
+    geographic_area: Richmond town
+    population:
+      "2020": 4159
+      "2021": 4149
+      "2022": 4159
+      "2023": 4147
+      "2024": 4157
+    land_sq_mi: 32.375961971882
+    water_sq_mi: 0.516
+  - entity: town/ripton
+    municipality: Ripton
+    geographic_area: Ripton town
+    population:
+      "2020": 735
+      "2021": 737
+      "2022": 743
+      "2023": 746
+      "2024": 744
+    land_sq_mi: 49.28602840856
+    water_sq_mi: 0.163
+  - entity: town/rochester
+    municipality: Rochester
+    geographic_area: Rochester town
+    population:
+      "2020": 1097
+      "2021": 1108
+      "2022": 1100
+      "2023": 1094
+      "2024": 1087
+    land_sq_mi: 56.844915603032
+    water_sq_mi: 0.304
+  - entity: town/rockingham
+    municipality: Rockingham
+    geographic_area: Rockingham town
+    population:
+      "2020": 4836
+      "2021": 4850
+      "2022": 4808
+      "2023": 4798
+      "2024": 4745
+    land_sq_mi: 41.410367689208
+    water_sq_mi: 0.777
+  - entity: town/roxbury
+    municipality: Roxbury
+    geographic_area: Roxbury town
+    population:
+      "2020": 678
+      "2021": 681
+      "2022": 680
+      "2023": 682
+      "2024": 674
+    land_sq_mi: 41.699253838832
+    water_sq_mi: 0.048
+  - entity: town/royalton
+    municipality: Royalton
+    geographic_area: Royalton town
+    population:
+      "2020": 2748
+      "2021": 2780
+      "2022": 2768
+      "2023": 2771
+      "2024": 2747
+    land_sq_mi: 40.374318570896
+    water_sq_mi: 0.575
+  - entity: town/rupert
+    municipality: Rupert
+    geographic_area: Rupert town
+    population:
+      "2020": 697
+      "2021": 697
+      "2022": 698
+      "2023": 694
+      "2024": 691
+    land_sq_mi: 44.745544950654
+    water_sq_mi: 0.038
+  - entity: town/rutland-city
+    municipality: Rutland City
+    geographic_area: Rutland city
+    population:
+      "2020": 15781
+      "2021": 15817
+      "2022": 15699
+      "2023": 15655
+      "2024": 15565
+    land_sq_mi: 7.55298137828
+    water_sq_mi: 0.117
+  - entity: town/rutland-town
+    municipality: Rutland Town
+    geographic_area: Rutland town
+    population:
+      "2020": 3920
+      "2021": 3944
+      "2022": 3924
+      "2023": 3938
+      "2024": 3918
+    land_sq_mi: 19.05537308742
+    water_sq_mi: 0.176
+  - entity: town/ryegate
+    municipality: Ryegate
+    geographic_area: Ryegate town
+    population:
+      "2020": 1163
+      "2021": 1167
+      "2022": 1166
+      "2023": 1160
+      "2024": 1149
+    land_sq_mi: 36.565045891446
+    water_sq_mi: 0.293
+  - entity: town/salisbury
+    municipality: Salisbury
+    geographic_area: Salisbury town
+    population:
+      "2020": 1220
+      "2021": 1216
+      "2022": 1219
+      "2023": 1233
+      "2024": 1246
+    land_sq_mi: 28.94085263249
+    water_sq_mi: 1.158
+  - entity: town/sandgate
+    municipality: Sandgate
+    geographic_area: Sandgate town
+    population:
+      "2020": 382
+      "2021": 384
+      "2022": 384
+      "2023": 383
+      "2024": 382
+    land_sq_mi: 42.246223306622
+    water_sq_mi: 0.066
+  - entity: town/searsburg
+    municipality: Searsburg
+    geographic_area: Searsburg town
+    population:
+      "2020": 125
+      "2021": 127
+      "2022": 126
+      "2023": 126
+      "2024": 125
+    land_sq_mi: 21.283657691186
+    water_sq_mi: 0.126
+  - entity: town/shaftsbury
+    municipality: Shaftsbury
+    geographic_area: Shaftsbury town
+    population:
+      "2020": 3595
+      "2021": 3617
+      "2022": 3610
+      "2023": 3611
+      "2024": 3593
+    land_sq_mi: 42.99056773071
+    water_sq_mi: 0.092
+  - entity: town/sharon
+    municipality: Sharon
+    geographic_area: Sharon town
+    population:
+      "2020": 1564
+      "2021": 1581
+      "2022": 1572
+      "2023": 1573
+      "2024": 1560
+    land_sq_mi: 39.808369487092
+    water_sq_mi: 0.501
+  - entity: town/sheffield
+    municipality: Sheffield
+    geographic_area: Sheffield town
+    population:
+      "2020": 680
+      "2021": 687
+      "2022": 688
+      "2023": 688
+      "2024": 684
+    land_sq_mi: 32.757177078868
+    water_sq_mi: 0.257
+  - entity: town/shelburne
+    municipality: Shelburne
+    geographic_area: Shelburne town
+    population:
+      "2020": 7802
+      "2021": 7921
+      "2022": 7990
+      "2023": 8037
+      "2024": 8126
+    land_sq_mi: 24.275940083044
+    water_sq_mi: 19.019
+  - entity: town/sheldon
+    municipality: Sheldon
+    geographic_area: Sheldon town
+    population:
+      "2020": 2144
+      "2021": 2151
+      "2022": 2163
+      "2023": 2166
+      "2024": 2184
+    land_sq_mi: 38.641376192092
+    water_sq_mi: 0.699
+  - entity: town/shoreham
+    municipality: Shoreham
+    geographic_area: Shoreham town
+    population:
+      "2020": 1249
+      "2021": 1253
+      "2022": 1264
+      "2023": 1276
+      "2024": 1287
+    land_sq_mi: 43.224123533224
+    water_sq_mi: 2.952
+  - entity: town/shrewsbury
+    municipality: Shrewsbury
+    geographic_area: Shrewsbury town
+    population:
+      "2020": 1095
+      "2021": 1102
+      "2022": 1096
+      "2023": 1100
+      "2024": 1099
+    land_sq_mi: 50.062259066318
+    water_sq_mi: 0.207
+  - entity: town/somerset
+    municipality: Somerset
+    geographic_area: Somerset town
+    population:
+      "2020": 4
+      "2021": 4
+      "2022": 4
+      "2023": 4
+      "2024": 4
+    land_sq_mi: 25.331272293542
+    water_sq_mi: 2.276
+  - entity: town/south-burlington
+    municipality: South Burlington
+    geographic_area: South Burlington city
+    population:
+      "2020": 20215
+      "2021": 20289
+      "2022": 20635
+      "2023": 21037
+      "2024": 21713
+    land_sq_mi: 16.43452622499
+    water_sq_mi: 14.403
+  - entity: town/south-hero
+    municipality: South Hero
+    geographic_area: South Hero town
+    population:
+      "2020": 1669
+      "2021": 1708
+      "2022": 1722
+      "2023": 1722
+      "2024": 1727
+    land_sq_mi: 14.915309836082
+    water_sq_mi: 31.534
+  - entity: town/springfield
+    municipality: Springfield
+    geographic_area: Springfield town
+    population:
+      "2020": 9066
+      "2021": 9150
+      "2022": 9094
+      "2023": 9060
+      "2024": 9028
+    land_sq_mi: 49.212085242336
+    water_sq_mi: 0.424
+  - entity: town/st-albans-city
+    municipality: Saint Albans City
+    geographic_area: St. Albans city
+    population:
+      "2020": 6869
+      "2021": 6956
+      "2022": 6946
+      "2023": 6926
+      "2024": 7031
+    land_sq_mi: 1.955391957288
+    water_sq_mi: 0.002
+  - entity: town/st-albans-town
+    municipality: Saint Albans Town
+    geographic_area: St. Albans town
+    population:
+      "2020": 7012
+      "2021": 7044
+      "2022": 7092
+      "2023": 7102
+      "2024": 7109
+    land_sq_mi: 37.133202706486
+    water_sq_mi: 23.698
+  - entity: town/st-george
+    municipality: Saint George
+    geographic_area: St. George town
+    population:
+      "2020": 791
+      "2021": 797
+      "2022": 806
+      "2023": 814
+      "2024": 832
+    land_sq_mi: 3.670258198758
+    water_sq_mi: 0.003
+  - entity: town/st-johnsbury
+    municipality: Saint Johnsbury
+    geographic_area: St. Johnsbury town
+    population:
+      "2020": 7335
+      "2021": 7373
+      "2022": 7385
+      "2023": 7399
+      "2024": 7385
+    land_sq_mi: 36.449984792732
+    water_sq_mi: 0.353
+  - entity: town/stamford
+    municipality: Stamford
+    geographic_area: Stamford town
+    population:
+      "2020": 862
+      "2021": 868
+      "2022": 867
+      "2023": 863
+      "2024": 859
+    land_sq_mi: 39.481012134188
+    water_sq_mi: 0.116
+  - entity: town/stannard
+    municipality: Stannard
+    geographic_area: Stannard town
+    population:
+      "2020": 207
+      "2021": 212
+      "2022": 215
+      "2023": 214
+      "2024": 215
+    land_sq_mi: 12.642049368642
+    water_sq_mi: 0.087
+  - entity: town/starksboro
+    municipality: Starksboro
+    geographic_area: Starksboro town
+    population:
+      "2020": 1757
+      "2021": 1766
+      "2022": 1789
+      "2023": 1801
+      "2024": 1812
+    land_sq_mi: 45.361445208504
+    water_sq_mi: 0.191
+  - entity: town/stockbridge
+    municipality: Stockbridge
+    geographic_area: Stockbridge town
+    population:
+      "2020": 715
+      "2021": 727
+      "2022": 729
+      "2023": 731
+      "2024": 728
+    land_sq_mi: 45.784678251742
+    water_sq_mi: 0.273
+  - entity: town/stowe
+    municipality: Stowe
+    geographic_area: Stowe town
+    population:
+      "2020": 5228
+      "2021": 5299
+      "2022": 5304
+      "2023": 5292
+      "2024": 5292
+    land_sq_mi: 72.456160394442
+    water_sq_mi: 0.167
+  - entity: town/strafford
+    municipality: Strafford
+    geographic_area: Strafford town
+    population:
+      "2020": 1094
+      "2021": 1104
+      "2022": 1108
+      "2023": 1104
+      "2024": 1103
+    land_sq_mi: 44.085019023644
+    water_sq_mi: 0.182
+  - entity: town/stratton
+    municipality: Stratton
+    geographic_area: Stratton town
+    population:
+      "2020": 443
+      "2021": 447
+      "2022": 445
+      "2023": 446
+      "2024": 444
+    land_sq_mi: 46.02728312683
+    water_sq_mi: 0.736
+  - entity: town/sudbury
+    municipality: Sudbury
+    geographic_area: Sudbury town
+    population:
+      "2020": 542
+      "2021": 546
+      "2022": 545
+      "2023": 547
+      "2024": 546
+    land_sq_mi: 21.393610274338
+    water_sq_mi: 0.75
+  - entity: town/sunderland
+    municipality: Sunderland
+    geographic_area: Sunderland town
+    population:
+      "2020": 1055
+      "2021": 1061
+      "2022": 1059
+      "2023": 1053
+      "2024": 1060
+    land_sq_mi: 45.235192171116
+    water_sq_mi: 0.317
+  - entity: town/sutton
+    municipality: Sutton
+    geographic_area: Sutton town
+    population:
+      "2020": 917
+      "2021": 927
+      "2022": 926
+      "2023": 935
+      "2024": 934
+    land_sq_mi: 38.298369739026
+    water_sq_mi: 0.195
+  - entity: town/swanton
+    municipality: Swanton
+    geographic_area: Swanton town
+    population:
+      "2020": 6760
+      "2021": 6791
+      "2022": 6840
+      "2023": 6846
+      "2024": 6854
+    land_sq_mi: 48.22399115073
+    water_sq_mi: 13.471
+  - entity: town/thetford
+    municipality: Thetford
+    geographic_area: Thetford town
+    population:
+      "2020": 2773
+      "2021": 2804
+      "2022": 2832
+      "2023": 2835
+      "2024": 2848
+    land_sq_mi: 43.552395175664
+    water_sq_mi: 0.804
+  - entity: town/tinmouth
+    municipality: Tinmouth
+    geographic_area: Tinmouth town
+    population:
+      "2020": 550
+      "2021": 555
+      "2022": 554
+      "2023": 554
+      "2024": 554
+    land_sq_mi: 28.591004065882
+    water_sq_mi: 0.166
+  - entity: town/topsham
+    municipality: Topsham
+    geographic_area: Topsham town
+    population:
+      "2020": 1200
+      "2021": 1212
+      "2022": 1223
+      "2023": 1226
+      "2024": 1225
+    land_sq_mi: 48.921678623036
+    water_sq_mi: 0.093
+  - entity: town/townshend
+    municipality: Townshend
+    geographic_area: Townshend town
+    population:
+      "2020": 1288
+      "2021": 1297
+      "2022": 1291
+      "2023": 1295
+      "2024": 1282
+    land_sq_mi: 42.282653960832
+    water_sq_mi: 0.449
+  - entity: town/troy
+    municipality: Troy
+    geographic_area: Troy town
+    population:
+      "2020": 1724
+      "2021": 1727
+      "2022": 1719
+      "2023": 1717
+      "2024": 1718
+    land_sq_mi: 36.12772823335
+    water_sq_mi: 0.318
+  - entity: town/tunbridge
+    municipality: Tunbridge
+    geographic_area: Tunbridge town
+    population:
+      "2020": 1343
+      "2021": 1359
+      "2022": 1370
+      "2023": 1373
+      "2024": 1374
+    land_sq_mi: 44.636870365122
+    water_sq_mi: 0.152
+  - entity: town/underhill-town
+    municipality: Underhill
+    geographic_area: Underhill town
+    population:
+      "2020": 3147
+      "2021": 3150
+      "2022": 3153
+      "2023": 3125
+      "2024": 3123
+    land_sq_mi: 51.215210603782
+    water_sq_mi: 0.073
+  - entity: town/vergennes
+    municipality: Vergennes
+    geographic_area: Vergennes city
+    population:
+      "2020": 2554
+      "2021": 2566
+      "2022": 2570
+      "2023": 2577
+      "2024": 2582
+    land_sq_mi: 2.455585167778
+    water_sq_mi: 0.077
+  - entity: town/vernon
+    municipality: Vernon
+    geographic_area: Vernon town
+    population:
+      "2020": 2181
+      "2021": 2199
+      "2022": 2188
+      "2023": 2196
+      "2024": 2173
+    land_sq_mi: 19.44830716231
+    water_sq_mi: 0.572
+  - entity: town/vershire
+    municipality: Vershire
+    geographic_area: Vershire town
+    population:
+      "2020": 673
+      "2021": 681
+      "2022": 687
+      "2023": 688
+      "2024": 689
+    land_sq_mi: 36.100547424754
+    water_sq_mi: 0.051
+  - entity: town/victory
+    municipality: Victory
+    geographic_area: Victory town
+    population:
+      "2020": 70
+      "2021": 70
+      "2022": 69
+      "2023": 70
+      "2024": 71
+    land_sq_mi: 42.953968349926
+    water_sq_mi: 0.127
+  - entity: town/waitsfield
+    municipality: Waitsfield
+    geographic_area: Waitsfield town
+    population:
+      "2020": 1838
+      "2021": 1851
+      "2022": 1860
+      "2023": 1881
+      "2024": 1880
+    land_sq_mi: 25.748416122138
+    water_sq_mi: 0.178
+  - entity: town/walden
+    municipality: Walden
+    geographic_area: Walden town
+    population:
+      "2020": 955
+      "2021": 963
+      "2022": 964
+      "2023": 965
+      "2024": 959
+    land_sq_mi: 38.621184988002
+    water_sq_mi: 0.355
+  - entity: town/wallingford
+    municipality: Wallingford
+    geographic_area: Wallingford town
+    population:
+      "2020": 2129
+      "2021": 2135
+      "2022": 2121
+      "2023": 2116
+      "2024": 2105
+    land_sq_mi: 42.5071081809
+    water_sq_mi: 0.448
+  - entity: town/waltham
+    municipality: Waltham
+    geographic_area: Waltham town
+    population:
+      "2020": 446
+      "2021": 444
+      "2022": 450
+      "2023": 449
+      "2024": 451
+    land_sq_mi: 9.116054707266
+    water_sq_mi: 0.118
+  - entity: town/wardsboro
+    municipality: Wardsboro
+    geographic_area: Wardsboro town
+    population:
+      "2020": 868
+      "2021": 875
+      "2022": 868
+      "2023": 869
+      "2024": 861
+    land_sq_mi: 29.222133344918
+    water_sq_mi: 0.033
+  - entity: town/warners-grant
+    municipality: Warner's grant
+    geographic_area: Warner's grant
+    population:
+      "2020": 1
+      "2021": 1
+      "2022": 1
+      "2023": 1
+      "2024": 1
+    land_sq_mi: 3.199303334422
+    water_sq_mi: 0
+  - entity: town/warren
+    municipality: Warren
+    geographic_area: Warren town
+    population:
+      "2020": 1975
+      "2021": 1986
+      "2022": 1990
+      "2023": 1989
+      "2024": 1974
+    land_sq_mi: 40.083537818758
+    water_sq_mi: 0.05
+  - entity: town/washington
+    municipality: Washington
+    geographic_area: Washington town
+    population:
+      "2020": 1030
+      "2021": 1048
+      "2022": 1059
+      "2023": 1058
+      "2024": 1059
+    land_sq_mi: 38.981264871508
+    water_sq_mi: 0.056
+  - entity: town/waterbury
+    municipality: Waterbury
+    geographic_area: Waterbury town
+    population:
+      "2020": 5328
+      "2021": 5376
+      "2022": 5435
+      "2023": 5470
+      "2024": 5434
+    land_sq_mi: 48.15320900158
+    water_sq_mi: 1.549
+  - entity: town/waterford
+    municipality: Waterford
+    geographic_area: Waterford town
+    population:
+      "2020": 1282
+      "2021": 1291
+      "2022": 1294
+      "2023": 1295
+      "2024": 1305
+    land_sq_mi: 38.28420828987
+    water_sq_mi: 1.405
+  - entity: town/waterville
+    municipality: Waterville
+    geographic_area: Waterville town
+    population:
+      "2020": 692
+      "2021": 694
+      "2022": 685
+      "2023": 676
+      "2024": 667
+    land_sq_mi: 15.684534286948
+    water_sq_mi: 0.046
+  - entity: town/weathersfield
+    municipality: Weathersfield
+    geographic_area: Weathersfield town
+    population:
+      "2020": 2838
+      "2021": 2870
+      "2022": 2861
+      "2023": 2855
+      "2024": 2834
+    land_sq_mi: 43.508734761504
+    water_sq_mi: 0.561
+  - entity: town/wells
+    municipality: Wells
+    geographic_area: Wells town
+    population:
+      "2020": 1209
+      "2021": 1216
+      "2022": 1211
+      "2023": 1214
+      "2024": 1208
+    land_sq_mi: 22.342790689772
+    water_sq_mi: 0.874
+  - entity: town/wells-river
+    municipality: Newbury
+    geographic_area: Newbury town
+    population:
+      "2020": 2292
+      "2021": 2335
+      "2022": 2368
+      "2023": 2369
+      "2024": 2379
+    land_sq_mi: 64.048237604684
+    water_sq_mi: 0.522
+    part_of: Newbury
+  - entity: town/west-fairlee
+    municipality: West Fairlee
+    geographic_area: West Fairlee town
+    population:
+      "2020": 616
+      "2021": 623
+      "2022": 628
+      "2023": 628
+      "2024": 628
+    land_sq_mi: 22.621232780296
+    water_sq_mi: 0.217
+  - entity: town/west-haven
+    municipality: West Haven
+    geographic_area: West Haven town
+    population:
+      "2020": 240
+      "2021": 242
+      "2022": 242
+      "2023": 242
+      "2024": 244
+    land_sq_mi: 28.123219098966
+    water_sq_mi: 0.647
+  - entity: town/west-rutland
+    municipality: West Rutland
+    geographic_area: West Rutland town
+    population:
+      "2020": 2210
+      "2021": 2221
+      "2022": 2206
+      "2023": 2198
+      "2024": 2232
+    land_sq_mi: 18.028043310574
+    water_sq_mi: 0.054
+  - entity: town/west-windsor
+    municipality: West Windsor
+    geographic_area: West Windsor town
+    population:
+      "2020": 1348
+      "2021": 1363
+      "2022": 1366
+      "2023": 1370
+      "2024": 1363
+    land_sq_mi: 24.720339624024
+    water_sq_mi: 0.091
+  - entity: town/westfield
+    municipality: Westfield
+    geographic_area: Westfield town
+    population:
+      "2020": 528
+      "2021": 527
+      "2022": 523
+      "2023": 520
+      "2024": 520
+    land_sq_mi: 39.910973390878
+    water_sq_mi: 0.106
+  - entity: town/westford
+    municipality: Westford
+    geographic_area: Westford town
+    population:
+      "2020": 2070
+      "2021": 2071
+      "2022": 2079
+      "2023": 2095
+      "2024": 2109
+    land_sq_mi: 38.921465007646
+    water_sq_mi: 0.209
+  - entity: town/westminster
+    municipality: Westminster
+    geographic_area: Westminster town
+    population:
+      "2020": 3003
+      "2021": 3025
+      "2022": 3009
+      "2023": 3008
+      "2024": 2980
+    land_sq_mi: 45.024866195432
+    water_sq_mi: 0.259
+  - entity: town/westmore
+    municipality: Westmore
+    geographic_area: Westmore town
+    population:
+      "2020": 353
+      "2021": 352
+      "2022": 348
+      "2023": 344
+      "2024": 342
+    land_sq_mi: 34.447296884852
+    water_sq_mi: 3.129
+  - entity: town/weston
+    municipality: Weston
+    geographic_area: Weston town
+    population:
+      "2020": 628
+      "2021": 635
+      "2022": 632
+      "2023": 630
+      "2024": 628
+    land_sq_mi: 35.371343604494
+    water_sq_mi: 0.197
+  - entity: town/weybridge
+    municipality: Weybridge
+    geographic_area: Weybridge town
+    population:
+      "2020": 812
+      "2021": 812
+      "2022": 821
+      "2023": 829
+      "2024": 837
+    land_sq_mi: 17.097376872142
+    water_sq_mi: 0.47
+  - entity: town/wheelock
+    municipality: Wheelock
+    geographic_area: Wheelock town
+    population:
+      "2020": 756
+      "2021": 764
+      "2022": 767
+      "2023": 768
+      "2024": 763
+    land_sq_mi: 39.503724198236
+    water_sq_mi: 0.321
+  - entity: town/whiting
+    municipality: Whiting
+    geographic_area: Whiting town
+    population:
+      "2020": 403
+      "2021": 404
+      "2022": 406
+      "2023": 409
+      "2024": 408
+    land_sq_mi: 13.601450290118
+    water_sq_mi: 0.105
+  - entity: town/whitingham
+    municipality: Whitingham
+    geographic_area: Whitingham town
+    population:
+      "2020": 1339
+      "2021": 1349
+      "2022": 1352
+      "2023": 1355
+      "2024": 1351
+    land_sq_mi: 36.758706160402
+    water_sq_mi: 2.333
+  - entity: town/williamstown
+    municipality: Williamstown
+    geographic_area: Williamstown town
+    population:
+      "2020": 3523
+      "2021": 3564
+      "2022": 3593
+      "2023": 3601
+      "2024": 3604
+    land_sq_mi: 40.160206865102
+    water_sq_mi: 0.2
+  - entity: town/williston
+    municipality: Williston
+    geographic_area: Williston town
+    population:
+      "2020": 10156
+      "2021": 10156
+      "2022": 10161
+      "2023": 10134
+      "2024": 10091
+    land_sq_mi: 30.479977212722
+    water_sq_mi: 0.537
+  - entity: town/wilmington
+    municipality: Wilmington
+    geographic_area: Wilmington town
+    population:
+      "2020": 2250
+      "2021": 2272
+      "2022": 2266
+      "2023": 2273
+      "2024": 2292
+    land_sq_mi: 40.45036599302
+    water_sq_mi: 2.01
+  - entity: town/windham
+    municipality: Windham
+    geographic_area: Windham town
+    population:
+      "2020": 452
+      "2021": 456
+      "2022": 455
+      "2023": 454
+      "2024": 457
+    land_sq_mi: 26.093342274348
+    water_sq_mi: 0.082
+  - entity: town/windsor
+    municipality: Windsor
+    geographic_area: Windsor town
+    population:
+      "2020": 3548
+      "2021": 3579
+      "2022": 3560
+      "2023": 3548
+      "2024": 3522
+    land_sq_mi: 19.40833209174
+    water_sq_mi: 0.278
+  - entity: town/winhall
+    municipality: Winhall
+    geographic_area: Winhall town
+    population:
+      "2020": 1184
+      "2021": 1187
+      "2022": 1181
+      "2023": 1172
+      "2024": 1164
+    land_sq_mi: 44.051658652538
+    water_sq_mi: 0.475
+  - entity: town/winooski
+    municipality: Winooski
+    geographic_area: Winooski city
+    population:
+      "2020": 8048
+      "2021": 8370
+      "2022": 8368
+      "2023": 8285
+      "2024": 8370
+    land_sq_mi: 1.380887625368
+    water_sq_mi: 0.091
+  - entity: town/wolcott
+    municipality: Wolcott
+    geographic_area: Wolcott town
+    population:
+      "2020": 1671
+      "2021": 1684
+      "2022": 1680
+      "2023": 1683
+      "2024": 1668
+    land_sq_mi: 38.947502954322
+    water_sq_mi: 0.357
+  - entity: town/woodbury
+    municipality: Woodbury
+    geographic_area: Woodbury town
+    population:
+      "2020": 924
+      "2021": 928
+      "2022": 930
+      "2023": 937
+      "2024": 929
+    land_sq_mi: 37.722561540652
+    water_sq_mi: 1.582
+  - entity: town/woodford
+    municipality: Woodford
+    geographic_area: Woodford town
+    population:
+      "2020": 355
+      "2021": 356
+      "2022": 354
+      "2023": 351
+      "2024": 349
+    land_sq_mi: 47.356598721956
+    water_sq_mi: 0.169
+  - entity: town/woodstock
+    municipality: Woodstock
+    geographic_area: Woodstock town
+    population:
+      "2020": 3005
+      "2021": 3042
+      "2022": 3034
+      "2023": 3028
+      "2024": 3008
+    land_sq_mi: 44.05237525785
+    water_sq_mi: 0.284
+  - entity: town/worcester
+    municipality: Worcester
+    geographic_area: Worcester town
+    population:
+      "2020": 966
+      "2021": 968
+      "2022": 967
+      "2023": 969
+      "2024": 960
+    land_sq_mi: 38.556181627486
+    water_sq_mi: 0.172
+not_matched:
+  - municipality: Warren's gore
+    geographic_area: Warren's gore
+    population:
+      "2020": 2
+      "2021": 2
+      "2022": 2
+      "2023": 2
+      "2024": 2
+    land_sq_mi: 9.471926078972
+    water_sq_mi: 0.834
+    reason: "No registry town is named Warren's Gore. The registry's WARRENS GRANT is not
+      matched to it by guess: Vermont also has a Warner's Grant
+      (tools/src/census/gazetteer.ts keeps the same pair apart)."

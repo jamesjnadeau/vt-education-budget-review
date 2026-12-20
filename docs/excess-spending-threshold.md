@@ -87,10 +87,9 @@ two optional per-district inputs on the modeling tool that default to "none":
 - **District per pupil spending**, the figure compared to the threshold, is current-year
   per pupil spending **plus 150% of capital reserve funds more than 5 years old** that were
   previously excluded (24 V.S.A. § 2804(b)). The 150% is the parameter
-  `tax.excess_spending_capital_reserve_multiplier`. It is `verified: false` until read
-  against the operative statute, so entering a capital-reserve figure currently *blocks*
-  the excess step with "parameter unverified" rather than computing on an unchecked number —
-  the honest interim state. Verifying that parameter unblocks it.
+  `tax.excess_spending_capital_reserve_multiplier`. It is verified (FY2027 and FY2028 both
+  cite 24 V.S.A. § 2804(b) directly, signed 2026-12-19), so a capital-reserve figure
+  computes through the excess step.
 - All prior statutory exemptions were repealed (16 V.S.A. § 4001(6)(B)) and replaced by a
   single exclusion: **principal and interest on voter-approved bonds approved before
   July 1, 2024** are not counted in education spending for the excess spending calculation.
@@ -180,9 +179,9 @@ state average CLA) from the Department of Taxes, not a placeholder.
 - **Statewide Adjustment**: give FY2026+ a real `tax.statewide_adjustment` from the Tax
   Department's annual rate letter.
 - **Bond exclusion and 150% capital-reserve add-on**: now modeled as two optional inputs
-  on the tool. The bond exclusion computes; the capital-reserve add-on blocks on the
-  unverified `tax.excess_spending_capital_reserve_multiplier` (1.5) until it is checked
-  against the operative statute per `docs/parameter-verification.md`.
+  on the tool. Both compute; the capital-reserve add-on uses
+  `tax.excess_spending_capital_reserve_multiplier` (1.5), cited to 24 V.S.A. § 2804(b)
+  and signed.
 
 ## FY2028 and later: Act 169 of 2026 changes the rule again
 

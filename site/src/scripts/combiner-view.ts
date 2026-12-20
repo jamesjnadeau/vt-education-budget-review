@@ -16,6 +16,7 @@
 
 import {
   formatValue,
+  sparsityArea,
   type AdmYear,
   type CombinerMember,
   type CombinerOptions,
@@ -68,7 +69,31 @@ export interface CombinerDistrict {
   schools?: CombinerSchool[];
   /** Why this district cannot be combined yet. Empty when it can. */
   blockers: string[];
+  /** True when every hidden count in the window has a limit above 0, so the district can run on lower limits. Absent in older builds. */
+  lower_limit_ok?: boolean;
+  /**
+   * AOE's FY2026 long-term counts by band (the weighting file), with State-placed students already
+   * in them. When set, the page pools on these, not on `adm_years`. Absent in older builds.
+   */
+  adm_long_term?: CombinerLongTermCounts | null;
 }
+
+/** Mirrors `LongTermCounts` in tools/src/combiner-long-term.ts. */
+export interface CombinerLongTermCounts {
+  bands: {
+    prekindergarten: number;
+    kindergarten_through_5: number;
+    grades_6_through_8: number;
+    grades_9_through_12: number;
+  };
+  total: number;
+  fiscal_year: number;
+  source: string;
+  includes_state_placed: boolean;
+}
+
+/** The name the page gives AOE's weighting file wherever it says where counts come from. */
+export const AOE_COUNT_SOURCE = 'AOE FY2026 weighting file';
 
 /** An AOE cell as published: a number, a bounded withheld cell, or a withheld cell with no bounds. */
 export type TownCount =
@@ -89,8 +114,27 @@ export interface CombinerTown {
   /** AOE SY25 counts of students living in the town; null when the town has no record. Absent in older builds. */
   ell_sy25?: TownCount | null;
   frl_sy25?: TownCount | null;
+  /**
+   * From AOE's sparsity file at the July 1 estimate `CombinerData.state_density` names: the
+   * population, Census land and water area, and the municipality whose figures these are. A
+   * village carries its whole town's figures and names it in `state_part_of`. Absent in older builds.
+   */
+  state_population?: number | null;
+  state_land_sq_mi?: number | null;
+  state_water_sq_mi?: number | null;
+  state_municipality?: string | null;
+  state_part_of?: string | null;
   /** Every district that taxes this town. */
   districts: string[];
+}
+
+/** Mirrors `CombinerStateDensity` in tools/src/combiner-data.ts. */
+export interface CombinerStateDensity {
+  population_year: number;
+  census_vintage: number;
+  source: string;
+  area: 'land_plus_water';
+  water_source: string;
 }
 
 export interface CombinerData {
@@ -99,6 +143,29 @@ export interface CombinerData {
   towns: Record<string, CombinerTown>;
   sus: Record<string, { label: string; districts: string[] }>;
   groupings: { number: number; name: string; members: string[] }[];
+  /**
+   * Places the combiner does not list (Q28, Q32): no school district budget of their own. Their
+   * records stay in `districts` and `towns` for /model/, /su/ and /my/; every combiner list skips
+   * them. Absent in older builds, which list every district.
+   */
+  not_listed?: { entity: string; why: string; part_of?: string }[];
+  /** Where the towns' `state_*` figures come from (AOE's sparsity file). Absent in older builds. */
+  state_density?: CombinerStateDensity;
+}
+
+/** The left-out reason for a not-listed pick, from a group or an old link. */
+export const NOT_LISTED_REASON = 'It is not listed: it has no school district budget of its own.';
+
+const notListedSets = new WeakMap<CombinerData, Set<string>>();
+
+/** True unless the build marks the slug not listed. */
+export function isListed(slug: string, data: CombinerData): boolean {
+  let set = notListedSets.get(data);
+  if (set === undefined) {
+    set = new Set((data.not_listed ?? []).map((n) => n.entity));
+    notListedSets.set(data, set);
+  }
+  return !set.has(slug);
 }
 
 export const MIN_DISTRICTS_MESSAGE = 'Pick at least two districts that can be combined.';
@@ -119,38 +186,114 @@ export interface LeftOutDistrict {
 export type CombinerPlan =
   | { kind: 'too_few'; message: string; leftOut: ReadonlyArray<LeftOutDistrict> }
   | { kind: 'input'; message: string; items: ReadonlyArray<CombinerInputProblem> }
-  | { kind: 'ready'; members: CombinerMember[]; options: CombinerOptions; leftOut: ReadonlyArray<LeftOutDistrict> };
+  | {
+      kind: 'ready';
+      members: CombinerMember[];
+      options: CombinerOptions;
+      leftOut: ReadonlyArray<LeftOutDistrict>;
+      /** Ready picks that run only because the switch is on (empty in the published mode). */
+      lowerLimitPicks: string[];
+    };
 
 const BAND_KEYS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
-const ADM_SOURCE = 'Agency of Education average daily membership, as resolved in this build';
-const SPENDING_SOURCE = 'Agency of Education EdSpend education spending';
+export const ADM_SOURCE = 'Agency of Education average daily membership, as resolved in this build';
+export const SPENDING_SOURCE = 'Agency of Education EdSpend education spending';
+
+/**
+ * How the page counts a grade band the State hides. 'published' (the default)
+ * leaves it blank. 'lower_limits' fills it with the lowest the State says it
+ * can be (the total of the towns whose counts it published), labelled as such.
+ */
+export type CountMode = 'published' | 'lower_limits';
+
+/** The mode a page state asks for: lower limits only when the switch is on. */
+export function modeOf(state: { lowerLimits?: boolean }): CountMode {
+  return state.lowerLimits === true ? 'lower_limits' : 'published';
+}
+
+/**
+ * True when the lowest-counts switch has any use: some district is blocked and could run on its
+ * lowest counts. With AOE's long-term counts (FY2026) no district is, so the page hides the switch;
+ * it comes back by itself for a year without them (Q34). Re-exported from combiner-lower-limit.ts.
+ */
+export function lowerLimitAvailable(data: CombinerData): boolean {
+  return Object.values(data.districts).some((d) => d.blockers.length > 0 && d.lower_limit_ok === true && isListed(d.entity, data));
+}
+
+/** The mode the page runs in: `modeOf`, but always 'published' while the switch is unavailable (a link's `lowerLimits` is then ignored). */
+export function effectiveMode(state: { lowerLimits?: boolean }, data: CombinerData): CountMode {
+  return lowerLimitAvailable(data) ? modeOf(state) : 'published';
+}
+
+/** The label a lower-limit count carries into the engine (a clause, after "because"). */
+export const LOWER_LIMIT_HOW = 'the State hid some towns’ counts, so this is the total of the towns whose counts it published';
+
+/**
+ * True when the district can run in this mode: nothing blocks it, or the switch is on and every
+ * hidden count has a limit above 0. With `data`, a district it marks not listed never runs.
+ */
+export function isUsable(d: CombinerDistrict | undefined, mode: CountMode = 'published', data?: CombinerData): boolean {
+  if (d === undefined) return false;
+  if (data !== undefined && !isListed(d.entity, data)) return false;
+  if (d.blockers.length === 0) return true;
+  return mode === 'lower_limits' && d.lower_limit_ok === true;
+}
 
 /**
  * A district's membership years for one fiscal year: that year and earlier only,
  * so a later preliminary year never slides into the average. A band the State
- * withheld is null; its range is never used as a value.
+ * withheld is null; its range is never used as a value. In the 'lower_limits'
+ * mode a withheld band whose range has a lower limit above 0 takes that limit
+ * and is labelled; a limit of 0 (or no range) is not a limit, so the band stays
+ * null. The limit is a bound, never a centre.
  */
-export function admYearsFor(d: CombinerDistrict, fiscalYear: number): AdmYear[] {
+export function admYearsFor(d: CombinerDistrict, fiscalYear: number, mode: CountMode = 'published'): AdmYear[] {
   return (d.adm_years ?? [])
     .filter((y) => y.year <= fiscalYear)
     .sort((a, b) => a.year - b.year)
-    .map((y) => ({
-      fiscal_year: y.year,
-      prekindergarten: y.bands[BAND_KEYS[0]]?.value ?? null,
-      kindergarten_through_5: y.bands[BAND_KEYS[1]]?.value ?? null,
-      grades_6_through_8: y.bands[BAND_KEYS[2]]?.value ?? null,
-      grades_9_through_12: y.bands[BAND_KEYS[3]]?.value ?? null,
-    }));
+    .map((y) => {
+      const values: Record<(typeof BAND_KEYS)[number], number | null> = {
+        prekindergarten: null,
+        kindergarten_through_5: null,
+        grades_6_through_8: null,
+        grades_9_through_12: null,
+      };
+      const estimates: Partial<Record<(typeof BAND_KEYS)[number], { how: string; lowerLimit: true }>> = {};
+      for (const key of BAND_KEYS) {
+        const band = y.bands[key];
+        values[key] = band?.value ?? null;
+        const low = band?.range?.low;
+        if (mode === 'lower_limits' && band?.source === 'withheld' && typeof low === 'number' && low > 0) {
+          values[key] = low;
+          estimates[key] = { how: LOWER_LIMIT_HOW, lowerLimit: true };
+        }
+      }
+      return {
+        fiscal_year: y.year,
+        ...values,
+        ...(Object.keys(estimates).length > 0 ? { estimates } : {}),
+      };
+    });
 }
 
 /** One engine member from the data. Its own density is never published, so it is blank. */
-export function toMember(d: CombinerDistrict, data: CombinerData, school: SmallSchool | null): CombinerMember {
+export function toMember(
+  d: CombinerDistrict,
+  data: CombinerData,
+  school: SmallSchool | null,
+  mode: CountMode = 'published',
+): CombinerMember {
+  const longTerm = d.adm_long_term ?? null;
   return {
     entity: d.entity,
     membership: {
       entity: d.entity,
-      adm_years: admYearsFor(d, data.fiscal_year),
+      // AOE's long-term counts are used as published, in every mode; the yearly counts are then not read.
+      adm_years: longTerm ? [] : admYearsFor(d, data.fiscal_year, mode),
+      ...(longTerm
+        ? { long_term: { bands: longTerm.bands, source: AOE_COUNT_SOURCE, includes_state_placed: longTerm.includes_state_placed } }
+        : {}),
       state_placed_fte: d.state_placed_fte,
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
@@ -169,9 +312,14 @@ export function toMember(d: CombinerDistrict, data: CombinerData, school: SmallS
   };
 }
 
-/** Every district that taxes each town, as the engine wants it. */
+/**
+ * Every listed district that taxes each town, as the engine wants it. A not-listed district is left
+ * out, so Fairfield (with Maple Run) and Norwich (with Dresden) are one-district towns.
+ */
 export function townDistricts(data: CombinerData): Record<string, readonly string[]> {
-  return Object.fromEntries(Object.entries(data.towns).map(([slug, t]) => [slug, t.districts]));
+  return Object.fromEntries(
+    Object.entries(data.towns).map(([slug, t]) => [slug, t.districts.filter((d) => isListed(d, data))]),
+  );
 }
 
 type Parsed = { value: number | null; bad: boolean };
@@ -202,11 +350,22 @@ const COUNT_FIELDS: ReadonlyArray<{
  * membership (students counted) is available." when there is no count at all,
  * and "No published education spending." for spending.
  */
-export function blockedReason(d: CombinerDistrict): string {
+export function blockedReason(d: CombinerDistrict, mode: CountMode = 'published', data?: CombinerData): string {
+  if (data !== undefined && !isListed(d.entity, data)) return NOT_LISTED_REASON;
   if (d.blockers.some((b) => b.startsWith('No average daily membership'))) {
     return 'The State has no student count for it.';
   }
   const withheld = d.blockers.filter((b) => b.endsWith('is withheld by the state.')).length;
+  // With the switch on, a district still left out because every blocker is a hidden count has a
+  // grade group no town published a count for. Any other mix keeps today's sentence.
+  if (
+    mode === 'lower_limits' &&
+    d.lower_limit_ok !== true &&
+    d.blockers.length > 0 &&
+    d.blockers.every((b) => b.endsWith('is withheld by the state.'))
+  ) {
+    return 'The State hides every town’s count for one of its grade groups, so there is no lowest student count to use.';
+  }
   if (withheld > 0) return `The State hides ${withheld} of its student counts.`;
   return 'The State has no education spending figure for it.';
 }
@@ -218,18 +377,18 @@ const NOT_IN_DATA = 'This district is not in the data this page was built with.'
  * Every box the page fills from the picks (density, estimates, the small-school
  * choices, the student-count scale) reads this list, never the raw picks.
  */
-export function readyPicks(slugs: readonly string[], data: CombinerData): string[] {
-  return slugs.filter((slug) => data.districts[slug]?.blockers.length === 0);
+export function readyPicks(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): string[] {
+  return slugs.filter((slug) => isUsable(data.districts[slug], mode, data));
 }
 
 /** The picks the result runs without, each with its reason, in pick order. */
-export function leftOutOf(slugs: readonly string[], data: CombinerData): LeftOutDistrict[] {
-  const ready = new Set(readyPicks(slugs, data));
+export function leftOutOf(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): LeftOutDistrict[] {
+  const ready = new Set(readyPicks(slugs, data, mode));
   return slugs
     .filter((slug) => !ready.has(slug))
     .map((slug) => {
       const d = data.districts[slug];
-      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d) : NOT_IN_DATA };
+      return { slug, name: nameOf(slug, data), reason: d ? blockedReason(d, mode, data) : NOT_IN_DATA };
     });
 }
 
@@ -241,8 +400,9 @@ export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
 
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
-  const ready = readyPicks(state.districts, data);
-  const leftOut = leftOutOf(state.districts, data);
+  const mode = effectiveMode(state, data);
+  const ready = readyPicks(state.districts, data, mode);
+  const leftOut = leftOutOf(state.districts, data, mode);
   if (ready.length < 2) return { kind: 'too_few', message: MIN_DISTRICTS_MESSAGE, leftOut };
 
   const problems: CombinerInputProblem[] = [];
@@ -309,12 +469,15 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
   if (problems.length > 0) return { kind: 'input', message: 'Fix these boxes first:', items: problems };
 
   const members = ready.map((slug) =>
-    toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null),
+    toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null, mode),
   );
+  // The ready picks that need the switch: not ready in the published mode.
+  const lowerLimitPicks = ready.filter((slug) => !isUsable(data.districts[slug], 'published', data));
   return {
     kind: 'ready',
     members,
     leftOut,
+    lowerLimitPicks,
     options: {
       consolidation_factor: factor.value as number,
       pooled_act84_decrease: act84.value as number,
@@ -367,27 +530,52 @@ export interface AdmScale {
   year: number;
   /** False when some counts were withheld or missing, so the sum is a floor. */
   complete: boolean;
+  /** Set only when AOE's long-term counts were used: for every pick counted ('all'), or for some ('some'). */
+  longTerm?: 'all' | 'some';
 }
 
 /**
  * The picked districts' published average daily membership for the page's
  * year, summed across all grade bands. It is the plain count, not the
  * two-year average the rate uses, and it adds no state-placed students. A band
- * the State withheld is left out and marks the sum incomplete. Null when no
+ * the State withheld is left out and marks the sum incomplete (in the
+ * 'lower_limits' mode it adds the band's limit, if above 0, and still marks the
+ * sum incomplete, so it stays a floor). Null when no
  * picked district has a published count for the year.
  */
-export function admScale(slugs: readonly string[], data: CombinerData): AdmScale | null {
+export function admScale(slugs: readonly string[], data: CombinerData, mode: CountMode = 'published'): AdmScale | null {
   let students = 0;
   let complete = true;
   let any = false;
+  let longTerm = 0;
+  let counted = 0;
   for (const slug of slugs) {
+    // AOE's long-term count is whole: it is added as it is, State-placed students included.
+    const aoe = data.districts[slug]?.adm_long_term;
+    if (aoe) {
+      students += aoe.total;
+      any = true;
+      longTerm += 1;
+      counted += 1;
+      continue;
+    }
     const year = data.districts[slug]?.adm_years?.find((y) => y.year === data.fiscal_year);
+    if (year) counted += 1;
     if (!year) {
       complete = false;
       continue;
     }
     for (const key of BAND_KEYS) {
-      const value = year.bands[key]?.value ?? null;
+      const band = year.bands[key];
+      const value = band?.value ?? null;
+      // In the lower mode a hidden count adds its limit (above 0); the sum stays a floor.
+      if (value === null && mode === 'lower_limits' && band?.source === 'withheld') {
+        const low = band.range?.low;
+        if (typeof low === 'number' && low > 0) {
+          students += low;
+          any = true;
+        }
+      }
       if (value === null) complete = false;
       else {
         students += value;
@@ -395,14 +583,28 @@ export function admScale(slugs: readonly string[], data: CombinerData): AdmScale
       }
     }
   }
-  return any ? { students, year: data.fiscal_year, complete } : null;
+  if (!any) return null;
+  if (longTerm === 0) return { students, year: data.fiscal_year, complete };
+  // Rounded to the cent: a sum of figures AOE printed to 2 places.
+  return { students: Math.round(students * 100) / 100, year: data.fiscal_year, complete, longTerm: longTerm === counted && complete ? 'all' : 'some' };
+}
+
+/** The Result fact's label for the student count; it drops “, as published” when the lowest counts make the total a floor. */
+export function studentsFactLabel(year: number, scale: AdmScale | null, mode: CountMode = 'published'): string {
+  const floor = mode === 'lower_limits' && scale !== null && !scale.complete;
+  return `Students, FY${year} (average daily membership${floor ? '' : ', as published'})`;
 }
 
 /** The scale line, in plain words: about how many students the picked districts have. */
-export function admScaleText(scale: AdmScale | null): string {
+export function admScaleText(scale: AdmScale | null, mode: CountMode = 'published'): string {
   if (scale === null) return 'Pick districts to see how many students they have, for scale.';
   const n = Math.round(scale.students).toLocaleString('en-US');
-  const what = `(average daily membership, FY${scale.year}, as published)`;
+  if (scale.longTerm === 'all') {
+    return `For scale: the districts you picked have about ${n} students in all (the State’s long-term count for FY${scale.year}, from the ${AOE_COUNT_SOURCE}).`;
+  }
+  // With the lowest counts on, an incomplete total includes a limit, so it is not “as published”.
+  const published = mode === 'lower_limits' && !scale.complete ? '' : ', as published';
+  const what = `(average daily membership, FY${scale.year}${published})`;
   return scale.complete
     ? `For scale: the districts you picked have about ${n} students in all ${what}.`
     : `For scale: the districts you picked have at least ${n} students in all ${what}. Some of their counts were not published, so the real number is higher.`;
@@ -539,6 +741,100 @@ export function combinedDensityText(d: CombinedDensity | null): string {
   }
   const later = d.density2025 === null ? '' : ` With the July 1, 2025 estimate it is ${d.density2025}.`;
   return `Census 2020 count over the land area of the ${count} the picked districts cover: ${d.density2020} people per square mile.${later} Land area only, not water.`;
+}
+
+/**
+ * The State's population density for the towns the picked districts cover:
+ * the combiner's density box starts from it (plan 2026-12-19-combiner-rate-today,
+ * P1). People are the Census estimate for July 1 of `state_density.population_year`
+ * (fiscal year − 3) from AOE's 2025 sparsity file; area is land plus water
+ * (`sparsityArea`), the way AOE measures (the owner's ruling Q43). Each
+ * municipality counts once: a village carries its whole town's figures, so
+ * Barton ID and Orleans ID count Barton once, and Wells River with Newbury counts
+ * Newbury once. If any town has no figure, nothing is given and the towns are
+ * named. `/model/` and the foundation page keep `combinedDensity` (Q45).
+ */
+export interface StateDensity {
+  /** Town entries the picks cover (villages included). */
+  towns: number;
+  /** Municipalities those towns are, each once: what the figure is over. */
+  municipalities: number;
+  density: number | null;
+  /** The July 1 estimate's year. */
+  year: number;
+  /** Towns with no figure in the file. */
+  missing: string[];
+  /** Villages counted as their town (`state_part_of`), in the towns' order. */
+  villages: Array<{ village: string; town: string }>;
+}
+
+export function stateDensity(slugs: readonly string[], data: CombinerData): StateDensity | null {
+  const source = data.state_density;
+  if (!source) return null;
+  const towns = new Set<string>();
+  for (const slug of slugs) for (const t of data.districts[slug]?.towns ?? []) towns.add(t);
+  if (towns.size === 0) return null;
+  const byMunicipality = new Map<string, { population: number; area: number }>();
+  const missing: string[] = [];
+  const villages: StateDensity['villages'] = [];
+  for (const slug of [...towns].sort()) {
+    const t = data.towns[slug];
+    const population = t?.state_population ?? null;
+    const land = t?.state_land_sq_mi ?? null;
+    const water = t?.state_water_sq_mi ?? null;
+    const municipality = t?.state_municipality ?? null;
+    if (population === null || land === null || water === null || municipality === null) {
+      missing.push(nameOf(slug, data));
+      continue;
+    }
+    byMunicipality.set(municipality, { population, area: sparsityArea({ land_sq_mi: land, water_sq_mi: water }) });
+    if (t?.state_part_of) villages.push({ village: nameOf(slug, data), town: t.state_part_of });
+  }
+  let population = 0;
+  let area = 0;
+  for (const m of byMunicipality.values()) {
+    population += m.population;
+    area += m.area;
+  }
+  const round = (n: number): number => Math.round(n * 10) / 10;
+  return {
+    towns: towns.size,
+    municipalities: byMunicipality.size,
+    density: missing.length === 0 && area > 0 ? round(population / area) : null,
+    year: source.population_year,
+    missing,
+    villages,
+  };
+}
+
+/** "A", "A and B", "A, B and C". */
+function andList(names: readonly string[]): string {
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** The line under the density box when it starts from the State's figure. */
+export function stateDensityText(d: StateDensity | null): string {
+  if (d === null) return 'Pick districts and this box can start from the State’s figure for their towns.';
+  if (d.density === null) {
+    const count = `${d.towns} town${d.towns === 1 ? '' : 's'}`;
+    return `The State’s figure for these ${count} is not complete: ${d.missing.join(', ')} ${d.missing.length === 1 ? 'has' : 'have'} no figure in the Agency of Education’s file, so nothing is filled in. Enter your own estimate or leave it blank.`;
+  }
+  const count = `${d.municipalities} town${d.municipalities === 1 ? '' : 's'}`;
+  let text =
+    `The State’s figure for the ${count} the picked districts cover: ${d.density} people per square mile. ` +
+    `It uses the Census estimate of people on July 1, ${d.year}, from the Agency of Education’s 2025 sparsity file. ` +
+    'The area is measured the way the Agency of Education does, including lake water. ' +
+    `The Census has since revised its ${d.year} estimates a little.`;
+  // One sentence per town; a village already shown under its town's name is not named again.
+  const byTown = new Map<string, string[]>();
+  for (const v of d.villages) {
+    if (v.village.toLowerCase() === v.town.toLowerCase()) continue;
+    (byTown.get(v.town) ?? byTown.set(v.town, []).get(v.town)!).push(v.village);
+  }
+  for (const [town, names] of [...byTown].sort(([a], [b]) => a.localeCompare(b))) {
+    text += ` ${andList(names)} ${names.length === 1 ? 'is' : 'are'} counted as part of ${town}, because the file lists whole towns.`;
+  }
+  return text;
 }
 
 export interface SubgroupEstimate {

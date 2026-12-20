@@ -6,12 +6,19 @@ status: draft
 # Foundation formula parameters (Act 73 of 2025 as Act 170 of 2026 changed it).
 #
 # SIGNED 2026-12-17 by James Nadeau, on the boxes he ticked in
-# docs/foundation-signoff-worksheet.md (all 21 entries). Each carries
-# verified: true, verified_date: "2026-12-17", verified_by: James Nadeau and
+# docs/foundation-signoff-worksheet.md (all 21 entries). The four
+# phase_in.share entries were re-signed 2026-12-19, when the Sec. 82(a) quote
+# was added on his readings S1-S4 and B in
+# docs/foundation-transition-review-worksheet.md. Each carries
+# verified: true, verified_date "2026-12-17" ("2026-12-19" for the four
+# phase-in shares), verified_by: James Nadeau and
 # contingent: true. The readings the worksheet flags (R1-R10, the July 1, 2029
 # start conditions, the phase-in shares, the 10% cap through FY2034) are his to
 # stand behind; the quotes were checked against the snapshots by script. The
-# file stays status: draft (no golden fixtures cover it). With every entry
+# file stays status: draft until the formula starts (owner decision
+# 2026-12-19): no district has been paid under it, so no published figure can
+# reproduce it, and the owner chose not to mark it verified on signatures alone.
+# With every entry
 # verified the engine computes from these values in the live modes and the
 # foundation compare card shows numbers there, labeled "not law yet". Example
 # mode uses the SYNTHETIC set in model/src/foundation-example.ts, which has
@@ -47,7 +54,9 @@ note: >-
   Foundation formula parameters under 16 V.S.A. §§ 4001(16), 4010(d) and 4011(b)
   as they read when the formula starts (July 1, 2029, if the Act 73 Sec. 70(f)(1)
   conditions are met), and the Act 170 of 2026 transition rules (Secs. 80 to 82).
-  All unverified and contingent. See docs/foundation-signoff-worksheet.md.
+  All 21 entries signed by James Nadeau (2026-12-17); all contingent, not law
+  yet. The file stays draft until the formula starts. See
+  docs/foundation-signoff-worksheet.md.
 
 parameters:
   foundation_formula.base_amount:
@@ -672,7 +681,7 @@ parameters:
         conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
         by 2026 Acts and Resolves No. 170, Sec. 18, are met.
     citation:
-      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(1)"
+      statute: "2026 Acts and Resolves No. 170, Secs. 80(a)(1) and 82(a)(1)"
       session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
       source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
       quote: >-
@@ -685,13 +694,21 @@ parameters:
         gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
         multiplied by 0.60; (3) in fiscal year 2032, the transition gap
         multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
-        multiplied by 0.20.
+        multiplied by 0.20. Sec. 82. HOMESTEAD PROPERTY TAX RATE; TRANSITION;
+        FISCAL YEARS 2030–2033 (a) Notwithstanding 32 V.S.A. § 5402, in each of
+        fiscal years 2030–2033, the homestead property tax rate for a school
+        district shall equal the homestead property tax rate imposed pursuant to
+        32 V.S.A. § 5402 plus a yearly adjustment equal to: (1) in fiscal year
+        2030, the transition gap multiplied by 0.80; (2) in fiscal year 2031, the
+        transition gap multiplied by 0.60; (3) in fiscal year 2032, the
+        transition gap multiplied by 0.40; and (4) in fiscal year 2033, the
+        transition gap multiplied by 0.20.
       verified: true
-      verified_date: "2026-12-17"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
     structural_note: >-
       Sec. 80(a) adds the transition gap times this share to the educational
-      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      opportunity payment. Sec. 82(a), quoted after it, adds the same share of the rate gap to
       the homestead rate (worksheet readings R2 and R3: the rate adjustment
       rides on the total rate, and the uniform rate is the statewide part
       alone). Fiscal year 2034 has no share: the formula payment stands alone.
@@ -716,7 +733,7 @@ parameters:
         conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
         by 2026 Acts and Resolves No. 170, Sec. 18, are met.
     citation:
-      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(2)"
+      statute: "2026 Acts and Resolves No. 170, Secs. 80(a)(2) and 82(a)(2)"
       session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
       source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
       quote: >-
@@ -729,13 +746,21 @@ parameters:
         gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
         multiplied by 0.60; (3) in fiscal year 2032, the transition gap
         multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
-        multiplied by 0.20.
+        multiplied by 0.20. Sec. 82. HOMESTEAD PROPERTY TAX RATE; TRANSITION;
+        FISCAL YEARS 2030–2033 (a) Notwithstanding 32 V.S.A. § 5402, in each of
+        fiscal years 2030–2033, the homestead property tax rate for a school
+        district shall equal the homestead property tax rate imposed pursuant to
+        32 V.S.A. § 5402 plus a yearly adjustment equal to: (1) in fiscal year
+        2030, the transition gap multiplied by 0.80; (2) in fiscal year 2031, the
+        transition gap multiplied by 0.60; (3) in fiscal year 2032, the
+        transition gap multiplied by 0.40; and (4) in fiscal year 2033, the
+        transition gap multiplied by 0.20.
       verified: true
-      verified_date: "2026-12-17"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
     structural_note: >-
       Sec. 80(a) adds the transition gap times this share to the educational
-      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      opportunity payment. Sec. 82(a), quoted after it, adds the same share of the rate gap to
       the homestead rate (worksheet readings R2 and R3: the rate adjustment
       rides on the total rate, and the uniform rate is the statewide part
       alone). Fiscal year 2034 has no share: the formula payment stands alone.
@@ -760,7 +785,7 @@ parameters:
         conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
         by 2026 Acts and Resolves No. 170, Sec. 18, are met.
     citation:
-      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(3)"
+      statute: "2026 Acts and Resolves No. 170, Secs. 80(a)(3) and 82(a)(3)"
       session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
       source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
       quote: >-
@@ -773,13 +798,21 @@ parameters:
         gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
         multiplied by 0.60; (3) in fiscal year 2032, the transition gap
         multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
-        multiplied by 0.20.
+        multiplied by 0.20. Sec. 82. HOMESTEAD PROPERTY TAX RATE; TRANSITION;
+        FISCAL YEARS 2030–2033 (a) Notwithstanding 32 V.S.A. § 5402, in each of
+        fiscal years 2030–2033, the homestead property tax rate for a school
+        district shall equal the homestead property tax rate imposed pursuant to
+        32 V.S.A. § 5402 plus a yearly adjustment equal to: (1) in fiscal year
+        2030, the transition gap multiplied by 0.80; (2) in fiscal year 2031, the
+        transition gap multiplied by 0.60; (3) in fiscal year 2032, the
+        transition gap multiplied by 0.40; and (4) in fiscal year 2033, the
+        transition gap multiplied by 0.20.
       verified: true
-      verified_date: "2026-12-17"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
     structural_note: >-
       Sec. 80(a) adds the transition gap times this share to the educational
-      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      opportunity payment. Sec. 82(a), quoted after it, adds the same share of the rate gap to
       the homestead rate (worksheet readings R2 and R3: the rate adjustment
       rides on the total rate, and the uniform rate is the statewide part
       alone). Fiscal year 2034 has no share: the formula payment stands alone.
@@ -804,7 +837,7 @@ parameters:
         conditions in 2025 Acts and Resolves No. 73, Sec. 70(f)(1), as amended
         by 2026 Acts and Resolves No. 170, Sec. 18, are met.
     citation:
-      statute: "2026 Acts and Resolves No. 170, Sec. 80(a)(4)"
+      statute: "2026 Acts and Resolves No. 170, Secs. 80(a)(4) and 82(a)(4)"
       session_law: "2026 Acts and Resolves No. 170 (effective July 1, 2029 if the Act 73 Sec. 70(f)(1) conditions are met; Sec. 86(6))"
       source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf"
       quote: >-
@@ -817,13 +850,21 @@ parameters:
         gap multiplied by 0.80; (2) in fiscal year 2031, the transition gap
         multiplied by 0.60; (3) in fiscal year 2032, the transition gap
         multiplied by 0.40; and (4) in fiscal year 2033, the transition gap
-        multiplied by 0.20.
+        multiplied by 0.20. Sec. 82. HOMESTEAD PROPERTY TAX RATE; TRANSITION;
+        FISCAL YEARS 2030–2033 (a) Notwithstanding 32 V.S.A. § 5402, in each of
+        fiscal years 2030–2033, the homestead property tax rate for a school
+        district shall equal the homestead property tax rate imposed pursuant to
+        32 V.S.A. § 5402 plus a yearly adjustment equal to: (1) in fiscal year
+        2030, the transition gap multiplied by 0.80; (2) in fiscal year 2031, the
+        transition gap multiplied by 0.60; (3) in fiscal year 2032, the
+        transition gap multiplied by 0.40; and (4) in fiscal year 2033, the
+        transition gap multiplied by 0.20.
       verified: true
-      verified_date: "2026-12-17"
+      verified_date: "2026-12-19"
       verified_by: James Nadeau
     structural_note: >-
       Sec. 80(a) adds the transition gap times this share to the educational
-      opportunity payment. Sec. 82(a) adds the same share of the rate gap to
+      opportunity payment. Sec. 82(a), quoted after it, adds the same share of the rate gap to
       the homestead rate (worksheet readings R2 and R3: the rate adjustment
       rides on the total rate, and the uniform rate is the statewide part
       alone). Fiscal year 2034 has no share: the formula payment stands alone.

@@ -26,21 +26,13 @@
  */
 
 import {
-  buildFoundation,
   collectParameters,
-  computeWeightedMembership,
-  createContext,
   defaultAssumptions,
   formatRange,
   formatValue,
-  input,
   isUnfilledInput,
-  perWeightedPupil,
-  tag,
   toSteps,
-  townRate,
   type Blocker,
-  type AdmYear,
   type InputEstimate,
   type CalcNode,
   type DeflatorRecord,
@@ -75,7 +67,6 @@ import type { CombinerData } from './combiner-view.ts';
 import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
-  districtInputEstimates,
   emptyBoxCopy,
   fieldAction,
   planDistrictInputs,
@@ -83,6 +74,7 @@ import {
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
+import { excessSpendingCopy, excessSpendingLabeller } from './excess-spending-copy.ts';
 import { liveModeOptions, modeAfterLoad, parseMode, type Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import {
@@ -94,7 +86,8 @@ import {
   type Scenario,
 } from './share-link.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
-import { foundationOrNull, toParameterSet, type RawParameterSet } from './foundation-params.ts';
+import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
+import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -162,6 +155,20 @@ export function liveSets(sets: RawParameterSet[]): RawParameterSet[] {
   return sets
     .filter((s) => s.file === undefined || MAIN_FORMULA_FILE.test(s.file))
     .sort((a, b) => b.fiscal_year - a.fiscal_year);
+}
+
+/**
+ * The year the picker opens on when the reader has not chosen one: the newest
+ * year with no unchecked numbers whose yield is set in law. A year added ahead
+ * of its yield act (FY2028: yield carried as an estimate, value null) is listed
+ * but does not become the default. With no such year, the newest year.
+ * `sets` is liveSets() output, newest first.
+ */
+export function defaultLiveYear(sets: readonly RawParameterSet[]): number | null {
+  const yieldSet = (s: RawParameterSet) =>
+    s.parameters.some((p) => p.key === 'yield.property_dollar_equivalent' && p.value !== null && p.value !== undefined);
+  const ready = sets.find((s) => (s.unverified_count ?? 0) === 0 && yieldSet(s));
+  return (ready ?? sets[0])?.fiscal_year ?? null;
 }
 
 // One label per live option. It states the year's own status rather than a
@@ -683,12 +690,6 @@ function numberField(id: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-function textField(id: string): string | null {
-  const element = document.getElementById(id) as HTMLInputElement | null;
-  if (!element) return null;
-  return element.value.trim();
-}
-
 // Read every shareable field's current value into a Scenario keyed by DOM id.
 // Reads `.value`, which works for both the <input> fields and the <select>
 // mode picker. Blank fields are omitted, so the link carries only what the
@@ -747,6 +748,27 @@ export interface FoundationData {
 export interface ModelTool {
   /** Forget any loaded district (picker, notes, suggestions, estimates). Returns whether one was loaded. */
   resetDistrict(): boolean;
+  /** The page's choices and its last result, for the exports; null before the first result. */
+  exportState(): FoundationExportState | null;
+}
+
+/** What the foundation page's exports read from the live page (report-model.ts and the report link). */
+export interface FoundationExportState {
+  /** Every shareable box that is not blank, by DOM id (what a share link carries). */
+  scenario: Scenario;
+  /** The boxes that hold an estimate (a ticked suggestion, or one a link marked so). */
+  estimated: Set<string>;
+  /** The estimate boxes that hold a range's lower limit. */
+  lowerLimits: Set<string>;
+  /** How each estimate box's figure was worked out, by DOM id. */
+  estimates: Map<string, InputEstimate>;
+  /** The boxes whose number the page last filled from the State's files (a prefill), by DOM id. */
+  filled: Set<string>;
+  /** The district loaded in the picker, or null. */
+  district: string | null;
+  mode: Mode;
+  result: ModelResult;
+  computed: ModelComputed;
 }
 
 export function initModelTool(
@@ -764,6 +786,18 @@ export function initModelTool(
   } = {},
   foundation: FoundationData = { set: null, series: null },
 ): ModelTool {
+  // Where each box's number last came from, for the foundation page's exports (exportState().filled):
+  // a page prefill or a ticked suggestion (recorded here, around the page's own hook, which still gets
+  // exactly the calls it got before), or the visitor's typing (the listeners near the end).
+  const origins = new Map<string, 'prefill' | 'suggestion' | 'typed'>();
+  const pageFieldSet = hooks.onFieldSet;
+  hooks = {
+    ...hooks,
+    onFieldSet: (id, source) => {
+      origins.set(id, source);
+      if (pageFieldSet) pageFieldSet(id, source);
+    },
+  };
   const modeSelect = document.getElementById('parameter-mode') as HTMLSelectElement | null;
   const walkthrough = document.getElementById('walkthrough');
   const blockers = document.getElementById('blockers');
@@ -777,7 +811,7 @@ export function initModelTool(
   const fy2026Total = document.getElementById('fy2026-total');
   const priorYearGroup = document.getElementById('prior-year-group');
 
-  if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false };
+  if (!walkthrough || !blockers || !citations || !assumptions || !summary) return { resetDistrict: () => false, exportState: () => null };
 
   // Which wizard page sent the event (`/model/` and `/model/foundation/` send the same events);
   // left off on a page without a wizard page id.
@@ -785,10 +819,21 @@ export function initModelTool(
 
   renderAssumptions(assumptions);
 
+  // The excess spending boxes are built with the FY2027-and-earlier wording;
+  // an Act 169 year (FY2028 on) swaps in the new wording, and switching back
+  // restores the built markup (see excess-spending-copy.ts).
+  const statewideHelp = document.getElementById('statewide-avg')?.nextElementSibling ?? null;
+  const showExcessSpendingCopy = excessSpendingLabeller({
+    averageLabel: document.querySelector<HTMLElement>('label[for="statewide-avg"]'),
+    averageHelp: statewideHelp?.classList.contains('field-help') ? statewideHelp : null,
+    bondLabel: document.querySelector<HTMLElement>('label[for="bond-exclusion"]'),
+  });
+
   // Build the picker from the parameter sets themselves: one option per live
-  // fiscal year (newest first, so the most recent year is the default), then
-  // the example. Nothing here names a year, so adding fy2028.yaml to the build
-  // makes it selectable with no change to this file.
+  // fiscal year (newest first), then the example. The default is the newest
+  // year with every number checked (defaultLiveYear). Nothing here names a
+  // year, so adding a year file to the build makes it selectable with no
+  // change to this file.
   const sets = liveSets(liveParameters);
   if (modeSelect) {
     modeSelect.replaceChildren();
@@ -801,6 +846,9 @@ export function initModelTool(
     example.value = 'example';
     example.textContent = 'Example (not real Vermont law)';
     modeSelect.append(example);
+    // Open on the newest fully checked year (a shared link below can still pick another).
+    const opening = defaultLiveYear(sets);
+    if (opening !== null) modeSelect.value = String(opening);
   }
 
   // A plain tally of the grade-band counts typed for one year, shown inside its
@@ -822,14 +870,6 @@ export function initModelTool(
   const estimates = new Map<string, InputEstimate>();
   const BAND_FIELD: Record<string, string> = {
     prekindergarten: 'prek', kindergarten_through_5: 'k5', grades_6_through_8: 'g68', grades_9_through_12: 'g912',
-  };
-  const bandEstimates = (slot: '1' | '2'): NonNullable<AdmYear['estimates']> => {
-    const out: Record<string, InputEstimate> = {};
-    for (const [band, prefix] of Object.entries(BAND_FIELD)) {
-      const estimate = estimates.get(`${prefix}-${slot}`);
-      if (estimate !== undefined) out[band] = estimate;
-    }
-    return out;
   };
 
   // Where the current scenario came from, for the one-per-visit
@@ -859,6 +899,11 @@ export function initModelTool(
     box.hidden = text === null;
   };
 
+  /** A box's text by its id, as computeModel reads it; null when the box is not on the page. */
+  const readBox = (id: string): string | null => (document.getElementById(id) as HTMLInputElement | null)?.value ?? null;
+  /** The last run that worked something out, for exportState(); null before the first, or with no parameter file. */
+  let lastResult: { computed: ModelComputed; mode: Mode } | null = null;
+
   const recompute = (): void => {
     refreshBlockedNote();
     const mode = parseMode(modeSelect?.value);
@@ -872,16 +917,7 @@ export function initModelTool(
     showYearTotal(fy2026Total, ['prek-2', 'k5-2', 'g68-2', 'g912-2']);
 
     const selectedYear = mode.kind === 'live' ? mode.year : Number.NaN;
-    const parameters = useExample
-      ? exampleParameters()
-      : toParameterSet(
-          liveParameters.find((p) => p.fiscal_year === selectedYear) ?? {
-            fiscal_year: selectedYear,
-            status: 'draft',
-            note: null,
-            parameters: [],
-          },
-        );
+    const parameters = parametersFor(mode, liveParameters);
 
     // The two average-daily-membership years are the selected fiscal year and
     // the one before it (16 V.S.A. § 4001(7)). Both the form's grade-entry
@@ -891,6 +927,7 @@ export function initModelTool(
     const laterYear = parameters.fiscal_year;
     const earlierYear = laterYear - 1;
     setAdmYearLabels(earlierYear, laterYear);
+    showExcessSpendingCopy(excessSpendingCopy(parameters));
     const adjustedYears = document.querySelector<HTMLElement>('[data-adjusted-years]');
     if (adjustedYears) {
       adjustedYears.textContent =
@@ -907,107 +944,21 @@ export function initModelTool(
       parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
     if (priorYearGroup) priorYearGroup.hidden = !floorApplies;
 
-    if (shouldClearCard(parameters)) {
+    // The math itself lives in model-compute.ts (the foundation report page runs the same function).
+    const computed = computeModel(readBox, { mode, parameters, foundation, estimates });
+    if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
       summary.textContent = 'No parameter file is available to compute with.';
       // The compare card must not keep the last year's numbers.
       hooks.onClear?.();
+      lastResult = null;
       return;
     }
-
-    // With a foundation set, the context reads both sets (the page's keys are
-    // unchanged; the foundation keys are added beside them), so the card's
-    // nodes and the page's nodes share one context.
-    const withFoundation = foundationOrNull(parameters, foundation.set, useExample, foundation.series);
-    const ctx = createContext(withFoundation?.parameters ?? parameters);
-
-    const smallSchoolName = textField('small-school-name');
-    const smallSchoolEnrollment = numberField('small-school-enrollment');
-
-    const districtEstimates = districtInputEstimates(estimates);
-    const membership = computeWeightedMembership(ctx, {
-      entity: 'ud/illustrative',
-      adm_years: [
-        {
-          fiscal_year: earlierYear,
-          prekindergarten: numberField('prek-1'),
-          kindergarten_through_5: numberField('k5-1'),
-          grades_6_through_8: numberField('g68-1'),
-          grades_9_through_12: numberField('g912-1'),
-          estimates: bandEstimates('1'),
-          // FY2026 (adjusted): each year carries its own counts, and the engine
-          // averages them (demographic_count_method 'two_year').
-          ...(adjusted ? { poverty_185_fpl: numberField('econ-prior'), english_learners: numberField('el-prior') } : {}),
-        },
-        {
-          fiscal_year: laterYear,
-          prekindergarten: numberField('prek-2'),
-          kindergarten_through_5: numberField('k5-2'),
-          grades_6_through_8: numberField('g68-2'),
-          grades_9_through_12: numberField('g912-2'),
-          estimates: bandEstimates('2'),
-          ...(adjusted ? { poverty_185_fpl: numberField('econ'), english_learners: numberField('el') } : {}),
-        },
-      ],
-      state_placed_fte: numberField('state-placed'),
-      poverty_185_fpl: numberField('econ'),
-      english_learners: numberField('el'),
-      demographic_count_method: 'two_year',
-      persons_per_square_mile: numberField('density'),
-      estimates: districtEstimates.membership,
-      // Only consult last year's figure where the floor is in force; in other
-      // years it plays no part and the field is hidden, so we do not read it.
-      prior_year_weighted_membership: floorApplies ? numberField('prior-year-membership') : null,
-      // A school with no name is no school. An unnamed row would otherwise
-      // become a weight applied to an anonymous entity in the walkthrough.
-      small_schools:
-        smallSchoolName !== null && smallSchoolName !== ''
-          ? [{ name: smallSchoolName, average_two_year_enrollment: smallSchoolEnrollment }]
-          : [],
-      source: 'figures entered by you in this form',
-    });
+    const { membership, perPupil, rate } = computed;
+    lastResult = { computed, mode };
 
     if (studentSummary) renderStudentSummary(membership, studentSummary);
-
-    const spendingEstimate = estimates.get('spending');
-    const spending = tag(
-      ctx,
-      input(ctx, 'Education spending', numberField('spending'), 'usd', {
-        source: 'figures entered by you in this form',
-        ...(spendingEstimate !== undefined ? { estimate: spendingEstimate } : {}),
-      }),
-      SPENDING_INPUT_TAG,
-    );
-    const perPupil = perWeightedPupil(ctx, spending, membership.total);
-    const rate = townRate(
-      ctx,
-      perPupil,
-      {
-        town: 'your town',
-        cla: numberField('cla'),
-        cla_source: 'figure entered by you in this form',
-        cla_estimate: districtEstimates.cla,
-      },
-      // The Secretary of Education's statewide average determination, not a
-      // figure the user is supposing about their own district. When the selected
-      // year has it on file the field is pre-filled from that published input
-      // (see applyStatewidePrefill); otherwise it is blank, which is null, which
-      // surfaces as a missing_input blocker in excessSpending rather than a
-      // fabricated statewide number.
-      numberField('statewide-avg'),
-      // Act 183 adjustments to the excess spending comparison. Blank means the
-      // district has none, so the comparison is just its per pupil spending.
-      {
-        capitalReserveFivePlusYears: numberField('capital-reserve'),
-        bondExclusionPreJuly2024: numberField('bond-exclusion'),
-        weightedMembership: membership.total,
-      },
-      // The Act 84 transition decrease. Read only in years whose parameter file
-      // carries the transition; blank there is "not supplied", which makes the
-      // rate not computable rather than silently assuming no decrease.
-      { fy2025RateDecrease: numberField('act84-decrease'), source: 'figure entered by you in this form' },
-    );
 
     renderWalkthrough(rate.billedRate, walkthrough);
     renderBlockers(rate.billedRate, blockers);
@@ -1055,37 +1006,7 @@ export function initModelTool(
       track('model_result_viewed', properties, { page: wizardPage });
     }
 
-    // The compare card: the foundation formula on the page's own nodes and the card's three boxes.
-    // Nothing above reads it, so no current-law number changes with it.
-    const compare =
-      withFoundation === null
-        ? null
-        : buildFoundation(ctx, {
-            longTermMembership: membership.longTermMembership,
-            prekindergartenMembership: membership.prekindergartenMembership,
-            povertyCount: membership.povertyCount,
-            englishLearnerCount: membership.englishLearnerCount,
-            spending,
-            claDivisor: rate.claDivisor,
-            currentEqualizedRate: rate.equalizedRate,
-            currentBilledRate: rate.billedRate,
-            boxes: foundationBoxValues(textField, homesteadBaseRate(parameters)),
-            series: withFoundation.series,
-          });
-
-    hooks.onResult?.({
-      ctx,
-      roots: [
-        membership.total,
-        membership.enteredHeadcountBothYears,
-        membership.gradeWeightTotal,
-        membership.demographicWeightTotal,
-        membership.allWeightsTotal,
-        rate.billedRate,
-      ],
-      billed: rate.billedRate,
-      compare,
-    });
+    hooks.onResult?.(computed.result);
   };
 
   // Offer the selected year's published statewide average, without ever
@@ -1540,5 +1461,27 @@ export function initModelTool(
 
   applyYearPrefills();
   recompute();
-  return { resetDistrict };
+  // A box the visitor typed in is theirs (for exportState().filled); a page write never fires `input`.
+  const markTyped = (event: Event): void => {
+    if (event.isTrusted && event.target instanceof HTMLElement && event.target.id !== '') origins.set(event.target.id, 'typed');
+  };
+  document.getElementById('scenario-form')?.addEventListener('input', markTyped);
+  for (const id of EXTRA_BOXES) document.getElementById(id)?.addEventListener('input', markTyped);
+
+  const exportState = (): FoundationExportState | null => {
+    if (lastResult === null) return null;
+    const lowerLimits = new Set([...estimates].filter(([, e]) => e.lowerLimit).map(([id]) => id));
+    return {
+      scenario: readScenario(),
+      estimated: new Set(estimates.keys()),
+      lowerLimits,
+      estimates: new Map(estimates),
+      filled: new Set([...origins].filter(([, from]) => from === 'prefill').map(([id]) => id)),
+      district: loadEntity?.value ? loadEntity.value : null,
+      mode: lastResult.mode,
+      result: lastResult.computed.result,
+      computed: lastResult.computed,
+    };
+  };
+  return { resetDistrict, exportState };
 }

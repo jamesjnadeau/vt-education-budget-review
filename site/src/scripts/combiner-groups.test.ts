@@ -10,8 +10,21 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { cantRunText, checkSummary, districtRows, groupRows, suRows, type GroupRow } from './combiner-groups.ts';
-import { admScale, nameOf, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import {
+  blockedCount,
+  cantRunText,
+  checkSummary,
+  countSourceLine,
+  countsLeftOut,
+  districtRows,
+  groupRows,
+  notListedLine,
+  readyCountText,
+  studentsNote,
+  suRows,
+  type GroupRow,
+} from './combiner-groups.ts';
+import { admScale, nameOf, NOT_LISTED_REASON, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 
 const BANDS = ['prekindergarten', 'kindergarten_through_5', 'grades_6_through_8', 'grades_9_through_12'] as const;
 
@@ -284,6 +297,47 @@ describe('checkSummary (synthetic)', () => {
   });
 });
 
+describe('not-listed districts (synthetic)', () => {
+  // November is ready by its own data but not listed: it must still be left out everywhere a pick is listed.
+  const NL: CombinerData = {
+    ...FIXTURE,
+    districts: { ...FIXTURE.districts, 'ud/n': ready('ud/n', 'November Unified', 'su/one', ['town/ta', 'town/tn'], 50) },
+    sus: { ...FIXTURE.sus, 'su/one': { label: 'Able Supervisory Union', districts: ['ud/a', 'ud/b', 'ud/f', 'ud/n'] } },
+    groupings: FIXTURE.groupings.map((g) => (g.number === 3 ? { ...g, members: [...g.members, 'ud/n'] } : g)),
+    not_listed: [{ entity: 'ud/n', why: 'no_town_government' }],
+  };
+
+  it('districtRows and suRows leave out not-listed districts; groupRows keeps them as members', () => {
+    expect(districtRows(NL, { query: '', showBlocked: true })).toEqual(districtRows(FIXTURE, { query: '', showBlocked: true }));
+    expect(districtRows(NL, { query: 'november', showBlocked: true })).toEqual([]);
+    expect(suRows(NL, '')).toEqual(suRows(FIXTURE, ''));
+    expect(blockedCount(NL)).toBe(blockedCount(FIXTURE));
+    const g3 = groupRows(NL).find((g) => g.number === 3)!;
+    expect(`${g3.ready}/${g3.total}`).toBe('5/7');
+    expect(g3.memberSlugs).toContain('ud/n');
+  });
+
+  it('drops a supervisory union with no listed district', () => {
+    const lonely: CombinerData = { ...NL, sus: { ...NL.sus, 'su/gore': { label: 'Gore Supervisory Union', districts: ['ud/n'] } } };
+    expect(suRows(lonely, '').map((r) => r.slug)).toEqual(['su/one', 'su/two']);
+  });
+
+  it('checkSummary leaves a not-listed pick out with the not-listed reason', () => {
+    const s = checkSummary(['ud/a', 'ud/n', 'ud/b'], NL);
+    expect(s.ready).toEqual(['ud/a', 'ud/b']);
+    expect(s.leftOut).toEqual([{ slug: 'ud/n', name: 'November Unified', reason: NOT_LISTED_REASON }]);
+    expect(countsLeftOut(s.leftOut)).toBe(false);
+  });
+
+  it('notListedLine is null when nothing is not listed, and says "has" for one place', () => {
+    expect(notListedLine(FIXTURE)).toBeNull();
+    expect(notListedLine({ ...NL, not_listed: [] })).toBeNull();
+    expect(notListedLine(NL)).toBe(
+      'Not listed: 1 place that has no school district budget of its own. November Unified has no town government.',
+    );
+  });
+});
+
 describe('the real data', () => {
   const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
   const SKIP = 'site/src/generated/combiner.json is missing: run `npm run build:data` to test the real groups';
@@ -294,17 +348,17 @@ describe('the real data', () => {
 
   it('orders the 18 study groups: can run first, then ready share, then number', (ctx) => {
     const rows = groupRows(load(ctx));
-    expect(rows.map((g) => g.number)).toEqual([17, 18, 19, 10, 9, 4, 7, 8, 11, 20, 5, 2, 15, 3, 14, 1, 13, 12]);
+    expect(rows.map((g) => g.number)).toEqual([1, 2, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 17, 18, 19, 20, 3, 14]);
     expect(rows.map((g) => `${g.number}:${g.ready}/${g.total}`).join(' ')).toBe(
-      '17:7/7 18:3/3 19:4/5 10:5/7 9:5/8 4:2/4 7:3/6 8:3/6 11:3/6 20:3/6 5:3/7 2:3/8 15:3/9 3:2/13 14:1/1 1:1/3 13:1/3 12:1/16',
+      '1:3/3 2:8/8 4:4/4 5:7/7 7:6/6 8:6/6 9:8/8 10:7/7 11:6/6 12:16/16 13:3/3 15:9/9 17:7/7 18:3/3 19:5/5 20:6/6 3:12/13 14:1/1',
     );
   });
 
-  it('marks Groups 14, 1, 13 and 12 as unable to run, and the rest as able', (ctx) => {
+  it('marks only Group 14 (one district) as unable to run, and the other 17 as able', (ctx) => {
     const rows = groupRows(load(ctx));
-    expect(rows.filter((g) => !g.canRun).map((g) => g.number)).toEqual([14, 1, 13, 12]);
+    expect(rows.filter((g) => !g.canRun).map((g) => g.number)).toEqual([14]);
     expect(rows.find((g) => g.number === 14)?.canRun).toBe(false);
-    expect(rows.filter((g) => g.canRun)).toHaveLength(14);
+    expect(rows.filter((g) => g.canRun)).toHaveLength(17);
   });
 
   it('gives every group three names and a count of the rest', (ctx) => {
@@ -314,24 +368,28 @@ describe('the real data', () => {
     expect(g12.names.split(' and ')[0]!.split(', ')).toHaveLength(3);
   });
 
-  it('names Group 2 by its three ready districts, then "and 5 more"', (ctx) => {
+  it('names Group 2 by its first three ready districts, then "and 5 more"', (ctx) => {
     const data = load(ctx);
     const g2 = groupRows(data).find((g) => g.number === 2)!;
     const readyInOrder = g2.memberSlugs.filter((s) => data.districts[s]?.blockers.length === 0);
-    expect([...readyInOrder].sort()).toEqual(['town/rutland-city', 'town/rutland-town', 'ud/quarry-valley-70']);
-    expect(g2.names).toBe(`${readyInOrder.map((s) => nameOf(s, data)).join(', ')} and 5 more`);
-    for (const part of ['Quarry Valley', 'Rutland City', 'Rutland Town']) expect(g2.names).toContain(part);
-    for (const out of ['Barstow', 'Ira', 'Mill River']) expect(g2.names).not.toContain(out);
+    expect([...readyInOrder].sort()).toEqual([
+      'town/ira', 'town/rutland-city', 'town/rutland-town', 'ud/barstow-49',
+      'ud/mill-river-52', 'ud/otter-valley-53', 'ud/quarry-valley-70', 'ud/slate-valley-62',
+    ]);
+    expect(g2.names).toBe('Barstow Unified Union School District #49, Ira, Mill River Unified Union School District #52 and 5 more');
   });
 
-  it('checks Group 2 as 3 ready, 5 left out, 5 towns', (ctx) => {
+  it('checks Group 2 as 8 ready, 0 left out, 24 towns', (ctx) => {
     const data = load(ctx);
     const g2 = groupRows(data).find((g) => g.number === 2)!;
-    expect(g2.ready).toBe(3);
+    expect(g2.ready).toBe(8);
     const s = checkSummary(g2.memberSlugs, data);
-    expect([...s.ready].sort()).toEqual(['town/rutland-city', 'town/rutland-town', 'ud/quarry-valley-70']);
-    expect(s.leftOut).toHaveLength(5);
-    expect(s.towns).toBe(5);
+    expect([...s.ready].sort()).toEqual([
+      'town/ira', 'town/rutland-city', 'town/rutland-town', 'ud/barstow-49',
+      'ud/mill-river-52', 'ud/otter-valley-53', 'ud/quarry-valley-70', 'ud/slate-valley-62',
+    ]);
+    expect(s.leftOut).toHaveLength(0);
+    expect(s.towns).toBe(24);
     // A ready district always has every band published: counts are numbers, and the pool is their sum.
     expect(s.students.map((x) => x.slug)).toEqual(s.ready);
     for (const x of s.students) expect(typeof x.count).toBe('number');
@@ -340,18 +398,96 @@ describe('the real data', () => {
     for (const l of s.leftOut) expect(l.reason).toMatch(/^The State /);
   });
 
-  it('lists 53 districts, or 131 with the blocked ones shown', (ctx) => {
+  it('lists 120 districts, with or without the blocked ones shown', (ctx) => {
+    // Was (after P1): 120 hidden / 131 shown / 11 not ready. P2 stops listing the 11 places with no
+    // school budget of their own (11 not listed, Q28/Q32), and every listed district can be combined.
     const data = load(ctx);
     const hidden = districtRows(data, { query: '', showBlocked: false });
-    expect(hidden).toHaveLength(53);
+    expect(hidden).toHaveLength(120);
     expect(hidden.every((r) => r.ready && r.reason === null)).toBe(true);
     const all = districtRows(data, { query: '', showBlocked: true });
-    expect(all).toHaveLength(131);
-    expect(all.filter((r) => !r.ready)).toHaveLength(78);
-    expect(all.filter((r) => !r.ready).every((r) => typeof r.reason === 'string' && r.reason.length > 0)).toBe(true);
+    expect(all).toHaveLength(120);
+    expect(all.filter((r) => !r.ready)).toHaveLength(0);
+    expect(blockedCount(data)).toBe(0);
+  });
+
+  it('districtRows and suRows leave out not-listed districts; groupRows keeps Group 3 at 13 with 12 ready', (ctx) => {
+    const data = load(ctx);
+    const notListed = new Set((data.not_listed ?? []).map((n) => n.entity));
+    expect(notListed.size).toBe(11);
+    const shown = districtRows(data, { query: '', showBlocked: true }).map((r) => r.slug);
+    expect(shown.filter((s) => notListed.has(s))).toEqual([]);
+    const sus = suRows(data, '');
+    expect(sus.flatMap((r) => r.districts).filter((s) => notListed.has(s))).toEqual([]);
+    expect(sus.every((r) => r.total === r.districts.length && r.ready === r.total)).toBe(true);
+    // Essex North keeps its 2 town districts; its 6 unorganized towns and gores are not listed.
+    const essex = sus.find((r) => r.slug === 'su/essex-north')!;
+    expect(essex.districts).toHaveLength(2);
+    expect(readyCountText(essex)).toBe('2 of 2 can run');
+    // Somerset stays a Group 3 member (Q40), as /groupings/3/ lists it, and is the one that can't run.
+    const g3 = groupRows(data).find((g) => g.number === 3)!;
+    expect(`${g3.ready}/${g3.total}`).toBe('12/13');
+    expect(g3.memberSlugs).toContain('town/somerset');
+    const check = checkSummary(g3.memberSlugs, data);
+    expect(check.leftOut).toEqual([{ slug: 'town/somerset', name: 'Somerset', reason: NOT_LISTED_REASON }]);
+  });
+
+  it('notListedLine names all 11 and why', (ctx) => {
+    expect(notListedLine(load(ctx))).toBe(
+      'Not listed: 11 places that have no school district budget of their own. ' +
+        'Averill, Averys Gore, Ferdinand, Glastenbury, Lewis, Somerset, Warners Grant and Warren Gore have no town government. ' +
+        'Fairfield’s schools are part of Maple Run Unified Union School District #57. ' +
+        'Orford is a town in New Hampshire. ' +
+        'Dresden is a school district that Norwich shares with Hanover, New Hampshire; Norwich’s own budget covers its part.',
+    );
   });
 
   it('lists 52 supervisory unions', (ctx) => {
     expect(suRows(load(ctx), '')).toHaveLength(52);
+  });
+});
+
+describe('where the student counts come from (Q35)', () => {
+  const aoe = (d: CombinerDistrict): CombinerDistrict => ({
+    ...d,
+    adm_long_term: {
+      bands: { prekindergarten: 0, kindergarten_through_5: 10, grades_6_through_8: 0, grades_9_through_12: 0 },
+      total: 10,
+      fiscal_year: 2026,
+      source: 'AOE FY2026 weighting file',
+      includes_state_placed: true,
+    },
+  });
+  const data: CombinerData = {
+    ...FIXTURE,
+    districts: {
+      ...FIXTURE.districts,
+      'ud/a': aoe(FIXTURE.districts['ud/a']!),
+      'ud/b': aoe(FIXTURE.districts['ud/b']!),
+    },
+  };
+
+  it('countSourceLine names the AOE FY2026 weighting file for an all-AOE pick, and both sources for a mixed pick', () => {
+    expect(countSourceLine(['ud/a', 'ud/b'], data)).toBe('Student counts come from the AOE FY2026 weighting file.');
+    const others = Object.keys(FIXTURE.districts).filter((s) => s !== 'ud/a' && s !== 'ud/b' && FIXTURE.districts[s]!.adm_years);
+    const other = others[0]!;
+    expect(countSourceLine(['ud/a', other], data)).toBe(
+      `Student counts for ${nameOf('ud/a', data)} come from the AOE FY2026 weighting file. ` +
+        `Student counts for ${nameOf(other, data)} are the State’s counts by town, added up.`,
+    );
+    expect(countSourceLine(['ud/a', 'ud/b', other], data)).toContain(`for ${nameOf('ud/a', data)} and ${nameOf('ud/b', data)} come from`);
+    expect(countSourceLine([other], data)).toBe('Student counts are the State’s counts by town, added up.');
+    expect(countSourceLine([], data)).toBeNull();
+  });
+
+  it('studentsNote says the counts are AOE’s long-term counts when they are', () => {
+    expect(studentsNote(2026, true)).toBe(
+      'Student counts are the State’s long-term counts for FY2026. Each one is the average daily membership (the number of students ' +
+        'who live in a district and are enrolled in school) over two school years, with State-placed students already in it. ' +
+        'They come from the Agency of Education (AOE) FY2026 weighting file.',
+    );
+    // Without AOE counts (a later year, Q34) the note is today's.
+    expect(studentsNote(2026)).toBe(studentsNote(2026, false));
+    expect(studentsNote(2026)).toContain('published average daily membership for FY2026');
   });
 });

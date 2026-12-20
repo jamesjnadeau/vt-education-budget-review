@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:aoe-sparsity:1.0",
+  "title": "AOE town population and area for the sparsity density",
+  "description": "A transcription of the CensusPopEstimates sheet of the Agency of Education's \"Schools Sparsity and Population Density 2025\" workbook (State Board of Education, 2025-10-10): every municipality's July 1 population estimates and land area, plus water area from the Census 2023 Gazetteer, keyed by registry town entity. Written only by `npm run sparsity:import`. A sparsity density divides by land + water (`area_measure`), the way AOE measures; villages carry their town's whole figures and name it in `part_of`; a municipality no registry town matches stays in `not_matched`.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "document_date",
+    "census_vintage",
+    "area_measure",
+    "water_source",
+    "population_years",
+    "towns",
+    "not_matched"
+  ],
+  "$defs": {
+    "population": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[0-9]{4}$" },
+      "additionalProperties": { "type": "integer", "minimum": 0 },
+      "description": "July 1 population estimates keyed by year."
+    },
+    "land": { "type": "number", "exclusiveMinimum": 0, "description": "Square miles of land, from the workbook (ALAND_sqmi)." },
+    "water": { "type": "number", "minimum": 0, "description": "Square miles of water, from the Census 2023 Gazetteer (AWATER_SQMI)." },
+    "name": { "type": "string", "minLength": 1 }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": { "type": "string", "pattern": "^intake/.+\\.xlsx$" },
+    "document_date": { "type": "string", "format": "date" },
+    "census_vintage": { "type": "integer", "minimum": 2020 },
+    "area_measure": {
+      "const": "aland_plus_awater",
+      "description": "Land plus water: AOE's LTWADM guide divides by VCGI district area, which includes water. 16 V.S.A. § 4010 says land area; the owner ruled land + water on 2026-12-19 (Q43)."
+    },
+    "water_source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "sha256", "vintage"],
+      "properties": {
+        "file": { "type": "string", "pattern": "^intake/" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "vintage": { "$ref": "#/$defs/name" }
+      }
+    },
+    "population_years": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "integer", "minimum": 2000, "maximum": 2100 }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "municipality", "geographic_area", "population", "land_sq_mi", "water_sq_mi"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "municipality": { "$ref": "#/$defs/name" },
+          "geographic_area": { "$ref": "#/$defs/name" },
+          "population": { "$ref": "#/$defs/population" },
+          "land_sq_mi": { "$ref": "#/$defs/land" },
+          "water_sq_mi": { "$ref": "#/$defs/water" },
+          "part_of": {
+            "$ref": "#/$defs/name",
+            "description": "Set on a village: the municipality (town) whose whole figures this entry carries."
+          }
+        }
+      }
+    },
+    "not_matched": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["municipality", "geographic_area", "population", "land_sq_mi", "water_sq_mi", "reason"],
+        "properties": {
+          "municipality": { "$ref": "#/$defs/name" },
+          "geographic_area": { "$ref": "#/$defs/name" },
+          "population": { "$ref": "#/$defs/population" },
+          "land_sq_mi": { "$ref": "#/$defs/land" },
+          "water_sq_mi": { "$ref": "#/$defs/water" },
+          "reason": { "$ref": "#/$defs/name" }
+        }
+      }
+    }
+  }
+}

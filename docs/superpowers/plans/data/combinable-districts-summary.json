@@ -1,0 +1,492 @@
+{
+  "generated_from": "site/src/generated/combiner.json after npm run build:data",
+  "fiscal_year": 2026,
+  "districts": 131,
+  "ready": 53,
+  "blocked": 78,
+  "lower_limit_ok": 30,
+  "by_category": {
+    "A_lower_limit_ok": 30,
+    "B_hidden_count_zero_floor": 15,
+    "C_no_counts": 22,
+    "E_hidden_counts_no_spending": 2,
+    "F_not_a_taxing_district": 9
+  },
+  "by_blocker_kinds": {
+    "no_adm+no_spending": 9,
+    "no_adm": 22,
+    "no_spending+withheld": 2,
+    "withheld": 45
+  },
+  "by_fill_tier": {
+    "in_intake_needs_reimport_and_code": 67,
+    "not_fillable": 11
+  },
+  "no_adm_reasons": {
+    "not in resolved-adm.json entities (no EdSpend row in FY2025-FY2027 and no budget record)": 9,
+    "town district the registry lists as operated by su/orleans-southwest: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/bellows-falls-union-high-27: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/dresden-interstate-union-school: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/lamoille-north-modified-b-058: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/mount-anthony-union-high-14: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/north-country-union-high: townsFor() returns no towns": 11,
+    "town district the registry lists as operated by ud/southern-valley: townsFor() returns no towns": 1,
+    "town district the registry lists as operated by ud/west-river-valley-union-education-district-b-72: townsFor() returns no towns": 1,
+    "union district with no member_towns in the registry: townsFor() returns no towns": 4
+  },
+  "no_spending_reasons": {
+    "EdSpend FY2026 states $0 (pupils without spending)": 2,
+    "no EdSpend row in any year FY2023-FY2026": 9
+  },
+  "blocked_in_weighting_fy2026": 69,
+  "blocked_in_weighting_fy2026_k5_negative": [],
+  "by_phase": {
+    "P1_aoe_weighting_counts": 67,
+    "P2_not_a_district": 11
+  },
+  "projected": {
+    "after_P1_counts": {
+      "districts": 131,
+      "ready": 120,
+      "blocked": 11,
+      "lower_limit_ok": 0
+    },
+    "after_P2_not_listed": {
+      "listed": 120,
+      "ready": 120,
+      "blocked": 0,
+      "not_listed": 11
+    },
+    "still_blocked_after_P1_P2": []
+  },
+  "blocked_listing_a_multi_district_town": 31,
+  "ready_listing_a_multi_district_town": 4,
+  "towns_served_by_more_than_one_district": 44,
+  "warehouse_budget_records": 91,
+  "warehouse_budget_records_with_any_grade_band": 0,
+  "by_su": {
+    "su/essex-north": {
+      "blocked": 7,
+      "categories": {
+        "F_not_a_taxing_district": 5,
+        "E_hidden_counts_no_spending": 1,
+        "B_hidden_count_zero_floor": 1
+      }
+    },
+    "su/north-country": {
+      "blocked": 13,
+      "categories": {
+        "C_no_counts": 12,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/mount-mansfield": {
+      "blocked": 2,
+      "categories": {
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/lamoille-north": {
+      "blocked": 3,
+      "categories": {
+        "C_no_counts": 2,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/maple-run": {
+      "blocked": 1,
+      "categories": {
+        "F_not_a_taxing_district": 1
+      }
+    },
+    "su/southwest-vermont": {
+      "blocked": 4,
+      "categories": {
+        "F_not_a_taxing_district": 1,
+        "C_no_counts": 1,
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/windham-southwest": {
+      "blocked": 4,
+      "categories": {
+        "C_no_counts": 1,
+        "B_hidden_count_zero_floor": 2,
+        "E_hidden_counts_no_spending": 1
+      }
+    },
+    "su/greater-rutland-county": {
+      "blocked": 2,
+      "categories": {
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/windham-central": {
+      "blocked": 6,
+      "categories": {
+        "B_hidden_count_zero_floor": 2,
+        "C_no_counts": 2,
+        "A_lower_limit_ok": 2
+      }
+    },
+    "su/school-administrative-unit-70": {
+      "blocked": 2,
+      "categories": {
+        "C_no_counts": 1,
+        "F_not_a_taxing_district": 1
+      }
+    },
+    "su/rivendell-interstate": {
+      "blocked": 2,
+      "categories": {
+        "F_not_a_taxing_district": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/mountain-views": {
+      "blocked": 2,
+      "categories": {
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/windham-northeast": {
+      "blocked": 2,
+      "categories": {
+        "C_no_counts": 1,
+        "B_hidden_count_zero_floor": 1
+      }
+    },
+    "su/orleans-southwest": {
+      "blocked": 3,
+      "categories": {
+        "C_no_counts": 2,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/bennington-rutland": {
+      "blocked": 3,
+      "categories": {
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 2
+      }
+    },
+    "su/addison-central": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/addison-northwest": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/rutland-northeast": {
+      "blocked": 2,
+      "categories": {
+        "B_hidden_count_zero_floor": 1,
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/orange-east": {
+      "blocked": 2,
+      "categories": {
+        "A_lower_limit_ok": 2
+      }
+    },
+    "su/grand-isle": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/champlain-valley": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/central-vermont": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/lamoille-south": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/white-river-valley": {
+      "blocked": 2,
+      "categories": {
+        "B_hidden_count_zero_floor": 2
+      }
+    },
+    "su/two-rivers": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/kingdom-east": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/orleans-central": {
+      "blocked": 2,
+      "categories": {
+        "A_lower_limit_ok": 1,
+        "B_hidden_count_zero_floor": 1
+      }
+    },
+    "su/mill-river-unified-union": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/montpelier-roxbury": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/windsor-southeast": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/orange-southwest": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/slate-valley": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    "su/caledonia-central": {
+      "blocked": 1,
+      "categories": {
+        "A_lower_limit_ok": 1
+      }
+    }
+  },
+  "groups": [
+    {
+      "number": 1,
+      "members": 3,
+      "ready": 1,
+      "lower": 2,
+      "blocked_categories": {
+        "A_lower_limit_ok": 2
+      }
+    },
+    {
+      "number": 2,
+      "members": 8,
+      "ready": 3,
+      "lower": 3,
+      "blocked_categories": {
+        "A_lower_limit_ok": 3,
+        "B_hidden_count_zero_floor": 2
+      }
+    },
+    {
+      "number": 3,
+      "members": 13,
+      "ready": 2,
+      "lower": 4,
+      "blocked_categories": {
+        "A_lower_limit_ok": 4,
+        "B_hidden_count_zero_floor": 5,
+        "C_no_counts": 1,
+        "E_hidden_counts_no_spending": 1
+      }
+    },
+    {
+      "number": 4,
+      "members": 4,
+      "ready": 2,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1,
+        "C_no_counts": 1
+      }
+    },
+    {
+      "number": 5,
+      "members": 7,
+      "ready": 3,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1,
+        "B_hidden_count_zero_floor": 1,
+        "C_no_counts": 2
+      }
+    },
+    {
+      "number": 7,
+      "members": 6,
+      "ready": 3,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1,
+        "B_hidden_count_zero_floor": 1,
+        "C_no_counts": 1
+      }
+    },
+    {
+      "number": 8,
+      "members": 6,
+      "ready": 3,
+      "lower": 2,
+      "blocked_categories": {
+        "A_lower_limit_ok": 2,
+        "B_hidden_count_zero_floor": 1
+      }
+    },
+    {
+      "number": 9,
+      "members": 8,
+      "ready": 5,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1,
+        "B_hidden_count_zero_floor": 2
+      }
+    },
+    {
+      "number": 10,
+      "members": 7,
+      "ready": 5,
+      "lower": 2,
+      "blocked_categories": {
+        "A_lower_limit_ok": 2
+      }
+    },
+    {
+      "number": 11,
+      "members": 6,
+      "ready": 3,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1,
+        "B_hidden_count_zero_floor": 1,
+        "C_no_counts": 1
+      }
+    },
+    {
+      "number": 12,
+      "members": 16,
+      "ready": 1,
+      "lower": 2,
+      "blocked_categories": {
+        "A_lower_limit_ok": 2,
+        "B_hidden_count_zero_floor": 1,
+        "C_no_counts": 12
+      }
+    },
+    {
+      "number": 13,
+      "members": 3,
+      "ready": 1,
+      "lower": 2,
+      "blocked_categories": {
+        "A_lower_limit_ok": 2
+      }
+    },
+    {
+      "number": 14,
+      "members": 1,
+      "ready": 1,
+      "lower": 0,
+      "blocked_categories": {}
+    },
+    {
+      "number": 15,
+      "members": 9,
+      "ready": 3,
+      "lower": 3,
+      "blocked_categories": {
+        "A_lower_limit_ok": 3,
+        "C_no_counts": 3
+      }
+    },
+    {
+      "number": 17,
+      "members": 7,
+      "ready": 7,
+      "lower": 0,
+      "blocked_categories": {}
+    },
+    {
+      "number": 18,
+      "members": 3,
+      "ready": 3,
+      "lower": 0,
+      "blocked_categories": {}
+    },
+    {
+      "number": 19,
+      "members": 5,
+      "ready": 4,
+      "lower": 1,
+      "blocked_categories": {
+        "A_lower_limit_ok": 1
+      }
+    },
+    {
+      "number": 20,
+      "members": 6,
+      "ready": 3,
+      "lower": 3,
+      "blocked_categories": {
+        "A_lower_limit_ok": 3
+      }
+    }
+  ],
+  "ready_sanity_town_sum_vs_aoe_lt_adm": {
+    "compared": 53,
+    "off_by_more_than_10_percent": [
+      {
+        "slug": "ud/mount-anthony-union-high-14",
+        "two_year_avg_town_sum": 283.93,
+        "aoe_fy2026_lt_adm": 1357.9,
+        "ratio": 0.209
+      },
+      {
+        "slug": "ud/maple-run-57",
+        "two_year_avg_town_sum": 2049.57,
+        "aoe_fy2026_lt_adm": 2390.56,
+        "ratio": 0.857
+      },
+      {
+        "slug": "town/westminster",
+        "two_year_avg_town_sum": 315.37,
+        "aoe_fy2026_lt_adm": 219.05,
+        "ratio": 1.44
+      },
+      {
+        "slug": "ud/bellows-falls-union-high-27",
+        "two_year_avg_town_sum": 642.98,
+        "aoe_fy2026_lt_adm": 328.41,
+        "ratio": 1.958
+      }
+    ]
+  },
+  "decisions": "owner rulings 2026-12-19 (Q27-Q38 in the plan's Decisions section)"
+}

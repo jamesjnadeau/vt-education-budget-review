@@ -86,6 +86,34 @@ details.combiner-math > summary {
 .combiner-pooled {
   font-weight: 700;
 }
+
+/* The lower-limit switch's parts. The switch itself is wizard.css's .combiner-switch (the same look
+   as "Also show the districts that can't be combined yet"); its help, the status lines under each
+   step's heading and the Check line are .field-help. They are all `hidden` until the island fills
+   them, so with the switch off the page looks as it did. */
+.combiner-lower-status,
+.combiner-check-lower {
+  margin: 0.25rem 0 0.5rem;
+  font-weight: 600;
+}
+#combiner-lower-help {
+  margin: 0.15rem 0 0.75rem;
+}
+/* The picker's tag for a district that runs only on lowest counts: a small chip in the amber of
+   `.tag.lower-limit` (global.css), dashed like the estimate chip, so it reads as a limit, not a figure. */
+.combiner-tag {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border: 1px dashed var(--state-intake);
+  border-radius: var(--radius);
+  color: var(--state-intake);
+}
 .combiner-check .notice-more {
   margin: 0.5rem 0;
 }

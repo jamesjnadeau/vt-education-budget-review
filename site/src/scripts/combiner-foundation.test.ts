@@ -48,6 +48,7 @@ import {
 import type { CombinerShareState } from './combiner-share.ts';
 import { COMBINER_STEP_SET, COMBINER_STEPS } from './combiner-steps.ts';
 import { planCombiner, type CombinerData } from './combiner-view.ts';
+import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import { DASH, cardModel, type CardLine, type CardModel } from './foundation-card.ts';
 import { trimDeflator } from './foundation-data.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
@@ -263,16 +264,34 @@ describe('foundationForTowns: one build per town, on that town’s pooled tree',
 });
 
 describe('foundationForTowns: towns with no step-9 row, a blank pool, no foundation set', () => {
+  // Q30: a town both members list, with no other district, now gets a pooled tree (the next test).
+  // A third district outside the pool (ud/c) keeps the refusal these two tests are about.
+  const OUTSIDE: CombinerOptions = { ...OPTIONS, town_districts: { 'town/shared': ['ud/a', 'ud/b', 'ud/c'] } };
+
   it('has no entry for a town served by more than one district', () => {
     const members = [
       member('ud/a', district('ud/a', 1), 5_000_000, [['town/a', 0.8], ['town/shared', 0.9]]),
       member('ud/b', district('ud/b', 2), 11_000_000, [['town/b', 1.1], ['town/shared', 0.9]]),
     ];
-    const result = run(members);
+    const result = run(members, WITH_EXAMPLE_SET(), OUTSIDE);
     expect(result.towns.map((t) => t.town)).toContain('town/shared');
     const found = foundationForTowns(result, { boxes: BOXES, series: exampleDeflator() });
     expect(found.towns.map((t) => t.town)).toEqual(['town/a', 'town/b']);
     expect(foundationTownRows(result, found, 2034).map((r) => r.town)).toEqual(['town/a', 'town/b']);
+  });
+
+  it('has an entry for a town every serving district joins, built on its pooled tree (Q30)', () => {
+    const members = [
+      member('ud/a', district('ud/a', 1), 5_000_000, [['town/a', 0.8], ['town/shared', 0.9]]),
+      member('ud/b', district('ud/b', 2), 11_000_000, [['town/b', 1.1], ['town/shared', 0.9]]),
+    ];
+    const result = run(members);
+    const found = foundationForTowns(result, { boxes: BOXES, series: exampleDeflator() });
+    expect(found.towns.map((t) => t.town)).toEqual(['town/a', 'town/shared', 'town/b']);
+    const rows = foundationTownRows(result, found, 2034);
+    expect(rows.map((r) => r.town)).toEqual(['town/a', 'town/shared', 'town/b']);
+    const shared = rows.find((r) => r.town === 'town/shared')!;
+    expect([shared.combinedTodayText, shared.combinedFoundationText, shared.differenceText]).not.toContain(DASH);
   });
 
   it('builds the district lines once on a blank divisor when no town has a tree, and never throws', () => {
@@ -280,7 +299,7 @@ describe('foundationForTowns: towns with no step-9 row, a blank pool, no foundat
       member('ud/a', district('ud/a', 1), 5_000_000, [['town/shared', 0.9]]),
       member('ud/b', district('ud/b', 2), 11_000_000, [['town/shared', 0.9]]),
     ];
-    const result = run(members);
+    const result = run(members, WITH_EXAMPLE_SET(), OUTSIDE);
     expect(result.townTrees).toEqual([]);
     const found = foundationForTowns(result, { boxes: BOXES, series: exampleDeflator() });
     expect(found.towns).toEqual([]);
@@ -549,6 +568,11 @@ describe('the combiner’s card options', () => {
     expect(model.foundationLabel).toBe('Rate if combined, under the new formula, an assumption');
     expect(line(model, 'compare').label).toBe('Change from the rate under today’s rules, an assumption');
     expect(line(model, 'payment').label).toBe('The State would pay the combined district at least');
+    // In 2031 to 2033 the floor could make the payment lower, so no "at least" (owner decision F3(a)).
+    for (const year of [2031, 2032, 2033] as const) {
+      const later = line(cardModel(found.district!, year, NOTHING_BLANK, COMBINER_CARD_OPTIONS), 'payment');
+      expect([later.label, later.direction], String(year)).toEqual(['The State would pay the combined district', null]);
+    }
     const texts = [
       model.todayLabel,
       model.foundationLabel,
@@ -624,7 +648,11 @@ const REAL_FILES = ['combiner.json', 'resolved-adm.json', 'deflator.json'].map((
 
 describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('group 17 on the real files: the State-placed box', () => {
   const read = <T,>(file: string): T => JSON.parse(readFileSync(join(GENERATED, file), 'utf8')) as T;
-  const DATA = read<CombinerData>('combiner.json');
+  // AOE's long-term counts already hold State-placed students, so on the real combiner data the box is
+  // not needed (P1, Q39). These tests are about the yearly-count path a year without AOE counts falls
+  // back to, so group 17 comes from the frozen FY2026 inputs (fixtures/combiner-lower-limit-fixture.ts),
+  // where it has no AOE counts. Spending and the deflator are still the real files.
+  const DATA = loadLowerLimitFixture();
   const SPENDING = read<{ spending: Record<string, Record<string, PrefillSpending>> }>('resolved-adm.json').spending;
   const SERIES = trimDeflator(read<DeflatorRecord>('deflator.json'), 2025);
   const PARAMETERS = mergeParameterSets(FY2026, SIGNED_FOUNDATION);

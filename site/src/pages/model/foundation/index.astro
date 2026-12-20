@@ -1,8 +1,10 @@
 ---
 import ModelWizardPage from '../../../components/ModelWizardPage.astro';
+import ResultsActions from '../../../components/ResultsActions.astro';
 
 // The wizard of /model/ without its Result step: the last step is the foundation card. This page
-// fills all three of the shared page's slots; an empty slot would show /model/'s merger text.
+// fills all three of the shared page's text slots (an empty one would show /model/'s merger text),
+// and the results-actions slot with its report and CSV buttons.
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
@@ -30,6 +32,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     it does. The row about combining schools does not apply here, because this page has no way to
     combine schools. The guesses the new-formula card makes come last.
   </p>
+
+  <ResultsActions slot="results-actions" idPrefix="foundation" />
 
   <p slot="limits">
     This page will not tell you what your tax bill will be. It shows a guess about a plan that is not

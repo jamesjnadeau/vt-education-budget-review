@@ -36,7 +36,16 @@ const KEPT = OLD_IDS.filter((id) => !REMOVED.includes(id));
 const OUTSIDE_FORM = [
   'combiner-search', 'combiner-su-search', 'combiner-show-blocked', 'combiner-group-list', 'combiner-su-list',
   'combiner-district-list', 'combiner-tray',
+  // The lower-limit switch and the holders it fills. (combiner-check-lower is not listed: it sits on Check,
+  // which is a panel of the form; it is a plain paragraph, not a box, so it feeds no listener.)
+  'combiner-lower-limits', 'combiner-lower-help', 'combiner-blocked-count', 'combiner-lower-notice',
+  'combiner-lower-notice-card',
 ];
+/** The lower-limit ids (phase 2): the switch on Start, the count in the show-blocked label, and the hidden holders. */
+const LOWER_IDS = [...OUTSIDE_FORM.slice(-5), 'combiner-check-lower'];
+/** The panels (steps 2 to 9) that each carry one hidden status line under the heading. */
+const STATUS_STEPS = COMBINER_STEPS.slice(1).map((s) => s.id);
+const STATUS_LINE = '<p class="field-help combiner-lower-status" data-lower-status hidden></p>';
 
 /** Every `id="…"` in a text, repeats kept. */
 const idsIn = (text: string): string[] => [...text.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1] as string);
@@ -182,9 +191,11 @@ describe('the combiner page source', () => {
   });
 
   it('keeps the sign-off sentence word for word (a public statement; only its owner may change it), on Result', () => {
-    // The old page's sentence, as it stood before the wizard (spec, "Decided by the owner" 2).
+    // Reworded 2026-12-19 at the owner's direction: fy2026.yaml is status: verified,
+    // all 27 entries countersigned by James Nadeau (2026-11-25). The old sentence said
+    // "A person has not yet signed off on that check."
     const SIGN_OFF =
-      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person has not yet signed off on that check.";
+      "The law's numbers this page uses for FY2026 were checked against the text of the law. A person signed off on that check on November 25, 2026.";
     const flat = (text: string) => text.replace(/\s+/g, ' ');
     expect(flat(src).split(SIGN_OFF)).toHaveLength(2);
     expect(flat(panels(src).get('result') ?? '')).toContain(SIGN_OFF);
@@ -204,6 +215,22 @@ describe('the combiner page source', () => {
     expect(notice).not.toMatch(/\b(47|97)\b/);
   });
 
+  it('starts the density box from the State’s figure, measured including lake water', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const HELP =
+      'How spread out people are (the law calls this sparsity), for the combined district. It starts from the State’s ' +
+      'figure for the towns you picked, measured the way the Agency of Education does, including lake water. You can change it.';
+    expect(flat(src)).toContain(HELP);
+    expect(src).toContain('<button type="button" id="combiner-density-use" class="combiner-remove" hidden>Use the State’s figure</button>');
+    expect(src).not.toContain('Census figure');
+    expect(src).not.toMatch(/land area only/i);
+    // The island fills the box from the State's figure, never from the Census one /model/ keeps (Q45).
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(island).toMatch(/\bstateDensity\(/);
+    expect(island).toMatch(/\bstateDensityText\(/);
+    expect(island).not.toMatch(/\bcombinedDensity(Text)?\b/);
+  });
+
   it('glosses the common level of appraisal where the Start step first names it', () => {
     expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
       "common level of appraisal (how close the town's listed property values are to what homes really sell for)",
@@ -218,6 +245,207 @@ describe('the combiner page source', () => {
     }
     // The warning that the rate does not match the State's goes on Result.
     expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
+  });
+});
+
+describe('the lower-limit switch, status lines and notice holders', () => {
+  it('wraps the switch so the island can hide it', () => {
+    expect(src).toMatch(
+      /<div id="combiner-lower-switch">\s*<label class="combiner-switch">[\s\S]*?id="combiner-lower-limits"[\s\S]*?<\/label>\s*<p id="combiner-lower-help"[^>]*>[^<]*<\/p>\s*<\/div>/,
+    );
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(tool).toMatch(/byId<HTMLElement>\('combiner-lower-switch'\)/);
+    expect(tool).toMatch(/lowerLimitAvailable\(data\)/);
+  });
+
+  it('no longer names Slate Valley as blocked', () => {
+    expect(src).not.toMatch(/Slate Valley/);
+    expect(src).toContain('If a district in a group can\'t be combined, the page says why.');
+  });
+
+  it('has the State-placed box in a fieldset the island can hide, and the line that takes its place', () => {
+    expect(src).toMatch(/<fieldset class="field-group" id="combiner-state-placed-group">\s*<legend>State-placed students<\/legend>/);
+    expect(src).toMatch(
+      /<p id="combiner-state-placed-included" class="field-help" hidden>State-placed students are already in these counts, so there is no box for them here\.<\/p>/,
+    );
+  });
+
+  it('has each new id once', () => {
+    const ids = idsIn(src);
+    expect(LOWER_IDS).toHaveLength(6);
+    for (const id of LOWER_IDS) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+  });
+
+  it('puts the switch outside the form and outside every step’s boxes, off, with its words from COPY', () => {
+    expect(idsIn(formText(src))).not.toContain('combiner-lower-limits');
+    expect(STEP_BOXES).not.toContain('combiner-lower-limits');
+    expect(src).toMatch(/import \{[^}]*\bCOPY\b[^}]*\} from '\.\.\/scripts\/combiner-lower-limit\.ts';/);
+    expect(src).toMatch(
+      /<label class="combiner-switch">\s*<input type="checkbox" id="combiner-lower-limits"(?![^>]*\schecked)[^>]*\/>\s*\{COPY\.switchLabel\}\s*<\/label>/,
+    );
+    expect(src).toMatch(/<p id="combiner-lower-help" class="field-help">\{COPY\.switchHelp\}<\/p>/);
+    expect(panels(src).get('start')).toContain('id="combiner-lower-limits"');
+  });
+
+  it('draws the blocked number in a span of its own, in the show-blocked label, from blockedCount', () => {
+    expect(src).toMatch(/import \{[^}]*\bblockedCount\b[^}]*\} from '\.\.\/scripts\/combiner-groups\.ts';/);
+    expect(src).toMatch(
+      /<label[^>]*>\s*<input type="checkbox" id="combiner-show-blocked" \/> Also show the <span id="combiner-blocked-count">\{[^}]+\}<\/span> districts that can't be combined yet<\/label>/,
+    );
+  });
+
+  it('has the not-listed line holder on step 2', () => {
+    expect(src).toMatch(/import \{[^}]*\bnotListedLine\b[^}]*\} from '\.\.\/scripts\/combiner-groups\.ts';/);
+    const districts = panels(src).get('districts') ?? '';
+    expect(districts).toMatch(/<p id="combiner-not-listed" class="field-help"(?: hidden=\{[^}]+\})?>\{[^}]+\}<\/p>/);
+    expect(idsIn(src).filter((id) => id === 'combiner-not-listed')).toHaveLength(1);
+    // Under the picker's help, above the list.
+    expect(districts.indexOf('id="combiner-not-listed"')).toBeGreaterThan(districts.indexOf('id="combiner-show-blocked"'));
+    expect(districts.indexOf('id="combiner-not-listed"')).toBeLessThan(districts.indexOf('id="combiner-district-list"'));
+    expect(idsIn(formText(src))).not.toContain('combiner-not-listed');
+  });
+
+  it('town table: names every district of a town all its districts join, says why its rate today is blank (Q30)', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    const render = tool.slice(tool.indexOf('function renderTowns('), tool.indexOf('function renderRegister('));
+    expect(render).toMatch(/tr\.append\(el\('td', undefined, districtTodayText\(row, data\)\)\)/);
+    expect(render).not.toMatch(/nameOf\(row\.district, data\)/);
+    expect(render).toMatch(/const sharedToday = sharedTodayLine\(shown, data\);/);
+    expect(render).toMatch(/if \(row\.todayNote !== undefined\) todayCell\.append\(why\(row\.todayNote\)\)/);
+    // The shared-town line sits above the table, after the "Showing" line.
+    expect(render.indexOf('sharedTodayLine(')).toBeGreaterThan(render.indexOf('view.showing'));
+    expect(render.indexOf('sharedTodayLine(')).toBeLessThan(render.indexOf("el('table', 'combiner-towns')"));
+    const math = tool.slice(tool.indexOf('function rowMath('), tool.indexOf('function plainWalkthrough('));
+    expect(math).toMatch(/row\.todayNote \?\? row\.notComputable/);
+    expect(math).toMatch(/districtTodayText\(row, data\)/);
+  });
+
+  it('wraps the show-blocked box so it can hide while every listed district can be combined', () => {
+    expect(src).toMatch(
+      /<div id="combiner-show-blocked-wrap" hidden=\{blockedNow === 0\}>\s*<label class="combiner-switch">\s*<input type="checkbox" id="combiner-show-blocked" \/>[\s\S]*?<\/label>\s*<p class="field-help">[^<]*<\/p>\s*<\/div>/,
+    );
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(tool).toMatch(/byId<HTMLElement>\('combiner-show-blocked-wrap'\)/);
+  });
+
+  it('holds the notices and the Check line hidden, in the places they are drawn', () => {
+    const byStep = panels(src);
+    expect(src).toMatch(/id="combiner-lower-notice"[^>]*\shidden(?=[\s>])/);
+    expect(src).toMatch(/id="combiner-lower-notice-card"[^>]*\shidden(?=[\s>])/);
+    expect(src).toMatch(/id="combiner-check-lower"[^>]*\shidden(?=[\s>])/);
+    // The Result notice sits above the result table; the card's, in step 9; the Check line, on Check.
+    const result = byStep.get('result') ?? '';
+    expect(result.indexOf('id="combiner-lower-notice"')).toBeGreaterThan(0);
+    expect(result.indexOf('id="combiner-lower-notice"')).toBeLessThan(result.indexOf('id="combiner-towns"'));
+    expect(byStep.get('compare')).toContain('id="combiner-lower-notice-card"');
+    expect(byStep.get('students')).toContain('id="combiner-check-lower"');
+  });
+
+  it('keeps the notices out of the form unless they sit on a form panel (only the Check line does)', () => {
+    const form = idsIn(formText(src));
+    for (const id of ['combiner-lower-notice', 'combiner-lower-notice-card']) expect(form, id).not.toContain(id);
+  });
+
+  it('has one hidden status line right after the heading of each of steps 2 to 9, and none on Start', () => {
+    const byStep = panels(src);
+    expect(STATUS_STEPS).toHaveLength(8);
+    expect(src.match(/data-lower-status/g)).toHaveLength(8);
+    for (const id of STATUS_STEPS) {
+      const text = byStep.get(id) ?? '';
+      expect(text.split(STATUS_LINE), id).toHaveLength(2);
+      expect(text, id).toMatch(new RegExp(`</h2>\\s*${STATUS_LINE.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
+    }
+    expect(byStep.get('start')).not.toContain('data-lower-status');
+  });
+
+  it('keeps the island’s count mode in one place: every call passes it, and only setMode writes it', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    /** The text between the parentheses of the call that opens at `open`, split at top-level commas. */
+    const argsAt = (text: string, open: number): string[] => {
+      const args: string[] = [];
+      let depth = 0;
+      let from = open + 1;
+      for (let i = open; i < text.length; i += 1) {
+        const c = text[i] as string;
+        if ('([{'.includes(c)) depth += 1;
+        else if (')]}'.includes(c)) {
+          depth -= 1;
+          if (depth === 0) {
+            // A trailing comma (prettier's) is not another argument.
+            if (text.slice(from, i).trim() !== '') args.push(text.slice(from, i));
+            return args;
+          }
+        } else if (c === ',' && depth === 1) {
+          args.push(text.slice(from, i));
+          from = i + 1;
+        }
+      }
+      throw new Error('an unclosed call');
+    };
+    /** Every call of `name` in the island (not a declaration or a method; a spread `...name(` counts): its arguments. */
+    const callsOf = (name: string): string[][] =>
+      [...tool.matchAll(new RegExp(`(?<!\\w)(?<![^.]\\.)${name}\\(`, 'g'))]
+        .filter((m) => !/\bfunction\s+$/.test(tool.slice(0, m.index)))
+        .map((m) => argsAt(tool, (m.index ?? 0) + name.length));
+
+    // The mode is the last argument of each of these, and the number of arguments each takes with it.
+    const WITH_MODE: Record<string, number> = {
+      readyPicks: 3, groupRows: 2, suRows: 3, districtRows: 2, checkSummary: 3, leftOutLine: 5,
+      clampOpeningStep: 4, canLeaveDistricts: 3, togglePick: 4, admScale: 3,
+    };
+    for (const [name, count] of Object.entries(WITH_MODE)) {
+      const calls = callsOf(name);
+      expect(calls.length, `${name} is called`).toBeGreaterThan(0);
+      for (const args of calls) {
+        expect(args, `${name}(${args.join(',').replace(/\s+/g, ' ')})`).toHaveLength(count);
+        expect(args[count - 1], `${name}'s last argument`).toMatch(/\bmode\b/);
+      }
+    }
+    expect(tool).not.toMatch(/readyPicks\(picked, data\)/);
+    expect(tool).not.toMatch(/groupRows\(data\)/);
+
+    // readState adds `lowerLimits` only in a line that tests the mode.
+    const at = tool.indexOf('function readState()');
+    expect(at, 'readState').toBeGreaterThan(0);
+    const body = tool.slice(at, tool.indexOf('\n  }\n', at));
+    const lowerLines = body.split('\n').filter((line) => /\blowerLimits\b/.test(line));
+    expect(lowerLines.length, 'readState sets lowerLimits').toBeGreaterThan(0);
+    for (const line of lowerLines) expect(line, 'lowerLimits only when the mode is on').toMatch(/mode === 'lower_limits'/);
+
+    // The one write to `mode` is inside setMode.
+    const writes = [...tool.matchAll(/(?<![.\w])mode\s*=(?![=>])/g)];
+    expect(writes, 'writes to mode').toHaveLength(1);
+    const setAt = tool.indexOf('const setMode =');
+    expect(setAt, 'setMode').toBeGreaterThan(0);
+    const setEnd = tool.indexOf('\n  };\n', setAt);
+    expect(writes[0]?.index).toBeGreaterThan(setAt);
+    expect(writes[0]?.index).toBeLessThan(setEnd);
+  });
+
+  it('wires the notices: renderResult and drawStep9 fill their holders from lowerNotice, renderCheck draws the Check lines and the fold sentence', () => {
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    /** The body of the island's inner function `name`: from its signature to the first line that closes it at two spaces. */
+    const bodyOf = (name: string): string => {
+      const at = tool.indexOf(`  function ${name}(`);
+      expect(at, name).toBeGreaterThan(0);
+      return tool.slice(at, tool.indexOf('\n  }\n', at));
+    };
+    const result = bodyOf('renderResult');
+    expect(result, 'renderResult').toContain('lowerNotice(');
+    expect(result, 'renderResult').toContain('combiner-lower-notice');
+    expect(result, 'renderResult').not.toContain('combiner-lower-notice-card');
+    const step9 = bodyOf('drawStep9');
+    expect(step9, 'drawStep9').toContain('combiner-lower-notice-card');
+    expect(step9, 'drawStep9').toContain('lowerNotice(');
+    const check = bodyOf('renderCheck');
+    expect(check, 'renderCheck').toContain('combiner-check-lower');
+    expect(check, 'renderCheck').toContain('COPY.meaningMore');
+    expect(check, 'renderCheck').toContain('COPY.tag');
+    // The holders are filled with textContent (through el and placeLowerNotice), never innerHTML.
+    const place = tool.slice(tool.indexOf('function placeLowerNotice('), tool.indexOf('\n}\n', tool.indexOf('function placeLowerNotice(')));
+    for (const [name, text] of [['renderResult', result], ['drawStep9', step9], ['renderCheck', check], ['placeLowerNotice', place]] as const) {
+      expect(text, name).not.toMatch(/innerHTML/);
+    }
   });
 });
 

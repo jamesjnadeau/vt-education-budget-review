@@ -1,0 +1,28 @@
+# FY2005 town education tax rates, common level of appraisal, equalized grand list and
+# spending per equalized pupil.
+#
+# No Tax Department town table was found for this year (see not_published).
+# Spending per equalized pupil: Agency of Education workbook (the Tax Department does not publish it).
+# Where the two sources disagree about a rate, the Tax Department is used; AOE never fills a Tax Department gap.
+#
+# CLA is a fraction (1.025 = 102.50%). Rates are per $100. equalized_grand_list is as printed (1% of value).
+# Do not hand-edit: re-run npm run tax-history:import so the record matches the hashed artifacts.
+schema_version: "1.0"
+fiscal_year: 2005
+source:
+  tax_department: null
+  aoe_spending: null
+statewide_base: null
+towns: []
+not_published:
+  - field: tax_rates
+    scope: year
+    reason: The Tax Department's 2005-2006 Biennial Report (the only report for these years on the PVR
+      annual report index) has no town tables, and the index starts at the 2007 report. No Tax
+      Department town figure was found for FY2005.
+  - field: spending_per_equalized_pupil
+    scope: year
+    reason: No AOE spending-per-equalized-pupil workbook was found for FY2005 (the cost-effectiveness
+      file for FY2005 returns 404).
+extracted_by: tools/src/cli/tax-history-import.ts (npm run tax-history:import)
+extracted_date: 2026-12-05

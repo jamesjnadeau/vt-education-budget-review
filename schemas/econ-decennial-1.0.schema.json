@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:econ-decennial:1.0",
+  "title": "Decennial census by Vermont town (2000, 2010, 2020)",
+  "description": "Exact decennial counts per registry town: population, five fixed age bands, housing units, homes vacant for seasonal use, and (2000 only, from the SF3 long-form sample) median household income in 1999 and poverty. The anchor series for the economics section. A county subdivision with no registry town is listed in `unjoined` by name and year, never dropped.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sources", "towns", "unjoined", "extracted_by"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per API table: dataset, the variables asked for, when retrieved, and the hashed artifact in intake/ it was read from. The URL has no API key in it.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["year", "dataset", "variables", "retrieved", "artifact", "sha256"],
+        "properties": {
+          "year": { "enum": [2000, 2010, 2020] },
+          "dataset": { "type": "string", "pattern": "^https://api\\.census\\.gov/data/", "not": { "pattern": "key=" } },
+          "variables": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+          "retrieved": { "type": "string", "format": "date" },
+          "artifact": { "type": "string", "pattern": "^intake/census/econ-[^/]+/[^/]+$" },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["entity", "geoid", "geoid_by_year", "years"],
+        "properties": {
+          "entity": { "type": "string", "pattern": "^town/[a-z0-9]+(-[a-z0-9]+)*$" },
+          "geoid": {
+            "type": "string",
+            "pattern": "^[0-9]{10}$",
+            "description": "The most recent census's county subdivision GEOID."
+          },
+          "geoid_by_year": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The GEOID each census used. Differs from `geoid` only for towns whose name was respelled (Ferrisburgh, Alburgh, Enosburgh).",
+            "patternProperties": { "^(2000|2010|2020)$": { "type": "string", "pattern": "^[0-9]{10}$" } }
+          },
+          "years": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+              "^(2000|2010|2020)$": { "$ref": "#/$defs/decennial_town" }
+            }
+          }
+        }
+      }
+    },
+    "unjoined": {
+      "type": "array",
+      "description": "County subdivisions in a census file that matched no registry town, by name. Never silently dropped.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["geoid", "name", "year"],
+        "properties": {
+          "geoid": { "type": "string", "pattern": "^[0-9]{10}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "year": { "enum": [2000, 2010, 2020] }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 }
+  },
+  "$defs": {
+    "count": { "type": "integer", "minimum": 0 },
+    "decennial_town": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total", "age", "housing_units", "seasonal_vacant"],
+      "properties": {
+        "total": { "$ref": "#/$defs/count", "description": "Total population (SF1 / DHC). The age bands add up to this." },
+        "age": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["under5", "a5_17", "a18_34", "a35_64", "a65plus"],
+          "properties": {
+            "under5": { "$ref": "#/$defs/count" },
+            "a5_17": { "$ref": "#/$defs/count" },
+            "a18_34": { "$ref": "#/$defs/count" },
+            "a35_64": { "$ref": "#/$defs/count" },
+            "a65plus": { "$ref": "#/$defs/count" }
+          }
+        },
+        "housing_units": { "$ref": "#/$defs/count" },
+        "seasonal_vacant": {
+          "$ref": "#/$defs/count",
+          "description": "Housing units vacant for seasonal, recreational, or occasional use."
+        },
+        "median_hh_income": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "description": "2000 only (SF3): median household income in 1999 dollars. Absent where the place has no households to take a median of."
+        },
+        "poverty_universe": { "$ref": "#/$defs/count", "description": "2000 only (SF3 sample): people for whom poverty status is known." },
+        "below_poverty": { "$ref": "#/$defs/count", "description": "2000 only (SF3 sample): people below the poverty line in 1999." }
+      }
+    }
+  }
+}

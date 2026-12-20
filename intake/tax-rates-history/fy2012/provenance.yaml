@@ -1,0 +1,38 @@
+schema_version: "1.0"
+entity: source/tax-ed-rates-history
+fiscal_year: 2012
+artifacts:
+  - file: 2012AnnualReport.pdf
+    source_url: https://tax.vermont.gov/sites/tax/files/documents/2012AnnualReport.pdf
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: 54d0c788ce88688d9c7e7633a0baf210deee444eeda7342062dd5b2ee6de24b4
+    bytes: 1128000
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: tax_department_report
+    publisher: Vermont Department of Taxes
+    title: "Property Valuation and Review Annual Report, FY2012 rates"
+    document_page: https://tax.vermont.gov/pvr-annual-report
+    note: >-
+      Vermont Department of Taxes, Property Valuation and Review (PVR) annual report whose
+      rates are the FY2012 rates (the report file year is the fiscal year: it shows the 2011
+      tax year). Fetched with npm run vt:fetch; the saved name is the released name with
+      spaces replaced by underscores. The .txt beside it is pdftotext -layout output of this
+      PDF.
+  - file: edu-data-per-pupil-spending-fy2012.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-data-per-pupil-spending-fy2012.xlsx
+    retrieved_date: "2026-12-05"
+    retrieval_method: http-fetch
+    sha256: e601999cdd4a74311db2ec286ffc0f8ec52ecff814865c22bfbb96caeaa3965e
+    bytes: 511682
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: Vermont Agency of Education
+    title: "FY2012 Per Pupil Spending by School Type"
+    document_page: https://education.vermont.gov/accountability-data/financial-reports/per-pupil-spending
+    note: >-
+      Agency of Education workbook; used ONLY for education spending per equalized pupil (the
+      Tax Department does not publish it). Its tax-rate and CLA columns are not read: the Tax
+      Department report beside it is the source for those.

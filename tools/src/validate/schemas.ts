@@ -35,6 +35,7 @@ export type SchemaName =
   | 'adm-subgroups-su'
   | 'edspend'
   | 'weighting'
+  | 'aoe-sparsity'
   | 'bea-deflator'
   | 'act84'
   | 'aoe-source'
@@ -42,7 +43,18 @@ export type SchemaName =
   | 'census-town'
   | 'derived-municipality'
   | 'corrections'
-  | 'group-sources';
+  | 'group-sources'
+  | 'econ-acs'
+  | 'econ-decennial'
+  | 'econ-income-brackets'
+  | 'econ-pep'
+  | 'econ-dol'
+  | 'econ-zbp'
+  | 'econ-zcta'
+  | 'econ-sos'
+  | 'village-to-town'
+  | 'econ-tax-history'
+  | 'school-closures';
 
 const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   budget: 'urn:vt-budget:schema:budget:1.0',
@@ -56,6 +68,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'adm-subgroups-su': 'urn:vt-budget:schema:adm-subgroups-su:1.0',
   edspend: 'urn:vt-budget:schema:edspend:1.0',
   weighting: 'urn:vt-budget:schema:weighting:1.0',
+  'aoe-sparsity': 'urn:vt-budget:schema:aoe-sparsity:1.0',
   'bea-deflator': 'urn:vt-budget:schema:bea-deflator:1.0',
   act84: 'urn:vt-budget:schema:act84:1.0',
   'aoe-source': 'urn:vt-budget:schema:aoe-source:1.0',
@@ -64,6 +77,17 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
   'group-sources': 'urn:vt-budget:schema:group-sources:1.0',
+  'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',
+  'econ-decennial': 'urn:vt-budget:schema:econ-decennial:1.0',
+  'econ-income-brackets': 'urn:vt-budget:schema:econ-income-brackets:1.0',
+  'econ-pep': 'urn:vt-budget:schema:econ-pep:1.0',
+  'econ-dol': 'urn:vt-budget:schema:econ-dol:1.0',
+  'econ-zbp': 'urn:vt-budget:schema:econ-zbp:1.0',
+  'econ-zcta': 'urn:vt-budget:schema:econ-zcta:1.0',
+  'econ-sos': 'urn:vt-budget:schema:econ-sos:1.0',
+  'village-to-town': 'urn:vt-budget:schema:village-to-town:1.0',
+  'econ-tax-history': 'urn:vt-budget:schema:econ-tax-history:1.0',
+  'school-closures': 'urn:vt-budget:schema:school-closures:1.0',
 };
 
 export interface SchemaError {
