@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:vt-budget:schema:weighting:1.0",
   "title": "AOE weighting inputs and long-term weighted ADM, one fiscal year",
-  "description": "A transcription of one AOE weighting workbook (FY2025, FY2026 or FY2027). FY2026 carries every published component per member town within district, AOE's district and town LTWADM totals; FY2025 carries district counts and education spending; FY2027 carries AOE's district figures with suppression kept as { suppressed: true }. `counts_as_administered` records that AOE counted poverty and English learners from the single current year when it administered these figures.",
+  "description": "A transcription of one AOE weighting workbook (FY2025, FY2026, FY2027, or the preliminary FY2028 LTWADM calculator). FY2026 carries every published component per member town within district, AOE's district and town LTWADM totals; FY2025 carries district counts and education spending; FY2027 carries AOE's district figures with suppression kept as { suppressed: true }; FY2028 carries the FY2026 shape plus the prior- and current-year poverty and EL counts, the small-school counts and the calculator's areas and populations. `counts_as_administered` records whether AOE counted poverty and English learners from the single current year (FY2025-FY2027) or the two-year average (FY2028).",
   "type": "object",
   "required": [
     "schema_version",
@@ -78,13 +78,80 @@
         "small_school_weighted": { "$ref": "#/$defs/count" },
         "ltwadm": { "type": ["number", "null"] }
       }
+    },
+    "count_pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prior", "current"],
+      "properties": { "prior": { "$ref": "#/$defs/count" }, "current": { "$ref": "#/$defs/count" } }
+    },
+    "fy28_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "town_entity",
+        "town_id",
+        "lt_adm",
+        "grade_weighted",
+        "grade_counts",
+        "poverty_count",
+        "poverty_counts_by_year",
+        "poverty_weighted",
+        "el_count",
+        "el_counts_by_year",
+        "el_weighted",
+        "sparsity_weighted",
+        "small_school_counts",
+        "small_school_weighted",
+        "town_area_sq_mi",
+        "town_population",
+        "ltwadm"
+      ],
+      "properties": {
+        "town_entity": { "$ref": "#/$defs/entity" },
+        "town_id": { "$ref": "#/$defs/aoe_org_id" },
+        "lt_adm": { "$ref": "#/$defs/count" },
+        "grade_weighted": { "$ref": "#/$defs/fy26_row/properties/grade_weighted" },
+        "grade_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prek", "k5", "middle", "secondary"],
+          "description": "Long-term grade counts as published, including K-5, which carries no weight.",
+          "properties": {
+            "prek": { "$ref": "#/$defs/count" },
+            "k5": { "$ref": "#/$defs/count" },
+            "middle": { "$ref": "#/$defs/count" },
+            "secondary": { "$ref": "#/$defs/count" }
+          }
+        },
+        "poverty_count": { "$ref": "#/$defs/count" },
+        "poverty_counts_by_year": { "$ref": "#/$defs/count_pair" },
+        "poverty_weighted": { "$ref": "#/$defs/count" },
+        "el_count": { "$ref": "#/$defs/count" },
+        "el_counts_by_year": { "$ref": "#/$defs/count_pair" },
+        "el_weighted": { "$ref": "#/$defs/count" },
+        "sparsity_weighted": { "$ref": "#/$defs/count" },
+        "small_school_counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["under_100", "from_100_to_250"],
+          "properties": { "under_100": { "$ref": "#/$defs/count" }, "from_100_to_250": { "$ref": "#/$defs/count" } }
+        },
+        "small_school_weighted": { "$ref": "#/$defs/count" },
+        "town_area_sq_mi": { "$ref": "#/$defs/count" },
+        "town_population": { "$ref": "#/$defs/count" },
+        "ltwadm": { "$ref": "#/$defs/count" }
+      }
     }
   },
   "properties": {
     "schema_version": { "const": "1.0" },
     "source": { "type": "string", "pattern": "^intake/aoe-weighting/fy[0-9]{4}/[^/]+$" },
-    "fiscal_year": { "enum": [2025, 2026, 2027] },
-    "counts_as_administered": { "const": "single_year" },
+    "fiscal_year": { "enum": [2025, 2026, 2027, 2028] },
+    "counts_as_administered": { "enum": ["single_year", "two_year"] },
+    "status": { "const": "preliminary", "description": "FY2028 only: AOE has not certified these figures." },
+    "data_as_of": { "type": "string", "format": "date", "description": "FY2028 only: the calculator's Data as of date." },
+    "population_basis": { "type": "string", "minLength": 1, "description": "FY2028 only: the calculator's population header." },
     "counts_as_administered_source": { "type": "string", "pattern": "^intake/.+" },
     "extracted_by": { "type": "string", "minLength": 1 },
     "extracted_date": { "type": "string", "format": "date" },
@@ -99,6 +166,7 @@
       "title": "FY2025",
       "properties": {
         "fiscal_year": { "const": 2025 },
+        "counts_as_administered": { "const": "single_year" },
         "districts": {
           "items": {
             "type": "object",
@@ -115,13 +183,14 @@
           }
         }
       },
-      "not": { "anyOf": [{ "required": ["towns"] }, { "required": ["statewide_ltwadm"] }] }
+      "not": { "anyOf": [{ "required": ["towns"] }, { "required": ["statewide_ltwadm"] }, { "required": ["status"] }, { "required": ["data_as_of"] }, { "required": ["population_basis"] }] }
     },
     {
       "title": "FY2026",
       "required": ["statewide_ltwadm", "towns"],
       "properties": {
         "fiscal_year": { "const": 2026 },
+        "counts_as_administered": { "const": "single_year" },
         "districts": {
           "items": {
             "type": "object",
@@ -162,13 +231,15 @@
             }
           }
         }
-      }
+      },
+      "not": { "anyOf": [{ "required": ["status"] }, { "required": ["data_as_of"] }, { "required": ["population_basis"] }] }
     },
     {
       "title": "FY2027",
       "required": ["statewide_ltwadm_sheet_total", "statewide_ltwadm_unsuppressed_sum"],
       "properties": {
         "fiscal_year": { "const": 2027 },
+        "counts_as_administered": { "const": "single_year" },
         "districts": {
           "items": {
             "type": "object",
@@ -187,7 +258,44 @@
           }
         }
       },
-      "not": { "required": ["towns"] }
+      "not": { "anyOf": [{ "required": ["towns"] }, { "required": ["status"] }, { "required": ["data_as_of"] }, { "required": ["population_basis"] }] }
+    },
+    {
+      "title": "FY2028",
+      "required": ["statewide_ltwadm", "towns", "status", "data_as_of", "population_basis"],
+      "properties": {
+        "fiscal_year": { "const": 2028 },
+        "counts_as_administered": { "const": "two_year" },
+        "districts": {
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entity",
+              "aoe_org_id",
+              "rows",
+              "ltwadm_published",
+              "poverty_count",
+              "el_count",
+              "area_sq_mi",
+              "population",
+              "persons_per_square_mile"
+            ],
+            "properties": {
+              "entity": { "$ref": "#/$defs/entity" },
+              "aoe_org_id": { "$ref": "#/$defs/aoe_org_id" },
+              "rows": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/fy28_row" } },
+              "ltwadm_published": { "$ref": "#/$defs/count" },
+              "poverty_count": { "$ref": "#/$defs/count" },
+              "el_count": { "$ref": "#/$defs/count" },
+              "area_sq_mi": { "$ref": "#/$defs/count" },
+              "population": { "$ref": "#/$defs/count" },
+              "persons_per_square_mile": { "$ref": "#/$defs/count" }
+            }
+          }
+        },
+        "towns": { "$ref": "#/oneOf/1/properties/towns" }
+      }
     }
   ]
 }
