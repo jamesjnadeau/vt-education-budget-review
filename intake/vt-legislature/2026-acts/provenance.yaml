@@ -46,3 +46,21 @@ artifacts:
       if contingency met]". Raw HTML as served. The codified text matches Act 170 Sec. 29
       word for word on the definitions, both grant formulas and the inflation clause.
       Statutes Online is a convenience copy; where the two ever differ the Act governs.
+  - file: ACT164 As Enacted.pdf
+    source_url: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT164/ACT164%20As%20Enacted.pdf
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: b9f43f1b8096f45dc685a7008f646d54b0b830288df8f9a61947f823cf872135
+    bytes: 312009
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    note: >-
+      2026 Acts and Resolves No. 164, as enacted, 68 pages ("An act relating to
+      miscellaneous administrative and policy changes to the tax laws"). Sec. 14 amends
+      32 V.S.A. § 5401(12)(B), the excess spending threshold's inflation index, to the
+      National Income and Product Accounts (NIPA) implicit price deflator; Sec. 64 makes
+      the act effective on passage (Sec. 14 is not among the exceptions), which the
+      § 5401 history note records as June 18, 2026. Sec. 45 amends § 5401(7), effective
+      July 1, 2031. The .txt beside it is pdftotext -layout output, kept for grepping;
+      the PDF is the record.
