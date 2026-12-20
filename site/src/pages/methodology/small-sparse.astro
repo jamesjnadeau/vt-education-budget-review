@@ -33,6 +33,8 @@ const framework = params.filter((p) => p.key.startsWith('framework.'));
 const signed = (list: Parameter[]) => list.filter((p) => p.citation.verified).length;
 const statutorySigned = signed(statutory);
 const frameworkSigned = signed(framework);
+/** "All 17 are" when every entry is signed, else "N of them are". */
+const howMany = (n: number, total: number): string => (n === total ? `All ${total} are` : `${n} of them are`);
 const openQuestions = params.filter((p) => !p.citation.verified);
 const numberWord = (n: number) =>
   ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
@@ -137,7 +139,7 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
   </p>
   <p>
     The {statutory.length} legal numbers come from 16 V.S.A. § 4019, as added by
-    Act 170 of 2026, Sec. 29. {statutorySigned} of them are checked against the act and
+    Act 170 of 2026, Sec. 29. {howMany(statutorySigned, statutory.length)} checked against the act and
     signed off by James Nadeau. We cite the act as passed rather than the tidied-up statute
     section, because these parts only take effect if certain conditions are met, and Vermont
     Statutes Online may not show them yet.
@@ -147,7 +149,7 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
     special committee proposed on 17 December 2025. They are marked
     <span class="tag undetermined">proposed, not yet law</span> wherever they appear, and anything
     measured against them is labeled as measured against a proposed standard.
-    {' '}{frameworkSigned} of them are signed off: James Nadeau checked
+    {' '}{howMany(frameworkSigned, framework.length)} signed off: James Nadeau checked
     each quote against the committee's slides, which are saved as a fingerprinted file in
     <code>intake/</code>. Signed off means the quote is in the slides. It does not make the
     proposal law.

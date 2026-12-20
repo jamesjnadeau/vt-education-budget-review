@@ -124,9 +124,11 @@ describe.skipIf(!existsSync(builtSmallSparse) || !existsSync(parametersJson))('b
     const text = html(builtSmallSparse);
     const sv = statutory.filter((p) => p.citation.verified).length;
     const fv = framework.filter((p) => p.citation.verified).length;
-    expect(text).toContain(`The ${statutory.length} legal numbers come from 16 V.S.A. § 4019, as added by Act 170 of 2026, Sec. 29. ${sv} of them are checked against the act and signed off by James Nadeau`);
+    // "All 17 are" when every one is signed; "N of them are" otherwise (owner review, 2026-12-20).
+    const how = (n: number, total: number) => (n === total ? `All ${total} are` : `${n} of them are`);
+    expect(text).toContain(`The ${statutory.length} legal numbers come from 16 V.S.A. § 4019, as added by Act 170 of 2026, Sec. 29. ${how(sv, statutory.length)} checked against the act and signed off by James Nadeau`);
     expect(text).toContain(`The ${framework.length} framework numbers record`);
-    expect(text).toContain(`${fv} of them are signed off: James Nadeau`);
+    expect(text).toContain(`${how(fv, framework.length)} signed off: James Nadeau`);
     expect(open).toHaveLength(2);
     expect(text).toContain('Two questions are still open');
     expect(text).not.toMatch(/\.\d+ of them|\.Two |open:[a-z]/);
