@@ -144,27 +144,3 @@ export function districtPointerText(count: number): string | null {
     ? 'The State’s rate for 1 town in this district is not what this site’s math gets. Its page says why.'
     : `The State’s rate for ${count} towns in this district is not what this site’s math gets. Each town’s page says why.`;
 }
-
-// ---------------------------------------------------------------------------
-// Kept until the /my/ pages move to rateResidualsFor (next commit), then removed.
-/** @deprecated */
-export const RESIDUAL_YEAR = 2026;
-const lower = (name: string, why: string): string =>
-  `The State's published rate for ${name} is lower than what this site's math gets, ${why}.`;
-const bondOrOther = 'which may be from a bond or other cost not counted here';
-const leftOut = (perPupil: number): string =>
-  `and the gap likely fits about $${perPupil} per pupil of spending left out, such as a bond or other cost not counted here`;
-/** @deprecated */
-export const RATE_RESIDUALS: Readonly<Record<string, string>> = {
-  'town/buels-gore':
-    "Buels Gore is an unorganized gore, a place with no town government, and State law sets its spending adjustment (one part of the school tax math) at one, which this site's math does not have yet.",
-  'town/norwich': lower('Norwich', bondOrOther),
-  'town/hartford': lower('Hartford', bondOrOther),
-  'town/canaan': lower('Canaan', leftOut(258)),
-  'ud/mountain-views': lower('Mountain Views', leftOut(687)),
-};
-/** @deprecated */
-export function residualFor(districtSlug: string | null): string | null {
-  if (!districtSlug) return null;
-  return Object.hasOwn(RATE_RESIDUALS, districtSlug) ? (RATE_RESIDUALS[districtSlug] ?? null) : null;
-}

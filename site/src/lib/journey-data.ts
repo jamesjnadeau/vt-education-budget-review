@@ -8,6 +8,10 @@
  * before they exist) must not depend on them.
  */
 import { buildJourney, type Journey, type JourneyInputs } from './journey.ts';
+import type { CombinerData } from '../scripts/combiner-view.ts';
+import type { RawParameterSet } from '../scripts/model-tool.ts';
+import type { RateResidual } from './rate-residuals.ts';
+import { rateResidualsForYear } from './rate-residuals-year.ts';
 
 const files = import.meta.glob<{ default: unknown }>('../generated/*.json', { eager: true });
 
@@ -45,4 +49,21 @@ export function journeyFor(year: number): Journey {
 export function claFor(year: number, slug: string): number | null {
   const years = generated<{ years: { fiscal_year: number; towns: Record<string, { cla?: number | null }> }[] }>('journey-years').years;
   return years.find((y) => y.fiscal_year === year)?.towns[slug]?.cla ?? null;
+}
+
+const residualsBuilt = new Map<number, ReadonlyMap<string, RateResidual>>();
+
+/**
+ * The rate notes for one fiscal year, keyed by town slug (`town/…`): the towns
+ * whose rate today in this site's math is more than 0.0005 from the Tax table's
+ * rate. Empty for every year but combiner.json's (owner decision Q11). Worked
+ * out once per year per build.
+ */
+export function rateResidualsFor(year: number): ReadonlyMap<string, RateResidual> {
+  let r = residualsBuilt.get(year);
+  if (!r) {
+    r = rateResidualsForYear(year, generated<CombinerData>('combiner'), generated<RawParameterSet[]>('parameters'));
+    residualsBuilt.set(year, r);
+  }
+  return r;
 }
