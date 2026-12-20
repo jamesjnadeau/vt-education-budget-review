@@ -167,7 +167,8 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
   it('Milton with spending or CLA edited, or CLA left blank: still the State’s count, a different or no rate, and the same true sentence', () => {
     const loaded = miltonWith({});
     expect(loaded.billed).toBeCloseTo(1.2462, 4);
-    for (const changes of [{ spending: '40000000' }, { cla: '0.95' }, { cla: '' }]) {
+    const edits: Record<string, string>[] = [{ spending: '40000000' }, { cla: '0.95' }, { cla: '' }];
+    for (const changes of edits) {
       const r = miltonWith(changes);
       const label = JSON.stringify(changes);
       expect(Math.abs(r.count! - 2417.47), label).toBeLessThanOrEqual(0.01);
