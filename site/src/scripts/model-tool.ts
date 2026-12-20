@@ -83,6 +83,7 @@ import {
   decodeEstimated,
   decodeScenario,
   shareUrl,
+  withoutDistrict,
   type Scenario,
 } from './share-link.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
@@ -93,7 +94,9 @@ import {
   LTWADM_NOTE,
   adjustedAdmLine,
   aoeFigureApplies,
+  aoeWeightedAdmOf,
   blockedBandsNote,
+  sharedDistrictOpen,
   showAdmComparison,
   showLtwadmNote,
   stateFiguresLine,
@@ -1361,11 +1364,7 @@ export function initModelTool(
     // Record AOE's parts and what this load wrote, for the mode in effect after the load. Boxes the
     // reader typed before it (kept, never written) are left out, so they count as edited.
     stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
-    const aoeRow = plan.spending;
-    aoeWeightedAdm = {
-      year: Number(plan.mode),
-      published: aoeRow && aoeRow.pupil_measure === 'long_term_weighted_adm' ? aoeRow.pupils : null,
-    };
+    aoeWeightedAdm = aoeWeightedAdmOf(plan);
     scenarioSource = 'prefill';
     recompute();
     track(
@@ -1384,15 +1383,17 @@ export function initModelTool(
     for (const o of group.options) optgroup.append(new Option(o.text, o.value));
     loadEntity?.append(optgroup);
   }
+  // The year options for an entity: any year with grade counts or spending.
+  const fillLoadYears = (entity: string): void => {
+    if (!loadYear) return;
+    loadYear.replaceChildren(new Option('— none —', ''));
+    const years = new Set([...Object.keys(entities[entity] ?? {}), ...Object.keys(spendingByEntity[entity] ?? {})]);
+    for (const y of [...years].sort()) loadYear.append(new Option(`FY${y}`, y));
+  };
   loadEntity?.addEventListener('change', () => {
     if (loadEntity.value !== '') hooks.onDistrictPicked?.(loadEntity.value);
     if (!loadYear) return;
-    loadYear.replaceChildren(new Option('— none —', ''));
-    const years = new Set([
-      ...Object.keys(entities[loadEntity.value] ?? {}),
-      ...Object.keys(spendingByEntity[loadEntity.value] ?? {}),
-    ]);
-    for (const y of [...years].sort()) loadYear.append(new Option(`FY${y}`, y));
+    fillLoadYears(loadEntity.value);
     applyAdmPrefill();
   });
   loadYear?.addEventListener('change', applyAdmPrefill);
@@ -1483,8 +1484,29 @@ export function initModelTool(
   // before applyStatewidePrefill (so a statewide-average carried in the link
   // counts as user-entered and the prefill leaves it alone). Fields the link
   // omits keep their HTML defaults.
-  const sharedScenario = decodeScenario(window.location.search);
-  applyScenario(sharedScenario);
+  //
+  // The link's district (owner's decision Q3) is applied only where it has the State's parts in
+  // the mode the link opened in (sharedDistrictOpen): then the district and FY2026 are picked as a
+  // load picks them (no prefill runs, so the link's own boxes stay), the boxes the link leaves out
+  // are blanked (the sharer had them blank), and the State load is a fresh load's, so the link's
+  // boxes count as edited where they differ. Any other link opens exactly as before it carried
+  // the district: the district is dropped.
+  const linkedScenario = decodeScenario(window.location.search);
+  applyScenario(withoutDistrict(linkedScenario));
+  const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
+  const sharedDistrict = sharedDistrictOpen(linkedScenario, pickerOptions, parseMode(modeSelect?.value), loadData);
+  const sharedScenario = sharedDistrict === null ? withoutDistrict(linkedScenario) : linkedScenario;
+  if (sharedDistrict !== null && loadEntity) {
+    loadEntity.value = sharedDistrict.entity;
+    fillLoadYears(sharedDistrict.entity);
+    if (loadYear) loadYear.value = sharedDistrict.loadYear;
+    for (const id of sharedDistrict.blank) {
+      const field = document.getElementById(id) as HTMLInputElement | null;
+      if (field) field.value = '';
+    }
+    aoeWeightedAdm = sharedDistrict.aoeWeightedAdm;
+    stateLoad = sharedDistrict.stateLoad;
+  }
   if (Object.keys(sharedScenario).length > 0) {
     scenarioSource = 'shared_link';
     // Counts only, from the link; never the values.
