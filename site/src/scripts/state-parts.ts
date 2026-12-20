@@ -1,0 +1,280 @@
+/**
+ * Which parts of a loaded FY2026 district's weighted pupil count are AOE's own figures
+ * (plan 2026-12-20-model-matches-state, Task 5; spec §3).
+ *
+ * A district load records AOE's published parts (`statePartsFor`) and what the load wrote into
+ * the boxes that feed the count (`districtLoadValues`, `stateLoadFor`). On each run the page asks
+ * which of those boxes the reader has edited since (`editedBoxes`), and `membershipParts` turns
+ * that into the engine's `long_term` and `published_weights`: an edited box switches only the
+ * part of the count it feeds to the page's own arithmetic.
+ *
+ * This is pure: no DOM. `computeModel` and its test mirror call it; the island keeps the
+ * `StateLoad` (Task 6).
+ */
+
+import type { MembershipInput, PublishedWeights } from '@vt-budget/model';
+
+import { act84Fill, bandFill, planAdmPrefill, spendingFill } from './adm-prefill.ts';
+import type { Mode } from './adjusted-mode.ts';
+import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
+import type { CombinerData } from './combiner-view.ts';
+import { fieldAction, planDistrictInputs, type InputPlan } from './district-inputs.ts';
+import type { RawParameterSet } from './foundation-params.ts';
+import { fy2025SpendingFill } from './foundation-prefill.ts';
+import type { BoxReader } from './model-compute.ts';
+import type { ResolvedAdmData } from './model-tool.ts';
+
+/**
+ * A part of the count that is AOE's or the page's. `counts` is the long-term membership and the
+ * three grade amounts, which always switch together (a published grade amount needs AOE's counts).
+ */
+export type StatePart = 'counts' | 'poverty' | 'english' | 'sparsity' | 'small_school';
+
+/** AOE's published FY2026 parts for one district (combiner.json `adm_long_term`, `aoe_weights`). */
+export interface StateParts {
+  readonly entity: string;
+  readonly fiscal_year: 2026;
+  readonly long_term: NonNullable<MembershipInput['long_term']>;
+  readonly weights: PublishedWeights;
+}
+
+/** A district load's parts and what the load wrote into the count's boxes (box id → text). */
+export interface StateLoad {
+  readonly parts: StateParts;
+  readonly loaded: ReadonlyMap<string, string>;
+}
+
+/** The only year AOE's parts are published for. */
+const STATE_YEAR = 2026;
+
+/** The engine's band key → the form's box prefix. */
+const BAND_FIELD: ReadonlyArray<readonly [string, string]> = [
+  ['prekindergarten', 'prek'],
+  ['kindergarten_through_5', 'k5'],
+  ['grades_6_through_8', 'g68'],
+  ['grades_9_through_12', 'g912'],
+];
+
+/** The 8 grade-band boxes: the earlier year (slot 1), then the later year (slot 2). */
+export const BAND_BOXES: readonly string[] = (['1', '2'] as const).flatMap((slot) => BAND_FIELD.map(([, prefix]) => `${prefix}-${slot}`));
+
+/** Every box that feeds the weighted count: an edit here may switch a part to the page's arithmetic. */
+export const STATE_PART_BOXES: readonly string[] = [
+  ...BAND_BOXES,
+  'state-placed',
+  'econ',
+  'el',
+  'econ-prior',
+  'el-prior',
+  'density',
+  'small-school-name',
+  'small-school-enrollment',
+];
+
+/** The district-input boxes a load fills (`applyDistrictInputs` in model-tool.ts). */
+const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
+
+/**
+ * AOE's published parts for `entity` in `mode`, or null: only a district (not an `su/` slug)
+ * with both long-term counts and weighted amounts in the FY2026 data, in FY2026 plain or adjusted
+ * mode. The example and "Type my own" (no entity) never get them.
+ */
+export function statePartsFor(
+  entity: string,
+  mode: Mode,
+  data: Pick<CombinerData, 'fiscal_year' | 'districts'>,
+): StateParts | null {
+  if (mode.kind !== 'live' || mode.year !== STATE_YEAR || data.fiscal_year !== STATE_YEAR) return null;
+  if (entity === '' || entity.startsWith('su/')) return null;
+  const district = data.districts[entity];
+  const lt = district?.adm_long_term;
+  const weights = district?.aoe_weights;
+  if (!lt || !weights || lt.fiscal_year !== STATE_YEAR) return null;
+  return {
+    entity,
+    fiscal_year: STATE_YEAR,
+    long_term: { bands: { ...lt.bands }, source: lt.source, includes_state_placed: lt.includes_state_placed },
+    weights,
+  };
+}
+
+/** What `districtLoadValues` reads: the data the island already holds. */
+export interface DistrictLoadData {
+  readonly resolved: ResolvedAdmData;
+  readonly combiner: CombinerData;
+  readonly aoeCounts: AoeCountsData | null;
+  /** The page's live parameter sets (`liveSets(liveParameters)`, the island's `sets`). */
+  readonly sets: readonly RawParameterSet[];
+}
+
+/** The text a district input's box holds after a fresh load: a ticked suggestion, else blank. */
+function inputText(plan: InputPlan): string {
+  const action = fieldAction(plan, false);
+  return action.kind === 'suggest' && action.tick ? String(action.value) : '';
+}
+
+/**
+ * Every box a fresh load of `entity` for `mode`'s year writes, with `''` for a box it blanks; null
+ * when the load fills nothing (`planAdmPrefill` gives no `fill`), and for the example. Mirrors
+ * `applyAdmPrefill` and `applyDistrictInputs` in model-tool.ts with nothing typed beforehand:
+ * the same helpers, ticked suggestions only, the older-year counts refused outside adjusted mode.
+ * State-placed and the two small-school boxes are never written, so they are absent.
+ */
+export function districtLoadValues(entity: string, mode: Mode, data: DistrictLoadData): Record<string, string> | null {
+  if (mode.kind !== 'live') return null;
+  const plan = planAdmPrefill(
+    entity,
+    String(mode.year),
+    data.resolved.entities?.[entity],
+    data.sets.map((s) => s.fiscal_year),
+    data.resolved.spending?.[entity],
+  );
+  if (plan.kind !== 'fill') return null;
+  const fy = Number(plan.mode);
+  const out: Record<string, string> = {};
+
+  for (const [slot, row] of [['1', plan.earlier], ['2', plan.later]] as const) {
+    for (const [band, prefix] of BAND_FIELD) out[`${prefix}-${slot}`] = bandFill(row?.[band]).value;
+  }
+  out.spending = spendingFill(plan.spending, plan.spendingHistory, fy).value;
+  out['fy2025-spending'] = fy2025SpendingFill(data.resolved.spending?.[entity]?.['2025']).value;
+  const transitionApplies =
+    data.sets.find((s) => s.fiscal_year === fy)?.parameters.some((p) => p.key === 'tax.transition.phase_out_share') ?? false;
+  out['act84-decrease'] = act84Fill(data.resolved.act84?.[entity], transitionApplies, fy).value;
+
+  // As applyDistrictInputs: AOE's own counts replace the lunch-count suggestion in FY2026 and
+  // FY2026 (adjusted). `nameOf` only changes notes, never values.
+  const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+  const plans: Record<string, InputPlan> = {
+    ...planDistrictInputs(entity, data.combiner),
+    'econ-prior': notAdjusted,
+    'el-prior': notAdjusted,
+    ...planAoeCounts(entity, mode, data.aoeCounts, { sus: data.combiner.sus, nameOf: (slug) => slug }),
+  };
+  for (const id of DISTRICT_INPUT_IDS) {
+    const p = plans[id];
+    if (p) out[id] = inputText(p);
+  }
+  return out;
+}
+
+/** A box's trimmed text as a number, or null when it is blank or not a number (as `boxNumber`). */
+function asNumber(text: string): number | null {
+  if (text === '') return null;
+  const n = Number(text);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * Whether a box's text is the same as what the load wrote: equal as numbers when both are numbers
+ * (`622.310` is `622.31`), otherwise equal as trimmed text. A blank box is never a number.
+ */
+export function sameBoxValue(text: string, loaded: string): boolean {
+  const a = text.trim();
+  const b = loaded.trim();
+  const na = asNumber(a);
+  const nb = asNumber(b);
+  if (na !== null && nb !== null) return na === nb;
+  return a === b;
+}
+
+/** State-placed is never filled by a load, and blank or 0 there adds nobody, so neither is an edit. */
+function statePlacedUnset(text: string): boolean {
+  const t = text.trim();
+  return t === '' || asNumber(t) === 0;
+}
+
+/**
+ * The boxes in `STATE_PART_BOXES` whose text differs from what the load wrote (`loaded`; a box
+ * absent from it compares with blank, so a kept typed box counts as edited). Typing the loaded
+ * number back makes a box not edited again. A box missing from the page reads as blank.
+ */
+export function editedBoxes(read: BoxReader, loaded: ReadonlyMap<string, string>): Set<string> {
+  const out = new Set<string>();
+  for (const id of STATE_PART_BOXES) {
+    const text = read(id) ?? '';
+    if (id === 'state-placed' && statePlacedUnset(text)) continue;
+    if (!sameBoxValue(text, loaded.get(id) ?? '')) out.add(id);
+  }
+  return out;
+}
+
+/** What the engine is given for the count, and which parts are the page's own arithmetic. */
+export interface PartsChoice {
+  // Never undefined (unlike the optional MembershipInput field), so the choice spreads into a
+  // MembershipInput under exactOptionalPropertyTypes.
+  readonly long_term: NonNullable<MembershipInput['long_term']> | null;
+  readonly published_weights: PublishedWeights | null;
+  readonly computed: ReadonlySet<StatePart>;
+}
+
+const COUNT_BOXES: ReadonlySet<string> = new Set([...BAND_BOXES, 'state-placed']);
+
+/**
+ * The engine's `long_term` and `published_weights` for AOE's `parts` once the reader has edited
+ * `edited` (spec §3 table):
+ * - a band box or State-placed: the boxes' counts, the three grade amounts and sparsity;
+ * - density: sparsity and small school (the engine takes a published small-school amount as
+ *   given, with no density check, so it must be worked out once the density is the reader's);
+ * - econ / el: poverty / English learners; in adjusted mode both are always worked out (the
+ *   engine refuses a published amount beside per-year counts);
+ * - a small-school box: small school;
+ * - any other box: nothing.
+ * A part AOE left blank is worked out too. `computed` names every part worked out; with all of
+ * them, no published weights are passed.
+ */
+export function membershipParts(parts: StateParts, edited: ReadonlySet<string>, adjusted: boolean): PartsChoice {
+  const w = parts.weights;
+  const countsEdited = [...edited].some((id) => COUNT_BOXES.has(id));
+  const densityEdited = edited.has('density');
+  const schoolEdited = edited.has('small-school-name') || edited.has('small-school-enrollment');
+
+  const keep = (value: number | null, switched: boolean): number | null => (switched ? null : value);
+  const weights: PublishedWeights = {
+    ...w,
+    grade: {
+      prekindergarten: keep(w.grade.prekindergarten, countsEdited),
+      grades_6_through_8: keep(w.grade.grades_6_through_8, countsEdited),
+      grades_9_through_12: keep(w.grade.grades_9_through_12, countsEdited),
+    },
+    poverty: keep(w.poverty, adjusted || edited.has('econ')),
+    english_learner: keep(w.english_learner, adjusted || edited.has('el')),
+    sparsity: keep(w.sparsity, countsEdited || densityEdited),
+    small_school: keep(w.small_school, densityEdited || schoolEdited),
+  };
+
+  const computed = new Set<StatePart>();
+  const g = weights.grade;
+  if (countsEdited || g.prekindergarten === null || g.grades_6_through_8 === null || g.grades_9_through_12 === null) {
+    computed.add('counts');
+  }
+  if (weights.poverty === null) computed.add('poverty');
+  if (weights.english_learner === null) computed.add('english');
+  if (weights.sparsity === null) computed.add('sparsity');
+  if (weights.small_school === null) computed.add('small_school');
+
+  const every = computed.size === 5;
+  return {
+    long_term: countsEdited ? null : parts.long_term,
+    published_weights: every ? null : weights,
+    computed,
+  };
+}
+
+/**
+ * The `StateLoad` a district load records: AOE's parts plus what the load wrote into the count's
+ * boxes, minus `kept` (boxes the reader typed before the load, which the load left alone; absent
+ * from `loaded`, they count as edited). Null where there are no published parts or no load.
+ */
+export function stateLoadFor(entity: string, mode: Mode, data: DistrictLoadData, kept: ReadonlySet<string>): StateLoad | null {
+  const parts = statePartsFor(entity, mode, data.combiner);
+  if (parts === null) return null;
+  const values = districtLoadValues(entity, mode, data);
+  if (values === null) return null;
+  const loaded = new Map<string, string>();
+  for (const id of STATE_PART_BOXES) {
+    const value = values[id];
+    if (value !== undefined && !kept.has(id)) loaded.set(id, value);
+  }
+  return { parts, loaded };
+}

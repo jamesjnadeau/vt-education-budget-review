@@ -1,0 +1,529 @@
+/**
+ * The page's State-parts module (plan 2026-12-20-model-matches-state, Task 5): which parts of a
+ * loaded FY2026 district's weighted count are AOE's, what a district load fills, and which boxes
+ * count as edited since. Every decision is a pure function; the DOM wiring is Task 6.
+ */
+
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { beforeAll, describe, expect, it } from 'vitest';
+
+import {
+  computeWeightedMembership,
+  createContext,
+  tagOf,
+  type CalcNode,
+  type EngineContext,
+  type MembershipInput,
+} from '@vt-budget/model';
+import { loadParameterFile } from '@vt-budget/model/parameters';
+
+import type { Mode } from './adjusted-mode.ts';
+import type { AoeCountsData } from './aoe-count-plans.ts';
+import type { CombinerData } from './combiner-view.ts';
+import type { RawParameterSet } from './foundation-params.ts';
+import { liveSets, type ResolvedAdmData } from './model-tool.ts';
+import {
+  BAND_BOXES,
+  STATE_PART_BOXES,
+  districtLoadValues,
+  editedBoxes,
+  membershipParts,
+  sameBoxValue,
+  stateLoadFor,
+  statePartsFor,
+  type DistrictLoadData,
+  type StatePart,
+  type StateParts,
+} from './state-parts.ts';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const GENERATED = join(HERE, '..', 'generated');
+const FILES = ['combiner.json', 'resolved-adm.json', 'aoe-counts.json', 'parameters.json'].map((f) => join(GENERATED, f));
+const HAVE_DATA = FILES.every((f) => existsSync(f));
+const FY2026_FILE = join(HERE, '..', '..', '..', 'model', 'parameters', 'fy2026.yaml');
+
+const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
+const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
+const FY2027: Mode = { kind: 'live', year: 2027, adjusted: false };
+const EXAMPLE: Mode = { kind: 'example' };
+
+const SOURCE = 'AOE FY2026 weighting file';
+
+/** Milton's FY2026 parts as the weighting file has them (the Task 1 fixture), so the rule tests need no build. */
+const MILTON_PARTS: StateParts = {
+  entity: 'town/milton',
+  fiscal_year: 2026,
+  long_term: {
+    bands: { prekindergarten: 160.87, kindergarten_through_5: 590.09, grades_6_through_8: 306.52, grades_9_through_12: 417.98 },
+    source: SOURCE,
+    includes_state_placed: true,
+  },
+  weights: {
+    grade: { prekindergarten: -86.87, grades_6_through_8: 110.35, grades_9_through_12: 163.01 },
+    poverty: 640.98,
+    english_learner: 114.54,
+    sparsity: 0,
+    small_school: 0,
+    ltwadm: 2417.47,
+    source: SOURCE,
+  },
+};
+
+/** A reader over fixed box texts: a box not listed reads as missing (null). */
+const reader = (boxes: Readonly<Record<string, string>>) => (id: string): string | null => boxes[id] ?? null;
+
+const parts = (...names: StatePart[]): Set<StatePart> => new Set(names);
+
+function collect(root: CalcNode): CalcNode[] {
+  const out: CalcNode[] = [];
+  const seen = new Set<CalcNode>();
+  const go = (n: CalcNode): void => {
+    if (seen.has(n)) return;
+    seen.add(n);
+    out.push(n);
+    n.inputs.forEach(go);
+  };
+  go(root);
+  return out;
+}
+
+const keyed = (ctx: EngineContext, root: CalcNode, key: string): CalcNode[] => collect(root).filter((n) => tagOf(ctx, n)?.key === key);
+
+describe('STATE_PART_BOXES', () => {
+  it('lists the 8 band boxes, State-placed, the four counts, density and the two small-school boxes', () => {
+    expect(BAND_BOXES).toEqual(['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2']);
+    expect(STATE_PART_BOXES).toEqual([
+      ...BAND_BOXES,
+      'state-placed',
+      'econ',
+      'el',
+      'econ-prior',
+      'el-prior',
+      'density',
+      'small-school-name',
+      'small-school-enrollment',
+    ]);
+  });
+});
+
+describe('sameBoxValue: typing the same number back', () => {
+  it('compares as numbers when both texts are numbers', () => {
+    expect(sameBoxValue('622.310', '622.31')).toBe(true);
+    expect(sameBoxValue(' 622.31 ', '622.31')).toBe(true);
+    expect(sameBoxValue('622.3', '622.31')).toBe(false);
+    expect(sameBoxValue('46', '46.0')).toBe(true);
+  });
+  it('compares trimmed text otherwise', () => {
+    expect(sameBoxValue(' Hill School ', 'Hill School')).toBe(true);
+    expect(sameBoxValue('Hill School', 'hill school')).toBe(false);
+    expect(sameBoxValue('', '')).toBe(true);
+    expect(sameBoxValue('   ', '')).toBe(true);
+  });
+  it('never takes a blank box for 0', () => {
+    expect(sameBoxValue('', '0')).toBe(false);
+    expect(sameBoxValue('0', '')).toBe(false);
+  });
+});
+
+describe('editedBoxes', () => {
+  const loaded = new Map([
+    ['econ', '622.31'],
+    ['el', '46'],
+    ['density', '207.9'],
+    ['prek-1', ''],
+  ]);
+  const base = { econ: '622.31', el: '46', density: '207.9', 'prek-1': '' };
+
+  it('a box holding what the load filled is not edited, as text or as the same number', () => {
+    expect(editedBoxes(reader(base), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, econ: ' 622.31 ' }), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, econ: '622.310' }), loaded)).toEqual(new Set());
+  });
+  it('a different number is edited', () => {
+    expect(editedBoxes(reader({ ...base, econ: '622.3' }), loaded)).toEqual(new Set(['econ']));
+  });
+  it('clearing a filled box is an edit', () => {
+    expect(editedBoxes(reader({ ...base, el: '' }), loaded)).toEqual(new Set(['el']));
+  });
+  it('State-placed is not edited while blank or 0, and is edited at 5', () => {
+    expect(editedBoxes(reader({ ...base, 'state-placed': '' }), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, 'state-placed': '0' }), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, 'state-placed': ' 0.0 ' }), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, 'state-placed': '5' }), loaded)).toEqual(new Set(['state-placed']));
+  });
+  it('a kept box missing from loaded and holding 7 is edited', () => {
+    expect(editedBoxes(reader({ ...base, 'econ-prior': '7' }), loaded)).toEqual(new Set(['econ-prior']));
+  });
+  it('a band loaded blank and still blank is not edited; a number typed into it is', () => {
+    expect(editedBoxes(reader({ ...base, 'prek-1': '' }), loaded)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, 'prek-1': '12' }), loaded)).toEqual(new Set(['prek-1']));
+  });
+  it('a box missing from the page reads as blank', () => {
+    expect(editedBoxes(reader({ econ: '622.31', el: '46', density: '207.9' }), loaded)).toEqual(new Set());
+  });
+  it('the small-school name compares as trimmed text', () => {
+    const withName = new Map([...loaded, ['small-school-name', 'Hill School']]);
+    expect(editedBoxes(reader({ ...base, 'small-school-name': ' Hill School ' }), withName)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...base, 'small-school-name': 'Hill' }), withName)).toEqual(new Set(['small-school-name']));
+  });
+  it('looks only at the boxes that feed the count', () => {
+    expect(editedBoxes(reader({ ...base, spending: '1', cla: '2', 'statewide-avg': '3' }), loaded)).toEqual(new Set());
+  });
+});
+
+describe('membershipParts: which box feeds which part (spec §3 table)', () => {
+  const W = MILTON_PARTS.weights;
+
+  it('nothing edited: AOE counts and every AOE amount, nothing computed', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(), false);
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.published_weights).toEqual(W);
+    expect(got.computed).toEqual(new Set());
+  });
+
+  for (const box of ['k5-2', 'state-placed']) {
+    it(`${box}: the boxes' counts, the three grade amounts and sparsity are the page's`, () => {
+      const got = membershipParts(MILTON_PARTS, new Set([box]), false);
+      expect(got.long_term).toBeNull();
+      expect(got.published_weights).toEqual({
+        ...W,
+        grade: { prekindergarten: null, grades_6_through_8: null, grades_9_through_12: null },
+        sparsity: null,
+      });
+      expect(got.computed).toEqual(parts('counts', 'sparsity'));
+    });
+  }
+
+  it('every band box switches the counts', () => {
+    for (const box of BAND_BOXES) {
+      expect(membershipParts(MILTON_PARTS, new Set([box]), false).computed).toEqual(parts('counts', 'sparsity'));
+    }
+  });
+
+  it('density: sparsity and small school are the page\'s', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(['density']), false);
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.published_weights).toEqual({ ...W, sparsity: null, small_school: null });
+    expect(got.computed).toEqual(parts('sparsity', 'small_school'));
+  });
+
+  it('econ: poverty is the page\'s', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(['econ']), false);
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.published_weights).toEqual({ ...W, poverty: null });
+    expect(got.computed).toEqual(parts('poverty'));
+  });
+
+  it('el: English learners are the page\'s', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(['el']), false);
+    expect(got.published_weights).toEqual({ ...W, english_learner: null });
+    expect(got.computed).toEqual(parts('english'));
+  });
+
+  for (const box of ['small-school-name', 'small-school-enrollment']) {
+    it(`${box}: small school is the page's`, () => {
+      const got = membershipParts(MILTON_PARTS, new Set([box]), false);
+      expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+      expect(got.published_weights).toEqual({ ...W, small_school: null });
+      expect(got.computed).toEqual(parts('small_school'));
+    });
+  }
+
+  it('the older-year counts switch nothing in plain mode (they are not read)', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(['econ-prior', 'el-prior']), false);
+    expect(got.published_weights).toEqual(W);
+    expect(got.computed).toEqual(new Set());
+  });
+
+  it('spending, CLA, statewide average, Act 84, capital reserve and bond exclusion change nothing', () => {
+    const got = membershipParts(
+      MILTON_PARTS,
+      new Set(['spending', 'cla', 'statewide-avg', 'act84-decrease', 'capital-reserve', 'bond-exclusion']),
+      false,
+    );
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.published_weights).toEqual(W);
+    expect(got.computed).toEqual(new Set());
+  });
+
+  it('adjusted, nothing edited: poverty and English learners are always the page\'s', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(), true);
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.published_weights).toEqual({ ...W, poverty: null, english_learner: null });
+    expect(got.computed).toEqual(parts('poverty', 'english'));
+  });
+
+  it('edits add up: a band box and econ together', () => {
+    expect(membershipParts(MILTON_PARTS, new Set(['g68-1', 'econ']), false).computed).toEqual(parts('counts', 'sparsity', 'poverty'));
+  });
+
+  it('with every part the page\'s, no published weights are passed', () => {
+    const got = membershipParts(MILTON_PARTS, new Set(['k5-1', 'density', 'econ', 'el']), false);
+    expect(got.long_term).toBeNull();
+    expect(got.published_weights).toBeNull();
+    expect(got.computed).toEqual(parts('counts', 'sparsity', 'small_school', 'poverty', 'english'));
+  });
+
+  it('a part AOE left blank counts as the page\'s even with nothing edited', () => {
+    const blank: StateParts = { ...MILTON_PARTS, weights: { ...MILTON_PARTS.weights, sparsity: null } };
+    const got = membershipParts(blank, new Set(), false);
+    expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+    expect(got.computed).toEqual(parts('sparsity'));
+  });
+
+  it('never changes the parts it was given', () => {
+    const before = JSON.stringify(MILTON_PARTS);
+    membershipParts(MILTON_PARTS, new Set(['k5-1', 'density', 'econ']), true);
+    expect(JSON.stringify(MILTON_PARTS)).toBe(before);
+  });
+});
+
+describe('membershipParts on the engine', () => {
+  const fy2026 = (): EngineContext => createContext(loadParameterFile(FY2026_FILE));
+  const MILTON_COUNTS: MembershipInput = {
+    entity: 'town/milton',
+    adm_years: [],
+    state_placed_fte: 0,
+    poverty_185_fpl: 622.31,
+    english_learners: 46,
+    persons_per_square_mile: 207.9,
+    small_schools: [],
+    source: 'test fixture',
+  };
+
+  // Ruling carried from Task 2: the engine uses a published small-school amount as given, so the
+  // page must pass small_school: null (and sparsity: null) once density is edited.
+  it('density edited from 40 to 80: a Hill School that would qualify at 55 or under gets 0, worked out by the page', () => {
+    const loaded = new Map([['density', '40']]);
+    const boxes = { density: '80', 'small-school-name': 'Hill School', 'small-school-enrollment': '80' };
+    const loadedWithSchool = new Map([...loaded, ['small-school-name', 'Hill School'], ['small-school-enrollment', '80']]);
+    const edited = editedBoxes(reader(boxes), loadedWithSchool);
+    expect(edited).toEqual(new Set(['density']));
+
+    const published: StateParts = { ...MILTON_PARTS, weights: { ...MILTON_PARTS.weights, small_school: 16.8 } };
+    const choice = membershipParts(published, edited, false);
+    expect(choice.published_weights?.small_school).toBeNull();
+    expect(choice.published_weights?.sparsity).toBeNull();
+    expect(choice.computed.has('small_school')).toBe(true);
+    expect(choice.computed.has('sparsity')).toBe(true);
+
+    const school = [{ name: 'Hill School', average_two_year_enrollment: 80 }];
+    const run = (density: number, smallSchools: MembershipInput['small_schools']) => {
+      const ctx = fy2026();
+      const m = computeWeightedMembership(ctx, {
+        ...MILTON_COUNTS,
+        persons_per_square_mile: density,
+        small_schools: smallSchools,
+        long_term: choice.long_term,
+        published_weights: choice.published_weights,
+      });
+      return { ctx, m };
+    };
+    // Above the ceiling the engine adds no small-school weight at all: the school adds 0, and
+    // AOE's 16.8 is not used.
+    const at80 = run(80, school);
+    expect(keyed(at80.ctx, at80.m.total, 'sparse.small_school.published')).toEqual([]);
+    expect(keyed(at80.ctx, at80.m.total, 'sparse.small_school.weight')).toEqual([]);
+    expect(collect(at80.m.total).filter((n) => /Hill School/.test(n.label))).toEqual([]);
+    expect(at80.m.total.value).toBe(run(80, []).m.total.value);
+
+    // The same school does qualify at density 40 (the Task 2 pin), so it is the ceiling that gives 0.
+    const at40 = run(40, school);
+    const weight40 = keyed(at40.ctx, at40.m.total, 'sparse.small_school.weight');
+    expect(weight40).toHaveLength(1);
+    expect(weight40[0]!.value).toBeCloseTo(16.8, 6);
+  });
+
+  it('adjusted mode with per-year counts does not throw, because poverty and EL are passed as null', () => {
+    const choice = membershipParts(MILTON_PARTS, new Set(), true);
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, {
+      ...MILTON_COUNTS,
+      adm_years: [
+        { fiscal_year: 2025, prekindergarten: null, kindergarten_through_5: null, grades_6_through_8: null, grades_9_through_12: null, poverty_185_fpl: 548.25, english_learners: 41.95 },
+        { fiscal_year: 2026, prekindergarten: null, kindergarten_through_5: null, grades_6_through_8: null, grades_9_through_12: null, poverty_185_fpl: 622.31, english_learners: 46 },
+      ],
+      poverty_185_fpl: null,
+      english_learners: null,
+      long_term: choice.long_term,
+      published_weights: choice.published_weights,
+    });
+    expect(m.total.value).toBeCloseTo(2374.28615, 6);
+  });
+
+  it('nothing edited gives AOE\'s LTWADM', () => {
+    const choice = membershipParts(MILTON_PARTS, new Set(), false);
+    const m = computeWeightedMembership(fy2026(), { ...MILTON_COUNTS, long_term: choice.long_term, published_weights: choice.published_weights });
+    expect(m.total.value).toBeCloseTo(2417.47, 6);
+  });
+});
+
+describe('statePartsFor without data', () => {
+  const tiny = {
+    fiscal_year: 2026,
+    districts: {
+      'town/milton': {
+        adm_long_term: {
+          bands: MILTON_PARTS.long_term.bands,
+          total: 1475.46,
+          fiscal_year: 2026,
+          source: SOURCE,
+          includes_state_placed: true,
+        },
+        aoe_weights: MILTON_PARTS.weights,
+      },
+      'su/milton': {
+        adm_long_term: { bands: MILTON_PARTS.long_term.bands, total: 1475.46, fiscal_year: 2026, source: SOURCE, includes_state_placed: true },
+        aoe_weights: MILTON_PARTS.weights,
+      },
+      'town/no-weights': { adm_long_term: null, aoe_weights: null },
+    },
+  } as unknown as Pick<CombinerData, 'fiscal_year' | 'districts'>;
+
+  it('gives the parts for an FY2026 district, plain or adjusted', () => {
+    expect(statePartsFor('town/milton', PLAIN, tiny)).toEqual(MILTON_PARTS);
+    expect(statePartsFor('town/milton', ADJUSTED, tiny)).toEqual(MILTON_PARTS);
+  });
+  it('gives null for another year, the example, an SU, "Type my own" and a district without weights', () => {
+    expect(statePartsFor('town/milton', FY2027, tiny)).toBeNull();
+    expect(statePartsFor('town/milton', EXAMPLE, tiny)).toBeNull();
+    expect(statePartsFor('su/milton', PLAIN, tiny)).toBeNull();
+    expect(statePartsFor('', PLAIN, tiny)).toBeNull();
+    expect(statePartsFor('town/no-weights', PLAIN, tiny)).toBeNull();
+    expect(statePartsFor('town/unknown', PLAIN, tiny)).toBeNull();
+  });
+  it('gives null when the data is not FY2026', () => {
+    expect(statePartsFor('town/milton', PLAIN, { ...tiny, fiscal_year: 2027 })).toBeNull();
+  });
+});
+
+describe.skipIf(!HAVE_DATA)('with the generated data', () => {
+  let data: DistrictLoadData;
+
+  beforeAll(() => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    data = {
+      combiner: read<CombinerData>('combiner.json'),
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+  });
+
+  describe('statePartsFor', () => {
+    for (const mode of [PLAIN, ADJUSTED]) {
+      it(`town/milton FY2026 ${mode.kind === 'live' && mode.adjusted ? 'adjusted' : 'plain'}`, () => {
+        const got = statePartsFor('town/milton', mode, data.combiner);
+        expect(got?.entity).toBe('town/milton');
+        expect(got?.fiscal_year).toBe(2026);
+        expect(got?.long_term.bands).toEqual({
+          prekindergarten: 160.87,
+          kindergarten_through_5: 590.09,
+          grades_6_through_8: 306.52,
+          grades_9_through_12: 417.98,
+        });
+        expect(got?.long_term.includes_state_placed).toBe(true);
+        expect(got?.weights.ltwadm).toBe(2417.47);
+      });
+    }
+    it('null for FY2027, the example, su/milton and town/averill (no weights)', () => {
+      expect(statePartsFor('town/milton', FY2027, data.combiner)).toBeNull();
+      expect(statePartsFor('town/milton', EXAMPLE, data.combiner)).toBeNull();
+      expect(statePartsFor('su/milton', PLAIN, data.combiner)).toBeNull();
+      expect(statePartsFor('town/averill', PLAIN, data.combiner)).toBeNull();
+    });
+  });
+
+  describe('districtLoadValues', () => {
+    it('town/milton FY2026 plain', () => {
+      expect(districtLoadValues('town/milton', PLAIN, data)).toMatchObject({
+        'prek-1': '165',
+        'k5-1': '593.45',
+        'g68-1': '305.22',
+        'g912-1': '405.66',
+        'prek-2': '157.3',
+        'k5-2': '581.69',
+        'g68-2': '304.56',
+        'g912-2': '407.67',
+        spending: '33266933',
+        'act84-decrease': '0.07',
+        econ: '622.31',
+        el: '46',
+        'econ-prior': '',
+        'el-prior': '',
+        density: '207.9',
+        cla: '0.8848',
+      });
+    });
+    it('town/milton FY2026 adjusted fills the older-year counts', () => {
+      expect(districtLoadValues('town/milton', ADJUSTED, data)).toMatchObject({
+        econ: '622.31',
+        el: '46',
+        'econ-prior': '548.25',
+        'el-prior': '41.95',
+      });
+    });
+    it('Halifax plain: all 8 band boxes blank', () => {
+      const got = districtLoadValues('town/halifax', PLAIN, data);
+      expect(got).not.toBeNull();
+      for (const id of BAND_BOXES) expect(got?.[id]).toBe('');
+    });
+    it('never writes State-placed or the small-school boxes', () => {
+      const got = districtLoadValues('town/milton', PLAIN, data)!;
+      for (const id of ['state-placed', 'small-school-name', 'small-school-enrollment']) expect(got).not.toHaveProperty(id);
+    });
+    it('null for the example, a district with no row, and a year with no parameter file', () => {
+      expect(districtLoadValues('town/milton', EXAMPLE, data)).toBeNull();
+      expect(districtLoadValues('town/not-a-district', PLAIN, data)).toBeNull();
+      expect(districtLoadValues('town/milton', { kind: 'live', year: 2019, adjusted: false }, data)).toBeNull();
+    });
+  });
+
+  describe('stateLoadFor', () => {
+    it('Milton plain: the parts and what the load filled into the count\'s boxes', () => {
+      const got = stateLoadFor('town/milton', PLAIN, data, new Set());
+      expect(got?.parts).toEqual(statePartsFor('town/milton', PLAIN, data.combiner));
+      expect(Object.fromEntries(got!.loaded)).toEqual({
+        'prek-1': '165',
+        'k5-1': '593.45',
+        'g68-1': '305.22',
+        'g912-1': '405.66',
+        'prek-2': '157.3',
+        'k5-2': '581.69',
+        'g68-2': '304.56',
+        'g912-2': '407.67',
+        econ: '622.31',
+        el: '46',
+        'econ-prior': '',
+        'el-prior': '',
+        density: '207.9',
+      });
+    });
+    it('a kept box is left out of loaded, so it counts as edited', () => {
+      const got = stateLoadFor('town/milton', PLAIN, data, new Set(['econ']))!;
+      expect(got.loaded.has('econ')).toBe(false);
+      const boxes = { ...Object.fromEntries(got.loaded), econ: '700' };
+      expect(editedBoxes(reader(boxes), got.loaded)).toEqual(new Set(['econ']));
+    });
+    it('the boxes as loaded are not edited', () => {
+      const got = stateLoadFor('town/milton', PLAIN, data, new Set())!;
+      expect(editedBoxes(reader({ ...Object.fromEntries(got.loaded), 'state-placed': '0' }), got.loaded)).toEqual(new Set());
+    });
+    it('Halifax: blank bands are not edited until one is typed, which switches the counts', () => {
+      const got = stateLoadFor('town/halifax', PLAIN, data, new Set())!;
+      const boxes = Object.fromEntries(got.loaded);
+      expect(membershipParts(got.parts, editedBoxes(reader(boxes), got.loaded), false).computed).toEqual(new Set());
+      const typed = editedBoxes(reader({ ...boxes, 'g68-2': '5' }), got.loaded);
+      expect(membershipParts(got.parts, typed, false).computed).toEqual(new Set(['counts', 'sparsity']));
+    });
+    it('null where there are no published parts or no load', () => {
+      expect(stateLoadFor('town/milton', FY2027, data, new Set())).toBeNull();
+      expect(stateLoadFor('su/milton', PLAIN, data, new Set())).toBeNull();
+      expect(stateLoadFor('town/averill', PLAIN, data, new Set())).toBeNull();
+      expect(stateLoadFor('town/milton', EXAMPLE, data, new Set())).toBeNull();
+    });
+  });
+});
