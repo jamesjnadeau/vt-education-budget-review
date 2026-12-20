@@ -1,0 +1,18 @@
+
+
+  ids ['U058A', 'U058B'] ['U072A', 'U072B']
+  separate: 213/253 [('Belvidere', 1.5311, 1.5407, 0.0096), ('Cambridge', 1.5242, 1.5241, -0.0001), ('Eden', 1.5525, 1.5407, -0.0118), ('Hyde Park', 1.5307, 1.5407, 0.01), ('Johnson', 1.542, 1.5407, -0.0013), ('Waterville', 1.5471, 1.5407, -0.0064), ('Brookline', 1.8758, 1.8647, -0.0111), ('Jamaica', 1.8738, 1.8647, -0.0091), ('Newfane', 1.8793, 1.8647, -0.0146), ('Townshend', 1.8767, 1.8647, -0.012), ('Windham', 1.7221, 1.7207, -0.0014)]
+
+Lamoille North: A eq 1.6597 (LTWADM in A 1106.72), B eq 1.4263 (members LTWADM in B 1151.35) -> uniform 1.5407; published [1.5407]
+West River: A eq 1.8929 (LTWADM in A 411.39), B eq 1.8606 (members LTWADM in B 411.52) -> uniform 1.8768; published [1.8647]
+West River (no excess): A eq 1.8728 (LTWADM in A 411.39), B eq 1.8567 (members LTWADM in B 411.52) -> uniform 1.8647; published [1.8647]
+Cambridge published 1.5241
+Windham published 1.7207
+
+FY2026 adj_round=None pre_blend_r4=False: 213/253; small (<=0.0002) misses: [('Shaftsbury', 1.35225, 1.3523, 0.0001), ('Burlington', 1.72465, 1.7247, 0.0001), ('South Burlington', 1.61665, 1.6167, 0.0001), ('Cambridge', 1.52416, 1.5241, -0.0001), ('Charleston', 1.57881, 1.5789, 0.0001), ('Holland', 1.29036, 1.2905, 0.0001), ('Newport City', 1.6161, 1.6161999999999999, 0.0001), ('Newport Town', 1.53599, 1.5361, 0.0001), ('Troy', 1.41797, 1.4181, 0.0001), ('Westfield', 1.6478, 1.6479, 0.0001), ('Albany', 1.53592, 1.536, 0.0001), ('Brownington', 1.53533, 1.5354, 0.0001), ('Glover', 1.53603, 1.5361, 0.0001), ('Orleans ID', 1.52962, 1.5296999999999998, 0.0001), ('Hardwick', 1.77705, 1.7771, 0.0001), ('Stannard', 1.8194, 1.8195, 0.0001), ('Athens', 1.51116, 1.5110999999999999, -0.0001), ('Grafton', 1.51056, 1.5105, -0.0001), ('Rockingham', 1.48855, 1.4886, 0.0001)]
+
+FY2026 adj_round=None pre_blend_r4=True: 218/253; small (<=0.0002) misses: [('Burlington', 1.7246, 1.7247, 0.0001), ('South Burlington', 1.6166, 1.6167, 0.0001), ('Cambridge', 1.52415, 1.5241, -0.0001), ('Charleston', 1.57882, 1.5789, 0.0001), ('Holland', 1.2904, 1.2905, 0.0001), ('Newport City', 1.61611, 1.6161999999999999, 0.0001), ('Newport Town', 1.53601, 1.5361, 0.0001), ('Troy', 1.41801, 1.4181, 0.0001), ('Westfield', 1.64783, 1.6479, 0.0001), ('Albany', 1.53594, 1.536, 0.0001), ('Orleans ID', 1.52964, 1.5296999999999998, 0.0001), ('Westmore', 1.52237, 1.5223, -0.0001), ('Stannard', 1.81943, 1.8195, 0.0001), ('Grafton', 1.51055, 1.5105, -0.0001)]
+
+FY2026 adj_round=5 pre_blend_r4=True: 211/253; small (<=0.0002) misses: [('Arlington', 1.561, 1.5609, -0.0001), ('Cambridge', 1.52415, 1.5241, -0.0001), ('Groton', 1.5508, 1.5507, -0.0001), ('Ryegate', 1.5508, 1.5507, -0.0001), ('Wells River', 1.5508, 1.5507, -0.0001), ('Braintree', 1.8301, 1.83, -0.0001), ('Brookfield', 1.8301, 1.83, -0.0001), ('Randolph', 1.8301, 1.83, -0.0001), ('Charleston', 1.57882, 1.5789, 0.0001), ('Holland', 1.2904, 1.2905, 0.0001), ('Newport City', 1.61611, 1.6161999999999999, 0.0001), ('Newport Town', 1.53601, 1.5361, 0.0001), ('Troy', 1.41801, 1.4181, 0.0001), ('Westfield', 1.64783, 1.6479, 0.0001), ('Albany', 1.53594, 1.536, 0.0001), ('Orleans ID', 1.52964, 1.5296999999999998, 0.0001), ('Westmore', 1.52237, 1.5223, -0.0001), ('Stannard', 1.81943, 1.8195, 0.0001), ('Grafton', 1.51055, 1.5105, -0.0001), ('Middletown Springs', 1.4913, 1.4912, -0.0001), ('Wells', 1.4913, 1.4912, -0.0001)]
+
+FY2025 aoe pp + adj_round=5 misses: [('Ferdinand', 1, -1.7313), ('Somerset', 1, -0.547)]
