@@ -1,0 +1,135 @@
+schema_version: "1.0"
+entity: source/aoe-weighting
+fiscal_year: 2028
+artifacts:
+  - file: FY28 LTWADM Calculator 2026-12-11.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-11.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: 2539cb8fac59e79a11704dc586f5aab51cc0d6939c3313417317cc4edb51602c
+    bytes: 2470423
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-11
+    published_date: "2026-12-11"
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-11 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
+  - file: FY28 LTWADM Calculator 2026-12-14.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-14.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: 4b7a541ba5cb2a3bc19ecd96e6511a2921a9a3d18b59abdd6217629c61cc1865
+    bytes: 2470360
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-14
+    published_date: "2026-12-14"
+    supersedes: FY28 LTWADM Calculator 2026-12-11.xlsx
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-14 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
+  - file: FY28 LTWADM Calculator 2026-12-15.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-15.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: 18def77f3434b6973e86e1100a3c60c29fe95c80a907ad90f0282c2f6591b27a
+    bytes: 2470927
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-15
+    published_date: "2026-12-15"
+    supersedes: FY28 LTWADM Calculator 2026-12-14.xlsx
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-15 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
+  - file: FY28 LTWADM Calculator 2026-12-16.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-16.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: e144d35af1464a2cd1ba4470393743cc4e452776e7af86dd70a62cc982fe377e
+    bytes: 2470652
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-16
+    published_date: "2026-12-16"
+    supersedes: FY28 LTWADM Calculator 2026-12-15.xlsx
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-16 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
+  - file: FY28 LTWADM Calculator 2026-12-17.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-17.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: ba1668933531875d7dbb814d70c189ecfc29e162051d85996dc178442f4e4c84
+    bytes: 2470641
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-17
+    published_date: "2026-12-17"
+    supersedes: FY28 LTWADM Calculator 2026-12-16.xlsx
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-17 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
+  - file: FY28 LTWADM Calculator 2026-12-18.xlsx
+    source_url: https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-18.xlsx
+    document_page: https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: 8fe8cc0e589d2b197e59fefcf39df305e823271d7a5cc72a77053c937aa78a08
+    bytes: 2470782
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: James Nadeau
+    document_type: spreadsheet
+    publisher: Vermont Agency of Education
+    title: FY28 LTWADM Calculator 2026-12-18
+    published_date: "2026-12-18"
+    supersedes: FY28 LTWADM Calculator 2026-12-17.xlsx
+    note: >-
+      Agency of Education preliminary FY28 LTWADM Calculator, the version dated
+      2026-12-18 (its ModelData "Data as of" cell). AOE re-posts this file under a new
+      dated name as fall ADM data are verified; FY28 LTWADM is not yet certified.
+      Versions from the Dec. 4 one on use two-year average FRL and ELL (the
+      calculator's own note). Found by trying dated file names in AOE's School Finance
+      SharePoint library, which the calculator's INSTRUCTIONS sheet links to; no
+      education.vermont.gov page links the file.
