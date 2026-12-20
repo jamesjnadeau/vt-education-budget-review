@@ -246,6 +246,25 @@ describe('the combiner page source', () => {
     // The warning that the rate does not match the State's goes on Result.
     expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
   });
+
+  it('gives the real reason in the "Why are some boxes blank?" fold: a missing figure, not an unpublished density', () => {
+    // Was: "It cannot show the rate today, or the change, yet. The State does not publish each district's own
+    // population density. ..." Members carry AOE's weighted amounts now (plan 2026-12-19-combiner-rate-today, P2).
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const page = flat(src);
+    const WHY = [
+      'A combined district does not exist yet, so the State has not published its figures. This page starts each box ' +
+        'from what the State publishes for each district and town. The Agency of Education (AOE) publishes each ' +
+        'district’s weighted student counts, so the boxes for students from lower-income homes, English learners and ' +
+        'small schools are not shown. How spread out people are starts from the State’s town figures.',
+      'A box is blank only when a figure is missing for a district or town you picked, and the result names what is ' +
+        'missing. For a district without AOE’s counts, the page can offer a labeled estimate (tick “Use estimate”). You ' +
+        'can type your own number in any box. A typed number is not a published figure, and the result depends heavily on it.',
+    ];
+    for (const p of WHY) expect(page).toContain(p);
+    expect(page).not.toMatch(/does not publish each district's own population density/);
+    expect(page).not.toMatch(/cannot show the rate today/i);
+  });
 });
 
 describe('the lower-limit switch, status lines and notice holders', () => {

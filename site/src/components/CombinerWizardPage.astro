@@ -63,17 +63,14 @@ const blockedNow = blockedCount(combiner as unknown as CombinerData);
 // Why 11 places are not in the list (Q28, Q32); null when the build marks none.
 const notListed = notListedLine(combiner as unknown as CombinerData);
 
-/** "Why are some boxes blank?": the old notice's part about unpublished figures, shown on steps 3 to 5. */
+/**
+ * "Why are some boxes blank?", shown on steps 3 to 5. Each member carries AOE's own weighted amounts and counts
+ * (plan 2026-12-19-combiner-rate-today, P2), so the reason a box is blank is a missing figure, not an unpublished
+ * density. One paragraph per string, so a test can find each whole.
+ */
 const WHY_BLANK = [
-  "For now, this page shows one thing: each town's rate if the districts were combined. It cannot show the " +
-    "rate today, or the change, yet. The State does not publish each district's own population density. It also " +
-    "does not publish each district's own count of state-placed students, students from lower-income homes, or " +
-    'English learners. The math for the rate today needs them, so this page does not show the rate today or the ' +
-    'change. It can offer labeled estimates for two of them (lower-income students and English learners), built ' +
-    "from the State's town-level counts. State-placed students are still yours to enter.",
-  'The “if combined” rate is what this tool shows. To see it, enter those figures for all the districts ' +
-    'together, in the boxes below, or tick “Use estimate” where it is offered. An estimate is not a published ' +
-    'figure, and the result depends heavily on it.',
+  'A combined district does not exist yet, so the State has not published its figures. This page starts each box from what the State publishes for each district and town. The Agency of Education (AOE) publishes each district’s weighted student counts, so the boxes for students from lower-income homes, English learners and small schools are not shown. How spread out people are starts from the State’s town figures.',
+  'A box is blank only when a figure is missing for a district or town you picked, and the result names what is missing. For a district without AOE’s counts, the page can offer a labeled estimate (tick “Use estimate”). You can type your own number in any box. A typed number is not a published figure, and the result depends heavily on it.',
 ];
 ---
 

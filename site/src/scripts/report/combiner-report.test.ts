@@ -8,7 +8,7 @@ import { SHARED_TOWN_TODAY_NOTE, collectParameters, type CalcNode, type Deflator
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { resultRows, sharedTodayLine } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
-import { combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
+import { changeText, combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
 import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { rebuildCombiner, type CombinerSpending, type CombinerStarts } from './combiner-rebuild.ts';
@@ -146,7 +146,8 @@ describe('combinerReport', () => {
 
   it('when some town has a rate today, a shared town’s Rate today and Change are blank with its note', () => {
     const { input } = shared({ ...SHARED_BOTH });
-    // No real pool has a rate today (no member has its own density), so give Alpha one.
+    // The fixture's members have no AOE amounts, so no town has a rate today: give Alpha one. (Real pools have
+    // rate today since plan 2026-12-19-combiner-rate-today P2; see the real Group 1 test below.)
     const towns = input.result.towns.map((r) => (r.town === 'town/alpha' ? { ...r, today: r.pooled, delta: 0, direction: 'none' as const } : r));
     const model = combinerReport({ ...input, result: { ...input.result, towns } });
     const today = of(model, 'town', 'Rate today');
@@ -156,6 +157,47 @@ describe('combinerReport', () => {
     expect(of(model, 'town', 'Rate if combined').find((l) => l.town === 'Epsilon')?.value).toMatch(/^\d+\.\d{4}$/);
     for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
     expect(SHARED_TODAY_STATUS).toBe('left blank: more than one district today');
+  });
+
+  it('real Group 1: every ticked town has Rate today and Change lines whose values are numbers the page shows', () => {
+    const real = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+    const members = real.groupings.find((g) => g.number === 1)!.members;
+    const { model, input } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data: real });
+    const shownRows = resultRows(input.result.towns, input.towns, input.ticks);
+    expect(shownRows).toHaveLength(16);
+    const today = of(model, 'town', 'Rate today').filter((l) => l.ticked);
+    const change = of(model, 'town', 'Change').filter((l) => l.ticked);
+    expect(today).toHaveLength(16);
+    expect(change).toHaveLength(16);
+    shownRows.forEach((row) => {
+      const t = today[shownRows.indexOf(row)]!;
+      const c = change[shownRows.indexOf(row)]!;
+      // The same figure and words the page's table shows.
+      expect(t.shown, row.town).toBe(rateText(row.today));
+      expect(t.value, row.town).toMatch(/^\d+\.\d{4}$/);
+      expect(c.shown, row.town).toBe(changeText(row));
+      expect(c.value, row.town).toMatch(/^-?\d+\.\d{4}$/);
+    });
+    for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
+  });
+
+  it('the CSV has a Rate today and a Change row per ticked town, and no published rate', () => {
+    const real = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+    const members = real.groupings.find((g) => g.number === 1)!.members;
+    const { model, input } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data: real });
+    const csv = reportCsv(model).split('\n');
+    expect(csv.filter((r) => r.startsWith('town,Rate today,'))).toHaveLength(input.result.towns.length);
+    expect(csv.filter((r) => r.startsWith('town,Change,'))).toHaveLength(input.result.towns.length);
+    for (const row of input.result.towns) {
+      const published = real.towns[row.town]?.published_homestead_rate;
+      if (published === null || published === undefined) continue;
+      const today = row.today?.billedRate.value ?? null;
+      // A published rate may equal the page's own figure to four places; the CSV never carries it as its own line.
+      if (today !== null && Math.abs(today - published) < 0.00005) continue;
+      expect(csv.join('\n'), row.town).not.toContain(`,${published.toFixed(4)},`);
+    }
+    // No line is the published rate (the engine's caveat may say the published rate is not the starting point).
+    expect(csv.filter((r) => /^[^,]*,[^,]*published/i.test(r))).toEqual([]);
   });
 
   it('tags every lower-limit rate in the CSV and the report', () => {

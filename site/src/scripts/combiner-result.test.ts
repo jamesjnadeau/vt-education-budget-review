@@ -59,7 +59,7 @@ import { suRows } from './combiner-groups.ts';
 import { decodeCombiner, encodeCombiner, type CombinerShareState } from './combiner-share.ts';
 import { COMBINER_MAPS, COMBINER_STEP_SET, withCardBoxes } from './combiner-steps.ts';
 import { carryTicks, noTownText, pickerTowns, planLines } from './combiner-strips.ts';
-import { MIN_DISTRICTS_MESSAGE, isListed, planCombiner, townDistricts, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
+import { MIN_DISTRICTS_MESSAGE, isListed, planCombiner, rateText, townDistricts, type CombinerData, type CombinerDistrict } from './combiner-view.ts';
 import { loadLowerLimitFixture } from './fixtures/combiner-lower-limit-fixture.ts';
 import { FIXTURE_SHARED } from './report/fixtures.ts';
 import { DASH, EARLIER_STEP_NEEDS, cardModel } from './foundation-card.ts';
@@ -574,6 +574,38 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       }
       // 2034 does not use FY2025 spending: numbers (was $0.8402 before AOE's weighted amounts; see the hand check).
       expect(compareRows(typed.result, holedFound, 2034, new Set([open]))[0]!.combinedFoundationText).toBe('$0.7567');
+    });
+  });
+
+  describe('rate today and the change (plan 2026-12-19-combiner-rate-today, P2)', () => {
+    it('Group 1: all 16 towns have a rate today and a change', () => {
+      const g1 = run(group(1).members, '');
+      expect(g1.result.towns).toHaveLength(16);
+      expect(g1.result.towns.filter((r) => r.today !== null)).toHaveLength(16);
+      expect(g1.result.towns.filter((r) => r.delta !== null && r.direction !== null)).toHaveLength(16);
+    });
+
+    it('Group 12: 1 of 19 towns has a rate today; the 18 shared towns show the Why fold with SHARED_TOWN_TODAY_NOTE', () => {
+      const g12 = run(group(12).members, '');
+      expect(g12.result.towns).toHaveLength(19);
+      expect(g12.result.towns.filter((r) => r.today !== null)).toHaveLength(1);
+      const shared = g12.result.towns.filter((r) => r.todayNote !== undefined);
+      expect(shared).toHaveLength(18);
+      for (const r of shared) {
+        expect(r.todayNote).toBe(SHARED_TOWN_TODAY_NOTE);
+        expect(r.today).toBeNull();
+        expect(r.delta).toBeNull();
+        expect(r.pooled).not.toBeNull();
+      }
+    });
+
+    it('Grand Isle SU: Alburgh’s rate today is $1.7310 billed', () => {
+      const gi = run(REAL.sus['su/grand-isle']!.districts, '');
+      const alburgh = gi.result.towns.find((r) => r.town === 'town/alburgh')!;
+      expect(rateText(alburgh.today)).toBe('$1.7310');
+      // The Tax Department published 1.731 for Alburgh's homestead rate (warehouse/tax-rates/fy2026.yaml); this
+      // page works it out on its own, and the test pins only the page's figure.
+      expect(alburgh.today?.equalizedRate.value?.toFixed(4)).toBe('1.5243');
     });
   });
 

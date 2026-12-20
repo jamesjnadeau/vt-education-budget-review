@@ -1324,14 +1324,19 @@ export function initCombinerTool(
       holder.append(tree);
     }
     const published = data.towns[row.town]?.published_homestead_rate ?? null;
-    holder.append(el('h4', undefined, 'Published rate (not comparable)'));
+    // With a rate today beside it, the page says whose math "today" is; the change never starts from the published rate.
+    holder.append(el('h4', undefined, anyToday ? 'Published rate' : 'Published rate (not comparable)'));
     holder.append(
       el(
         'p',
         undefined,
         published === null
           ? 'The State’s published rate for this town is not on file.'
-          : `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+          : anyToday
+            ? `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+              'This page works out its own rate today the same way as the rate if combined, so the change comes from combining, ' +
+              'not from a difference between the two.'
+            : `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
               'It cannot be compared with the rate above, which rests on the figures entered on this page.',
       ),
     );
@@ -1365,9 +1370,9 @@ export function initCombinerTool(
     // Which rows, the "Showing N of M" line and the no-town reason all come from resultTableView.
     const view = resultTableView(outcome.towns, towns, ticks);
     const shown = view.rows;
-    // In this build no member has its own population density, so no town has a
-    // rate today and there is no change to show. The columns for them appear
-    // only when some town shown has one, and only then is the change explained.
+    // A member has a rate today when it carries AOE's own weighted amounts (FY2026: every listed district), and
+    // its town is served by it alone. The columns appear only when some town shown has one, and only then is the
+    // change explained.
     const anyToday = shown.some((r) => r.today !== null);
     parts.push(
       el(
@@ -1385,8 +1390,12 @@ export function initCombinerTool(
       el(
         'p',
         'combiner-rate-warning',
-        'These rates rest on the figures entered above for the combined district. Small changes in those ' +
-          'figures move the rate a lot. They cannot be compared with the rate the State published.',
+        anyToday
+          ? 'These rates rest on the figures above. Small changes in those figures move the rate a lot. The rate today is this ' +
+              'page’s own math for today, done the same way as the rate if combined. For most districts it is the rate the State ' +
+              'published, but not for all.'
+          : 'These rates rest on the figures entered above for the combined district. Small changes in those ' +
+              'figures move the rate a lot. They cannot be compared with the rate the State published.',
       ),
     );
     const countSource = countSourceLine(outcome.members.map((m) => m.entity), data);
