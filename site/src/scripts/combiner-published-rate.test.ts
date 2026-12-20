@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { RawParameterSet } from './model-tool.ts';
 import { PUBLISHED_RATE_GAP, nameOf, planCombiner, publishedRateNote, type CombinerData } from './combiner-view.ts';
+import { RESIDUAL_CAUSES, causeSentence } from '../lib/rate-residuals.ts';
 import { addTownRate, todayAverage, todayPlanState, todayPools, townRatesToday, type TownRateToday } from './combiner-rates-today.ts';
 import { FIXTURE_DATA } from './report/fixtures.ts';
 
@@ -40,6 +41,35 @@ describe('publishedRateNote', () => {
         'They are not the same, so this page’s math does not match the State’s for this town. ' +
         'The rate if combined uses this page’s math too.',
     );
+  });
+});
+
+describe('publishedRateNote and the cause table (owner decision Q8)', () => {
+  const EXCLUSION_TEXT =
+    'The State may leave some costs, like paying back a loan for a school building, out of the extra charge for high spending. ' +
+    'We don’t have those amounts yet, so this site’s math still counts them.';
+  const withHartford: CombinerData = {
+    ...FIXTURE_DATA,
+    towns: { ...FIXTURE_DATA.towns, 'town/hartford': { ...FIXTURE_DATA.towns[town]!, label: 'Hartford', published_homestead_rate: 1.259 } },
+  };
+
+  it('adds the cause sentence for a town in the cause table', () => {
+    expect(publishedRateNote({ town: 'town/hartford', today: today(1.2679) }, withHartford)).toBe(
+      'The State published $1.2590 for Hartford. This page gets $1.2679. ' +
+        'They are not the same, so this page’s math does not match the State’s for this town. ' +
+        'The rate if combined uses this page’s math too. ' +
+        EXCLUSION_TEXT,
+    );
+    // Within rounding, still no note at all.
+    expect(publishedRateNote({ town: 'town/hartford', today: today(1.2593) }, withHartford)).toBeNull();
+  });
+
+  it('leaves a town outside the cause table as it was, whatever the boxes', () => {
+    expect(Object.hasOwn(RESIDUAL_CAUSES, town)).toBe(false);
+    for (const delta of [0.1, -0.1, 0.0006]) {
+      const note = publishedRateNote({ town, today: today(published + delta) }, FIXTURE_DATA)!;
+      expect(note.endsWith('The rate if combined uses this page’s math too.'), String(delta)).toBe(true);
+    }
   });
 });
 
@@ -88,6 +118,20 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
     ]);
     // Norwich is the fifth district the transition notes list; its town is shared with Dresden, so no rate today.
     expect(today.has('town/norwich')).toBe(false);
+  });
+
+  it('ends each of the 10 marked rows with its town’s cause', (ctx) => {
+    const { data, sets } = loadReal(ctx);
+    const ends: string[] = [];
+    for (const [t, { billed }] of townRatesToday(data, sets)) {
+      const note = publishedRateNote({ town: t, today: { billedRate: { value: billed } } } as never, data);
+      if (note === null) continue;
+      const cause = RESIDUAL_CAUSES[t];
+      expect(cause, t).toBeDefined();
+      expect(note.endsWith(`The rate if combined uses this page’s math too. ${causeSentence(nameOf(t, data), cause!)}`), t).toBe(true);
+      ends.push(t);
+    }
+    expect(ends).toHaveLength(10);
   });
 
   it('gives each town one rate today, though 116 towns are in more than one pool', (ctx) => {
