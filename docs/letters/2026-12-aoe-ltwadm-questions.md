@@ -97,13 +97,13 @@ We want to say first what we could confirm.
   - (b) Are students who qualify only through the National School Lunch Program form counted?
 - **The calculation guide.** The guide online (issued August 22, 2024) has the same file hash as the copy we saved, so it has not been revised. The Agency's spreadsheets get most of the following right; we list them in case the guide is being reissued:
   1. The Step 1 formula is written for "FY20XX" but hard-codes "FY23 EC Phantoms" and "FY24 EC Phantoms" (page 1).
-  2. It adds early-college "phantom" pupils to average daily membership; § 4001(1) does not mention them. The calculator cites 16 V.S.A. § 946, which we have not yet read [source to capture: 16 V.S.A. § 946].
+  2. It adds early-college "phantom" pupils to average daily membership; § 4001(1) does not mention them. The calculator cites 16 V.S.A. § 946, captured in PR #177 (`model/statute/2026-12-20/16-vsa-946.txt`); read it before sending.
   3. Unorganized towns and gores on one year "per statute" (page 1; point 6 above).
   4. The pre-K weight is written as "X (.54)", positive; the statute says "negative 0.54" (`16-vsa-4010.txt`, line 72). The spreadsheets apply −0.54.
   5. "Elementary K to 5 = 2-year avg LT ADM X 1" is listed as a weight. The statute gives kindergarten to grade 5 no weight (lines 70–74), and adding it to the sum would count those pupils twice. The spreadsheets use 0.
   6. The poverty and English-learner formulas use one year: "FY20XX 20 day census FPL ADM × 1.03" and the same for ELL (page 2; point 1).
   7. A third poverty source, the National School Lunch Program form (page 2; this point).
-  8. English learners: "Federal monitoring is not counted" and student matching to WIDA data (page 2). The statute's definition in 16 V.S.A. § 4013 is one we have not yet read [source to capture: 16 V.S.A. § 4013].
+  8. English learners: "Federal monitoring is not counted" and student matching to WIDA data (page 2). The statute's definition in 16 V.S.A. § 4013 is captured in PR #177 (`model/statute/2026-12-20/16-vsa-4013.txt`); read it before sending.
   9. Sparsity divides by "VCGI district Area" (page 2; point 2).
   10. The population year is stated for FY2025 only (page 2; point 8).
   11. The small-school step says "2 year avg enrollment > 100 = ... X .21" (page 3). The statute says "fewer than 100" (line 94). The spreadsheets apply under 100.
@@ -114,7 +114,7 @@ We want to say first what we could confirm.
 
 - **What the law says.** Density is measured "as of July 1 of the year of determination" (§ 4010(b)(2)(A), `16-vsa-4010.txt`, line 32), and "shall be based on the best available U.S. Census data as provided to the Agency of Education by the Vermont Center for Geographic Information" (lines 36–37).
 - **What the Agency did.** The guide says: "For FY25 LTW ADM, town populations are census 2020 data updated for 2022" (page 2). The FY2028 calculator labels its population column "2025 census" (ModelData BR15; also `warehouse/aoe-weighting/fy2028.yaml`, `population_basis: 2025 census`). Both fit a rule of "fiscal year minus three". We assume that rule for FY2026 and FY2027 too (July 2023 and July 2024). It is a sensible reading of "best available", because the Census Bureau publishes each July 1 estimate the following spring.
-- **Size.** Small, and the sparsity bands barely tell the years apart. For FY2026, the 2022 and 2023 estimates each reproduce 119 of 122 districts' bands and the 2024 estimate 118. For FY2027, the 2024 estimate reproduces 112 of 115 and the 2023 estimate 111 (`repro.dec18.out`).
+- **Size.** Small, and the sparsity bands barely tell the years apart. For FY2026, the 2022 and 2023 estimates each reproduce 119 of 122 districts' bands and the 2024 estimate 118. For FY2027, the 2024 estimate reproduces 112 of 115 and the 2023 estimate 111 (`repro.dec18.out`). Our site's own check, which measures area as the State Board file's land plus Census water, reproduces 121 of 122 for FY2026 with the July 1, 2023 estimate (the one miss is Oxbow, at 55.06) and 114 of 115 for FY2027 with July 1, 2024 (`tools/src/aoe/sparsity/band-check.test.ts`). The two checks use different area and town data, which is why their counts differ.
 - **Question.** Please confirm which July 1 population estimate the Agency used for FY2026, FY2027 and FY2028.
 
 ## Data requests
@@ -166,6 +166,6 @@ All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md
   - Also from the calculator directly: the cell labels (DW14, DX14, BR15, INSTRUCTIONS D26–D27 and F21), Newport Town's row 302, and Buels Gore's yearly counts (5, 4, 3, 4 for FY2027 back to FY2024).
 - **Left out on purpose.** These are our own engine bugs (audit C and D), the Tax Department rounding points (in the other letter), the class-size memo (A10), the FY2025 per-pupil puzzles for Canaan and NEK Choice (B4), and the smaller data items in B8. The allocation key for union small-school weights (MEMBERSHIP-11) would be a one-line addition to the data requests if you want it.
 - **One small inconsistency in the audit's outputs.** `repro2.dec18.out` says the dashboard's fall 2025 counts equal the calculator's for 202 of 292 schools, while `repro.dec18.out` says 192 of 292. The letter cites 202 (the script behind the size figure) and calls the size approximate either way.
-- **Not used.** The README's "121 of 122 / 116 of 122" sparsity counts come from a code comment and were not re-run by the audit. The letter uses the audit script's 119 and 114 instead. The `$16,746` FY2027 threshold the audit mentions has no source on file, so it is left out.
+- **Sparsity counts.** The README's "121 of 122 / 116 of 122" counts are pinned by tests on `main` (`tools/src/aoe/sparsity/band-check.test.ts`, `weights-table.test.ts`) and shown on `/methodology/sparsity-weights/`. The audit's own script, using different area and town data, gets 119. The letter gives both. Find out why they differ before sending. The `$16,746` FY2027 threshold the audit mentions has no source on file, so it is left out.
 - **Sources to capture before sending,** with `npm run vt:fetch`: 16 V.S.A. § 946, 16 V.S.A. § 4013, and the January 9, 2026 AOE Education Financing Update to Senate Finance (the threshold source).
 - Whether to cc the Tax Department is your call; the rate questions are in the separate letter.
