@@ -1,7 +1,8 @@
 /**
  * Snapshot of the engine's membership and rate chain, written from the code as it stood before
- * published parts became part-by-part. Later tasks must keep every block green except `rate chain`,
- * which Task 3 re-pins for State rounding.
+ * published parts became part-by-part. Later tasks must keep every block green except `rate chain`
+ * and `excess spending live`, which Task 3 re-pins for State rounding (both run the threshold,
+ * CLA over SA and the equalized rate, which now round as the State does).
  */
 
 import { dirname, join } from 'node:path';
@@ -541,32 +542,33 @@ describe('state parts snapshot: excess spending live', () => {
       { fy2025RateDecrease: 0.07, source: 'test fixture' },
     );
     const k = keyedValues(ctx, rate.billedRate);
-    // by hand: per pupil 40,000,000 / 2417.47 less the 15926.46 threshold
-    expect(k['state.excess']).toBeCloseTo(40_000_000 / 2417.47 - 15926.46, 6);
+    // by hand: per pupil 40,000,000 / 2417.47 less the 15926 threshold (13,497 x 1.18 = 15,926.46,
+    // rounded to a whole dollar as the State does)
+    expect(k['state.excess']).toBeCloseTo(40_000_000 / 2417.47 - 15926, 6);
     expect(k['state.excess']).toBeGreaterThan(0);
     expect(k).toMatchInlineSnapshot(`
       {
-        "result.billed": 1.5701775934584756,
+        "result.billed": 1.5701668302257115,
         "sparse.before_floor": 2417.4700000000003,
         "sparse.rule_floor": 0,
         "sparse.small_school.published": 0,
         "sparse.weight.published": 0,
         "sparse.weighted_total": 2417.4700000000003,
         "spend.cla": 0.8848,
-        "spend.cla_ratio": 1.22277501381979,
+        "spend.cla_ratio": 1.2228,
         "spend.per_pupil": 16546.22394486798,
-        "state.act84_after": 1.919973928540712,
+        "state.act84_after": 1.9200000000000002,
         "state.act84_decrease": 0.077,
-        "state.act84_floor": 1.919973928540712,
+        "state.act84_floor": 1.9200000000000002,
         "state.act84_input": 0.07,
         "state.act84_phased": 0.05600000000000001,
-        "state.adjustment": 1.996973928540712,
+        "state.adjustment": 1.997027441802694,
         "state.average": 13497,
-        "state.equalized": 1.996973928540712,
-        "state.excess": 619.7639448679802,
-        "state.plus_excess": 17165.98788973596,
-        "state.threshold": 15926.46,
-        "state.vs_yield": 1.996973928540712,
+        "state.equalized": 1.997,
+        "state.excess": 620.2239448679793,
+        "state.plus_excess": 17166.44788973596,
+        "state.threshold": 15926,
+        "state.vs_yield": 1.997027441802694,
         "students.band.g68": 306.52,
         "students.band.g912": 417.98,
         "students.band.k5": 590.09,
