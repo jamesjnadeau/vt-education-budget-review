@@ -1,0 +1,109 @@
+# Questions for the Department of Taxes and the Office of Legislative Counsel: the two-district town rate, and rounding
+
+> **DRAFT - not sent; for James Nadeau to review.**
+> Nothing in this file has been sent to anyone. Names, addresses and contact details are placeholders.
+> The notes for James at the end must be deleted before sending.
+
+**To:** [Vermont Department of Taxes, Property Valuation and Review - name and address to fill in]; [Office of Legislative Counsel - name and address to fill in]
+**Cc:** [optional: Agency of Education School Finance team]
+**From:** James Nadeau, [title / affiliation], [email], [phone]
+**Date:** [date sent]
+**Subject:** Two questions on homestead rates: the blend for towns in two districts (32 V.S.A. § 5402(e)(2)(C)) and rounding conventions
+
+---
+
+Dear [names],
+
+I run a public project that rebuilds Vermont's education tax rates from the State's published files and checks each step against the statutes. The project is at https://vermont-school-budgets.org/; its code and data are public at https://github.com/jamesjnadeau/vt-education-budget-review.
+
+Using the Department's FY2026 and FY2027 rate tables and the Agency of Education's inputs, we can reproduce the published homestead rates closely. We reproduce 213 of 253 FY2026 town rates exactly, and we have a likely cause for each of the other 40. Two things we can only match by following a practice that the statute text does not state. We would be grateful if the Department could confirm its practice, and if Legislative Counsel could say how the statute should be read. We may have misread the text.
+
+The figures come from scripts in our write-up (`docs/law-and-aoe-audit/` in the repository). Each figure names the file that holds the output.
+
+## 1. Towns in two districts: weighted or unweighted membership in the blend?
+
+- **What the law says.** 32 V.S.A. § 5402(e)(2)(C) sets the combined rate as "the weighted average of the rates determined under subdivisions (A) and (B) of this subdivision (2), with weighting based upon the ratio of union school long-term membership, as defined in 16 V.S.A. § 4001(7), from the member municipality to total long-term membership of the member municipality" (`model/statute/2026-12-16/32-vsa-5402.txt`, lines 141–147).
+  - 16 V.S.A. § 4001(7) is long-term membership without weights: the two-year average of average daily membership, plus state-placed students (`model/statute/2026-12-16/16-vsa-4001.txt`, lines 96–101).
+  - Weighted membership is a separate term: "'Weighted long-term membership' of a school district in any school year means the long-term membership adjusted pursuant to section 4010 of this title" (§ 4001(12), same file, lines 110–111).
+- **What the Department appears to do.** The published FY2026 rates match when each town's two district rates are weighted by its **weighted** pupil count (LTWADM) in each district. Those counts come from the Agency of Education's FY2026 weighting file, town by district (`warehouse/aoe-weighting/fy2026.yaml`).
+- **Size, as the audit scripts measured it.**
+  - With weighted shares, 213 of 253 FY2026 town rates reproduce exactly. With unweighted long-term membership, as the text reads, 198 do. Fifteen towns match only with weighted shares (`docs/law-and-aoe-audit/scripts/tax/reproduce.out`, `detail.out`).
+  - If the blend used § 4001(7) membership, 41 of the 42 towns split between districts would move (`blend.out`). The largest moves, per $100 of equalized value, are Holland −0.0299, Jay +0.0272, Morgan −0.0258 and Westfield +0.0178. On the bill, that is about −$38 per $100,000 of value in Holland and +$26 in Jay.
+- **Our reading.** Weighting the blend by weighted pupils fits how the rest of the formula has worked since Act 127 of 2022. We suspect the cross-reference to § 4001(7) was simply not updated. The section's history note lists an amendment by "2021, No. 127 (Adj. Sess.), § 29, eff. July 1, 2024" (`32-vsa-5402.txt`, line 181). We have not yet read that section of Act 127, so we do not know whether it touched subsection (e) [source to capture: 2022 Acts and Resolves No. 127, Sec. 29].
+- **Questions.**
+  - (a) For the Department: does it weight the blend by each town's weighted long-term membership (LTWADM) in each district? If so, what authority or rule does it rely on?
+  - (b) For Legislative Counsel: after Act 127, should "long-term membership, as defined in 16 V.S.A. § 4001(7)" in § 5402(e)(2)(C) be read as weighted long-term membership? Or is this wording that has not caught up with the act?
+
+## 2. Rounding the statute does not state
+
+None of the steps below has a rounding rule in the statute. In each case one rounding reproduces the published rates much better than the exact arithmetic. We would like to record these as the Department's practice, not our guess.
+
+### 2a. CLA ÷ statewide adjustment, rounded to 4 places
+
+- **What the law says.** The Commissioner divides the rates "by the number resulting from dividing the municipality's most recent common level of appraisal by the statewide adjustment" (§ 5402(b)(1), `32-vsa-5402.txt`, lines 49–51). No rounding is stated.
+- **What the Department did.** The FY2026 and FY2027 rate tables print CLA ÷ SA at 4 places. On every row, the printed figure equals CLA ÷ SA rounded to 4 places, with SA = 0.7236 (FY2026) and 0.7033 (FY2027) (`warehouse/tax-rates/fy2026.yaml`, `fy2027.yaml`; `docs/law-and-aoe-audit/scripts/tax/detail.out`).
+- **Size, as the audit scripts measured it** (`detail.out`). Dividing the district rate by the rounded ratio reproduces the published homestead rate for 260 of 260 towns in both FY2026 and FY2027. The exact ratio reproduces 150 of 260 (FY2026) and 174 of 260 (FY2027). Nonhomestead rates show the same: 260 of 260 with rounding, 151 and 179 without. The differences are ±$0.0001 to $0.0002 per $100.
+- **Question.** Does the Department round CLA ÷ SA to 4 places before dividing, as a fixed practice?
+
+### 2b. Act 84 decrease, rounded to 3 places
+
+- **What the law says.** As amended by Act 183 of 2024, Sec. 16, Act 84 Sec. 3(c) gives "$0.01 for every relative percent decrease calculated under subsection (b) of this section divided by the statewide adjustment, rounded to the nearest whole cent". In FY2026 a district receives "80 percent of the rate decrease it received under subsection (b) of this section" (`model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt`, lines 31–51).
+- **What the published rates fit.** The FY2026 decrease rounded to 3 places matches best. We tested five readings against 253 FY2026 town rates (`docs/law-and-aoe-audit/scripts/tax/reproduce.out`):
+
+  | How the FY2026 decrease is rounded | Town rates matched |
+  |---|---:|
+  | 3 places | 213 |
+  | 80% of (the decrease ÷ SA, rounded to whole cents): our literal reading | 147 |
+  | 2 places | 141 |
+  | not rounded | 139 |
+  | 4 places | 132 |
+
+- **Questions.**
+  - (a) For the Department (or the Agency of Education, if it computes the decrease): is the FY2026 decrease rounded to 3 places? Is FY2027 done the same way?
+  - (b) For Legislative Counsel, a small point: subsection (b) produces a percentage, not a rate decrease, so "the rate decrease it received under subsection (b)" may mean subsection (c). Is that the intended reading?
+
+### 2c. FY2025 spending adjustment, rounded to 5 places
+
+- **What the law says.** The spending adjustment is "the greater of one or a fraction" of per-pupil education spending (plus excess spending) over the property yield (32 V.S.A. § 5401(13)(A), `model/statute/2026-12-16/32-vsa-5401.txt`, lines 183–188). No rounding is stated.
+- **What the published rates fit** (`docs/law-and-aoe-audit/scripts/tax/detail2.out`). For FY2025, using the Agency's printed per-pupil figures, rounding the adjustment to 5 places reproduces 209 of 211 single-district towns. Without rounding, 197 do. The two left are Ferdinand and Somerset, which are unorganized towns with a rate of 1.0000. In FY2026, rounding to 5 places does not help (207 of 253, against 213 without it).
+- **Question.** Did the Department round the FY2025 spending adjustment to 5 places? What rounding, if any, does it apply in FY2026 and FY2027?
+
+### 2d. The rest of the chain
+
+In FY2026, 19 towns still differ from the published rate by ±$0.0001 under our best combination of rules (`docs/law-and-aoe-audit/scripts/tax/detail.out`, FY2026 block). Many of them are towns split between districts (`docs/law-and-aoe-audit/tax-findings.md`, TAX-7). **Question:** could the Department tell us its rounding at each step: per-pupil spending, the spending adjustment, the district rate, and the blend weights?
+
+## Closing
+
+Thank you for your time. Our write-up, with every script and output, is at https://github.com/jamesjnadeau/vt-education-budget-review/tree/main/docs/law-and-aoe-audit. I am glad to send any file as an attachment or to talk by phone. If we have misread the statute or the tables, we will correct our public pages.
+
+Sincerely,
+
+[Signature]
+James Nadeau
+[title / affiliation]
+[email] · [phone]
+
+---
+
+## Appendix: points, audit findings and evidence
+
+All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md`; the tax appendix is `docs/law-and-aoe-audit/tax-findings.md`.
+
+| # | Point | Audit IDs | Law (snapshot, lines) | Evidence files |
+|---|---|---|---|---|
+| 1 | Blend for towns in two districts: weighted vs unweighted | A6; TAX-2 | `model/statute/2026-12-16/32-vsa-5402.txt` 141–147, 181; `model/statute/2026-12-16/16-vsa-4001.txt` 96–101, 110–111 | `scripts/tax/reproduce.out`, `detail.out`, `blend.out`; `warehouse/aoe-weighting/fy2026.yaml` |
+| 2a | CLA ÷ SA to 4 places | B3, D2; TAX-1 | `32-vsa-5402.txt` 49–51 | `scripts/tax/detail.out`; `warehouse/tax-rates/fy2026.yaml`, `fy2027.yaml` |
+| 2b | Act 84 decrease to 3 places; "under subsection (b)" | B3; TAX-7 | `model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt` 31–51 | `scripts/tax/reproduce.out` |
+| 2c | FY2025 spending adjustment to 5 places | B3; TAX-6, TAX-7 | `model/statute/2026-12-16/32-vsa-5401.txt` 183–188 | `scripts/tax/detail2.out`, `reproduce.out` |
+| 2d | Rounding at each step (19 towns at ±0.0001) | TAX-7 | none | `scripts/tax/reproduce.out`, `detail.out` |
+
+---
+
+## Notes for James (delete before sending)
+
+- **Every number in this letter was checked** on 2026-12-20 against the output file named beside it: `reproduce.out` (213, 198, 147, 141, 139, 132), `detail.out` (15 towns, 260/260, 150, 174, 151, 179, the SA values), `blend.out` (41 of 42, Holland, Jay, Morgan, Westfield) and `detail2.out` (209/211, 197/211, 207/253).
+- The count of 19 towns at ±0.0001 (2d) is not printed as a total anywhere; it was counted from the FY2026 block of `detail.out` (19 lines with a gap of ±0.0001) and matches TAX-7.
+- "A likely cause for each of the other 40" rests partly on inference: 10 of the 40 are put down to bond exclusions that are not on file (audit B6).
+- **Source to capture before sending,** with `npm run vt:fetch`: 2022 Acts and Resolves No. 127, Sec. 29 (the amendment to § 5402 in its history note). If it rewrote subsection (e) and kept the § 4001(7) reference, point 1's "not updated" reading gets weaker, and the wording should change.
+- **Point 2b(b)** (the "under subsection (b)" cross-reference) is from TAX-7. It was not in the request, but it is in the same text Counsel will read. Delete it if you want the letter to stay on the two named topics.
+- **Left out:** the per-pupil figures for Canaan and NEK Choice in FY2025 (B4), the excess-spending and threshold requests (in the AOE letter), and the unorganized towns' rate of 1.00 under 16 V.S.A. § 4031, which we have not snapshotted.
