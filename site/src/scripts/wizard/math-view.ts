@@ -30,6 +30,9 @@ const HINT_TEXT: Partial<Record<NonNullable<FormulaRow['hint']>, string>> = {
   clamped_at_0: 'This is never below 0. If spending is under the line, nothing is added.',
   rounded: 'Rounded to 3 decimal places.',
   rounded_up: 'Rounded up to a whole dollar, as the law says.',
+  // State practice, not law: never say "the law" here.
+  state_rounded_4: 'The State rounds this to 4 decimal places.',
+  state_rounded_dollar: 'The State rounds this to a whole dollar.',
 };
 
 /** Statuses the row shows with a Show-the-work tag. A blank box has its Needs line instead; an estimate has its own tag. */

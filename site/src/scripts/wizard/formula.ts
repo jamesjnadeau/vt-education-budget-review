@@ -349,7 +349,14 @@ export function stepRows(
       estimated: estimateNote !== null,
       estimateNote,
       badges: badges.get(n.id) ?? [],
-      hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' || tag.hint === 'rounded_up' ? tag.hint : null,
+      hint:
+        tag.hint === 'clamped_at_0' ||
+        tag.hint === 'rounded' ||
+        tag.hint === 'rounded_up' ||
+        tag.hint === 'state_rounded_4' ||
+        tag.hint === 'state_rounded_dollar'
+          ? tag.hint
+          : null,
       needs: needsFor(n, blank, maps),
       blankBoxes: blank,
       boxes: [...(boxesUnder.get(n.id) ?? [])],

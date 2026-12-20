@@ -961,3 +961,33 @@ describe('the math box with a box selected', () => {
     expect(toggle).toBeLessThan(goto);
   });
 });
+
+describe('the State-rounded rows: hints and words', () => {
+  const ROUNDED_KEYS = ['spend.cla_ratio', 'state.equalized', 'state.threshold'];
+
+  it('says the State rounds the CLA ratio to 4 decimal places', () => {
+    const html = markup('FY2026 file', 'spending_town');
+    expect(rowMarkup(html, 'spend.cla_ratio')).toContain('<p class="wizard-hint">The State rounds this to 4 decimal places.</p>');
+  });
+
+  it('says the State rounds the equalized rate and the threshold', () => {
+    const html = markup('FY2026 file', 'state_figure');
+    expect(rowMarkup(html, 'state.equalized')).toContain('<p class="wizard-hint">The State rounds this to 4 decimal places.</p>');
+    expect(rowMarkup(html, 'state.threshold')).toContain('<p class="wizard-hint">The State rounds this to a whole dollar.</p>');
+  });
+
+  it('never calls the State rounding the law', () => {
+    let seen = 0;
+    for (const s of matrix) {
+      for (const step of STEPS) {
+        const html = markup(s.name, step);
+        for (const key of ROUNDED_KEYS) {
+          if (!html.includes(`data-row="${key}"`)) continue;
+          seen += 1;
+          expect(rowMarkup(html, key), `${s.name}: ${step} ${key}`).not.toContain('as the law says');
+        }
+      }
+    }
+    expect(seen).toBeGreaterThan(matrix.length);
+  });
+});

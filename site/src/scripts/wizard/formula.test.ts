@@ -300,6 +300,10 @@ describe.each(matrix.map((s) => [s.name, s] as const))('every row recombines: %s
           // Up to a whole dollar, ignoring float noise (12,000,000 x 1.1 is a hair over 13,200,000).
           expect(Math.abs(Math.ceil(raw - Math.max(1e-9, Math.abs(raw) * 1e-12)) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
           expect(row.resultValue, row.key).toBe(Math.floor(row.resultValue));
+        } else if (row.hint === 'state_rounded_4') {
+          expect(Math.abs(Math.round(raw * 1e4) / 1e4 - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
+        } else if (row.hint === 'state_rounded_dollar') {
+          expect(Math.abs(Math.round(raw) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
         } else {
           expect(Math.abs(raw - row.resultValue), `${row.key}: ${raw} vs ${row.resultValue}`).toBeLessThanOrEqual(1e-9);
         }
@@ -470,6 +474,13 @@ describe('the tree shapes the review asks about', () => {
     expect(decrease.operator).toBe('÷');
     expect(decrease.hint).toBe('rounded');
     expect(decrease.resultValue).toBe(0.055);
+  });
+
+  it('marks the three State-rounded rows with their hints', () => {
+    const s = scenarioNamed('FY2026 file');
+    expect(rowKeyed(s, 'spending_town', 'spend.cla_ratio').hint).toBe('state_rounded_4');
+    expect(rowKeyed(s, 'state_figure', 'state.equalized').hint).toBe('state_rounded_4');
+    expect(rowKeyed(s, 'state_figure', 'state.threshold').hint).toBe('state_rounded_dollar');
   });
 });
 
