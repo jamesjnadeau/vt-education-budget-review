@@ -111,7 +111,7 @@ import {
   type CombinerShareState,
   type LinkNote,
 } from './combiner-share.ts';
-import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps, withCardBoxes } from './combiner-steps.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps, withCardBoxes, withoutHiddenBoxes } from './combiner-steps.ts';
 import {
   carryTicks,
   isStripStep,
@@ -854,7 +854,20 @@ export function initCombinerTool(
   // --- Formula strips, town tabs and the town picker (steps 3 to 9) ----------
   // Drawn from the last recompute (`source`); a tab or a tick redraws them without recomputing.
   // The rules (which tree, which town, which lines) are in combiner-strips.ts.
-  const maps = makeCombinerMaps((slug) => nameOf(slug, data));
+  const pageMaps = makeCombinerMaps((slug) => nameOf(slug, data));
+  /**
+   * The maps for the current picks: a box the page hides (renderPicks) leads nowhere, so a figure the State
+   * published for every pick is not shown as the visitor's number.
+   */
+  const stripMaps = () => {
+    const slugs = readyNow();
+    const hidden = new Set<string>();
+    if (allLongTerm(slugs, data)) hidden.add('combiner-state-placed');
+    if (allPublishedWeights(slugs, data)) {
+      for (const box of ['combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in']) hidden.add(box);
+    }
+    return withoutHiddenBoxes(pageMaps, hidden);
+  };
   const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   // Step 9's math box is inside the foundation card, which draws it.
   const strips = [...root.querySelectorAll<HTMLElement>('[data-math]')].filter((holder) => isStripStep(holder.dataset.math));
@@ -930,6 +943,7 @@ export function initCombinerTool(
     // While the plan does not run there are no towns: the open town waits for it to run again.
     if (source.kind === 'ran') openTown = activeTown(ticks, towns, openTown);
     const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
+    const maps = stripMaps();
     for (const holder of strips) {
       const step = holder.dataset.math;
       if (!isStripStep(step)) continue;
@@ -1052,6 +1066,7 @@ export function initCombinerTool(
     card.hidden = false;
     const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
     const year = yearFromSlider(slider?.value ?? '');
+    const maps = stripMaps();
     const view = step9View(source, found, openTown, year, blank, maps);
     if (view.kind === 'hidden') {
       clearFoundationCard(card);

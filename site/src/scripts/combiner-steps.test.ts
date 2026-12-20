@@ -36,6 +36,7 @@ import {
   COMBINER_STEP_SET,
   COMBINER_STEPS,
   makeCombinerMaps,
+  withoutHiddenBoxes,
 } from './combiner-steps.ts';
 import { stepRows } from './wizard/formula.ts';
 import { SHORT_NAME as MODEL_SHORT_NAME } from './wizard/steps.ts';
@@ -829,5 +830,35 @@ describe('the combiner page', () => {
     const boxes = COMBINER_STEPS.flatMap((s) => s.boxes);
     expect(boxes.length).toBeGreaterThan(0);
     for (const id of boxes) expect(page, id).toMatch(new RegExp(`\\sid="${id}"`));
+  });
+});
+
+describe('withoutHiddenBoxes (plan 2026-12-19-combiner-rate-today, P2)', () => {
+  it('drops every slot and key that leads to a hidden box, and keeps the rest', () => {
+    const hidden = new Set(['combiner-state-placed', 'combiner-poverty', 'combiner-el', 'combiner-enrollment']);
+    const maps = withoutHiddenBoxes(MAPS, hidden);
+    expect(Object.values(maps.boxForSlot).filter((box) => hidden.has(box))).toEqual([]);
+    expect(Object.values(maps.boxForKey).filter((box) => hidden.has(box))).toEqual([]);
+    expect(maps.boxForSlot['density']).toBe('combiner-density');
+    expect(maps.boxForSlot['statewide_average']).toBe('combiner-avg');
+    expect(maps.boxForKey['spend.factor']).toBe('combiner-factor');
+    // Names, labels and the rest are the same maps.
+    expect(maps.shortName).toBe(MAPS.shortName);
+    expect(maps.nameOfKey).toBe(MAPS.nameOfKey);
+    expect(withoutHiddenBoxes(MAPS, new Set())).toBe(MAPS);
+  });
+
+  it('a pooled count the members published is not "your number" while its box is hidden', () => {
+    const r = runNamed('publishedWeights');
+    const hidden = new Set(['combiner-state-placed', 'combiner-poverty', 'combiner-el']);
+    const rows = stepRows(r.ctx, [r.result.pooled.membership.total], 'extra_weight', new Set(), COMBINER_STEP_SET, withoutHiddenBoxes(COMBINER_MAPS, hidden));
+    const poverty = rows.find((row) => row.key === 'weights.poverty');
+    const count = poverty?.terms.find((t) => t.kind === 'input');
+    expect(count?.value).toBe(24);
+    expect(count?.kind === 'input' && count.box).toBeNull();
+    // With the box shown, the same count leads to it, as before.
+    const shown = stepRows(r.ctx, [r.result.pooled.membership.total], 'extra_weight', new Set(), COMBINER_STEP_SET, COMBINER_MAPS);
+    const before = shown.find((row) => row.key === 'weights.poverty')?.terms.find((t) => t.kind === 'input');
+    expect(before?.kind === 'input' && before.box).toBe('combiner-poverty');
   });
 });

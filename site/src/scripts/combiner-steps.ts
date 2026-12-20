@@ -226,6 +226,19 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
   };
 }
 
+/**
+ * The maps with every slot and key that leads to a hidden box taken out. The page hides the State-placed box when
+ * every pick has AOE's long-term counts, and the poverty, English learner and small-school boxes when every pick has
+ * AOE's weighted amounts (plan 2026-12-19-combiner-rate-today, P2). A figure the State published for every pick is
+ * then not the visitor's number, so its chip must not say "Your number in …" or lead to a box no one can see.
+ */
+export function withoutHiddenBoxes(maps: FormulaMaps, hidden: ReadonlySet<string>): FormulaMaps {
+  if (hidden.size === 0) return maps;
+  const keep = (table: Readonly<Record<string, string>>): Record<string, string> =>
+    Object.fromEntries(Object.entries(table).filter(([, box]) => !hidden.has(box)));
+  return { ...maps, boxForSlot: keep(maps.boxForSlot), boxForKey: keep(maps.boxForKey) };
+}
+
 /** The maps with a district's slug as its name: for tests, and the default where a page has no names. */
 export const COMBINER_MAPS: FormulaMaps = makeCombinerMaps((slug) => slug);
 
