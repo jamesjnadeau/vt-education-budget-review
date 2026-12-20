@@ -1,0 +1,43 @@
+FY2028 AOE density for boundary districts:
+   U091 ud/oxbow-91 BU 51.6 exact 51.553 members ['T023', 'T136']
+   U024 ud/lake-region-union-high-24 BU 32 exact 31.979 members ['T002', 'T013', 'T034', 'T080', 'T102', 'T147', 'T235']
+   U093 ud/lake-region-union-elementary-middle BU 32 exact 31.979 members ['T002', 'T013', 'T034', 'T080', 'T102', 'T147', 'T235']
+   T140 town/newport-town BU 59.3 exact 59.343 members None
+   U054 ud/addison-northwest-54 BU 53.6 exact 53.56 members ['T001', 'T076', 'T149', 'T213', 'T220']
+   U079 ud/white-river-79 BU 52.8 exact 52.815 members ['T020', 'T171']
+   U092 ud/washington-central-92 BU 53.8 exact 53.805 members ['T019', 'T039', 'T065', 'T124', 'T254']
+   U070 ud/quarry-valley-70 BU 98.9 exact 98.871 members ['T158', 'T160', 'T237']
+   U088 ud/enosburgh-richford-88 BU 55.8 exact 55.813 members ['T068', 'T165']
+   T077 town/fletcher BU 35.8 exact 35.76 members None
+   U063 ud/taconic-and-green-regional-63 BU 36.3 exact 36.273 members ['T056', 'T059', 'T109', 'T113', 'T119', 'T134', 'T152', 'T202', 'T236']
+   U066 ud/champlain-islands-66 BU 36.6 exact 36.58 members ['T084', 'T103', 'T143']
+FY2027 districts with small_school>0 and sparsity band 0.07 or none:
+   T140 town/newport-town sparsity/LT=0.0700 small_school 20.27 ltwadm 296.84 share 6.8%
+FY2026 districts with small_school>0 and band 0.07/none:
+FY2028 small-school weight with AOE density > 55:
+   T140 town/newport-town BU 59.3 small school 19.53 ltwadm 278.88
+FY2028 land-only (Census land, AOE FY28 population) effect:
+   U054 ud/addison-northwest-54 dens lw 53.56 land 66.41  sparsity -43.11 small-school -52.64  (LTWADM 1465.28)
+   T003 town/alburgh dens lw 45.19 land 73.78  sparsity -13.65 small-school -12.64  (LTWADM 541.49)
+   T192 town/south-hero dens lw 37.18 land 115.72  sparsity -26.30 small-school -9.70  (LTWADM 341.86)
+   U066 ud/champlain-islands-66 dens lw 36.58 land 96.36  sparsity -19.20 small-school -11.41  (LTWADM 662.90)
+   U022A ud/north-country-union-junior-high dens lw 52.04 land 55.71  sparsity -10.90 small-school -16.32  (LTWADM 479.41)
+   U070 ud/quarry-valley-70 dens lw 98.87 land 100.72  sparsity -65.67 small-school +0.00  (LTWADM 1677.47)
+   total -281.53
+UTGs in FY2026 workbook / FY2027 / FY2028:
+  FY27 {'entity': 'town/buels-gore', 'aoe_org_id': 'T255', 'two_year_adm': {'suppressed': True}, 'grade': {'suppressed': True}, 'poverty_plus_el': {'suppressed': True}, 'sparsity': {'suppressed': True}, 'small_school': 0, 'ltwadm': {'suppressed': True}}
+  FY27 {'entity': 'town/ferdinand', 'aoe_org_id': 'T258', 'two_year_adm': {'suppressed': True}, 'grade': {'suppressed': True}, 'poverty_plus_el': {'suppressed': True}, 'sparsity': {'suppressed': True}, 'small_school': 0, 'ltwadm': {'suppressed': True}}
+  FY27 {'entity': 'town/somerset', 'aoe_org_id': 'T261', 'two_year_adm': {'suppressed': True}, 'grade': {'suppressed': True}, 'poverty_plus_el': {'suppressed': True}, 'sparsity': {'suppressed': True}, 'small_school': 0, 'ltwadm': {'suppressed': True}}
+  FY28 {'town': 'T255', 'lea': 'T255', 'lt': 5, 'ss': 0, 's36': 5, 's55': 0, 's100': 0, 'ltw': 7.77}
+  FY28 {'town': 'T261', 'lea': 'T261', 'lt': 1, 'ss': 0, 's36': 1, 's55': 0, 's100': 0, 'ltw': 1.15}
+  FY28 {'town': 'T227', 'lea': 'T227', 'lt': 357.34000000000003, 'ss': 0, 's36': 0, 's55': 0, 's100': 357.34000000000003, 'ltw': 581.33}
+  FY26 72 T259 Glastenbury T259 0 0
+  FY26 132 T255 Buels Gore T255 3 5.23
+  FY26 164 T256 Averill T256 0 0
+  FY26 165 T257 Avery's Gore T257 0 0
+  FY26 166 T258 Ferdinand T258 1 1.54
+  FY26 167 T260 Lewis T260 0 0
+  FY26 168 T262 Warner's Grant T262 0 0
+  FY26 169 T263 Warren's Gore T263 0 0
+  FY26 465 T261 Somerset T261 1 1.15
+FY2026 small-school weight (districts with weight>0 and schools in FY28 table): n=53 {(2024, 2025): 37, (2023, 2024): 8}

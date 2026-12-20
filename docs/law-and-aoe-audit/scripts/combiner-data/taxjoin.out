@@ -1,0 +1,29 @@
+
+== tax-rates/fy2025/FY25EdTaxRates_102424.xlsx sheet October 24 rows 260
+ dup codes []  dup names []
+ codes not in registry: [('016', 'Benson'), ('025', 'Brattleboro'), ('062', 'East Montpelier')]
+ name mismatches: [('T255', 'Averill', 'BUELS GORE'), ('T256', 'Averys Gore', 'AVERILL'), ('T013', 'Barton', 'BARTON ID'), ('T015', 'Bennington', 'BENNINGTON ID'), ('T017', 'Berkshire', 'BENSON'), ('T018', 'Berlin', 'BERKSHIRE'), ('T019', 'Bethel', 'BERLIN'), ('T020', 'Bloomfield', 'BETHEL'), ('T021', 'Bolton', 'BLOOMFIELD'), ('T022', 'Bradford', 'BOLTON'), ('T023', 'Braintree', 'BRADFORD ID'), ('T024', 'Brandon', 'BRAINTREE'), ('T026', 'Bridgewater', 'BRANDON'), ('T027', 'Bridport', 'BRATTLEBORO'), ('T028', 'Brighton', 'BRIDGEWATER'), ('T029', 'Bristol', 'BRIDPORT'), ('T030', 'Brookfield', 'BRIGHTON'), ('T031', 'Brookline', 'BRISTOL'), ('T032', 'Brownington', 'BROOKFIELD'), ('T033', 'Brunswick', 'BROOKLINE')] 244
+ no homestead rate: []
+ in edspend not in tax sheet: ['town/townshend', 'town/warrens-grant', 'town/woodstock']
+ in tax sheet not in edspend: ['town/underhill-id']
+
+== tax-rates/fy2026/FY26EdTaxRates_081825.xlsx sheet August 18 rows 263
+ dup codes ['None']  dup names []
+ codes not in registry: [('016', 'Benson'), ('025', 'Brattleboro'), ('062', 'East Montpelier'), (None, 'Rate are per $100 of assessed value'), (None, '"A" Indicates pending results of reappraisal'), (None, '"B" Indicates education spending data is missing. In accordance with 32 V.S.A. § 5402, interim rates may be available from the Tax Department upon request')]
+ name mismatches: [('T255', 'Averill', 'BUELS GORE'), ('T256', 'Averys Gore', 'AVERILL'), ('T013', 'Barton', 'BARTON ID'), ('T015', 'Bennington', 'BENNINGTON ID'), ('T017', 'Berkshire', 'BENSON'), ('T018', 'Berlin', 'BERKSHIRE'), ('T019', 'Bethel', 'BERLIN'), ('T020', 'Bloomfield', 'BETHEL'), ('T021', 'Bolton', 'BLOOMFIELD'), ('T022', 'Bradford', 'BOLTON'), ('T023', 'Braintree', 'BRADFORD ID'), ('T024', 'Brandon', 'BRAINTREE'), ('T026', 'Bridgewater', 'BRANDON'), ('T027', 'Bridport', 'BRATTLEBORO'), ('T028', 'Brighton', 'BRIDGEWATER'), ('T029', 'Bristol', 'BRIDPORT'), ('T030', 'Brookfield', 'BRIGHTON'), ('T031', 'Brookline', 'BRISTOL'), ('T032', 'Brownington', 'BROOKFIELD'), ('T033', 'Brunswick', 'BROOKLINE')] 244
+ no homestead rate: [(None, 'Rate are per $100 of assessed value'), (None, '"A" Indicates pending results of reappraisal'), (None, '"B" Indicates education spending data is missing. In accordance with 32 V.S.A. § 5402, interim rates may be available from the Tax Department upon request')]
+ in edspend not in tax sheet: ['town/townshend', 'town/warrens-grant', 'town/woodstock']
+ in tax sheet not in edspend: ['town/underhill-id']
+ FY26 Tax-Dept homestead vs AOE edspend homestead differ >0.0005: 237 [('Averill', 0.7288, 0.7146), ('Berkshire', 1.4717, 1.5161), ('Berlin', 1.9079, 1.4717), ('Bethel', 0.9423, 1.9079), ('Bloomfield', 1.1123, 0.9423), ('Bolton', 1.2242, 1.1123), ('Bradford', 1.7515, 1.2242), ('Braintree', 1.9253, 1.7515), ('Brandon', 1.6824, 1.9254), ('Bridgewater', 1.4148, 1.6824), ('Bridport', 1.08, 1.8991), ('Brighton', 1.0038, 1.4149)]
+
+== tax-rates/fy2027/FY27EdTaxRates_072926.xlsx sheet July 29 rows 261
+ dup codes []  dup names []
+ codes not in registry: [('School Code', 'Town'), ('016', 'Benson'), ('025', 'Brattleboro'), ('062', 'East Montpelier')]
+ name mismatches: [('T255', 'Averill', 'BUELS GORE'), ('T256', 'Averys Gore', 'AVERILL'), ('T013', 'Barton', 'BARTON ID'), ('T015', 'Bennington', 'BENNINGTON ID'), ('T017', 'Berkshire', 'BENSON'), ('T018', 'Berlin', 'BERKSHIRE'), ('T019', 'Bethel', 'BERLIN'), ('T020', 'Bloomfield', 'BETHEL'), ('T021', 'Bolton', 'BLOOMFIELD'), ('T022', 'Bradford', 'BOLTON'), ('T023', 'Braintree', 'BRADFORD ID'), ('T024', 'Brandon', 'BRAINTREE'), ('T026', 'Bridgewater', 'BRANDON'), ('T027', 'Bridport', 'BRATTLEBORO'), ('T028', 'Brighton', 'BRIDGEWATER'), ('T029', 'Bristol', 'BRIDPORT'), ('T030', 'Brookfield', 'BRIGHTON'), ('T031', 'Brookline', 'BRISTOL'), ('T032', 'Brownington', 'BROOKFIELD'), ('T033', 'Brunswick', 'BROOKLINE')] 244
+ no homestead rate: []
+
+== tax-rates/fy2027/FY27EdTaxRates_120726.xlsx sheet Dec 3rd rows 260
+ dup codes []  dup names []
+ codes not in registry: [('016', 'Benson'), ('025', 'Brattleboro'), ('062', 'East Montpelier')]
+ name mismatches: [('T255', 'Averill', 'BUELS GORE'), ('T256', 'Averys Gore', 'AVERILL'), ('T013', 'Barton', 'BARTON ID'), ('T015', 'Bennington', 'BENNINGTON ID'), ('T017', 'Berkshire', 'BENSON'), ('T018', 'Berlin', 'BERKSHIRE'), ('T019', 'Bethel', 'BERLIN'), ('T020', 'Bloomfield', 'BETHEL'), ('T021', 'Bolton', 'BLOOMFIELD'), ('T022', 'Bradford', 'BOLTON'), ('T023', 'Braintree', 'BRADFORD ID'), ('T024', 'Brandon', 'BRAINTREE'), ('T026', 'Bridgewater', 'BRANDON'), ('T027', 'Bridport', 'BRATTLEBORO'), ('T028', 'Brighton', 'BRIDGEWATER'), ('T029', 'Bristol', 'BRIDPORT'), ('T030', 'Brookfield', 'BRIGHTON'), ('T031', 'Brookline', 'BRISTOL'), ('T032', 'Brownington', 'BROOKFIELD'), ('T033', 'Brunswick', 'BROOKLINE')] 244
+ no homestead rate: []

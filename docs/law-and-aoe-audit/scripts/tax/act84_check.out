@@ -1,0 +1,7 @@
+rows parsed 39
+feasible k=T_pre/T_post interval: [0.61753, 0.61795]  -> CONSISTENT
+FY2025 decrease != |pct| cents: []
+FY2026 column != round(0.8 x FY2025, 2): 0 []
+FY2027 column != round(0.6 x FY2025, 2): 0 []
+FY2028 column != round(0.4 x FY2025, 2): 0 []
+FY2029 column != round(0.2 x FY2025, 2): 0 []

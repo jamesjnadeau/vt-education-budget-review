@@ -1,0 +1,60 @@
+registry {'town': 268, 'ud': 64, 'sd': 1, 'su': 53}
+
+## rows / dupes / unmatched ids per dataset-year
+edspend fy2023 towns: rows=258 dupes=[] not_in_registry=[] id_mismatch=[]
+edspend fy2023 districts: rows=120 dupes=[] not_in_registry=[] id_mismatch=[]
+  statewide stated pupils=85813.74 sum(district pupils)=85813.74 diff=0.00; spending stated=1576870735 sum=1576870735 diff=0
+  towns have pupils key: False  keys: ['entity', 'aoe_org_id', 'name_as_published', 'county', 'su', 'su_number', 'homestead_rate', 'nonhomestead_rate', 'rates_as_published', 'union_districts', 'source_row']
+  discrepancies: [('spending_without_pupils', 'town/somerset')]
+edspend fy2024 towns: rows=259 dupes=[] not_in_registry=[] id_mismatch=[]
+edspend fy2024 districts: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+  statewide stated pupils=84414.79 sum(district pupils)=84414.79 diff=0.00; spending stated=1709697481 sum=1709697481 diff=0
+  towns have pupils key: False  keys: ['entity', 'aoe_org_id', 'name_as_published', 'county', 'su', 'su_number', 'homestead_rate', 'nonhomestead_rate', 'rates_as_published', 'union_districts', 'source_row']
+  discrepancies: []
+edspend fy2025 towns: rows=259 dupes=[] not_in_registry=[] id_mismatch=[]
+edspend fy2025 districts: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+  statewide stated pupils=142809.77 sum(district pupils)=142809.77 diff=0.00; spending stated=1880641427 sum=1880641427 diff=0
+  towns have pupils key: False  keys: ['entity', 'aoe_org_id', 'name_as_published', 'county', 'su', 'su_number', 'homestead_rate', 'nonhomestead_rate', 'rates_as_published', 'union_districts', 'source_row']
+  discrepancies: [('per_pupil_not_spending_over_pupils', 'town/canaan'), ('per_pupil_not_spending_over_pupils', 'ud/northeast-kingdom-choice')]
+edspend fy2026 towns: rows=259 dupes=[] not_in_registry=[] id_mismatch=[]
+edspend fy2026 districts: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+  statewide stated pupils=142564.12 sum(district pupils)=142564.12 diff=0.00; spending stated=1988482210 sum=1988482210 diff=0
+  towns have pupils key: False  keys: ['entity', 'aoe_org_id', 'name_as_published', 'county', 'su', 'su_number', 'homestead_rate', 'nonhomestead_rate', 'rates_as_published', 'union_districts', 'source_row']
+  discrepancies: [('pupils_without_spending', 'town/ferdinand'), ('pupils_without_spending', 'town/somerset')]
+weighting w25: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+weighting w26: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+weighting w27: rows=122 dupes=[] not_in_registry=[] id_mismatch=[]
+
+## weighting vs edspend, same fiscal year (district level)
+FY2025: only in weighting=[] only in edspend=[]
+  pupils differ >0.011: 122 [('ud/taconic-and-green-regional-63', 1625.46, 2692.36), ('town/searsburg', 21.5, 41.56), ('ud/northeast-kingdom-choice', 298.6, 520.24), ('town/georgia', 884.48, 1258.94), ('town/brighton', 131.44, 253.44), ('town/cabot', 169.47, 318.84), ('ud/otter-valley-53', 1223.42, 2123.13), ('ud/oxbow-91', 643.49, 1215.42), ('ud/mount-mansfield-401', 2595.92, 3675.93), ('town/danville', 304.36, 528.85), ('town/pittsfield', 48.33, 74.67), ('ud/maple-run-57', 2398.54, 4006.72)]
+  FY25 spending differ: 0 []
+FY2026: only in weighting=[] only in edspend=[]
+  pupils differ >0.011: 0 []
+
+## FY26 weighting internal: component sums, district sums, statewide
+rows where components!=ltwadm (>0.03): 0 []
+districts where town rows sum != district published: 0 []
+sum district published=142564.12 statewide stated=142564.12 diff=-0.00
+FY27: sum ltwadm 141350.95 sheet total 141361.77 unsuppressed sum 141350.95
+FY27 suppressed rows: 7 ['town/pittsfield', 'town/stannard', 'town/stratton', 'town/windham', 'town/buels-gore', 'town/ferdinand', 'town/somerset']
+FY27 components!=ltwadm: 0 []
+FY25 sum lt_adm 83368.11 edspend FY25 statewide 142809.77
+
+## towns served by >1 district in edspend FY26 and weighting FY26 towns
+edspend FY26 towns with >1 union_districts: 31 [('town/bennington-id', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/pownal', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/shaftsbury', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/woodford', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/belvidere', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/eden', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/hyde-park', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/johnson', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/waterville', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/derby', ['ud/north-country-union-junior-high', 'ud/north-country-union-high'])]
+towns with no union district listed (own town district?): 51
+weighting FY26 towns split across districts: 42 [('town/albany', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/athens', ['ud/bellows-falls-union-high-27', 'ud/athens-grafton']), ('town/barton-id', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/belvidere', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/bennington-id', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/brighton', ['town/brighton', 'ud/north-country-union-high']), ('town/brookline', ['ud/west-river-valley-union-education-district-a-72', 'ud/west-river-valley-union-education-district-b-72']), ('town/brownington', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/cambridge', ['town/cambridge', 'ud/lamoille-north-modified-b-058']), ('town/charleston', ['town/charleston', 'ud/north-country-union-high']), ('town/derby', ['town/derby', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/eden', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/glover', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/grafton', ['ud/bellows-falls-union-high-27', 'ud/athens-grafton']), ('town/greensboro', ['ud/hazen-union-high-26', 'ud/mountain-view-union-elementary-94']), ('town/hardwick', ['ud/hazen-union-high-26', 'ud/mountain-view-union-elementary-94']), ('town/holland', ['town/holland', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/hyde-park', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/irasburg', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/jamaica', ['ud/west-river-valley-union-education-district-a-72', 'ud/west-river-valley-union-education-district-b-72']), ('town/jay', ['town/jay', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/johnson', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/lowell', ['town/lowell', 'ud/north-country-union-high']), ('town/morgan', ['town/morgan', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/newfane', ['ud/west-river-valley-union-education-district-a-72', 'ud/west-river-valley-union-education-district-b-72']), ('town/newport-city', ['town/newport-city', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/newport-town', ['town/newport-town', 'ud/north-country-union-high']), ('town/north-bennington', ['town/north-bennington', 'ud/mount-anthony-union-high-14']), ('town/orleans-id', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/pownal', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/rockingham', ['town/rockingham', 'ud/bellows-falls-union-high-27']), ('town/shaftsbury', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87']), ('town/stannard', ['town/stannard', 'ud/mountain-view-union-elementary-94']), ('town/townshend', ['ud/west-river-valley-union-education-district-a-72', 'ud/west-river-valley-union-education-district-b-72']), ('town/troy', ['town/troy', 'ud/north-country-union-high']), ('town/waterville', ['ud/lamoille-north-modified-a-058', 'ud/lamoille-north-modified-b-058']), ('town/westfield', ['town/westfield', 'ud/north-country-union-junior-high', 'ud/north-country-union-high']), ('town/westminster', ['town/westminster', 'ud/bellows-falls-union-high-27']), ('town/westmore', ['ud/lake-region-union-high-24', 'ud/lake-region-union-elementary-middle']), ('town/windham', ['town/windham', 'ud/west-river-valley-union-education-district-b-72']), ('town/woodbury', ['ud/hazen-union-high-26', 'ud/mountain-view-union-elementary-94']), ('town/woodford', ['ud/mount-anthony-union-high-14', 'ud/southwest-vermont-union-elementary-87'])]
+edspend FY26 towns not in weighting towns: ['town/averill', 'town/averys-gore', 'town/glastenbury', 'town/lewis', 'town/warners-grant', 'town/warrens-grant']
+weighting towns not in edspend towns: []
+district total (sum of town by_district) != district published: 0 []
+sum of town total_ltwadm 142564.12
+
+## edspend FY26 towns vs district membership (registry member_towns / operated_by)
+registry operated_by not among edspend union_districts: 1 [('town/stannard', 'su/orleans-southwest', ['ud/mountain-view-union-elementary-94'])]
+registry ud.member_towns not reflected in edspend FY26: 2 [('ud/dresden-interstate-union-school', 'town/norwich'), ('ud/southern-valley', 'town/halifax')]
+
+## act84
+act84 rows 39 dupes [] not in registry [] not in edspend FY24/25/26 districts []
+act84 sum pre_act127_ltw_adm 43781.32 stated total 43781.32 (total line may include non-listed rows)
+act84 decrease range 0.01 0.19
