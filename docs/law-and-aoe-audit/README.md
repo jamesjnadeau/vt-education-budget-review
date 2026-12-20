@@ -140,7 +140,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 ### A4. Newport Town gets the small-school weight above the density cap (new)
 - **Law:** The small-school weight applies only "If the number of persons per square mile … is 55 or fewer" (§ 4010(d)(5), 4010.txt 89–92).
 - **AOE:**
-  - **FY2028:** AOE's own density for Newport Town is 59.3, and it applies the 55–100 sparsity band. It also gives a small-school weight of 19.53.
+  - **FY2028:** AOE's own density for Newport Town is 59.3, and it applies the 55–100 sparsity band. It also gives a small-school weight of 19.53. Still true on the Dec 18 version (density 59.3, weight 19.53).
   - **FY2027:** AOE's sparsity weight puts Newport Town in the 55-and-over band, yet it gives a small-school weight of 20.27. That is 6.8% of the town's 296.84 weighted pupils.
 - **Evidence:** Across FY2026–28, Newport Town is the only district with a small-school weight while at or above 55. Our engine would give 0.
 - **Status:** Confirmed. *(MEMBERSHIP-3.)*
@@ -233,7 +233,7 @@ Act 183's FY2025 Canaan and NEK sections haven't been read; they may explain it.
 ### B5. The excess-spending threshold can't be rebuilt from AOE's data, and its index changed
 - **Thresholds:** AOE's FY2026 ($15,926) and FY2027 ($16,470) thresholds don't reproduce from AOE's FY2025 data under any base tried.
 - **Index:** The in-force § 5401(12)(B) now names the NIPA deflator (Act 164 of 2026, effective June 18, 2026). The FY2026 and FY2027 thresholds were set under the NEEP index. `docs/excess-spending-threshold.md` still describes NEEP as current.
-- **Branch:** The `params/fy2027-excess-threshold-16746` branch isn't in this clone, so $16,470 vs $16,746 is unresolved.
+- **Branch:** The `params/fy2027-excess-threshold-16746` branch isn't in this clone or on origin, so $16,470 vs $16,746 is unresolved.
 
 *(TAX-9.)*
 - [ ] Ask AOE for its threshold worksheet  Note:
@@ -278,11 +278,12 @@ These are agent-only findings:
   - The engine comment says the snapshot is silent. That is wrong.
   - No test covers the rule.
 - **Effect:** A pool containing Norwich (0.19) shows a pooled rate about 0.21 per $100 too high in FY2026, and 0.16 too high in FY2027. Pools without a decreased district aren't affected. How many of the page's pools are affected isn't counted.
+- **Update, 2026-12-20:** The owner approved fixing this in #172: the pooled Act 84 decrease starts at the members' largest (Act 84 Sec. 3(g)(1)), and a sentence links `/ltwadm-error/` about the State's FY2026 count error. E5 is fixed by the same change.
 - [ ] Fix: default to the members' largest decrease, cite 3(g), keep the override box  Note:
 
 ### C2. The foundation payment leaves out the § 4010(e) hold-harmless floor
 - **Law:** A district's weighted long-term membership "shall in no case be less than 96 and one-half percent" of last year's (4010.txt 201–203). The suspension ends after FY2029.
-- **Evidence:** For Burlington, the floor lifts weighted pupils from about 5,142 to about 6,728. Because the transition gap freezes at FY2030, the floor would raise FY2030 and lower FY2031–33. So the card's "at least" wording isn't safe for FY2031–33.
+- **Evidence:** For Burlington, the floor lifts weighted pupils from about 5,142 to about 6,728. Because the transition gap freezes at FY2030, the floor would raise FY2030 and lower FY2031–33. #162 has since removed the direction words ("at least", "at most") for FY2031–33: `FLOOR_LOWERS_YEARS` in `site/src/scripts/foundation-card.ts:196`, with a note that the number could be lower or higher if the floor applies in 2030. "At least" stays only for FY2030 and FY2034. Whether the floor reaches the payment at all is still open.
 - **Status:** Already an open owner question (follow-ups F1/F2). *(FOUNDATION-1.)*
 - [ ] Decide F1/F2  Note:
 
@@ -305,7 +306,7 @@ These are documented in the code; the findings are agent-only.
 - **`incomeBasedRate`** leaves out excess spending, the floor of one and the Act 84 decrease. Nothing calls it. (TAX-12)
 - **No unorganized-town rule:** the published rate for all 9 unorganized towns and gores is 1.0000 (16 V.S.A. § 4031, not snapshotted). Our chain gives Buels Gore 1.8362. (TAX-13)
 - **Combiner small-school years:** probably neither the statute's years nor AOE's. This is traced in code but not run. (MEMBERSHIP-2)
-- **Unmerged commit `5e31776`** (branch `model/combiner-rate-today`) takes AOE's published weighted amounts as inputs. If merged, the engine inherits A1, A2 and A3. Label those inputs "as AOE did it" and keep a statute option. (MEMBERSHIP-9)
+- **Draft PR #172** (branch `model/combiner-rate-today`, commit `5e31776` and later) takes AOE's published weighted amounts as inputs. If merged, the engine inherits A1, A2 and A3. Label those inputs "as AOE did it" and keep a statute option. (MEMBERSHIP-9)
 - [ ] Noted  Note:
 
 ---
@@ -350,9 +351,9 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 |---|---|---|---|---|
 | E1 | `docs/act-127-transition.md` residual table | 4 districts listed as "published above the chain" (Orleans Southwest, Bellows Falls, Mt. Anthony, Lamoille North B), plus North Country Sr and West River B, are compared against member-town rates. Each reproduces when blended, to ±0.0001 (TAX-4, re-run). | Rewrite the table at town level | [ ] |
 | E2 | `site/src/pages/ltwadm-error/index.astro:115` | "It has said it will redo FY2025, FY2026 and FY2027." The press release (lines 155–168) commits only to "a detailed analysis of the impact … including district-level impacts". | Reword | [ ] |
-| E3 | `site/src/pages/methodology/small-sparse.astro:64, 117` | Cites Act 73 Sec. 37, which Act 170 Sec. 28 repealed. Also says every legal number is "blank and unchecked", though 27 are signed. The same old cite is at `small-sparse.ts:528`. | Cite § 4019 / Act 170 Sec. 29 | [ ] |
+| E3 | `site/src/pages/methodology/small-sparse.astro:64, 117` | Cites Act 73 Sec. 37, which Act 170 Sec. 28 repealed. Also says every legal number is "blank and unchecked", though 27 are signed. The public sentence at `model/src/small-sparse.ts:528` says "Act 73 defines a sparsely populated area as one below N persons per square mile" (not a Sec. 37 cite, but Act 73 no longer defines it). | Cite § 4019 / Act 170 Sec. 29 | [ ] |
 | E4 | `site/src/pages/methodology/sparsity-weights/index.astro:182` | Says FY2026 uses the three-years-before estimate "because the Agency's guide says" so. The guide states only FY2025. | "We assume the same lag" | [ ] |
-| E5 | `site/src/components/CombinerWizardPage.astro:379` | "No one has said what cut a combined district would get". The law does say (C1). | Fix with C1 | [ ] |
+| E5 | `site/src/components/CombinerWizardPage.astro:379` | "No one has said what cut a combined district would get". The law does say (C1). | Fix with C1 (approved for #172, 2026-12-20) | [ ] |
 | E6 | `model/src/membership.ts:631` | Comment says hold harmless "binds in FY2025"; it is suspended FY2025–29. The parameter is correct. | Comment fix | [ ] |
 | E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off) | [ ] |
 | E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update | [ ] |

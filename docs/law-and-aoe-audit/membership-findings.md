@@ -156,13 +156,14 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **Evidence:** the records-request town file (`warehouse/aoe-adm-subgroups/town-sy25.yaml` `nslelg`) matches AOE's FY26 row poverty count exactly for only 90 of 281 comparable rows (60 within 2; 131 further apart, e.g. Middlebury 346.91 vs 316.91) (`repro.dec18.out`). AOE's weighting count is not the same series as its published FRL extract.
 - **Suggested action:** ask AOE whether the "higher of" test is applied per district (as statute says) or per student across categories, and whether NSLP-application-only students are counted.
 
-### MEMBERSHIP-9: Our engine would take AOE's published weighted amounts as inputs (unmerged commit 5e31776)
+### MEMBERSHIP-9: Our engine would take AOE's published weighted amounts as inputs (draft PR #172, commit 5e31776)
 - **Kind:** Our engine vs law
 - **Status:** READING
 - **Severity:** Medium (if merged)
 - **Law:** as in MEMBERSHIP-1, 2 and 4.
 - **AOE does:** see MEMBERSHIP-1 to 4.
-- **We do:** on main, `membership.ts` has no `published_weights`. Commit 5e31776 is **not** an ancestor of HEAD; it is on branch `model/combiner-rate-today` (`git merge-base --is-ancestor` → NOT-ANCESTOR). That commit makes AOE's poverty, EL, sparsity and small-school amounts single input nodes. The engine would then carry AOE's one-year counts, land+water sparsity and current-year small-school enrollment unchanged. On main the FY2026 combiner already uses AOE's long-term grade bands (`combiner-data.ts:352`).
+- **We do:** on main, `membership.ts` has no `published_weights`. Commit 5e31776 is **not** an ancestor of main; it is on branch `model/combiner-rate-today`, now draft PR #172 (`git merge-base --is-ancestor` → NOT-ANCESTOR). That commit makes AOE's poverty, EL, sparsity and small-school amounts single input nodes. The engine would then carry AOE's one-year counts, land+water sparsity and current-year small-school enrollment unchanged. On main the FY2026 combiner already uses AOE's long-term grade bands (`combiner-data.ts:352`).
+- **Update, 2026-12-20:** the owner approved fixing C1/E5 (pooled Act 84 decrease starts at the members' largest, Act 84 Sec. 3(g)(1)) in #172, plus a sentence linking `/ltwadm-error/` about the State's FY2026 count error.
 - **Evidence:** `git show --stat 5e31776`; `grep published model/src/membership.ts` finds no input field.
 - **Suggested action:** if merged, label those inputs "as AOE administered (one-year poverty/EL, land+water, current-year enrollment)" and keep a statutory toggle beside them.
 

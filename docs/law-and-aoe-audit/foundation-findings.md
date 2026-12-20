@@ -29,7 +29,7 @@ I also fetched Act 73 as enacted (`fetch/ACT073_As_Enacted.pdf`, sha256 `44f0e81
 
 ## Findings
 
-### FOUNDATION-1: The § 4010(e) floor (hold harmless) is left out of the payment, and the card's "at least" wording is only safe for FY2030
+### FOUNDATION-1: The § 4010(e) floor (hold harmless) is left out of the payment, and the card's "at least" wording was only safe for FY2030 (since fixed in #162)
 - **Kind:** Our engine vs law (owner-acknowledged; reading open)
 - **Status:** CONFIRMED (arithmetic); READING (that the floor reaches the payment)
 - **Severity:** Medium (moves payment and rate for districts whose FY2029 weighted membership under today's weights exceeds the new-weights figure, which is nearly all of them; labelled contingent)
@@ -37,7 +37,8 @@ I also fetched Act 73 as enacted (`fetch/ACT073_As_Enacted.pdf`, sha256 `44f0e81
 - **AOE does:** nothing published for FY2030.
 - **We do:** `foundation-payment.ts:212-242` builds `weightedMembership = LTM + prek×w + poverty×w + EL×w(5-6)`; no floor anywhere. `docs/follow-ups.md` rows F1/F2 (l.90-91) carry it as an open question; `foundation-transition-review-worksheet.md` §3 quantifies it.
 - **Evidence (re-confirmed):** Burlington `warehouse/aoe-weighting/fy2026.yaml` (district `town/burlington`): LTM 3,448.82, prek 390.03, poverty 1,807.87, EL 502.55, `ltwadm` (today's weighted) 6,972.03. New-weights lower bound = 3,448.82 − 0.54×390.03 + 1.02×1,807.87 + 0.12×502.55 = 5,142.5 (worksheet says 5,142.53). Floor stand-in = 0.965 × 6,972.03 = 6,728.0 (worksheet 6,728.01). So the floor lifts Burlington's weighted membership about 31%. Because Sec. 80(c)(3) freezes the gap against the FY2030 payment, a higher FY2030 payment raises FY2030 and lowers FY2031-33 payments, so "payment is at least X" is not safe for FY2031-33 if the floor applies. The worksheet's dollar figures (+$4.93M FY2030, −$14.78M/−$9.85M/−$4.93M FY2031-33) were taken from it, not re-run; the weighted-membership inputs above were re-run.
-- **Suggested action:** Owner decision on F1/F2; until then either drop "at least" for FY2031-33 on the card or add a one-line floor caveat per year.
+- **Update, 2026-12-20:** #162 removed the direction words for FY2031-33 (`FLOOR_LOWERS_YEARS`, `site/src/scripts/foundation-card.ts:196`; the card now adds a "could be lower/higher if the floor applies in 2030" note). "At least" remains for FY2030 and FY2034, where the floor can only raise the payment.
+- **Suggested action:** Owner decision on F1/F2 (whether the floor reaches the payment). The card wording no longer needs a change.
 
 ### FOUNDATION-2: Weighted membership uses only the lowest EL weight and no special-education, newcomer/SLIFE weights, so the payment is a floor on a floor
 - **Kind:** Our engine vs law (documented simplification, R9 signed)
