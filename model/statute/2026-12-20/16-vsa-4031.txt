@@ -1,0 +1,14 @@
+CITATION: 16 V.S.A. § 4031
+SOURCE:   https://legislature.vermont.gov/statutes/section/16/133/04031
+RETRIEVED:2026-12-20T14:44Z
+HTTP:     200
+SHA256:   fd2a3e83bfde7b3dff7956e1e0eb2f7e4f93065af2a5a97fce184e3839cc19ef (page text via npm run vt:fetch)
+
+Text as published by the Vermont General Assembly (page text; navigation removed). Do not edit it.
+Fetched 2026-12-20 for the law-and-AOE audit (TAX-13): unorganized towns and gores have a spending adjustment of one. Subsection (a) and (b) are the whole section; the page title carries "[Repealed July 1, 2029 if contingency met]" (2025, No. 73, § 42(a)).
+----------------------------------------------------------------------------
+§ 4031. Unorganized towns and gores [Repealed July 1, 2029 if contingency met]
+(a) For a municipality that, as of January 1, 2004, is an unorganized town or gore, its
+education property tax spending adjustment under 32 V.S.A. § 5401(13) shall be one for purposes of determining the tax rate under 32 V.S.A. § 5402(a)(2).
+(b) For purposes of a claim for property tax credit under 32 V.S.A. chapter 154 by a taxpayer in a municipality affected under this section, the applicable percentage
+shall not be multiplied by a spending adjustment under 32 V.S.A. § 5401(13). (Added 2003, No. 36, § 23; 2003, No. 68, § 17, eff. July 1, 2004; amended 2003, No. 76 (Adj. Sess.), § 21, eff. Feb. 17, 2004; 2015, No. 46, § 31; contingently repealed on July 1, 2029 by 2025, No. 73, § 42(a).)

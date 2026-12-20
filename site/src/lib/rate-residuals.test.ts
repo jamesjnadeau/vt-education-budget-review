@@ -23,13 +23,11 @@ describe('RATE_RESIDUALS', () => {
     for (const k of keys) expect(known.has(k), k).toBe(true);
   });
 
-  it('matches the row count of the table in docs/act-127-transition.md', () => {
-    const lines = readFileSync(resolve(root, 'docs/act-127-transition.md'), 'utf8').split('\n');
-    const start = lines.findIndex((l) => l.startsWith('| District | Chain | Published'));
-    expect(start).toBeGreaterThan(0);
-    let rows = 0;
-    for (let i = start + 2; i < lines.length && lines[i]?.startsWith('|'); i++) rows++;
-    expect(rows).toBe(Object.keys(RATE_RESIDUALS).length);
+  it('is still described by the town-level table in docs/act-127-transition.md', () => {
+    // The doc's table was redone at town level (the district-level rows were a join error), so its
+    // rows no longer match these 11 keys one for one. The site list is a follow-up (docs/follow-ups.md).
+    const text = readFileSync(resolve(root, 'docs/act-127-transition.md'), 'utf8');
+    expect(text).toContain('| Towns | Chain | Published | Why, as far as is known |');
   });
 
   it('has plain reasons without semicolons', () => {

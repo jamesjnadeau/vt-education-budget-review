@@ -76,9 +76,24 @@ where:
   not each year's own average;
 - **118%** is the multiplier — this is the model parameter
   `tax.excess_spending_threshold_ratio` (`1.18`);
-- **NEEP** is **New England Economic Project** inflation from FY2025 to the year in
-  question. (Not the NIPA deflator — an earlier draft of this note had that wrong; the
-  Agency's guidance specifies NEEP.)
+- **The inflation index** is **NEEP** (New England Economic Project cumulative price index)
+  for the FY2026 and FY2027 thresholds. That is what the Agency's guidance names, and what
+  32 V.S.A. § 5401(12)(B) said when those thresholds were set. **The in-force text now names
+  the NIPA deflator.** 2026 Acts and Resolves No. 164, Sec. 14 (effective on passage,
+  June 18, 2026) amended § 5401(12)(B) to read: "'increased by inflation' means increasing the
+  statewide average district per pupil education spending for fiscal year 2025 by the most
+  recent National Income and Product Accounts (NIPA) implicit price deflator, as of
+  November 15, for state and local government consumption expenditures and gross investment
+  published by the U.S. Department of Commerce, Bureau of Economic Analysis" (in-force text:
+  `model/statute/2026-12-16/32-vsa-5401.txt`; the Act: `intake/vt-legislature/2026-acts/ACT164 As Enacted.pdf`).
+  From **FY2028** the threshold uses NIPA (`model/parameters/fy2028.yaml` already quotes it).
+  An earlier version of this note said NEEP, "not the NIPA deflator"; that was true of the
+  text before Act 164 and is wrong for the text in force now.
+- **The published FY2026 ($15,926) and FY2027 ($16,470) thresholds cannot be rebuilt from our
+  data.** They don't reproduce from AOE's FY2025 data under any base tried (audit finding B5,
+  TAX-9). We hold neither AOE's threshold worksheet nor the NEEP factors it used, so these two
+  figures stay as published until AOE sends the worksheet (data request). Whether AOE re-set
+  the FY2027 threshold under the NIPA wording after June 18, 2026 is not known.
 
 Two further rules from Source #1 adjust the **spending** side of the comparison. Both are
 now modeled (`excessSpending` in `model/src/tax.ts`, via `ExcessSpendingAdjustments`), as
@@ -189,7 +204,7 @@ Everything above describes FY2025–FY2027. **2026 Acts and Resolves No. 169 (H.
 June 18, 2026, rewrites the excess spending test from **FY2028**. Secs. 2, 6 and 7 take effect
 July 1, 2027 and apply to fiscal year 2028 and after (Sec. 16(c), (d)), so **nothing here
 changes FY2027**; `tax.excess_spending_threshold_ratio = 1.18` and the NEEP-based base stay
-right for FY2025–FY2027. The Act's text is snapshotted at
+right for the FY2025–FY2027 thresholds as set. The Act's text is snapshotted at
 `model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt`. Which words were struck and which
 inserted was read from the PDF page images (the text extraction loses it); the snapshot header
 says so.
@@ -215,8 +230,9 @@ What this means for the model, none of it needed for FY2027:
   base input (`statewide_average_per_pupil`) will need to say which index it used.
 - The bond-exclusion cutoff date moves to July 1, 2026; the tool's "bonds approved before
   July 1, 2024" wording and any input labels must follow.
-- The earlier note in this document that NEEP, "not the NIPA deflator", is right holds for
-  FY2025–FY2027 only.
+- The earlier note in this document that NEEP, "not the NIPA deflator", was right only for the
+  FY2026 and FY2027 thresholds as set under the earlier text. Act 164 of 2026 Sec. 14 put NIPA
+  into § 5401(12)(B) itself, and Act 169 carries it forward from FY2028.
 - Sec. 12 repeals (18) and (19) on June 30, 2029, and the Act's Secs. 13 and 14 make
   conforming foundation-formula changes effective July 2, 2029 (Sec. 16(h)). What replaces
   the threshold after June 30, 2029 is outside this Act's text on these pages; check before
