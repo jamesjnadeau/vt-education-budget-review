@@ -360,6 +360,16 @@ Plan: `docs/superpowers/plans/2026-12-19-combiner-foundation-exports.md`. The co
 | The engine's caveat about blended towns ("The engine does not model that blend yet …") now lists only towns with a serving district outside the pool; a fully pooled shared town is no longer named in it. | `model/src/combine.ts` (`caveats`) | None needed. |
 | Three-district towns (Derby, Holland, Jay, Morgan, Newport City, Westfield) read "A, B and C" in "District today", not the plan's "A and B and C". | `site/src/scripts/combiner-result.ts` (`districtTodayText`) | None needed. |
 
+## From the AOE sparsity file (branch `data/aoe-sparsity-file`, P0 of the combiner-rate-today plan)
+
+| Item | Where | Options |
+|---|---|---|
+| **16 V.S.A. § 4010 says "land area"; AOE's practice includes water.** § 4010(d)(4)-(5): "persons per square mile residing within the land area of the geographic boundaries of a school district". AOE's LTWADM guide divides by "VCGI district Area", and land + water reproduces AOE's FY2026 band for 121 of 122 districts against 116 on land (`tools/src/aoe/sparsity/band-check.test.ts`). The small/sparse screen stays on land. | `model/src/population-density.ts` (`sparsityArea`) | Keep (the owner ruled land + water on 2026-12-19, Q43), or switch to land if AOE or the Legislature says so. |
+| Oxbow is the one miss with land + water: 55.06 at July 1, 2023 against AOE's 0.12 (55.30 at 2024 for FY2027). It is 0.06 over the 55 line. Possibly VCGI against Census boundaries, or how AOE counts the Bradford incorporated district inside Bradford. | `tools/src/aoe/sparsity/band-check.ts` | Not chased. Look again only if a pool's band turns on Oxbow. |
+| The water area is the Census 2023 Gazetteer's (Census boundaries), not the VCGI town boundaries AOE's guide names. | `warehouse/aoe-sparsity/sbe-2025.yaml` (`water_source`) | Fetch VCGI's boundaries later, if a miss like Oxbow matters. |
+| The workbook's `SchoolSparsity` sheet (286 schools, `Town_Density`, `Sparse` Y/N) is in `intake/` but not imported. | `intake/sbe/2025-10-10-schools-sparsity-pop-density/` | Import it when the FY2030 small/sparse layer wants its `Sparse` flag. |
+| The registry has no plain town entity for Barton, Bennington or Bradford (only their incorporated school districts), so the record's six village entries carry those towns' figures and `part_of` names the municipality ("Barton"), not an entity. Warren's gore is kept under `not_matched`: the registry's WARRENS GRANT is not matched to it by guess. `town/underhill-id` (in no FY2026 district) gets no entry. | `tools/src/aoe/sparsity/towns.ts`, `record.ts` | None needed for P1/P2: every FY2026 district town resolves (253 of 253). |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
