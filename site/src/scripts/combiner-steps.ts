@@ -47,7 +47,8 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     bar: 'Extra weight',
     ask:
       'The law counts some students extra. That extra is called weight. ' +
-      'Students from lower-income homes and students learning English each add weight. How many are in the whole group?',
+      'Students from lower-income homes and students learning English each add weight. ' +
+      'The State already counts them for each district. Where it does not, how many are in the whole group?',
     boxes: ['combiner-poverty', 'combiner-el'],
     required: ['combiner-poverty', 'combiner-el'],
   },
@@ -57,7 +58,8 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     bar: 'Sparse areas',
     ask:
       'A district where few people live in each square mile can count extra students. ' +
-      'A very small school can add weight too. How many people live in each square mile? Is there a small school?',
+      'A very small school can add weight too, but only where 55 or fewer people live in each square mile. ' +
+      'How many people live in each square mile?',
     boxes: ['combiner-density', 'combiner-school', 'combiner-enrollment', 'combiner-school-in'],
     required: ['combiner-density'],
   },
@@ -79,7 +81,7 @@ export const COMBINER_STEPS: readonly StepDef[] = [
       'Here the State turns spending per weighted student into a tax rate. It compares that spending to a yield, a dollar amount the State sets each year. ' +
       'In some years, spending far above the statewide average (called excess spending) adds to the rate. ' +
       'Act 84 (a 2024 law that lowers the rate for some districts, by less each year) can cut it. ' +
-      'No one has said what cut a combined district would get, so that box is a guess.',
+      'The law says a combined district gets the largest cut any of its districts had, so that box starts there.',
     boxes: ['combiner-avg', 'combiner-act84'],
     required: ['combiner-avg', 'combiner-act84'],
   },
@@ -162,6 +164,21 @@ const TODAY_NAMES: Record<string, string> = {
   'compare.difference': 'change from the rate under today’s rules',
 };
 
+/**
+ * AOE's own weighted amounts for a member (P2 of plan 2026-12-19-combiner-rate-today), and the pool's small-school
+ * amount carried from them. No box links them: they are the State's figures, never typed.
+ */
+const PUBLISHED_NAMES: Record<string, string> = {
+  'weights.grade.prek.published': 'change for pre-K (the State’s figure)',
+  'weights.grade.g68.published': 'change for grades 6–8 (the State’s figure)',
+  'weights.grade.g912.published': 'change for grades 9–12 (the State’s figure)',
+  'weights.poverty.published': 'extra for low-income homes (the State’s figure)',
+  'weights.english.published': 'extra for English learners (the State’s figure)',
+  'sparse.weight.published': 'extra for sparse areas (the State’s figure)',
+  'sparse.small_school.published': 'extra for small schools (the State’s figure)',
+  'sparse.small_school.carried': 'extra for small schools, kept from the districts',
+};
+
 const MEMBER_SPENDING = 'spend.member.';
 
 /**
@@ -193,6 +210,7 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       'spend.pooled': 'spending of the combined district',
       ...YOUR_NAMES,
       ...TODAY_NAMES,
+      ...PUBLISHED_NAMES,
     },
     boxLabel: BOX_LABEL,
     nameOfKey: (key) => {
@@ -206,6 +224,19 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
     withInputSource: true,
     pickedBy: { 'sparse.weight': 'combiner-density' },
   };
+}
+
+/**
+ * The maps with every slot and key that leads to a hidden box taken out. The page hides the State-placed box when
+ * every pick has AOE's long-term counts, and the poverty, English learner and small-school boxes when every pick has
+ * AOE's weighted amounts (plan 2026-12-19-combiner-rate-today, P2). A figure the State published for every pick is
+ * then not the visitor's number, so its chip must not say "Your number in …" or lead to a box no one can see.
+ */
+export function withoutHiddenBoxes(maps: FormulaMaps, hidden: ReadonlySet<string>): FormulaMaps {
+  if (hidden.size === 0) return maps;
+  const keep = (table: Readonly<Record<string, string>>): Record<string, string> =>
+    Object.fromEntries(Object.entries(table).filter(([, box]) => !hidden.has(box)));
+  return { ...maps, boxForSlot: keep(maps.boxForSlot), boxForKey: keep(maps.boxForKey) };
 }
 
 /** The maps with a district's slug as its name: for tests, and the default where a page has no names. */

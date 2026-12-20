@@ -25,15 +25,20 @@ import { COMBINER_STEP_SET, makeCombinerMaps } from '../combiner-steps.ts';
 import { noTownText, type CombinerPickerTown } from '../combiner-strips.ts';
 import {
   ADM_SOURCE,
+  COUNT_MISTAKE_LINK,
+  COUNT_MISTAKE_PATH,
+  COUNT_MISTAKE_TEXT,
   SPENDING_SOURCE,
   blockerList,
   changeText,
   combinedSubgroupEstimate,
+  countMistakeLine,
   leftOutOf,
   leftOutText,
   modeOf,
   nameOf,
   plainText,
+  pooledAct84Start,
   rateText,
   readyPicks,
   type CombinerData,
@@ -99,6 +104,23 @@ export function stateDensitySourceLine(year: number): string {
   );
 }
 
+/**
+ * Where the Act 84 box's start comes from, for the report and CSV: the members' largest FY2025 decrease, under
+ * 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17 (owner decision on PR #172, 2026-12-20).
+ */
+export function act84SourceLine(names: readonly string[]): string {
+  return (
+    `The largest FY2025 Act 84 decrease of the districts combined (${names.join(', ')}), from the Agency of Education Act 84 tax rate discount worksheet. ` +
+    'The law gives a combined district the largest decrease of the districts it joins: 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17.'
+  );
+}
+
+/** The page about the State's counting mistake, beside the report's link back to the combiner (same site, same base path). */
+function countMistakeUrl(link: string): string {
+  const path = link.split('#')[0]?.split('?')[0] ?? '';
+  return /combiner\/$/.test(path) ? path.replace(/combiner\/$/, COUNT_MISTAKE_PATH.slice(1)) : COUNT_MISTAKE_PATH;
+}
+
 /** Each box the report lists: its share-state key and the unit its number is in (null for words). */
 const BOXES: Record<string, { key: keyof CombinerShareState; unit: Unit | null }> = {
   'combiner-state-placed': { key: 'statePlaced', unit: 'fte' },
@@ -127,9 +149,10 @@ const same = (a: string, b: string): boolean => a !== '' && (a === b || (Number.
  * Where each box's figure came from, by box id. `state` is the page's boxes;
  * the page's own starting values are worked out here from the same picks with
  * every box blank (`openedCombinerState`): a box that still holds that start is
- * where the page starts (the factor, the Act 84 decrease) or a State figure
+ * where the page starts (the factor, an Act 84 decrease of 0) or a State figure
  * (the statewide average and rate, FY2025 spending, the State's density from
- * AOE's sparsity file, `stateDensity`). A
+ * AOE's sparsity file, `stateDensity`, and the picks' largest Act 84 decrease
+ * when it is above 0, `pooledAct84Start`). A
  * ticked estimate box is an estimate, or a lower limit estimate when some town's
  * count is withheld or missing (the page's "Use lower limit estimate"). Any
  * other figure was typed (by the visitor, or in the link); a blank box is null.
@@ -168,7 +191,9 @@ export function combinerOrigins(state: CombinerShareState, data: CombinerData, s
       continue;
     }
     const startValue = text(start, key);
-    if ((key === 'factor' || key === 'act84') && same(value, startValue)) out[id] = 'start';
+    // The Act 84 start is a member's decrease from AOE's worksheet (Act 84 Sec. 3(g)(1)): a State figure, unless it is 0.
+    if (key === 'act84' && same(value, startValue)) out[id] = Number(startValue) > 0 ? 'state' : 'start';
+    else if (key === 'factor' && same(value, startValue)) out[id] = 'start';
     else if ((key === 'avg' || key === 'frate' || key === 'fy2025' || key === 'density') && same(value, startValue)) out[id] = 'state';
     else out[id] = 'typed';
   }
@@ -342,11 +367,16 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
 
   // --- Where the numbers come from ----------------------------------------------------------
   add(textLine(at('source', 'Student counts'), ADM_SOURCE));
+  // The State's weighted counts include the counting mistake it has said it made, as the page says beside its count source.
+  if (countMistakeLine(picked, data)) add(textLine(at('source', 'Counting mistake'), `${COUNT_MISTAKE_TEXT} ${COUNT_MISTAKE_LINK} ${countMistakeUrl(link)}`));
   add(textLine(at('source', 'Spending'), SPENDING_SOURCE));
   const claSources = [...new Set(result.towns.map((r) => data.towns[r.town]?.cla_source ?? null).filter((s): s is string => s !== null && s !== ''))];
   for (const s of claSources) add(textLine(at('source', 'Common level of appraisal'), s));
   if (origins['combiner-density'] === 'state' && data.state_density) {
     add(textLine(at('source', 'People per square mile'), stateDensitySourceLine(data.state_density.population_year)));
+  }
+  if (origins['combiner-act84'] === 'state') {
+    add(textLine(at('source', 'Act 84 decrease'), act84SourceLine(pooledAct84Start(picked, data).from.map(name))));
   }
   if (state.povertyEstimate || state.elEstimate) {
     add(textLine(at('source', 'Estimates'), 'Agency of Education counts of students in each town (school year 2024-25)'));

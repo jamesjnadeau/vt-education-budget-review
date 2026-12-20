@@ -1,0 +1,25 @@
+FY2028 small-school weight reproduced from AOE school table (two-year avg of DW,DX; tiers <100 x0.21, 100-<250 x0.07; density<=55): 145/148
+   mismatch ('T105', 'Jay', 15.87, 6.94, 0.0)
+   mismatch ('T140', 'Newport Town', 59.34, 19.53, 0)
+   mismatch ('T231', 'Westfield', 12.92, 6.61, 0.0)
+FY2028 small-school, statute years (FY25+FY26 Oct-1, dashboard) vs AOE (FY26+FY27): 53 of 74 eligible districts differ; AOE total 1385.78, statute-years total 1313.09
+    ('U063', 'Taconic & Green Regional USD', 56.72, 17.33, -39.39)
+    ('U093', 'Orleans Central Union Elementary School District', 101.0, 75.6, -25.4)
+    ('U033', 'Twinfield USD #33', 17.15, 0.0, -17.15)
+    ('U076', 'Mountain Views USD', 54.35, 70.98, 16.63)
+    ('T030', 'Brighton', 20.16, 7.35, -12.81)
+    ('U062', 'Slate Valley Unified Union School District', 62.97, 51.48, -11.49)
+    ('T105', 'Jay', 6.94, 0.0, -6.94)
+    ('T231', 'Westfield', 6.61, 0.0, -6.61)
+    ('U064', 'Kingdom East USD', 54.56, 58.41, 3.85)
+    ('U067', 'Orange Washington USD', 32.76, 36.33, 3.57)
+    ('U054', 'Addison NW USD #054', 52.64, 55.69, 3.05)
+    ('U091', 'Oxbow Unified Union School District', 30.73, 32.66, 1.93)
+FY2028 small-school if preschool counted (approx, FY26 preschool added to both years): 50 districts differ; total 1198.94 vs AOE 1385.78
+FY2028 DW (FY26 Oct 1, K-12) vs dashboard 2026 FALL_ADM K-12: 202 equal of 292; examples [('PS195', 'MT ABRAHAM UHS #28', 547, (548.0, 0.0)), ('PS311', 'VERGENNES UES #44', 239, (241.0, 50.0)), ('PS043', 'BRIDPORT CENTRAL SCHOOL', 44, (43.0, 14.0)), ('PS259', 'SALISBURY COMMUNITY SCHOOL', 89, (90.0, 0.0)), ('PS179', 'MIDDLEBURY ID#4', 331, (327.0, 140.0)), ('PS180', 'MIDDLEBURY UNION HIGH SCHOOL', 518, (512.0, 0.0)), ('PS104', 'FAIR HAVEN UHS #16', 510, (497.0, 0.0)), ('PS109', 'FISHER SCHOOL', 145, (148.0, 45.0))]
+FY2028 calculator town area nearer to land+water vs land (towns with water>0.05 sq mi matter): {'lw': 278, 'land': 13} outliers: [('U014T183', 42.1213, 42.991, 43.083), ('LANDCLOSER', 'U014T183', 42.1213, 42.991, 43.083), ('U087T183', 42.1213, 42.991, 43.083), ('LANDCLOSER', 'U087T183', 42.1213, 42.991, 43.083), ('LANDCLOSER', 'U063T134', 44.1506, 44.108, 44.251), ('LANDCLOSER', 'U063T236', 35.2137, 35.371, 35.568), ('U056T186', 43.7652, 24.276, 43.295), ('LANDCLOSER', 'U065T021', 40.2378, 40.168, 40.405), ('U065T035', 25.0473, 24.79, 25.319), ('LANDCLOSER', 'U065T035', 25.0473, 24.79, 25.319), ('LANDCLOSER', 'U065T111', 35.4211, 35.43, 35.574), ('U091T136', 62.471999999999994, 64.048, 64.57)]
+FY2028 LT ADM minus ((FY26+FY27)/2 + SPS): rows 327 distribution [(-0.01, 6), (0.0, 113), (0.01, 138), (0.02, 35), (0.03, 31), (0.04, 2), (0.5, 1), (0.71, 1)] sum 4.00 big: [('T255T255', 0.5), ('U072AT137', 0.707)]
+FY2028 LEAs with LT ADM < 10: 30 [('T076', 'Ferrisburgh', 1.17, 1.37, 0), ('T213', 'Vergennes', 0.65, 0.9, 0), ('T106', 'Jericho', 2.33, 2.51, 0), ('T212', 'Underhill Town', 0.34, 0.18, 0), ('T255', 'Buels Gore', 5, 7.77, 5.4), ('T244', 'Williston', 0.82, 1.12, 0), ('T018', 'Berkshire', 1.8, 2.33, 0), ('T068', 'Enosburgh', 2.94, 3.15, 0), ('T165', 'Richford', 2.42, 3.25, 0), ('T187', 'Sheldon', 3.49, 3.34, 0), ('T132', 'Morristown', 0.96, 1.02, 0), ('T023', 'Bradford Id', 2.02, 2.55, 0), ('T207', 'Topsham', 1, 1.51, 0), ('T086', 'Greensboro', 0.91, 0.56, 0), ('T092', 'Hardwick', 1.98, 2.12, 0), ('T195', 'Stannard', 7.3, 17.34, 17.2), ('T130', 'Moretown', 2, 2.24, 0), ('T224', 'Waterbury', 0.12, 0.17, 0), ('T060', 'Dover', 2, 2.6, 0), ('T161', 'Putney', 1, 1.46, 0), ('T242', 'Whitingham', 1, 1.54, 0), ('T245', 'Wilmington', 0.01, 0.01, 0), ('T261', 'Somerset', 1, 1.15, 0.1), ('T247', 'Windsor', 0.59, 0.65, 0), ('T011', 'Barre City', 0.17, 0.17, 0), ('T133', 'Mt. Holly', 1.52, 1.75, 0), ('T117', 'Lyndon', 0.98, 1.16, 0), ('T185', 'Sheffield', 0.38, 0.44, 0), ('T203', 'Sutton', 0.62, 0.95, 0), ('T129', 'Montpelier', 1, 1.39, 0)]
+FY2027 AOE poverty+EL weight == 1.03*FY28calc prior-year FRL + 2.49*prior ELL: 115/115 []
+FY2026 (avg SY23-24 [FY25 file], SY24-25 [FY26 file]): districts 122 (skipped, not in prior file: []); two-year minus one-year weighted pupils: total -332.59; up 52 (sum 786.00), down 68 (sum -1118.59); max up ('U059', 82.86, 5.99), max down ('U055', -133.15, -4.85); |pct|>1%: 64
+FY2027 (avg SY24-25 [FY26 file], SY25-26 [FY28 calc prior col]): districts 121 (skipped, not in prior file: []); two-year minus one-year weighted pupils: total -60.33; up 55 (sum 726.44), down 65 (sum -786.77); max up ('U097', 87.48, 2.5), max down ('U051', -83.0, -1.5); |pct|>1%: 53

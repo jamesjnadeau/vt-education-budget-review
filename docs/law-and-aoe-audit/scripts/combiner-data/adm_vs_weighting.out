@@ -1,0 +1,5 @@
+towns compared 165 not comparable (suppressed/absent) 88
+within 0.5: 54 within 2: 87
+largest [('town/barre-city', 1035.32, 1017.26), ('town/colchester', 2348.37, 2330.35), ('town/milton', 1475.46, 1460.27), ('town/essex-junction', 1518.77, 1504.05), ('town/south-burlington', 2550.12, 2536.2), ('town/st-johnsbury', 1047.5, 1035.09), ('town/burlington', 3448.82, 3437.99), ('town/barre-town', 1171.91, 1161.51), ('town/rutland-city', 1737.55, 1727.2), ('town/castleton', 354.21, 344.3)]
+sum lt_adm compared 76048.3 sum subgroup avg 75580.9
+vs sy25 only: within 0.5: 12 of 175

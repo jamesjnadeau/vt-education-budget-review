@@ -53,6 +53,7 @@ import {
   blockedCount,
   canLeaveDistricts,
   allLongTerm,
+  allPublishedWeights,
   cantRunText,
   checkSummary,
   clampOpeningStep,
@@ -110,7 +111,7 @@ import {
   type CombinerShareState,
   type LinkNote,
 } from './combiner-share.ts';
-import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps, withCardBoxes } from './combiner-steps.ts';
+import { COMBINER_COMPARE_BOXES, COMBINER_STEP_SET, makeCombinerMaps, withCardBoxes, withoutHiddenBoxes } from './combiner-steps.ts';
 import {
   carryTicks,
   isStripStep,
@@ -128,9 +129,13 @@ import {
   type TabStep,
 } from './combiner-strips.ts';
 import {
+  COUNT_MISTAKE_LINK,
+  COUNT_MISTAKE_PATH,
+  COUNT_MISTAKE_TEXT,
   admScale,
   admScaleText,
   blockerList,
+  countMistakeLine,
   changeText,
   combinedSubgroupEstimate,
   subgroupEstimateText,
@@ -140,7 +145,10 @@ import {
   nameOf,
   plainText,
   planCombiner,
+  pooledAct84Start,
+  pooledAct84Text,
   readyPicks,
+  publishedRateNote,
   rateText,
   resultStatus,
   stateDensity,
@@ -192,8 +200,12 @@ const COMPARE_INPUTS = COMBINER_COMPARE_BOXES.map(
 );
 
 // report/combiner-rebuild.ts (`openedCombinerState`) repeats these defaults and applyState's fill rules
-// for the printable report; change both together.
-const DEFAULTS = { factor: '1', act84: '0' } as const;
+// for the printable report; change both together. The Act 84 box is not here: it follows the picks
+// (renderAct84, Act 84 Sec. 3(g)(1)), as the density box does.
+const DEFAULTS = { factor: '1' } as const;
+
+/** The site's base path, for links the island draws (as my-picker.ts does). */
+const SITE_BASE = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 /**
  * How the page moves to a step (0-based) and which step is open: the wizard's, once it is built at the end of
@@ -256,6 +268,18 @@ function placeLowerNotice(box: HTMLElement | null, notice: { text: string; share
   const parts = notice === null ? [] : [el('p', undefined, notice.text), ...(notice.share === null ? [] : [el('p', undefined, notice.share)])];
   box.replaceChildren(...parts);
   box.hidden = notice === null;
+}
+
+/**
+ * The Result step's sentence that the State's FY2026 weighted counts, which the page uses for each district, include
+ * the counting mistake the State has said it made, with a link to the page about it (owner decision on PR #172, 2026-12-20).
+ */
+function countMistakeParagraph(): HTMLElement {
+  const p = el('p', 'field-help combiner-count-mistake', `${COUNT_MISTAKE_TEXT} `);
+  const link = el('a', undefined, COUNT_MISTAKE_LINK);
+  link.href = `${SITE_BASE}${COUNT_MISTAKE_PATH}`;
+  p.append(link);
+  return p;
 }
 
 /** A real button (never a submit), with a spoken name when the visible words need the row's name. */
@@ -636,6 +660,15 @@ export function initCombinerTool(
     const statePlacedIncluded = byId<HTMLElement>('combiner-state-placed-included');
     if (statePlacedGroup) statePlacedGroup.hidden = included;
     if (statePlacedIncluded) statePlacedIncluded.hidden = !included;
+    // AOE's own weighted amounts already count lower-income students, English learners and small schools for
+    // every pick: no boxes for them then, and a line in their place (Q42, Q44).
+    const published = allPublishedWeights(summary.students.map((s) => s.slug), data);
+    const countsGroup = byId<HTMLElement>('combiner-counts-group');
+    const countsIncluded = byId<HTMLElement>('combiner-counts-included');
+    const schoolGroup = byId<HTMLElement>('combiner-school-group');
+    const schoolIncluded = byId<HTMLElement>('combiner-school-included');
+    for (const box of [countsGroup, schoolGroup]) if (box) box.hidden = published;
+    for (const line of [countsIncluded, schoolIncluded]) if (line) line.hidden = !published;
   }
 
   // "Go back to step 2", on the Check step and above steps 3 to 9.
@@ -682,6 +715,28 @@ export function initCombinerTool(
   });
   densityUse?.addEventListener('click', () => {
     densityTouched = false;
+    update();
+  });
+
+  // --- The pooled Act 84 decrease, from the picks' largest ---------------------
+  // 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17: a combined district gets the greatest
+  // decrease of the districts it joins. The box starts there and follows the picks until the visitor types in it
+  // or opens a link that carries a figure; the button puts the start back (owner decision on PR #172, 2026-12-20).
+  const act84Input = byId<HTMLInputElement>('combiner-act84');
+  const act84Note = byId<HTMLElement>('combiner-act84-note');
+  const act84Use = byId<HTMLButtonElement>('combiner-act84-use');
+  let act84Touched = false;
+  function renderAct84(): void {
+    const start = String(pooledAct84Start(readyNow(), data).value);
+    setText(act84Note, pooledAct84Text(readyNow(), data));
+    if (act84Use) act84Use.hidden = !act84Touched || act84Input?.value === start;
+    if (act84Input && !act84Touched) act84Input.value = start;
+  }
+  act84Input?.addEventListener('input', () => {
+    act84Touched = true;
+  });
+  act84Use?.addEventListener('click', () => {
+    act84Touched = false;
     update();
   });
 
@@ -794,6 +849,8 @@ export function initCombinerTool(
       if (input && value !== '') input.value = value;
     }
     if (state.density !== '') densityTouched = true;
+    // A linked Act 84 figure is the sharer's own: it stays as the picks change.
+    if (state.act84 !== '') act84Touched = true;
     // A linked FY2025 number is the sharer's own: it stays as the picks change.
     fy2025Touched = fy2025TouchedAfter(fy2025Touched, { kind: 'link', value: state.fy2025 });
     const pc = subgroupChecks.get('poverty');
@@ -834,6 +891,7 @@ export function initCombinerTool(
     renderSchoolIn();
     renderSchoolList();
     renderDensity();
+    renderAct84();
     renderSubgroupEstimates();
     renderFy2025();
     if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode), mode);
@@ -844,7 +902,20 @@ export function initCombinerTool(
   // --- Formula strips, town tabs and the town picker (steps 3 to 9) ----------
   // Drawn from the last recompute (`source`); a tab or a tick redraws them without recomputing.
   // The rules (which tree, which town, which lines) are in combiner-strips.ts.
-  const maps = makeCombinerMaps((slug) => nameOf(slug, data));
+  const pageMaps = makeCombinerMaps((slug) => nameOf(slug, data));
+  /**
+   * The maps for the current picks: a box the page hides (renderPicks) leads nowhere, so a figure the State
+   * published for every pick is not shown as the visitor's number.
+   */
+  const stripMaps = () => {
+    const slugs = readyNow();
+    const hidden = new Set<string>();
+    if (allLongTerm(slugs, data)) hidden.add('combiner-state-placed');
+    if (allPublishedWeights(slugs, data)) {
+      for (const box of ['combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in']) hidden.add(box);
+    }
+    return withoutHiddenBoxes(pageMaps, hidden);
+  };
   const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   // Step 9's math box is inside the foundation card, which draws it.
   const strips = [...root.querySelectorAll<HTMLElement>('[data-math]')].filter((holder) => isStripStep(holder.dataset.math));
@@ -920,6 +991,7 @@ export function initCombinerTool(
     // While the plan does not run there are no towns: the open town waits for it to run again.
     if (source.kind === 'ran') openTown = activeTown(ticks, towns, openTown);
     const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
+    const maps = stripMaps();
     for (const holder of strips) {
       const step = holder.dataset.math;
       if (!isStripStep(step)) continue;
@@ -1042,6 +1114,7 @@ export function initCombinerTool(
     card.hidden = false;
     const blank = blankBoxes(COMBINER_STEP_SET.allBoxes, valueOf, () => true);
     const year = yearFromSlider(slider?.value ?? '');
+    const maps = stripMaps();
     const view = step9View(source, found, openTown, year, blank, maps);
     if (view.kind === 'hidden') {
       clearFoundationCard(card);
@@ -1314,14 +1387,19 @@ export function initCombinerTool(
       holder.append(tree);
     }
     const published = data.towns[row.town]?.published_homestead_rate ?? null;
-    holder.append(el('h4', undefined, 'Published rate (not comparable)'));
+    // With a rate today beside it, the page says whose math "today" is; the change never starts from the published rate.
+    holder.append(el('h4', undefined, anyToday ? 'Published rate' : 'Published rate (not comparable)'));
     holder.append(
       el(
         'p',
         undefined,
         published === null
           ? 'The State’s published rate for this town is not on file.'
-          : `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+          : anyToday
+            ? `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+              'This page works out its own rate today the same way as the rate if combined, so the change comes from combining, ' +
+              'not from a difference between the two.'
+            : `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
               'It cannot be compared with the rate above, which rests on the figures entered on this page.',
       ),
     );
@@ -1355,9 +1433,9 @@ export function initCombinerTool(
     // Which rows, the "Showing N of M" line and the no-town reason all come from resultTableView.
     const view = resultTableView(outcome.towns, towns, ticks);
     const shown = view.rows;
-    // In this build no member has its own population density, so no town has a
-    // rate today and there is no change to show. The columns for them appear
-    // only when some town shown has one, and only then is the change explained.
+    // A member has a rate today when it carries AOE's own weighted amounts (FY2026: every listed district), and
+    // its town is served by it alone. The columns appear only when some town shown has one, and only then is the
+    // change explained.
     const anyToday = shown.some((r) => r.today !== null);
     parts.push(
       el(
@@ -1375,12 +1453,18 @@ export function initCombinerTool(
       el(
         'p',
         'combiner-rate-warning',
-        'These rates rest on the figures entered above for the combined district. Small changes in those ' +
-          'figures move the rate a lot. They cannot be compared with the rate the State published.',
+        anyToday
+          ? 'These rates rest on the figures above. Small changes in those figures move the rate a lot. The rate today is this ' +
+              'page’s own math for today, done the same way as the rate if combined. For most districts it is the rate the State ' +
+              'published. Where it is not, the town’s rate today has a note that gives both.'
+          : 'These rates rest on the figures entered above for the combined district. Small changes in those ' +
+              'figures move the rate a lot. They cannot be compared with the rate the State published.',
       ),
     );
     const countSource = countSourceLine(outcome.members.map((m) => m.entity), data);
     if (countSource) parts.push(el('p', 'field-help combiner-count-source', countSource));
+    // The State's weighted counts include the counting mistake it has said it made (/ltwadm-error/).
+    if (countMistakeLine(outcome.members.map((m) => m.entity), data)) parts.push(countMistakeParagraph());
     // No town can be shown: why, once (the rows below each keep their own reason).
     if (view.none !== null) parts.push(el('p', 'field-help', view.none));
     if (view.showing !== null) parts.push(el('p', 'field-help', view.showing));
@@ -1421,6 +1505,9 @@ export function initCombinerTool(
       if (anyToday) {
         const todayCell = el('td', 'numeric', rateText(row.today));
         if (row.todayNote !== undefined) todayCell.append(why(row.todayNote));
+        // Where the page's rate today is not the State's published rate, the row says so with both (PR #172).
+        const differs = row.todayNote === undefined ? publishedRateNote(row, data) : null;
+        if (differs !== null) todayCell.append(why(differs));
         tr.append(todayCell);
       }
       const pooledCell = el('td', 'numeric', rateText(row.pooled));
@@ -1428,7 +1515,9 @@ export function initCombinerTool(
       tr.append(pooledCell);
       if (anyToday) {
         const change = el('td', 'combiner-change', changeText(row));
-        if (row.direction === null && row.notComputable) change.append(why(row.notComputable));
+        // A town every serving district joins has no change, for the reason it has no rate today (Q30).
+        const changeWhy = row.todayNote ?? row.notComputable;
+        if (row.direction === null && changeWhy) change.append(why(changeWhy));
         tr.append(change);
       }
       tr.append(el('td', 'numeric', row.cla === null ? 'none on file' : formatValue(row.cla, 'ratio')));
@@ -1509,6 +1598,7 @@ export function initCombinerTool(
     const figures = linkFigureNote(
       switchAvailable && linkedLower !== undefined ? { ...linkedRest, lowerLimits: linkedLower } : linkedRest,
       publishedStatewideAverage(parameterSet),
+      pooledAct84Start(readyNow(), data).value,
     );
     if (figures) notices.push(() => linkNotice(figures, false));
     const ownFy2025 = fy2025LinkNote(decoded.state.fy2025, fy2025Sum()?.value ?? null);

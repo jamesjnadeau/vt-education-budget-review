@@ -71,7 +71,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0,
@@ -81,7 +81,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -145,7 +145,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0,
@@ -155,7 +155,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -207,7 +207,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0,
@@ -217,7 +217,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -294,7 +294,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0,
@@ -304,7 +304,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -368,7 +368,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0.04,
@@ -378,7 +378,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -459,7 +459,7 @@ describe('runCombiner parity pin', () => {
           {
             "key": "pooled_act84_decrease",
             "label": "FY2025 Act 84 homestead rate decrease for the pooled district",
-            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet, and the statute text this project has snapshotted does not say what a newly formed district would get. It starts at 0, the figure for a district not on the worksheet, and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
+            "rationale": "The Act 84 transition decrease is a figure the Agency of Education worked out once, district by district, from the drop in each district’s share of long-term weighted membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: “the combined district shall receive the greatest decrease under the section available to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the members on the worksheet (0 when none has one), and you can change it. Each member’s rate today uses its own published decrease. In a year without the transition it has no effect.",
             "unit": "rate_per_100",
             "userAdjustable": true,
             "value": 0.04,
@@ -493,7 +493,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
           "Some pooled counts were entered on this page, not published: State-placed students (full-time equivalent), pupils at or below 185 percent of the federal poverty level and English learner pupils. They are labelled in the assumptions.",
         ],
         "pooledPerPupil": {

@@ -1,0 +1,20 @@
+FY2025: 122 edspend districts; weighting districts 122
+  spending_per_pupil != round(spending/pupils,2): 2 [('Canaan', 3594157, 273.6, 13029.73, 13136.54), ('Northeast Kingdom Choice USD', 6531757, 520.24, 12424.31, 12555.28)]
+  pupils != weighting LTWADM: 0 []
+  edspend districts with no weighting row: 122 ['Mt. Abraham USD', 'Addison NW USD', 'Addison Central USD', 'Slate Valley UUSD', 'Arlington', 'North Bennington ID', 'Sandgate', 'Mt. Anthony UHSD', 'Southwest Vermont UESD', 'Winhall']
+  sum spending 1880641427 vs statewide 1880641427; sum pupils 142809.77 vs 142809.77
+  statewide pp stated 13168.86, recomputed 13168.8569
+  simple mean of district pp (nonzero rows, n=122): 13260.66; median 13041.59
+FY2026: 122 edspend districts; weighting districts 122
+  spending_per_pupil != round(spending/pupils,2): 0 []
+  pupils != weighting LTWADM: 0 []
+  edspend districts with no weighting row: 0 []
+  sum spending 1988482210 vs statewide 1988482210; sum pupils 142564.12 vs 142564.12
+  statewide pp stated 13947.99, recomputed 13947.9850
+  simple mean of district pp (nonzero rows, n=120): 13853.02; median 13901.26
+  weighting statewide_ltwadm 142564.12
+FY2027 weighting districts 122 unsuppressed sum 141350.95 sheet total 141361.77
+threshold 2026 15926: /1.18 = 13496.61; implied inflation factor vs FY2025 total/total 13168.86: 1.02489
+threshold 2027 16470: /1.18 = 13957.63; implied inflation factor vs FY2025 total/total 13168.86: 1.05990
+threshold 2027-alt 16746: /1.18 = 14191.53; implied inflation factor vs FY2025 total/total 13168.86: 1.07766
+engine thresholds: 13497*1.18 = 15926.46  13958*1.18 = 16470.44
