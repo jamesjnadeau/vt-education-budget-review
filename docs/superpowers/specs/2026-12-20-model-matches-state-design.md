@@ -1,6 +1,6 @@
 # /model/ gives the State's rate for a real district: design
 
-**Date:** 2026-12-20. **Status:** draft for the owner's review. **Base:** `origin/main` at `8787bef`.
+**Date:** 2026-12-20. **Status:** owner's questions settled 2026-12-20; awaiting approval of the doc. **Base:** `origin/main` at `8787bef`.
 **Depends on:** draft PR #172 (`model/combiner-rate-today`), which adds the engine input this design extends. Build on `main` after #172 merges.
 
 **Background:** this is item 3 of the next-steps list in #148, and findings D1, D2 and D3 in the law and AOE audit (`docs/law-and-aoe-audit/README.md`, PR #171).
@@ -19,8 +19,8 @@ Today it does not match, for three reasons:
 
 ## Goals
 
-1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a town billed only by that district (**OPEN Q1** below: exactly which districts this promises).
-   - **Measured by the builder check** (a throwaway probe on the 8787bef warehouse files): of the 62 one-town FY2026 districts, 17 towns are also billed by a union, which leaves 45 to test. With D1, D2 and D3 the billed rate matches in 34 of 45. Rounding the equalized rate to 4 places as well (**OPEN Q2**) raises that to 39.
+1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a one-town district whose town only that district bills (45 in FY2026; owner's decision Q1). For the other districts it matches once the reader picks a town that only this district bills. Towns also billed by a union get their blended rate from `/combiner/`, not here.
+   - **Measured by the builder check** (a throwaway probe on the 8787bef warehouse files): of the 62 one-town FY2026 districts, 17 towns are also billed by a union, which leaves 45 to test. With D1, D2 and D3 the billed rate matches in 34 of 45. Rounding the equalized rate to 4 places as well (§5b, owner's decision Q2) raises that to 39.
    - **The 6 left are documented causes outside the pupil count:**
      - bond exclusions we can't see: Norwich, Hartford, Canaan (TAX-3);
      - Buels Gore, an unorganized gore with a rate fixed at 1.00 (TAX-13);
@@ -33,7 +33,7 @@ Today it does not match, for three reasons:
    - CLA ÷ SA to 4 places;
    - the excess-spending threshold to whole dollars.
 
-   Both are labelled as State practice, not statute, everywhere the engine shows them. The golden fixtures then reproduce without the CLA ÷ SA exclusions at their existing 0.0001 tolerance (`goldens.test.ts:225`). At true 4-place agreement, 16 assertions would still fail, or 7 (all Addison Central FY2025) with the Q2 rounding. Tightening the tolerance is not part of this work.
+   Both are labelled as State practice, not statute, everywhere the engine shows them. The golden fixtures then reproduce without the CLA ÷ SA exclusions at their existing 0.0001 tolerance (`goldens.test.ts:225`). At true 4-place agreement, 16 assertions would still fail, or 7 (all Addison Central FY2025) with the §5b rounding. Tightening the tolerance is not part of this work.
 
 ## Non-goals
 
@@ -52,7 +52,7 @@ Today it does not match, for three reasons:
 - **Mixed figures shown without saying so.** A result built partly from AOE's figures and partly from the reader's must not be presented as one undifferentiated number.
 - **Calling a match "what the law says".** A match means "the same as the State's figures". The page must not suggest it means "what the law says", because the audit shows AOE's FY2026 count departs from the statute.
 - **Rounding presented as a rule of law.** The State's rounding practice must not appear anywhere as a rule of law.
-- **Rate changes outside the stated causes.** Nothing other than D2, D3 (and the equalized-rate rounding, if Q2 says yes) may move a computed rate for an unedited, non-district scenario such as the example card.
+- **Rate changes outside the stated causes.** Nothing other than D2, D3 and the §5b equalized-rate rounding may move a computed rate for an unedited, non-district scenario such as the example card.
 
 ## Approaches considered (owner picked 1, 2026-12-20)
 
@@ -125,7 +125,7 @@ The 27 supervisory unions (`su/*`) that load in FY2026 are not in the weighting 
   - Plain mode: "AOE publishes X. This page counts Y." is shown only when the count is not fully published (some part edited, or a year without published parts).
   - Adjusted mode: keep its existing line, "The State's figure was X, worked out with one year of counts." (`model-tool.ts:982-989`).
 - **The test mirror.** `site/src/scripts/wizard/tree-matrix.ts` mirrors `computeModel`, and `model-compute.test.ts` checks that the two agree. Add the new option to both, plus one district scenario.
-- **Shared links and the printable report:** **OPEN Q3.** `SHARE_FIELDS` (`share-link.ts:39`) carries no district, so a shared link rebuilds the page from boxes alone and would show the page's own count, not the State's. The report page reads `exportState()`, which does carry `district`.
+- **Shared links and the printable report** (owner's decision Q3): add the district to `SHARE_FIELDS` (`share-link.ts:39`), so a shared link re-applies the published parts and shows what the sharer saw. On open, the boxes in the link count as edited where they differ from what that district's load fills in. A link without a district, or with a year or district that has no published parts, behaves as today. The report page reads `exportState()`, which already carries `district`; it uses the same rule.
 
 ### 4. D2: CLA ÷ SA rounded to 4 places (`model/src/tax.ts`)
 
@@ -137,7 +137,7 @@ FY2025's statewide adjustment is 1 (`fy2025.yaml:550-551`). The published CLAs h
 
 In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note that AOE publishes the threshold in whole dollars. This applies to FY2026 and FY2027. For FY2028 on (Act 169, excess spending base × percent), apply the same rounding, and say in the note that no FY2028 threshold is published yet, so the rounding is unconfirmed for that year.
 
-### 5b. Equalized rate rounded to 4 places (only if Q2 says yes)
+### 5b. Equalized rate rounded to 4 places (owner's decision Q2)
 
 In the billed-rate chain, round the equalized (district) homestead rate to 4 places before dividing by CLA ÷ SA. The Tax table divides its 4-place district rate. This is the same kind of State practice as D2, labelled the same way.
 
@@ -147,12 +147,12 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
   - per-part published input (each part alone, the dependency rule, the two throws);
   - the D2 and D3 rounding, with a fraction below .5 so round-to-nearest is actually exercised;
   - the combiner's output unchanged with all parts given.
-- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (45 today, or the set Q1 settles):
+- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (45 today):
   - run `computeModel` with the prefilled boxes and published parts;
   - assert the weighted count equals `ltwadm_published` (within 0.01);
   - assert the billed rate equals the Tax table to 4 places;
   - check failures against an allow-list in the test, each entry with its audit reason: Norwich, Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7).
-    - If Q2 says no, the six towns that need equalized-rate rounding join the list: Georgia, Halifax, South Hero, Stowe, Winhall, Winooski.
+    - Georgia, Halifax, South Hero, Stowe, Winhall and Winooski must match: they depend on §5b.
 
   Milton is a named case: 2,417.47 pupils, billed 1.2462.
 - **Edits:** for one district, edit each box group in the table and assert that only the listed part's node changes kind (published → computed).
@@ -188,11 +188,12 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 - **No new outside data.** Everything comes from `warehouse/aoe-weighting/fy2026.yaml`, already on file.
 - **Combiner rates move.** D2 and D3 change computed rates on `/combiner/`, `/model/` and the foundation page by at most a few ten-thousandths. #172's own pins (`combiner-result` "$1.1348", `combiner-published-rate`) don't move.
 
-## Open questions for the owner (from the builder check)
+## Owner's decisions (2026-12-20)
 
-1. **Which districts the "matches the State's rate" promise covers.** Recommended: one-town districts whose town is billed only by that district (45 FY2026), with the allow-list above. 17 one-town districts' towns are also billed by a union, and that blended rate is a `/combiner/` result, not a one-district page result. The other 60 districts match once the reader picks a town that only this district bills.
-2. **Round the equalized rate to 4 places before dividing (§5b)?** Recommended: yes. It's what the Tax table does, and it takes the match from 34 to 39 of 45. The cost is a third State-practice rounding that also moves computed rates.
-3. **Shared links.** Recommended: add the district to the share link, so a shared link shows what the sharer saw, State's figures included. Otherwise a link always uses the page's own arithmetic, and the Result line says so.
+1. **Q1, match promise.** "Matches the State's rate" covers one-town districts whose town only that district bills (45 in FY2026), with the allow-list in §6. Other districts match once the reader picks a town only this district bills.
+2. **Q2, equalized rate.** Round the equalized rate to 4 places before dividing by CLA ÷ SA (§5b), labelled as State practice.
+3. **Q3, shared links.** Shared links carry the district, so they show the State's figures the sharer saw (§3).
+4. **Approach.** AOE's published parts, part by part (approach 1).
 
 ## Left to the builder
 
