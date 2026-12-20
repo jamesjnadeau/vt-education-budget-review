@@ -8,7 +8,7 @@ import { SHARED_TOWN_TODAY_NOTE, collectParameters, type CalcNode, type Deflator
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { resultRows, sharedTodayLine } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
-import { rateText, type CombinerData } from '../combiner-view.ts';
+import { combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
 import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { rebuildCombiner, type CombinerSpending, type CombinerStarts } from './combiner-rebuild.ts';
@@ -175,11 +175,15 @@ describe('combinerReport', () => {
     // the switch had before that change (fixtures/combiner-lower-limit-fixture.ts), as #161
     // did for its own lowest-counts tests. The checks themselves are unchanged.
     const data: CombinerData = loadLowerLimitFixture();
+    // The copy predates the State's density figures (plan 2026-12-19-combiner-rate-today, P1), so
+    // the page would leave its density box blank. Type the figure the page filled when the copy was
+    // cut (the Census 2020 count over land), so each group runs as it did then.
+    const oldDensity = (members: string[]): string => String(combinedDensity(readyPicks(members, data, 'lower_limits'), data)?.density2020 ?? '');
     // The group in the copy with the most towns on the lowest counts.
     let best: { model: ReportModel; input: CombinerReportInput } | null = null;
     for (const g of data.groupings) {
       try {
-        const r = run({ districts: g.members, lowerLimits: true }, { data });
+        const r = run({ districts: g.members, lowerLimits: true, density: oldDensity(g.members) }, { data });
         if (best === null || r.input.result.towns.length > best.input.result.towns.length) best = r;
       } catch {
         // A group the page cannot run has no report.
@@ -248,6 +252,31 @@ describe('combinerReport', () => {
     const school = model.lines.find((l) => l.item === 'Small school name');
     expect(school?.section).toBe('typed');
     expect(model.lines.find((l) => l.item === 'District the small school is in')?.note).toBe('Alpha');
+  });
+
+  it('names the AOE sparsity file and July 1, 2023 as the density source when the box holds the State figure', () => {
+    const { model } = run({});
+    const density = of(model, 'state', 'People per square mile');
+    expect(density.map((l) => l.value)).toEqual(['25.6']);
+    expect(of(model, 'source', 'People per square mile').map((l) => l.note || l.shown)).toEqual([
+      'Agency of Education, Schools Sparsity and Population Density 2025: the Census estimate for July 1, 2023, over the towns’ area measured the way the Agency of Education does, including lake water (Census 2023 land and water area)',
+    ]);
+    const csv = reportCsv(model);
+    expect(csv).toContain('July 1, 2023');
+    expect(csv).toContain('including lake water');
+    expect(csv).not.toMatch(/2020 count and land area/);
+  });
+
+  it('calls a density from an old link that differs from the State figure typed', () => {
+    // 27.8 is the old Census 2020 figure over land for these towns: a link made before this change carries it.
+    for (const density of ['27.8', '33']) {
+      const { model } = run({ density });
+      expect(of(model, 'typed', 'People per square mile').map((l) => l.value), density).toEqual([density]);
+      expect(of(model, 'state', 'People per square mile'), density).toEqual([]);
+      expect(of(model, 'source', 'People per square mile'), density).toEqual([]);
+    }
+    // A link that carries the State figure itself is the State figure.
+    expect(of(run({ density: '25.6' }).model, 'state', 'People per square mile')).toHaveLength(1);
   });
 
   it('origins', () => {

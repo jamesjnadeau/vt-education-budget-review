@@ -33,6 +33,7 @@ import { buildAdmPublication } from '../aoe/adm/publish.ts';
 import type { Act84Record } from '../aoe/act84/record.ts';
 import { buildSubgroupPublication, type SubgroupPublication } from '../aoe/adm-subgroups/publish.ts';
 import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/record.ts';
+import { loadSparsityRecord } from '../aoe/sparsity/record.ts';
 import { loadWeighting } from '../aoe/weighting/record.ts';
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { NOT_LISTED } from '../combiner-not-listed.ts';
@@ -443,6 +444,7 @@ function main(): number {
         schools: smallSparseResult?.schools ?? [],
         weightingFy26: loadWeighting(2026),
         notListed: NOT_LISTED,
+        sparsity: loadSparsityRecord(),
       }),
     );
   }

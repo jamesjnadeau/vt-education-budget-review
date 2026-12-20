@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { runCombiner, type CombinerMember, type CombinerTownRow } from '@vt-budget/model';
+import { runCombiner, sparsityBand, type CombinerMember, type CombinerTownRow } from '@vt-budget/model';
 
 import type { CombinerShareState } from './combiner-share.ts';
 import type { TownCount } from './combiner-view.ts';
@@ -37,6 +37,8 @@ import {
   plainText,
   planCombiner,
   resultStatus,
+  stateDensity,
+  stateDensityText,
   type CombinerData,
   type CombinerDistrict,
   type CombinerTown,
@@ -471,6 +473,216 @@ describe('the density of the picked districts\' towns', () => {
     expect(d.missing2020).toEqual(['Alpha']);
     expect(combinedDensityText(d)).toMatch(/Alpha has no land area or 2020 count on file, so nothing is filled in/);
     expect(combinedDensity([], withCensus)).toBeNull();
+  });
+});
+
+describe('the State’s density figure for the picked districts’ towns (AOE file, land plus water)', () => {
+  const STATE_DENSITY: NonNullable<CombinerData['state_density']> = {
+    population_year: 2023,
+    census_vintage: 2024,
+    source: 'Agency of Education, Schools Sparsity and Population Density 2025',
+    area: 'land_plus_water',
+    water_source: '2023 Census Gazetteer, county subdivisions',
+  };
+  const fig = (municipality: string, population: number, land: number, water: number, part_of: string | null = null): Partial<CombinerTown> => ({
+    state_population: population,
+    state_land_sq_mi: land,
+    state_water_sq_mi: water,
+    state_municipality: municipality,
+    state_part_of: part_of,
+  });
+  const withState: CombinerData = {
+    ...DATA,
+    state_density: STATE_DENSITY,
+    towns: {
+      ...DATA.towns,
+      // Land 20 + water 5 and land 25 + water 0: 1500 people over 50 square miles is 30.
+      'town/beta': { ...DATA.towns['town/beta']!, ...fig('Beta', 400, 20, 5) },
+      'town/gamma': { ...DATA.towns['town/gamma']!, ...fig('Gamma', 1100, 25, 0) },
+    },
+  };
+
+  it('stateDensity sums population over land plus water across the picks’ towns, each town once', () => {
+    const d = stateDensity(['ud/beta-1'], withState)!;
+    expect(d).toEqual({ towns: 2, municipalities: 2, density: 30, year: 2023, missing: [], villages: [] });
+    // Over land alone it would be 1500 / 45 = 33.3.
+    expect(d.density).not.toBe(33.3);
+    const also: CombinerData = { ...withState, districts: { ...withState.districts, 'ud/also': district('ud/also', 'Also', ['town/beta']) } };
+    expect(stateDensity(['ud/beta-1', 'ud/also'], also)).toMatchObject({ towns: 2, municipalities: 2, density: 30 });
+    expect(stateDensityText(d)).toBe(
+      'The State’s figure for the 2 towns the picked districts cover: 30 people per square mile. It uses the Census estimate of people on July 1, 2023, from the Agency of Education’s 2025 sparsity file. The area is measured the way the Agency of Education does, including lake water. The Census has since revised its 2023 estimates a little.',
+    );
+  });
+
+  it('counts Barton once for Barton ID and Orleans ID, and names them in the note', () => {
+    const data: CombinerData = {
+      ...withState,
+      districts: {
+        ...withState.districts,
+        'ud/lake': district('ud/lake', 'Lake Region', ['town/barton-id', 'town/orleans-id', 'town/glover']),
+      },
+      towns: {
+        ...withState.towns,
+        'town/barton-id': { label: 'Barton ID', cla: 1, cla_source: 't', published_homestead_rate: 1, districts: ['ud/lake'], ...fig('Barton', 2800, 40, 2, 'Barton') },
+        'town/orleans-id': { label: 'Orleans ID', cla: 1, cla_source: 't', published_homestead_rate: 1, districts: ['ud/lake'], ...fig('Barton', 2800, 40, 2, 'Barton') },
+        'town/glover': { label: 'Glover', cla: 1, cla_source: 't', published_homestead_rate: 1, districts: ['ud/lake'], ...fig('Glover', 1000, 38, 0) },
+      },
+    };
+    const d = stateDensity(['ud/lake'], data)!;
+    // Barton once: (2800 + 1000) / (42 + 38) = 47.5; counted twice it would be 6600 / 122 = 54.1.
+    expect(d).toMatchObject({ towns: 3, municipalities: 2, density: 47.5 });
+    expect(d.villages).toEqual([
+      { village: 'Barton ID', town: 'Barton' },
+      { village: 'Orleans ID', town: 'Barton' },
+    ]);
+    const text = stateDensityText(d);
+    expect(text).toContain('The State’s figure for the 2 towns the picked districts cover: 47.5 people per square mile.');
+    expect(text.endsWith(' Barton ID and Orleans ID are counted as part of Barton, because the file lists whole towns.')).toBe(true);
+    // A village the page already names as its town (the real Barton ID is labelled "Barton") is not named again.
+    const real = { ...d, villages: [{ village: 'Barton', town: 'Barton' }, { village: 'Orleans ID', town: 'Barton' }] };
+    expect(stateDensityText(real).endsWith(' Orleans ID is counted as part of Barton, because the file lists whole towns.')).toBe(true);
+    // A village whose town is also picked counts the town once (Wells River and Newbury).
+    const newbury: CombinerData = {
+      ...data,
+      districts: { ...data.districts, 'ud/blue': district('ud/blue', 'Blue', ['town/wells-river']), 'ud/ox': district('ud/ox', 'Ox', ['town/newbury']) },
+      towns: {
+        ...data.towns,
+        'town/wells-river': { label: 'Wells River', cla: 1, cla_source: 't', published_homestead_rate: 1, districts: ['ud/blue'], ...fig('Newbury', 2369, 64, 0.5, 'Newbury') },
+        'town/newbury': { label: 'Newbury', cla: 1, cla_source: 't', published_homestead_rate: 1, districts: ['ud/ox'], ...fig('Newbury', 2369, 64, 0.5) },
+      },
+    };
+    expect(stateDensity(['ud/blue', 'ud/ox'], newbury)).toMatchObject({ towns: 2, municipalities: 1, density: 36.7 });
+    expect(stateDensityText(stateDensity(['ud/blue'], newbury)).endsWith(' Wells River is counted as part of Newbury, because the file lists whole towns.')).toBe(true);
+  });
+
+  it('says nothing is filled in, naming the towns, when a town has no state figure', () => {
+    const d = stateDensity(['ud/beta-1', 'town/alpha'], withState)!;
+    expect(d.density).toBeNull();
+    expect(d.missing).toEqual(['Alpha']);
+    expect(stateDensityText(d)).toBe(
+      'The State’s figure for these 3 towns is not complete: Alpha has no figure in the Agency of Education’s file, so nothing is filled in. Enter your own estimate or leave it blank.',
+    );
+    const two = stateDensity(['ud/beta-1', 'town/alpha', 'ud/withheld-2'], withState)!;
+    expect(stateDensityText(two)).toContain('Alpha, Delta have no figure');
+  });
+
+  it('gives null for no picks, and for a build with no State figures', () => {
+    expect(stateDensity([], withState)).toBeNull();
+    expect(stateDensity(['ud/beta-1'], DATA)).toBeNull();
+    expect(stateDensityText(null)).toBe('Pick districts and this box can start from the State’s figure for their towns.');
+  });
+
+  it('uses only the ready picks', () => {
+    const mixed: CombinerData = {
+      fiscal_year: 2026,
+      state_density: STATE_DENSITY,
+      districts: {
+        'town/a': district('town/a', 'A', ['town/a']),
+        'town/b': district('town/b', 'B', ['town/b']),
+        'town/c': district('town/c', 'C', ['town/c'], { blockers: ['No average daily membership (students counted) is available.'] }),
+      },
+      towns: Object.fromEntries(
+        (
+          [
+            ['town/a', 100],
+            ['town/b', 300],
+            ['town/c', 1000],
+          ] as const
+        ).map(([slug, pop]) => [slug, { label: slug, cla: 1, cla_source: 't', published_homestead_rate: 1, districts: [slug], ...fig(slug, pop, 8, 2) }]),
+      ),
+      sus: {},
+      groupings: [],
+    };
+    const picks = ['town/a', 'town/b', 'town/c'];
+    expect(stateDensity(readyPicks(picks, mixed), mixed)?.density).toBe(20);
+    expect(stateDensity(picks, mixed)?.density).not.toBe(20);
+  });
+
+  it('stateDensityText says the area includes lake water, and never says land only', () => {
+    const texts = [
+      stateDensityText(stateDensity(['ud/beta-1'], withState)),
+      stateDensityText(stateDensity(['ud/beta-1', 'town/alpha'], withState)),
+      stateDensityText(null),
+    ];
+    expect(texts[0]).toContain('measured the way the Agency of Education does, including lake water');
+    for (const t of texts) {
+      expect(t).not.toMatch(/land( area)? only|not water|Census figure/i);
+      expect(t).not.toMatch(/\bAOE\b/);
+    }
+  });
+});
+
+describe('the State’s density figure on the real build', () => {
+  const file = fileURLToPath(new URL('../generated/combiner.json', import.meta.url));
+  const load = (ctx: { skip: (m: string) => never }): CombinerData => {
+    if (!existsSync(file)) ctx.skip('site/src/generated/combiner.json is missing: run `npm run build:data` to test the real districts');
+    return JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+  };
+  /** Every study group and supervisory union, with its listed districts (the plan's 70 pools). */
+  const pools = (real: CombinerData): Array<[string, string[]]> =>
+    [
+      ...real.groupings.map((g): [string, string[]] => [`Group ${g.number}`, g.members]),
+      ...Object.entries(real.sus).map(([slug, s]): [string, string[]] => [slug, s.districts]),
+    ]
+      .map(([name, members]): [string, string[]] => [name, members.filter((m) => m in real.districts && isListed(m, real))])
+      .filter(([, members]) => members.some((m) => (real.districts[m]?.towns.length ?? 0) > 0));
+  const pool = (real: CombinerData, name: string): string[] => pools(real).find(([n]) => n === name)?.[1] ?? [];
+
+  it('Grand Isle SU 38.8, Group 13 94.7, Addison Northwest SU 53.6, Orleans Central SU 32.7', (ctx) => {
+    const real = load(ctx);
+    const density = (name: string) => stateDensity(pool(real, name), real)?.density;
+    expect(density('su/grand-isle')).toBe(38.8);
+    expect(density('Group 13')).toBe(94.7);
+    expect(density('su/addison-northwest')).toBe(53.6);
+    expect(density('su/orleans-central')).toBe(32.7);
+    const orleans = stateDensityText(stateDensity(pool(real, 'su/orleans-central'), real));
+    expect(orleans).toContain('July 1, 2023');
+    expect(orleans).toContain('Orleans ID is counted as part of Barton, because the file lists whole towns.');
+  });
+
+  it('divides by land plus water: Grand Isle SU is 38.8, not the land-only 91.8', (ctx) => {
+    const real = load(ctx);
+    const picks = pool(real, 'su/grand-isle');
+    expect(stateDensity(picks, real)?.density).toBe(38.8);
+    // The same towns over land alone, each municipality once.
+    const seen = new Map<string, CombinerTown>();
+    for (const d of picks) for (const t of real.districts[d]!.towns) seen.set(real.towns[t]!.state_municipality!, real.towns[t]!);
+    const people = [...seen.values()].reduce((a, t) => a + t.state_population!, 0);
+    const land = [...seen.values()].reduce((a, t) => a + t.state_land_sq_mi!, 0);
+    expect(Math.round((people / land) * 10) / 10).toBe(91.8);
+  });
+
+  it('against today’s Census 2020 figure: the band moves only for Grand Isle SU and Addison Northwest SU, and 8 blank pools are filled', (ctx) => {
+    const real = load(ctx);
+    const all = pools(real);
+    expect(all).toHaveLength(70);
+    const moved: string[] = [];
+    const filled: Record<string, number> = {};
+    const blank: string[] = [];
+    for (const [name, members] of all) {
+      const before = combinedDensity(members, real)?.density2020 ?? null;
+      const after = stateDensity(members, real)?.density ?? null;
+      if (after === null) blank.push(name);
+      else if (before === null) filled[name] = after;
+      else if (sparsityBand(before) !== sparsityBand(after)) moved.push(`${name}: ${before} -> ${after}`);
+    }
+    expect(blank).toEqual([]);
+    expect(moved.sort()).toEqual(['su/addison-northwest: 65.9 -> 53.6', 'su/grand-isle: 89.2 -> 38.8']);
+    // The plan named 5 (the village towns with no Census row: Wells River, Orleans ID, North
+    // Bennington). Its probe read a blank figure as band 0, so it missed 3 more blank boxes whose
+    // new figure is also over 100: Group 4 (North Bennington) and Group 14 / Essex Westford SU
+    // (Essex Junction has no Census 2020 row).
+    expect(filled).toEqual({
+      'Group 4': 112,
+      'Group 10': 36.8,
+      'Group 12': 38.5,
+      'Group 14': 311.4,
+      'su/essex-westford': 311.4,
+      'su/southwest-vermont': 95.5,
+      'su/orange-east': 39.4,
+      'su/orleans-central': 32.7,
+    });
+    expect(combinedDensity(pool(real, 'Group 13'), real)?.density2020).toBe(99);
   });
 });
 
