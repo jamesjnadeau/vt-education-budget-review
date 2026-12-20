@@ -35,7 +35,7 @@
 - A match means "the same as the State's figures", never "what the law says".
 - Public copy follows AGENT.md (5th-grade reading level). Code comments, commits and `docs/` are exempt.
 - Setup for a fresh worktree: per-entry `node_modules` links (already made here), then `npm run build:data` before `npx vitest run`. Never commit `node_modules`; they are ignored.
-- Throwaway scripts live in `/workspace/scratch/plan-model-match/`. The pins below came from them: `probe_45.mts` (44-district chain), `probe_t2.mts` and `probe_adj2.mts` (per-part totals), `probe_t3.mts` (rounding pins), `apply_rounding.py` (the scratch D2/D3/§5b patch), `vitest-all3b.json` (tests that move). Re-run them to settle a disputed pin.
+- The pins below came from throwaway probes run while writing this plan (not in the repo; the controller keeps them in the sandbox scratch folder `plan-model-match/`): `probe_45.mts` (44-district chain), `probe_t2.mts` and `probe_adj2.mts` (per-part totals), `probe_t3.mts` (rounding pins), `apply_rounding.py` (the scratch D2/D3/§5b patch), `vitest-all3b.json` (tests that move). Re-run them to settle a disputed pin.
 
 ## Review Focus
 
@@ -134,7 +134,7 @@
   - Run `npm run build:data` (rebuilds `site/src/generated/ltwadm-correction.json`), then:
     - `tools/src/ltwadm-correction.test.ts`: title `Pownal district equalized rates: 1.36582 as administered, 1.38392 ± 0.00002 two-year (blend)`, values 1.36582 and 1.38392; title `rebuild_gap is within 0.0001 for 229 of 250 towns; Canaan, Hartford, Woodstock are flagged, Troy is not`, `toHaveLength(229)`, flagged `toHaveLength(21)`, loop over Canaan, Hartford, Woodstock, and `expect(town('Troy').rebuild_off).toBe(false)`.
     - `site/src/lib/ltwadm-copy.test.ts:168-169`: `p.change` `toBeCloseTo(0.018474, 6)` and `'about 1.8 cents per $100'`.
-  - `site/src/scripts/wizard/math-baseline.test.ts`: re-pin by the header's procedure. Dump every part before and after (`/workspace/scratch/plan-model-match/dump_*.mts`), confirm the old dump hashes to `f4e9a93…`, and confirm every changed entry differs only in `spend.cla_ratio`, `state.threshold` and `state.equalized` rows, their hint lines and the figures computed from them (115 of 415 in the plan's scratch run). Pin the new hash and add a dated "Re-pinned" paragraph saying so.
+  - `site/src/scripts/wizard/math-baseline.test.ts`: re-pin by the header's procedure. Dump every part before and after (a throwaway dump script, as the plan-writing probes did), confirm the old dump hashes to `f4e9a93…`, and confirm every changed entry differs only in `spend.cla_ratio`, `state.threshold` and `state.equalized` rows, their hint lines and the figures computed from them (115 of 415 in the plan's scratch run). Pin the new hash and add a dated "Re-pinned" paragraph saying so.
 - [ ] **Step 6: Run everything.** `npx vitest run` → all pass. `npm run typecheck` → clean.
 - [ ] **Step 7: Commit** with every re-pin and its reason in the body: `git commit -am "feat(model): round CLA/SA, the equalized rate and the threshold as the State does"`
 
