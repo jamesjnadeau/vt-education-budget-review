@@ -27,6 +27,7 @@
     "adm:subgroups-su": "tsx tools/src/cli/adm-subgroups-su-import.ts",
     "edspend:import": "tsx tools/src/cli/edspend-import.ts",
     "weighting:import": "tsx tools/src/cli/weighting-import.ts",
+    "sparsity:import": "tsx tools/src/cli/sparsity-import.ts",
     "deflator:import": "tsx tools/src/cli/deflator-import.ts",
     "tax-rates:import": "tsx tools/src/cli/tax-rates-import.ts",
     "tax-history:import": "tsx tools/src/cli/tax-history-import.ts",

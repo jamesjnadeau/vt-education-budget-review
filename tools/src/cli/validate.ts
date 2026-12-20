@@ -421,6 +421,13 @@ function main(): number {
       continue;
     }
 
+    if (relative.startsWith('warehouse/aoe-sparsity/')) {
+      // Town population and area for the sparsity density (npm run sparsity:import).
+      findings.push(...schemaFindings('aoe-sparsity', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/bea-deflator/')) {
       // A price series, not a budget record: it names no entity, so there are no registry refs.
       findings.push(...schemaFindings('bea-deflator', data, file));
