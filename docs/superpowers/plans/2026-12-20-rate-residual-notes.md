@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: plan only.** Nothing here is built. The owner answered the spec's eleven questions on 2026-12-20, all as recommended (spec, "Owner decisions (2026-12-20)"); no question is open.
+**Status: plan only.** Nothing here is built. Written on `origin/main` `7cf04d8` (#179, the draft spec), merged up to `d00baa3` (#180, the stopgap). The owner answered the spec's eleven questions on 2026-12-20, all as recommended (spec, "Owner decisions (2026-12-20)"); no question is open.
 
 **Goal:** The FY2026 `/my/` notes about "this site's math" show only for towns whose engine rate today differs from the Tax Department's published homestead rate by more than 0.0005, with both numbers and a hand-kept cause, and `/combiner/` says the same thing for the same towns.
 
@@ -16,7 +16,7 @@
 
 ## Gates (read first)
 
-1. **Start only after the stopgap PR has merged** (branch `site/residual-notes-stopgap`, spec Q2). Then `site/src/lib/rate-residuals.ts` has five keys (`town/buels-gore`, `town/norwich`, `town/hartford`, `town/canaan`, `ud/mountain-views`), and `rate-residuals.test.ts` has the stopgap's tests (named in Task 3). Re-read both as merged. If the stopgap has not merged, stop and say so.
+1. **The stopgap has merged** (#180, `d00baa3`, spec Q2). `site/src/lib/rate-residuals.ts` has five keys (`town/buels-gore`, `town/norwich`, `town/hartford`, `town/canaan`, `ud/mountain-views`), and `rate-residuals.test.ts` has the stopgap's tests (named in Task 3). Re-read both on `origin/main` before starting.
 2. **#175** (`/model/` matches the State; engine rounding in `model/src/tax.ts`: CLA ÷ SA and the equalized rate to 4 places, the threshold to whole dollars). Either order works; this plan's notes are computed at build time, so they follow #175 without edits. The real-data pins below are written to hold on both sides of #175 (checked: see "Pins"). **Whichever of the two merges second** merges `origin/main`, re-runs `npm run build:data` and the three real-data tests (`combiner-published-rate.test.ts`, `rate-residuals.real.test.ts`, `rate-residual-pages.test.ts`), and, if a pin moved, re-derives it from a printed run and says why in the commit. Re-check the 10-town list and the cause table then; do not lower `PUBLISHED_RATE_GAP` (Burlington and South Burlington stay 0.0001 off under #175).
 
 ## Pins and where they came from
@@ -52,7 +52,7 @@ Tests pin each gap with `toBeCloseTo(gap7464d50, 3)` (|difference| < 0.0005): it
 
 Other pins:
 - **Q9 switch** (Task 1): reading the Tax table with the journey-years name rule, `combiner.json`'s `published_homestead_rate` equals `journey-years.json`'s FY2026 `homestead_rate` for all 260 combiner towns (259 numbers, `town/orford-nh` null in both). Against today's AOE copy, 16 towns move: 15 by −0.0001 (Arlington 1.6222→1.6221, Braintree, Bridgewater 1.4149→1.4148, Brookfield, Groton, Killington 3.3008→3.3006, Middletown Springs, Plymouth 3.1045→3.1044, Pomfret 1.6512→1.6511, Randolph, Reading 1.5495→1.5494, Ryegate, Wells, Wells River, Woodstock 2.6671→2.667) and `town/north-bennington` null→1.4691. Underhill Town stays 1.1423. The 10 flagged towns are the same against either source.
-- **/my/ FY2026** (`buildJourney(…, 2026)`): 259 town pages, 53 district pages. After the stopgap, 11 town pages (the 10 plus Norwich) and 1 district page (`mountain-views`) show a note. After this plan: the 10 town pages, and the `mountain-views` district page shows the pointer for 7 of its 7 towns. All 10 town pages have a rate (`showsTownRateNotes` true).
+- **/my/ FY2026** (`buildJourney(…, 2026)`): 259 town pages, 53 district pages. After #180, 11 town pages (the 10 plus Norwich) and 1 district page (`mountain-views`) show a note. After this plan: the 10 town pages, and the `mountain-views` district page shows the pointer for 7 of its 7 towns. All 10 town pages have a rate (`showsTownRateNotes` true).
 - No rate today (so no note): Norwich, Rockingham, Stannard, Cambridge, North Bennington, Brighton, Windham, Hardwick.
 
 ## Global Constraints
@@ -78,7 +78,7 @@ Other pins:
 
 - Modify `tools/src/combiner-data.ts` (published rate from the Tax row; export `taxKey`, `TAX_RATE_EXTRA_NAMES`, `taxRateRowName`), `tools/src/journey-years.ts` (use them; drop its local `key` and `EXTRA_NAMES`), `tools/src/combiner-data.test.ts`.
 - Create `site/src/scripts/combiner-rates-today.ts`; modify `site/src/scripts/combiner-published-rate.test.ts`.
-- Rewrite `site/src/lib/rate-residuals.ts` and `site/src/lib/rate-residuals.test.ts`; create `site/src/lib/rate-residuals.real.test.ts`.
+- Rewrite `site/src/lib/rate-residuals.ts` and `site/src/lib/rate-residuals.test.ts` (as #180 left them); create `site/src/lib/rate-residuals.real.test.ts`.
 - Modify `site/src/scripts/combiner-view.ts` (`PUBLISHED_RATE_GAP` re-export, `publishedRateNote`).
 - Modify `site/src/lib/journey-data.ts` (`rateResidualsFor`), `site/src/pages/my/[year]/town/[slug].astro`, `site/src/pages/my/[year]/district/[slug].astro`, `site/src/components/ResidualNote.astro`; create `site/src/lib/rate-residual-pages.test.ts`.
 - Modify `docs/follow-ups.md` (close the row).
@@ -136,7 +136,7 @@ Copy (exact; `{P}` and `{O}` are `formatValue(x, 'rate_per_100')`, e.g. `$1.2590
 - `modified_union`: `{name} is in {district}, a modified union school district. The State charges one rate to all the towns in it. This site’s math works out each town on its own.`
 - Pointer, 1: `The State’s rate for 1 town in this district is not what this site’s math gets. Its page says why.`; n > 1: `The State’s rate for {n} towns in this district is not what this site’s math gets. Each town’s page says why.`
 
-- [ ] **Step 1: Write the failing unit tests** in `site/src/lib/rate-residuals.test.ts` (replacing the stopgap's file; fixtures only):
+- [ ] **Step 1: Write the failing unit tests** in `site/src/lib/rate-residuals.test.ts` (replacing #180's file; fixtures only):
   - `it('says the State’s rate, this site’s rate and which is higher, then the cause')`: `{ town: 'town/x', name: 'Hartford', published: 1.259, ours: 1.2679, cause: exclusion }` → `The State’s rate for Hartford is $1.2590. This site’s math gets $1.2679, which is higher. The State may leave …still counts them.` (full string).
   - `it('says lower when this site’s rate is lower')` (modified union fixture, `ours` 1.5, `published` 1.6, district "Lamoille North").
   - `it('gives the gore sentence with the law’s section')` (full string for "Buels Gore").
@@ -212,4 +212,4 @@ Copy (exact; `{P}` and `{O}` are `formatValue(x, 'rate_per_100')`, e.g. `$1.2590
 ## Self-review notes
 
 - **Spec coverage:** Derive → Tasks 2, 3. Causes by hand, keyed by town → Task 3. Town level only, district pointer (Q5) → Task 5. Unknown cause fails (Q7) → Task 3. Wording (Q3, Q10) → Task 3. One story: shared tolerance (Q6), cause on the combiner (Q8) → Tasks 3, 4; Tax table for both (Q9) → Task 1. Year (Q11) → Tasks 3, 5. Norwich (Q4) → Tasks 3, 5. #175 → Gate 2. Spec tests 1-6 → Task 3 (1-3, 5, 6), Tasks 3 and 5 (4). Risks: build time → measured (about 160 ms); coupling → the real-data pins.
-- **Not verified:** the built HTML (pages were counted from `buildJourney` and the pages' expressions, not rendered); #175's effect was run from its local unpushed commits, not a merged branch; the exact text of the stopgap's merged tests (read from its local commit `41ff025`, which may change before it merges); `formatValue`'s output for a rate was taken from the existing `publishedRateNote` test (`$` plus 4 places).
+- **Not verified:** the built HTML (pages were counted from `buildJourney` and the pages' expressions, not rendered); #175's effect was run from its local unpushed commits, not a merged branch; `formatValue`'s output for a rate was taken from the existing `publishedRateNote` test (`$` plus 4 places).

@@ -1,8 +1,8 @@
 # Rate residual notes: say why the State's rate differs only where this site's math really differs
 
 **Status:** approved by the owner 2026-12-20: all eleven questions as recommended (see "Owner decisions (2026-12-20)"), with the refinements made when planning. Docs only; no code changes.
-**Plan:** `docs/superpowers/plans/2026-12-20-rate-residual-notes.md` (one PR, after the stopgap PR has merged).
-**Base:** `origin/main` at `7464d50` (#177 merged). **Related:** #175 (open; engine rounding D2/D3/§5b), #172 (merged; combiner "rate today" and `publishedRateNote`), the stopgap PR (branch `site/residual-notes-stopgap`, Q2).
+**Plan:** `docs/superpowers/plans/2026-12-20-rate-residual-notes.md` (one PR; the stopgap it starts from merged as #180).
+**Base:** `origin/main` at `7464d50` (#177 merged). **Related:** #175 (open; engine rounding D2/D3/§5b), #172 (merged; combiner "rate today" and `publishedRateNote`), #180 (merged; the stopgap, Q2).
 **Closes when built:** the `OWNER:` row "the site tells readers that the State's rate for four districts is higher…" in `docs/follow-ups.md` (section "From the audit's sources and docs fixes").
 
 ## Intent
@@ -126,7 +126,7 @@ The site shows these sentences with the curly apostrophe (’), as `publishedRat
 James Nadeau answered "all as recommended" on 2026-12-20. Authoritative; the body above follows them.
 
 - **Q1. Approach:** B, derive at build time; only the causes are kept by hand.
-- **Q2. Stopgap:** yes. A separate PR (branch `site/residual-notes-stopgap`) removes the six join-error keys and rewords Canaan. B's plan starts from `main` after it merges.
+- **Q2. Stopgap:** yes. A separate PR removes the six join-error keys and rewords Canaan (done: #180). B's plan starts from `main` after it.
 - **Q3. Both numbers on `/my/`:** yes, as the combiner shows them.
 - **Q4. Norwich:** no hand-written note. Its gap stays in `docs/act-127-transition.md`.
 - **Q5. District page:** one pointer line to its towns' notes.

@@ -16,11 +16,31 @@ function registrySlugs(): Set<string> {
 }
 
 describe('RATE_RESIDUALS', () => {
-  it('has exactly 11 keys and each exists in the registry', () => {
+  it('has exactly the five real residuals and each exists in the registry', () => {
     const keys = Object.keys(RATE_RESIDUALS);
-    expect(keys).toHaveLength(11);
+    expect(keys.sort()).toEqual([
+      'town/buels-gore',
+      'town/canaan',
+      'town/hartford',
+      'town/norwich',
+      'ud/mountain-views',
+    ]);
     const known = registrySlugs();
     for (const k of keys) expect(known.has(k), k).toBe(true);
+  });
+
+  it('has none of the six district keys that were a join error (docs/law-and-aoe-audit/tax-findings.md TAX-4)', () => {
+    for (const k of [
+      'ud/west-river-valley-union-education-district-b-72',
+      'ud/north-country-union-high',
+      'ud/mountain-view-union-elementary-94',
+      'ud/bellows-falls-union-high-27',
+      'ud/mount-anthony-union-high-14',
+      'ud/lamoille-north-modified-b-058',
+    ]) {
+      expect(Object.hasOwn(RATE_RESIDUALS, k), k).toBe(false);
+      expect(residualFor(k), k).toBeNull();
+    }
   });
 
   it('is still described by the town-level table in docs/act-127-transition.md', () => {
@@ -48,9 +68,31 @@ describe('residual wording', () => {
   });
   it('is one sentence each', () => {
     for (const [k, v] of Object.entries(RATE_RESIDUALS)) {
-      const text = v.replace('Mt. Anthony', 'Mt Anthony');
-      expect(text.match(/\.(\s|$)/g)?.length ?? 0, k).toBe(1);
+      expect(v.match(/\.(\s|$)/g)?.length ?? 0, k).toBe(1);
     }
+  });
+});
+
+describe('reworded notes', () => {
+  it("says Canaan's gap likely fits about $258 per pupil of spending left out (TAX-3)", () => {
+    expect(RATE_RESIDUALS['town/canaan']).toBe(
+      "The State's published rate for Canaan is lower than what this site's math gets, and the gap likely fits about $258 per pupil of spending left out, such as a bond or other cost not counted here.",
+    );
+  });
+  it("says Mountain Views' gap likely fits about $687 per pupil of spending left out (TAX-3)", () => {
+    expect(RATE_RESIDUALS['ud/mountain-views']).toBe(
+      "The State's published rate for Mountain Views is lower than what this site's math gets, and the gap likely fits about $687 per pupil of spending left out, such as a bond or other cost not counted here.",
+    );
+  });
+  it('says the law sets the Buels Gore spending adjustment at one, not its school rate (16 V.S.A. § 4031)', () => {
+    expect(RATE_RESIDUALS['town/buels-gore']).toBe(
+      "Buels Gore is an unorganized gore, a place with no town government, and State law sets its spending adjustment (one part of the school tax math) at one, which this site's math does not have yet.",
+    );
+  });
+  it('leaves Norwich and Hartford as they were', () => {
+    const was = "which may be from a bond or other cost not counted here";
+    expect(RATE_RESIDUALS['town/norwich']).toBe(`The State's published rate for Norwich is lower than what this site's math gets, ${was}.`);
+    expect(RATE_RESIDUALS['town/hartford']).toBe(`The State's published rate for Hartford is lower than what this site's math gets, ${was}.`);
   });
 });
 
