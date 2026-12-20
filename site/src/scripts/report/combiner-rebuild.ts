@@ -21,11 +21,11 @@ import { decodeCombiner, linkTicks, type CombinerShareState } from '../combiner-
 import { pickerTowns, type CombinerPickerTown } from '../combiner-strips.ts';
 import {
   MIN_DISTRICTS_MESSAGE,
-  combinedDensity,
   combinedSubgroupEstimate,
   modeOf,
   planCombiner,
   readyPicks,
+  stateDensity,
   type CombinerData,
   type CombinerPlan,
 } from '../combiner-view.ts';
@@ -59,7 +59,7 @@ export function openedCombinerState(linked: CombinerShareState, data: CombinerDa
   }
   if (opened.avg.trim() === '') opened.avg = nextStatewideAverage(starts.publishedAverage, '', null)?.field ?? '';
   if ((opened.frate ?? '').trim() === '') opened.frate = nextStatewideAverage(starts.baseRate, '', null)?.field ?? '';
-  if (opened.density.trim() === '') opened.density = String(combinedDensity(ready, data)?.density2020 ?? '');
+  if (opened.density.trim() === '') opened.density = String(stateDensity(ready, data)?.density ?? '');
   if (opened.povertyEstimate) opened.poverty = String(combinedSubgroupEstimate(ready, data, 'frl')?.sum ?? '');
   if (opened.elEstimate) opened.el = String(combinedSubgroupEstimate(ready, data, 'ell')?.sum ?? '');
   // A linked FY2025 figure that is not a number is ignored like a blank (linkedFy2025).

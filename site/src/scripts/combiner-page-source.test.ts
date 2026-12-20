@@ -215,6 +215,22 @@ describe('the combiner page source', () => {
     expect(notice).not.toMatch(/\b(47|97)\b/);
   });
 
+  it('starts the density box from the State’s figure, measured including lake water', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const HELP =
+      'How spread out people are (the law calls this sparsity), for the combined district. It starts from the State’s ' +
+      'figure for the towns you picked, measured the way the Agency of Education does, including lake water. You can change it.';
+    expect(flat(src)).toContain(HELP);
+    expect(src).toContain('<button type="button" id="combiner-density-use" class="combiner-remove" hidden>Use the State’s figure</button>');
+    expect(src).not.toContain('Census figure');
+    expect(src).not.toMatch(/land area only/i);
+    // The island fills the box from the State's figure, never from the Census one /model/ keeps (Q45).
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(island).toMatch(/\bstateDensity\(/);
+    expect(island).toMatch(/\bstateDensityText\(/);
+    expect(island).not.toMatch(/\bcombinedDensity(Text)?\b/);
+  });
+
   it('glosses the common level of appraisal where the Start step first names it', () => {
     expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
       "common level of appraisal (how close the town's listed property values are to what homes really sell for)",

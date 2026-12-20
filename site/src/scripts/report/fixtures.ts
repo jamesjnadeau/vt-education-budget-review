@@ -1,6 +1,7 @@
 /**
  * A small combiner build for the report tests: three districts and four towns,
- * with Census figures (so the density box fills), the State's town counts (so
+ * with Census figures and the State's density figures from AOE's sparsity file
+ * (so the density box fills from the State's), the State's town counts (so
  * the estimate boxes fill, one withheld so it is a lower limit), FY2025
  * spending, and one town with no common level of appraisal (so it has a
  * reason and is never ticked). Shaped like combiner-view.test.ts's `DATA`.
@@ -49,8 +50,20 @@ const withheldYears = [2025, 2026, 2027].map((year) => ({
   },
 }));
 
+/** A town's figures from AOE's sparsity file (July 1, 2023 people; land and water area). */
+function stateFigure(municipality: string, population: number, land: number, water: number) {
+  return { state_population: population, state_land_sq_mi: land, state_water_sq_mi: water, state_municipality: municipality, state_part_of: null };
+}
+
 export const FIXTURE_DATA: CombinerData = {
   fiscal_year: 2026,
+  state_density: {
+    population_year: 2023,
+    census_vintage: 2024,
+    source: 'Agency of Education, Schools Sparsity and Population Density 2025',
+    area: 'land_plus_water',
+    water_source: '2023 Census Gazetteer, county subdivisions',
+  },
   districts: {
     'town/alpha': district('town/alpha', 'ALPHA', ['town/alpha']),
     'ud/beta-1': district('ud/beta-1', 'Beta Unified Union School District #1', ['town/beta', 'town/gamma']),
@@ -69,6 +82,7 @@ export const FIXTURE_DATA: CombinerData = {
       land_area_sq_mi: 40,
       population_2020: 1200,
       population_2025: 1250,
+      ...stateFigure('Alpha', 1210, 40, 5),
       frl_sy25: { value: 30 },
       ell_sy25: { value: 4 },
       districts: ['town/alpha'],
@@ -81,6 +95,7 @@ export const FIXTURE_DATA: CombinerData = {
       land_area_sq_mi: 30,
       population_2020: 900,
       population_2025: 910,
+      ...stateFigure('Beta', 905, 30, 0),
       frl_sy25: { value: 20 },
       ell_sy25: { status: 'suppressed', low: 1, high: 10 },
       districts: ['ud/beta-1'],
@@ -93,6 +108,7 @@ export const FIXTURE_DATA: CombinerData = {
       land_area_sq_mi: 20,
       population_2020: 400,
       population_2025: 390,
+      ...stateFigure('Gamma', 395, 20, 3),
       frl_sy25: { value: 10 },
       ell_sy25: { value: 2 },
       districts: ['ud/beta-1'],
@@ -105,6 +121,7 @@ export const FIXTURE_DATA: CombinerData = {
       land_area_sq_mi: 25,
       population_2020: 600,
       population_2025: 610,
+      ...stateFigure('Delta', 605, 25, 0),
       frl_sy25: { value: 15 },
       ell_sy25: { value: 1 },
       districts: ['ud/withheld-2'],
@@ -136,6 +153,7 @@ export const FIXTURE_SHARED: CombinerData = {
       land_area_sq_mi: 35,
       population_2020: 700,
       population_2025: 705,
+      ...stateFigure('Epsilon', 702, 35, 0),
       frl_sy25: { value: 12 },
       ell_sy25: { value: 1 },
       districts: ['town/alpha', 'ud/beta-1'],

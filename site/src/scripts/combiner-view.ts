@@ -16,6 +16,7 @@
 
 import {
   formatValue,
+  sparsityArea,
   type AdmYear,
   type CombinerMember,
   type CombinerOptions,
@@ -113,8 +114,27 @@ export interface CombinerTown {
   /** AOE SY25 counts of students living in the town; null when the town has no record. Absent in older builds. */
   ell_sy25?: TownCount | null;
   frl_sy25?: TownCount | null;
+  /**
+   * From AOE's sparsity file at the July 1 estimate `CombinerData.state_density` names: the
+   * population, Census land and water area, and the municipality whose figures these are. A
+   * village carries its whole town's figures and names it in `state_part_of`. Absent in older builds.
+   */
+  state_population?: number | null;
+  state_land_sq_mi?: number | null;
+  state_water_sq_mi?: number | null;
+  state_municipality?: string | null;
+  state_part_of?: string | null;
   /** Every district that taxes this town. */
   districts: string[];
+}
+
+/** Mirrors `CombinerStateDensity` in tools/src/combiner-data.ts. */
+export interface CombinerStateDensity {
+  population_year: number;
+  census_vintage: number;
+  source: string;
+  area: 'land_plus_water';
+  water_source: string;
 }
 
 export interface CombinerData {
@@ -129,6 +149,8 @@ export interface CombinerData {
    * them. Absent in older builds, which list every district.
    */
   not_listed?: { entity: string; why: string; part_of?: string }[];
+  /** Where the towns' `state_*` figures come from (AOE's sparsity file). Absent in older builds. */
+  state_density?: CombinerStateDensity;
 }
 
 /** The left-out reason for a not-listed pick, from a group or an old link. */
@@ -719,6 +741,100 @@ export function combinedDensityText(d: CombinedDensity | null): string {
   }
   const later = d.density2025 === null ? '' : ` With the July 1, 2025 estimate it is ${d.density2025}.`;
   return `Census 2020 count over the land area of the ${count} the picked districts cover: ${d.density2020} people per square mile.${later} Land area only, not water.`;
+}
+
+/**
+ * The State's population density for the towns the picked districts cover:
+ * the combiner's density box starts from it (plan 2026-12-19-combiner-rate-today,
+ * P1). People are the Census estimate for July 1 of `state_density.population_year`
+ * (fiscal year − 3) from AOE's 2025 sparsity file; area is land plus water
+ * (`sparsityArea`), the way AOE measures (the owner's ruling Q43). Each
+ * municipality counts once: a village carries its whole town's figures, so
+ * Barton ID and Orleans ID count Barton once, and Wells River with Newbury counts
+ * Newbury once. If any town has no figure, nothing is given and the towns are
+ * named. `/model/` and the foundation page keep `combinedDensity` (Q45).
+ */
+export interface StateDensity {
+  /** Town entries the picks cover (villages included). */
+  towns: number;
+  /** Municipalities those towns are, each once: what the figure is over. */
+  municipalities: number;
+  density: number | null;
+  /** The July 1 estimate's year. */
+  year: number;
+  /** Towns with no figure in the file. */
+  missing: string[];
+  /** Villages counted as their town (`state_part_of`), in the towns' order. */
+  villages: Array<{ village: string; town: string }>;
+}
+
+export function stateDensity(slugs: readonly string[], data: CombinerData): StateDensity | null {
+  const source = data.state_density;
+  if (!source) return null;
+  const towns = new Set<string>();
+  for (const slug of slugs) for (const t of data.districts[slug]?.towns ?? []) towns.add(t);
+  if (towns.size === 0) return null;
+  const byMunicipality = new Map<string, { population: number; area: number }>();
+  const missing: string[] = [];
+  const villages: StateDensity['villages'] = [];
+  for (const slug of [...towns].sort()) {
+    const t = data.towns[slug];
+    const population = t?.state_population ?? null;
+    const land = t?.state_land_sq_mi ?? null;
+    const water = t?.state_water_sq_mi ?? null;
+    const municipality = t?.state_municipality ?? null;
+    if (population === null || land === null || water === null || municipality === null) {
+      missing.push(nameOf(slug, data));
+      continue;
+    }
+    byMunicipality.set(municipality, { population, area: sparsityArea({ land_sq_mi: land, water_sq_mi: water }) });
+    if (t?.state_part_of) villages.push({ village: nameOf(slug, data), town: t.state_part_of });
+  }
+  let population = 0;
+  let area = 0;
+  for (const m of byMunicipality.values()) {
+    population += m.population;
+    area += m.area;
+  }
+  const round = (n: number): number => Math.round(n * 10) / 10;
+  return {
+    towns: towns.size,
+    municipalities: byMunicipality.size,
+    density: missing.length === 0 && area > 0 ? round(population / area) : null,
+    year: source.population_year,
+    missing,
+    villages,
+  };
+}
+
+/** "A", "A and B", "A, B and C". */
+function andList(names: readonly string[]): string {
+  return names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** The line under the density box when it starts from the State's figure. */
+export function stateDensityText(d: StateDensity | null): string {
+  if (d === null) return 'Pick districts and this box can start from the State’s figure for their towns.';
+  if (d.density === null) {
+    const count = `${d.towns} town${d.towns === 1 ? '' : 's'}`;
+    return `The State’s figure for these ${count} is not complete: ${d.missing.join(', ')} ${d.missing.length === 1 ? 'has' : 'have'} no figure in the Agency of Education’s file, so nothing is filled in. Enter your own estimate or leave it blank.`;
+  }
+  const count = `${d.municipalities} town${d.municipalities === 1 ? '' : 's'}`;
+  let text =
+    `The State’s figure for the ${count} the picked districts cover: ${d.density} people per square mile. ` +
+    `It uses the Census estimate of people on July 1, ${d.year}, from the Agency of Education’s 2025 sparsity file. ` +
+    'The area is measured the way the Agency of Education does, including lake water. ' +
+    `The Census has since revised its ${d.year} estimates a little.`;
+  // One sentence per town; a village already shown under its town's name is not named again.
+  const byTown = new Map<string, string[]>();
+  for (const v of d.villages) {
+    if (v.village.toLowerCase() === v.town.toLowerCase()) continue;
+    (byTown.get(v.town) ?? byTown.set(v.town, []).get(v.town)!).push(v.village);
+  }
+  for (const [town, names] of [...byTown].sort(([a], [b]) => a.localeCompare(b))) {
+    text += ` ${andList(names)} ${names.length === 1 ? 'is' : 'are'} counted as part of ${town}, because the file lists whole towns.`;
+  }
+  return text;
 }
 
 export interface SubgroupEstimate {

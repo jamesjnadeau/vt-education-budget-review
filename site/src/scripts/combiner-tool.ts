@@ -132,8 +132,6 @@ import {
   admScaleText,
   blockerList,
   changeText,
-  combinedDensity,
-  combinedDensityText,
   combinedSubgroupEstimate,
   subgroupEstimateText,
   schoolLine,
@@ -145,6 +143,8 @@ import {
   readyPicks,
   rateText,
   resultStatus,
+  stateDensity,
+  stateDensityText,
   studentsFactLabel,
   type CombinerData,
   type CountMode,
@@ -661,18 +661,19 @@ export function initCombinerTool(
     schoolIn.value = readyNow().includes(keep) ? keep : '';
   }
 
-  // --- Density, from the Census figure for the picked districts' towns ---------
-  // The box starts from the 2020 count over land area and follows the picks
-  // until the visitor types in it or opens a link that carries a figure. The
-  // button puts the Census figure back.
+  // --- Density, from the State's figure for the picked districts' towns ------
+  // The box starts from AOE's sparsity file (the July 1 estimate the fiscal year
+  // uses, over land plus water area) and follows the picks until the visitor
+  // types in it or opens a link that carries a figure. The button puts the
+  // State's figure back. /model/ keeps its Census figure (Q45).
   const densityInput = byId<HTMLInputElement>('combiner-density');
   const densityNote = byId<HTMLElement>('combiner-density-note');
   const densityUse = byId<HTMLButtonElement>('combiner-density-use');
   let densityTouched = false;
   function renderDensity(): void {
-    const d = combinedDensity(readyNow(), data);
-    if (densityNote) densityNote.textContent = combinedDensityText(d);
-    const figure = d?.density2020 ?? null;
+    const d = stateDensity(readyNow(), data);
+    if (densityNote) densityNote.textContent = stateDensityText(d);
+    const figure = d?.density ?? null;
     if (densityUse) densityUse.hidden = figure === null || !densityTouched || densityInput?.value === String(figure);
     if (densityInput && !densityTouched) densityInput.value = figure === null ? '' : String(figure);
   }

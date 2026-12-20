@@ -188,3 +188,12 @@ export function renderSparsityRecord(record: SparsityRecord): string {
   const head = HEADER.map((l) => (l ? `# ${l}` : '#')).join('\n');
   return `${head}\n${stringifyYaml(record, { lineWidth: 88, aliasDuplicateObjects: false })}`;
 }
+
+/**
+ * The record as the import wrote it, for readers (the build's combiner data); null when the file
+ * is missing. Never re-derives anything: `npm run validate` checks the file against its schema.
+ */
+export function loadSparsityRecord(path: string = SPARSITY_RECORD_PATH): SparsityRecord | null {
+  if (!existsSync(path)) return null;
+  return parseYaml(readFileSync(path, 'utf8')) as SparsityRecord;
+}
