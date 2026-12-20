@@ -156,13 +156,14 @@ export interface CombinerTown {
    * (`densityYearFor(COMBINER_FISCAL_YEAR)`): the population, the Census land and water area, and
    * the municipality whose figures these are. Null when the record has no row for the town.
    * A village (Orleans ID, Wells River, ...) carries its whole town's figures; `state_part_of`
-   * names that town, and is null for every other town.
+   * names that town, and is null for every other town. Optional only so callers that build a town
+   * by hand need not list them; `buildCombinerData` always writes all five.
    */
-  readonly state_population: number | null;
-  readonly state_land_sq_mi: number | null;
-  readonly state_water_sq_mi: number | null;
-  readonly state_municipality: string | null;
-  readonly state_part_of: string | null;
+  readonly state_population?: number | null;
+  readonly state_land_sq_mi?: number | null;
+  readonly state_water_sq_mi?: number | null;
+  readonly state_municipality?: string | null;
+  readonly state_part_of?: string | null;
   readonly districts: string[];
 }
 
