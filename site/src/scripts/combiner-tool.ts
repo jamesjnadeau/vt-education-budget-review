@@ -1462,7 +1462,9 @@ export function initCombinerTool(
       tr.append(pooledCell);
       if (anyToday) {
         const change = el('td', 'combiner-change', changeText(row));
-        if (row.direction === null && row.notComputable) change.append(why(row.notComputable));
+        // A town every serving district joins has no change, for the reason it has no rate today (Q30).
+        const changeWhy = row.todayNote ?? row.notComputable;
+        if (row.direction === null && changeWhy) change.append(why(changeWhy));
         tr.append(change);
       }
       tr.append(el('td', 'numeric', row.cla === null ? 'none on file' : formatValue(row.cla, 'ratio')));

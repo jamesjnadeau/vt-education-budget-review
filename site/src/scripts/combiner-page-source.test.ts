@@ -354,6 +354,9 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     expect(render).not.toMatch(/nameOf\(row\.district, data\)/);
     expect(render).toMatch(/const sharedToday = sharedTodayLine\(shown, data\);/);
     expect(render).toMatch(/if \(row\.todayNote !== undefined\) todayCell\.append\(why\(row\.todayNote\)\)/);
+    // Its Change cell says "not worked out" with the same note, as the report and CSV do (P2 of the rate-today plan).
+    expect(render).toMatch(/const changeWhy = row\.todayNote \?\? row\.notComputable;/);
+    expect(render).toMatch(/if \(row\.direction === null && changeWhy\) change\.append\(why\(changeWhy\)\)/);
     // The shared-town line sits above the table, after the "Showing" line.
     expect(render.indexOf('sharedTodayLine(')).toBeGreaterThan(render.indexOf('view.showing'));
     expect(render.indexOf('sharedTodayLine(')).toBeLessThan(render.indexOf("el('table', 'combiner-towns')"));
