@@ -8,7 +8,7 @@ import { runCombiner, type DeflatorRecord } from '@vt-budget/model';
 import { combinerFy2025 } from '../combiner-foundation.ts';
 import { fy2025Fill } from '../combiner-result.ts';
 import { encodeCombiner } from '../combiner-share.ts';
-import { MIN_DISTRICTS_MESSAGE, combinedDensity, combinedSubgroupEstimate, planCombiner, readyPicks, type CombinerData, type CountMode } from '../combiner-view.ts';
+import { MIN_DISTRICTS_MESSAGE, combinedDensity, combinedSubgroupEstimate, planCombiner, readyPicks, stateDensity, type CombinerData, type CountMode } from '../combiner-view.ts';
 import { foundationOrNull, foundationSetOf, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { initialTicks } from '../wizard/town-picker.ts';
@@ -35,7 +35,10 @@ describe('openedCombinerState', () => {
     expect(opened.avg).toBe(nextStatewideAverage(STARTS.publishedAverage, '', null)?.field);
     expect(opened.avg).not.toBe('');
     expect(opened.frate).toBe(nextStatewideAverage(STARTS.baseRate, '', null)?.field);
-    expect(opened.density).toBe(String(combinedDensity(ready, FIXTURE_DATA)?.density2020));
+    expect(opened.density).toBe(String(stateDensity(ready, FIXTURE_DATA)?.density));
+    // The State's figure, land plus water (2510 people over 98 square miles); the Census 2020 figure over land was 27.8.
+    expect(opened.density).toBe('25.6');
+    expect(combinedDensity(ready, FIXTURE_DATA)?.density2020).toBe(27.8);
     expect(opened.fy2025).toBe(fy2025Fill(false, combinerFy2025(ready, FIXTURE_SPENDING), ready.length).value);
     expect(opened.fy2025).toBe('3700000');
     expect(opened.poverty).toBe('');

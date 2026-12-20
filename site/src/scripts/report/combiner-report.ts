@@ -91,6 +91,14 @@ const LEFT_BLANK = 'left blank';
 /** The status of a town's Rate today when every district that serves it is combined (Q30): not missing data, left blank. */
 export const SHARED_TODAY_STATUS = 'left blank: more than one district today';
 
+/** Where the density box's State figure comes from, for the report and CSV (plan 2026-12-19-combiner-rate-today, P1). */
+export function stateDensitySourceLine(year: number): string {
+  return (
+    `Agency of Education, Schools Sparsity and Population Density 2025: the Census estimate for July 1, ${year}, ` +
+    'over the towns’ area measured the way the Agency of Education does, including lake water (Census 2023 land and water area)'
+  );
+}
+
 /** Each box the report lists: its share-state key and the unit its number is in (null for words). */
 const BOXES: Record<string, { key: keyof CombinerShareState; unit: Unit | null }> = {
   'combiner-state-placed': { key: 'statePlaced', unit: 'fte' },
@@ -120,7 +128,8 @@ const same = (a: string, b: string): boolean => a !== '' && (a === b || (Number.
  * the page's own starting values are worked out here from the same picks with
  * every box blank (`openedCombinerState`): a box that still holds that start is
  * where the page starts (the factor, the Act 84 decrease) or a State figure
- * (the statewide average and rate, FY2025 spending, the Census density). A
+ * (the statewide average and rate, FY2025 spending, the State's density from
+ * AOE's sparsity file, `stateDensity`). A
  * ticked estimate box is an estimate, or a lower limit estimate when some town's
  * count is withheld or missing (the page's "Use lower limit estimate"). Any
  * other figure was typed (by the visitor, or in the link); a blank box is null.
@@ -336,7 +345,9 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   add(textLine(at('source', 'Spending'), SPENDING_SOURCE));
   const claSources = [...new Set(result.towns.map((r) => data.towns[r.town]?.cla_source ?? null).filter((s): s is string => s !== null && s !== ''))];
   for (const s of claSources) add(textLine(at('source', 'Common level of appraisal'), s));
-  if (origins['combiner-density'] === 'state') add(textLine(at('source', 'People per square mile'), 'U.S. Census Bureau: the 2020 count and land area of the towns'));
+  if (origins['combiner-density'] === 'state' && data.state_density) {
+    add(textLine(at('source', 'People per square mile'), stateDensitySourceLine(data.state_density.population_year)));
+  }
   if (state.povertyEstimate || state.elEstimate) {
     add(textLine(at('source', 'Estimates'), 'Agency of Education counts of students in each town (school year 2024-25)'));
   }
