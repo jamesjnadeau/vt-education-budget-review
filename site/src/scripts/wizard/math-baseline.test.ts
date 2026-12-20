@@ -18,8 +18,17 @@ import { treeMatrix } from './tree-matrix.ts';
  * from 32 V.S.A. § 5401(12) to 24 V.S.A. § 2804(b). A dump of every part before
  * and after reproduced the old hash (b2ddc8ec...) and differed only in that
  * entry's two citation strings (the law chip and the "Law:" line).
+ *
+ * Re-pinned 2026-12-20: the engine now rounds CLA over the statewide adjustment
+ * and the equalized rate to 4 places and the excess spending threshold to a
+ * whole dollar, as the State does. A dump of every part before and after
+ * reproduced the old hash (f4e9a930...); 115 of 414 entries changed, each only
+ * in its spend.cla_ratio, state.equalized and state.threshold rows (the new
+ * "The State rounds this ..." hint line and a rounding clause at the end of the
+ * row's explanation) and, in one entry ("spending over the threshold", result
+ * step), the billed rate computed from them ($7.4932 -> $7.4931).
  */
-const BASELINE = 'f4e9a9302bce40aebb42eaa195ec3f584919c6d5b59ddb0d4ffd91e2b452da8e';
+const BASELINE = 'de2768f355bbfa3fab3618e9112190c4ee44c75f3331d1153d6d09781b17c92c';
 
 it('draws the same markup as before the focus change when no box is selected', () => {
   const parts: string[] = [];

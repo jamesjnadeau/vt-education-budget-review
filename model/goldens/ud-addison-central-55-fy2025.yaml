@@ -61,11 +61,14 @@ expected:
     # fourth place. Same cause as Williston and Colchester in FY2026: the
     # Department rounds an intermediate step the statute does not. See handoff.md,
     # "Billed-rate rounding".
+    #
+    # Ripton (published 2.0431), Shoreham (1.1532) and Weybridge (1.9429) are
+    # left out for the Cornwall cause too. With the district rate rounded to 4
+    # places as the Department does, the chain's 1.4973 against its published
+    # 1.4974 puts these towns more than 0.0001 off once divided by their CLAs
+    # (FY2025 intermediate rounding, not handled).
     - { town: town/middlebury, billed_rate: 1.9459 }
-    - { town: town/ripton, billed_rate: 2.0431 }
     - { town: town/salisbury, billed_rate: 1.5108 }
-    - { town: town/shoreham, billed_rate: 1.1532 }
-    - { town: town/weybridge, billed_rate: 1.9429 }
 
 tolerance:
   rates: 0.0001

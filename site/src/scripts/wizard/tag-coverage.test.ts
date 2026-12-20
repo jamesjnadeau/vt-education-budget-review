@@ -163,6 +163,7 @@ function expectedTags(): Map<string, Expected> {
   add('spend.cla_ratio', {
     step: 'spending_town',
     slot: null,
+    hint: 'state_rounded_4',
     label: /^.+ common level of appraisal over the statewide adjustment$/,
   });
 
@@ -179,7 +180,7 @@ function expectedTags(): Map<string, Expected> {
     slot: 'statewide_average',
     label: byYear('statewideAverage'),
   });
-  add('state.threshold', { step: 'state_figure', slot: null, label: exact('Excess spending threshold') });
+  add('state.threshold', { step: 'state_figure', slot: null, hint: 'state_rounded_dollar', label: exact('Excess spending threshold') });
   add('state.capital_reserve', {
     step: 'state_figure',
     slot: 'capital_reserve',
@@ -234,7 +235,7 @@ function expectedTags(): Map<string, Expected> {
     slot: null,
     label: exact('Education property tax spending adjustment'),
   });
-  add('state.equalized', { step: 'state_figure', slot: null, label: exact('Equalized homestead education tax rate') });
+  add('state.equalized', { step: 'state_figure', slot: null, hint: 'state_rounded_4', label: exact('Equalized homestead education tax rate') });
   add('state.act84_input', {
     step: 'state_figure',
     slot: 'act84_decrease',

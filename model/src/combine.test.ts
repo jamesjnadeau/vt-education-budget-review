@@ -85,17 +85,18 @@ describe('the combiner', () => {
       ['ud/b', 12_000],
     ]);
 
+    // The State rounds the equalized rate to 4 places: 1.133333... becomes 1.1333.
     const a = row(result, 'town/a');
     expect(a.district).toBe('ud/a');
     expect(a.today?.billedRate.value).toBeCloseTo(1, 10);
-    expect(a.pooled?.billedRate.value).toBeCloseTo(1.133333, 5);
-    expect(a.delta).toBeCloseTo(0.133333, 5);
+    expect(a.pooled?.billedRate.value).toBeCloseTo(1.1333, 10);
+    expect(a.delta).toBeCloseTo(0.1333, 10);
     expect(a.direction).toBe('up');
 
     const b = row(result, 'town/b');
     expect(b.today?.billedRate.value).toBeCloseTo(1.22, 10);
-    expect(b.pooled?.billedRate.value).toBeCloseTo(1.133333, 5);
-    expect(b.delta).toBeCloseTo(-0.086667, 5);
+    expect(b.pooled?.billedRate.value).toBeCloseTo(1.1333, 10);
+    expect(b.delta).toBeCloseTo(-0.0867, 10);
     expect(b.direction).toBe('down');
   });
 
