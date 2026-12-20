@@ -35,6 +35,12 @@
  *    decrease divided by the statewide adjustment, floored at $1.00. Snapshots:
  *    model/statute/2026-10-22/act-2024-084-secs-3-5.txt and
  *    act-2024-183-secs-16-17-25.txt. See docs/act-127-transition.md.
+ *
+ * Three figures are rounded the way the State rounds them, which is practice
+ * (Department of Taxes, Agency of Education), not statute: CLA over the
+ * statewide adjustment and the equalized rate to 4 decimal places, and the
+ * excess spending threshold to a whole dollar. Each such node carries a note
+ * saying so and a `state_rounded_*` hint; the CLA input itself is not rounded.
  */
 
 import {
@@ -113,6 +119,38 @@ export function excessSpendingInputLabels(fiscalYear: number): ExcessSpendingInp
 /** Where a tax node belongs in the wizard: the step it is shown on, and the key that names it. */
 const stateNode = (key: string): NodeTag => ({ step: 'state_figure', key });
 const spendingNode = (key: string): NodeTag => ({ step: 'spending_town', key });
+
+/**
+ * Half-up rounding to `places` decimal places: `Math.round(x * 10^places) / 10^places`.
+ *
+ * Used only where the State rounds an intermediate figure as a matter of practice (its published
+ * tables print and compute with the rounded figure). None of these roundings is in statute, and the
+ * nodes that use them say so in a note and carry a `state_rounded_*` hint.
+ */
+function roundHalfUp(x: number, places: number): number {
+  const factor = 10 ** places;
+  return Math.round(x * factor) / factor;
+}
+
+/** An operand as the plain product and quotient explanations name it: label, then value. */
+function described(node: CalcNode | undefined): string {
+  if (!node) return 'an unavailable value';
+  return `${node.label} (${formatValue(node.value, node.unit)})`;
+}
+
+const TAX_DEPARTMENT_ROUNDS_4 =
+  'Rounded to 4 decimal places. This is the practice of the Department of Taxes, not statute: ' +
+  'its homestead rate tables print this figure to 4 places and compute with the rounded figure.';
+
+/** The threshold's rounding note; from FY2028 (Act 169) it also says no threshold is published yet. */
+function thresholdRoundingNote(fiscalYear: number): string {
+  const note =
+    'Rounded to a whole dollar. This is the practice of the Agency of Education, not statute: ' +
+    'it publishes the excess spending threshold in whole dollars';
+  return act169ExcessSpendingApplies(fiscalYear)
+    ? `${note}, but no FY${fiscalYear} threshold is published yet, so the rounding is unconfirmed for that year.`
+    : `${note}.`;
+}
 
 export interface TownTaxInput {
   readonly town: string;
@@ -334,8 +372,18 @@ export function excessSpending(
 
   const thresholdAmount = tag(
     ctx,
-    product(ctx, 'Excess spending threshold', average, threshold, 'usd_per_pupil'),
-    stateNode('state.threshold'),
+    derive(ctx, {
+      op: 'product',
+      label: 'Excess spending threshold',
+      unit: 'usd_per_pupil',
+      inputs: [average, threshold],
+      compute: ([a, r]) => roundHalfUp((a as number) * (r as number), 0),
+      explain: (value, ops) =>
+        `Excess spending threshold is ${formatValue(value, 'usd_per_pupil')}: ${described(ops[0])} ` +
+        `multiplied by ${described(ops[1])}, rounded to a whole dollar (Agency of Education practice, not statute).`,
+      notes: [thresholdRoundingNote(ctx.parameters.fiscal_year)],
+    }),
+    { ...stateNode('state.threshold'), hint: 'state_rounded_dollar' },
   );
 
   const compared = comparedSpending(ctx, perPupilSpending, adjustments);
@@ -396,10 +444,21 @@ export function spendingAdjustment(
  */
 export function equalizedHomesteadRate(ctx: EngineContext, adjustment: CalcNode): CalcNode {
   const base = parameterNode(ctx, 'tax.homestead_base_rate', 'rate_per_100');
+  const label = 'Equalized homestead education tax rate';
   return tag(
     ctx,
-    product(ctx, 'Equalized homestead education tax rate', base, adjustment, 'rate_per_100'),
-    stateNode('state.equalized'),
+    derive(ctx, {
+      op: 'product',
+      label,
+      unit: 'rate_per_100',
+      inputs: [base, adjustment],
+      compute: ([b, a]) => roundHalfUp((b as number) * (a as number), 4),
+      explain: (value, ops) =>
+        `${label} is ${formatValue(value, 'rate_per_100')}: ${described(ops[0])} multiplied by ` +
+        `${described(ops[1])}, rounded to 4 decimal places (Department of Taxes practice, not statute).`,
+      notes: [TAX_DEPARTMENT_ROUNDS_4],
+    }),
+    { ...stateNode('state.equalized'), hint: 'state_rounded_4' },
   );
 }
 
@@ -439,10 +498,21 @@ function billedHomesteadRateParts(
     { ...spendingNode('spend.cla'), slot: 'cla' },
   );
   const statewide = parameterNode(ctx, 'tax.statewide_adjustment', 'ratio');
+  const divisorLabel = `${town.town} common level of appraisal over the statewide adjustment`;
   const divisor = tag(
     ctx,
-    quotient(ctx, `${town.town} common level of appraisal over the statewide adjustment`, cla, statewide, 'ratio'),
-    spendingNode('spend.cla_ratio'),
+    derive(ctx, {
+      op: 'quotient',
+      label: divisorLabel,
+      unit: 'ratio',
+      inputs: [cla, statewide],
+      compute: ([c, s]) => ((s as number) === 0 ? Number.NaN : roundHalfUp((c as number) / (s as number), 4)),
+      explain: (value, ops) =>
+        `${divisorLabel} is ${formatValue(value, 'ratio')}: ${described(ops[0])} divided by ` +
+        `${described(ops[1])}, rounded to 4 decimal places (Department of Taxes practice, not statute).`,
+      notes: [TAX_DEPARTMENT_ROUNDS_4],
+    }),
+    { ...spendingNode('spend.cla_ratio'), hint: 'state_rounded_4' },
   );
   return {
     billed: tag(
