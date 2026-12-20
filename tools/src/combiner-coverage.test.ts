@@ -23,6 +23,7 @@ function district(entity: string, blockers: string[], towns: string[] = [entity]
     blockers,
     lower_limit_ok: false,
     adm_long_term: null,
+    aoe_weights: null,
   };
 }
 
@@ -85,7 +86,16 @@ describe('combinerCoverage', () => {
       by_kinds: { withheld: 1, 'no_counts+no_spending': 1 },
       blocked_slugs: ['town/b', 'town/c'],
       long_term: 0,
+      published_weights: 0,
     });
+  });
+
+  it('counts listed districts with AOE published weighted amounts', () => {
+    const withAmounts = { ...district('town/a', []), aoe_weights: { ltwadm: 1 } } as unknown as CombinerDistrict;
+    const hidden = { ...district('town/x', []), aoe_weights: { ltwadm: 1 } } as unknown as CombinerDistrict;
+    expect(
+      combinerCoverage(data([withAmounts, district('town/b', []), hidden], {}, [], [{ entity: 'town/x', why: 'no_town_government' }])).published_weights,
+    ).toBe(1);
   });
 
   it('counts listed districts with AOE long-term counts', () => {
@@ -150,8 +160,9 @@ describe('the real FY2026 combiner build', () => {
     // Was (after P1): listed 131, ready 120, blocked 11, by_kinds { no_counts+no_spending: 9, no_spending: 2 },
     // long_term 122, shared towns 44 / 40. P2 stops listing the 11 places with no school budget of their own
     // (Q28, Q32); their records stay, so `districts` is still 131. Fairfield and Norwich each have one listed
-    // district now, so two shared towns drop out.
-    expect(c).toMatchObject({ districts: 131, listed: 120, ready: 120, blocked: 0, not_listed: 11, lower_limit_ok: 0, long_term: 120 });
+    // district now, so two shared towns drop out. Plan 2026-12-19-combiner-rate-today P2 adds
+    // published_weights: 120 (every listed district carries AOE's FY2026 weighted amounts); nothing else moved.
+    expect(c).toMatchObject({ districts: 131, listed: 120, ready: 120, blocked: 0, not_listed: 11, lower_limit_ok: 0, long_term: 120, published_weights: 120 });
     expect(c.by_kinds).toEqual({});
     expect(c.blocked_slugs).toEqual([]);
     expect(c.shared_towns).toBe(42);

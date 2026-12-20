@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { loadWeighting, type Fy26District } from './aoe/weighting/record.ts';
-import { AOE_COUNT_SOURCE, districtLongTermCounts } from './combiner-long-term.ts';
+import { AOE_COUNT_SOURCE, districtLongTermCounts, districtPublishedWeights } from './combiner-long-term.ts';
 
 describe('districtLongTermCounts on the FY2026 weighting record', () => {
   const rec = loadWeighting(2026);
@@ -81,5 +81,50 @@ describe('districtLongTermCounts on a fixture', () => {
 
   it('throws, naming the district, when the counts exceed its lt_adm (K-5 below 0)', () => {
     expect(() => districtLongTermCounts(district([row(10, 5, 5, 5)]))).toThrow(/ud\/fixture.*K-5 below 0/);
+  });
+});
+
+describe('districtPublishedWeights (plan 2026-12-19-combiner-rate-today, P2)', () => {
+  const rec = loadWeighting(2026);
+  const byEntity = new Map(rec.districts.map((d) => [d.entity, d] as const));
+  const amounts = (entity: string) => {
+    const d = byEntity.get(entity);
+    expect(d, entity).toBeDefined();
+    const w = districtPublishedWeights(d!);
+    return [w.grade.prekindergarten, w.grade.grades_6_through_8, w.grade.grades_9_through_12, w.poverty, w.english_learner, w.sparsity, w.small_school, w.ltwadm];
+  };
+
+  it.for([
+    ['town/alburgh', [-12.03, 21.31, 34.93, 182.67, 0, 33.71, 11.69, 553.17]],
+    ['ud/champlain-islands-66', [-22, 30.53, 52.4, 160.22, 0, 49.45, 16.98, 699.69]],
+    ['ud/addison-northwest-54', [-48.04, 69.49, 95.89, 322.69, 32.37, 109.04, 35.52, 1525.58]],
+    ['ud/north-country-union-high', [0, 0, 264.86, 406.36, 12.45, 81.49, 0, 1444.18]],
+    ['town/stannard', [0, 1.08, 1.66, 3.09, 0, 1.09, 0, 14.17]],
+  ] as const)('%s: prek, 6-8, 9-12, poverty, EL, sparsity, small school, LTWADM', ([entity, want]) => {
+    expect(amounts(entity)).toEqual(want);
+  });
+
+  it('labels the amounts with the AOE source', () => {
+    expect(districtPublishedWeights(byEntity.get('town/alburgh')!).source).toBe(AOE_COUNT_SOURCE);
+  });
+
+  it('for all 122 districts the amounts and long-term ADM add up to the published LTWADM', () => {
+    expect(rec.districts).toHaveLength(122);
+    let worst = 0;
+    for (const d of rec.districts) {
+      const lt = districtLongTermCounts(d);
+      const w = districtPublishedWeights(d);
+      const bands = lt.bands.prekindergarten + lt.bands.kindergarten_through_5 + lt.bands.grades_6_through_8 + lt.bands.grades_9_through_12;
+      const total =
+        bands + w.grade.prekindergarten + w.grade.grades_6_through_8 + w.grade.grades_9_through_12 + w.poverty + w.english_learner + w.sparsity + w.small_school;
+      worst = Math.max(worst, Math.abs(total - d.ltwadm_published));
+    }
+    expect(worst).toBeLessThan(0.005);
+  });
+
+  it('throws, naming the district, when the amounts do not add up to its LTWADM', () => {
+    const d = byEntity.get('town/stannard')!;
+    expect(() => districtPublishedWeights({ ...d, ltwadm_published: d.ltwadm_published + 0.02 })).toThrow(/town\/stannard/);
+    expect(() => districtPublishedWeights({ ...d, ltwadm_published: d.ltwadm_published + 0.01 })).not.toThrow();
   });
 });
