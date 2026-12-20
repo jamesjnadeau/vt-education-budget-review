@@ -88,6 +88,7 @@ import {
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
+import { stateLoadAfterModeSwitch, stateLoadFor, type DistrictLoadData, type StateLoad } from './state-parts.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -884,6 +885,14 @@ export function initModelTool(
   // when none is loaded or AOE has none. Set by applyAdmPrefill.
   let aoeWeightedAdm: { loaded: boolean; published: number | null } = { loaded: false, published: null };
 
+  // AOE's published parts for the FY2026 district the reader loaded, and what the load wrote into
+  // the count's boxes; null when none applies. Every decision is in state-parts.ts: a district load
+  // records it (stateLoadFor), an FY2026 plain <-> adjusted switch rebuilds it
+  // (stateLoadAfterModeSwitch), any other year change, another load and a Start card clear it.
+  // computeModel ignores it outside its own year (stateLoadInEffect).
+  let stateLoad: StateLoad | null = null;
+  const loadData: DistrictLoadData = { resolved: resolvedAdmData, combiner: combinerData, aoeCounts, sets };
+
   // The note above the result about hidden grade bands. It follows the form:
   // it names only the bands whose boxes are still empty.
   let admPlan: PrefillPlan = { kind: 'none' };
@@ -947,7 +956,7 @@ export function initModelTool(
     if (priorYearGroup) priorYearGroup.hidden = !floorApplies;
 
     // The math itself lives in model-compute.ts (the foundation report page runs the same function).
-    const computed = computeModel(readBox, { mode, parameters, foundation, estimates });
+    const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
@@ -1308,6 +1317,8 @@ export function initModelTool(
     if (loadStatus) loadStatus.textContent = plan.kind === 'no-parameters' ? plan.message : '';
     admPlan = plan;
     if (plan.kind !== 'fill') {
+      // No district loaded for a year: no State figures.
+      stateLoad = null;
       refreshBlockedNote();
       return;
     }
@@ -1322,6 +1333,9 @@ export function initModelTool(
     fillFy2025Spending(entity);
     fillAct84((resolvedAdmData.act84 ?? {})[entity], plan.mode);
     applyDistrictInputs(entity);
+    // Record AOE's parts and what this load wrote, for the mode in effect after the load. Boxes the
+    // reader typed before it (kept, never written) are left out, so they count as edited.
+    stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
     const aoeRow = plan.spending;
     aoeWeightedAdm = {
       loaded: true,
@@ -1375,6 +1389,7 @@ export function initModelTool(
     admPlan = { kind: 'none' };
     districtPlans = null;
     aoeWeightedAdm = { loaded: false, published: null };
+    stateLoad = null;
     refreshBlockedNote();
     return loaded;
   };
@@ -1393,6 +1408,12 @@ export function initModelTool(
     // counts in FY2026 and FY2026 adjusted), so a loaded district's are redone.
     // Numbers the reader typed stay (see fieldAction).
     if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
+    // FY2026 plain <-> adjusted keeps the loaded district's State figures, rebuilt from the boxes the
+    // switch refilled; any other mode drops them until a new load.
+    stateLoad =
+      admPlan?.kind === 'fill' && loadEntity?.value
+        ? stateLoadAfterModeSwitch(stateLoad, loadEntity.value, parseMode(modeSelect.value), loadData, userEditedAdm)
+        : null;
     recompute();
     const mode = parseMode(modeSelect.value);
     if (mode.kind === 'example') track('parameter_mode_selected', { mode: 'example' }, { page: wizardPage });
