@@ -414,4 +414,70 @@ describe('published parts, each optional', () => {
     expect(fullyPublished(null)).toBe(false);
     expect(fullyPublished(undefined)).toBe(false);
   });
+
+  const ONE_PART_NULL: ReadonlyArray<readonly [string, PublishedWeights]> = [
+    ['grade.prekindergarten', { ...MILTON_WEIGHTS, grade: { ...MILTON_WEIGHTS.grade, prekindergarten: null } }],
+    ['grade.grades_6_through_8', { ...MILTON_WEIGHTS, grade: { ...MILTON_WEIGHTS.grade, grades_6_through_8: null } }],
+    ['grade.grades_9_through_12', { ...MILTON_WEIGHTS, grade: { ...MILTON_WEIGHTS.grade, grades_9_through_12: null } }],
+    ['poverty', { ...MILTON_WEIGHTS, poverty: null }],
+    ['english_learner', { ...MILTON_WEIGHTS, english_learner: null }],
+    ['sparsity', { ...MILTON_WEIGHTS, sparsity: null }],
+    ['small_school', { ...MILTON_WEIGHTS, small_school: null }],
+  ];
+  it.each(ONE_PART_NULL)('fullyPublished is false with only %s null', (_part, weights) => {
+    expect(fullyPublished(weights)).toBe(false);
+  });
+
+  // One part null, the rest published (Milton, FY2026, long-term counts). The published parts sum
+  // to 1475.46 - 86.87 + 110.35 + 163.01 + 640.98 + 114.54 + 0 + 0 = 2417.47; the null part is
+  // replaced by its computed amount, not by 0.
+  it('a null sparsity part alone is worked out from the density (40: 0.12 of long-term membership)', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, withWeights({ ...MILTON, persons_per_square_mile: 40 }, { ...MILTON_WEIGHTS, sparsity: null }));
+    // 1475.46 x 0.12 = 177.0552; 2417.47 + 177.0552
+    expect(m.total.value).toBeCloseTo(2594.5252, 6);
+    const sparse = keyed(ctx, m.total, 'sparse.weight');
+    expect(sparse).toHaveLength(1);
+    expect(sparse[0]!.value).toBeCloseTo(177.0552, 6);
+    expect(keyed(ctx, m.total, 'sparse.weight.published')).toEqual([]);
+    expect(m.fromPublishedWeights).toBeUndefined();
+  });
+
+  // Each band's computed amount: 160.87 x -0.54 = -86.8698, 306.52 x 0.36 = 110.3472,
+  // 417.98 x 0.39 = 163.0122 (published -86.87, 110.35, 163.01), so the totals are 2417.47
+  // +0.0002, -0.0028 and +0.0022.
+  const ONE_GRADE_NULL: ReadonlyArray<readonly [keyof PublishedWeights['grade'], string, number, number]> = [
+    ['prekindergarten', 'prek', -86.8698, 2417.4702],
+    ['grades_6_through_8', 'g68', 110.3472, 2417.4672],
+    ['grades_9_through_12', 'g912', 163.0122, 2417.4722],
+  ];
+  it.each(ONE_GRADE_NULL)('a null %s amount alone is worked out from its band', (part, short, amount, total) => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, withWeights(MILTON, { ...MILTON_WEIGHTS, grade: { ...MILTON_WEIGHTS.grade, [part]: null } }));
+    expect(m.total.value).toBeCloseTo(total, 6);
+    const computed = keyed(ctx, m.total, `weights.grade.${short}`);
+    expect(computed).toHaveLength(1);
+    expect(computed[0]!.value).toBeCloseTo(amount, 6);
+    expect(keyed(ctx, m.total, `weights.grade.${short}.published`)).toEqual([]);
+  });
+});
+
+describe('a pool with a partly published member', () => {
+  it('carries no small-school amount and weights the named school (combineMembership)', () => {
+    const ctx = createContext(syntheticParameters());
+    const partly: MembershipInput = {
+      ...CHAMPLAIN_ISLANDS,
+      published_weights: { ...CHAMPLAIN_ISLANDS.published_weights!, small_school: null },
+    };
+    const pool = combineMembership(ctx, [ALBURGH, partly], {
+      entity: 'pool',
+      persons_per_square_mile: 40,
+      small_schools: [{ name: 'Hilltop School', average_two_year_enrollment: 50 }],
+    });
+    expect(keyed(ctx, pool.total, 'sparse.small_school.carried')).toEqual([]);
+    const school = walk(pool.total).filter((n) => n.label === 'Additional weighting for the small school Hilltop School');
+    expect(school).toHaveLength(1);
+    // 50 x 0.2 (synthetic weight under 100)
+    expect(school[0]!.value).toBeCloseTo(10, 6);
+  });
 });
