@@ -3,11 +3,10 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { runCombiner } from '@vt-budget/model';
-
-import { liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from './model-tool.ts';
-import { nextStatewideAverage } from './statewide-average.ts';
-import { PUBLISHED_RATE_GAP, nameOf, planCombiner, pooledAct84Start, publishedRateNote, readyPicks, stateDensity, type CombinerData } from './combiner-view.ts';
+import type { RawParameterSet } from './model-tool.ts';
+import { PUBLISHED_RATE_GAP, nameOf, planCombiner, publishedRateNote, type CombinerData } from './combiner-view.ts';
+import { RESIDUAL_CAUSES, causeSentence } from '../lib/rate-residuals.ts';
+import { addTownRate, todayAverage, todayPlanState, todayPools, townRatesToday, type TownRateToday } from './combiner-rates-today.ts';
 import { FIXTURE_DATA } from './report/fixtures.ts';
 
 /**
@@ -45,50 +44,65 @@ describe('publishedRateNote', () => {
   });
 });
 
+describe('publishedRateNote and the cause table (owner decision Q8)', () => {
+  const EXCLUSION_TEXT =
+    'The State may leave some costs, like paying back a loan for a school building, out of the extra charge for high spending. ' +
+    'We don’t have those amounts yet, so this site’s math still counts them.';
+  const withHartford: CombinerData = {
+    ...FIXTURE_DATA,
+    towns: { ...FIXTURE_DATA.towns, 'town/hartford': { ...FIXTURE_DATA.towns[town]!, label: 'Hartford', published_homestead_rate: 1.259 } },
+  };
+
+  it('adds the cause sentence for a town in the cause table', () => {
+    expect(publishedRateNote({ town: 'town/hartford', today: today(1.2679) }, withHartford)).toBe(
+      'The State published $1.2590 for Hartford. This page gets $1.2679. ' +
+        'They are not the same, so this page’s math does not match the State’s for this town. ' +
+        'The rate if combined uses this page’s math too. ' +
+        EXCLUSION_TEXT,
+    );
+    // Within rounding, still no note at all.
+    expect(publishedRateNote({ town: 'town/hartford', today: today(1.2593) }, withHartford)).toBeNull();
+  });
+
+  it('leaves a town outside the cause table as it was, whatever the boxes', () => {
+    expect(Object.hasOwn(RESIDUAL_CAUSES, town)).toBe(false);
+    for (const delta of [0.1, -0.1, 0.0006]) {
+      const note = publishedRateNote({ town, today: today(published + delta) }, FIXTURE_DATA)!;
+      expect(note.endsWith('The rate if combined uses this page’s math too.'), String(delta)).toBe(true);
+    }
+  });
+});
+
+describe('addTownRate', () => {
+  it('keeps one rate for a town two pools agree on, and throws naming the town when they do not', () => {
+    const out = new Map<string, TownRateToday>();
+    addTownRate(out, 'town/aa', { district: 'ud/alpha', billed: 1.5 });
+    addTownRate(out, 'town/aa', { district: 'ud/alpha', billed: 1.5 });
+    expect([...out]).toEqual([['town/aa', { district: 'ud/alpha', billed: 1.5 }]]);
+    expect(() => addTownRate(out, 'town/aa', { district: 'ud/alpha', billed: 1.6 })).toThrow(/town\/aa gets 1.5 .* and 1.6/);
+    expect(() => addTownRate(out, 'town/aa', { district: 'ud/beta', billed: 1.5 })).toThrow(/town\/aa/);
+  });
+});
+
 const generated = (name: string): string => fileURLToPath(new URL(`../generated/${name}`, import.meta.url));
 const SKIP = 'site/src/generated is missing: run `npm run build:data`';
 
+const loadReal = (ctx: { skip: (message: string) => never }) => {
+  if (!existsSync(generated('combiner.json')) || !existsSync(generated('parameters.json'))) ctx.skip(SKIP);
+  const data = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+  const sets = JSON.parse(readFileSync(generated('parameters.json'), 'utf8')) as RawParameterSet[];
+  return { data, sets };
+};
+
 describe('publishedRateNote on the real FY2026 data, with the boxes as the page fills them', () => {
   it('marks exactly the towns of the districts whose published rate this page does not reproduce', (ctx) => {
-    if (!existsSync(generated('combiner.json')) || !existsSync(generated('parameters.json'))) ctx.skip(SKIP);
-    const data = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
-    const sets = JSON.parse(readFileSync(generated('parameters.json'), 'utf8')) as RawParameterSet[];
-    const set = liveSets(sets).find((s) => s.fiscal_year === data.fiscal_year) as RawParameterSet;
-    const params = toParameterSet(set);
-    const avg = nextStatewideAverage(publishedStatewideAverage(set), '', null)!.field;
-    const pools = [...data.groupings.map((g) => g.members), ...Object.values(data.sus).map((s) => s.districts)];
-    const withToday = new Set<string>();
+    const { data, sets } = loadReal(ctx);
+    const today = townRatesToday(data, sets);
     const marked = new Map<string, string>();
-    for (const members of pools) {
-      const density = stateDensity(members, data)?.density;
-      const plan = planCombiner(
-        {
-          year: data.fiscal_year,
-          districts: members,
-          factor: '1',
-          // The page's start (Act 84 Sec. 3(g)(1)): it moves only the rate if combined, never a member's rate today.
-          act84: String(pooledAct84Start(readyPicks(members, data), data).value),
-          density: density === undefined ? '' : String(density),
-          statePlaced: '',
-          poverty: '',
-          el: '',
-          school: '',
-          enrollment: '',
-          schoolIn: '',
-          avg,
-          povertyEstimate: false,
-          elEstimate: false,
-        },
-        data,
-      );
-      if (plan.kind !== 'ready') continue;
-      for (const row of runCombiner(params, plan.members, plan.options).towns) {
-        if (row.today?.billedRate.value == null) continue;
-        withToday.add(row.town);
-        if (publishedRateNote(row, data) !== null) marked.set(row.town, row.district);
-      }
+    for (const [town, { district, billed }] of today) {
+      if (publishedRateNote({ town, today: { billedRate: { value: billed } } } as never, data) !== null) marked.set(town, district);
     }
-    expect(withToday.size).toBe(201);
+    expect(today.size).toBe(201);
     expect([...new Set(marked.values())].sort()).toEqual(['town/buels-gore', 'town/canaan', 'town/hartford', 'ud/mountain-views']);
     expect([...marked.keys()].map((t) => nameOf(t, data)).sort()).toEqual([
       'Barnard',
@@ -103,6 +117,40 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
       'Woodstock',
     ]);
     // Norwich is the fifth district the transition notes list; its town is shared with Dresden, so no rate today.
-    expect(withToday.has('town/norwich')).toBe(false);
+    expect(today.has('town/norwich')).toBe(false);
+  });
+
+  it('ends each of the 10 marked rows with its town’s cause', (ctx) => {
+    const { data, sets } = loadReal(ctx);
+    const ends: string[] = [];
+    for (const [t, { billed }] of townRatesToday(data, sets)) {
+      const note = publishedRateNote({ town: t, today: { billedRate: { value: billed } } } as never, data);
+      if (note === null) continue;
+      const cause = RESIDUAL_CAUSES[t];
+      expect(cause, t).toBeDefined();
+      expect(note.endsWith(`The rate if combined uses this page’s math too. ${causeSentence(nameOf(t, data), cause!)}`), t).toBe(true);
+      ends.push(t);
+    }
+    expect(ends).toHaveLength(10);
+  });
+
+  it('gives each town one rate today, though 116 towns are in more than one pool', (ctx) => {
+    const { data, sets } = loadReal(ctx);
+    const avg = todayAverage(data, sets)!;
+    const poolsOf = new Map<string, number>();
+    for (const members of todayPools(data)) {
+      const plan = planCombiner(todayPlanState(members, data, avg), data);
+      if (plan.kind !== 'ready') continue;
+      const towns = new Set(plan.members.flatMap((m) => m.towns.map((t) => t.town)));
+      for (const t of towns) poolsOf.set(t, (poolsOf.get(t) ?? 0) + 1);
+    }
+    const today = townRatesToday(data, sets);
+    const shared = [...today.keys()].filter((t) => (poolsOf.get(t) ?? 0) > 1);
+    expect(shared).toHaveLength(116);
+  });
+
+  it('gives nothing when the parameter files have no live set for the year', (ctx) => {
+    const { data, sets } = loadReal(ctx);
+    expect(townRatesToday({ ...data, fiscal_year: 1999 }, sets).size).toBe(0);
   });
 });
