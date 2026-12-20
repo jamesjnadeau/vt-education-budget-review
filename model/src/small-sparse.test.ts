@@ -216,6 +216,17 @@ describe('the density screen', () => {
     expect(result.meets).toBe(true);
   });
 
+  it('explains the sparse test with § 4019 as added by Act 170, not with Act 73', () => {
+    const ctx = createContext(syntheticParameters());
+    const result = densityScreen(ctx, school(), demographics({ population: 1000, landAreaSqMi: 40 }));
+    const said = JSON.stringify(result.node);
+
+    expect(said).not.toContain('Act 73 defines');
+    expect(said).toContain('16 V.S.A. § 4019');
+    expect(said).toContain('Act 170 of 2026');
+    expect(said).toContain('sparse area');
+  });
+
   it('regression: land area, never total area', () => {
     // The land-versus-total distinction is the one that silently changes
     // answers. A lakeside town: 60 square miles of land, 40 of water. On land

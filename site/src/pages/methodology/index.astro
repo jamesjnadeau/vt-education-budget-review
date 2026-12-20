@@ -38,6 +38,14 @@ interface ParameterSet {
 
 const sets = parameters as ParameterSet[];
 const counts = registry.counts as Record<string, number>;
+
+// The two grant amounts are in FY2025 dollars. 16 V.S.A. § 4019(d) adjusts them for inflation
+// each year; the engine does not (docs/law-and-aoe-audit/README.md, C3).
+const GRANT_AMOUNT_KEYS = new Set([
+  'statutory.grants.small_school.per_pupil',
+  'statutory.grants.sparse_school.per_pupil',
+]);
+const GRANT_AMOUNT_LABEL = 'in FY2025 dollars, before the inflation adjustment the law requires';
 ---
 
 <Base
@@ -225,6 +233,14 @@ const counts = registry.counts as Record<string, number>;
                     )}
                     {p.value === null && p.range?.central == null && <span class="tag missing-input">not set</span>}
                     {p.value !== null && String(p.value)}
+                    {GRANT_AMOUNT_KEYS.has(p.key) && (
+                      <>
+                        <br />
+                        <span style="color:var(--text-muted);font-size:.88rem">
+                          {GRANT_AMOUNT_LABEL} (§ 4019(d))
+                        </span>
+                      </>
+                    )}
                     {p.contingent && <br />}
                     {p.contingent && <span class="tag contingent">contingent</span>}
                     {/* A proposal must never read as a rule anywhere it is shown. */}
