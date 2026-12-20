@@ -1,6 +1,6 @@
 # COMBINER-DATA audit: merger combiner, data joins, public claims
 
-Repo read: /workspace/scratch/wt-law-audit (read-only). Scripts and raw outputs are in /workspace/scratch/law-audit/combiner-data/: `joins.py` (+`joins.out`), `taxjoin.py`/`taxjoin2.py` (+`.out`), `adm_vs_weighting.py` (+`.out`), `ltwadm-steps.txt` (pdftotext of AOE's calculation-steps guide), `act170.txt` (pdftotext of Act 170).
+Repo read: the repo (read-only). Scripts and raw outputs are in docs/law-and-aoe-audit/scripts/combiner-data/: `joins.py` (+`joins.out`), `taxjoin.py`/`taxjoin2.py` (+`.out`), `adm_vs_weighting.py` (+`.out`), `ltwadm-steps.txt` (pdftotext of AOE's calculation-steps guide), `act170.txt` (pdftotext of Act 170).
 
 Combiner tests: `npx vitest run model/src/combine` -> 5 files, 163 tests, all pass. Those tests have no case for the Act 84 Sec. 3(g) merger rule (see COMBDATA-1).
 
@@ -37,7 +37,7 @@ Combiner tests: `npx vitest run model/src/combine` -> 5 files, 163 tests, all pa
 - **Status:** READING for the law; the 121/122 vs 116/122 counts are taken from docs/superpowers/plans/2026-12-19-combiner-rate-today.md l.69-87, not re-run here. `/sparsity-weights` page is generated from the same data.
 - **Severity:** Medium (the density sets the pooled sparsity band and whether pooled schools keep the small-school weight).
 - **Law:** "persons per square mile residing within the land area of the geographic boundaries of the district as of July 1 of the year of determination" (model/statute/2026-11-29/16-vsa-4010.txt l.30-32 and l.80-84). Small-school gate "is 55 or fewer" (l.89-92).
-- **AOE does:** "District population density = VCGI district town population / VCGI district Area" (intake/aoe-guidance/ltwadm-calculation-steps pdf; `ltwadm-steps.txt` Sparsity section). The FY28 calculator says "town populations divided by the town area in square miles (town densities are combined to impute district sparsity)" (/workspace/scratch/fy28calc.xlsx, sheet INSTRUCTIONS).
+- **AOE does:** "District population density = VCGI district town population / VCGI district Area" (intake/aoe-guidance/ltwadm-calculation-steps pdf; `ltwadm-steps.txt` Sparsity section). The FY28 calculator says "town populations divided by the town area in square miles (town densities are combined to impute district sparsity)" (AOE's FY2028 LTWADM calculator (FY28 LTWADM Calculator 2026-12-11.xlsx; not in the repo), sheet INSTRUCTIONS).
 - **We do:** `combiner-view.ts:771-808` sums population over sum of (land + water), per municipality, each village counted once; the owner ruled this (Q43). The pool density is sum population / sum area, which matches the statute's "of the district" better than averaging town densities. The plan doc reports that pools at 55 or fewer number 29 of 70 with water and 27 on land alone (not re-run).
 - **Suggested action:** Keep, but say on the combiner page that it follows AOE, not the statute word "land". The page already says "including lake water". The `/model/` and foundation pages still use Census land (`combinedDensity`, plan Q45), so the same pool can get different densities on different pages.
 

@@ -28,7 +28,7 @@ It groups the findings by who departs from what. Each finding has a box to tick 
   - **Reading** = based on the statute text, with no numbers.
   - **Inference** = the pattern fits but isn't proven.
   - **Open** = unexplained.
-- **The scripts use sandbox paths** (`/workspace/scratch/...`). The membership scripts also read the FY2028 calculator at `/workspace/scratch/fy28calc.xlsx`, which isn't in the repo. They need path edits to run elsewhere.
+- **The scripts were run in the project sandbox** and still hard-code its paths (`/workspace/scratch/...`). The membership scripts also read AOE's FY2028 LTWADM calculator (FY28 LTWADM Calculator 2026-12-11.xlsx), which isn't in the repo. Expect to edit the paths before running them elsewhere; the `.out` and `.log` files beside each script hold the output they produced.
 
 ## Summary
 

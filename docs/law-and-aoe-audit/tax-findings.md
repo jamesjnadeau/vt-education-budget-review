@@ -1,11 +1,11 @@
 # TAX audit: education spending to billed homestead and nonhomestead rates, FY2025–FY2027
 
-Auditor: TAX agent, 2026-12-20. Repo read-only at `/workspace/scratch/wt-law-audit` (origin/main 1bfe433).
-All scripts and outputs are in `/workspace/scratch/law-audit/tax/`:
+Auditor: TAX agent, 2026-12-20. Repo read-only at `the repo` (origin/main 1bfe433).
+All scripts and outputs are in `docs/law-and-aoe-audit/scripts/tax/`:
 `load.py` (loaders), `check_pupils.py` → `check_pupils.out`, `reproduce.py` → `reproduce.out`,
 `detail.py` → `detail.out`, `detail2.py` → `detail2.out`, `musd.py` → `musd.out`, `blend.out`,
-`act84_check.py` → `act84_check.out`, `nipa.out`. Milton run: `repo-copy/milton.mts`. `repo-copy/` is an rsync copy of the
-worktree (git-initialised so `build-data` would run). Nothing was written in the worktree.
+`act84_check.py` → `act84_check.out`, `nipa.out`. Milton run: `milton.mts` (run from a scratch copy of the repo, `repo-copy/`, which is not committed; it was an rsync copy of the
+worktree, git-initialised so `build-data` would run). Nothing was written in the worktree.
 
 The statute versions I read: 32 V.S.A. §§ 5401 and 5402 at `model/statute/2026-12-16/`, using the in-force
 ("effective until contingency met" / "until July 1, 2027") text unless noted. 32 V.S.A. § 5402b at `model/statute/2026-12-19/`,
@@ -187,7 +187,7 @@ Act 169 of 2026).
 - **Law:** § 4010(f) divides by the district's weighted long-term membership, which AOE determines.
 - **AOE does:** Milton FY2026: LTWADM 2,417.47, spending $33,266,933, published district rate 1.5239, billed 1.2462.
 - **We do:** `model-compute.ts:179` `perWeightedPupil(ctx, spending, membership.total)`, where `membership.total` is computed from the form's boxes.
-- **Evidence:** `repo-copy/milton.mts` ran `computeModel` with the boxes the prefill fills (AOE grade bands from `resolved-adm.json`, AOE FY2026 poverty 622.31 and EL 46, density 207.9, CLA 0.8848, Act 84 0.07, statewide average 13497). Result: membership **2,397.13** (−0.84% against AOE), per pupil $13,877.80 (below the threshold, so the original false penalty is gone), equalized **1.5374** against 1.5239, billed **1.2573** against 1.2462 (+$0.0111). The 43% error from the 2026-11-24 feedback is fixed by the AOE-count prefill, but the tool still does not use AOE's published LTWADM.
+- **Evidence:** `milton.mts` ran `computeModel` with the boxes the prefill fills (AOE grade bands from `resolved-adm.json`, AOE FY2026 poverty 622.31 and EL 46, density 207.9, CLA 0.8848, Act 84 0.07, statewide average 13497). Result: membership **2,397.13** (−0.84% against AOE), per pupil $13,877.80 (below the threshold, so the original false penalty is gone), equalized **1.5374** against 1.5239, billed **1.2573** against 1.2462 (+$0.0111). The 43% error from the 2026-11-24 feedback is fixed by the AOE-count prefill, but the tool still does not use AOE's published LTWADM.
 - **Suggested action:** In live (non-adjusted) mode, default the denominator to AOE's published LTWADM and show the computed membership beside it as a what-if. The membership audit area should explain the remaining 20.34 pupils.
 
 ### TAX-15: Stale citation quotes in the FY2026 parameter file

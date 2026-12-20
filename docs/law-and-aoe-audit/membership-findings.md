@@ -1,10 +1,10 @@
 # MEMBERSHIP audit: LTWADM (weighted long-term membership), FY2025–FY2028
 
-Auditor: membership subagent, 2026-12-20. Repo read-only at /workspace/scratch/wt-law-audit (HEAD 1bfe433 = origin/main).
+Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe433 = origin/main).
 
 **Law read:** the in-force (pre-contingency) text in `model/statute/2026-12-16/16-vsa-4001.txt` (newest § 4001) and `model/statute/2026-11-29/16-vsa-4010.txt` lines 12–121 (newest § 4010; the contingent July 1, 2029 version at lines 122–220 does not govern FY2025–28). Hold-harmless suspension: `model/statute/2026-11-29/act-2022-127-secs-8-30.txt`.
 
-**Scripts** (all under `/workspace/scratch/law-audit/membership/`; run with `python3 <script>`; each writes a `.log`):
+**Scripts** (all under `docs/law-and-aoe-audit/scripts/membership/`; run with `python3 <script>`; each writes a `.log`):
 - `repro.py`: FY2026 row and district reproduction, sparsity bands FY2026/27, FY2028 row checks, FY2025 totals. **Ignore** its "small-school counts" lines. Union member rows carry small-school *weights* but no *counts*, so the count-based test is invalid. `repro2.py`/`repro3.py` replace it.
 - `repro2.py`: FY2028 small-school weights by district, year basis, area classification, LT ADM drift, one-year vs two-year sizing for FY2026/FY2027.
 - `repro3.py`: boundary densities, Newport Town, land-only effect on FY2028, unorganized towns and gores (UTGs), FY2026 small-school year basis.

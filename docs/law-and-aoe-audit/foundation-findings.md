@@ -1,6 +1,6 @@
 # FOUNDATION audit: Act 73 of 2025 / Act 170 of 2026 foundation formula, transition, small-and-sparse grants
 
-Auditor: subagent, 2026-12-20. Worktree `/workspace/scratch/wt-law-audit` (read-only). Scripts and fetches under `/workspace/scratch/law-audit/foundation/`.
+Auditor: subagent, 2026-12-20. Worktree `the repo` (read-only). Scripts and fetches under `docs/law-and-aoe-audit/scripts/foundation/`.
 Contingent text read throughout (the "[Effective July 1, 2029 if contingency met]" versions), not the in-force text.
 
 **Engine tests:** `npx vitest run model/src/foundation model/src/small-sparse` → 5 files passed, 95 tests passed, 15 skipped (all 15 in `small-sparse-goldens.test.ts`: "does not divide by total area" / "gives a different answer under the other reading of the enrollment basis" cases, skipped by design, not by missing data). No failures.
