@@ -1,6 +1,6 @@
 # Review: our calculations, the law, and what AOE publishes
 
-**Date:** 2026-12-20. **Repo state reviewed:** `origin/main` at `1bfe433`. **Branch:** `docs/law-and-aoe-audit`.
+**Date:** 2026-12-20, updated the same day for AOE's newer FY2028 calculators. **Repo state reviewed:** `origin/main` at `1bfe433`; the update was re-checked after merging `main` with #174. **Branch:** `docs/law-and-aoe-audit`.
 
 This document checks every step the project computes against two things:
 
@@ -8,6 +8,39 @@ This document checks every step the project computes against two things:
 2. **What the Agency of Education (AOE) and the Tax Department publish**, using the warehouse files, the AOE guides and the FY2028 LTWADM calculator.
 
 It groups the findings by who departs from what. Each finding has a box to tick and room for a note. Nothing in the repo has been changed apart from this folder.
+
+## Update: AOE's newer FY2028 calculators (2026-12-20)
+
+The first version of this review used the FY2028 calculator dated **Dec 11**. AOE has since posted five more versions, dated Dec 14, 15, 16, 17 and 18. All six are now in the repo:
+- the files are in `intake/aoe-weighting/fy2028/`, with provenance (#174);
+- the newest is imported into `warehouse/aoe-weighting/fy2028.yaml`.
+
+I re-ran every membership script on the **Dec 18** version. The scripts now read the calculator from the repo, and each script's output is saved as `.dec11.out` and `.dec18.out`.
+
+**The method did not change between versions.**
+- The instructions sheet is word for word the same in all six versions.
+- The two-year poverty and English-learner averages hold on every row.
+- Town areas are identical, so water is still counted.
+- Only the student counts moved:
+  - the current-year low-income count (154 rows);
+  - this year's ADM (57 rows);
+  - fall 2026 school enrollment (13 schools).
+
+**Every finding still holds.** Two numbers moved by more than rounding:
+
+| Figure | Dec 11 | Dec 18 | Where used |
+|---|---:|---:|---|
+| Statewide weighted pupils | 137,816.19 | 138,182.75 | F |
+| Two-year vs one-year poverty and EL effect, FY2028 | +1,112.83 | +754.67 | A1 (MEMBERSHIP-1) |
+| Small-school weight, AOE's years vs the statute's, FY2028 | −72.53 | −72.69 | A3 |
+| Taconic & Green's part of that | −39.37 | −39.39 | A3 |
+| Land-only effect on the 6 lakeside districts, FY2028 | −281.49 | −281.53 | A2 |
+| Newport Town's small-school weight at 59.3 people per sq mi | 19.53 | 19.53 | A4 |
+| Buels Gore counted on one year | 5 | 5 | A7 |
+| Districts whose small-school weight reproduces from AOE's school table | 145 of 148 | 145 of 148 | F |
+| Our rebuild of AOE's count, worst gap across 148 districts | 0.03 | 0.03 | E10 |
+
+**AOE's written guide has not changed.** The LTWADM calculation-steps PDF online today has the same sha256 as the August 22, 2024 copy in `intake/`. It still describes one year of poverty and English-learner counts (A1, B2).
 
 ## How this was done, and how far to trust it
 
@@ -23,12 +56,18 @@ It groups the findings by who departs from what. Each finding has a box to tick 
   - `membership/repro2.py`, `repro3.py`
 
   I also read the statute lines behind A3, A4, C1 and C3 and the press-release lines behind E2. Findings I did not re-check are marked *(agent only)*.
+- **For the update,** I re-ran every script: membership, tax and combiner-data.
+  - Membership was run on both the Dec 11 and Dec 18 calculators. The Dec 11 run reproduces the first version's output byte for byte.
+  - Tax and combiner-data don't use the calculator. Their output is unchanged, apart from the order of one sample list in `joins.out`.
 - **Status words:**
   - **Confirmed** = reproduced with numbers.
   - **Reading** = based on the statute text, with no numbers.
   - **Inference** = the pattern fits but isn't proven.
   - **Open** = unexplained.
-- **The scripts were run in the project sandbox** and still hard-code its paths (`/workspace/scratch/...`). The membership scripts also read AOE's FY2028 LTWADM calculator (FY28 LTWADM Calculator 2026-12-11.xlsx), which isn't in the repo. Expect to edit the paths before running them elsewhere; the `.out` and `.log` files beside each script hold the output they produced.
+- **Running the scripts.** They run from a checkout with `python3 docs/law-and-aoe-audit/scripts/<area>/<script>.py`.
+  - They find the repo from their own location.
+  - The membership scripts need `openpyxl` and `pyyaml`. They read the newest FY2028 calculator in `intake/aoe-weighting/fy2028/`; set `FY28_CALC` to a path to check another version.
+  - The `.out` files beside each script hold the output it produced.
 
 ## Summary
 
@@ -68,6 +107,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
     - **FY2026:** −332.59 weighted pupils statewide. 52 districts go up and 68 go down. Orange Southwest is +82.86 (+6.0%) and Addison Central −133.15 (−4.9%). 64 districts move by more than 1%.
     - **FY2027:** −60.33 statewide. 55 up, 65 down. Barre is +87.48.
     - **FY2025:** can't be sized, because the SY2022-23 counts aren't on file.
+    - **FY2028**, for comparison: AOE's corrected calculator does average. In the Dec 18 version, two years give 754.67 more weighted pupils statewide than one year would (1,112.83 in the Dec 11 version).
 - **Status:** Confirmed. *(Appendix MEMBERSHIP-1.)*
 - [ ] Agree  [ ] Disagree  Note:
 
@@ -92,7 +132,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
   | FY2027 | 71 of 74 districts | 28 of 74 |
   | FY2026 | 37 of 53 | 8 of 53 |
 
-  - **FY2028 size:** using the statute's years removes 72.5 weighted pupils statewide and changes 53 of 74 eligible districts. Taconic & Green −39.4, Orleans Central −25.4, Twinfield −17.2, Mountain Views +16.6.
+  - **FY2028 size** (Dec 18 calculator): using the statute's years removes 72.7 weighted pupils statewide and changes 53 of 74 eligible districts. Taconic & Green −39.4, Orleans Central −25.4, Twinfield −17.2, Mountain Views +16.6.
   - **FY2026 size:** about −112.
 - **Status:** Confirmed. It is the same kind of mistake as A1: which years get counted. *(MEMBERSHIP-2.)*
 - [ ] Agree  [ ] Disagree  Note:
@@ -317,6 +357,7 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 | E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off) | [ ] |
 | E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update | [ ] |
 | E9 | `docs/sparse-schools/`, `model/src/foundation.ts` | Stale copies and a dead stub that reads removed keys (FOUNDATION-11). Act 73 as enacted isn't in `intake/` (FOUNDATION-12). | Tidy; add Act 73 to intake | [ ] |
+| E10 | `site/src/pages/ltwadm-error/index.astro:16, 131` | The page links the Dec 11 calculator, which AOE has since replaced five times. Its claim that our rebuild matches AOE's count for all 148 districts within 0.03 of a student still holds on the Dec 18 version (worst gap 0.03). | Link AOE's LTWADM folder, or the newest version, and say which version was checked | [ ] |
 
 ---
 
@@ -329,7 +370,7 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 | Sparsity bands (<36, 36–<55, 55–<100) and the small-school ≤55 gate | FY2028 bands match AOE's own density for 131 of 131; no district sits exactly at 55 |
 | Small-school tiers (<100, 100–<250; 0.21 / 0.07) | 145 of 148 FY2028 districts reproduce from AOE's school table; the 3 exceptions are A4 and B8 |
 | Long-term membership = two-year average + state-placed | FY2028 within 0.04 on 325 of 327 rows |
-| AOE totals add up: rows → districts → statewide | FY2026 142,564.12 (122/122); FY2028 137,816.19 (148/148) |
+| AOE totals add up: rows → districts → statewide | FY2026 142,564.12 (122/122); FY2028 138,182.75 (148/148, Dec 18 version; 137,816.19 in Dec 11) |
 | Hold harmless suspended FY2025–29 | AOE applies none; our parameters are off for all four years |
 | Yields and nonhomestead rates, FY2025–27 | Match Acts 183, 24 and 169 (re-confirmed) |
 | Statewide adjustment values | 0.7236 (FY2026) and 0.7033 (FY2027) on all 260 rows; not rebuilt from grand lists |

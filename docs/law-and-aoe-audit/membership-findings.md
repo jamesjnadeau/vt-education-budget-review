@@ -4,7 +4,9 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 
 **Law read:** the in-force (pre-contingency) text in `model/statute/2026-12-16/16-vsa-4001.txt` (newest § 4001) and `model/statute/2026-11-29/16-vsa-4010.txt` lines 12–121 (newest § 4010; the contingent July 1, 2029 version at lines 122–220 does not govern FY2025–28). Hold-harmless suspension: `model/statute/2026-11-29/act-2022-127-secs-8-30.txt`.
 
-**Scripts** (all under `docs/law-and-aoe-audit/scripts/membership/`; run with `python3 <script>`; each writes a `.log`):
+**Update, 2026-12-20.** AOE has re-posted the FY28 calculator five times since the Dec 11 version this audit first used (Dec 14, 15, 16, 17, 18). All six are now in `intake/aoe-weighting/fy2028/` (#174), and the scripts were re-run on the Dec 18 version. The method did not change; only counts moved. Figures below are the Dec 18 version's, with the Dec 11 figure in brackets where it differs.
+
+**Scripts** (all under `docs/law-and-aoe-audit/scripts/membership/`; run with `python3 <script>` from the repo root). Each script's output is saved beside it as `<script>.dec11.out` (the Dec 11 calculator) and `<script>.dec18.out` (the Dec 18 calculator). The scripts read the newest calculator in `intake/aoe-weighting/fy2028/` by default; set `FY28_CALC` to a path to check another version:
 - `repro.py`: FY2026 row and district reproduction, sparsity bands FY2026/27, FY2028 row checks, FY2025 totals. **Ignore** its "small-school counts" lines. Union member rows carry small-school *weights* but no *counts*, so the count-based test is invalid. `repro2.py`/`repro3.py` replace it.
 - `repro2.py`: FY2028 small-school weights by district, year basis, area classification, LT ADM drift, one-year vs two-year sizing for FY2026/FY2027.
 - `repro3.py`: boundary densities, Newport Town, land-only effect on FY2028, unorganized towns and gores (UTGs), FY2026 small-school year basis.
@@ -38,11 +40,11 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **AOE does:** weights one year only (guide `guide.txt:54`: "FY20XX 20 day census FPL ADM × 1.03"; `:69` for EL). AOE has admitted this (press-release.txt:138). The FY28 calculator now averages: R = AY = (AW+AX)/2 for all 327 rows (`repro.py`, no `pov_ne_2yr` or `el_ne_2yr` hits).
 - **We do:** `demographic-counts.ts` defaults to `two_year` (`membership.ts:406`). The FY2026 combiner sets district poverty and EL to null (`tools/src/combiner-data.ts:372–379`).
 - **Evidence:**
-  - Proof that FY2027 used one year: FY2027 `poverty_plus_el` equals 1.03 × the FY28 calculator's prior-year FRL (AW) + 2.49 × prior-year ELL (BA), summed over member rows, for **115/115** districts (`repro2.log`). The FY2025 file's counts tie to AOE's FY25 comparison PDF: poverty × 1.03 = 37,345.80 vs 37,345.91; EL × 2.49 = 4,663.94 vs 4,663.96; LT ADM 83,368.11 exact (`repro.log`, `fy25cmp.txt`).
+  - Proof that FY2027 used one year: FY2027 `poverty_plus_el` equals 1.03 × the FY28 calculator's prior-year FRL (AW) + 2.49 × prior-year ELL (BA), summed over member rows, for **115/115** districts (`repro2.dec18.out`). The FY2025 file's counts tie to AOE's FY25 comparison PDF: poverty × 1.03 = 37,345.80 vs 37,345.91; EL × 2.49 = 4,663.94 vs 4,663.96; LT ADM 83,368.11 exact (`repro.dec18.out`, `fy25cmp.txt`).
   - Statutory two-year minus AOE one-year (poverty and EL weights only):
     - **FY2026** (average of FY25-file and FY26-file counts): 122 districts; statewide −332.59 weighted pupils. 52 districts go up (+786.00), 68 go down (−1,118.59). Largest up: Orange Southwest U059, +82.86 (+5.99% of LTWADM). Largest down: Addison Central U055, −133.15 (−4.85%). 64 districts move by more than 1%.
     - **FY2027** (FY26-file and FY28-calc prior-year column): 121 districts; statewide −60.33. 55 up (+726.44), 65 down (−786.77). Largest up: Barre U097, +87.48 (+2.5%). Largest down: U051, −83.0 (−1.5%). 53 districts move by more than 1%.
-  - These match AOE's "minimal change in statewide LTWADM" for FY27 (press-release.txt:156). For FY2028 the two-year method adds +1,112.83 weighted pupils over one-year, because counts fell about 6%.
+  - These match AOE's "minimal change in statewide LTWADM" for FY27 (press-release.txt:156). For FY2028 the two-year method adds +754.67 weighted pupils over one-year [Dec 11: +1,112.83], because current-year poverty counts are below the prior year's (about 3% in the Dec 18 version, 5% in Dec 11; the re-posts raised the current-year counts).
   - FY2025 cannot be sized: the SY2022-23 counts are not on file.
 - **Suggested action:** publish the per-district FY2026 and FY2027 deltas, labelled as poverty and EL weights only. Ask AOE for the SY2022-23 counts to size FY2025.
 
@@ -58,7 +60,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   - Reproduction from Oct 1 K-12 enrollment (`intake/aoe-enrollment/…csv`, DC#06):
     - FY2027: the AOE-style years (FY25+FY26) match **71/74** districts; statutory years (FY24+FY25) match 28/74.
     - FY2026: AOE-style years (FY24+FY25) match **37/53**; statutory years (FY23+FY24) match 8/53.
-  - Size for FY2028 with statutory years (FY25+FY26, dashboard): AOE 1,385.62 vs statute 1,313.09, so −72.53. 53 of 74 eligible districts differ. Largest: Taconic & Green −39.37, Orleans Central −25.40, Twinfield −17.15, Mountain Views +16.63, Brighton −12.81, Slate Valley −11.49. (Jay and Westfield's −6.9/−6.6 in that list are artifacts; see MEMBERSHIP-11.)
+  - Size for FY2028 with statutory years (FY25+FY26, dashboard): AOE 1,385.78 [1,385.62] vs statute 1,313.09, so −72.69 [−72.53]. 53 of 74 eligible districts differ. Largest: Taconic & Green −39.39 [−39.37], Orleans Central −25.40, Twinfield −17.15, Mountain Views +16.63, Brighton −12.81, Slate Valley −11.49. (Jay and Westfield's −6.9/−6.6 in that list are artifacts; see MEMBERSHIP-11.)
   - Size for FY2026: about −111.6 (uses the FY28 school-to-LEA map).
   - Caveat: the dashboard equals AOE's DW for 202/292 schools; the rest are small differences.
 - **Suggested action:** raise with AOE alongside the poverty/EL error. It is the same kind of mistake (which years are used).
@@ -72,7 +74,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   - FY28 calc: Newport Town (T140) district density BU302-row = **59.3** (2,583 / 43.5264). AOE applies the 55–<100 sparsity band (Z302 = 140.39) and also small-school AB302 = 93 → AC302 = **19.53**.
   - FY2027 yaml: Newport Town sparsity / LT ADM = 0.0700, which is the ≥55 band. Yet `small_school` = **20.27** of LTWADM 296.84.
 - **We do:** the engine gates on ≤ ceiling (`membership.ts:500–503`) and would give 0.
-- **Evidence:** `repro3.log`. Across FY2026/27/28, Newport Town is the only district with a small-school weight while in the 0.07 or no-sparsity band. (In FY2026 it was in the 0.12 band, which is consistent.) Recomputed FY2027 density with July 2024 population and land+water: 55.63.
+- **Evidence:** `repro3.dec18.out`. Across FY2026/27/28, Newport Town is the only district with a small-school weight while in the 0.07 or no-sparsity band. (In FY2026 it was in the 0.12 band, which is consistent.) Recomputed FY2027 density with July 2024 population and land+water: 55.63.
 - **Suggested action:** report to AOE. Newport Town's FY2027 rate used about 20 extra weighted pupils, which lowers its per-pupil spending and tax rate.
 
 ### MEMBERSHIP-4: Sparsity area includes water (re-confirmed; FY2027 and FY2028 checked; FY2028 effect sized)
@@ -85,12 +87,12 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **Evidence:**
   - My recompute (pop July 2023, land+water) matches AOE's FY2026 band for 119/122 districts; land-only matches 114/122. FY2027 (pop 2024): land+water 112/115, land 106/115.
   - The 3 residuals that remain under land+water (Lake Region U024/U093, Oxbow U091) are my village-mapping artifacts: Orleans and Bradford ID carry whole-town figures in sbe-2025. AOE's FY28 densities for them (32.0 and 51.6) are consistent with AOE's bands. The repo's own 121/122 vs 116/122 is taken from `population-density.ts:60–61`, not re-run.
-  - FY2028 land-only effect, using AOE's own population: 6 districts change, total **−281.49** weighted pupils:
-    - Addison NW: −43.12 sparsity, −52.64 small-school
+  - FY2028 land-only effect, using AOE's own population: 6 districts change, total **−281.53** [−281.49] weighted pupils:
+    - Addison NW: −43.11 [−43.12] sparsity, −52.64 small-school
     - Alburgh: −13.65, −12.64
     - South Hero: −26.30, −9.70
     - Champlain Islands: −19.20, −11.41
-    - North Country Jr: −10.89, −16.28
+    - North Country Jr: −10.90 [−10.89], −16.32 [−16.28]
     - Quarry Valley: −65.67 (98.87 → 100.72, loses sparsity)
 - **Suggested action:** keep the owner's AOE-matching choice but show both measures (already done on the sparsity page). Add the FY2028 list above.
 
@@ -101,10 +103,10 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **Law:** § 4001(10): "'School district' means … a unified union district, or an unorganized town or gore" (4001.txt:106–108). § 4001(7) applies the two-year average to every "school district". The only UTG-specific text I found is § 4011(c), and it is about payment: "An unorganized town or gore shall receive an amount equal to its per pupil education spending for that year for each student" (16-vsa-4011.txt:45–48).
 - **AOE does:** guide: "UTGs … are a single year of ADM from the most recently available ADM per statute" (`guide.txt:41–42`).
   - Buels Gore FY26 LT ADM = 3 = FY25 ADM (FY28 calc DJ). The two-year figure would be (4+3)/2 = 3.5.
-  - Buels Gore FY28 LT ADM = 5 = FY27 ADM (DH). Two-year: (4+5)/2 = 4.5 (`repro2.log`, LT drift +0.5).
+  - Buels Gore FY28 LT ADM = 5 = FY27 ADM (DH). Two-year: (4+5)/2 = 4.5 (`repro2.dec18.out`, LT drift +0.5).
   - Ferdinand and Somerset are suppressed in FY27.
 - **We do:** no UTG handling; the site shows no figure for them.
-- **Evidence:** `repro3.log` (UTG rows), `repro2.log`.
+- **Evidence:** `repro3.dec18.out` (UTG rows), `repro2.dec18.out`.
 - **Suggested action:** ask AOE which statute it relies on. Note it as a judgment call.
 
 ### MEMBERSHIP-6: The AOE calculation-steps guide departs from statute or from AOE's own files in 13 places
@@ -125,7 +127,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   11. Small school: "2 year avg enrollment **>** 100 = … X .21" (`:90`) should be "< 100" (4010.txt:94). The files apply <100: 145/148 reproduce.
   12. The guide is silent on which two enrollment years are used; the calculator uses current + prior. See MEMBERSHIP-2.
   13. Hold harmless and rounding are not mentioned. The title says LTW ADM "for a supervisory union/supervisory district" (`:8–10`); statute computes it per school district.
-- AOE workbook headers carry the same off-by-boundary text: FY26 Z10 "enrollment ≤ 100", AB10 "enrollment > 100, ≤ 250" (FY28 AB10/AD10 identical) vs statute "<100" and "100 or more but fewer than 250". No school averages exactly 100 or 250 in the FY28 table; the nearest is Sutton Village at 100.5 (`repro4.log`). So there is no live effect.
+- AOE workbook headers carry the same off-by-boundary text: FY26 Z10 "enrollment ≤ 100", AB10 "enrollment > 100, ≤ 250" (FY28 AB10/AD10 identical) vs statute "<100" and "100 or more but fewer than 250". No school averages exactly 100 or 250 in the FY28 table; the nearest is Sutton Village at 100.5 (`repro4.dec18.out`). So there is no live effect.
 - **Suggested action:** list these items for AOE when the guide is reissued.
 
 ### MEMBERSHIP-7: Population year lags the statute's "July 1 of the year of determination" by one year
@@ -137,7 +139,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **We do:** `densityYearFor` = FY − 3 (`population-density.ts:82–86`). Follows AOE.
 - **Evidence:**
   - FY2026 band match: pop 2022 and 2023 both 119/122; pop 2024 118/122 (Newport Town flips at 55.63).
-  - FY2027: pop 2024 112/115; pop 2023 111/115 (`repro.log`).
+  - FY2027: pop 2024 112/115; pop 2023 111/115 (`repro.dec18.out`).
   - The July 1 estimate for the determination year is not published by the Census Bureau until the following spring, so FY−3 is the "best available" reading.
 - **Suggested action:** none beyond documenting it as a reasoned reading.
 
@@ -151,7 +153,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   - The fractions (e.g. 285.145) show the count is FTE-weighted ADM, which fits "using average daily membership".
   - The calculator says "(the higher of Universal Income Declaration or FRL Direct Cert)" (`INSTRUCTIONS` F21). The guide says AOE uses 10 student-level NSLELG categories, including the NSLP form (`guide.txt:55–66`).
 - **We do:** the engine takes a district count as given.
-- **Evidence:** the records-request town file (`warehouse/aoe-adm-subgroups/town-sy25.yaml` `nslelg`) matches AOE's FY26 row poverty count exactly for only 90 of 281 comparable rows (60 within 2; 131 further apart, e.g. Middlebury 346.91 vs 316.91) (`repro.log`). AOE's weighting count is not the same series as its published FRL extract.
+- **Evidence:** the records-request town file (`warehouse/aoe-adm-subgroups/town-sy25.yaml` `nslelg`) matches AOE's FY26 row poverty count exactly for only 90 of 281 comparable rows (60 within 2; 131 further apart, e.g. Middlebury 346.91 vs 316.91) (`repro.dec18.out`). AOE's weighting count is not the same series as its published FRL extract.
 - **Suggested action:** ask AOE whether the "higher of" test is applied per district (as statute says) or per student across categories, and whether NSLP-application-only students are counted.
 
 ### MEMBERSHIP-9: Our engine would take AOE's published weighted amounts as inputs (unmerged commit 5e31776)
@@ -183,7 +185,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   - (b) Small-school weights for unions are spread across member-town rows with **no count** shown: FY26, 90 rows at the 0.21 tier and 112 at the 0.07 tier have a weight but count 0. The allocation key is not stated.
   - (c) The FY28 calculator lists 30 LEAs with LT ADM under 10. Most are union-member towns coded as their own district with 0.12–3.5 pupils, e.g. Ferrisburgh T076 1.17 and Hardwick T092 1.98. These look like State-placed or residual pupils. They carry a sparsity band, yet their own density cell BU is 0.
 - **We do:** none of these are modelled.
-- **Evidence:** `repro2.log` (mismatch list, LEAs under 10), `repro.log` (ss100/ss250 rows).
+- **Evidence:** `repro2.dec18.out` (mismatch list, LEAs under 10), `repro.dec18.out` (ss100/ss250 rows).
 - **Suggested action:** ask AOE for the member-row allocation key and the rule for the town-coded residual rows.
 
 ### MEMBERSHIP-12: Small drifts between displayed counts and weights (rounding)
@@ -193,11 +195,11 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **Law:** statute is silent on rounding.
 - **AOE does:**
   - Each weighted amount is rounded to 2 dp per town row.
-  - The secondary (9–12) weight is systematically higher than displayed count × 0.39: FY26 +1.41 statewide over 252 rows, at most 0.02 per row; FY28 +1.19 over 263 rows.
+  - The secondary (9–12) weight is systematically higher than displayed count × 0.39: FY26 +1.41 statewide over 252 rows, at most 0.02 per row; FY28 +1.18 over 262 rows [+1.19 over 263].
   - FY28 LT ADM exceeds (FY26+FY27)/2 + district SPS by 0.00 to +0.04 in 325/327 rows (sum +4.00). Exceptions: Buels Gore +0.5 (MEMBERSHIP-5) and West River/T137 +0.707 (unexplained).
   - Cause not found. It is not early-college phantoms or SPS (checked).
 - **We do:** no per-row rounding.
-- **Evidence:** `repro4.log`, `repro2.log`.
+- **Evidence:** `repro4.dec18.out`, `repro2.dec18.out`.
 - **Suggested action:** none; this is immaterial to rates.
 
 ### MEMBERSHIP-13: Pre-K is excluded from small-school enrollment (AOE and our engine)
@@ -214,13 +216,13 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 
 | Step | Evidence |
 |---|---|
-| Grade weights −0.54 / 0.36 / 0.39, K–5 = 0 | 4010.txt:70–74. FY26 and FY28 weights equal count × weight within 0.02 on every row (`repro4.log`). FY28 col M (K–5 weight) = 0 in all 327 rows. Engine `fy2026.yaml:142–143` K–5 = 0. |
+| Grade weights −0.54 / 0.36 / 0.39, K–5 = 0 | 4010.txt:70–74. FY26 and FY28 weights equal count × weight within 0.02 on every row (`repro4.dec18.out`). FY28 col M (K–5 weight) = 0 in all 327 rows. Engine `fy2026.yaml:142–143` K–5 = 0. |
 | Poverty × 1.03 and EL × 2.49 applied to the count shown | FY26: 299 poverty rows and 118 EL rows equal round(count × w, 2) (`repro.py`). FY28 same (pov max drift 0.005). |
 | Sparsity weight applies to all of LT ADM, State-placed included | 4010.txt:80–84. FY26 and FY28: sparsity count = LT ADM on every row. Engine applies it to `longTermMembership` (`membership.ts:471`). |
 | Sparsity bands <36 / 36–<55 / 55–<100 | 4010.txt:85–88. Workbook headers T9/V9/X9 match. Engine `sparsityBand` `membership.ts:320–326`. FY2027 sparsity = round(LT × band) for 113/115 (2 off by about 0.02, from summing per-town rounded amounts). FY28 band vs AOE's own density BU: 131/131 districts that have a density. The other 17 are town-coded residual rows with BU = 0 (MEMBERSHIP-11c). No district sits at exactly 55 (nearest: Enosburgh-Richford 55.81 → 0.07, no small school). Small-school ≤55 vs band <55 has no live case. |
 | Small-school tiers and the ≤55 gate | 4010.txt:89–99. FY28 reproduced 145/148 from AOE's school table (exceptions in MEMBERSHIP-3 and 11). FY2026 has no district with small school above the 55 band. Engine `membership.ts:328–334, 500–503`; ceiling 55 in all four parameter files. |
 | Long-term membership = 2-year average + prior-year State-placed | 4001.txt:96–101. FY28 I = (DH+DI)/2 + SPS(CI) within 0.04 on 325/327 rows. SPS are the "FY26 data" for FY28, i.e. the year before the last census period (4001.txt:23). Bands sum to LT ADM on every FY28 row, so SPS also receive grade weights, which 4001.txt:29–30 requires. Engine `membership.ts:352–375`. |
-| LTWADM = LT + sum of weights; union = sum of member rows; statewide ties | FY26: all 301 rows; 122/122 district cells; sum of districts = AG575 = yaml `statewide_ltwadm` = 142,564.12. FY28: 148/148; sum = AI13 = 137,816.19. FY27: identity 115/115 unsuppressed; sheet 141,361.77 vs unsuppressed sum 141,350.95 (the gap is the 7 suppressed). FY2026 yaml `ltwadm_published` equals the workbook 122/122. |
+| LTWADM = LT + sum of weights; union = sum of member rows; statewide ties | FY26: all 301 rows; 122/122 district cells; sum of districts = AG575 = yaml `statewide_ltwadm` = 142,564.12. FY28: 148/148; sum = AI13 = 138,182.75 [137,816.19]. FY27: identity 115/115 unsuppressed; sheet 141,361.77 vs unsuppressed sum 141,350.95 (the gap is the 7 suppressed). FY2026 yaml `ltwadm_published` equals the workbook 122/122. |
 | Hold harmless suspended FY2025–29 | MEMBERSHIP-10. AOE applies none; engine parameter false for all four years. |
 | Population year (FY−3) matches AOE | MEMBERSHIP-7. Engine `densityYearFor` and the FY28 calc "2025 census" agree. |
 
