@@ -50,6 +50,7 @@ import {
   showAdmComparison,
   showLtwadmNote,
   someStatePart,
+  stateSourceParts,
   stateFiguresLine,
   aoeWeightedAdmOf,
   sharedDistrictOpen,
@@ -1111,6 +1112,29 @@ describe('someStatePart', () => {
       for (const adjusted of [false, true]) {
         expect(stateFiguresLine(state, adjusted) !== null, `${JSON.stringify(state && [...state.computed])} ${adjusted}`).toBe(someStatePart(state));
       }
+    }
+  });
+});
+
+// Final review I1: the parts that are still AOE's, in the Result line's words and order.
+describe('stateSourceParts', () => {
+  it('names the parts not worked out, in the line’s order, with the line’s own words', () => {
+    expect(stateSourceParts(stateOf(['poverty']))).toBe(
+      'the student counts, the extra for English learners, the extra for sparse areas and the extra for small schools',
+    );
+    expect(stateSourceParts(stateOf(['small_school', 'poverty', 'english']))).toBe('the student counts and the extra for sparse areas');
+    expect(stateSourceParts(stateOf(ALL_PARTS.filter((p) => p !== 'english')))).toBe(PART_WORDS.english);
+  });
+  it('null with no State figures or none of them left; every part when none was worked out', () => {
+    expect(stateSourceParts(null)).toBeNull();
+    expect(stateSourceParts(stateOf(ALL_PARTS))).toBeNull();
+    expect(stateSourceParts(stateOf([]))).toBe(
+      'the student counts, the extra for low-income homes, the extra for English learners, the extra for sparse areas and the extra for small schools',
+    );
+  });
+  it('is null exactly when someStatePart is false', () => {
+    for (const s of [null, stateOf([]), stateOf(['counts']), stateOf(ALL_PARTS.slice(0, 4)), stateOf(ALL_PARTS)]) {
+      expect(stateSourceParts(s) !== null).toBe(someStatePart(s));
     }
   });
 });

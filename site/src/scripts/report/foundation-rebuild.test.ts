@@ -181,7 +181,10 @@ describe("rebuildFoundation with the State's parts", () => {
     const line = reportOf(query, run(query)).lines.find((l) => l.item === SOURCE_ITEM);
     expect(line?.section).toBe('source');
     expect(line?.note).toBe('AOE FY2026 weighting file');
-    expect(reportOf(query, run(link({ econ: '700' }))).lines.some((l) => l.item === SOURCE_ITEM)).toBe(true);
+    // Final review I1: with one part the reader's, the report names AOE's file only for the other parts.
+    const edited = reportOf(query, run(link({ econ: '700' }))).lines;
+    expect(edited.some((l) => l.item === SOURCE_ITEM)).toBe(false);
+    expect(edited.find((l) => l.item === 'State’s figures')?.note).toMatch(/^AOE FY2026 weighting file, for /);
     expect(reportOf(query, run(query, 'none')).lines.some((l) => l.item === SOURCE_ITEM)).toBe(false);
   });
 });

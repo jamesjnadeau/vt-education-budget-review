@@ -516,6 +516,16 @@ export function someStatePart(state: RunState): boolean {
 }
 
 /**
+ * The parts of the count that are still AOE's, in the Result line's words and order (`PART_WORDS`,
+ * "a, b and c"); null when none is (`someStatePart` false). The report's source line names AOE's
+ * file only for these when some parts are the reader's (final review I1).
+ */
+export function stateSourceParts(state: RunState): string | null {
+  if (state === null || !someStatePart(state)) return null;
+  return listWords(PART_ORDER.filter((p) => !state.computed.has(p)).map((p) => PART_WORDS[p]));
+}
+
+/**
  * The Result step's line about the State's figures, built from the parts the page worked out
  * (`state.computed`), never from which boxes were typed in. Null when no State figures are in use,
  * and once every part is the page's (`someStatePart`; the old comparison line then shows instead).

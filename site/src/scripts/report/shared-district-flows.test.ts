@@ -42,6 +42,8 @@ const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
 const FY2027: Mode = { kind: 'live', year: 2027, adjusted: false };
 const MILTON = 'town/milton';
 const SOURCE_ITEM = 'State’s weighted pupil count';
+const MIXED_ITEM = 'Weighted pupil count';
+const PARTS_ITEM = 'State’s figures';
 
 const modeValue = (mode: Mode): string => (mode.kind === 'live' ? `${mode.year}${mode.adjusted ? '-adjusted' : ''}` : 'example');
 
@@ -227,10 +229,65 @@ describe.skipIf(!HAVE_DATA)('Milton: page, link, opened link and report agree', 
     const report = rebuild(query);
     expect(billed(report.computed)).toBe(billed(sharer));
     expect(reportOf(query, report).lines.some((l) => l.item === SOURCE_ITEM)).toBe(false);
-    // Four of five: both still say it.
+    // Four of five: both still say it (the report as the page's sentence, plus the one part that is AOE's).
     const four = { ...loadedPage(PLAIN), 'k5-1': '600', econ: '700', el: '50' };
     const fourQuery = shareQuery(four, stateLoad, PLAIN);
-    expect(stateFiguresLine(runPage(four, PLAIN, stateLoad).state, false)).not.toBeNull();
-    expect(reportOf(fourQuery, rebuild(fourQuery)).lines.some((l) => l.item === SOURCE_ITEM)).toBe(true);
+    const fourLine = stateFiguresLine(runPage(four, PLAIN, stateLoad).state, false);
+    expect(fourLine).not.toBeNull();
+    const fourReport = reportOf(fourQuery, rebuild(fourQuery));
+    expect(fourReport.lines.find((l) => l.item === MIXED_ITEM)?.note).toBe(fourLine);
+    expect(fourReport.lines.find((l) => l.item === PARTS_ITEM)?.note).toBe('AOE FY2026 weighting file, for the extra for small schools');
+    expect(fourReport.lines.some((l) => l.item === SOURCE_ITEM)).toBe(false);
+    for (const item of [MIXED_ITEM, PARTS_ITEM]) expect(reportOf(query, report).lines.some((l) => l.item === item), item).toBe(false);
+  });
+
+  // Final review I1: the report says which parts are the reader's, in the page's own sentence.
+  describe('the report’s lines about the count', () => {
+    const linesFor = (over: Scenario, mode: Mode = PLAIN) => {
+      const page = { ...loadedPage(mode), ...over };
+      const stateLoad = stateLoadFor(MILTON, mode, data, new Set());
+      const sharer = runPage(page, mode, stateLoad);
+      const query = shareQuery(page, stateLoad, mode);
+      const rebuilt = rebuild(query);
+      expect(count(rebuilt.computed)).toBe(count(sharer));
+      const lines = reportOf(query, rebuilt).lines.filter((l) => [SOURCE_ITEM, MIXED_ITEM, PARTS_ITEM].includes(l.item));
+      return { sharer, lines: lines.map((l) => [l.section, l.item, l.note]) };
+    };
+
+    it('all the State’s: today’s one line', () => {
+      expect(linesFor({}).lines).toEqual([['source', SOURCE_ITEM, 'AOE FY2026 weighting file']]);
+    });
+
+    it('Milton with poverty 700 (one part): 2,497.49, the page’s sentence, and the source for the other four parts', () => {
+      const { sharer, lines } = linesFor({ econ: '700' });
+      expect(sharer.membership.total.value).toBeCloseTo(2497.49, 6);
+      expect(lines).toEqual([
+        ['source', MIXED_ITEM, 'This uses the State’s own figures, except for the extra for low-income homes. That part now uses your numbers.'],
+        ['source', PARTS_ITEM, 'AOE FY2026 weighting file, for the student counts, the extra for English learners, the extra for sparse areas and the extra for small schools'],
+      ]);
+      expect(lines[0]?.[2]).toBe(stateFiguresLine(sharer.state, false));
+    });
+
+    it('two parts (poverty 700, English learners 50): the sentence names both', () => {
+      const { sharer, lines } = linesFor({ econ: '700', el: '50' });
+      expect(lines).toEqual([
+        ['source', MIXED_ITEM, 'This uses the State’s own figures, except for the extra for low-income homes and the extra for English learners. Those parts now use your numbers.'],
+        ['source', PARTS_ITEM, 'AOE FY2026 weighting file, for the student counts, the extra for sparse areas and the extra for small schools'],
+      ]);
+      expect(lines[0]?.[2]).toBe(stateFiguresLine(sharer.state, false));
+    });
+
+    it('the adjusted option: its own sentence, and the parts that stay AOE’s', () => {
+      const { sharer, lines } = linesFor({}, ADJUSTED);
+      expect(lines).toEqual([
+        ['source', MIXED_ITEM, stateFiguresLine(sharer.state, true)],
+        ['source', PARTS_ITEM, 'AOE FY2026 weighting file, for the student counts, the extra for sparse areas and the extra for small schools'],
+      ]);
+      expect(lines[0]?.[2]).toMatch(/^This uses the State’s own figures, except the counts of students in low-income homes and English learners\./);
+    });
+
+    it('all five the reader’s: none of the three lines', () => {
+      expect(linesFor({ 'k5-1': '600', econ: '700', el: '50', density: '40' }).lines).toEqual([]);
+    });
   });
 });
