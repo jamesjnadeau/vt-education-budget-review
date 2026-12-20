@@ -27,6 +27,7 @@ import type { RawParameterSet } from './foundation-params.ts';
 import { liveSets, type ResolvedAdmData } from './model-tool.ts';
 import {
   BAND_BOXES,
+  DISTRICT_INPUT_IDS,
   STATE_PART_BOXES,
   districtLoadValues,
   editedBoxes,
@@ -592,6 +593,12 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       const all = districtLoadValues('town/milton', mode, data)!;
       return Object.fromEntries(['econ', 'el', 'econ-prior', 'el-prior', 'density'].map((id) => [id, all[id] ?? '']));
     }
+  });
+});
+
+describe('DISTRICT_INPUT_IDS', () => {
+  it('is the district-input boxes a load fills and model-tool.ts imports', () => {
+    expect(DISTRICT_INPUT_IDS).toEqual(['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla']);
   });
 });
 

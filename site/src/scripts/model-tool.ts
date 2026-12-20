@@ -88,7 +88,13 @@ import {
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
-import { stateLoadAfterModeSwitch, stateLoadFor, type DistrictLoadData, type StateLoad } from './state-parts.ts';
+import {
+  DISTRICT_INPUT_IDS,
+  stateLoadAfterModeSwitch,
+  stateLoadFor,
+  type DistrictLoadData,
+  type StateLoad,
+} from './state-parts.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -1089,7 +1095,6 @@ export function initModelTool(
   const loadStatus = document.getElementById('load-status');
   const admFieldIds = Object.values(BAND_FIELD).flatMap((prefix) => [`${prefix}-1`, `${prefix}-2`]);
   const userEditedAdm = new Set<string>();
-  const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
   for (const id of [...admFieldIds, 'spending', 'act84-decrease', 'fy2025-spending', ...DISTRICT_INPUT_IDS]) {
     document.getElementById(id)?.addEventListener('input', () => userEditedAdm.add(id));
   }

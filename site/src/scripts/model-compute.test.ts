@@ -195,6 +195,24 @@ describe('computeModel', () => {
       expect(runWith(milton, {}, { mode: { kind: 'live', year: 2027, adjusted: false } }).state).toBeNull();
     });
 
+    it("the tree-matrix mirror and computeModel agree with an edited box", () => {
+      // Each edit switches a different part: density -> sparsity and small school, econ -> poverty,
+      // a band -> the counts and sparsity. The mirror builds from the edited boxes with the same load.
+      const edits: Array<[string, Partial<typeof milton.boxes>, Record<string, string>]> = [
+        ["density '40'", { density: 40 }, { density: '40' }],
+        ["econ '700'", { poverty: 700 }, { econ: '700' }],
+        ["density '40' and econ '700'", { density: 40, poverty: 700 }, { density: '40', econ: '700' }],
+        ["k5-2 '600'", { later: { ...milton.boxes.later, k5: 600 } }, { 'k5-2': '600' }],
+      ];
+      for (const [label, boxes, typed] of edits) {
+        const mirror = buildScenario(label, milton.parameters, { ...milton.boxes, ...boxes });
+        const computed = runWith(milton, typed);
+        expect(computed.state?.fully, label).toBe(false);
+        expect(mirror.compare, label).toBeNull();
+        expect(computed.result.roots.map(signature), label).toEqual(mirror.roots.map(signature));
+      }
+    });
+
     it('with no State load, the same boxes give the page\'s own count', () => {
       const { stateLoad: _drop, ...boxes } = milton.boxes;
       const computed = runWith({ ...milton, boxes });

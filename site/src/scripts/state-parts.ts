@@ -71,8 +71,11 @@ export const STATE_PART_BOXES: readonly string[] = [
   'small-school-enrollment',
 ];
 
-/** The district-input boxes a load fills (`applyDistrictInputs` in model-tool.ts). */
-const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
+/**
+ * The district-input boxes a load fills and an FY2026 plain <-> adjusted switch refills
+ * (`applyDistrictInputs` in model-tool.ts, which imports this list).
+ */
+export const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
 
 /**
  * AOE's published parts for `entity` in `mode`, or null: only a district (not an `su/` slug)
