@@ -1,4 +1,7 @@
-import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -7,7 +10,68 @@ import { isFetched } from '../../lfs.ts';
 import { readRegistry } from '../../registry/store.ts';
 import { readAllSheetRows } from '../adm/xlsx.ts';
 import { censusVintage, joinWater, parseCensusPopEstimates, type JoinedMunicipality } from './parse.ts';
-import { buildSparsityRecord, registryTownEntities, SPARSITY_GAZETTEER, SPARSITY_XLSX } from './record.ts';
+import {
+  buildSparsityRecord,
+  importSparsity,
+  registryTownEntities,
+  renderSparsityRecord,
+  SPARSITY_GAZETTEER,
+  SPARSITY_RECORD_PATH,
+  SPARSITY_XLSX,
+  verifyArtifactHash,
+} from './record.ts';
+
+const sha = (b: string | Buffer): string => createHash('sha256').update(b).digest('hex');
+
+/** A temp intake folder holding `file` with `bytes` and a provenance entry claiming `claimed`. */
+function tempArtifact(file: string, bytes: string, claimed: string): string {
+  const dir = mkdtempSync(join(tmpdir(), 'sparsity-hash-'));
+  writeFileSync(join(dir, file), bytes);
+  writeFileSync(
+    join(dir, 'provenance.yaml'),
+    `schema_version: "1.0"\nentity: source/test\nfiscal_year: 2026\nartifacts:\n  - file: ${file}\n    sha256: ${claimed}\n    retrieved_by: test\n`,
+  );
+  return join(dir, file);
+}
+
+describe('hash checks before import', () => {
+  it('refuses to import when the xlsx hash does not match provenance', async () => {
+    const xlsx = tempArtifact('edu-sbe-schools-sparsity-pop-density-2025.xlsx', 'not the workbook', 'b'.repeat(64));
+    expect(() => verifyArtifactHash(xlsx)).toThrow(/does not match the sha256 in its provenance/);
+    // Hash first: the import stops on the hash, before it tries to read a workbook out of these bytes.
+    await expect(importSparsity({ xlsx, gazetteer: SPARSITY_GAZETTEER })).rejects.toThrow(/sha256/);
+    const good = tempArtifact('x.xlsx', 'bytes', sha('bytes'));
+    expect(verifyArtifactHash(good).sha256).toBe(sha('bytes'));
+  });
+
+  it('refuses to import when the Gazetteer hash does not match intake/census/fy2023/provenance.yaml', async () => {
+    const gaz = tempArtifact('2023_gaz_cousubs_50.txt', readFileSync(SPARSITY_GAZETTEER, 'utf8') + ' ', 'd90edf169953b8f5550f46a8cec66fef4dea50abd8eff4cc09fecdd2ae2a62a3');
+    expect(() => verifyArtifactHash(gaz)).toThrow(/2023_gaz_cousubs_50\.txt does not match/);
+    if (isFetched(SPARSITY_XLSX)) await expect(importSparsity({ xlsx: SPARSITY_XLSX, gazetteer: gaz })).rejects.toThrow(/sha256/);
+    // The real Gazetteer matches its provenance, and the hash is the one the plan names.
+    expect(verifyArtifactHash(SPARSITY_GAZETTEER).sha256).toBe('d90edf169953b8f5550f46a8cec66fef4dea50abd8eff4cc09fecdd2ae2a62a3');
+  });
+
+  it('refuses an artifact with no provenance entry', () => {
+    const file = tempArtifact('listed.txt', 'x', sha('x'));
+    const other = join(file, '..', 'unlisted.txt');
+    writeFileSync(other, 'y');
+    expect(() => verifyArtifactHash(other)).toThrow(/no provenance entry/);
+  });
+});
+
+describe.skipIf(!isFetched(SPARSITY_XLSX) || !existsSync(SPARSITY_RECORD_PATH))('warehouse/aoe-sparsity/sbe-2025.yaml', () => {
+  it('is exactly what npm run sparsity:import writes from the hashed artifacts (never hand-edited)', async () => {
+    const rec = await importSparsity();
+    expect(rec.source).toBe('intake/sbe/2025-10-10-schools-sparsity-pop-density/edu-sbe-schools-sparsity-pop-density-2025.xlsx');
+    expect(rec.water_source).toEqual({
+      file: 'intake/census/fy2023/2023_gaz_cousubs_50.txt',
+      sha256: 'd90edf169953b8f5550f46a8cec66fef4dea50abd8eff4cc09fecdd2ae2a62a3',
+      vintage: '2023 Census Gazetteer, county subdivisions',
+    });
+    expect(readFileSync(SPARSITY_RECORD_PATH, 'utf8') === renderSparsityRecord(rec)).toBe(true);
+  });
+});
 
 const HEAD = { source: 'intake/sbe/x/file.xlsx', document_date: '2025-10-10', census_vintage: 2024 };
 const WATER = { file: 'intake/census/fy2023/2023_gaz_cousubs_50.txt', sha256: 'a'.repeat(64), vintage: '2023 Census Gazetteer, county subdivisions' };

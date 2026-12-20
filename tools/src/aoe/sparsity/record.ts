@@ -10,13 +10,19 @@
  * `not_matched` with the reason (only Warren's gore), never dropped.
  */
 
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 import type { SparsityRecord, SparsityTown, SparsityUnmatched } from '@vt-budget/model';
+import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
-import { PATHS } from '../../paths.ts';
+import { parseGazetteer } from '../../census/gazetteer.ts';
+import { PATHS, rel } from '../../paths.ts';
+import { readRegistry } from '../../registry/store.ts';
 import type { RegistryEntity } from '../../registry/types.ts';
-import type { JoinedMunicipality } from './parse.ts';
+import { readAllSheetRows } from '../adm/xlsx.ts';
+import { censusVintage, joinWater, parseCensusPopEstimates, type JoinedMunicipality } from './parse.ts';
 import { municipalityFor, SPARSITY_VILLAGES } from './towns.ts';
 
 export const SPARSITY_INTAKE_DIR = join(PATHS.intake, 'sbe', '2025-10-10-schools-sparsity-pop-density');
@@ -111,4 +117,74 @@ export function buildSparsityRecord(
     towns,
     not_matched,
   };
+}
+
+export interface ProvenanceArtifact {
+  readonly file: string;
+  readonly sha256: string;
+  readonly retrieved_by: string;
+  readonly published_date?: string | null;
+}
+
+/**
+ * Checks `file` against the sha256 its folder's provenance.yaml records and
+ * returns that entry. Throws when there is no entry or the bytes differ: a raw
+ * artifact is never edited, so a mismatch means the file changed after it was
+ * recorded, and the import must not run on it.
+ */
+export function verifyArtifactHash(file: string): ProvenanceArtifact {
+  const provenance = join(dirname(file), 'provenance.yaml');
+  const data = existsSync(provenance)
+    ? (parseYaml(readFileSync(provenance, 'utf8')) as { artifacts?: Partial<ProvenanceArtifact>[] })
+    : {};
+  const entry = data.artifacts?.find((a) => a.file === basename(file));
+  if (!entry?.sha256 || !entry.retrieved_by) {
+    throw new Error(`${basename(file)} has no provenance entry with a sha256 and retrieved_by in ${provenance}.`);
+  }
+  const actual = createHash('sha256').update(readFileSync(file)).digest('hex');
+  if (actual !== entry.sha256) {
+    throw new Error(
+      `${basename(file)} does not match the sha256 in its provenance (${entry.sha256}; the file is ${actual}). ` +
+        `A raw artifact is never edited, so a mismatch means the file changed after it was recorded.`,
+    );
+  }
+  return entry as ProvenanceArtifact;
+}
+
+/**
+ * Reads the hashed artifacts and builds the record. Both hashes are checked
+ * before either file is parsed.
+ */
+export async function importSparsity(
+  paths: { readonly xlsx: string; readonly gazetteer: string } = { xlsx: SPARSITY_XLSX, gazetteer: SPARSITY_GAZETTEER },
+): Promise<SparsityRecord> {
+  const workbook = verifyArtifactHash(paths.xlsx);
+  const gazetteer = verifyArtifactHash(paths.gazetteer);
+  if (!workbook.published_date) throw new Error(`${rel(paths.xlsx)}: provenance has no published_date.`);
+
+  const sheets = await readAllSheetRows(paths.xlsx);
+  const rows = joinWater(parseCensusPopEstimates(sheets), parseGazetteer(readFileSync(paths.gazetteer, 'utf8')));
+  return buildSparsityRecord(
+    rows,
+    { source: rel(paths.xlsx), document_date: String(workbook.published_date), census_vintage: censusVintage(sheets) },
+    { file: rel(paths.gazetteer), sha256: gazetteer.sha256, vintage: GAZETTEER_VINTAGE },
+    registryTownEntities(readRegistry()),
+  );
+}
+
+const HEADER = [
+  "AOE's \"Schools Sparsity and Population Density 2025\" (State Board of Education, 2025-10-10):",
+  'every municipality\'s July 1 population estimates (Census Vintage 2024) and land area, plus',
+  'water area from the Census 2023 Gazetteer, keyed by registry town entity. A sparsity density',
+  'divides by land + water (sparsityArea in model/src/population-density.ts; owner ruling Q43).',
+  'Villages carry their whole town\'s figures and say so in part_of.',
+  '',
+  'Transcribed by npm run sparsity:import. Do not hand-edit: re-run the import instead, so the',
+  'record always matches the hashed artifacts.',
+];
+
+/** The exact text `npm run sparsity:import` writes. */
+export function renderSparsityRecord(record: SparsityRecord): string {
+  const head = HEADER.map((l) => (l ? `# ${l}` : '#')).join('\n');
+  return `${head}\n${stringifyYaml(record, { lineWidth: 88, aliasDuplicateObjects: false })}`;
 }

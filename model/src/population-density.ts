@@ -50,6 +50,27 @@ export interface SparsityRecord {
 }
 
 /**
+ * The area a sparsity density divides by: land plus water, in square miles.
+ *
+ * - 16 V.S.A. § 4010(d)(4)-(5) measures "persons per square mile residing
+ *   within the land area of the geographic boundaries of a school district".
+ * - AOE's LTWADM calculation guide divides by "VCGI district Area": the
+ *   Vermont Center for Geographic Information's town boundaries, which take in
+ *   the water inside town lines. With land plus water the AOE workbook
+ *   reproduces AOE's FY2026 sparsity band for 121 of 122 districts; with land
+ *   alone, 116.
+ * - The owner ruled on 2026-12-19 (plan 2026-12-19-combiner-rate-today, Q43)
+ *   that the combiner measures the way AOE does. `docs/follow-ups.md` records
+ *   the gap with the statute.
+ *
+ * Every sparsity density goes through this one function, so the measure lives
+ * in one place. The small/sparse screen is a different rule and stays on land.
+ */
+export function sparsityArea(t: { readonly land_sq_mi: number; readonly water_sq_mi: number }): number {
+  return t.land_sq_mi + t.water_sq_mi;
+}
+
+/**
  * Which July 1 population estimate a fiscal year's sparsity density uses: the
  * one three years before. AOE's "Calculation Steps for Long Term Weighted
  * Average Daily Membership" (August 22, 2024; intake/aoe-guidance/
