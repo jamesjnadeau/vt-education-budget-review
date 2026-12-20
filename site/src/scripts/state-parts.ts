@@ -14,7 +14,7 @@
 
 import type { MembershipInput, ParameterSet, PublishedWeights } from '@vt-budget/model';
 
-import { act84Fill, bandFill, planAdmPrefill, spendingFill } from './adm-prefill.ts';
+import { act84Fill, bandFill, planAdmPrefill, spendingFill, type PrefillPlan } from './adm-prefill.ts';
 import type { Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
@@ -23,6 +23,7 @@ import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import type { BoxReader, ModelComputed } from './model-compute.ts';
 import type { ResolvedAdmData } from './model-tool.ts';
+import { SHARE_DISTRICT_ID, SHARE_FIELDS, type Scenario } from './share-link.ts';
 
 /**
  * A part of the count that is AOE's or the page's. `counts` is the long-term membership and the
@@ -323,6 +324,102 @@ export function stateLoadAfterModeSwitch(
     if (value !== undefined) loaded.set(id, value);
   }
   return { parts: fresh.parts, loaded };
+}
+
+// --- Shared links and the foundation report (Task 9; owner's decision Q3) ------------------------
+
+/**
+ * AOE's weighted count beside a load's result (`aoeWeightedAdm` in model-tool.ts): the load's
+ * year, and the spending row's pupils when AOE counted them as long-term weighted pupils.
+ */
+export function aoeWeightedAdmOf(plan: Extract<PrefillPlan, { kind: 'fill' }>): { year: number; published: number | null } {
+  const row = plan.spending;
+  return { year: Number(plan.mode), published: row && row.pupil_measure === 'long_term_weighted_adm' ? row.pupils : null };
+}
+
+/** What a shared /model/ link's district does on open, when it has the State's parts. */
+export interface SharedDistrictOpen {
+  readonly entity: string;
+  /** The load-year picker's value (the year's text, as the picker lists it). */
+  readonly loadYear: string;
+  /** The State load of a fresh load with nothing typed: the link's boxes count as edited where they differ. */
+  readonly stateLoad: StateLoad;
+  readonly aoeWeightedAdm: { year: number; published: number | null };
+  /**
+   * The shared boxes (`SHARE_FIELDS`, not the two pickers) the link leaves out. A link leaves out
+   * only blank boxes, so these were blank on the sharer's page and are blanked on open, as the
+   * report page reads them; otherwise the page's sample numbers (grade boxes 10, 100, …; spending
+   * 3,370,000) would stay, and in the grade boxes count as edited.
+   */
+  readonly blank: readonly string[];
+}
+
+/**
+ * What opening a shared link (`scenario`, decoded) does with its district (`load-entity`): only a
+ * district that is a picker option (`options`) and has the State's parts in `mode` (the mode the
+ * link opened in) is loaded, as a fresh FY2026 load with nothing typed, so the link's boxes count as
+ * edited where they differ from what that load fills. Null otherwise: the link then opens as it did
+ * before links carried the district (no district picked, no State figures).
+ */
+export function sharedDistrictOpen(
+  scenario: Scenario,
+  options: ReadonlySet<string>,
+  mode: Mode,
+  data: DistrictLoadData,
+): SharedDistrictOpen | null {
+  const linked = scenario[SHARE_DISTRICT_ID];
+  if (linked === undefined || !options.has(linked)) return null;
+  const stateLoad = stateLoadFor(linked, mode, data, new Set());
+  if (stateLoad === null) return null;
+  const plan = planAdmPrefill(
+    linked,
+    String(STATE_YEAR),
+    data.resolved.entities?.[linked],
+    data.sets.map((s) => s.fiscal_year),
+    data.resolved.spending?.[linked],
+  );
+  if (plan.kind !== 'fill') return null;
+  const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && scenario[id] === undefined);
+  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan), blank };
+}
+
+/**
+ * The foundation report page's build-time table: for each district with the State's parts, the
+ * parts and what a fresh FY2026 load fills into the count's boxes (`STATE_PART_BOXES`) in the plain
+ * and the adjusted option. The report has no district data of its own, so it reads this.
+ */
+export type StateDistrictTable = Record<
+  string,
+  { parts: StateParts; loaded: { plain: Record<string, string>; adjusted: Record<string, string> } }
+>;
+
+const PLAIN_STATE_YEAR: Mode = { kind: 'live', year: STATE_YEAR, adjusted: false };
+const ADJUSTED_STATE_YEAR: Mode = { kind: 'live', year: STATE_YEAR, adjusted: true };
+
+/** Every district `statePartsFor` accepts in FY2026 (and a load fills), in slug order. */
+export function stateDistrictTable(data: DistrictLoadData): StateDistrictTable {
+  const table: StateDistrictTable = {};
+  for (const entity of Object.keys(data.combiner.districts).sort()) {
+    const plain = stateLoadFor(entity, PLAIN_STATE_YEAR, data, new Set());
+    const adjusted = stateLoadFor(entity, ADJUSTED_STATE_YEAR, data, new Set());
+    if (plain === null || adjusted === null) continue;
+    table[entity] = { parts: plain.parts, loaded: { plain: Object.fromEntries(plain.loaded), adjusted: Object.fromEntries(adjusted.loaded) } };
+  }
+  return table;
+}
+
+/**
+ * The report's State load for the link's district (`entity`), by the island's rule: a fresh load in
+ * an FY2026 live mode, from `table`. Null with no table, no district, another year or the example,
+ * an `su/` slug, or a district the table does not hold (a name only on Object's prototype included).
+ */
+export function stateLoadFromTable(table: StateDistrictTable | undefined, entity: string | null | undefined, mode: Mode): StateLoad | null {
+  if (table === undefined || entity === null || entity === undefined || entity === '' || entity.startsWith('su/')) return null;
+  if (mode.kind !== 'live' || mode.year !== STATE_YEAR) return null;
+  if (!Object.prototype.hasOwnProperty.call(table, entity)) return null;
+  const row = table[entity];
+  if (row === undefined) return null;
+  return { parts: row.parts, loaded: new Map(Object.entries(mode.adjusted ? row.loaded.adjusted : row.loaded.plain)) };
 }
 
 // --- The Result step's lines and the old comparison lines (Task 8; spec §3 "Labelling") ---------

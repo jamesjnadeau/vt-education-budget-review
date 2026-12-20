@@ -26,6 +26,7 @@ import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { liveSets, type ResolvedAdmData } from './model-tool.ts';
 import type { ModelComputed } from './model-compute.ts';
+import { SHARE_FIELDS } from './share-link.ts';
 import {
   BAND_BOXES,
   DISTRICT_INPUT_IDS,
@@ -44,11 +45,16 @@ import {
   showAdmComparison,
   showLtwadmNote,
   stateFiguresLine,
+  aoeWeightedAdmOf,
+  sharedDistrictOpen,
+  stateDistrictTable,
   stateLoadAfterModeSwitch,
   stateLoadFor,
+  stateLoadFromTable,
   stateLoadInEffect,
   statePartsFor,
   type DistrictLoadData,
+  type StateDistrictTable,
   type StateLoad,
   type StatePart,
   type StateParts,
@@ -604,6 +610,159 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       const all = districtLoadValues('town/milton', mode, data)!;
       return Object.fromEntries(['econ', 'el', 'econ-prior', 'el-prior', 'density'].map((id) => [id, all[id] ?? '']));
     }
+  });
+
+  // Task 9: the foundation report page's build-time table.
+  describe('stateDistrictTable', () => {
+    let table: StateDistrictTable;
+    beforeAll(() => {
+      table = stateDistrictTable(data);
+    });
+
+    it('has one entry for each of the 122 districts statePartsFor accepts in FY2026, and no su/ key', () => {
+      const accepted = Object.keys(data.combiner.districts).filter((e) => statePartsFor(e, PLAIN, data.combiner) !== null);
+      expect(Object.keys(table)).toHaveLength(122);
+      expect(Object.keys(table).sort()).toEqual(accepted.sort());
+      expect(Object.keys(table).filter((e) => e.startsWith('su/'))).toEqual([]);
+    });
+
+    it("town/milton: the parts, and what a load fills in each FY2026 option", () => {
+      const milton = table['town/milton']!;
+      expect(milton.parts).toEqual(statePartsFor('town/milton', PLAIN, data.combiner));
+      expect(milton.loaded.adjusted['econ-prior']).toBe('548.25');
+      expect(milton.loaded.plain['econ-prior']).toBe('');
+      expect(milton.loaded.plain).toEqual(Object.fromEntries(stateLoadFor('town/milton', PLAIN, data, new Set())!.loaded));
+      expect(milton.loaded.adjusted).toEqual(Object.fromEntries(stateLoadFor('town/milton', ADJUSTED, data, new Set())!.loaded));
+    });
+
+    it('holds only the boxes that feed the count, and survives the JSON the page embeds it as', () => {
+      const boxes = new Set(STATE_PART_BOXES);
+      for (const [entity, row] of Object.entries(table)) {
+        for (const id of [...Object.keys(row.loaded.plain), ...Object.keys(row.loaded.adjusted)]) expect(boxes.has(id), `${entity} ${id}`).toBe(true);
+      }
+      expect(JSON.parse(JSON.stringify(table))).toEqual(table);
+    });
+
+    it('stateLoadFromTable gives the same State load as a district load on the page', () => {
+      const embedded = JSON.parse(JSON.stringify(table)) as StateDistrictTable;
+      for (const mode of [PLAIN, ADJUSTED]) {
+        for (const entity of ['town/milton', 'town/halifax']) {
+          expect(stateLoadFromTable(embedded, entity, mode), entity).toEqual(stateLoadFor(entity, mode, data, new Set()));
+        }
+      }
+    });
+  });
+
+  // Task 9 (owner's decision Q3): what a shared /model/ link's district does on open.
+  describe('sharedDistrictOpen', () => {
+    const OPTIONS = new Set(['town/milton', 'town/halifax', 'su/milton', 'town/averill', 'town/nowhere', '__proto__']);
+    /** A link's decoded scenario: the mode, the district and `boxes`. */
+    const linkOf = (district: string | undefined, boxes: Record<string, string> = {}): Record<string, string> => ({
+      'parameter-mode': '2026',
+      ...(district === undefined ? {} : { 'load-entity': district }),
+      ...boxes,
+    });
+
+    it('town/milton in FY2026: the load year, the State load of a fresh load, and AOE’s weighted count', () => {
+      const got = sharedDistrictOpen(linkOf('town/milton'), OPTIONS, PLAIN, data);
+      expect(got?.entity).toBe('town/milton');
+      expect(got?.loadYear).toBe('2026');
+      expect(got?.stateLoad).toEqual(stateLoadFor('town/milton', PLAIN, data, new Set()));
+      expect(got?.aoeWeightedAdm).toEqual({ year: 2026, published: 2417.47 });
+    });
+
+    it('FY2026 adjusted records the adjusted load', () => {
+      const got = sharedDistrictOpen(linkOf('town/milton'), OPTIONS, ADJUSTED, data);
+      expect(got?.stateLoad.loaded.get('econ-prior')).toBe('548.25');
+      expect(got?.aoeWeightedAdm.year).toBe(2026);
+    });
+
+    it("the link's boxes count as edited where they differ from what the load fills", () => {
+      const got = sharedDistrictOpen(linkOf('town/milton'), OPTIONS, PLAIN, data)!;
+      const asLoaded = { ...Object.fromEntries(got.stateLoad.loaded) };
+      expect(editedBoxes(reader(asLoaded), got.stateLoad.loaded)).toEqual(new Set());
+      const edited = editedBoxes(reader({ ...asLoaded, econ: '700' }), got.stateLoad.loaded);
+      expect(edited).toEqual(new Set(['econ']));
+      expect(membershipParts(got.stateLoad.parts, edited, false).computed).toEqual(new Set(['poverty']));
+    });
+
+    it('blanks every shared box the link leaves out (they were blank for the sharer), never the two pickers', () => {
+      const milton = stateLoadFor('town/milton', PLAIN, data, new Set())!;
+      const carried = Object.fromEntries([...milton.loaded].filter(([, v]) => v !== ''));
+      const got = sharedDistrictOpen(linkOf('town/milton', { ...carried, spending: '33266933' }), OPTIONS, PLAIN, data)!;
+      const shared = SHARE_FIELDS.map((f) => f.id);
+      expect(got.blank).toEqual(shared.filter((id) => !['parameter-mode', 'load-entity', 'spending', ...Object.keys(carried)].includes(id)));
+      expect(got.blank).toContain('econ-prior');
+      expect(got.blank).toContain('state-placed');
+      expect(got.blank).not.toContain('k5-1');
+    });
+
+    it('Halifax: a link that leaves out its blank grade boxes opens with them blank, so the counts stay the State’s', () => {
+      const halifax = stateLoadFor('town/halifax', PLAIN, data, new Set())!;
+      const carried = Object.fromEntries([...halifax.loaded].filter(([, v]) => v !== ''));
+      const got = sharedDistrictOpen(linkOf('town/halifax', carried), OPTIONS, PLAIN, data)!;
+      for (const id of BAND_BOXES) expect(got.blank, id).toContain(id);
+      // The page after open: the link's boxes, the blanked ones blank, nothing else.
+      const page = { ...Object.fromEntries(got.blank.map((id) => [id, ''])), ...carried };
+      const edited = editedBoxes(reader(page), got.stateLoad.loaded);
+      expect(edited).toEqual(new Set());
+      expect(membershipParts(got.stateLoad.parts, edited, false).computed).toEqual(new Set());
+      // Left at the page's sample numbers instead, the grade boxes would count as edited.
+      expect(editedBoxes(reader({ ...page, 'prek-1': '10', 'k5-1': '100' }), got.stateLoad.loaded)).toEqual(new Set(['prek-1', 'k5-1']));
+    });
+
+    it('null, so the link opens as before: no district, not a picker option, another year, the example, su/, no parts', () => {
+      expect(sharedDistrictOpen(linkOf(undefined), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/milton'), new Set(), PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf(' town/milton'), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/milton'), OPTIONS, FY2027, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/milton'), OPTIONS, { kind: 'live', year: 2025, adjusted: false }, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/milton'), OPTIONS, EXAMPLE, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('su/milton'), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/averill'), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('town/nowhere'), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('__proto__'), OPTIONS, PLAIN, data)).toBeNull();
+      expect(sharedDistrictOpen(linkOf('<script>alert(1)</script>'), OPTIONS, PLAIN, data)).toBeNull();
+    });
+  });
+});
+
+describe('stateLoadFromTable (no data)', () => {
+  const ROW = { parts: MILTON_PARTS, loaded: { plain: { econ: '622.31', 'econ-prior': '' }, adjusted: { econ: '622.31', 'econ-prior': '548.25' } } };
+  const TABLE: StateDistrictTable = { 'town/milton': ROW, 'su/milton': ROW };
+
+  it('FY2026 plain and adjusted take that option’s loaded boxes', () => {
+    expect(stateLoadFromTable(TABLE, 'town/milton', PLAIN)).toEqual({ parts: MILTON_PARTS, loaded: new Map([['econ', '622.31'], ['econ-prior', '']]) });
+    expect(stateLoadFromTable(TABLE, 'town/milton', ADJUSTED)?.loaded.get('econ-prior')).toBe('548.25');
+  });
+
+  it('null for another year, the example, no table or district, an su/ slug, an unknown slug and Object names', () => {
+    expect(stateLoadFromTable(TABLE, 'town/milton', FY2027)).toBeNull();
+    expect(stateLoadFromTable(TABLE, 'town/milton', { kind: 'live', year: 2025, adjusted: false })).toBeNull();
+    expect(stateLoadFromTable(TABLE, 'town/milton', EXAMPLE)).toBeNull();
+    expect(stateLoadFromTable(undefined, 'town/milton', PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, null, PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, undefined, PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, '', PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, 'su/milton', PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, 'town/nowhere', PLAIN)).toBeNull();
+    expect(stateLoadFromTable(TABLE, ' town/milton ', PLAIN)).toBeNull();
+    for (const name of ['__proto__', 'constructor', 'toString', 'hasOwnProperty', 'valueOf']) {
+      expect(stateLoadFromTable(TABLE, name, PLAIN), name).toBeNull();
+    }
+  });
+});
+
+describe('aoeWeightedAdmOf (no data)', () => {
+  const plan = (spending: { value: number; pupils: number; pupil_measure: string } | undefined) =>
+    ({ kind: 'fill', mode: '2026', earlier: undefined, later: undefined, spending, spendingHistory: undefined }) as const;
+
+  it("AOE's weighted count for the load's year when the spending row counts long-term weighted pupils", () => {
+    expect(aoeWeightedAdmOf(plan({ value: 1, pupils: 2417.47, pupil_measure: 'long_term_weighted_adm' }))).toEqual({ year: 2026, published: 2417.47 });
+  });
+  it('no figure for another pupil measure or no spending row', () => {
+    expect(aoeWeightedAdmOf(plan({ value: 1, pupils: 900, pupil_measure: 'equalized_pupils' }))).toEqual({ year: 2026, published: null });
+    expect(aoeWeightedAdmOf(plan(undefined))).toEqual({ year: 2026, published: null });
   });
 });
 

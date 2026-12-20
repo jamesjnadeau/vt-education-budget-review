@@ -8,7 +8,10 @@
  * `est_low`), then the two year prefills into blank boxes (the statewide
  * average and the card's statewide rate, through `nextStatewideAverage`). A
  * change to those rules in the island must change this file too.
- * `rebuildFoundation` then runs `computeModel`, the function the island runs.
+ * `rebuildFoundation` then runs `computeModel`, the function the island runs,
+ * with the State's parts for the link's district where the island would load
+ * them on opening the link (`sharedDistrictOpen` there, `stateLoadFromTable`
+ * here; plan 2026-12-20-model-matches-state, Task 9).
  */
 import type { InputEstimate } from '@vt-budget/model';
 
@@ -23,7 +26,8 @@ import {
   type FoundationData,
   type RawParameterSet,
 } from '../model-tool.ts';
-import { LOWER_LIMIT_PARAM, decodeEstimated, decodeScenario, type Scenario } from '../share-link.ts';
+import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
+import { stateLoadFromTable, type StateDistrictTable } from '../state-parts.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { decodeReportExtras } from './report-links.ts';
 
@@ -96,17 +100,30 @@ export type FoundationRebuild =
 export const NO_CHOICES_MESSAGE = 'This link has no choices in it. Open the page, fill in the steps, then open the report from there.';
 export const NO_FILE_MESSAGE = 'No law numbers are on file for this year.';
 
-/** The foundation what-if a link describes, worked out as the page works it out; or why it cannot run. */
-export function rebuildFoundation(query: string, inputs: { sets: readonly RawParameterSet[]; foundation: FoundationData }): FoundationRebuild {
-  if (Object.keys(decodeScenario(query)).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
+/**
+ * The foundation what-if a link describes, worked out as the page works it out; or why it cannot run.
+ * With `stateDistricts` (the report page's build-time table, Task 9), the link's district gets the
+ * State's parts by the island's rule (`stateLoadFromTable`): a fresh FY2026 load, so the link's
+ * boxes count as edited where they differ from what that load fills. Without it, or for a district
+ * or year with no parts, the run is the one before links carried the district. A district alone is
+ * not a choice.
+ */
+export function rebuildFoundation(
+  query: string,
+  inputs: { sets: readonly RawParameterSet[]; foundation: FoundationData; stateDistricts?: StateDistrictTable },
+): FoundationRebuild {
+  if (Object.keys(withoutDistrict(decodeScenario(query))).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
   const opened = openedFoundation(query, inputs.sets, inputs.foundation);
+  const extras = decodeReportExtras(query);
   const parameters = parametersFor(opened.mode, inputs.sets);
+  const district = opened.scenario[SHARE_DISTRICT_ID] ?? extras.district;
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,
     parameters,
     foundation: inputs.foundation,
     estimates: opened.estimates,
+    stateLoad: stateLoadFromTable(inputs.stateDistricts, district, opened.mode),
   });
   if (computed === null) return { kind: 'none', message: NO_FILE_MESSAGE };
-  return { kind: 'ran', ...opened, computed, extras: decodeReportExtras(query) };
+  return { kind: 'ran', ...opened, computed, extras };
 }

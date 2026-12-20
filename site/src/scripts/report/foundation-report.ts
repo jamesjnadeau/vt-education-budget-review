@@ -215,6 +215,8 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   if (filledAny(['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'])) {
     add(textLine(at('source', 'Student counts'), 'Agency of Education (AOE) counts of students, or the district’s budget where it gives them'));
   }
+  // The State's parts of the count were in use (a loaded FY2026 district; Task 9).
+  if (computed.state !== null) add(textLine(at('source', 'State’s weighted pupil count'), 'AOE FY2026 weighting file'));
   if (filledAny(['spending', 'fy2025-spending'])) add(textLine(at('source', 'Spending'), 'Agency of Education (AOE) education spending figures'));
   if (filledAny(['act84-decrease'])) add(textLine(at('source', 'Act 84 rate decrease'), 'the State’s Act 84 worksheet from the Agency of Education (AOE)'));
   if (filledAny(['econ', 'el', 'econ-prior', 'el-prior'])) add(textLine(at('source', 'Student groups'), 'Agency of Education (AOE) counts of students from lower-income homes and students learning English'));

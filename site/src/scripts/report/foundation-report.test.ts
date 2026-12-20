@@ -187,9 +187,11 @@ describe('foundationReport', () => {
     const model = foundationReport(
       input({ computed: scenarioRun(s), mode: { kind: 'example' }, link: 'https://x.org/model/foundation/report/?mode=example&ps=d&district=ud/a&filled=econ#step-2' }),
     );
-    expect(model.link).toBe('https://x.org/model/foundation/?mode=example');
+    // Task 9: the district is a share field, so the page's link keeps it; ps and filled go.
+    expect(model.link).toBe('https://x.org/model/foundation/?mode=example&district=ud/a');
     expect(model.link).not.toContain('#');
     expect(model.link).not.toContain('ps=');
+    expect(model.link).not.toContain('filled=');
   });
 
   it('names the district loaded, and no slug anywhere', () => {

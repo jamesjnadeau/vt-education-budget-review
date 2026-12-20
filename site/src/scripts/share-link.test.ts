@@ -11,11 +11,13 @@ import { describe, expect, it } from 'vitest';
 
 import {
   LOWER_LIMIT_PARAM,
+  SHARE_DISTRICT_ID,
   SHARE_FIELDS,
   decodeEstimated,
   decodeScenario,
   encodeScenario,
   shareUrl,
+  withoutDistrict,
   type Scenario,
 } from './share-link.ts';
 import { openingStep } from './wizard/state.ts';
@@ -147,6 +149,87 @@ describe('estimated fields', () => {
   it('round-trips through shareUrl', () => {
     const url = shareUrl('https://example.org/model', { spending: '5' }, new Set(['spending']));
     expect(decodeEstimated(new URL(url).search)).toEqual(new Set(['spending']));
+  });
+});
+
+// Plan 2026-12-20-model-matches-state, Task 9 (owner's decision Q3): a shared link carries the
+// loaded district, so it can show the State's figures the sharer saw.
+describe('the district in a shared link', () => {
+  it('is the second shared field: DOM id load-entity, param district', () => {
+    expect(SHARE_FIELDS[1]).toEqual({ id: 'load-entity', param: 'district' });
+    expect(SHARE_DISTRICT_ID).toBe('load-entity');
+  });
+
+  it('encodes after the mode and decodes back', () => {
+    const scenario: Scenario = { 'parameter-mode': '2026', 'load-entity': 'town/milton', econ: '622.31' };
+    const query = encodeScenario(scenario);
+    expect(query).toBe('mode=2026&district=town%2Fmilton&econ=622.31');
+    expect(decodeScenario(query)).toEqual(scenario);
+    expect(decodeScenario(new URL(shareUrl('https://example.org/model/', scenario)).search)).toEqual(scenario);
+  });
+
+  it('round-trips an FY2027 link, an su/ slug, a slug the build does not know and the adjusted option', () => {
+    const cases: Scenario[] = [
+      { 'parameter-mode': '2027', 'load-entity': 'town/milton', spending: '1' },
+      { 'parameter-mode': '2026', 'load-entity': 'su/milton', spending: '1' },
+      { 'parameter-mode': '2026', 'load-entity': 'town/nowhere', spending: '1' },
+      { 'parameter-mode': '2026-adjusted', 'load-entity': 'ud/a-b_c', 'econ-prior': '548.25' },
+    ];
+    for (const scenario of cases) {
+      expect(decodeScenario(encodeScenario(scenario)), scenario['load-entity']).toEqual(scenario);
+    }
+  });
+
+  it('round-trips hostile and odd district text exactly, as text', () => {
+    const odd = [
+      '<script>alert(1)</script>',
+      'a&mode=example',
+      'x=y&econ=1',
+      '__proto__',
+      'constructor',
+      'town/milton#step-3',
+      'town/milton?x=1',
+      '%2F',
+      'a+b c',
+      'ünïcödé/区',
+      ' town/milton ',
+      'town/milton\nmode=2027',
+    ];
+    for (const district of odd) {
+      const scenario: Scenario = { 'parameter-mode': '2026', 'load-entity': district, econ: '1' };
+      const query = encodeScenario(scenario);
+      expect(decodeScenario(query), JSON.stringify(district)).toEqual(scenario);
+      // The district never leaks into another field, and adds no param of its own.
+      expect([...new URLSearchParams(query).keys()], JSON.stringify(district)).toEqual(['mode', 'district', 'econ']);
+    }
+  });
+
+  it('leaves a blank or whitespace district out, and drops an empty one on decode', () => {
+    expect(encodeScenario({ 'parameter-mode': '2026', 'load-entity': '' })).toBe('mode=2026');
+    expect(encodeScenario({ 'parameter-mode': '2026', 'load-entity': '   ' })).toBe('mode=2026');
+    expect(decodeScenario('mode=2026&district=')).toEqual({ 'parameter-mode': '2026' });
+    expect(decodeScenario('mode=2026&district=%20%20')).toEqual({ 'parameter-mode': '2026' });
+  });
+
+  it('takes the first of two district params, as every other field does', () => {
+    expect(decodeScenario('district=town%2Fa&district=town%2Fb')).toEqual({ 'load-entity': 'town/a' });
+  });
+
+  it('withoutDistrict drops only the district, and leaves the scenario it was given alone', () => {
+    const scenario: Scenario = { 'parameter-mode': '2026', 'load-entity': 'town/milton', econ: '1' };
+    expect(withoutDistrict(scenario)).toEqual({ 'parameter-mode': '2026', econ: '1' });
+    expect(scenario['load-entity']).toBe('town/milton');
+    expect(withoutDistrict({ econ: '1' })).toEqual({ econ: '1' });
+    expect(withoutDistrict({})).toEqual({});
+  });
+
+  it('does not move the step a link opens at: a district alone opens at Start, with card boxes at the compare step', () => {
+    const ids = WIZARD_STEPS.map((s) => s.id);
+    expect(openingStep('?district=town%2Fmilton', '', ids)).toBe(0);
+    expect(openingStep('?mode=2026&district=town%2Fmilton', '', ids)).toBe(0);
+    expect(openingStep('?district=town%2Fmilton&fy2025_spending=12000000', '', ids)).toBe(7);
+    expect(openingStep('?mode=2026&district=town%2Fmilton&econ=622.31', '', ids)).toBe(ids.indexOf('result'));
+    expect(openingStep('?mode=2026&district=town%2Fmilton', '#step-3', ids)).toBe(2);
   });
 });
 
