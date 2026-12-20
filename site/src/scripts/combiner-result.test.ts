@@ -453,6 +453,17 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
    * reason row the group 17 table tests below need. On the real build Maple Run alone serves it.
    */
   const PRE_P2: CombinerData = { ...REAL, not_listed: [] };
+  /**
+   * The build as it was before plan 2026-12-19-combiner-rate-today P2: no district carries AOE's weighted amounts
+   * or its poverty and EL counts, so the pool used the typed counts (2000, 150) and no member had a rate today.
+   * The figures pinned before P2 must come back on it: proof that only those inputs moved them.
+   */
+  const preAoe = (data: CombinerData): CombinerData => ({
+    ...data,
+    districts: Object.fromEntries(
+      Object.entries(data.districts).map(([slug, d]) => [slug, { ...d, aoe_weights: null, poverty_185_fpl: null, english_learners: null }]),
+    ),
+  });
 
   function run(districts: readonly string[], statePlaced: string, data: CombinerData = REAL) {
     const state: CombinerShareState = {
@@ -507,10 +518,22 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
       expect(y.billedRate.value).toBeCloseTo(billed, 9);
       const row = compareRows(typed.result, found, 2034, new Set([richford]))[0]!;
       expect(row.combinedFoundationText).toBe(formatValue(billed, 'rate_per_100'));
-      expect(row.combinedFoundationText).toBe('$0.8402');
-      // On AOE's long-term counts (P1, Q27); it was $1.3240 and $0.4838 less on the town sums.
-      expect(row.combinedTodayText).toBe('$1.2760');
-      expect(row.differenceText).toBe('$0.4358 less');
+      // AOE weighted amounts, this plan (2026-12-19-combiner-rate-today P2): every member now carries AOE's poverty
+      // and EL counts, so the pool adds them up (3694.56 and 62.25) and ignores the typed 2000 and 150. Were
+      // $0.8402, $1.2760 and $0.4358 less (on AOE's long-term counts, P1, Q27; $1.3240 and $0.4838 less on the
+      // town sums before that). The density box is 80, over 55, so no small-school amount is carried.
+      expect(row.combinedFoundationText).toBe('$0.7567');
+      expect(row.combinedTodayText).toBe('$1.1348');
+      expect(row.differenceText).toBe('$0.3781 less');
+      expect(typed.result.pooled.membership.povertyCount.value).toBeCloseTo(3694.56, 6);
+      expect(typed.result.pooled.membership.englishLearnerCount.value).toBeCloseTo(62.25, 6);
+
+      // Undo: without AOE's amounts and counts the pre-P2 figures come back, so nothing else moved.
+      const before = run(group(17).members, '10', preAoe(PRE_P2));
+      const beforeSum = combinerFy2025(before.members, SPENDING);
+      const beforeFound = foundationForTowns(before.result, { boxes: boxesFor(fy2025Fill(false, beforeSum, before.members.length).value ?? ''), series: SERIES });
+      const beforeRow = compareRows(before.result, beforeFound, 2034, new Set([richford]))[0]!;
+      expect([beforeRow.combinedFoundationText, beforeRow.combinedTodayText, beforeRow.differenceText]).toEqual(['$0.8402', '$1.2760', '$0.4358 less']);
     });
 
     it('State-placed blank: the card’s lines are dashes naming the State-placed box; every ticked row is dashes', () => {
@@ -549,8 +572,8 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
         expect([payment.text, payment.needs], `${year}`).toEqual([DASH, 'Combined education spending in FY2025 is blank']);
         expect(compareRows(typed.result, holedFound, year, new Set([open]))[0]!.combinedFoundationText).toBe(DASH);
       }
-      // 2034 does not use FY2025 spending: numbers.
-      expect(compareRows(typed.result, holedFound, 2034, new Set([open]))[0]!.combinedFoundationText).toBe('$0.8402');
+      // 2034 does not use FY2025 spending: numbers (was $0.8402 before AOE's weighted amounts; see the hand check).
+      expect(compareRows(typed.result, holedFound, 2034, new Set([open]))[0]!.combinedFoundationText).toBe('$0.7567');
     });
   });
 
@@ -710,7 +733,8 @@ describe.skipIf(!REAL_FILES.every((f) => existsSync(f)))('on the real files', ()
     if (view.kind !== 'card') throw new Error(view.kind);
     expect(view.build).toBe(cardBuild(f, richford));
     expect(view.model).toEqual(cardModel(view.build, 2034, NOTHING_BLANK, COMBINER_CARD_OPTIONS));
-    expect(view.model.foundationText).toBe('$0.8402');
+    // Was $0.8402 before AOE's weighted amounts (P2 of plan 2026-12-19-combiner-rate-today; see the group 17 hand check).
+    expect(view.model.foundationText).toBe('$0.7567');
     expect(step9View(source, null, richford, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
     expect(step9View(source, { district: null, towns: [] }, null, 2034, NOTHING_BLANK)).toEqual({ kind: 'hidden' });
   });

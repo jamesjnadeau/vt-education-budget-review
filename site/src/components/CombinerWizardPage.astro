@@ -225,7 +225,8 @@ const WHY_BLANK = [
                 <summary>Why are some boxes blank?</summary>
                 {WHY_BLANK.map((p) => <p>{p}</p>)}
               </details>
-              <fieldset class="field-group">
+              <p id="combiner-counts-included" class="field-help" hidden>Students from lower-income homes and English learners are already counted, from the Agency of Education (AOE) FY2026 weighting file, so there are no boxes for them here.</p>
+              <fieldset class="field-group" id="combiner-counts-group">
                 <legend>Figures the State does not publish</legend>
                 <p class="field-help">
                   Each of these changes how students are counted. Leave a box blank and the result names it
@@ -293,7 +294,8 @@ const WHY_BLANK = [
                 </div>
               </fieldset>
 
-              <fieldset class="field-group">
+              <p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>
+              <fieldset class="field-group" id="combiner-school-group">
                 <legend>A small school (optional)</legend>
                 <p class="field-help">
                   A very small school can add to the student count. Leave these blank if none of the schools

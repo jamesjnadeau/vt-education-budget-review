@@ -1088,6 +1088,36 @@ describe('AOE FY2026 long-term counts (Q27, Q33)', () => {
     // Without AOE counts the scale is as before (no longTerm key).
     expect(admScale(['town/alpha'], data)).toEqual({ students: 200, year: 2026, complete: true });
   });
+
+  it('passes AOE’s published amounts and counts to the engine, and no school', () => {
+    const weights = {
+      grade: { prekindergarten: -2.5, grades_6_through_8: 14.4, grades_9_through_12: 0 },
+      poverty: 30.12,
+      english_learner: 4.4,
+      sparsity: 21.79,
+      small_school: 6.5,
+      ltwadm: 220,
+      source: 'AOE FY2026 weighting file',
+    };
+    const published = district('ud/aoe-1', 'Aoe Union School District #1', ['town/beta'], {
+      adm_long_term: AOE,
+      aoe_weights: weights,
+      poverty_185_fpl: 29.25,
+      english_learners: 2,
+    });
+    const school = { name: 'Hilltop School', average_two_year_enrollment: 40 };
+    const m = toMember(published, { ...data, districts: { ...data.districts, 'ud/aoe-1': published } }, school);
+    expect(m.membership.published_weights).toEqual({ ...weights, source: 'AOE FY2026 weighting file' });
+    expect(m.membership.poverty_185_fpl).toBe(29.25);
+    expect(m.membership.english_learners).toBe(2);
+    // The visitor's school is not passed: AOE's small-school amount already holds the district's schools.
+    expect(m.membership.small_schools).toEqual([]);
+    expect(m.membership.persons_per_square_mile).toBeNull();
+    // A district without AOE's amounts keeps the visitor's school and passes no published amounts.
+    const plain = toMember(withAoe, data, school);
+    expect(plain.membership.published_weights).toBeUndefined();
+    expect(plain.membership.small_schools).toEqual([school]);
+  });
 });
 
 describe('not-listed districts (Q28, Q32)', () => {

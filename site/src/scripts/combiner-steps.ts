@@ -47,7 +47,8 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     bar: 'Extra weight',
     ask:
       'The law counts some students extra. That extra is called weight. ' +
-      'Students from lower-income homes and students learning English each add weight. How many are in the whole group?',
+      'Students from lower-income homes and students learning English each add weight. ' +
+      'The State already counts them for each district. Where it does not, how many are in the whole group?',
     boxes: ['combiner-poverty', 'combiner-el'],
     required: ['combiner-poverty', 'combiner-el'],
   },
@@ -57,7 +58,8 @@ export const COMBINER_STEPS: readonly StepDef[] = [
     bar: 'Sparse areas',
     ask:
       'A district where few people live in each square mile can count extra students. ' +
-      'A very small school can add weight too. How many people live in each square mile? Is there a small school?',
+      'A very small school can add weight too, but only where 55 or fewer people live in each square mile. ' +
+      'How many people live in each square mile?',
     boxes: ['combiner-density', 'combiner-school', 'combiner-enrollment', 'combiner-school-in'],
     required: ['combiner-density'],
   },
@@ -162,6 +164,21 @@ const TODAY_NAMES: Record<string, string> = {
   'compare.difference': 'change from the rate under today’s rules',
 };
 
+/**
+ * AOE's own weighted amounts for a member (P2 of plan 2026-12-19-combiner-rate-today), and the pool's small-school
+ * amount carried from them. No box links them: they are the State's figures, never typed.
+ */
+const PUBLISHED_NAMES: Record<string, string> = {
+  'weights.grade.prek.published': 'change for pre-K (the State’s figure)',
+  'weights.grade.g68.published': 'change for grades 6–8 (the State’s figure)',
+  'weights.grade.g912.published': 'change for grades 9–12 (the State’s figure)',
+  'weights.poverty.published': 'extra for low-income homes (the State’s figure)',
+  'weights.english.published': 'extra for English learners (the State’s figure)',
+  'sparse.weight.published': 'extra for sparse areas (the State’s figure)',
+  'sparse.small_school.published': 'extra for small schools (the State’s figure)',
+  'sparse.small_school.carried': 'extra for small schools, kept from the districts',
+};
+
 const MEMBER_SPENDING = 'spend.member.';
 
 /**
@@ -193,6 +210,7 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       'spend.pooled': 'spending of the combined district',
       ...YOUR_NAMES,
       ...TODAY_NAMES,
+      ...PUBLISHED_NAMES,
     },
     boxLabel: BOX_LABEL,
     nameOfKey: (key) => {

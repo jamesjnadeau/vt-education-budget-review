@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import {
+  allPublishedWeights,
   blockedCount,
   cantRunText,
   checkSummary,
@@ -489,5 +490,33 @@ describe('where the student counts come from (Q35)', () => {
     // Without AOE counts (a later year, Q34) the note is today's.
     expect(studentsNote(2026)).toBe(studentsNote(2026, false));
     expect(studentsNote(2026)).toContain('published average daily membership for FY2026');
+  });
+});
+
+describe('AOE’s published weighted amounts (plan 2026-12-19-combiner-rate-today, P2)', () => {
+  const WEIGHTS = {
+    grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+    poverty: 1,
+    english_learner: 0,
+    sparsity: 0,
+    small_school: 0,
+    ltwadm: 11,
+    source: 'AOE FY2026 weighting file',
+  };
+  const withWeights = (d: CombinerDistrict): CombinerDistrict => ({ ...d, aoe_weights: WEIGHTS });
+  const data: CombinerData = {
+    ...FIXTURE,
+    districts: { ...FIXTURE.districts, 'ud/a': withWeights(FIXTURE.districts['ud/a']!), 'ud/b': withWeights(FIXTURE.districts['ud/b']!) },
+  };
+  const other = Object.keys(FIXTURE.districts).find((s) => s !== 'ud/a' && s !== 'ud/b')!;
+
+  it('allPublishedWeights is true for an all-AOE pick and false when one pick lacks them', () => {
+    expect(allPublishedWeights(['ud/a', 'ud/b'], data)).toBe(true);
+    expect(allPublishedWeights(['ud/a', other], data)).toBe(false);
+    expect(allPublishedWeights([], data)).toBe(false);
+    expect(allPublishedWeights(['ud/a', 'ud/nowhere'], data)).toBe(false);
+    // An explicit null is no figure.
+    const nulled: CombinerData = { ...data, districts: { ...data.districts, 'ud/b': { ...data.districts['ud/b']!, aoe_weights: null } } };
+    expect(allPublishedWeights(['ud/a', 'ud/b'], nulled)).toBe(false);
   });
 });

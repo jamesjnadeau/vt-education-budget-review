@@ -141,4 +141,56 @@ describe('rebuildCombiner on the real build', () => {
       expect(ran).toBeGreaterThan(0);
     }
   }, 60_000);
+
+  it('a link with poverty, EL and school entries opens; the engine ignores them when every pick has AOE figures', (ctx) => {
+    if (!existsSync(combinerPath)) ctx.skip();
+    const data = JSON.parse(readFileSync(combinerPath, 'utf8')) as CombinerData;
+    const real = { data, sets: SETS, spending: {}, series: null };
+    const group = data.groupings.find((g) => g.number === 1);
+    expect(group).toBeDefined();
+    const plain = linkState({ districts: group!.members });
+    const withEntries = linkState({
+      districts: group!.members,
+      poverty: '5000',
+      el: '700',
+      school: 'Hilltop School',
+      enrollment: '40',
+      schoolIn: group!.members[0]!,
+      povertyEstimate: true,
+    });
+    const a = rebuildCombiner(`?${encodeCombiner(plain)}`, real);
+    const b = rebuildCombiner(`?${encodeCombiner(withEntries)}`, real);
+    if (a.kind !== 'ran' || b.kind !== 'ran') throw new Error('group 1 did not run');
+    // The entries ride along in the opened boxes, but change no number.
+    expect(b.state.poverty).not.toBe('');
+    expect(b.result.towns.map((r) => [r.town, r.today?.billedRate.value ?? null, r.pooled?.billedRate.value ?? null, r.delta])).toEqual(
+      a.result.towns.map((r) => [r.town, r.today?.billedRate.value ?? null, r.pooled?.billedRate.value ?? null, r.delta]),
+    );
+    expect(b.result.pooled.membership.total.value).toBe(a.result.pooled.membership.total.value);
+    expect(b.result.assumptions.map((x) => x.key)).toEqual(a.result.assumptions.map((x) => x.key));
+    // A bad hidden entry does not stop the run either.
+    const bad = rebuildCombiner(`?${encodeCombiner(linkState({ districts: group!.members, poverty: '-3', school: 'Hilltop School', schoolIn: 'ud/nowhere' }))}`, real);
+    expect(bad.kind).toBe('ran');
+  });
+
+  it('the rebuild of a real group link is the page’s run, rate today and change included', (ctx) => {
+    if (!existsSync(combinerPath)) ctx.skip();
+    const data = JSON.parse(readFileSync(combinerPath, 'utf8')) as CombinerData;
+    const real = { data, sets: SETS, spending: {}, series: null };
+    const starts: CombinerStarts = { publishedAverage: STARTS.publishedAverage, baseRate: STARTS.baseRate, spending: {} };
+    const params = foundationOrNull(params2026, foundationSetOf(SETS), false, null, () => {})?.parameters ?? params2026;
+    let todays = 0;
+    for (const number of [1, 12, 17]) {
+      const g = data.groupings.find((x) => x.number === number)!;
+      const s = linkState({ districts: g.members });
+      const rebuilt = rebuildCombiner(`?${encodeCombiner(s)}`, real);
+      const plan = planCombiner(openedCombinerState(s, data, starts), data);
+      if (rebuilt.kind !== 'ran' || plan.kind !== 'ready') throw new Error(`group ${number} did not run`);
+      const page = runCombiner(params, plan.members, plan.options);
+      const view = (r: typeof page) => r.towns.map((t) => [t.town, t.today?.billedRate.value ?? null, t.pooled?.billedRate.value ?? null, t.delta, t.direction]);
+      expect(view(rebuilt.result), `group ${number}`).toEqual(view(page));
+      todays += page.towns.filter((t) => t.today !== null).length;
+    }
+    expect(todays).toBeGreaterThan(0);
+  });
 });

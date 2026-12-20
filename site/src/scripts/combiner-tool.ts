@@ -53,6 +53,7 @@ import {
   blockedCount,
   canLeaveDistricts,
   allLongTerm,
+  allPublishedWeights,
   cantRunText,
   checkSummary,
   clampOpeningStep,
@@ -636,6 +637,15 @@ export function initCombinerTool(
     const statePlacedIncluded = byId<HTMLElement>('combiner-state-placed-included');
     if (statePlacedGroup) statePlacedGroup.hidden = included;
     if (statePlacedIncluded) statePlacedIncluded.hidden = !included;
+    // AOE's own weighted amounts already count lower-income students, English learners and small schools for
+    // every pick: no boxes for them then, and a line in their place (Q42, Q44).
+    const published = allPublishedWeights(summary.students.map((s) => s.slug), data);
+    const countsGroup = byId<HTMLElement>('combiner-counts-group');
+    const countsIncluded = byId<HTMLElement>('combiner-counts-included');
+    const schoolGroup = byId<HTMLElement>('combiner-school-group');
+    const schoolIncluded = byId<HTMLElement>('combiner-school-included');
+    for (const box of [countsGroup, schoolGroup]) if (box) box.hidden = published;
+    for (const line of [countsIncluded, schoolIncluded]) if (line) line.hidden = !published;
   }
 
   // "Go back to step 2", on the Check step and above steps 3 to 9.

@@ -23,6 +23,7 @@ import {
   type CombinerPooledInputs,
   type CombinerResult,
   type CombinerTownRow,
+  type PublishedWeights,
   type SmallSchool,
   type TownRateResult,
 } from '@vt-budget/model';
@@ -76,6 +77,12 @@ export interface CombinerDistrict {
    * in them. When set, the page pools on these, not on `adm_years`. Absent in older builds.
    */
   adm_long_term?: CombinerLongTermCounts | null;
+  /**
+   * AOE's own FY2026 weighted amounts for the district (the weighting file), with its LTWADM. When set, each
+   * member takes them as published, with AOE's poverty and English learner counts, so its rate today can be
+   * worked out (plan 2026-12-19-combiner-rate-today, Q42). Absent in older builds.
+   */
+  aoe_weights?: PublishedWeights | null;
 }
 
 /** Mirrors `LongTermCounts` in tools/src/combiner-long-term.ts. */
@@ -277,7 +284,11 @@ export function admYearsFor(d: CombinerDistrict, fiscalYear: number, mode: Count
     });
 }
 
-/** One engine member from the data. Its own density is never published, so it is blank. */
+/**
+ * One engine member from the data. Its own density is never published, so it is blank. A district with AOE's own
+ * weighted amounts takes them as published, so it needs no density; the visitor's school is then not passed,
+ * because AOE's small-school amount already holds the district's schools.
+ */
 export function toMember(
   d: CombinerDistrict,
   data: CombinerData,
@@ -285,6 +296,8 @@ export function toMember(
   mode: CountMode = 'published',
 ): CombinerMember {
   const longTerm = d.adm_long_term ?? null;
+  // AOE's amounts go with its long-term counts (the engine refuses them without).
+  const published = longTerm ? (d.aoe_weights ?? null) : null;
   return {
     entity: d.entity,
     membership: {
@@ -294,11 +307,12 @@ export function toMember(
       ...(longTerm
         ? { long_term: { bands: longTerm.bands, source: AOE_COUNT_SOURCE, includes_state_placed: longTerm.includes_state_placed } }
         : {}),
+      ...(published ? { published_weights: { ...published, source: AOE_COUNT_SOURCE } } : {}),
       state_placed_fte: d.state_placed_fte,
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
       persons_per_square_mile: null,
-      small_schools: school ? [school] : [],
+      small_schools: school && !published ? [school] : [],
       source: ADM_SOURCE,
     },
     education_spending: d.spending,
@@ -436,7 +450,11 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
     poverty_185_fpl: null,
     english_learners: null,
   };
+  // Every pick has AOE's own amounts: the page hides the poverty, English learner and small-school boxes, so an
+  // entry a link carries there is not read (the engine would ignore it anyway, Q42, Q44).
+  const hidesBoxes = ready.every((slug) => Boolean(data.districts[slug]?.aoe_weights));
   for (const { key, field, box, what } of COUNT_FIELDS) {
+    if (hidesBoxes && key !== 'state_placed_fte') continue;
     const p = parse(state[field]);
     if (p.bad || (p.value !== null && p.value < 0)) {
       problems.push({ box, text: `The pooled count of ${what} must be a number, 0 or more.` });
@@ -451,7 +469,9 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
   let school: SmallSchool | null = null;
   const schoolName = state.school.trim();
   const enrollment = parse(state.enrollment);
-  if (schoolName === '') {
+  if (hidesBoxes) {
+    // No school box is shown, and no school is passed (toMember).
+  } else if (schoolName === '') {
     if (state.enrollment.trim() !== '') {
       problems.push({ box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' });
     }

@@ -270,6 +270,29 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     );
   });
 
+  it('wraps the poverty, EL and small-school fieldsets so the island can hide them, with their replacement lines', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const byStep = panels(src);
+    const weights = flat(byStep.get('extra_weight') ?? '');
+    expect(weights).toContain(
+      '<p id="combiner-counts-included" class="field-help" hidden>Students from lower-income homes and English learners are already counted, ' +
+        'from the Agency of Education (AOE) FY2026 weighting file, so there are no boxes for them here.</p>',
+    );
+    expect(weights).toMatch(/<fieldset class="field-group" id="combiner-counts-group"> <legend>Figures the State does not publish<\/legend>[\s\S]*id="combiner-poverty"[\s\S]*id="combiner-el"[\s\S]*<\/fieldset>/);
+    const sparse = flat(byStep.get('sparse_small') ?? '');
+    expect(sparse).toContain(
+      '<p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. ' +
+        'The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>',
+    );
+    expect(sparse).toMatch(/<fieldset class="field-group" id="combiner-school-group"> <legend>A small school \(optional\)<\/legend>[\s\S]*id="combiner-school"[\s\S]*id="combiner-school-in"[\s\S]*<\/fieldset>/);
+    // The island hides them, as it hides the State-placed box, from allPublishedWeights.
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    for (const id of ['combiner-counts-group', 'combiner-counts-included', 'combiner-school-group', 'combiner-school-included']) {
+      expect(tool, id).toContain(`byId<HTMLElement>('${id}')`);
+    }
+    expect(tool).toMatch(/allPublishedWeights\(/);
+  });
+
   it('has each new id once', () => {
     const ids = idsIn(src);
     expect(LOWER_IDS).toHaveLength(6);

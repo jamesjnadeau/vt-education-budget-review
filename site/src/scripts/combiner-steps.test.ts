@@ -164,7 +164,8 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
     bar: 'Extra weight',
     ask:
       'The law counts some students extra. That extra is called weight. ' +
-      'Students from lower-income homes and students learning English each add weight. How many are in the whole group?',
+      'Students from lower-income homes and students learning English each add weight. ' +
+      'The State already counts them for each district. Where it does not, how many are in the whole group?',
   },
   {
     id: 'sparse_small',
@@ -172,7 +173,8 @@ const EXPECTED_TEXT: ReadonlyArray<{ id: string; title: string; bar: string; ask
     bar: 'Sparse areas',
     ask:
       'A district where few people live in each square mile can count extra students. ' +
-      'A very small school can add weight too. How many people live in each square mile? Is there a small school?',
+      'A very small school can add weight too, but only where 55 or fewer people live in each square mile. ' +
+      'How many people live in each square mile?',
   },
   {
     id: 'spending_town',
@@ -367,6 +369,35 @@ const asOnThePage = (m: CombinerMember, school: SmallSchool | null = null): Comb
 const TYPED_SCHOOL: SmallSchool = { name: 'Hilltop School', average_two_year_enrollment: 80 };
 const pageMembers = (): CombinerMember[] => [asOnThePage(A()), asOnThePage(B(), TYPED_SCHOOL)];
 
+/** The page's member shape from P2 of plan 2026-12-19-combiner-rate-today: AOE's long-term counts and published amounts. */
+const withPublished = (m: CombinerMember, smallSchool: number): CombinerMember => ({
+  ...m,
+  membership: {
+    ...m.membership,
+    adm_years: [],
+    long_term: {
+      bands: { prekindergarten: 4, kindergarten_through_5: 50, grades_6_through_8: 30, grades_9_through_12: 20 },
+      source: 'AOE FY2026 weighting file',
+      includes_state_placed: true,
+    },
+    published_weights: {
+      grade: { prekindergarten: -2, grades_6_through_8: 10.8, grades_9_through_12: 7.8 },
+      poverty: 12.4,
+      english_learner: 3.1,
+      sparsity: 12.5,
+      small_school: smallSchool,
+      ltwadm: 104 + 44.6 + smallSchool,
+      source: 'AOE FY2026 weighting file',
+    },
+    state_placed_fte: null,
+    poverty_185_fpl: 12,
+    english_learners: 3,
+    persons_per_square_mile: null,
+    small_schools: [],
+  },
+});
+const publishedMembers = (): CombinerMember[] => [withPublished(A(), 6.5), withPublished(B(), 0)];
+
 /** A member that did not publish its three student-type counts: the pooled boxes become live nodes. */
 const unpublishedMembers = (): CombinerMember[] => [
   member('ud/a', fullDistrict('ud/a', 1), 5_000_000, [['town/a', 0.8]], 0.03),
@@ -413,6 +444,8 @@ const ALL_SCENARIOS: Record<string, CombinerScenario> = {
   },
   pageShape: { members: pageMembers(), opts: { ...OPTIONS, pooled_persons_per_square_mile: 40 } },
   pageShapeNoDensity: { members: pageMembers(), opts: { ...OPTIONS, pooled_persons_per_square_mile: null } },
+  publishedWeights: { members: publishedMembers(), opts: { ...OPTIONS, pooled_persons_per_square_mile: 40 } },
+  publishedWeightsDense: { members: publishedMembers(), opts: { ...OPTIONS, pooled_persons_per_square_mile: 60 } },
 };
 
 interface Tree {
@@ -507,6 +540,15 @@ describe('the walked trees are the ones the tag test pins', () => {
       'spend.member.ud/b',
       'sparse.small_school.weight',
       'sparse.weight',
+      // AOE's published amounts and the pool's carried small-school amount (plan 2026-12-19-combiner-rate-today, P2).
+      'weights.grade.prek.published',
+      'weights.grade.g68.published',
+      'weights.grade.g912.published',
+      'weights.poverty.published',
+      'weights.english.published',
+      'sparse.weight.published',
+      'sparse.small_school.published',
+      'sparse.small_school.carried',
     ]) {
       expect(ALL_KEYS.has(key), key).toBe(true);
     }
@@ -625,6 +667,12 @@ const EXPECTED_BOX: ReadonlyArray<readonly [RegExp, string | null]> = [
   [/^students\.adm_average\./, null],
   [/^spend\.member\./, null],
   [/^spend\.cla$/, null],
+  // AOE's long-term counts and published amounts, and the pool's carried small-school amount (plan
+  // 2026-12-19-combiner-rate-today, P2): the State's figures, never typed, so no box.
+  [/^students\.band_mean\./, null],
+  [/^students\.entered$/, null],
+  [/\.published$/, null],
+  [/^sparse\.small_school\.carried$/, null],
 ];
 
 const expectedBoxOf = (key: string): string | null | undefined => EXPECTED_BOX.find(([pattern]) => pattern.test(key))?.[1];
@@ -716,6 +764,9 @@ describe('COMBINER_MAPS boxes', () => {
         }
         const got = terms.get(n.id);
         if (got === undefined) {
+          // AOE published a two-year average, not each year's count: the long-term "entered" node is a blank
+          // display node no row shows (membership.ts), so it needs no term.
+          if (key === 'students.entered' && n.value === null && want === null) continue;
           // No term shows it: it may only be a blank box named in a row's "needs" line.
           if (!(n.value === null && want !== null && blankNamed.has(want))) {
             problems.push(`${key} (input "${n.label}") shows in no row's terms, and no row names ${want} as blank`);
