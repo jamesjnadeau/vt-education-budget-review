@@ -299,6 +299,13 @@ groups:
         listed_by: link-discovery-2026-12-06
         verified: false
         note: 'Act 170 page: notice, agenda and minutes PDFs for Group 7.'
+      - url: https://drive.google.com/drive/folders/1aIjk6KWdM1REeHw_wS7MGu6Ah7HktrEG?usp=sharing
+        owner: Two Rivers Supervisory Union
+        districts:
+          - Green Mountain Unified School District
+        listed_by: weekly-tracker-job
+        verified: false
+        note: Found on https://www.trsu.org/act-170-merger-committee-information by the weekly tracker job, 2026-12-20.
   - group: 8
     sites:
       - url: https://hsdvt.com/act-170
