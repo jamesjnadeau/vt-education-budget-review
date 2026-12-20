@@ -1,0 +1,44 @@
+schema_version: "1.0"
+entity: source/sbe
+fiscal_year: 2026
+artifacts:
+  - file: edu-sbe-schools-sparsity-pop-density-2025.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-schools-sparsity-pop-density-2025.xlsx
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: d4d98c06962f8d2e285683b1a658c6968fd4c3e1810947c4de0a41caa3f01e66
+    bytes: 87326
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: spreadsheet
+    publisher: Agency of Education
+    title: Schools Sparsity and Population Density 2025
+    published_date: "2025-10-10"
+    document_page: https://education.vermont.gov/documents/edu-sbe-schools-sparsity-pop-density-2025
+    note: >-
+      State Board of Education agenda item dated 2025-10-10. Three sheets: DataDictionary
+      (field descriptions), SchoolSparsity (286 schools with town, district, AOE org id,
+      Town_Density and a Sparse Y/N flag; not imported) and CensusPopEstimates (256
+      municipalities: July 1 population estimates Y2020 to Y2024 from the Census Bureau's
+      Vintage 2024 Population Estimates, SUB-MCD-EST2024-POP, released May 2025; ALAND_sqm and
+      ALAND_sqmi; Density = Y2024 / ALAND_sqmi; SparseArea under 55 per 16 V.S.A. § 4019(a)(3)
+      as passed in Act 73 of 2025). The area is land only ("Does not include water"). Water area
+      for the warehouse record comes from intake/census/fy2023/2023_gaz_cousubs_50.txt
+      (AWATER_SQMI, Census 2023 Gazetteer), joined on the Census name in Geographic Area.
+      Imported by npm run sparsity:import into warehouse/aoe-sparsity/sbe-2025.yaml.
+  - file: education.vermont.gov_documents_edu-sbe-schools-sparsity-pop-density-2025.txt
+    source_url: https://education.vermont.gov/documents/edu-sbe-schools-sparsity-pop-density-2025
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: e69a3a074a9d9331ceb0fd7c86d11664a5b1c9b6a9286d603eae5f86b4cf61bb
+    bytes: 4212
+    media_type: text/plain
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: Agency of Education
+    title: Schools Sparsity and Population Density 2025 (document page)
+    published_date: "2025-10-10"
+    note: >-
+      Extracted text of the Agency of Education document page for the spreadsheet, saved by
+      vt:fetch (navigation text included). It dates the file "October 10, 2025" and tags it
+      "Agenda Item: State Board of Education".
