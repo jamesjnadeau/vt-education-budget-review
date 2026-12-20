@@ -46,6 +46,8 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { districtInputEstimates } from '../district-inputs.ts';
 import { exampleParameters, SPENDING_INPUT_TAG } from '../model-tool.ts';
+import { editedBoxes, membershipParts, stateLoadInEffect, type StateLoad, type StateParts } from '../state-parts.ts';
+import { boxTexts, readerFor } from './matrix-reader.ts';
 
 export interface MatrixScenario {
   readonly name: string;
@@ -156,6 +158,11 @@ export interface Boxes {
   readonly act84Decrease: number | null;
   /** Boxes filled from a "use suggestion" checkbox, by form id, as `recompute()` keeps them. */
   readonly estimates?: ReadonlyMap<string, InputEstimate>;
+  /**
+   * A loaded FY2026 district's published parts and what the load wrote into the count's boxes, as
+   * the island keeps it (`computeModel`'s `stateLoad`). Absent for every scenario but the district one.
+   */
+  readonly stateLoad?: StateLoad;
 }
 
 /** The page's made-up starting counts, plus figures for the boxes that start blank. */
@@ -194,6 +201,22 @@ const BLANK: Boxes = {
   bondExclusion: null,
   act84Decrease: null,
 };
+
+/**
+ * The `long_term` and `published_weights` a scenario's State load gives (nothing without one, or
+ * in another year): `computeModel`'s block, on the boxes as the page's DOM ids hold them.
+ */
+function stateChoice(
+  boxes: Boxes,
+  foundation: FoundationSetup | undefined,
+  parameters: ParameterSet,
+  adjusted: boolean,
+): Pick<MembershipInput, 'long_term' | 'published_weights'> {
+  const load = stateLoadInEffect(boxes.stateLoad, { kind: 'live', year: parameters.fiscal_year, adjusted }, parameters);
+  if (load === null) return {};
+  const choice = membershipParts(load.parts, editedBoxes(readerFor(boxes, foundation ?? null), load.loaded), adjusted);
+  return { long_term: choice.long_term, published_weights: choice.published_weights };
+}
 
 function build(name: string, parameters: ParameterSet, boxes: Boxes, foundation?: FoundationSetup): MatrixScenario {
   const ctx = createContext(parameters);
@@ -250,6 +273,8 @@ function build(name: string, parameters: ParameterSet, boxes: Boxes, foundation?
         ? [{ name: boxes.smallSchoolName, average_two_year_enrollment: boxes.smallSchoolEnrollment }]
         : [],
     source: 'figures entered by you in this form',
+    // As in `computeModel`: a State load in its own year gives AOE's parts, less those whose boxes were edited.
+    ...stateChoice(boxes, foundation, parameters, adjusted),
   };
   const membership = computeWeightedMembership(ctx, membershipInput);
 
@@ -346,6 +371,60 @@ function withParameter(set: ParameterSet, key: string, change: (p: Parameter) =>
 /** The worked example on the page: the made-up counts, with the figures its hand check uses. */
 const WORKED: Boxes = { ...FILLED, poverty: 40, english: 8, density: 30 };
 
+const AOE_SOURCE = 'AOE FY2026 weighting file';
+
+/**
+ * Milton's FY2026 parts as AOE's weighting file has them (the Task 1 fixture of plan
+ * 2026-12-20-model-matches-state), written here so the matrix needs no `build:data`.
+ */
+const MILTON_PARTS: StateParts = {
+  entity: 'town/milton',
+  fiscal_year: 2026,
+  long_term: {
+    bands: { prekindergarten: 160.87, kindergarten_through_5: 590.09, grades_6_through_8: 306.52, grades_9_through_12: 417.98 },
+    source: AOE_SOURCE,
+    includes_state_placed: true,
+  },
+  weights: {
+    grade: { prekindergarten: -86.87, grades_6_through_8: 110.35, grades_9_through_12: 163.01 },
+    poverty: 640.98,
+    english_learner: 114.54,
+    sparsity: 0,
+    small_school: 0,
+    ltwadm: 2417.47,
+    source: AOE_SOURCE,
+  },
+};
+
+/** Milton's boxes after an FY2026 load (state-parts.test.ts pins these), with the statewide average and CLA filled. */
+const MILTON_BOXES: Boxes = {
+  earlier: { prek: 165, k5: 593.45, g68: 305.22, g912: 405.66 },
+  later: { prek: 157.3, k5: 581.69, g68: 304.56, g912: 407.67 },
+  statePlaced: 0,
+  poverty: 622.31,
+  english: 46,
+  density: 207.9,
+  smallSchoolName: '',
+  smallSchoolEnrollment: null,
+  priorYear: null,
+  spending: 33_266_933,
+  cla: 0.8848,
+  statewideAverage: 13_497,
+  capitalReserve: null,
+  bondExclusion: null,
+  act84Decrease: 0.07,
+};
+
+/** The count's boxes a district load writes (never State-placed or the small-school boxes). */
+const LOADED_IDS = ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'econ', 'el', 'econ-prior', 'el-prior', 'density'];
+
+/** Milton's boxes with the State load the island records for them: `loaded` is what the boxes hold. */
+function miltonLoaded(): Boxes {
+  const texts = boxTexts(MILTON_BOXES, null);
+  const loaded = new Map(LOADED_IDS.map((id) => [id, texts[id] ?? ''] as const));
+  return { ...MILTON_BOXES, stateLoad: { parts: MILTON_PARTS, loaded } };
+}
+
 export function treeMatrix(): MatrixScenario[] {
   const scenarios: MatrixScenario[] = [];
   const example = exampleParameters();
@@ -373,6 +452,8 @@ export function treeMatrix(): MatrixScenario[] {
     scenarios.push(
       build(`FY${file.fiscalYear} file, capital reserve and bonds`, set, { ...FILLED, capitalReserve: 100_000, bondExclusion: 50_000 }),
     );
+    // A loaded FY2026 district with nothing edited: AOE's own long-term counts and weighted amounts.
+    if (file.fiscalYear === 2026) scenarios.push(build(`FY2026 file, the State's figures for a district`, set, miltonLoaded()));
   }
 
   const floorOn = withFloorOn(example);

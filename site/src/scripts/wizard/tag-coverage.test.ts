@@ -121,6 +121,21 @@ function expectedTags(): Map<string, Expected> {
   });
   add('weights.grade_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from grade weights') });
 
+  // extra_weight and sparse_small: AOE's own amounts for a loaded FY2026 district, taken as published
+  // (membership.ts, published_weights; the same table as model/src/combine-tags.test.ts). No box links them.
+  const AS_PUBLISHED = ', as the Agency of Education published it';
+  for (const b of ['prek', 'g68', 'g912'] as const) {
+    add(`weights.grade.${b}.published`, { step: 'extra_weight', slot: null, label: exact(`Additional weighting for ${BAND_WORDS[b]}${AS_PUBLISHED}`) });
+  }
+  add('weights.poverty.published', {
+    step: 'extra_weight',
+    slot: null,
+    label: exact(`Additional weighting for pupils at or below 185 percent of the federal poverty level${AS_PUBLISHED}`),
+  });
+  add('weights.english.published', { step: 'extra_weight', slot: null, label: exact(`Additional weighting for English learner pupils${AS_PUBLISHED}`) });
+  add('sparse.weight.published', { step: 'sparse_small', slot: null, label: exact(`Additional weighting for low population density${AS_PUBLISHED}`) });
+  add('sparse.small_school.published', { step: 'sparse_small', slot: null, label: exact(`Additional weighting for small schools${AS_PUBLISHED}`) });
+
   // sparse_small
   // The two weight totals include the sparsity and small-school weights, so they sit on the sparse step.
   add('weights.demographic_total', { step: 'sparse_small', slot: null, label: exact('Extra pupils from demographic weights') });
@@ -366,10 +381,15 @@ describe('the tree matrix', () => {
   });
 
   it('tags the unreachable density input, in every scenario', () => {
-    for (const s of matrix) {
+    // The State's-figures scenario uses AOE's sparsity and small-school amounts, so the engine reads no
+    // density and builds no density input there.
+    for (const s of matrix.filter((m) => !m.name.includes("the State's figures"))) {
       const tags = [...s.ctx.tags.values()].filter((t) => t.key === 'sparse.density');
       expect(tags, s.name).toEqual([{ step: 'sparse_small', key: 'sparse.density', slot: 'density' }]);
     }
+    const state = matrix.filter((m) => m.name.includes("the State's figures"));
+    expect(state).toHaveLength(1);
+    for (const s of state) expect([...s.ctx.tags.values()].filter((t) => t.key === 'sparse.density'), s.name).toEqual([]);
   });
 });
 

@@ -310,7 +310,10 @@ describe.each(matrix.map((s) => [s.name, s] as const))('every row recombines: %s
       }
     }
     // The worked example draws 26 rows; a blank density box turns the sparsity row into a placeholder input (25).
-    expect(rowCount).toBeGreaterThanOrEqual(25);
+    // The State's-figures scenario draws 23 (FY2026 file: 30): AOE's published amounts for pre-K, grades
+    // 6-8 and 9-12, poverty, English learners and sparsity are inputs, not products, so they draw no rows,
+    // and with AOE's long-term counts there is no entered-headcount row.
+    expect(rowCount).toBeGreaterThanOrEqual(scenario.name.includes("State's figures") ? 23 : 25);
   });
 });
 

@@ -12,7 +12,7 @@
  * `StateLoad` (Task 6).
  */
 
-import type { MembershipInput, PublishedWeights } from '@vt-budget/model';
+import type { MembershipInput, ParameterSet, PublishedWeights } from '@vt-budget/model';
 
 import { act84Fill, bandFill, planAdmPrefill, spendingFill } from './adm-prefill.ts';
 import type { Mode } from './adjusted-mode.ts';
@@ -262,6 +262,21 @@ export function membershipParts(parts: StateParts, edited: ReadonlySet<string>, 
 }
 
 /**
+ * The State load a run uses (`computeModel` and its test mirror): only in a live mode of the
+ * load's own year, computed on the FY2026 parameter file. A load kept from another year
+ * (FY2026 → FY2027 → FY2026 with no new load) is ignored, as is any load in the example.
+ */
+export function stateLoadInEffect(
+  stateLoad: StateLoad | null | undefined,
+  mode: Mode,
+  parameters: Pick<ParameterSet, 'fiscal_year'>,
+): StateLoad | null {
+  if (stateLoad === null || stateLoad === undefined) return null;
+  if (mode.kind !== 'live' || mode.year !== stateLoad.parts.fiscal_year || parameters.fiscal_year !== STATE_YEAR) return null;
+  return stateLoad;
+}
+
+/**
  * The `StateLoad` a district load records: AOE's parts plus what the load wrote into the count's
  * boxes, minus `kept` (boxes the reader typed before the load, which the load left alone; absent
  * from `loaded`, they count as edited). Null where there are no published parts or no load.
@@ -277,4 +292,32 @@ export function stateLoadFor(entity: string, mode: Mode, data: DistrictLoadData,
     if (value !== undefined && !kept.has(id)) loaded.set(id, value);
   }
   return { parts, loaded };
+}
+
+/**
+ * The `StateLoad` after the reader switches FY2026 plain ↔ adjusted with a district loaded. The
+ * switch re-runs only the district inputs (`applyDistrictInputs`), which refill every such box the
+ * reader has not typed in (`typed`, the island's `userEditedAdm`): last year's poverty and EL boxes
+ * go '' ↔ 548.25. Those boxes take what the switch wrote; every other box keeps what the load
+ * recorded, so a box typed since the load still reads as edited until it is typed back. Null when
+ * there was no load (a trip through another year cleared it), for another entity, or when the new
+ * mode has no published parts.
+ */
+export function stateLoadAfterModeSwitch(
+  previous: StateLoad | null,
+  entity: string,
+  mode: Mode,
+  data: DistrictLoadData,
+  typed: ReadonlySet<string>,
+): StateLoad | null {
+  if (previous === null || previous.parts.entity !== entity) return null;
+  const fresh = stateLoadFor(entity, mode, data, new Set());
+  if (fresh === null) return null;
+  const loaded = new Map<string, string>();
+  for (const id of STATE_PART_BOXES) {
+    const refilled = DISTRICT_INPUT_IDS.includes(id) && !typed.has(id);
+    const value = refilled ? fresh.loaded.get(id) : previous.loaded.get(id);
+    if (value !== undefined) loaded.set(id, value);
+  }
+  return { parts: fresh.parts, loaded };
 }

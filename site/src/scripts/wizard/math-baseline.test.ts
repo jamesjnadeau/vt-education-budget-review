@@ -35,7 +35,8 @@ it('draws the same markup as before the focus change when no box is selected', (
   const none: ReadonlySet<string> = new Set();
   // FY2028's scenarios joined the matrix when its file was signed (2026-12-19);
   // they are new markup, not a change to the old, so the baseline covers the rest.
-  for (const s of treeMatrix().filter((m) => !m.name.startsWith('FY2028 '))) {
+  // The same holds for the State's-figures scenario (plan 2026-12-20-model-matches-state).
+  for (const s of treeMatrix().filter((m) => !m.name.startsWith('FY2028 ') && !m.name.includes("State's figures"))) {
     for (const step of WIZARD_STEPS) {
       if (step.id === 'start') continue;
       parts.push(`${s.name}|${step.id}|${mathMarkup(stepRows(s.ctx, s.roots, step.id as StepKey, none), step.id as StepKey, null, none)}`);

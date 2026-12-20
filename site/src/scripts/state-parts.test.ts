@@ -32,9 +32,12 @@ import {
   editedBoxes,
   membershipParts,
   sameBoxValue,
+  stateLoadAfterModeSwitch,
   stateLoadFor,
+  stateLoadInEffect,
   statePartsFor,
   type DistrictLoadData,
+  type StateLoad,
   type StatePart,
   type StateParts,
 } from './state-parts.ts';
@@ -525,5 +528,87 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       expect(stateLoadFor('town/averill', PLAIN, data, new Set())).toBeNull();
       expect(stateLoadFor('town/milton', EXAMPLE, data, new Set())).toBeNull();
     });
+  });
+
+  // Ruling carried from the Task 5 review: switching FY2026 plain <-> adjusted refills last
+  // year's poverty and EL boxes ('' -> 548.25 -> ''), so the recorded load is rebuilt from the
+  // refilled boxes, or those two boxes would read as edited.
+  describe('stateLoadAfterModeSwitch', () => {
+    /** The boxes as the page holds them after a load or a switch with nothing typed: what was recorded. */
+    const boxesOf = (load: StateLoad): Record<string, string> => ({ ...Object.fromEntries(load.loaded), 'state-placed': '0' });
+
+    it('plain -> adjusted -> plain with nothing typed: the refilled boxes are not edited', () => {
+      const plain = stateLoadFor('town/milton', PLAIN, data, new Set())!;
+      const adjusted = stateLoadAfterModeSwitch(plain, 'town/milton', ADJUSTED, data, new Set())!;
+      expect(adjusted.loaded.get('econ-prior')).toBe('548.25');
+      expect(adjusted.loaded.get('el-prior')).toBe('41.95');
+      expect(adjusted.parts).toEqual(plain.parts);
+      // What the switch wrote into the boxes (applyDistrictInputs, nothing typed) is what was recorded.
+      const refilled = { ...boxesOf(plain), ...districtLoadValuesFor(ADJUSTED) };
+      expect(editedBoxes(reader(refilled), adjusted.loaded)).toEqual(new Set());
+      // Keeping the plain load across the switch would have made both boxes edited.
+      expect(editedBoxes(reader(refilled), plain.loaded)).toEqual(new Set(['econ-prior', 'el-prior']));
+
+      const back = stateLoadAfterModeSwitch(adjusted, 'town/milton', PLAIN, data, new Set())!;
+      expect(back.loaded).toEqual(plain.loaded);
+      expect(editedBoxes(reader({ ...refilled, ...districtLoadValuesFor(PLAIN) }), back.loaded)).toEqual(new Set());
+    });
+
+    it('a box typed since the load keeps the loaded number, so typing it back restores AOE\'s part', () => {
+      const plain = stateLoadFor('town/milton', PLAIN, data, new Set())!;
+      const typed = new Set(['econ', 'k5-2']);
+      const adjusted = stateLoadAfterModeSwitch(plain, 'town/milton', ADJUSTED, data, typed)!;
+      expect(adjusted.loaded.get('econ')).toBe('622.31');
+      expect(adjusted.loaded.get('k5-2')).toBe('581.69');
+      expect(adjusted.loaded.get('econ-prior')).toBe('548.25');
+      const boxes = { ...boxesOf(adjusted), econ: '700', 'k5-2': '600' };
+      expect(editedBoxes(reader(boxes), adjusted.loaded)).toEqual(new Set(['econ', 'k5-2']));
+      expect(editedBoxes(reader({ ...boxes, econ: '622.310', 'k5-2': '581.69' }), adjusted.loaded)).toEqual(new Set());
+    });
+
+    it('a typed last-year box is left as recorded, not refilled', () => {
+      const adjusted = stateLoadFor('town/milton', ADJUSTED, data, new Set())!;
+      const plain = stateLoadAfterModeSwitch(adjusted, 'town/milton', PLAIN, data, new Set(['econ-prior']))!;
+      expect(plain.loaded.get('econ-prior')).toBe('548.25');
+      expect(plain.loaded.get('el-prior')).toBe('');
+    });
+
+    it('a box kept from before the load stays out of loaded', () => {
+      const plain = stateLoadFor('town/milton', PLAIN, data, new Set(['econ']))!;
+      const adjusted = stateLoadAfterModeSwitch(plain, 'town/milton', ADJUSTED, data, new Set(['econ']))!;
+      expect(adjusted.loaded.has('econ')).toBe(false);
+    });
+
+    it('null with no load to rebuild, for another entity, and for a mode with no published parts', () => {
+      const plain = stateLoadFor('town/milton', PLAIN, data, new Set())!;
+      expect(stateLoadAfterModeSwitch(null, 'town/milton', ADJUSTED, data, new Set())).toBeNull();
+      expect(stateLoadAfterModeSwitch(plain, 'town/halifax', ADJUSTED, data, new Set())).toBeNull();
+      expect(stateLoadAfterModeSwitch(plain, 'town/milton', FY2027, data, new Set())).toBeNull();
+      expect(stateLoadAfterModeSwitch(plain, 'town/milton', EXAMPLE, data, new Set())).toBeNull();
+    });
+
+    /** The district-input boxes a fresh load in `mode` fills (what `applyDistrictInputs` writes with nothing typed). */
+    function districtLoadValuesFor(mode: Mode): Record<string, string> {
+      const all = districtLoadValues('town/milton', mode, data)!;
+      return Object.fromEntries(['econ', 'el', 'econ-prior', 'el-prior', 'density'].map((id) => [id, all[id] ?? '']));
+    }
+  });
+});
+
+describe('stateLoadInEffect', () => {
+  const load: StateLoad = { parts: MILTON_PARTS, loaded: new Map() };
+  const FY2026_SET = { fiscal_year: 2026 };
+
+  it('applies in FY2026, plain or adjusted, on the FY2026 file', () => {
+    expect(stateLoadInEffect(load, PLAIN, FY2026_SET)).toBe(load);
+    expect(stateLoadInEffect(load, ADJUSTED, FY2026_SET)).toBe(load);
+  });
+  it('is ignored in another year, in the example, on another file, and when there is none', () => {
+    expect(stateLoadInEffect(load, FY2027, { fiscal_year: 2027 })).toBeNull();
+    expect(stateLoadInEffect(load, FY2027, FY2026_SET)).toBeNull();
+    expect(stateLoadInEffect(load, PLAIN, { fiscal_year: 2027 })).toBeNull();
+    expect(stateLoadInEffect(load, EXAMPLE, FY2026_SET)).toBeNull();
+    expect(stateLoadInEffect(null, PLAIN, FY2026_SET)).toBeNull();
+    expect(stateLoadInEffect(undefined, PLAIN, FY2026_SET)).toBeNull();
   });
 });

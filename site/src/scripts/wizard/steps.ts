@@ -230,6 +230,15 @@ function perBandNames(): Record<string, string> {
 /** Short chip names, by tag key. Engine labels are full sentences; these are the plain words a chip shows. */
 export const SHORT_NAME: Record<string, string> = {
   ...perBandNames(),
+  // AOE's own weighted amounts for a loaded FY2026 district (plan 2026-12-20-model-matches-state),
+  // the names `/combiner/` gives them (combiner-steps.ts PUBLISHED_NAMES). No box links them.
+  'weights.grade.prek.published': 'change for pre-K (the State’s figure)',
+  'weights.grade.g68.published': 'change for grades 6–8 (the State’s figure)',
+  'weights.grade.g912.published': 'change for grades 9–12 (the State’s figure)',
+  'weights.poverty.published': 'extra for low-income homes (the State’s figure)',
+  'weights.english.published': 'extra for English learners (the State’s figure)',
+  'sparse.weight.published': 'extra for sparse areas (the State’s figure)',
+  'sparse.small_school.published': 'extra for small schools (the State’s figure)',
   'students.rule_window': 'averaging rule',
   'students.state_placed': 'State-placed students',
   'students.total': 'students counted',

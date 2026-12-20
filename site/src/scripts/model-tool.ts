@@ -736,6 +736,8 @@ export interface ModelResult {
    * are not in `roots`: five years of same-keyed nodes would repeat rows.
    */
   compare: FoundationResult | null;
+  /** True while AOE's long-term counts are in use (a loaded FY2026 district with no band or State-placed box edited). */
+  stateCounts: boolean;
 }
 
 /** The foundation parameter file and the BEA price series, as the page hands them in. */
