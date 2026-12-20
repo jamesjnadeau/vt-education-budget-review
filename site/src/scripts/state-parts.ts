@@ -330,11 +330,20 @@ export function stateLoadAfterModeSwitch(
 
 /**
  * AOE's weighted count beside a load's result (`aoeWeightedAdm` in model-tool.ts): the load's
- * year, and the spending row's pupils when AOE counted them as long-term weighted pupils.
+ * year, and the spending row's pupils when AOE counted them as long-term weighted pupils. With no
+ * such figure, the weighting file's LTWADM of the parts the load used (`parts`, same year), so the
+ * comparison line never says AOE has published none while the page uses AOE's parts (final review
+ * M1: Ferdinand and Somerset have no spending row).
  */
-export function aoeWeightedAdmOf(plan: Extract<PrefillPlan, { kind: 'fill' }>): { year: number; published: number | null } {
+export function aoeWeightedAdmOf(
+  plan: Extract<PrefillPlan, { kind: 'fill' }>,
+  parts: StateParts | null = null,
+): { year: number; published: number | null } {
   const row = plan.spending;
-  return { year: Number(plan.mode), published: row && row.pupil_measure === 'long_term_weighted_adm' ? row.pupils : null };
+  const year = Number(plan.mode);
+  const fromSpending = row && row.pupil_measure === 'long_term_weighted_adm' ? row.pupils : null;
+  const fromParts = parts !== null && parts.fiscal_year === year ? parts.weights.ltwadm : null;
+  return { year, published: fromSpending ?? fromParts };
 }
 
 /** What a shared /model/ link's district does on open, when it has the State's parts. */
@@ -407,7 +416,7 @@ export function sharedDistrictOpen(
       return !sameBoxValue(scenario[id] ?? '', fresh[id] ?? '');
     }),
   );
-  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan), blank, plan, typed, claTown };
+  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan, stateLoad.parts), blank, plan, typed, claTown };
 }
 
 /** What a shared link counts as its fields (`shared_link_opened.field_count`): the district only when the link adopted it. */

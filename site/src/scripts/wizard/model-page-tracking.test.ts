@@ -84,6 +84,10 @@ describe('model-tool.ts shared links and the district', () => {
     expect(modelTool).toContain('for (const id of sharedDistrict.typed) userEditedAdm.add(id);');
     expect(modelTool).toContain('stateLoad = sharedDistrict.stateLoad;');
   });
+  it("a load's AOE figure falls back to the parts it used (final review M1)", () => {
+    expect(modelTool).toContain('aoeWeightedAdm = aoeWeightedAdmOf(plan, stateLoad?.parts ?? null);');
+    expect(modelTool.match(/aoeWeightedAdmOf\(/g)).toHaveLength(1);
+  });
   it('the share link and the exports read the page through linkScenario only', () => {
     expect(modelTool).toContain('const linkedBoxes = (): Scenario => linkScenario(readScenario(), stateLoad, parseMode(modeSelect?.value));');
     expect(modelTool.match(/readScenario\(\)/g)).toHaveLength(2); // its definition and linkedBoxes

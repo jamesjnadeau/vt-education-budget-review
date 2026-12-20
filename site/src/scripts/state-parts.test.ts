@@ -21,12 +21,13 @@ import {
 import { loadParameterFile } from '@vt-budget/model/parameters';
 
 import type { Mode } from './adjusted-mode.ts';
+import { planAdmPrefill, weightedAdmComparison } from './adm-prefill.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
 import { liveSets, type ResolvedAdmData } from './model-tool.ts';
-import type { ModelComputed } from './model-compute.ts';
+import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
 import {
   BAND_BOXES,
@@ -768,7 +769,66 @@ describe('aoeWeightedAdmOf (no data)', () => {
   it('no figure for another pupil measure or no spending row', () => {
     expect(aoeWeightedAdmOf(plan({ value: 1, pupils: 900, pupil_measure: 'equalized_pupils' }))).toEqual({ year: 2026, published: null });
     expect(aoeWeightedAdmOf(plan(undefined))).toEqual({ year: 2026, published: null });
+    expect(aoeWeightedAdmOf(plan(undefined), null)).toEqual({ year: 2026, published: null });
   });
+  // Final review M1: Ferdinand and Somerset have no spending row, but the page used their weighting-file parts.
+  it("with no spending figure, the weighting file's LTWADM of the parts the load used, for the same year", () => {
+    const ferdinand: StateParts = { ...MILTON_PARTS, entity: 'town/ferdinand', weights: { ...MILTON_PARTS.weights, ltwadm: 1.54 } };
+    expect(aoeWeightedAdmOf(plan(undefined), ferdinand)).toEqual({ year: 2026, published: 1.54 });
+    expect(aoeWeightedAdmOf(plan({ value: 1, pupils: 900, pupil_measure: 'equalized_pupils' }), ferdinand)).toEqual({ year: 2026, published: 1.54 });
+    // The spending file's figure still wins where it has one (it matches the weighting file to 0.005 for the other 120).
+    expect(aoeWeightedAdmOf(plan({ value: 1, pupils: 2417.47, pupil_measure: 'long_term_weighted_adm' }), ferdinand)).toEqual({ year: 2026, published: 2417.47 });
+    // Parts of another year never stand in.
+    const fy2027 = { kind: 'fill', mode: '2027', earlier: undefined, later: undefined, spending: undefined, spendingHistory: undefined } as const;
+    expect(aoeWeightedAdmOf(fy2027, ferdinand)).toEqual({ year: 2027, published: null });
+  });
+});
+
+describe.skipIf(!HAVE_DATA)('Ferdinand and Somerset: the comparison line after an edit names AOE’s figure (final review M1)', () => {
+  let data: DistrictLoadData;
+  beforeAll(() => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    data = {
+      combiner: read<CombinerData>('combiner.json'),
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+  });
+  const planOf = (entity: string) => {
+    const p = planAdmPrefill(entity, '2026', data.resolved.entities?.[entity], data.sets.map((s) => s.fiscal_year), data.resolved.spending?.[entity]);
+    if (p.kind !== 'fill') throw new Error(`${entity}: no load`);
+    return p;
+  };
+
+  for (const [entity, ltwadm] of [['town/ferdinand', 1.54], ['town/somerset', 1.15]] as const) {
+    it(`${entity}: AOE's figure is the weighting file's ${ltwadm}, on a load and on a shared link`, () => {
+      const load = stateLoadFor(entity, PLAIN, data, new Set())!;
+      expect(planOf(entity).spending).toBeUndefined();
+      expect(aoeWeightedAdmOf(planOf(entity))).toEqual({ year: 2026, published: null });
+      expect(aoeWeightedAdmOf(planOf(entity), load.parts)).toEqual({ year: 2026, published: ltwadm });
+      const link = { 'parameter-mode': '2026', 'load-entity': entity };
+      expect(sharedDistrictOpen(link, new Set([entity]), PLAIN, data)?.aoeWeightedAdm).toEqual({ year: 2026, published: ltwadm });
+    });
+
+    it(`${entity}: after an edit the page compares with ${ltwadm}, and never says AOE has not published one`, () => {
+      const values = districtLoadValues(entity, PLAIN, data)!;
+      const load = stateLoadFor(entity, PLAIN, data, new Set())!;
+      const boxes: Record<string, string> = { ...values, 'state-placed': '0', econ: '1' };
+      const computed = computeModel((id) => boxes[id] ?? '', {
+        mode: PLAIN,
+        parameters: parametersFor(PLAIN, data.sets),
+        foundation: { set: null, series: null },
+        estimates: new Map(),
+        stateLoad: load,
+      })!;
+      expect(computed.state?.edited).toEqual(new Set(['econ']));
+      expect(showAdmComparison(computed.state, false)).toBe(true);
+      const line = weightedAdmComparison(computed.membership.total.value, aoeWeightedAdmOf(planOf(entity), load.parts).published).text;
+      expect(line.startsWith(`AOE publishes ${ltwadm}. This page counts `)).toBe(true);
+      expect(line).not.toContain('has not published');
+    });
+  }
 });
 
 describe('DISTRICT_INPUT_IDS', () => {

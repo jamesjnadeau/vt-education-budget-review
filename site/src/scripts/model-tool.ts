@@ -1366,7 +1366,7 @@ export function initModelTool(
     // Record AOE's parts and what this load wrote, for the mode in effect after the load. Boxes the
     // reader typed before it (kept, never written) are left out, so they count as edited.
     stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
-    aoeWeightedAdm = aoeWeightedAdmOf(plan);
+    aoeWeightedAdm = aoeWeightedAdmOf(plan, stateLoad?.parts ?? null);
     scenarioSource = 'prefill';
     recompute();
     track(
