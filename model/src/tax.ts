@@ -39,8 +39,10 @@
  * Three figures are rounded the way the State rounds them, which is practice
  * (Department of Taxes, Agency of Education), not statute: CLA over the
  * statewide adjustment and the equalized rate to 4 decimal places, and the
- * excess spending threshold to a whole dollar. Each such node carries a note
- * saying so and a `state_rounded_*` hint; the CLA input itself is not rounded.
+ * excess spending threshold to a whole dollar for FY2025-FY2027 only (no
+ * FY2028 threshold is published, so from FY2028 it is not rounded). Each
+ * rounded node carries a note saying so and a `state_rounded_*` hint; the CLA
+ * input itself is not rounded.
  */
 
 import {
@@ -142,15 +144,10 @@ const TAX_DEPARTMENT_ROUNDS_4 =
   'Rounded to 4 decimal places. This is the practice of the Department of Taxes, not statute: ' +
   'its homestead rate tables print this figure to 4 places and compute with the rounded figure.';
 
-/** The threshold's rounding note; from FY2028 (Act 169) it also says no threshold is published yet. */
-function thresholdRoundingNote(fiscalYear: number): string {
-  const note =
-    'Rounded to a whole dollar. This is the practice of the Agency of Education, not statute: ' +
-    'it publishes the excess spending threshold in whole dollars';
-  return act169ExcessSpendingApplies(fiscalYear)
-    ? `${note}, but no FY${fiscalYear} threshold is published yet, so the rounding is unconfirmed for that year.`
-    : `${note}.`;
-}
+/** The threshold's rounding note (FY2025-FY2027 only; from FY2028 the threshold is not rounded). */
+const AOE_ROUNDS_DOLLAR =
+  'Rounded to a whole dollar. This is the practice of the Agency of Education, not statute: ' +
+  'it publishes the excess spending threshold in whole dollars.';
 
 export interface TownTaxInput {
   readonly town: string;
@@ -370,21 +367,27 @@ export function excessSpending(
     { ...stateNode('state.average'), slot: 'statewide_average' },
   );
 
-  const thresholdAmount = tag(
-    ctx,
-    derive(ctx, {
-      op: 'product',
-      label: 'Excess spending threshold',
-      unit: 'usd_per_pupil',
-      inputs: [average, threshold],
-      compute: ([a, r]) => roundHalfUp((a as number) * (r as number), 0),
-      explain: (value, ops) =>
-        `Excess spending threshold is ${formatValue(value, 'usd_per_pupil')}: ${described(ops[0])} ` +
-        `multiplied by ${described(ops[1])}, rounded to a whole dollar (Agency of Education practice, not statute).`,
-      notes: [thresholdRoundingNote(ctx.parameters.fiscal_year)],
-    }),
-    { ...stateNode('state.threshold'), hint: 'state_rounded_dollar' },
-  );
+  // The threshold is rounded to a whole dollar only for FY2025-FY2027, where the Agency of Education
+  // publishes it in whole dollars. From FY2028 (Act 169) no threshold is published, so there is no
+  // source for rounding it: it stays the plain product, with no rounding note and no hint (owner
+  // decision 2026-12-20).
+  const thresholdAmount = act169ExcessSpendingApplies(ctx.parameters.fiscal_year)
+    ? tag(ctx, product(ctx, 'Excess spending threshold', average, threshold, 'usd_per_pupil'), stateNode('state.threshold'))
+    : tag(
+        ctx,
+        derive(ctx, {
+          op: 'product',
+          label: 'Excess spending threshold',
+          unit: 'usd_per_pupil',
+          inputs: [average, threshold],
+          compute: ([a, r]) => roundHalfUp((a as number) * (r as number), 0),
+          explain: (value, ops) =>
+            `Excess spending threshold is ${formatValue(value, 'usd_per_pupil')}: ${described(ops[0])} ` +
+            `multiplied by ${described(ops[1])}, rounded to a whole dollar (Agency of Education practice, not statute).`,
+          notes: [AOE_ROUNDS_DOLLAR],
+        }),
+        { ...stateNode('state.threshold'), hint: 'state_rounded_dollar' },
+      );
 
   const compared = comparedSpending(ctx, perPupilSpending, adjustments);
 

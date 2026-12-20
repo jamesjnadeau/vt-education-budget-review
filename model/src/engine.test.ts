@@ -914,12 +914,45 @@ describe("the State's rounding", () => {
     expect(milton.billedRate.value).toBe(1.2462381419692508);
   });
 
-  it('threshold to whole dollars', () => {
+  it('threshold to whole dollars (FY2026 and FY2027)', () => {
     const fy2026 = threshold(2026, 13_497);
     expect(fy2026.value).toBe(15_926); // raw 15,926.46
     expect(threshold(2026, 13_498).value).toBe(15_928); // raw 15,927.64
     expect(threshold(2027, 13_958).value).toBe(16_470); // raw 16,470.44
-    expect(threshold(2028, 13_497).value).toBe(15_589); // raw 15,589.035
+  });
+
+  it('FY2027 still rounds: a fraction below one half goes down', () => {
+    // 13,957 x 1.18 = 16,469.26 and 13,958 x 1.18 = 16,470.44: both fractions are under .5.
+    const c = yearCtx(2027);
+    expect(c.parameters.parameters.get('tax.excess_spending_threshold_ratio')?.value).toBe(1.18);
+    expect(threshold(2027, 13_957).value).toBe(16_469);
+    expect(threshold(2027, 13_958).value).toBe(16_470);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, 13_957, {}, NO_DECREASE);
+    expect(tagOf(c, keyed(c, result.billedRate, 'state.threshold'))?.hint).toBe('state_rounded_dollar');
+  });
+
+  // Owner decision 2026-12-20: no FY2028 threshold is published, so there is no source for rounding it.
+  it('FY2028 does not round: 13,497 x 1.155 = 15,589.035 stays 15,589.035', () => {
+    const c = yearCtx(2028);
+    expect(c.parameters.parameters.get('tax.excess_spending_threshold_ratio')?.value).toBe(1.155);
+    const t = threshold(2028, 13_497);
+    expect(t.value).toBeCloseTo(15_589.035, 9);
+    expect(Number.isInteger(t.value)).toBe(false);
+    expect(t.value).toBe(13_497 * 1.155);
+  });
+
+  it('the FY2028 threshold has no whole-dollar hint and no rounding or unconfirmed text', () => {
+    const c = yearCtx(2028);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    const t = keyed(c, result.billedRate, 'state.threshold');
+    expect(tagOf(c, t)?.hint).toBeUndefined();
+    const words = [...t.notes, t.explanation].join(' ');
+    expect(words).not.toMatch(/whole dollar|unconfirmed|published yet|not statute/);
+    // The CLA/SA and equalized-rate roundings are unchanged in FY2028.
+    expect(tagOf(c, keyed(c, result.billedRate, 'spend.cla_ratio'))?.hint).toBe('state_rounded_4');
+    expect(tagOf(c, keyed(c, result.billedRate, 'state.equalized'))?.hint).toBe('state_rounded_4');
   });
 
   it('marks the threshold with its hint', () => {
@@ -934,7 +967,7 @@ describe("the State's rounding", () => {
     for (const key of ['spend.cla_ratio', 'state.equalized', 'state.threshold']) {
       expect(keyed(c, result.billedRate, key).notes.join(' '), key).toContain('not statute');
     }
-    expect(threshold(2028, 13_497).notes.join(' ')).toContain('no FY2028 threshold is published yet');
+    expect(threshold(2027, 13_958).notes.join(' ')).toContain('Rounded to a whole dollar.');
     expect(threshold(2026, 13_497).notes.join(' ')).not.toContain('published yet');
   });
 });

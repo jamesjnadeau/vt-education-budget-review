@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { STEP_KEYS, excessSpendingInputLabels, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
+import { ACT_169_FIRST_FISCAL_YEAR, STEP_KEYS, excessSpendingInputLabels, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
 
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -27,6 +27,8 @@ interface Expected {
   readonly hint?: NodeHint;
   /** An op whose node carries no hint although the key's other nodes do (the suspended `Excess spending`). */
   readonly noHintOnOp?: CalcNode['op'];
+  /** From this fiscal year on the key's node carries no hint (the threshold is rounded only before FY2028). */
+  readonly noHintFromYear?: number;
 }
 
 /** A pattern for exactly this label, with the town name or fiscal year left to the caller's wildcards. */
@@ -195,7 +197,14 @@ function expectedTags(): Map<string, Expected> {
     slot: 'statewide_average',
     label: byYear('statewideAverage'),
   });
-  add('state.threshold', { step: 'state_figure', slot: null, hint: 'state_rounded_dollar', label: exact('Excess spending threshold') });
+  // Rounded to a whole dollar only before FY2028 (owner decision 2026-12-20: no FY2028 threshold is published).
+  add('state.threshold', {
+    step: 'state_figure',
+    slot: null,
+    hint: 'state_rounded_dollar',
+    noHintFromYear: ACT_169_FIRST_FISCAL_YEAR,
+    label: exact('Excess spending threshold'),
+  });
   add('state.capital_reserve', {
     step: 'state_figure',
     slot: 'capital_reserve',
@@ -435,7 +444,8 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the tree: %s', (
         continue;
       }
       const got = { step: t.step, slot: t.slot ?? null, hint: t.hint ?? null };
-      const wantHint = want.noHintOnOp === n.op ? null : (want.hint ?? null);
+      const wantHint =
+        want.noHintOnOp === n.op || (want.noHintFromYear !== undefined && laterYear >= want.noHintFromYear) ? null : (want.hint ?? null);
       expect(got, `${t.key} on "${n.label}"`).toEqual({ step: want.step, slot: want.slot, hint: wantHint });
       expect(n.label, `${t.key} is on a node labelled "${n.label}"`).toMatch(want.label);
     }

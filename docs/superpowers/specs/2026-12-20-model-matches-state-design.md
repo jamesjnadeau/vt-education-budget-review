@@ -137,7 +137,7 @@ FY2025's statewide adjustment is 1 (`fy2025.yaml:550-551`). The published CLAs h
 
 ### 5. D3: threshold rounded to whole dollars (`model/src/tax.ts`)
 
-In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note that AOE publishes the threshold in whole dollars. This applies to FY2026 and FY2027. For FY2028 on (Act 169, excess spending base × percent), apply the same rounding, and say in the note that no FY2028 threshold is published yet, so the rounding is unconfirmed for that year.
+In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note that AOE publishes the threshold in whole dollars. This applies to FY2025–FY2027 only (years before `ACT_169_FIRST_FISCAL_YEAR`). From FY2028 on (Act 169, excess spending base × percent) the threshold is **not rounded** (owner's decision, 2026-12-20): no FY2028 threshold is published, so there is no source for rounding it. The FY2028+ node is the plain product, with no rounding note and no `state_rounded_dollar` hint; the "rounds to a whole dollar" hint shows only where the rounding applies. The CLA ÷ SA and equalized-rate roundings (§4, §5b) are unchanged in every year.
 
 ### 5b. Equalized rate rounded to 4 places (owner's decision Q2)
 

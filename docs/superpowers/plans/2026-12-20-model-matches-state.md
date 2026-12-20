@@ -31,7 +31,7 @@
 - D2, D3 and §5b live in the shared engine and apply in every year the chain runs. FY2025 is unchanged by D2 (statewide adjustment is 1) and D3 (excess spending suspended).
 - No parameter file, citation or signature changes. The engine still refuses unverified parameters.
 - No new outside data. Published parts come from `site/src/generated/combiner.json` (`adm_long_term`, `aoe_weights`), already built from `warehouse/aoe-weighting/fy2026.yaml`.
-- Rounding is never called law. Hint texts are exactly `The State rounds this to 4 decimal places.` and `The State rounds this to a whole dollar.` Node notes say "practice of the Department of Taxes / Agency of Education, not statute". The FY2028 threshold note says no FY2028 threshold is published yet, so the rounding is unconfirmed for that year.
+- Rounding is never called law. Hint texts are exactly `The State rounds this to 4 decimal places.` and `The State rounds this to a whole dollar.` Node notes say "practice of the Department of Taxes / Agency of Education, not statute". The threshold is rounded only for FY2025–FY2027; from FY2028 it is not rounded and carries no rounding note or hint (owner's decision 2026-12-20: no FY2028 threshold is published).
 - A match means "the same as the State's figures", never "what the law says".
 - Public copy follows AGENT.md (5th-grade reading level). Code comments, commits and `docs/` are exempt.
 - Setup for a fresh worktree: per-entry `node_modules` links (already made here), then `npm run build:data` before `npx vitest run`. Never commit `node_modules`; they are ignored.
@@ -108,14 +108,14 @@
 - Test: `model/src/engine.test.ts`, `site/src/scripts/wizard/formula.test.ts`
 
 **Interfaces:**
-- Produces: `spend.cla_ratio` value `round(CLA / SA, 4)` with hint `state_rounded_4`; `state.equalized` value `round(base × adjustment, 4)` with hint `state_rounded_4`; `state.threshold` value `round(average × ratio)` with hint `state_rounded_dollar`. Rounding is `Math.round(x * 10^n) / 10^n` (half up). The CLA input node stays unrounded.
+- Produces: `spend.cla_ratio` value `round(CLA / SA, 4)` with hint `state_rounded_4`; `state.equalized` value `round(base × adjustment, 4)` with hint `state_rounded_4`; `state.threshold` value `round(average × ratio)` with hint `state_rounded_dollar` for FY2025–FY2027; from FY2028 `average × ratio`, unrounded, with no hint (owner's decision 2026-12-20). Rounding is `Math.round(x * 10^n) / 10^n` (half up). The CLA input node stays unrounded.
 
 - [ ] **Step 1: Write the failing tests** in `engine.test.ts`, `describe('the State's rounding')`, each on a real parameter set (FY2026 unless stated), `townRate` with Act 84 decrease 0, values exact (`toBe`):
   - `CLA over SA to 4 places, a fraction below one half`: per pupil 10,000, CLA 0.6156 → `claDivisor` 0.8507 (raw 0.850746…; ceiling would give 0.8508).
   - `CLA over SA to 4 places, a fraction above one half` (synthetic set, SA 1.03, CLA 0.8) → `claDivisor` 0.7767 (floor would give 0.7766); this replaces the old `toBeCloseTo(1 / (0.8 / 1.03), 10)` with `toBeCloseTo(1 / 0.7767, 10)` in `divides by CLA over the statewide adjustment, not by CLA alone`.
   - `equalized rate to 4 places`: per pupil 10,000, CLA 0.6156 → `state.equalized` 1.1633 (raw 1.16333…), `equalizedRate` 1.1633; Milton (spending 33,266,933 over 2,417.47 pupils, CLA 0.8848, Act 84 0.07) → `state.equalized` 1.6009 (raw 1.600867…), Act 84 decrease 0.077, `equalizedRate` 1.5239 (today 1.523867…), billed 1.2462381419692508.
-  - `threshold to whole dollars`: FY2026 average 13,497 → 15,926 (raw 15,926.46); average 13,498 → 15,928 (raw 15,927.64); FY2027 average 13,958 → 16,470 (raw 16,470.44); FY2028 average 13,497 → 15,589 (raw 15,589.035).
-  - `the notes call it practice, not law`: the three nodes' notes contain `not statute`, and the FY2028 threshold note contains `no FY2028 threshold is published yet`.
+  - `threshold to whole dollars (FY2026 and FY2027)`: FY2026 average 13,497 → 15,926 (raw 15,926.46); average 13,498 → 15,928 (raw 15,927.64); FY2027 average 13,958 → 16,470 (raw 16,470.44), 13,957 → 16,469 (raw 16,469.26). FY2028 is not rounded (owner's decision 2026-12-20): average 13,497 × 1.155 = 15,589.035, with no `state_rounded_dollar` hint.
+  - `the notes call it practice, not law`: the three nodes' notes contain `not statute` (FY2026 tree); the FY2028 threshold has no rounding note.
   - In `formula.test.ts`, the recombine loop (`:295-305`) gains two branches: `state_rounded_4` → `|round(raw, 4) − result| ≤ 1e-9`; `state_rounded_dollar` → `|round(raw) − result| ≤ 1e-9`. Add `it('marks the three State-rounded rows with their hints')` on the `FY2026 file` scenario: `spend.cla_ratio` and `state.equalized` hint `state_rounded_4`, `state.threshold` hint `state_rounded_dollar`.
   - In `math-view.test.ts`: the `FY2026 file` spending/town markup's `spend.cla_ratio` row contains `The State rounds this to 4 decimal places.` and no row anywhere contains `as the law says` next to a State-rounded key.
 - [ ] **Step 2: Run them.** `npx vitest run model/src/engine.test.ts site/src/scripts/wizard/formula.test.ts site/src/scripts/wizard/math-view.test.ts` → the new tests FAIL.

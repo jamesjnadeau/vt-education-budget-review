@@ -23,6 +23,7 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
+import { mathMarkup } from './math-view.ts';
 import { FULL_STEP_SET, makeStepSet, stepSetFor, type StepSet } from './page-steps.ts';
 import {
   BOX_FOR_KEY,
@@ -484,6 +485,24 @@ describe('the tree shapes the review asks about', () => {
     expect(rowKeyed(s, 'spending_town', 'spend.cla_ratio').hint).toBe('state_rounded_4');
     expect(rowKeyed(s, 'state_figure', 'state.equalized').hint).toBe('state_rounded_4');
     expect(rowKeyed(s, 'state_figure', 'state.threshold').hint).toBe('state_rounded_dollar');
+  });
+
+  // Owner decision 2026-12-20: no FY2028 threshold is published, so FY2028 on is not rounded.
+  it('the FY2027 threshold row says it is rounded to a whole dollar; the FY2028 row does not', () => {
+    const fy2027 = scenarioNamed('FY2027 file');
+    const fy2028 = scenarioNamed('FY2028 file');
+    const hintLine = 'The State rounds this to a whole dollar.';
+    expect(rowKeyed(fy2027, 'state_figure', 'state.threshold').hint).toBe('state_rounded_dollar');
+    expect(mathMarkup(rows(fy2027, 'state_figure'), 'state_figure', null, NONE)).toContain(hintLine);
+    const row = rowKeyed(fy2028, 'state_figure', 'state.threshold');
+    expect(row.hint).toBeNull();
+    expect(row.explanation).not.toMatch(/whole dollar|unconfirmed|published yet/);
+    const markup = mathMarkup(rows(fy2028, 'state_figure'), 'state_figure', null, NONE);
+    expect(markup).not.toContain(hintLine);
+    expect(markup).not.toMatch(/unconfirmed|published yet/);
+    // The other two State roundings stay in FY2028.
+    expect(rowKeyed(fy2028, 'spending_town', 'spend.cla_ratio').hint).toBe('state_rounded_4');
+    expect(rowKeyed(fy2028, 'state_figure', 'state.equalized').hint).toBe('state_rounded_4');
   });
 });
 
