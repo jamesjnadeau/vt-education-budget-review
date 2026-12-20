@@ -19,7 +19,13 @@ Today it does not match, for three reasons:
 
 ## Goals
 
-1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/` reaches the published billed homestead rate exactly. The only exceptions are districts whose cause is outside the pupil count and is already documented: bond exclusions we can't see (Norwich, Hartford, Mountain Views, Canaan) and modified unions (audit TAX-3, TAX-5). Its weighted pupil count equals AOE's published LTWADM.
+1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a town billed only by that district (**OPEN Q1** below: exactly which districts this promises).
+   - **Measured by the builder check** (a throwaway probe on the 8787bef warehouse files): of the 62 one-town FY2026 districts, 17 towns are also billed by a union, which leaves 45 to test. With D1, D2 and D3 the billed rate matches in 34 of 45. Rounding the equalized rate to 4 places as well (**OPEN Q2**) raises that to 39.
+   - **The 6 left are documented causes outside the pupil count:**
+     - bond exclusions we can't see: Norwich, Hartford, Canaan (TAX-3);
+     - Buels Gore, an unorganized gore with a rate fixed at 1.00 (TAX-13);
+     - Burlington and South Burlington, whose district rate is 0.0001 off (TAX-7).
+   - Modified unions (TAX-5) and the Mountain Views towns are blended towns, so they're outside the test.
 2. **Every part of the count stays visible.** The step-by-step math still shows long-term membership, each weight, and the total. Parts taken from AOE are labelled as AOE's figure, with the source file.
 3. **Editing a box changes only its own part.** If the reader types a figure, only the part of the count that figure feeds switches to the page's own arithmetic. The rest stays AOE's, so a reader can test one change at a time.
 4. **FY2026 adjusted mode** uses AOE's parts for everything except poverty and English learners. Those are averaged over two years from the counts in the boxes, as today. The result is AOE's count with only the one-year error corrected (audit A1).
@@ -27,13 +33,13 @@ Today it does not match, for three reasons:
    - CLA ÷ SA to 4 places;
    - the excess-spending threshold to whole dollars.
 
-   Both are labelled as State practice, not statute, everywhere the engine shows them. The golden fixtures then reproduce without the CLA ÷ SA exclusions.
+   Both are labelled as State practice, not statute, everywhere the engine shows them. The golden fixtures then reproduce without the CLA ÷ SA exclusions at their existing 0.0001 tolerance (`goldens.test.ts:225`). At true 4-place agreement, 16 assertions would still fail, or 7 (all Addison Central FY2025) with the Q2 rounding. Tightening the tolerance is not part of this work.
 
 ## Non-goals
 
 - **Other years.** FY2025, FY2027 and FY2028 published parts are out of scope:
   - FY2025's warehouse file has no weighted amounts.
-  - FY2027 has district totals only, with no grade or poverty/EL split, and no AOE FY2027 spending file is on file, so the page has no State rate to reproduce.
+  - FY2027: `aoe-weighting/fy2027.yaml` has a five-part split per district (`two_year_adm`, `grade`, `poverty_plus_el`, `sparsity`, `small_school`), and `tax-rates/fy2027.yaml` is on file. But there is no AOE FY2027 spending file, so the spending box isn't filled from the State and there's no full chain to reproduce. FY2027 is a candidate for a follow-up once that file is on file.
   - FY2028 is preliminary, and its parameter file is a draft.
 
   These years keep today's behaviour, including the "AOE publishes … This page counts …" line.
@@ -46,7 +52,7 @@ Today it does not match, for three reasons:
 - **Mixed figures shown without saying so.** A result built partly from AOE's figures and partly from the reader's must not be presented as one undifferentiated number.
 - **Calling a match "what the law says".** A match means "the same as the State's figures". The page must not suggest it means "what the law says", because the audit shows AOE's FY2026 count departs from the statute.
 - **Rounding presented as a rule of law.** The State's rounding practice must not appear anywhere as a rule of law.
-- **Rate changes outside the stated causes.** Nothing other than D2 and D3 may move a computed rate for an unedited, non-district scenario such as the example card.
+- **Rate changes outside the stated causes.** Nothing other than D2, D3 (and the equalized-rate rounding, if Q2 says yes) may move a computed rate for an unedited, non-district scenario such as the example card.
 
 ## Approaches considered (owner picked 1, 2026-12-20)
 
@@ -65,57 +71,88 @@ For D3 we considered a new "published threshold" input. Rounding the product to 
 - **Each part is optional.** Every part may be `null`, and a `null` part is computed from the counts, as when `published_weights` is absent. The combiner passes all parts, so its output does not change.
 - **The parts that depend on long-term membership** are the three grade amounts and sparsity. They may be published only when `long_term` is set, because they are weight × long-term counts. The engine throws if they are published without `long_term`; that is a programming error, not a reader state.
 - **The parts that don't** are poverty, EL and small school. They may be published with or without `long_term`.
-- **Adjusted mode.** With per-year poverty and EL counts (adjusted mode), poverty and EL are computed (`demographicCounts`, two-year) even if published amounts are given. The caller passes `null` for them in that mode.
+- **Adjusted mode.** With per-year poverty and EL counts (adjusted mode), poverty and EL are computed (`demographicCounts`, two-year). The caller passes `null` for them in that mode, and the engine throws if it gets per-year counts together with a published poverty or EL amount. *(My call.)*
+- **Small school** still follows the density ceiling. A published small-school amount is used only while density is not edited (see the table in §3), because #172's published path skips the ≤ 55 check (`membership.ts:594` on #172).
+- **"Fully published"** means every part is non-null. #172's checks on the whole object (`membership.ts:437,440,867-872`; `combine.ts:303,621,657`) are retyped against that. The combiner always passes every part (#172's `districtPublishedWeights` turns a missing value into 0, and the parts add up exactly to LTWADM for all 122 districts), so its output doesn't change.
 - **`ltwadm`** stays a reference value. The engine adds its own total and never substitutes the reference.
 
-The engine's existing tags (`weights.*.published`) and notes carry over. Each published node's note names the source file and says "as the Agency of Education published it".
+#172's tags carry over: `weights.grade.{prek,g68,g912}.published`, `weights.poverty.published`, `weights.english.published`, `sparse.weight.published` and `sparse.small_school.published`. So do its labels ("… as the Agency of Education published it") and its source string, `AOE_COUNT_SOURCE` = "AOE FY2026 weighting file".
 
 ### 2. Data: FY2026 published parts per district for the page
 
-Build a generated JSON, keyed by entity, for every district in `warehouse/aoe-weighting/fy2026.yaml`: its long-term bands and its published parts. Reuse `districtLongTermCounts` (`tools/src/combiner-long-term.ts`) and #172's `districtPublishedWeights`, so the page and the combiner read the same numbers. Either extend `aoe-counts.json` (already read by `/model/` for the count boxes) or add a sibling; that is the builder's call. Include the source path.
+No new file. After #172, `site/src/generated/combiner.json` holds `adm_long_term` and `aoe_weights` for all 122 FY2026 districts (#172 `tools/src/combiner-data.ts`), and `/model/` already embeds it as `combinerData`. The page reads the long-term bands and published parts from there, so `/model/` and `/combiner/` use the same numbers. *(My call, from the builder check.)*
+
+The 27 supervisory unions (`su/*`) that load in FY2026 are not in the weighting file. They keep today's behaviour.
 
 ### 3. The page (`site/src/scripts/model-compute.ts`, `model-tool.ts` and the wizard)
 
-- **When it applies.** On a district load for FY2026, in plain or adjusted mode, with the district present in the data above, the page records "published parts available" for that district and year. Changing the year, loading another district or using "Reset" clears it. The example card and "Type my own" never use published parts.
+- **When it applies.** On a district load for FY2026, in plain or adjusted mode, with the district present in the data above, the page records "published parts available" for that district and year. These clear it:
+  - changing the year;
+  - loading another district;
+  - a Start card, which calls `resetDistrict` (`model-tool.ts:1361`). The page has no Reset button.
+
+  The example card and "Type my own" never use published parts.
 - **Which box feeds which part.** `computeModel` builds the membership input from that state and from which boxes the reader has edited since the load:
 
   | Reader edits | Part that switches to the page's arithmetic |
   |---|---|
   | any grade-band box (either year), or State-placed | long-term membership (the boxes' two-year average), the three grade amounts, and sparsity |
-  | density | sparsity |
+  | density | sparsity **and small school**, because the small-school weight applies only at density ≤ 55 (`membership.ts:588-592`) *(my call)* |
   | poverty or English learner box | that part (in adjusted mode both are always computed) |
   | small-school name or enrollment | small school |
   | spending, CLA, statewide average, Act 84, capital reserve, bond exclusion | no part of the count (these are not membership inputs) |
 
-  "Edited" means the value differs from what the load filled in. Typing the same number back restores AOE's part. The builder should reuse the existing prefill and "edited" tracking in `model-tool.ts` and `district-reset.ts` rather than add a second mechanism.
+- **What "edited" means.** A box is edited when its trimmed value differs from what the load filled in, so typing the same number back restores AOE's part.
+  - **This needs new code.** Nothing on the page records loaded values today:
+    - `userEditedAdm` (`model-tool.ts:1080-1084`) remembers keystrokes for good, and doesn't cover State-placed or the two small-school boxes;
+    - the `origins` map keeps only where each value last came from;
+    - `district-reset.ts` only clears boxes.
+  - **Plan:** record a map of loaded values in `applyAdmPrefill` and `applyDistrictInputs`, through the existing `onFieldSet` and `markTyped` hooks. *(My call.)*
+  - **Kept boxes count as edited.** A box the reader typed into keeps its value across loads (`model-tool.ts:1277`), and the load fills nothing into it.
+  - **State-placed** is never filled by a load. While AOE's long-term counts are in use, blank and 0 both count as not edited.
+- **Blank grade bands.** 69 of 122 districts load with at least one blank (AOE-withheld) band box. While AOE's long-term counts are in use, those blanks don't matter. Typing into any band box switches all long-term counts to the boxes, and the count then waits until every band box has a figure. The existing `blocked-bands` note says which boxes are still empty.
+- **CLA still blocks the rate in 60 districts.** For these, CLA is a "choose your town" box (`district-inputs.ts:54`), so the billed rate stays blank until a town is picked, as today. Spending is blank for Ferdinand and Somerset.
 - **Which counts the student step shows.** While AOE's long-term bands are in use, the student step shows them as the counts used, labelled as the State's figure, and the two-year boxes still show what was filled in. Typing in a band box switches to the boxes (row 1 of the table). This is my call; how the two sit on the step is left to the builder, within the wizard's existing layout.
-- **Labelling.** Every published node shows a "State's figure" status in the math boxes, beside the existing statuses (law, estimate, your figure). The Result step gets one plain line:
-  - all parts published: "This uses the State's own weighted pupil count for FY2026, so it matches the State's rate."
-  - some parts published: "This uses the State's own figures except for the ones you changed: …"
-  - Plain FY2026 also keeps a short note that the State's FY2026 count used one year of poverty and English-learner counts, linking `/ltwadm-error/`.
+- **Labelling.**
+  - **In the math boxes,** published nodes use the existing `data` chip kind (`math-view.ts:22`), labelled "State's figure".
+  - **The Result step** gets one plain line:
+    - all parts published: "This uses the State's own weighted pupil count for FY2026, so it matches the State's rate."
+    - some parts published: "This uses the State's own figures except for the ones you changed: …"
+    - plain FY2026 also keeps a short note that the State's FY2026 count used one year of poverty and English-learner counts, linking `/ltwadm-error/`.
 
   All copy follows AGENT.md (5th-grade reading level).
-- **The old comparison line.** "AOE publishes X. This page counts Y." is shown only when the count is not fully published (some part edited, or a year without published parts).
+- **The old comparison lines.**
+  - Plain mode: "AOE publishes X. This page counts Y." is shown only when the count is not fully published (some part edited, or a year without published parts).
+  - Adjusted mode: keep its existing line, "The State's figure was X, worked out with one year of counts." (`model-tool.ts:982-989`).
+- **The test mirror.** `site/src/scripts/wizard/tree-matrix.ts` mirrors `computeModel`, and `model-compute.test.ts` checks that the two agree. Add the new option to both, plus one district scenario.
+- **Shared links and the printable report:** **OPEN Q3.** `SHARE_FIELDS` (`share-link.ts:39`) carries no district, so a shared link rebuilds the page from boxes alone and would show the page's own count, not the State's. The report page reads `exportState()`, which does carry `district`.
 
 ### 4. D2: CLA ÷ SA rounded to 4 places (`model/src/tax.ts`)
 
-In `billedHomesteadRateParts`, round the divisor to 4 places, and note on the node that this is the Tax Department's practice: its rate tables print and divide by the ratio at 4 places. The CLA input itself stays unrounded. FY2025 has no statewide adjustment, and its divisor is the CLA as published (4 places), so FY2025 is unchanged.
+In `billedHomesteadRateParts`, round the divisor to 4 places. Note on the node that this is the Tax Department's practice: its rate tables print and divide by the ratio at 4 places. The CLA input itself stays unrounded.
+
+FY2025's statewide adjustment is 1 (`fy2025.yaml:550-551`). The published CLAs have 4 places, so FY2025 results are unchanged; a 5-place CLA that a reader types would now be rounded.
 
 ### 5. D3: threshold rounded to whole dollars (`model/src/tax.ts`)
 
-In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note that AOE publishes the threshold in whole dollars. This applies to FY2026 and FY2027. For FY2028 on (Act 169, excess spending base × percent), apply the same rounding and say in the note that no FY2028 threshold is published yet, so the rounding is unconfirmed for that year.
+In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note that AOE publishes the threshold in whole dollars. This applies to FY2026 and FY2027. For FY2028 on (Act 169, excess spending base × percent), apply the same rounding, and say in the note that no FY2028 threshold is published yet, so the rounding is unconfirmed for that year.
+
+### 5b. Equalized rate rounded to 4 places (only if Q2 says yes)
+
+In the billed-rate chain, round the equalized (district) homestead rate to 4 places before dividing by CLA ÷ SA. The Tax table divides its 4-place district rate. This is the same kind of State practice as D2, labelled the same way.
 
 ### 6. Tests and pinned results
 
 - **Engine:**
-  - per-part published input (each part alone, the dependency rule, the throw);
+  - per-part published input (each part alone, the dependency rule, the two throws);
   - the D2 and D3 rounding, with a fraction below .5 so round-to-nearest is actually exercised;
   - the combiner's output unchanged with all parts given.
-- **Page:** a real-data test over every FY2026 district that has one town:
+- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (45 today, or the set Q1 settles):
   - run `computeModel` with the prefilled boxes and published parts;
   - assert the weighted count equals `ltwadm_published` (within 0.01);
   - assert the billed rate equals the Tax table to 4 places;
-  - check failures against an allow-list in the test, each entry with its reason from the audit.
+  - check failures against an allow-list in the test, each entry with its audit reason: Norwich, Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7).
+    - If Q2 says no, the six towns that need equalized-rate rounding join the list: Georgia, Halifax, South Hero, Stowe, Winhall, Winooski.
 
   Milton is a named case: 2,417.47 pupils, billed 1.2462.
 - **Edits:** for one district, edit each box group in the table and assert that only the listed part's node changes kind (published → computed).
@@ -124,19 +161,40 @@ In `excessSpending`, round `thresholdAmount` to the nearest dollar, and note tha
   - Colchester, FY2026;
   - Fayston, FY2027 Harwood.
 
-  Keep Cornwall FY2025 (a different cause). Fixtures that pass today must still pass.
-- **Pinned hashes:** `site/src/scripts/wizard/math-baseline.test.ts` pins a hash of the math boxes and will move with D2 and D3. Re-pin only after a throwaway dump shows the old hash reproduces on the old code and the diff is limited to billed-rate and threshold values (the procedure in that test's header). Say so in the PR.
+  Keep Cornwall FY2025 (a different cause). All 126 golden assertions pass with D2 and D3 in the builder check's scratch run.
+- **Pinned tests that move.** The builder check applied D2 and D3 to a scratch copy: 35 tests fail in 6 files on main, and the same 34 on a #172 copy.
+
+  | File | Failing tests | Why |
+  |---|---|---|
+  | `wizard/formula.test.ts` | 19 | rows need a hint |
+  | `combine-parity.test.ts` | 12 | snapshot and tree pins |
+  | `engine.test.ts` | 1 | |
+  | `combiner-foundation.test.ts` | 1 | |
+  | `ltwadm-correction.test.ts` | 1 | Canaan's "$0.0244" text |
+  | `math-baseline.test.ts` | 1 | |
+
+  - Each re-pin is listed in the PR with its reason.
+  - `formula.test.ts` needs a hint on each new rounding row. Add new hint keys whose text says "the State rounds this to … places". The existing `rounded` hint says 3 places, and `rounded_up` says "as the law says", which the anti-goals forbid.
+- **Math-baseline hash.**
+  - The old hash `f4e9a93…` reproduces on the old code.
+  - D2 and D3 change 93 of 415 math-box entries: 52 CLA ÷ SA rows on the spending/town step and 41 threshold rows on the state step.
+  - No billed value shown in the matrix scenarios changes.
+  - Re-pin following the procedure in the test's header, and say so in the PR.
 
 ## Constraints
 
 - **Start after #172 merges.** The engine change sits on #172's `published_weights`.
 - **Engine refusals stay.** The engine refuses unverified parameters. FY2026 is verified; nothing here changes parameter files or signatures.
 - **No new outside data.** Everything comes from `warehouse/aoe-weighting/fy2026.yaml`, already on file.
-- **Combiner rates move.** D2 and D3 change computed rates on `/combiner/`, `/model/` and the foundation page by at most a few ten-thousandths. Any test that pins those rates to 4 places may need its expected value updated, with the reason.
+- **Combiner rates move.** D2 and D3 change computed rates on `/combiner/`, `/model/` and the foundation page by at most a few ten-thousandths. #172's own pins (`combiner-result` "$1.1348", `combiner-published-rate`) don't move.
+
+## Open questions for the owner (from the builder check)
+
+1. **Which districts the "matches the State's rate" promise covers.** Recommended: one-town districts whose town is billed only by that district (45 FY2026), with the allow-list above. 17 one-town districts' towns are also billed by a union, and that blended rate is a `/combiner/` result, not a one-district page result. The other 60 districts match once the reader picks a town that only this district bills.
+2. **Round the equalized rate to 4 places before dividing (§5b)?** Recommended: yes. It's what the Tax table does, and it takes the match from 34 to 39 of 45. The cost is a third State-practice rounding that also moves computed rates.
+3. **Shared links.** Recommended: add the district to the share link, so a shared link shows what the sharer saw, State's figures included. Otherwise a link always uses the page's own arithmetic, and the Result line says so.
 
 ## Left to the builder
 
-- Whether the page data extends `aoe-counts.json` or is a new file.
 - How the State's long-term counts and the two-year boxes sit together on the student step.
-- Whether the "edited" state reuses `district-reset.ts`'s tracking directly or through a small helper.
 - Exact copy wording, within AGENT.md and the lines above.
