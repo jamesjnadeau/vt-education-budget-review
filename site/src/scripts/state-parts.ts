@@ -353,11 +353,14 @@ function partWords(parts: ReadonlySet<StatePart>): string[] {
   return PART_ORDER.filter((p) => parts.has(p)).map((p) => PART_WORDS[p]);
 }
 
+/** The Result step's line while every part of the count is the State's (plain mode). It says nothing about the rate. */
+export const STATE_COUNT_LINE = 'This uses the State’s own weighted pupil count for FY2026.';
+
 /**
  * The Result step's line about the State's figures, built from the parts the page worked out
  * (`state.computed`), never from which boxes were typed in. Null when no State figures are in use,
  * and once every part is the page's (the old comparison line then shows instead).
- * - plain, nothing worked out: the State's own count, so the State's rate;
+ * - plain, nothing worked out: the State's own count (`STATE_COUNT_LINE`), no claim about the rate;
  * - plain, some parts: names them ("the one you changed" for one part);
  * - adjusted: poverty and English learners are always the page's two-year averages, and any other
  *   part worked out gets one more sentence.
@@ -374,9 +377,9 @@ export function stateFiguresLine(state: RunState, adjusted: boolean): string | n
       'Those are averaged over two years from your boxes.';
     return others.size === 0 ? base : `${base} It also uses your numbers for ${listWords(partWords(others))}.`;
   }
-  if (computed.size === 0) {
-    return 'This uses the State’s own weighted pupil count for FY2026, so it matches the State’s rate.';
-  }
+  // No claim about the rate (controller ruling on Task 8): edited spending or CLA, a CLA not yet
+  // picked, or a district whose billed rate differs all keep the State's count, but not its rate.
+  if (computed.size === 0) return STATE_COUNT_LINE;
   const ones = computed.size === 1 ? 'the one you changed' : 'the ones you changed';
   return `This uses the State’s own figures except for ${ones}: ${listWords(partWords(computed))}.`;
 }

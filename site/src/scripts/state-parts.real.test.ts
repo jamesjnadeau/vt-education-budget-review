@@ -19,7 +19,7 @@ import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor } from './model-compute.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
-import { districtLoadValues, stateLoadFor, type DistrictLoadData } from './state-parts.ts';
+import { districtLoadValues, STATE_COUNT_LINE, stateFiguresLine, stateLoadFor, type DistrictLoadData } from './state-parts.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GENERATED = join(HERE, '..', 'generated');
@@ -48,10 +48,14 @@ interface Row {
   ltwadm: number;
   billed: number | null;
   published: number | null;
+  /** The Result step's State's-figures line for this run. */
+  line: string | null;
 }
 
 describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves (FY2026)', () => {
   let rows: Map<string, Row>;
+  /** Milton loaded with nothing edited, then these boxes changed: the run's count, billed rate and line. */
+  let miltonWith: (changes: Readonly<Record<string, string>>) => { count: number | null; billed: number | null; line: string | null };
 
   beforeAll(() => {
     const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
@@ -68,6 +72,28 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
     const tax = (parseYaml(readFileSync(TAX_FILE, 'utf8')) as { towns: { town: string; homestead_rate: number }[] }).towns;
 
     rows = new Map();
+    const run = (entity: string, changes: Readonly<Record<string, string>> = {}) => {
+      const values = districtLoadValues(entity, PLAIN, data) ?? {};
+      const boxes: Record<string, string> = {
+        ...values,
+        'state-placed': '0',
+        'statewide-avg': average === null ? '' : String(average),
+        ...changes,
+      };
+      const computed = computeModel((id) => boxes[id] ?? '', {
+        mode: PLAIN,
+        parameters,
+        foundation: { set: null, series: null },
+        estimates: new Map(),
+        stateLoad: stateLoadFor(entity, PLAIN, data, new Set()),
+      });
+      return {
+        count: computed?.membership.total.value ?? null,
+        billed: computed?.rate.billedRate.value ?? null,
+        line: computed === null ? null : stateFiguresLine(computed.state, false),
+      };
+    };
+    miltonWith = (changes) => run('town/milton', changes);
     for (const [entity, d] of Object.entries(combiner.districts)) {
       if (d.aoe_weights == null || d.adm_long_term == null || d.towns.length !== 1) continue;
       const townKey = d.towns[0]!;
@@ -76,23 +102,16 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
       const billedBy = town.districts;
       if (billedBy.length !== 1 || billedBy[0] !== entity) continue;
 
-      const values = districtLoadValues(entity, PLAIN, data) ?? {};
-      const boxes: Record<string, string> = { ...values, 'state-placed': '0', 'statewide-avg': average === null ? '' : String(average) };
-      const computed = computeModel((id) => boxes[id] ?? '', {
-        mode: PLAIN,
-        parameters,
-        foundation: { set: null, series: null },
-        estimates: new Map(),
-        stateLoad: stateLoadFor(entity, PLAIN, data, new Set()),
-      });
+      const result = run(entity);
       const matches = tax.filter((t) => t.town === town.label);
       expect(matches.length, `${entity}: one Tax table row for ${town.label}`).toBe(1);
       rows.set(entity, {
         entity,
-        count: computed?.membership.total.value ?? null,
+        count: result.count,
         ltwadm: d.aoe_weights.ltwadm,
-        billed: computed?.rate.billedRate.value ?? null,
+        billed: result.billed,
         published: matches[0]!.homestead_rate,
+        line: result.line,
       });
     }
   });
@@ -134,5 +153,28 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
 
   it('Halifax (all band boxes blank): billed 1.5129', () => {
     expect(row('town/halifax').billed).toBeCloseTo(1.5129, 4);
+  });
+
+  // Controller ruling on Task 8: the Result line says only what is true, the State's count, never that the rate matches.
+  it('every one of the 44, the 7 whose rate differs among them, gets the count sentence and no rate claim', () => {
+    for (const r of rows.values()) expect(r.line, r.entity).toBe(STATE_COUNT_LINE);
+    for (const entity of Object.keys(ALLOW)) {
+      expect(same(row(entity)), entity).toBe(false);
+      expect(row(entity).line, entity).not.toMatch(/rate|match/i);
+    }
+  });
+
+  it('Milton with spending or CLA edited, or CLA left blank: still the State’s count, a different or no rate, and the same true sentence', () => {
+    const loaded = miltonWith({});
+    expect(loaded.billed).toBeCloseTo(1.2462, 4);
+    for (const changes of [{ spending: '40000000' }, { cla: '0.95' }, { cla: '' }]) {
+      const r = miltonWith(changes);
+      const label = JSON.stringify(changes);
+      expect(Math.abs(r.count! - 2417.47), label).toBeLessThanOrEqual(0.01);
+      expect(r.billed === null || Math.abs(r.billed - 1.2462) >= 0.00005, `${label}: rate no longer the State's`).toBe(true);
+      expect(r.line, label).toBe(STATE_COUNT_LINE);
+    }
+    // A blank CLA (as an unpicked "choose your town" box leaves it) gives no rate at all.
+    expect(miltonWith({ cla: '' }).billed).toBeNull();
   });
 });

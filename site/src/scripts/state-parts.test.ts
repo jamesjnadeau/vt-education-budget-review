@@ -31,6 +31,7 @@ import {
   DISTRICT_INPUT_IDS,
   LTWADM_NOTE,
   PART_WORDS,
+  STATE_COUNT_LINE,
   STATE_PART_BOXES,
   aoeFigureApplies,
   bandBoxApplies,
@@ -651,10 +652,29 @@ describe('PART_WORDS', () => {
 });
 
 describe('stateFiguresLine', () => {
-  it('plain, nothing worked out: the State’s own count, so the State’s rate', () => {
-    expect(stateFiguresLine(stateOf([]), false)).toBe(
-      'This uses the State’s own weighted pupil count for FY2026, so it matches the State’s rate.',
-    );
+  it('plain, nothing worked out: the State’s own count, and no claim about the rate', () => {
+    expect(stateFiguresLine(stateOf([]), false)).toBe('This uses the State’s own weighted pupil count for FY2026.');
+    expect(STATE_COUNT_LINE).toBe('This uses the State’s own weighted pupil count for FY2026.');
+  });
+
+  it('plain, nothing worked out but spending, CLA and other non-count boxes edited: still only the count sentence', () => {
+    // Those boxes switch no part, so `computed` stays empty; the rate may differ, and the line does not say otherwise.
+    const line = stateFiguresLine(stateOf([], ['spending', 'cla', 'statewide-avg', 'act84-decrease']), false);
+    expect(line).toBe(STATE_COUNT_LINE);
+    expect(line).not.toMatch(/rate|match/i);
+  });
+
+  it('no line on any path claims the rate matches', () => {
+    const plain = [[], ['counts'], ['poverty', 'english'], ['counts', 'sparsity', 'small_school']] as const;
+    const adjusted = [['poverty', 'english'], ['poverty', 'english', 'counts'], ['poverty', 'english', 'sparsity', 'small_school']] as const;
+    const lines = [
+      ...plain.map((p) => stateFiguresLine(stateOf(p), false)),
+      ...adjusted.map((p) => stateFiguresLine(stateOf(p), true)),
+    ];
+    for (const line of lines) {
+      expect(line).not.toBeNull();
+      expect(line).not.toMatch(/rate|match/i);
+    }
   });
 
   it('plain, counts and sparsity worked out: names the two', () => {
