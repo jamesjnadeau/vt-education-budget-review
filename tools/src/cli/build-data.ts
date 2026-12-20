@@ -33,8 +33,10 @@ import { buildAdmPublication } from '../aoe/adm/publish.ts';
 import type { Act84Record } from '../aoe/act84/record.ts';
 import { buildSubgroupPublication, type SubgroupPublication } from '../aoe/adm-subgroups/publish.ts';
 import type { YearRecord as SubgroupYearRecord } from '../aoe/adm-subgroups/record.ts';
-import { loadSparsityRecord } from '../aoe/sparsity/record.ts';
+import { loadSparsityRecord, SPARSITY_RECORD_PATH } from '../aoe/sparsity/record.ts';
 import { loadWeighting } from '../aoe/weighting/record.ts';
+import { buildSparsityWeights } from '../aoe/sparsity/weights-table.ts';
+import type { SparsityRecord } from '@vt-budget/model';
 import { buildCombinerData, type CombinerInputs } from '../combiner-data.ts';
 import { NOT_LISTED } from '../combiner-not-listed.ts';
 import { operativeGroupings, type GroupingsDoc } from '../committees.ts';
@@ -415,6 +417,22 @@ function main(): number {
     smallSparseResult = smallSparse;
   }
 
+  // --- FY2026 district sparsity weights: land only vs land + water ----------
+  // /methodology/sparsity-weights/. Every density goes through bandCheck, the
+  // same code the band-check tests pin (116 of 122 on land, 121 with water).
+  let sparsityWeightsCounts: Record<string, number> | null = null;
+  const fy2026Parameters = join(PATHS.parameters, 'fy2026.yaml');
+  if (existsSync(SPARSITY_RECORD_PATH) && existsSync(fy2026Parameters)) {
+    const sparsityWeights = buildSparsityWeights({
+      record: parseYaml(readFileSync(SPARSITY_RECORD_PATH, 'utf8')) as SparsityRecord,
+      weighting: loadWeighting(2026),
+      parameters: parseParameterSet(parseYaml(readFileSync(fy2026Parameters, 'utf8'))),
+      generated: today.toISOString(),
+    });
+    writeJson(join(PATHS.siteGenerated, 'sparsity-weights.json'), sparsityWeights);
+    sparsityWeightsCounts = sparsityWeights.counts;
+  }
+
   // --- combiner: per-district pooling inputs, per-town CLA ------------------
   // FY2026 only: the Tax Department's per-town CLA table is imported for that
   // year. Without it there is nothing to pool against, so no file is written.
@@ -582,6 +600,14 @@ function main(): number {
   console.log(`  coverage: ${JSON.stringify(coverage.totals)}`);
   console.log(`  source documents: ${JSON.stringify(sourceDocuments.totals)}`);
   console.log(`  ${parameterSets.length} parameter set(s), ${parameterSets.reduce((n, p) => n + p.unverified_count, 0)} unverified parameter(s)`);
+  if (sparsityWeightsCounts) {
+    console.log(
+      `  sparsity weights FY2026: ${sparsityWeightsCounts['districts']} districts, ` +
+        `State's weight matched on land ${sparsityWeightsCounts['same_as_state_land']}, ` +
+        `on land + water ${sparsityWeightsCounts['same_as_state_land_and_water']}, ` +
+        `${sparsityWeightsCounts['water_changes_weight']} change with water`,
+    );
+  }
   if (smallSparseCounts) {
     console.log(
       `  small/sparse: ${smallSparseCounts['schools']} schools, ` +

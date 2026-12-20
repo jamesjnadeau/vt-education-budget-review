@@ -8,7 +8,8 @@
  * the weight AOE applied (`sparsity_weighted / lt_adm` for FY2026, `sparsity /
  * two_year_adm` for FY2027, to the nearest band).
  *
- * Read-only and used only by tests; nothing on the site reads it.
+ * Read-only. The tests use it, and so does the FY2026 sparsity weights table
+ * (`weights-table.ts`, published at /methodology/sparsity-weights/).
  */
 
 import { sparsityArea, sparsityBand, type SparsityRecord, type SparsityTown } from '@vt-budget/model';
@@ -23,8 +24,10 @@ const BAND_WEIGHT: Readonly<Record<string, number>> = {
 };
 const WEIGHTS = [0.15, 0.12, 0.07, 0] as const;
 
-const weightForDensity = (density: number): number => BAND_WEIGHT[sparsityBand(density) ?? ''] ?? 0;
-const nearestWeight = (implied: number): number =>
+/** The FY2026/FY2027 weight a district density falls in (0 at 100 or more). */
+export const weightForDensity = (density: number): number => BAND_WEIGHT[sparsityBand(density) ?? ''] ?? 0;
+/** The band weight nearest the weight AOE applied (its sparsity amount over its count). */
+export const nearestWeight = (implied: number): number =>
   WEIGHTS.reduce((a, b) => (Math.abs(b - implied) < Math.abs(a - implied) ? b : a));
 
 export interface BandCheckOptions {
@@ -45,6 +48,15 @@ export interface BandCheckResult {
   readonly suppressed: string[];
   /** Density of every compared district, by entity. */
   readonly density: Record<string, number>;
+  /**
+   * What each compared district's density is built from: people (the year
+   * given) and land and water area, each municipality counted once; the
+   * district's town entities in AOE's row order; and the weight AOE applied.
+   */
+  readonly parts: Record<
+    string,
+    { people: number; land_sq_mi: number; water_sq_mi: number; towns: string[]; implied: number }
+  >;
 }
 
 export function bandCheck(
@@ -88,6 +100,7 @@ export function bandCheck(
   const misses: string[] = [];
   const notCompared: string[] = [];
   const density: Record<string, number> = {};
+  const parts: BandCheckResult['parts'] = {};
   let matched = 0;
   for (const d of districts) {
     const found = d.towns.map((t) => byEntity.get(t));
@@ -101,8 +114,15 @@ export function bandCheck(
     const sqMi = [...once.values()].reduce((a, t) => a + (area === 'land' ? t.land_sq_mi : sparsityArea(t)), 0);
     const value = people / sqMi;
     density[d.entity] = value;
+    parts[d.entity] = {
+      people,
+      land_sq_mi: [...once.values()].reduce((a, t) => a + t.land_sq_mi, 0),
+      water_sq_mi: [...once.values()].reduce((a, t) => a + t.water_sq_mi, 0),
+      towns: [...new Set(d.towns)],
+      implied: d.implied,
+    };
     if (weightForDensity(value) === nearestWeight(d.implied)) matched++;
     else misses.push(d.entity);
   }
-  return { compared: districts.length - notCompared.length, matched, misses, notCompared, suppressed, density };
+  return { compared: districts.length - notCompared.length, matched, misses, notCompared, suppressed, density, parts };
 }
