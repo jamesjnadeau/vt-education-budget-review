@@ -24,12 +24,14 @@ import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
+import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
 import { liveSets, type ResolvedAdmData } from './model-tool.ts';
 import type { ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
 import {
   BAND_BOXES,
   DISTRICT_INPUT_IDS,
+  LOAD_TYPED_BOXES,
   LTWADM_NOTE,
   PART_WORDS,
   STATE_COUNT_LINE,
@@ -40,10 +42,13 @@ import {
   blockedBandsNote,
   districtLoadValues,
   editedBoxes,
+  linkScenario,
   membershipParts,
   sameBoxValue,
+  sharedLinkFields,
   showAdmComparison,
   showLtwadmNote,
+  someStatePart,
   stateFiguresLine,
   aoeWeightedAdmOf,
   sharedDistrictOpen,
@@ -1023,5 +1028,144 @@ describe('blockedBandsNote: no blocked-bands note while AOE’s counts are in us
   it('keeps it otherwise', () => {
     expect(blockedBandsNote(text, false)).toBe(text);
     expect(blockedBandsNote(null, false)).toBeNull();
+  });
+});
+
+// Task 9 fix round 1, I3: one check for "some part is still the State's", shared by the Result
+// step's line and the report's source line.
+describe('someStatePart', () => {
+  it('false with no State figures, and once all 5 parts are the page’s', () => {
+    expect(someStatePart(null)).toBe(false);
+    expect(someStatePart(stateOf(ALL_PARTS, ['k5-1', 'econ', 'el', 'density']))).toBe(false);
+  });
+  it('true while at least one part is the State’s: none, one, or four worked out', () => {
+    expect(someStatePart(stateOf([]))).toBe(true);
+    expect(someStatePart(stateOf(['poverty'], ['econ']))).toBe(true);
+    for (const kept of ALL_PARTS) {
+      expect(someStatePart(stateOf(ALL_PARTS.filter((p) => p !== kept))), kept).toBe(true);
+    }
+  });
+  it('the Result step’s line shows exactly when it is true, in both FY2026 options', () => {
+    const states = [null, stateOf([]), stateOf(['counts', 'sparsity']), stateOf(ALL_PARTS.slice(0, 4)), stateOf(ALL_PARTS)];
+    for (const state of states) {
+      for (const adjusted of [false, true]) {
+        expect(stateFiguresLine(state, adjusted) !== null, `${JSON.stringify(state && [...state.computed])} ${adjusted}`).toBe(someStatePart(state));
+      }
+    }
+  });
+});
+
+// Task 9 fix round 1, I1 (controller ruling, option b): a share or report link carries the
+// district only while the State's parts are in use on the page.
+describe('linkScenario', () => {
+  const LOAD: StateLoad = { parts: MILTON_PARTS, loaded: new Map([['econ', '622.31']]) };
+  const page = { 'parameter-mode': '2026', 'load-entity': 'town/milton', econ: '622.31', spending: '33266933' };
+  const noDistrict = { 'parameter-mode': '2026', econ: '622.31', spending: '33266933' };
+
+  it('keeps the district while a State load is in effect (FY2026, plain or adjusted)', () => {
+    expect(linkScenario(page, LOAD, PLAIN)).toEqual(page);
+    expect(linkScenario({ ...page, 'parameter-mode': '2026-adjusted' }, LOAD, ADJUSTED)).toEqual({ ...page, 'parameter-mode': '2026-adjusted' });
+  });
+  it('drops it with no State load (a year trip cleared it, or no load), and in any other year or the example', () => {
+    expect(linkScenario(page, null, PLAIN)).toEqual(noDistrict);
+    expect(linkScenario(page, LOAD, FY2027)).toEqual(noDistrict);
+    expect(linkScenario(page, LOAD, { kind: 'live', year: 2025, adjusted: false })).toEqual(noDistrict);
+    expect(linkScenario(page, LOAD, EXAMPLE)).toEqual(noDistrict);
+  });
+  it('never adds a district, and leaves the boxes and the scenario it was given alone', () => {
+    expect(linkScenario(noDistrict, LOAD, PLAIN)).toEqual(noDistrict);
+    expect(linkScenario(noDistrict, null, PLAIN)).toEqual(noDistrict);
+    linkScenario(page, null, PLAIN);
+    expect(page['load-entity']).toBe('town/milton');
+  });
+  it('agrees with stateLoadInEffect, the rule computeModel uses', () => {
+    for (const mode of [PLAIN, ADJUSTED, FY2027, EXAMPLE]) {
+      for (const load of [LOAD, null]) {
+        const inEffect = stateLoadInEffect(load, mode, { fiscal_year: mode.kind === 'live' ? mode.year : 0 }) !== null;
+        expect('load-entity' in linkScenario(page, load, mode), `${JSON.stringify(mode)} ${load !== null}`).toBe(inEffect);
+      }
+    }
+  });
+});
+
+// Review M1: what a shared link counts as its fields (shared_link_opened.field_count).
+describe('sharedLinkFields', () => {
+  const linked = { 'parameter-mode': '2026', 'load-entity': 'town/milton', econ: '1' };
+  it('counts the district only when the link adopted it', () => {
+    expect(sharedLinkFields(linked, true)).toEqual(linked);
+    expect(sharedLinkFields(linked, false)).toEqual({ 'parameter-mode': '2026', econ: '1' });
+    expect(sharedLinkFields({ 'load-entity': 'su/milton' }, false)).toEqual({});
+  });
+});
+
+// Task 9 fix round 1, I2: what an adopted link counts as typed, and the town picker.
+describe.skipIf(!HAVE_DATA)('sharedDistrictOpen: the load plan, the typed boxes and the town picker', () => {
+  let data: DistrictLoadData;
+  let OPTIONS: Set<string>;
+  beforeAll(() => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    data = {
+      combiner: read<CombinerData>('combiner.json'),
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+    OPTIONS = new Set(Object.keys(data.combiner.districts));
+  });
+  /** A share link of a fresh load of `entity` in `mode` (blank boxes left out), with `over`. */
+  const linkOf = (entity: string, mode: Mode, over: Record<string, string> = {}): Record<string, string> => {
+    const fresh = Object.entries(districtLoadValues(entity, mode, data) ?? {}).filter(([, v]) => v !== '');
+    const value = mode.kind === 'live' ? `${mode.year}${mode.adjusted ? '-adjusted' : ''}` : 'example';
+    const link: Record<string, string> = { 'parameter-mode': value, 'load-entity': entity, ...Object.fromEntries(fresh), ...over };
+    for (const [id, v] of Object.entries(over)) if (v === '') delete link[id];
+    return link;
+  };
+
+  it('returns the load plan the picker would give for FY2026', () => {
+    const open = sharedDistrictOpen(linkOf('town/milton', PLAIN), OPTIONS, PLAIN, data)!;
+    expect(open.plan.kind).toBe('fill');
+    expect(open.plan.mode).toBe('2026');
+    expect(open.plan.spending?.pupils).toBe(2417.47);
+  });
+
+  it('Milton as loaded: nothing typed; econ 700: econ; k5-1 600 and spending cleared: those two', () => {
+    expect(sharedDistrictOpen(linkOf('town/milton', PLAIN), OPTIONS, PLAIN, data)!.typed).toEqual(new Set());
+    expect(sharedDistrictOpen(linkOf('town/milton', PLAIN, { econ: '700' }), OPTIONS, PLAIN, data)!.typed).toEqual(new Set(['econ']));
+    expect(sharedDistrictOpen(linkOf('town/milton', PLAIN, { econ: '622.310' }), OPTIONS, PLAIN, data)!.typed).toEqual(new Set());
+    expect(sharedDistrictOpen(linkOf('town/milton', PLAIN, { 'k5-1': '600', spending: '' }), OPTIONS, PLAIN, data)!.typed).toEqual(
+      new Set(['k5-1', 'spending']),
+    );
+  });
+
+  it('typed uses the edited rule over every box a load fills: the same answer as editedBoxes on the count’s boxes', () => {
+    const link = linkOf('town/milton', PLAIN, { econ: '700', density: '40', 'g68-2': '1' });
+    const open = sharedDistrictOpen(link, OPTIONS, PLAIN, data)!;
+    const edited = editedBoxes(reader(Object.fromEntries(LOAD_TYPED_BOXES.map((id) => [id, link[id] ?? '']))), open.stateLoad.loaded);
+    expect(new Set([...open.typed].filter((id) => STATE_PART_BOXES.includes(id)))).toEqual(edited);
+    expect(LOAD_TYPED_BOXES).toEqual([...BAND_BOXES, 'spending', 'act84-decrease', 'fy2025-spending', ...DISTRICT_INPUT_IDS]);
+  });
+
+  it('the adjusted option compares with the adjusted load (last year’s counts filled)', () => {
+    expect(sharedDistrictOpen(linkOf('town/milton', ADJUSTED), OPTIONS, ADJUSTED, data)!.typed).toEqual(new Set());
+    expect(sharedDistrictOpen(linkOf('town/milton', ADJUSTED, { 'econ-prior': '' }), OPTIONS, ADJUSTED, data)!.typed).toEqual(new Set(['econ-prior']));
+  });
+
+  it('a one-town district has no town picker', () => {
+    expect(sharedDistrictOpen(linkOf('town/milton', PLAIN), OPTIONS, PLAIN, data)!.claTown).toBeNull();
+  });
+
+  it('a choose-your-town district: the town list a load shows; the link’s CLA picks its town and is not typed', () => {
+    const entity = 'ud/addison-central-55';
+    const options = claSelectOptions(planDistrictInputs(entity, data.combiner).cla);
+    expect(options.length).toBe(8);
+    const none = sharedDistrictOpen(linkOf(entity, PLAIN), OPTIONS, PLAIN, data)!;
+    expect(none.claTown).toEqual({ options, value: '' });
+    expect(none.typed.has('cla')).toBe(false);
+    const cornwall = sharedDistrictOpen(linkOf(entity, PLAIN, { cla: '1.0953' }), OPTIONS, PLAIN, data)!;
+    expect(cornwall.claTown).toEqual({ options, value: '1.0953' });
+    expect(cornwall.typed.has('cla')).toBe(false);
+    const typed = sharedDistrictOpen(linkOf(entity, PLAIN, { cla: '0.5' }), OPTIONS, PLAIN, data)!;
+    expect(typed.claTown).toEqual({ options, value: '' });
+    expect(typed.typed.has('cla')).toBe(true);
   });
 });

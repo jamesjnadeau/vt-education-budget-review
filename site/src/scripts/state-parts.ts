@@ -18,12 +18,12 @@ import { act84Fill, bandFill, planAdmPrefill, spendingFill, type PrefillPlan } f
 import type { Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
-import { fieldAction, planDistrictInputs, type InputPlan } from './district-inputs.ts';
+import { claSelectOptions, fieldAction, planDistrictInputs, type InputPlan, type SelectOption } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import type { BoxReader, ModelComputed } from './model-compute.ts';
 import type { ResolvedAdmData } from './model-tool.ts';
-import { SHARE_DISTRICT_ID, SHARE_FIELDS, type Scenario } from './share-link.ts';
+import { SHARE_DISTRICT_ID, SHARE_FIELDS, withoutDistrict, type Scenario } from './share-link.ts';
 
 /**
  * A part of the count that is AOE's or the page's. `counts` is the long-term membership and the
@@ -352,7 +352,21 @@ export interface SharedDistrictOpen {
    * 3,370,000) would stay, and in the grade boxes count as edited.
    */
   readonly blank: readonly string[];
+  /** The load plan the pickers would give for FY2026 (the island's `admPlan`), so a later mode switch refills as after a load. */
+  readonly plan: Extract<PrefillPlan, { kind: 'fill' }>;
+  /**
+   * The boxes the island treats as typed (`userEditedAdm`): of the boxes a load fills
+   * (`LOAD_TYPED_BOXES`), those whose text in the link differs from a fresh load's (the edited rule,
+   * `sameBoxValue`; a left-out box is blank). A later mode switch or reload keeps them, as it keeps
+   * what the sharer typed. A choose-your-town CLA that is one of the towns' is the picker's, not typed.
+   */
+  readonly typed: ReadonlySet<string>;
+  /** The CLA town picker for a choose-your-town district: the towns a load lists and the one the link's CLA picks (else ''); null otherwise. */
+  readonly claTown: { readonly options: readonly SelectOption[]; readonly value: string } | null;
 }
+
+/** Every box a district load writes, and so every box the island tracks as typed (`userEditedAdm`). */
+export const LOAD_TYPED_BOXES: readonly string[] = [...BAND_BOXES, 'spending', 'act84-decrease', 'fy2025-spending', ...DISTRICT_INPUT_IDS];
 
 /**
  * What opening a shared link (`scenario`, decoded) does with its district (`load-entity`): only a
@@ -379,8 +393,37 @@ export function sharedDistrictOpen(
     data.resolved.spending?.[linked],
   );
   if (plan.kind !== 'fill') return null;
+  const fresh = districtLoadValues(linked, mode, data) ?? {};
   const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && scenario[id] === undefined);
-  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan), blank };
+
+  const claPlan = planDistrictInputs(linked, data.combiner).cla;
+  const linkCla = scenario['cla'] ?? '';
+  const townOptions = claSelectOptions(claPlan);
+  const picked = townOptions.find((o) => o.value !== '' && linkCla.trim() !== '' && sameBoxValue(linkCla, o.value));
+  const claTown = claPlan.kind === 'choose' ? { options: townOptions, value: picked?.value ?? '' } : null;
+  const typed = new Set(
+    LOAD_TYPED_BOXES.filter((id) => {
+      if (id === 'cla' && picked !== undefined) return false;
+      return !sameBoxValue(scenario[id] ?? '', fresh[id] ?? '');
+    }),
+  );
+  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan), blank, plan, typed, claTown };
+}
+
+/** What a shared link counts as its fields (`shared_link_opened.field_count`): the district only when the link adopted it. */
+export function sharedLinkFields(linked: Scenario, adopted: boolean): Scenario {
+  return adopted ? linked : withoutDistrict(linked);
+}
+
+/**
+ * The scenario a share or report link carries (Task 9 fix round 1, controller ruling on I1): the
+ * page's boxes, with its district only while a State load is in effect (`stateLoadInEffect`, the
+ * rule `computeModel` uses). After a year trip clears the State load, the link has no district,
+ * so it opens on the sharer's own boxes and count, and the report built from it shows them too.
+ */
+export function linkScenario(scenario: Scenario, stateLoad: StateLoad | null, mode: Mode): Scenario {
+  const active = stateLoadInEffect(stateLoad, mode, { fiscal_year: mode.kind === 'live' ? mode.year : -1 }) !== null;
+  return active ? scenario : withoutDistrict(scenario);
 }
 
 /**
@@ -454,9 +497,19 @@ function partWords(parts: ReadonlySet<StatePart>): string[] {
 export const STATE_COUNT_LINE = 'This uses the State’s own weighted pupil count for FY2026.';
 
 /**
+ * Whether some part of the count is still the State's (Task 9 fix round 1, I3): State figures are
+ * in use and the page has not worked out all 5 parts. The Result step's line and the report's
+ * source line both show only while this is true, so the page and the report cannot drift.
+ */
+export function someStatePart(state: RunState): boolean {
+  if (state === null) return false;
+  return !PART_ORDER.every((p) => state.computed.has(p));
+}
+
+/**
  * The Result step's line about the State's figures, built from the parts the page worked out
  * (`state.computed`), never from which boxes were typed in. Null when no State figures are in use,
- * and once every part is the page's (the old comparison line then shows instead).
+ * and once every part is the page's (`someStatePart`; the old comparison line then shows instead).
  * - plain, nothing worked out: the State's own count (`STATE_COUNT_LINE`), no claim about the rate;
  * - plain, some parts: names them ("That part now uses your numbers." for one part, "Those parts …" for more);
  * - adjusted: poverty and English learners are always the page's two-year averages, and any other
@@ -464,9 +517,8 @@ export const STATE_COUNT_LINE = 'This uses the State’s own weighted pupil coun
  * A match means the same as the State's figures; nothing here says what the law says.
  */
 export function stateFiguresLine(state: RunState, adjusted: boolean): string | null {
-  if (state === null) return null;
+  if (state === null || !someStatePart(state)) return null;
   const computed = state.computed;
-  if (PART_ORDER.every((p) => computed.has(p))) return null;
   if (adjusted) {
     const others = new Set([...computed].filter((p) => p !== 'poverty' && p !== 'english'));
     const base =

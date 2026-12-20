@@ -96,7 +96,9 @@ import {
   aoeFigureApplies,
   aoeWeightedAdmOf,
   blockedBandsNote,
+  linkScenario,
   sharedDistrictOpen,
+  sharedLinkFields,
   showAdmComparison,
   showLtwadmNote,
   stateFiguresLine,
@@ -1457,10 +1459,13 @@ export function initModelTool(
   // permission) the URL is shown in the status line so it can be copied by hand.
   const shareButton = document.getElementById('share-link');
   const shareStatus = document.getElementById('share-status');
+  // What a share or report link carries: the page's boxes, and its district only while the State's
+  // parts are in use (fix round 1, I1; linkScenario).
+  const linkedBoxes = (): Scenario => linkScenario(readScenario(), stateLoad, parseMode(modeSelect?.value));
   shareButton?.addEventListener('click', () => {
     const base = window.location.origin + window.location.pathname;
     const lowerLimitIds = new Set([...estimates].filter(([, e]) => e.lowerLimit).map(([id]) => id));
-    const url = shareUrl(base, readScenario(), new Set(estimates.keys()), lowerLimitIds);
+    const url = shareUrl(base, linkedBoxes(), new Set(estimates.keys()), lowerLimitIds);
     const clipboard = navigator.clipboard;
     if (clipboard) {
       clipboard.writeText(url).then(
@@ -1495,7 +1500,7 @@ export function initModelTool(
   applyScenario(withoutDistrict(linkedScenario));
   const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
   const sharedDistrict = sharedDistrictOpen(linkedScenario, pickerOptions, parseMode(modeSelect?.value), loadData);
-  const sharedScenario = sharedDistrict === null ? withoutDistrict(linkedScenario) : linkedScenario;
+  const sharedFields = sharedLinkFields(linkedScenario, sharedDistrict !== null);
   if (sharedDistrict !== null && loadEntity) {
     loadEntity.value = sharedDistrict.entity;
     fillLoadYears(sharedDistrict.entity);
@@ -1504,17 +1509,27 @@ export function initModelTool(
       const field = document.getElementById(id) as HTMLInputElement | null;
       if (field) field.value = '';
     }
+    // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
+    // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the
+    // CLA town picker a choose-your-town district shows, on the link's town.
+    admPlan = sharedDistrict.plan;
+    for (const id of sharedDistrict.typed) userEditedAdm.add(id);
+    if (claTown && sharedDistrict.claTown) {
+      claTown.replaceChildren(...sharedDistrict.claTown.options.map((o) => new Option(o.text, o.value)));
+      claTown.value = sharedDistrict.claTown.value;
+      claTown.hidden = false;
+    }
     aoeWeightedAdm = sharedDistrict.aoeWeightedAdm;
     stateLoad = sharedDistrict.stateLoad;
   }
-  if (Object.keys(sharedScenario).length > 0) {
+  if (Object.keys(sharedFields).length > 0) {
     scenarioSource = 'shared_link';
     // Counts only, from the link; never the values.
     const estimateCount = decodeEstimated(window.location.search).size;
     track(
       'shared_link_opened',
       {
-        field_count: Object.keys(sharedScenario).length,
+        field_count: Object.keys(sharedFields).length,
         estimate_count: estimateCount,
       },
       { page: wizardPage },
@@ -1542,7 +1557,7 @@ export function initModelTool(
     if (lastResult === null) return null;
     const lowerLimits = new Set([...estimates].filter(([, e]) => e.lowerLimit).map(([id]) => id));
     return {
-      scenario: readScenario(),
+      scenario: linkedBoxes(),
       estimated: new Set(estimates.keys()),
       lowerLimits,
       estimates: new Map(estimates),

@@ -21,6 +21,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardMode
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
+import { someStatePart } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -215,8 +216,9 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   if (filledAny(['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'])) {
     add(textLine(at('source', 'Student counts'), 'Agency of Education (AOE) counts of students, or the district’s budget where it gives them'));
   }
-  // The State's parts of the count were in use (a loaded FY2026 district; Task 9).
-  if (computed.state !== null) add(textLine(at('source', 'State’s weighted pupil count'), 'AOE FY2026 weighting file'));
+  // The State's parts of the count were in use, and at least one part is still the State's (Task 9;
+  // fix round 1, I3: the same check as the Result step's line).
+  if (someStatePart(computed.state)) add(textLine(at('source', 'State’s weighted pupil count'), 'AOE FY2026 weighting file'));
   if (filledAny(['spending', 'fy2025-spending'])) add(textLine(at('source', 'Spending'), 'Agency of Education (AOE) education spending figures'));
   if (filledAny(['act84-decrease'])) add(textLine(at('source', 'Act 84 rate decrease'), 'the State’s Act 84 worksheet from the Agency of Education (AOE)'));
   if (filledAny(['econ', 'el', 'econ-prior', 'el-prior'])) add(textLine(at('source', 'Student groups'), 'Agency of Education (AOE) counts of students from lower-income homes and students learning English'));

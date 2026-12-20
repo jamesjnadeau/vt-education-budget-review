@@ -49,7 +49,6 @@ export function attachFoundationActions(root: HTMLElement, tool: ModelTool): voi
     const token = statusToken(set ?? { status: 'draft', unverified_count: 0 });
     const url = foundationReportUrl(reportBase(location.origin, location.pathname), state.scenario, state.estimated, state.lowerLimits, {
       token,
-      district: state.district,
       filled: state.filled,
     });
     openReport(url, window);
