@@ -298,10 +298,14 @@ export function runCombiner(
     );
   }
 
-  // Every member's named schools stay schools of the pooled district.
-  const pooledSchools = members.flatMap((m) =>
-    namedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
-  );
+  // Every member's named schools stay schools of the pooled district. When every member has AOE's
+  // published amounts, its schools are already in them, and the pool carries those amounts instead.
+  const allPublished = members.length > 0 && members.every((m) => m.membership.published_weights);
+  const pooledSchools = allPublished
+    ? []
+    : members.flatMap((m) =>
+        namedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
+      );
   const pooledBlankSchools = smallSchoolWeightMayApply(params, opts.pooled_persons_per_square_mile)
     ? pooledSchools.filter(({ school }) => school.average_two_year_enrollment === null)
     : [];
@@ -613,11 +617,14 @@ function memberMembershipReasons(params: ParameterSet, m: CombinerMember, holdHa
     if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
     for (const year of window) out.push(...withheldBands(m.entity, year));
   }
+  // AOE's published amounts need no density, no poverty or EL count and no school enrollment.
+  const published = Boolean(m.membership.published_weights);
   for (const { key, what } of COUNTS) {
     if (key === 'state_placed_fte' && includesStatePlaced(m)) continue;
+    if (published && key !== 'state_placed_fte') continue;
     if (m.membership[key] === null) out.push(`${m.entity}: the count of ${what} was not published.`);
   }
-  if (m.membership.persons_per_square_mile === null) {
+  if (!published && m.membership.persons_per_square_mile === null) {
     out.push(
       `${m.entity}: population density (persons per square mile) is blank, so the sparsity and ` +
         `small school weights cannot be worked out.`,
@@ -646,6 +653,8 @@ function smallSchoolWeightMayApply(params: ParameterSet, density: number | null)
 }
 
 function ownBlankSchools(params: ParameterSet, m: CombinerMember): SmallSchool[] {
+  // AOE's published small-school amount already holds the district's schools.
+  if (m.membership.published_weights) return [];
   if (!smallSchoolWeightMayApply(params, m.membership.persons_per_square_mile)) return [];
   return namedSchools(m.membership.small_schools).filter((s) => s.average_two_year_enrollment === null);
 }
