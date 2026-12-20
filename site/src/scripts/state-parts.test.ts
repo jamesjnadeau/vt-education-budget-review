@@ -33,6 +33,7 @@ import {
   PART_WORDS,
   STATE_COUNT_LINE,
   STATE_PART_BOXES,
+  adjustedAdmLine,
   aoeFigureApplies,
   bandBoxApplies,
   blockedBandsNote,
@@ -677,35 +678,61 @@ describe('stateFiguresLine', () => {
     }
   });
 
-  it('plain, counts and sparsity worked out: names the two', () => {
+  it('plain, counts and sparsity worked out: names the two, "Those parts"', () => {
     expect(stateFiguresLine(stateOf(['counts', 'sparsity']), false)).toBe(
-      'This uses the State’s own figures except for the ones you changed: the student counts and the extra for sparse areas.',
+      'This uses the State’s own figures, except for the student counts and the extra for sparse areas. Those parts now use your numbers.',
     );
   });
 
-  it('plain, one part: "the one you changed"', () => {
+  it('plain, one part: "That part now uses your numbers"', () => {
     expect(stateFiguresLine(stateOf(['poverty']), false)).toBe(
-      'This uses the State’s own figures except for the one you changed: the extra for low-income homes.',
+      'This uses the State’s own figures, except for the extra for low-income homes. That part now uses your numbers.',
     );
   });
 
   it('plain, three parts: "a, b and c"', () => {
     expect(stateFiguresLine(stateOf(['english', 'sparsity', 'small_school']), false)).toBe(
-      'This uses the State’s own figures except for the ones you changed: the extra for English learners, the extra for sparse areas and the extra for small schools.',
+      'This uses the State’s own figures, except for the extra for English learners, the extra for sparse areas and the extra for small schools. Those parts now use your numbers.',
     );
   });
 
   it('lists the parts in a fixed order, whatever order they were switched in', () => {
     expect(stateFiguresLine(stateOf(['small_school', 'counts']), false)).toBe(
-      'This uses the State’s own figures except for the ones you changed: the student counts and the extra for small schools.',
+      'This uses the State’s own figures, except for the student counts and the extra for small schools. Those parts now use your numbers.',
     );
   });
 
   it('is built from the switched parts, never from the box names', () => {
     // A band box and econ typed, but only the counts switched (say econ was typed back): only the counts are named.
     const line = stateFiguresLine(stateOf(['counts'], ['k5-2', 'econ']), false);
-    expect(line).toBe('This uses the State’s own figures except for the one you changed: the student counts.');
+    expect(line).toBe('This uses the State’s own figures, except for the student counts. That part now uses your numbers.');
     expect(line).not.toMatch(/low-income|k5|econ/);
+  });
+
+  // Review I1: one box can switch two parts, so the line never says the reader changed a part.
+  it('never says the reader changed a part', () => {
+    const lines = [['poverty'], ['counts', 'sparsity'], ['english', 'sparsity', 'small_school']].map((p) =>
+      stateFiguresLine(stateOf(p as StatePart[]), false),
+    );
+    for (const line of lines) {
+      expect(line).not.toBeNull();
+      expect(line).not.toMatch(/you changed|changed/);
+    }
+  });
+
+  it('Milton, one band box (k5-2) typed: names the counts and sparsity, and does not say the reader changed them', () => {
+    const choice = membershipParts(MILTON_PARTS, new Set(['k5-2']), false);
+    expect(stateFiguresLine(stateOf([...choice.computed], ['k5-2']), false)).toBe(
+      'This uses the State’s own figures, except for the student counts and the extra for sparse areas. Those parts now use your numbers.',
+    );
+  });
+
+  it('Milton, density typed: names sparsity and small schools (Milton’s is 0), and does not say the reader changed them', () => {
+    expect(MILTON_PARTS.weights.small_school).toBe(0);
+    const choice = membershipParts(MILTON_PARTS, new Set(['density']), false);
+    expect(stateFiguresLine(stateOf([...choice.computed], ['density']), false)).toBe(
+      'This uses the State’s own figures, except for the extra for sparse areas and the extra for small schools. Those parts now use your numbers.',
+    );
   });
 
   it('plain, every part worked out: no line', () => {
@@ -714,19 +741,19 @@ describe('stateFiguresLine', () => {
 
   it('adjusted, poverty and English learners (always the page’s there): says they are two-year averages from the boxes', () => {
     expect(stateFiguresLine(stateOf(['poverty', 'english']), true)).toBe(
-      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes.',
+      'This uses the State’s own figures, except the counts of students in low-income homes and English learners. Those are averaged over two years from your boxes.',
     );
   });
 
   it('adjusted, small school too: adds one sentence for it', () => {
     expect(stateFiguresLine(stateOf(['poverty', 'english', 'small_school']), true)).toBe(
-      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes. It also uses your numbers for the extra for small schools.',
+      'This uses the State’s own figures, except the counts of students in low-income homes and English learners. Those are averaged over two years from your boxes. It also uses your numbers for the extra for small schools.',
     );
   });
 
   it('adjusted, two and three more parts: "a and b", "a, b and c"', () => {
     const base =
-      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes.';
+      'This uses the State’s own figures, except the counts of students in low-income homes and English learners. Those are averaged over two years from your boxes.';
     expect(stateFiguresLine(stateOf(['poverty', 'english', 'sparsity', 'counts']), true)).toBe(
       `${base} It also uses your numbers for the student counts and the extra for sparse areas.`,
     );
@@ -771,10 +798,20 @@ describe('showAdmComparison: when "AOE publishes X. This page counts Y." shows',
   });
 });
 
+describe('adjustedAdmLine: the adjusted mode’s old comparison line', () => {
+  it('names the State’s figure, with a curly apostrophe like the new lines', () => {
+    expect(adjustedAdmLine(2417.47)).toBe('The State’s figure was 2,417.47, worked out with one year of counts.');
+    expect(adjustedAdmLine(2417.47)).not.toContain("'");
+  });
+  it('says the State’s own figure would not match when it has none', () => {
+    expect(adjustedAdmLine(null)).toBe('The State used one year of counts, so its own figure would not match this one.');
+  });
+});
+
 describe('showLtwadmNote and LTWADM_NOTE', () => {
   it('is the note’s text, link words and path', () => {
     expect(LTWADM_NOTE).toEqual({
-      text: 'The State’s FY2026 count used one year of counts of students from low-income families and English learners.',
+      text: 'The State’s FY2026 count used only one year of numbers for students in low-income homes and English learners.',
       link: 'Read why',
       path: '/ltwadm-error/',
     });

@@ -26,7 +26,7 @@ export function studentSummarySections(m: MembershipResult): SummarySection[] {
   // both-years node is a blank display input, so the row would read "blocked". The State's two-year
   // average is the count used, and it says so.
   const students: SummaryRow[] = m.fromLongTermCounts
-    ? [{ label: 'Two-year average (the State’s figure, the count the formula uses)', node: m.longTermMembership }]
+    ? [{ label: 'Two-year average from the State (the count the formula uses)', node: m.longTermMembership }]
     : [
         { label: 'Both years added together', node: m.enteredHeadcountBothYears },
         { label: 'Two-year average (the count the formula uses)', node: m.longTermMembership },

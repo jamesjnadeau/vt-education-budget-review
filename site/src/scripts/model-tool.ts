@@ -91,6 +91,7 @@ import { computeModel, parametersFor, type ModelComputed } from './model-compute
 import {
   DISTRICT_INPUT_IDS,
   LTWADM_NOTE,
+  adjustedAdmLine,
   aoeFigureApplies,
   blockedBandsNote,
   showAdmComparison,
@@ -1010,13 +1011,7 @@ export function initModelTool(
       const factBand = formatRange(node.range, node.unit);
       if (factBand) dd.append(el('span', 'fact-range', ` (range ${factBand})`));
       if (node === membership.total && compareWithAoe && adjusted) {
-        // AOE's published figure used one year of counts, so it is not expected to match here.
-        const published = aoeWeightedAdm.published;
-        const text =
-          published === null
-            ? 'The State used one year of counts, so its own figure would not match this one.'
-            : `The State's figure was ${published.toLocaleString('en-US')}, worked out with one year of counts.`;
-        dd.append(el('small', 'adm-source', ` ${text}`));
+        dd.append(el('small', 'adm-source', ` ${adjustedAdmLine(aoeWeightedAdm.published)}`));
       } else if (node === membership.total && compareWithAoe) {
         const compare = weightedAdmComparison(node.value, aoeWeightedAdm.published);
         dd.append(el('small', 'adm-source', ` ${compare.text}`));

@@ -361,7 +361,7 @@ export const STATE_COUNT_LINE = 'This uses the State’s own weighted pupil coun
  * (`state.computed`), never from which boxes were typed in. Null when no State figures are in use,
  * and once every part is the page's (the old comparison line then shows instead).
  * - plain, nothing worked out: the State's own count (`STATE_COUNT_LINE`), no claim about the rate;
- * - plain, some parts: names them ("the one you changed" for one part);
+ * - plain, some parts: names them ("That part now uses your numbers." for one part, "Those parts …" for more);
  * - adjusted: poverty and English learners are always the page's two-year averages, and any other
  *   part worked out gets one more sentence.
  * A match means the same as the State's figures; nothing here says what the law says.
@@ -373,15 +373,17 @@ export function stateFiguresLine(state: RunState, adjusted: boolean): string | n
   if (adjusted) {
     const others = new Set([...computed].filter((p) => p !== 'poverty' && p !== 'english'));
     const base =
-      'This uses the State’s own figures, except the counts of students from low-income families and English learners. ' +
+      'This uses the State’s own figures, except the counts of students in low-income homes and English learners. ' +
       'Those are averaged over two years from your boxes.';
     return others.size === 0 ? base : `${base} It also uses your numbers for ${listWords(partWords(others))}.`;
   }
   // No claim about the rate (controller ruling on Task 8): edited spending or CLA, a CLA not yet
   // picked, or a district whose billed rate differs all keep the State's count, but not its rate.
   if (computed.size === 0) return STATE_COUNT_LINE;
-  const ones = computed.size === 1 ? 'the one you changed' : 'the ones you changed';
-  return `This uses the State’s own figures except for ${ones}: ${listWords(partWords(computed))}.`;
+  // Never "you changed" (review I1): one box can switch two parts (a band box: counts and sparsity;
+  // density: sparsity and small school), so the line says only which parts now use the reader's numbers.
+  const tail = computed.size === 1 ? 'That part now uses your numbers.' : 'Those parts now use your numbers.';
+  return `This uses the State’s own figures, except for ${listWords(partWords(computed))}. ${tail}`;
 }
 
 /**
@@ -396,10 +398,20 @@ export function showAdmComparison(state: RunState, adjusted: boolean): boolean {
 
 /** The plain-mode note that the State's FY2026 count used one year of the poverty and EL counts. */
 export const LTWADM_NOTE = {
-  text: 'The State’s FY2026 count used one year of counts of students from low-income families and English learners.',
+  text: 'The State’s FY2026 count used only one year of numbers for students in low-income homes and English learners.',
   link: 'Read why',
   path: '/ltwadm-error/',
 } as const;
+
+/**
+ * The adjusted mode's old comparison line beside the weighted count: AOE's figure used one year of
+ * counts, so it is not expected to match here. `published` null when AOE has none.
+ */
+export function adjustedAdmLine(published: number | null): string {
+  return published === null
+    ? 'The State used one year of counts, so its own figure would not match this one.'
+    : `The State’s figure was ${published.toLocaleString('en-US')}, worked out with one year of counts.`;
+}
 
 /** Whether `LTWADM_NOTE` shows: in plain mode, while any part of the count is the State's. */
 export function showLtwadmNote(state: RunState, adjusted: boolean): boolean {
