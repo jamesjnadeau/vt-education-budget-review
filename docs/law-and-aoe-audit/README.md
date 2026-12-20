@@ -175,7 +175,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 - **Law:** "as of July 1 of the year of determination", using "best available U.S. Census data" (4010.txt 32, 36–37).
 - **AOE:** FY2025 uses July 2022, which its guide states. FY2026–28 fit 2023, 2024 and 2025. That is three years before the fiscal year, where a literal reading gives two.
 - **Why it's defensible:** The July-1 estimate for the determination year isn't published until the following spring, so this fits "best available". We follow AOE.
-- **Our public text needs a fix:** see E4.
+- **Our public text needs a fix:** see E4. **Fixed in #176.**
 - **Status:** Inference; judgment call, low impact. *(MEMBERSHIP-7; COMBDATA-3.)*
 - [ ] Agree it's a defensible reading  [ ] Raise with AOE  Note:
 
@@ -291,7 +291,8 @@ These are agent-only findings:
 - **Law:** "Each dollar amount under subsections (b) and (c) of this section shall be adjusted for inflation annually" (§ 4019(d), Act 170 Sec. 29; `intake/vt-legislature/2026-acts/ACT170 As Enacted.txt`, about line 3473).
 - **We do:** We show the raw $3,157 and $1,954. With the FY2026 price change they are already about $3,263 and $2,020.
 - *(FOUNDATION-5.)*
-- [ ] Apply the adjustment, or label the figures as FY2025 dollars  Note:
+- **Update:** **Labelled in #176**: the two amounts now read "in FY2025 dollars, before the inflation adjustment the law requires" with the § 4019(d) cite, on `/methodology/` and `/methodology/small-sparse/` (no page shows them on `/small-sparse/`). The engine still does not apply the adjustment; that is a separate engine change.
+- [x] Label the figures as FY2025 dollars (#176)  [ ] Apply the adjustment  Note:
 
 ### C4. Other foundation simplifications
 These are documented in the code; the findings are agent-only.
@@ -304,7 +305,7 @@ These are documented in the code; the findings are agent-only.
 ### C5. Smaller engine errors
 - **`nonhomesteadRate`** divides the yield-act rate by SA a second time, so it would match 0 of 260 towns. Only a test uses it. (TAX-11)
 - **`incomeBasedRate`** leaves out excess spending, the floor of one and the Act 84 decrease. Nothing calls it. (TAX-12)
-- **No unorganized-town rule:** the published rate for all 9 unorganized towns and gores is 1.0000 (16 V.S.A. § 4031, not snapshotted). Our chain gives Buels Gore 1.8362. (TAX-13)
+- **No unorganized-town rule:** the published rate for all 9 unorganized towns and gores is 1.0000 (16 V.S.A. § 4031, now snapshotted in `model/statute/2026-12-20/16-vsa-4031.txt`). Our chain gives Buels Gore 1.8362. (TAX-13)
 - **Combiner small-school years:** probably neither the statute's years nor AOE's. This is traced in code but not run. (MEMBERSHIP-2)
 - **Draft PR #172** (branch `model/combiner-rate-today`, commit `5e31776` and later) takes AOE's published weighted amounts as inputs. If merged, the engine inherits A1, A2 and A3. Label those inputs "as AOE did it" and keep a statute option. (MEMBERSHIP-9)
 - [ ] Noted  Note:
@@ -349,15 +350,15 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 
 | # | Where | Problem | Fix | ✓ |
 |---|---|---|---|---|
-| E1 | `docs/act-127-transition.md` residual table | 4 districts listed as "published above the chain" (Orleans Southwest, Bellows Falls, Mt. Anthony, Lamoille North B), plus North Country Sr and West River B, are compared against member-town rates. Each reproduces when blended, to ±0.0001 (TAX-4, re-run). | Rewrite the table at town level | [ ] |
-| E2 | `site/src/pages/ltwadm-error/index.astro:115` | "It has said it will redo FY2025, FY2026 and FY2027." The press release (lines 155–168) commits only to "a detailed analysis of the impact … including district-level impacts". | Reword | [ ] |
-| E3 | `site/src/pages/methodology/small-sparse.astro:64, 117` | Cites Act 73 Sec. 37, which Act 170 Sec. 28 repealed. Also says every legal number is "blank and unchecked", though 27 are signed. The public sentence at `model/src/small-sparse.ts:528` says "Act 73 defines a sparsely populated area as one below N persons per square mile" (not a Sec. 37 cite, but Act 73 no longer defines it). | Cite § 4019 / Act 170 Sec. 29 | [ ] |
-| E4 | `site/src/pages/methodology/sparsity-weights/index.astro:182` | Says FY2026 uses the three-years-before estimate "because the Agency's guide says" so. The guide states only FY2025. | "We assume the same lag" | [ ] |
+| E1 | `docs/act-127-transition.md` residual table | 4 districts listed as "published above the chain" (Orleans Southwest, Bellows Falls, Mt. Anthony, Lamoille North B), plus North Country Sr and West River B, are compared against member-town rates. Each reproduces when blended, to ±0.0001 (TAX-4, re-run). | Rewrite the table at town level. **Fixed in #177** (town-level table: Buels Gore, Norwich, Hartford, Canaan, Mountain Views, modified unions, ±0.0001 rounding; the "source: TODO" now says Department practice, unconfirmed). | [x] |
+| E2 | `site/src/pages/ltwadm-error/index.astro:115` | "It has said it will redo FY2025, FY2026 and FY2027." The press release (lines 155–168) commits only to "a detailed analysis of the impact … including district-level impacts". | Reword. **Fixed in #176.** | [x] |
+| E3 | `site/src/pages/methodology/small-sparse.astro:64, 117` | Cites Act 73 Sec. 37, which Act 170 Sec. 28 repealed. Also says every legal number is "blank and unchecked", though 27 are signed. The public sentence at `model/src/small-sparse.ts:528` says "Act 73 defines a sparsely populated area as one below N persons per square mile" (not a Sec. 37 cite, but Act 73 no longer defines it). | Cite § 4019 / Act 170 Sec. 29. **Fixed in #176** (the signed counts are now worked out from the parameter file at build time; the sentence in `small-sparse.ts` cites § 4019). | [x] |
+| E4 | `site/src/pages/methodology/sparsity-weights/index.astro:182` | Says FY2026 uses the three-years-before estimate "because the Agency's guide says" so. The guide states only FY2025. | "We assume the same lag". **Fixed in #176** (also cites AOE's preliminary FY2028 calculator, which fits the same gap). | [x] |
 | E5 | `site/src/components/CombinerWizardPage.astro:379` | "No one has said what cut a combined district would get". The law does say (C1). | Fix with C1 (approved for #172, 2026-12-20) | [ ] |
 | E6 | `model/src/membership.ts:631` | Comment says hold harmless "binds in FY2025"; it is suspended FY2025–29. The parameter is correct. | Comment fix | [ ] |
 | E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off) | [ ] |
-| E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update | [ ] |
-| E9 | `docs/sparse-schools/`, `model/src/foundation.ts` | Stale copies and a dead stub that reads removed keys (FOUNDATION-11). Act 73 as enacted isn't in `intake/` (FOUNDATION-12). | Tidy; add Act 73 to intake | [ ] |
+| E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update. **Fixed in #177** (NEEP for the FY2026–27 thresholds as set; NIPA in force under Act 164 Sec. 14 and from FY2028; the B5 data request stands). | [x] |
+| E9 | `docs/sparse-schools/`, `model/src/foundation.ts` | Stale copies and a dead stub that reads removed keys (FOUNDATION-11). Act 73 as enacted isn't in `intake/` (FOUNDATION-12). | Tidy; add Act 73 to intake. **Fixed in #177** (stale `docs/sparse-schools/` copies and the `foundation.ts` stub deleted; Act 73 is now in `intake/vt-legislature/2025-acts/`). | [x] |
 | E10 | `site/src/pages/ltwadm-error/index.astro:16, 131` | The page links the Dec 11 calculator, which AOE has since replaced five times. Its claim that our rebuild matches AOE's count for all 148 districts within 0.03 of a student still holds on the Dec 18 version (worst gap 0.03). | Link AOE's LTWADM folder, or the newest version, and say which version was checked | [ ] |
 
 ---
@@ -391,13 +392,15 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 - **FY2025 per-district components and two-year sizing.** The SY2022-23 counts and per-district weighted amounts aren't on file.
 - **FY2027 rates town by town.** There is no AOE FY2027 spending file; only the 6 FY2027 golden fixtures were run.
 - **The statewide adjustment rebuilt from grand lists.** The FY2026 and FY2027 grand lists aren't on file.
-- **Statutes not snapshotted:**
-  - 16 V.S.A. § 946 (early college)
-  - § 4013 (English-learner definition)
-  - § 4031 (gores' rate of one)
-  - 32 V.S.A. § 6066 (income sensitivity)
-  - Act 164 of 2026
-  - 16 V.S.A. ch. 11 (union formation)
+- **Sources the first version listed as missing, captured in #177** (via `npm run vt:fetch`, 2026-12-20):
+  - `model/statute/2026-12-20/16-vsa-946.txt` (early college)
+  - `model/statute/2026-12-20/16-vsa-4013.txt` (English-learner definition; the page carries a "[Reserved]" version and the in-force text)
+  - `model/statute/2026-12-20/16-vsa-4031.txt` (unorganized towns and gores)
+  - `model/statute/2026-12-20/32-vsa-6066.txt` (income sensitivity)
+  - `intake/vt-legislature/2026-acts/ACT164 As Enacted.pdf` (Act 164 of 2026)
+  - `intake/vt-legislature/2025-acts/ACT073 As Enacted.pdf` (Act 73 of 2025)
+  They are on file but this review's findings were not re-checked against them, except E1 and E8.
+- **Still not snapshotted:** 16 V.S.A. ch. 11 (union formation).
 - **Student-level ADM rules** (part-time, tuition, pre-K hours). These need student data.
 - **Bond and capital-reserve amounts by district** (B6).
 - **The 48 FY2025 towns in more than one district.** There is no town split for FY2025.
@@ -408,5 +411,5 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 
 1. **Raise with AOE in one letter:** A1, A3, A4 and A5 (all about which years and counts feed LTWADM), A7, A9 and B2. Add A6 for the Tax Department and Legislative Counsel.
 2. **Fix our engine:** C1 (a High-severity bug in the combiner) and D1. D2 and D3 are small but make the goldens exact.
-3. **Fix our public text:** E2, E3, E4 and E5.
+3. **Fix our public text:** E2, E3 and E4 (done in #176); E5 (done in #172).
 4. **Request data:** AOE's excess-spending calculation by district (B6), its threshold worksheet (B5) and the SY2022-23 counts (A1 and A5).

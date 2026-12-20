@@ -114,6 +114,31 @@ describe('buildCombinerData', () => {
     expect(d.towns['town/aa']!.cla_source).toMatch(/Tax Department/);
   });
 
+  it('takes the published homestead rate from the Tax table row, not EdSpend', () => {
+    const f = fixture();
+    const d = buildCombinerData({ ...f, edspendTowns: [{ entity: 'town/aa', homestead_rate: 1.6, union_districts: [{ entity: 'ud/alpha' }] }] });
+    expect(d.towns['town/aa']!.published_homestead_rate).toBe(1.5);
+    expect(d.towns['town/cc']!.published_homestead_rate).toBe(1.6);
+  });
+
+  it('finds Underhill Town’s rate under the one "Underhill" row and leaves its CLA unmatched', () => {
+    const f = fixture();
+    const d = buildCombinerData({
+      ...f,
+      registry: f.registry.map((e) => (e.slug === 'town/bb' ? { ...e, name: 'Underhill Town' } : e)),
+      taxRates: [...f.taxRates, { town: 'Underhill', cla: 0.95, homestead_rate: 1.1423 }],
+    });
+    expect(d.towns['town/bb']!.published_homestead_rate).toBe(1.1423);
+    expect(d.towns['town/bb']!.cla).toBeNull();
+    expect(d.towns['town/bb']!.cla_source).toBeNull();
+  });
+
+  it('gives a null rate when no Tax row matches, even if EdSpend has one', () => {
+    const f = fixture();
+    const d = buildCombinerData({ ...f, edspendTowns: [{ entity: 'town/bb', homestead_rate: 1.7, union_districts: [{ entity: 'ud/alpha' }] }] });
+    expect(d.towns['town/bb']!.published_homestead_rate).toBeNull();
+  });
+
   it('passes groupings through', () => {
     expect(buildCombinerData(fixture()).groupings).toEqual([
       { number: 1, name: 'Group 1', members: ['ud/alpha', 'ud/beta'] },
@@ -593,5 +618,35 @@ describe('buildCombinerData', () => {
         expect(alburgh.aoe_weights).toMatchObject({ sparsity: 33.71, small_school: 11.69, ltwadm: 553.17 });
       });
     });
+  });
+});
+
+describe('the published homestead rate on the real FY2026 build (owner decision Q9, 2026-12-20)', () => {
+  const generated = (name: string) => join(REPO_ROOT, 'site', 'src', 'generated', name);
+  const SKIP = 'site/src/generated is missing: run `npm run build:data`';
+  const load = (ctx: { skip: (message: string) => never }) => {
+    if (!existsSync(generated('combiner.json')) || !existsSync(generated('journey-years.json'))) ctx.skip(SKIP);
+    const data = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+    const years = JSON.parse(readFileSync(generated('journey-years.json'), 'utf8')) as {
+      years: { fiscal_year: number; towns: Record<string, { homestead_rate: number | null }> }[];
+    };
+    const fy = years.years.find((y) => y.fiscal_year === data.fiscal_year)!.towns;
+    return { data, fy };
+  };
+
+  it('equals the rate /my/ shows for every combiner town (260 towns, 259 numbers)', (ctx) => {
+    const { data, fy } = load(ctx);
+    const towns = Object.keys(data.towns);
+    expect(towns).toHaveLength(260);
+    const differ = towns.filter((t) => data.towns[t]!.published_homestead_rate !== (fy[t]?.homestead_rate ?? null));
+    expect(differ).toEqual([]);
+    expect(towns.filter((t) => data.towns[t]!.published_homestead_rate === null)).toEqual(['town/orford-nh']);
+  });
+
+  it('keeps Underhill Town’s rate with no CLA, and gives North Bennington one', (ctx) => {
+    const { data } = load(ctx);
+    expect(data.towns['town/underhill-town']).toMatchObject({ published_homestead_rate: 1.313, cla: null, cla_source: null });
+    // AOE's copy had no rate for North Bennington; the Tax table does.
+    expect(data.towns['town/north-bennington']!.published_homestead_rate).toBe(1.4691);
   });
 });

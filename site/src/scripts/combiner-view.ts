@@ -29,6 +29,7 @@ import {
 } from '@vt-budget/model';
 
 import type { CombinerShareState } from './combiner-share.ts';
+import { RESIDUAL_CAUSES, causeSentence, differsFromPublished } from '../lib/rate-residuals.ts';
 
 // combiner.json is a build artifact under site/src/generated/ (gitignored), so
 // a .ts file must not import it (see the note in model-tool.ts). These types
@@ -657,26 +658,31 @@ export function rateText(result: TownRateResult | null): string {
 
 /**
  * How far the page's rate today may sit from the State's published homestead
- * rate and still count as the same: half a hundredth of a cent, so rounding in
- * the State's four-decimal rates never shows as a difference.
+ * rate and still count as the same. One constant with the /my/ notes (owner
+ * decision Q6); it lives in site/src/lib/rate-residuals.ts.
  */
-export const PUBLISHED_RATE_GAP = 0.0005;
+export { PUBLISHED_RATE_GAP } from '../lib/rate-residuals.ts';
 
 /**
  * Where this page's rate today is not the homestead rate the State published
  * for the town, the plain words the row shows; otherwise null (owner decision
  * on PR #172, 2026-12-20). It reads the row on screen, so it follows the boxes.
+ * For a town in the hand-kept cause table it adds the same cause sentence the
+ * town's /my/ page gives (owner decision Q8, 2026-12-20).
  */
 export function publishedRateNote(row: Pick<CombinerTownRow, 'town' | 'today'>, data: CombinerData): string | null {
   const mine = row.today?.billedRate.value ?? null;
   const published = data.towns[row.town]?.published_homestead_rate ?? null;
   if (mine === null || published === null) return null;
-  if (Math.abs(mine - published) <= PUBLISHED_RATE_GAP + 1e-9) return null;
+  if (!differsFromPublished(mine, published)) return null;
+  const name = nameOf(row.town, data);
+  const cause = Object.hasOwn(RESIDUAL_CAUSES, row.town) ? RESIDUAL_CAUSES[row.town] : undefined;
   return (
-    `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+    `The State published ${formatValue(published, 'rate_per_100')} for ${name}. ` +
     `This page gets ${formatValue(mine, 'rate_per_100')}. ` +
     'They are not the same, so this page’s math does not match the State’s for this town. ' +
-    'The rate if combined uses this page’s math too.'
+    'The rate if combined uses this page’s math too.' +
+    (cause ? ` ${causeSentence(name, cause)}` : '')
   );
 }
 

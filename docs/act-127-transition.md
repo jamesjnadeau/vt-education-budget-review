@@ -123,8 +123,11 @@ district-specific tuning:
 Three places is what the Tax Department evidently does, and it is the only candidate that is
 not contradicted by most of the table. The engine follows it and the node's note says it is a
 convention. This is the one point where the table, not the text, chose between readings. The
-Department's use of three places was confirmed on 2026-11-27 (source: TODO, record the letter,
-email or contact here). The difference is at most half a tenth of a cent on the equalized rate.
+Department's use of three places is not written in statute. It is Department practice,
+inferred from the published rates (three places reproduces 213 of 253 FY2026 towns; the
+whole-cent reading reproduces 147). An earlier version of this note called it "confirmed on
+2026-11-27" with no record of who confirmed it. No letter or email is on file, so treat it as
+unconfirmed; confirmation has been requested. The difference is at most half a tenth of a cent on the equalized rate.
 
 ## What the FY2026 table showed
 
@@ -135,26 +138,39 @@ published rate was lower than the chain for 42 and higher for 4.
 After: 86 of 97 are reproduced, with the FY2025 decreases taken from AOE's worksheet and 0
 for every district not on it. That includes all 51 earlier matches, unchanged. All 37 worksheet
 districts that join one-to-one are among the 97; two worksheet rows (North Bennington ID and
-Windsor Central UUSD) do not join one-to-one and are not counted. The remaining 11:
+Windsor Central UUSD) do not join one-to-one and are not counted.
 
-| District | Chain | Published | Why, as far as is known |
+### What is left, at town level
+
+An earlier version of this section listed 11 districts, four of them "published above the
+chain" (Orleans Southwest, Bellows Falls, Mt. Anthony, Lamoille North B). That was a join error.
+The tax table (`warehouse/tax-rates/fy2026.yaml`) is by **town**, not by district. Each of those
+figures is a member town's blended rate: 1.8195 is Stannard's `district_rate`, 1.4886 is
+Rockingham's, 1.3044 is North Bennington's and Shaftsbury's, 1.5241 is Cambridge's. The same
+slip put North Country Sr (1.4251, which is Brighton) and West River B (1.7207, which is
+Windham) on the list. Blending each town's districts by AOE's weighted shares reproduces them
+to within 0.0001.
+
+Compared town by town, 213 of the 253 FY2026 towns that can be computed match to four places.
+(Six unorganized towns have no AOE spending row, so they cannot be computed.) The 40 that do
+not match fall into five groups. The figures are this repository's own chain (excess spending
+included) against `district_rate` in the tax table, from
+`docs/law-and-aoe-audit/scripts/tax/detail.py` (output in `detail.out`, finding TAX-4 in
+`docs/law-and-aoe-audit/tax-findings.md`).
+
+| Towns | Chain | Published | Why, as far as is known |
 |---|---:|---:|---|
-| Buels Gore | 1.8362 | 1.0000 | Unorganized gore; 16 V.S.A. § 4031 sets the rate at one. Not a transition case. |
-| Norwich | 2.4038 | 1.9183 | Decrease 0.19 accounts for 0.21. The rest is consistent with a bond or other exclusion from excess spending; § 5401(12) exclusions are not entered. |
-| Hartford | 1.8781 | 1.7994 | Decrease 0.06 accounts for 0.066 of 0.0787. Same likely cause as Norwich. |
-| West River Modified Union Education District B | 1.8605 | 1.7207 | Not on the worksheet; the district postdates it. Possibly a Sec. 3(g) merger successor. |
-| Mountain Views School District | 2.1845 | 2.0936 | The worksheet lists it as Windsor Central UUSD (AOE code U076), with 0.01. That accounts for about 0.011 of the 0.0909 gap; the rest is unexplained. Possibly Sec. 3(g). |
-| North Country Sr UHSD | 1.4859 | 1.4251 | Not on the worksheet under this name. Possibly Sec. 3(g). |
-| Canaan | 2.0938 | 2.0638 | Not on the worksheet; 0.03 lower. Unexplained. |
-| Orleans Southwest UESD | 1.8128 | 1.8195 | Published **above** the chain. Not a transition effect. |
-| Bellows Falls UHSD | 1.4801 | 1.4886 | Published above the chain. |
-| Mt. Anthony UHSD | 1.2660 | 1.3044 | Published above the chain. |
-| Lamoille North MUSD B | 1.4263 | 1.5241 | Published above the chain. |
+| Buels Gore (1) | 1.8362 | 1.0000 | Unorganized gore. 16 V.S.A. § 4031(a) sets its spending adjustment at one (`model/statute/2026-12-20/16-vsa-4031.txt`). The engine has no such rule yet (TAX-13). Not a transition case. |
+| Norwich (1) | 2.1939 | 1.9183 | The published rate equals the chain with no excess spending penalty at all. Consistent with a bond or other exclusion (16 V.S.A. § 4001(6)(B)); the district's amount is not on file. |
+| Hartford (1) | 1.8122 | 1.7994 | Same: the published rate equals the chain with no excess. The overage is only $109 per pupil. |
+| Canaan (1) | 2.0938 | 2.0638 | Over the threshold. The gap fits an exclusion of about $258 per pupil (about $66,700). Amount not on file. |
+| Mountain Views (7: Barnard, Bridgewater, Killington, Plymouth, Pomfret, Reading, Woodstock) | 2.1735 | 2.0936 | Over the threshold. The gap fits an exclusion of about $687 per pupil (about $1.0 million). The worksheet lists the district as Windsor Central UUSD (AOE code U076, decrease 0.01); that accounts for about 0.011 of the 0.080 gap. |
+| Modified unions (10: Belvidere, Eden, Hyde Park, Johnson, Waterville; Brookline, Jamaica, Newfane, Townshend; Windham) | 1.5311 to 1.8793 | 1.5407 (Lamoille North) and 1.8647 (West River) | A modified unified union charges one rate to the towns in both of its parts. § 5402(e) names only unified and union districts, so the engine blends town by town. Blending as one district reproduces both exactly (TAX-5); West River also needs no excess (TAX-3). Windham's miss is 0.0014. |
+| Rounding, ±0.0001 (19: Athens, Grafton, Shaftsbury, Burlington, South Burlington, Cambridge, Charleston, Holland, Newport Town, Troy, Westfield, Albany, Brownington, Glover, Orleans ID, Hardwick, Stannard, Rockingham, Newport City) | within 0.0001 | | Not a legal difference. The statute does not say where to round (TAX-7). |
 
-The last four are probably not about the transition at all. Each is a modified or high-school
-union where AOE's per-pupil figure and the Tax Department's district rate may not describe the
-same entity. None of the 11 has a fixture; each needs a reason read from a document before it
-gets one.
+That is 1 + 1 + 1 + 1 + 7 + 10 + 19 = 40. None has a fixture. Norwich, Hartford, Canaan and
+Mountain Views each need the district's bond or capital-reserve amount from AOE before they
+can be explained or tested (AOE data request).
 
 ## Golden fixtures
 

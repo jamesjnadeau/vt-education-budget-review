@@ -44,16 +44,33 @@ describe('rate furniture on real towns', () => {
   const have = ['registry.json', 'combiner.json', 'adm-subgroups.json', 'groupings.json'].every((f) =>
     existsSync(generated + f),
   );
-  it.skipIf(!have)('gives North Bennington no notes and Milton the notes', () => {
-    const load = (f: string) => JSON.parse(readFileSync(generated + f, 'utf8'));
-    const j = buildJourney({
+  const load = (f: string) => JSON.parse(readFileSync(generated + f, 'utf8'));
+  const journey = (combiner: { towns: Record<string, object> }) =>
+    buildJourney({
       registry: load('registry.json').entities,
-      combiner: load('combiner.json'),
+      combiner: combiner as never,
       subgroups: load('adm-subgroups.json'),
       groupings: load('groupings.json'),
     });
+  /**
+   * combiner.json's published rate came from AOE's EdSpend copy, which had none for
+   * North Bennington. Since owner decision Q9 (2026-12-20) it comes from the Tax table,
+   * which has one (1.4691), so the blank-rate premise is put back here: the town's rate
+   * as AOE's copy had it. The assertions are unchanged.
+   */
+  const undoQ9 = (c: { towns: Record<string, object> }) => ({
+    ...c,
+    towns: { ...c.towns, 'town/north-bennington': { ...c.towns['town/north-bennington'], published_homestead_rate: null } },
+  });
+  it.skipIf(!have)('gives North Bennington no notes and Milton the notes', () => {
+    const j = journey(undoQ9(load('combiner.json')));
     expect(j.towns['north-bennington']?.rate.kind).toBe('blank');
     expect(showsTownRateNotes(j.towns['north-bennington']!.rate)).toBe(false);
     expect(showsTownRateNotes(j.towns['milton']!.rate)).toBe(true);
+  });
+  it.skipIf(!have)('gives North Bennington a rate, and so the notes, from the Tax table (Q9)', () => {
+    const j = journey(load('combiner.json'));
+    expect(j.towns['north-bennington']?.rate).toMatchObject({ kind: 'value', value: 1.4691 });
+    expect(showsTownRateNotes(j.towns['north-bennington']!.rate)).toBe(true);
   });
 });

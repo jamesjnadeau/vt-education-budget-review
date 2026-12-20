@@ -1,0 +1,22 @@
+schema_version: "1.0"
+entity: source/vt-legislature
+# Act 73 of 2025 creates the foundation formula and sets its contingent effective dates.
+fiscal_year: 2030
+artifacts:
+  - file: ACT073 As Enacted.pdf
+    source_url: https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT073/ACT073%20As%20Enacted.pdf
+    retrieved_date: "2026-12-20"
+    retrieval_method: http-fetch
+    sha256: 44f0e81743a7f7860b82d81d665edcedc0143902438577b17b0149210deb38f4
+    bytes: 526491
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    note: >-
+      2025 Acts and Resolves No. 73 (H.454), as enacted, 147 pages. The citation of
+      record for the foundation formula and the contingent dates the statute snapshots
+      cite as "2025, No. 73" (for example Sec. 42(a) on 16 V.S.A. § 4031, Sec. 46 on
+      32 V.S.A. § 5401, and Sec. 70(f)(1) on the contingency).
+      The legislature serves the file under the 2026 Documents folder, not 2025. The
+      .txt beside it is pdftotext -layout output, kept for grepping; the PDF is the
+      record. Later amended by Act 170 of 2026 (see ../2026-acts/).

@@ -28,6 +28,20 @@ const set = sets.find((s) => s.file.includes('small-sparse'));
 const params = set?.parameters ?? [];
 const statutory = params.filter((p) => p.key.startsWith('statutory.'));
 const framework = params.filter((p) => p.key.startsWith('framework.'));
+
+// Status of the numbers, counted from the parameter file at build time.
+const signed = (list: Parameter[]) => list.filter((p) => p.citation.verified).length;
+const statutorySigned = signed(statutory);
+const frameworkSigned = signed(framework);
+/** "All 17 are" when every entry is signed, else "N of them are". */
+const howMany = (n: number, total: number): string => (n === total ? `All ${total} are` : `${n} of them are`);
+const openQuestions = params.filter((p) => !p.citation.verified);
+const numberWord = (n: number) =>
+  ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const smallRate = params.find((p) => p.key === 'statutory.grants.small_school.per_pupil')?.value;
+const sparseRate = params.find((p) => p.key === 'statutory.grants.sparse_school.per_pupil')?.value;
+const dollars = (v: unknown) => (typeof v === 'number' ? `$${v.toLocaleString('en-US')}` : 'an amount');
 const structural = params.filter((p) => p.structural_note);
 
 const data = smallSparse as unknown as { counts: Record<string, number>; parameter_set_ref: string };
@@ -61,7 +75,8 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
 
   <h2>Two tests and a decision</h2>
   <p>
-    Act 73 of 2025, Sec. 37 creates two grants. The tests are simple math: fewer students than a
+    16 V.S.A. § 4019, added by Act 170 of 2026 (Sec. 29), creates two grants. Act 170 repealed the
+    earlier version, Sec. 37 of Act 73 of 2025. The tests are simple math: fewer students than a
     cutoff, and a town whose people-per-square-mile is below a cutoff, measured over
     land only. Land versus total area matters. Some Vermont towns are
     one-third water. Dividing by total area makes them look emptier than they are and sweeps
@@ -80,6 +95,16 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
     choice. That decision belongs to the Agency of Education, each year, under rules
     folded into the Education Quality Standards. Those rules do not exist. Until they do,
     necessity is <span class="tag undetermined">undetermined</span> for every school in Vermont.
+  </p>
+
+  <h2>The grant amounts</h2>
+  <p>
+    The law sets {dollars(smallRate)} for each pupil in a small school and {dollars(sparseRate)} for
+    each pupil in a sparse school. Both figures are in FY2025 dollars, before the inflation
+    adjustment the law requires. Under § 4019(d), the Secretary adjusts each amount for inflation
+    each year, "from fiscal year 2025 through the fiscal year for which the amount is being
+    determined," and rounds up to the next whole dollar. Our math does not make that adjustment
+    yet, so an amount worked out here is in FY2025 dollars too.
   </p>
 
   <h2>The two locks, and why one is not enough</h2>
@@ -113,8 +138,9 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
     the site's own rule backwards: it would treat a proposal as if it were law.
   </p>
   <p>
-    The {statutory.length} legal numbers come from Act 73 as amended.
-    Every one is blank and unchecked. We cite the act as passed rather than the tidied-up statute
+    The {statutory.length} legal numbers come from 16 V.S.A. § 4019, as added by
+    Act 170 of 2026, Sec. 29. {howMany(statutorySigned, statutory.length)} checked against the act and
+    signed off by James Nadeau. We cite the act as passed rather than the tidied-up statute
     section, because these parts only take effect if certain conditions are met, and Vermont
     Statutes Online may not show them yet.
   </p>
@@ -122,10 +148,13 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
     The {framework.length} framework numbers record what the State Board's
     special committee proposed on 17 December 2025. They are marked
     <span class="tag undetermined">proposed, not yet law</span> wherever they appear, and anything
-    measured against them is labeled as measured against a proposed standard. They are also
-    still unchecked, for a clear reason: the committee's slides are not yet saved as a
-    fingerprinted file in <code>intake/</code>, because education.vermont.gov blocks automated
-    downloads and it needs a save by hand.
+    measured against them is labeled as measured against a proposed standard.
+    {' '}{howMany(frameworkSigned, framework.length)} signed off: James Nadeau checked
+    each quote against the committee's slides, which are saved as a fingerprinted file in
+    <code>intake/</code>. Signed off means the quote is in the slides. It does not make the
+    proposal law.
+    {' '}{cap(numberWord(openQuestions.length))} {openQuestions.length === 1 ? 'question is' : 'questions are'} still open:{' '}
+    {openQuestions.map((q) => q.description).join('; and ')}.
   </p>
 
   <h2>The five necessity rules stand on their own and aren't scored</h2>
