@@ -1,12 +1,16 @@
 #!/usr/bin/env node
 /**
- * Imports the three AOE weighting workbooks filed under intake/aoe-weighting/
- * (FY25, FY26, FY27) into one warehouse record per fiscal year.
+ * Imports the AOE weighting workbooks filed under intake/aoe-weighting/
+ * (FY25, FY26, FY27 and the preliminary FY28 LTWADM calculator) into one
+ * warehouse record per fiscal year.
  *
- *   npm run weighting:import              write the three records
- *   npm run weighting:import -- --check   parse and report, write nothing
+ *   npm run weighting:import                     write every record
+ *   npm run weighting:import -- --only 2028      write one year's record
+ *   npm run weighting:import -- --check          parse and report, write nothing
  *
- * Each workbook is checked against the sha256 in its provenance first.
+ * Each workbook is checked against the sha256 in its provenance first. AOE
+ * re-posts the FY28 calculator under a new dated name; each version is kept,
+ * and the import reads the one no other artifact supersedes.
  */
 
 import { createHash } from 'node:crypto';
@@ -16,16 +20,18 @@ import { basename, dirname, join } from 'node:path';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 
 import { readAllSheetRows } from '../aoe/adm/xlsx.ts';
-import { parseFy25, parseFy26, parseFy27 } from '../aoe/weighting/parse.ts';
+import { parseFy25, parseFy26, parseFy27, parseFy28 } from '../aoe/weighting/parse.ts';
 import {
   buildFy25,
   buildFy26,
   buildFy27,
+  buildFy28,
   edspendIdMap,
   weightingPath,
   type BuildOptions,
 } from '../aoe/weighting/record.ts';
 import { PATHS, rel } from '../paths.ts';
+import { currentWorkbook } from '../tax-rates/workbook.ts';
 
 const INTAKE = join(PATHS.intake, 'aoe-weighting');
 
@@ -33,7 +39,10 @@ const WORKBOOKS = {
   2025: join(INTAKE, 'fy2025', 'F.17.-F.18.-District-Level-Data.xlsx'),
   2026: join(INTAKE, 'fy2026', 'FY26 Weighting FINAL summary.xlsx'),
   2027: join(INTAKE, 'fy2027', 'FY27 LTWADM.xlsx'),
+  2028: currentWorkbook(join(INTAKE, 'fy2028')),
 } as const;
+
+type Year = keyof typeof WORKBOOKS;
 
 interface ProvenanceArtifact {
   readonly file?: string;
@@ -91,13 +100,22 @@ const HEADERS: Record<number, string> = {
   2027:
     'AOE FY2027 LTWADM by district (imported, not shown on the site). Suppressed figures\n' +
     'are kept as { suppressed: true }.',
+  2028:
+    "AOE's PRELIMINARY FY2028 LTWADM calculator (not certified; not shown on the site), by\n" +
+    'town within district, with the two-year poverty and EL counts it averages. AOE re-posts\n' +
+    'the calculator as fall data are verified; this record is the newest version on file.',
 };
 
 async function main(): Promise<number> {
-  const check = process.argv.slice(2).includes('--check');
+  const args = process.argv.slice(2);
+  const check = args.includes('--check');
+  const onlyAt = args.indexOf('--only');
+  const only = onlyAt >= 0 ? Number(args[onlyAt + 1]) : null;
+  if (only !== null && !(only in WORKBOOKS)) throw new Error(`--only takes one of ${Object.keys(WORKBOOKS).join(', ')}`);
+  const wanted = (fy: Year): boolean => only === null || only === fy;
   const ids = edspendIdMap();
   const today = new Date().toISOString().slice(0, 10);
-  const opts = (fy: 2025 | 2026 | 2027): BuildOptions => {
+  const opts = (fy: Year): BuildOptions => {
     const file = WORKBOOKS[fy];
     console.log(`\n${rel(file)}`);
     const entry = verifyHash(file);
@@ -105,9 +123,12 @@ async function main(): Promise<number> {
   };
 
   const records = [
-    buildFy25(await parseFy25(WORKBOOKS[2025]), opts(2025)),
-    buildFy26(await parseFy26(WORKBOOKS[2026]), opts(2026)),
-    buildFy27(await parseFy27(WORKBOOKS[2027]), await fy27SheetTotal(WORKBOOKS[2027]), opts(2027)),
+    ...(wanted(2025) ? [buildFy25(await parseFy25(WORKBOOKS[2025]), opts(2025))] : []),
+    ...(wanted(2026) ? [buildFy26(await parseFy26(WORKBOOKS[2026]), opts(2026))] : []),
+    ...(wanted(2027)
+      ? [buildFy27(await parseFy27(WORKBOOKS[2027]), await fy27SheetTotal(WORKBOOKS[2027]), opts(2027))]
+      : []),
+    ...(wanted(2028) ? [buildFy28(await parseFy28(WORKBOOKS[2028]), opts(2028))] : []),
   ];
 
   for (const record of records) {
