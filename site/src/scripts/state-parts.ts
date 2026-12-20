@@ -21,7 +21,7 @@ import type { CombinerData } from './combiner-view.ts';
 import { fieldAction, planDistrictInputs, type InputPlan } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
-import type { BoxReader } from './model-compute.ts';
+import type { BoxReader, ModelComputed } from './model-compute.ts';
 import type { ResolvedAdmData } from './model-tool.ts';
 
 /**
@@ -323,4 +323,108 @@ export function stateLoadAfterModeSwitch(
     if (value !== undefined) loaded.set(id, value);
   }
   return { parts: fresh.parts, loaded };
+}
+
+// --- The Result step's lines and the old comparison lines (Task 8; spec §3 "Labelling") ---------
+
+/** A run's State figures: which parts the page worked out (`ModelComputed.state`); null when none are in use. */
+type RunState = ModelComputed['state'];
+
+/** Each part in plain words, for the Result step's line. */
+export const PART_WORDS: Readonly<Record<StatePart, string>> = {
+  counts: 'the student counts',
+  poverty: 'the extra for low-income homes',
+  english: 'the extra for English learners',
+  sparsity: 'the extra for sparse areas',
+  small_school: 'the extra for small schools',
+};
+
+/** The order the line names the parts in, whatever order they were switched in. */
+const PART_ORDER: readonly StatePart[] = ['counts', 'poverty', 'english', 'sparsity', 'small_school'];
+
+/** "a", "a and b", "a, b and c". */
+function listWords(words: readonly string[]): string {
+  if (words.length < 2) return words.join('');
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+/** The plain words for `parts`, in `PART_ORDER`. */
+function partWords(parts: ReadonlySet<StatePart>): string[] {
+  return PART_ORDER.filter((p) => parts.has(p)).map((p) => PART_WORDS[p]);
+}
+
+/**
+ * The Result step's line about the State's figures, built from the parts the page worked out
+ * (`state.computed`), never from which boxes were typed in. Null when no State figures are in use,
+ * and once every part is the page's (the old comparison line then shows instead).
+ * - plain, nothing worked out: the State's own count, so the State's rate;
+ * - plain, some parts: names them ("the one you changed" for one part);
+ * - adjusted: poverty and English learners are always the page's two-year averages, and any other
+ *   part worked out gets one more sentence.
+ * A match means the same as the State's figures; nothing here says what the law says.
+ */
+export function stateFiguresLine(state: RunState, adjusted: boolean): string | null {
+  if (state === null) return null;
+  const computed = state.computed;
+  if (PART_ORDER.every((p) => computed.has(p))) return null;
+  if (adjusted) {
+    const others = new Set([...computed].filter((p) => p !== 'poverty' && p !== 'english'));
+    const base =
+      'This uses the State’s own figures, except the counts of students from low-income families and English learners. ' +
+      'Those are averaged over two years from your boxes.';
+    return others.size === 0 ? base : `${base} It also uses your numbers for ${listWords(partWords(others))}.`;
+  }
+  if (computed.size === 0) {
+    return 'This uses the State’s own weighted pupil count for FY2026, so it matches the State’s rate.';
+  }
+  const ones = computed.size === 1 ? 'the one you changed' : 'the ones you changed';
+  return `This uses the State’s own figures except for ${ones}: ${listWords(partWords(computed))}.`;
+}
+
+/**
+ * Whether the old comparison line shows beside the weighted count. Adjusted: always (its own line,
+ * "The State's figure was X, worked out with one year of counts."). Plain ("AOE publishes X. This
+ * page counts Y."): unless every part is the State's, when the State's-figures line says it.
+ */
+export function showAdmComparison(state: RunState, adjusted: boolean): boolean {
+  if (adjusted) return true;
+  return !(state?.fully ?? false);
+}
+
+/** The plain-mode note that the State's FY2026 count used one year of the poverty and EL counts. */
+export const LTWADM_NOTE = {
+  text: 'The State’s FY2026 count used one year of counts of students from low-income families and English learners.',
+  link: 'Read why',
+  path: '/ltwadm-error/',
+} as const;
+
+/** Whether `LTWADM_NOTE` shows: in plain mode, while any part of the count is the State's. */
+export function showLtwadmNote(state: RunState, adjusted: boolean): boolean {
+  if (adjusted || state === null) return false;
+  return !PART_ORDER.every((p) => state.computed.has(p));
+}
+
+/**
+ * Whether AOE's weighted count from a district load (for `loadedYear`; null when none is loaded)
+ * belongs beside this run's count: only in a live mode of that year. A move to another year or to
+ * the example keeps the load's boxes but not its year, so its AOE figure no longer applies.
+ */
+export function aoeFigureApplies(loadedYear: number | null, mode: Mode): boolean {
+  return loadedYear !== null && mode.kind === 'live' && mode.year === loadedYear;
+}
+
+const BAND_BOX_SET: ReadonlySet<string> = new Set(BAND_BOXES);
+
+/**
+ * Whether a box applies for the wizard's blank marks: the 8 grade-band boxes do not while AOE's
+ * long-term counts are in use (`ModelResult.stateCounts`), since the count does not read them.
+ * Every other box is left to `boxApplies`.
+ */
+export function bandBoxApplies(id: string, stateCounts: boolean): boolean {
+  return !(stateCounts && BAND_BOX_SET.has(id));
+}
+
+/** The blocked-bands note (`blockedBandsText`), hidden while AOE's long-term counts are in use. */
+export function blockedBandsNote(text: string | null, stateCounts: boolean): string | null {
+  return stateCounts ? null : text;
 }

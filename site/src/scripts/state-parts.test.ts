@@ -25,14 +25,23 @@ import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { liveSets, type ResolvedAdmData } from './model-tool.ts';
+import type { ModelComputed } from './model-compute.ts';
 import {
   BAND_BOXES,
   DISTRICT_INPUT_IDS,
+  LTWADM_NOTE,
+  PART_WORDS,
   STATE_PART_BOXES,
+  aoeFigureApplies,
+  bandBoxApplies,
+  blockedBandsNote,
   districtLoadValues,
   editedBoxes,
   membershipParts,
   sameBoxValue,
+  showAdmComparison,
+  showLtwadmNote,
+  stateFiguresLine,
   stateLoadAfterModeSwitch,
   stateLoadFor,
   stateLoadInEffect,
@@ -617,5 +626,186 @@ describe('stateLoadInEffect', () => {
     expect(stateLoadInEffect(load, EXAMPLE, FY2026_SET)).toBeNull();
     expect(stateLoadInEffect(null, PLAIN, FY2026_SET)).toBeNull();
     expect(stateLoadInEffect(undefined, PLAIN, FY2026_SET)).toBeNull();
+  });
+});
+
+// --- Task 8: the Result step's lines, the band boxes and the old comparison lines ---------------
+
+/** A run's `state` with these parts worked out by the page (and, optionally, these boxes edited). */
+function stateOf(computed: readonly StatePart[], edited: readonly string[] = []): NonNullable<ModelComputed['state']> {
+  return { computed: new Set(computed), fully: computed.length === 0, edited: new Set(edited) };
+}
+
+const ALL_PARTS: readonly StatePart[] = ['counts', 'poverty', 'english', 'sparsity', 'small_school'];
+
+describe('PART_WORDS', () => {
+  it('names each part in plain words', () => {
+    expect(PART_WORDS).toEqual({
+      counts: 'the student counts',
+      poverty: 'the extra for low-income homes',
+      english: 'the extra for English learners',
+      sparsity: 'the extra for sparse areas',
+      small_school: 'the extra for small schools',
+    });
+  });
+});
+
+describe('stateFiguresLine', () => {
+  it('plain, nothing worked out: the State’s own count, so the State’s rate', () => {
+    expect(stateFiguresLine(stateOf([]), false)).toBe(
+      'This uses the State’s own weighted pupil count for FY2026, so it matches the State’s rate.',
+    );
+  });
+
+  it('plain, counts and sparsity worked out: names the two', () => {
+    expect(stateFiguresLine(stateOf(['counts', 'sparsity']), false)).toBe(
+      'This uses the State’s own figures except for the ones you changed: the student counts and the extra for sparse areas.',
+    );
+  });
+
+  it('plain, one part: "the one you changed"', () => {
+    expect(stateFiguresLine(stateOf(['poverty']), false)).toBe(
+      'This uses the State’s own figures except for the one you changed: the extra for low-income homes.',
+    );
+  });
+
+  it('plain, three parts: "a, b and c"', () => {
+    expect(stateFiguresLine(stateOf(['english', 'sparsity', 'small_school']), false)).toBe(
+      'This uses the State’s own figures except for the ones you changed: the extra for English learners, the extra for sparse areas and the extra for small schools.',
+    );
+  });
+
+  it('lists the parts in a fixed order, whatever order they were switched in', () => {
+    expect(stateFiguresLine(stateOf(['small_school', 'counts']), false)).toBe(
+      'This uses the State’s own figures except for the ones you changed: the student counts and the extra for small schools.',
+    );
+  });
+
+  it('is built from the switched parts, never from the box names', () => {
+    // A band box and econ typed, but only the counts switched (say econ was typed back): only the counts are named.
+    const line = stateFiguresLine(stateOf(['counts'], ['k5-2', 'econ']), false);
+    expect(line).toBe('This uses the State’s own figures except for the one you changed: the student counts.');
+    expect(line).not.toMatch(/low-income|k5|econ/);
+  });
+
+  it('plain, every part worked out: no line', () => {
+    expect(stateFiguresLine(stateOf(ALL_PARTS), false)).toBeNull();
+  });
+
+  it('adjusted, poverty and English learners (always the page’s there): says they are two-year averages from the boxes', () => {
+    expect(stateFiguresLine(stateOf(['poverty', 'english']), true)).toBe(
+      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes.',
+    );
+  });
+
+  it('adjusted, small school too: adds one sentence for it', () => {
+    expect(stateFiguresLine(stateOf(['poverty', 'english', 'small_school']), true)).toBe(
+      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes. It also uses your numbers for the extra for small schools.',
+    );
+  });
+
+  it('adjusted, two and three more parts: "a and b", "a, b and c"', () => {
+    const base =
+      'This uses the State’s own figures, except the counts of students from low-income families and English learners. Those are averaged over two years from your boxes.';
+    expect(stateFiguresLine(stateOf(['poverty', 'english', 'sparsity', 'counts']), true)).toBe(
+      `${base} It also uses your numbers for the student counts and the extra for sparse areas.`,
+    );
+    expect(stateFiguresLine(stateOf(['poverty', 'english', 'small_school', 'sparsity', 'counts']), true)).toBeNull();
+    expect(stateFiguresLine(stateOf(['poverty', 'english', 'small_school', 'sparsity']), true)).toBe(
+      `${base} It also uses your numbers for the extra for sparse areas and the extra for small schools.`,
+    );
+  });
+
+  it('no State figures in use: no line, plain or adjusted', () => {
+    expect(stateFiguresLine(null, false)).toBeNull();
+    expect(stateFiguresLine(null, true)).toBeNull();
+  });
+
+  it('never says "savings", never calls a match the law', () => {
+    const lines = [
+      stateFiguresLine(stateOf([]), false),
+      stateFiguresLine(stateOf(['counts', 'poverty', 'english']), false),
+      stateFiguresLine(stateOf(['poverty', 'english', 'counts']), true),
+    ];
+    for (const line of lines) {
+      expect(line).not.toBeNull();
+      expect(line).not.toMatch(/saving|law|legal|official/i);
+    }
+  });
+});
+
+describe('showAdmComparison: when "AOE publishes X. This page counts Y." shows', () => {
+  it('plain, every part the State’s: hidden (the State’s-figures line says it)', () => {
+    expect(showAdmComparison(stateOf([]), false)).toBe(false);
+  });
+  it('plain, econ edited (poverty worked out): shown', () => {
+    expect(showAdmComparison(stateOf(['poverty'], ['econ']), false)).toBe(true);
+  });
+  it('adjusted keeps its own line, even with every other part the State’s', () => {
+    expect(showAdmComparison(stateOf([]), true)).toBe(true);
+    expect(showAdmComparison(stateOf(['poverty', 'english']), true)).toBe(true);
+  });
+  it('no State figures in use: shown, as before', () => {
+    expect(showAdmComparison(null, false)).toBe(true);
+    expect(showAdmComparison(null, true)).toBe(true);
+  });
+});
+
+describe('showLtwadmNote and LTWADM_NOTE', () => {
+  it('is the note’s text, link words and path', () => {
+    expect(LTWADM_NOTE).toEqual({
+      text: 'The State’s FY2026 count used one year of counts of students from low-income families and English learners.',
+      link: 'Read why',
+      path: '/ltwadm-error/',
+    });
+  });
+  it('shows in plain mode while any part is the State’s', () => {
+    expect(showLtwadmNote(stateOf([]), false)).toBe(true);
+    expect(showLtwadmNote(stateOf(['counts', 'poverty', 'english', 'sparsity']), false)).toBe(true);
+  });
+  it('not once every part is the page’s, not in adjusted mode, not without State figures', () => {
+    expect(showLtwadmNote(stateOf(ALL_PARTS), false)).toBe(false);
+    expect(showLtwadmNote(stateOf(['poverty', 'english']), true)).toBe(false);
+    expect(showLtwadmNote(null, false)).toBe(false);
+  });
+});
+
+describe('aoeFigureApplies: AOE’s weighted count belongs to the year it was loaded for', () => {
+  it('applies in the loaded year, plain or adjusted', () => {
+    expect(aoeFigureApplies(2026, PLAIN)).toBe(true);
+    expect(aoeFigureApplies(2026, ADJUSTED)).toBe(true);
+    expect(aoeFigureApplies(2025, { kind: 'live', year: 2025, adjusted: false })).toBe(true);
+  });
+  it('not after a move to another year or to the example, and not with nothing loaded', () => {
+    expect(aoeFigureApplies(2026, FY2027)).toBe(false);
+    expect(aoeFigureApplies(2026, { kind: 'live', year: 2025, adjusted: false })).toBe(false);
+    expect(aoeFigureApplies(2026, EXAMPLE)).toBe(false);
+    expect(aoeFigureApplies(null, PLAIN)).toBe(false);
+  });
+});
+
+describe('bandBoxApplies: the 8 band boxes do not apply while AOE’s counts are in use', () => {
+  it('no band box applies while the State’s counts are used', () => {
+    for (const id of BAND_BOXES) expect(bandBoxApplies(id, true), id).toBe(false);
+  });
+  it('every band box applies otherwise', () => {
+    for (const id of BAND_BOXES) expect(bandBoxApplies(id, false), id).toBe(true);
+  });
+  it('other boxes are not its business', () => {
+    for (const id of ['state-placed', 'econ', 'density', 'spending']) {
+      expect(bandBoxApplies(id, true), id).toBe(true);
+      expect(bandBoxApplies(id, false), id).toBe(true);
+    }
+  });
+});
+
+describe('blockedBandsNote: no blocked-bands note while AOE’s counts are in use', () => {
+  const text = 'The State hides small counts to protect students, so these grade counts are blank: K–5.';
+  it('hides the note while the State’s counts are used', () => {
+    expect(blockedBandsNote(text, true)).toBeNull();
+  });
+  it('keeps it otherwise', () => {
+    expect(blockedBandsNote(text, false)).toBe(text);
+    expect(blockedBandsNote(null, false)).toBeNull();
   });
 });

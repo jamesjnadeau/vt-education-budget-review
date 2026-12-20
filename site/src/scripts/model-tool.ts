@@ -90,6 +90,12 @@ import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import {
   DISTRICT_INPUT_IDS,
+  LTWADM_NOTE,
+  aoeFigureApplies,
+  blockedBandsNote,
+  showAdmComparison,
+  showLtwadmNote,
+  stateFiguresLine,
   stateLoadAfterModeSwitch,
   stateLoadFor,
   type DistrictLoadData,
@@ -887,9 +893,10 @@ export function initModelTool(
   let scenarioSource: 'blank' | 'prefill' | 'shared_link' = 'blank';
   let resultViewedSent = false;
 
-  // AOE's weighted ADM for the district and year the reader loaded, or null
-  // when none is loaded or AOE has none. Set by applyAdmPrefill.
-  let aoeWeightedAdm: { loaded: boolean; published: number | null } = { loaded: false, published: null };
+  // AOE's weighted ADM for the district and year the reader loaded (`year`, null when none is
+  // loaded), or `published` null when AOE has none. Set by applyAdmPrefill. It shows only in a live
+  // mode of that year (aoeFigureApplies), so a later move to another year or the example drops it.
+  let aoeWeightedAdm: { year: number | null; published: number | null } = { year: null, published: null };
 
   // AOE's published parts for the FY2026 district the reader loaded, and what the load wrote into
   // the count's boxes; null when none applies. Every decision is in state-parts.ts: a district load
@@ -900,9 +907,11 @@ export function initModelTool(
   const loadData: DistrictLoadData = { resolved: resolvedAdmData, combiner: combinerData, aoeCounts, sets };
 
   // The note above the result about hidden grade bands. It follows the form:
-  // it names only the bands whose boxes are still empty.
+  // it names only the bands whose boxes are still empty. While AOE's long-term
+  // counts are in use the band boxes are not read, so there is no note
+  // (blockedBandsNote); recompute passes the run's `stateCounts`.
   let admPlan: PrefillPlan = { kind: 'none' };
-  const refreshBlockedNote = (): void => {
+  const refreshBlockedNote = (stateCounts = false): void => {
     const box = document.getElementById('blocked-bands');
     if (!box) return;
     const filled = new Set<string>();
@@ -911,7 +920,7 @@ export function initModelTool(
         if (numberField(`${prefix}-${slot}`) !== null) filled.add(`${band}:${slot}`);
       }
     }
-    const text = blockedBandsText(admPlan, filled);
+    const text = blockedBandsNote(blockedBandsText(admPlan, filled), stateCounts);
     box.textContent = text ?? '';
     box.hidden = text === null;
   };
@@ -922,7 +931,6 @@ export function initModelTool(
   let lastResult: { computed: ModelComputed; mode: Mode } | null = null;
 
   const recompute = (): void => {
-    refreshBlockedNote();
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
     const adjusted = mode.kind === 'live' && mode.adjusted;
@@ -963,6 +971,8 @@ export function initModelTool(
 
     // The math itself lives in model-compute.ts (the foundation report page runs the same function).
     const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
+    // After the run: the note hides while AOE's long-term counts are in use.
+    refreshBlockedNote(computed?.result.stateCounts ?? false);
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
@@ -989,6 +999,9 @@ export function initModelTool(
       ['Homestead rate as billed', rate.billedRate],
     ];
     const dl = el('dl', 'facts');
+    // AOE's weighted count from the load, only in its own year; the old comparison lines only while
+    // the count is not all the State's own (state-parts.ts decides both).
+    const compareWithAoe = aoeFigureApplies(aoeWeightedAdm.year, mode) && showAdmComparison(computed.state, adjusted);
     for (const [label, node] of results) {
       dl.append(el('dt', undefined, label));
       const dd = el('dd');
@@ -996,7 +1009,7 @@ export function initModelTool(
       dd.append(el('span', `tag ${statusClass(node)}`, statusLabel(node)));
       const factBand = formatRange(node.range, node.unit);
       if (factBand) dd.append(el('span', 'fact-range', ` (range ${factBand})`));
-      if (node === membership.total && aoeWeightedAdm.loaded && adjusted) {
+      if (node === membership.total && compareWithAoe && adjusted) {
         // AOE's published figure used one year of counts, so it is not expected to match here.
         const published = aoeWeightedAdm.published;
         const text =
@@ -1004,13 +1017,25 @@ export function initModelTool(
             ? 'The State used one year of counts, so its own figure would not match this one.'
             : `The State's figure was ${published.toLocaleString('en-US')}, worked out with one year of counts.`;
         dd.append(el('small', 'adm-source', ` ${text}`));
-      } else if (node === membership.total && aoeWeightedAdm.loaded) {
+      } else if (node === membership.total && compareWithAoe) {
         const compare = weightedAdmComparison(node.value, aoeWeightedAdm.published);
         dd.append(el('small', 'adm-source', ` ${compare.text}`));
       }
       dl.append(dd);
     }
     summary.append(dl);
+
+    // Which parts of the count are the State's own figures, said once under the result.
+    const figuresLine = stateFiguresLine(computed.state, adjusted);
+    if (figuresLine !== null) summary.append(el('p', 'state-figures', figuresLine));
+    if (showLtwadmNote(computed.state, adjusted)) {
+      const note = el('p', 'field-help state-figures-note', `${LTWADM_NOTE.text} `);
+      const link = document.createElement('a');
+      link.textContent = LTWADM_NOTE.link;
+      link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${LTWADM_NOTE.path}`;
+      note.append(link, '.');
+      summary.append(note);
+    }
 
     if (!resultViewedSent && rate.billedRate.value !== null) {
       resultViewedSent = true;
@@ -1343,7 +1368,7 @@ export function initModelTool(
     stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
     const aoeRow = plan.spending;
     aoeWeightedAdm = {
-      loaded: true,
+      year: Number(plan.mode),
       published: aoeRow && aoeRow.pupil_measure === 'long_term_weighted_adm' ? aoeRow.pupils : null,
     };
     scenarioSource = 'prefill';
@@ -1393,7 +1418,7 @@ export function initModelTool(
     userEditedAdm.clear();
     admPlan = { kind: 'none' };
     districtPlans = null;
-    aoeWeightedAdm = { loaded: false, published: null };
+    aoeWeightedAdm = { year: null, published: null };
     stateLoad = null;
     refreshBlockedNote();
     return loaded;

@@ -424,7 +424,31 @@ export interface FormulaMaps {
   withInputSource?: boolean;
   /** The box that picks a law number, by the key of the row it sits in (see `PICKED_BY`). */
   pickedBy?: Record<string, string>;
+  /**
+   * Tag keys whose `input` nodes are the State's own figures (`/model/` with a district loaded):
+   * such a term draws as a `data` chip with the node's source, its name ending `STATE_FIGURE_LABEL`.
+   */
+  stateFigureKeys?: ReadonlySet<string>;
 }
+
+/** What a State's-figure chip's name ends with. */
+export const STATE_FIGURE_LABEL = '(the State’s figure)';
+
+/**
+ * `/model/`'s State's figures for a loaded FY2026 district (plan 2026-12-20-model-matches-state,
+ * Task 8): AOE's 7 published amounts and its four long-term band counts. `/combiner/` passes none,
+ * so its chips are unchanged.
+ */
+export const STATE_FIGURE_KEYS: ReadonlySet<string> = new Set([
+  'weights.grade.prek.published',
+  'weights.grade.g68.published',
+  'weights.grade.g912.published',
+  'weights.poverty.published',
+  'weights.english.published',
+  'sparse.weight.published',
+  'sparse.small_school.published',
+  ...Object.keys(BANDS).map((band) => `students.band_mean.${band}`),
+]);
 
 /** `/model/`'s maps: the tables above, as they are. */
 export const MODEL_MAPS: FormulaMaps = {
@@ -433,4 +457,5 @@ export const MODEL_MAPS: FormulaMaps = {
   shortName: SHORT_NAME,
   boxLabel: BOX_LABEL,
   pickedBy: PICKED_BY,
+  stateFigureKeys: STATE_FIGURE_KEYS,
 };

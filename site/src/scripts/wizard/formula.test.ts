@@ -487,6 +487,83 @@ describe('the tree shapes the review asks about', () => {
   });
 });
 
+describe('the State’s figures draw as data chips (MODEL_MAPS.stateFigureKeys)', () => {
+  const STATE = "FY2026 file, the State's figures for a district";
+  const SUFFIX = '(the State’s figure)';
+  const PUBLISHED_KEYS = [
+    'weights.grade.prek.published',
+    'weights.grade.g68.published',
+    'weights.grade.g912.published',
+    'weights.poverty.published',
+    'weights.english.published',
+    'sparse.weight.published',
+    'sparse.small_school.published',
+  ];
+  const BAND_MEAN_KEYS = ['prek', 'k5', 'g68', 'g912'].map((b) => `students.band_mean.${b}`);
+
+  /** The one node under the scenario's roots tagged `key`. */
+  function keyedNode(s: MatrixScenario, key: string): CalcNode {
+    const found = [...nodesById(s).values()].filter((n) => tagOf(s.ctx, n)?.key === key);
+    expect(found, `${s.name}: nodes keyed ${key}`).toHaveLength(1);
+    return found[0] as CalcNode;
+  }
+
+  it('lists the 7 published amounts and the four long-term band counts', () => {
+    expect([...(MODEL_MAPS.stateFigureKeys ?? [])].sort()).toEqual([...PUBLISHED_KEYS, ...BAND_MEAN_KEYS].sort());
+  });
+
+  it('AOE’s grade 6–8 amount on the grade-weights row is a data chip with the weighting file as its source', () => {
+    const s = scenarioNamed(STATE);
+    const g68 = keyedNode(s, 'weights.grade.g68.published');
+    const term = rowKeyed(s, 'extra_weight', 'weights.grade_total').terms.find((t) => t.nodeId === g68.id);
+    expect(term).toMatchObject({ kind: 'data', source: 'AOE FY2026 weighting file', name: 'change for grades 6–8 (the State’s figure)' });
+    expect(term?.name.endsWith(SUFFIX)).toBe(true);
+  });
+
+  it('AOE’s K–5 long-term count on its band row is a data chip too', () => {
+    const s = scenarioNamed(STATE);
+    const row = rowKeyed(s, 'students', 'students.band.k5');
+    expect(row.terms).toHaveLength(1);
+    expect(row.terms[0]).toMatchObject({ kind: 'data', nodeId: keyedNode(s, 'students.band_mean.k5').id, name: 'K–5 average (the State’s figure)' });
+  });
+
+  it('every State’s-figure term in that scenario is a data chip, named with the label once', () => {
+    const s = scenarioNamed(STATE);
+    const keys = MODEL_MAPS.stateFigureKeys ?? new Set<string>();
+    const seen = new Set<string>();
+    for (const step of STEP_KEYS) {
+      for (const row of rows(s, step)) {
+        for (const term of row.terms) {
+          const key = tagOf(s.ctx, nodesById(s).get(term.nodeId) as CalcNode)?.key;
+          if (key === undefined || !keys.has(key)) continue;
+          seen.add(key);
+          expect(term.kind, key).toBe('data');
+          expect(term.name.endsWith(SUFFIX), term.name).toBe(true);
+          expect(term.name.indexOf(SUFFIX), term.name).toBe(term.name.length - SUFFIX.length);
+        }
+      }
+    }
+    // All 11 are drawn somewhere: Milton's load uses every published part.
+    expect([...seen].sort()).toEqual([...keys].sort());
+  });
+
+  it('the FY2026 file scenario (no district loaded) has no data term', () => {
+    const s = scenarioNamed('FY2026 file');
+    for (const step of STEP_KEYS) {
+      for (const row of rows(s, step)) expect(row.terms.filter((t) => t.kind === 'data'), `${step} ${row.key}`).toEqual([]);
+    }
+  });
+
+  it('maps without stateFigureKeys (as /combiner/) keep the published amounts as plain input chips', () => {
+    const s = scenarioNamed(STATE);
+    const { stateFigureKeys, ...without } = MODEL_MAPS;
+    expect(stateFigureKeys).toBeDefined();
+    const g68 = keyedNode(s, 'weights.grade.g68.published');
+    const row = stepRows(s.ctx, s.roots, 'extra_weight', NONE, FULL_STEP_SET, without).find((r) => r.key === 'weights.grade_total');
+    expect(row?.terms.find((t) => t.nodeId === g68.id)).toMatchObject({ kind: 'input', name: 'change for grades 6–8 (the State’s figure)' });
+  });
+});
+
 describe('carried numbers', () => {
   it('only ever carry a number back from an earlier step', () => {
     let carried = 0;
