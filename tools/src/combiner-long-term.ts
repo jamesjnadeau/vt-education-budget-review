@@ -64,15 +64,31 @@ export function districtLongTermCounts(d: Fy26District): LongTermCounts {
 const LTWADM_TOLERANCE = 0.015;
 
 /**
+ * `PublishedWeights` with every part present, as AOE's weighting file always gives them. The
+ * engine's parts may each be null (worked out from the counts); this builder never leaves one out.
+ */
+export type AllPublishedWeights = PublishedWeights & {
+  readonly grade: {
+    readonly prekindergarten: number;
+    readonly grades_6_through_8: number;
+    readonly grades_9_through_12: number;
+  };
+  readonly poverty: number;
+  readonly english_learner: number;
+  readonly sparsity: number;
+  readonly small_school: number;
+};
+
+/**
  * A district's weighted amounts as AOE published them (plan 2026-12-19-combiner-rate-today, P2,
  * Q42): the member rows' grade (prek, 6-8, 9-12), poverty, English learner, sparsity and small
  * school amounts, summed and rounded to 2 places, with the published LTWADM. Throws, naming the
  * district, when its long-term ADM plus these is more than 0.015 from that LTWADM, so a change in
  * AOE's file that breaks the sum cannot pass silently.
  */
-export function districtPublishedWeights(d: Fy26District): PublishedWeights {
+export function districtPublishedWeights(d: Fy26District): AllPublishedWeights {
   const sum = (pick: (r: Fy26District['rows'][number]) => number | null): number => round2(d.rows.reduce((a, r) => a + (pick(r) ?? 0), 0));
-  const weights: PublishedWeights = {
+  const weights: AllPublishedWeights = {
     grade: {
       prekindergarten: sum((r) => r.grade_weighted.prek),
       grades_6_through_8: sum((r) => r.grade_weighted.middle),

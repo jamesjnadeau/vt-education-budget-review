@@ -5,18 +5,24 @@
  * their small-school amounts only where the pooled density is at or under the ceiling.
  */
 
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import {
   combineMembership,
   computeWeightedMembership,
   createContext,
+  fullyPublished,
   tagOf,
   type CalcNode,
+  type EngineContext,
   type LongTermBands,
   type MembershipInput,
   type PublishedWeights,
 } from './index.ts';
+import { loadParameterFile } from './parameters/index.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
 const SOURCE = 'AOE FY2026 weighting file';
@@ -232,5 +238,180 @@ describe('a pool of members with published weights', () => {
     const pool = combineMembership(ctx, parts(), { entity: 'pool', persons_per_square_mile: 40, small_schools: [] });
     expect(round2(pool.povertyCount.value)).toBe(187.35);
     expect(pool.englishLearnerCount.value).toBe(0);
+  });
+});
+
+// Each published part may be null and is then worked out from the counts. FY2026 parameters and
+// the Milton fixture of `state-parts-snapshot.test.ts` (AOE's FY2026 figures for Milton).
+const FY2026_FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'parameters', 'fy2026.yaml');
+const fy2026 = (): EngineContext => createContext(loadParameterFile(FY2026_FILE));
+
+const MILTON_WEIGHTS: PublishedWeights = {
+  grade: { prekindergarten: -86.87, grades_6_through_8: 110.35, grades_9_through_12: 163.01 },
+  poverty: 640.98,
+  english_learner: 114.54,
+  sparsity: 0,
+  small_school: 0,
+  ltwadm: 2417.47,
+  source: SOURCE,
+};
+
+const NOTHING_PUBLISHED: PublishedWeights = {
+  grade: { prekindergarten: null, grades_6_through_8: null, grades_9_through_12: null },
+  poverty: null,
+  english_learner: null,
+  sparsity: null,
+  small_school: null,
+  ltwadm: 2417.47,
+  source: SOURCE,
+};
+
+const MILTON: MembershipInput = {
+  entity: 'town/milton',
+  adm_years: [],
+  long_term: {
+    bands: { prekindergarten: 160.87, kindergarten_through_5: 590.09, grades_6_through_8: 306.52, grades_9_through_12: 417.98 },
+    source: SOURCE,
+    includes_state_placed: true,
+  },
+  state_placed_fte: null,
+  poverty_185_fpl: 622.31,
+  english_learners: 46,
+  persons_per_square_mile: 207.9,
+  small_schools: [],
+  source: 'test fixture',
+};
+
+/** Milton with each year's counts and no long-term counts (the yearly boxes). */
+const { long_term: _milton_lt, ...MILTON_YEARLY_REST } = MILTON;
+const MILTON_YEARLY: MembershipInput = {
+  ...MILTON_YEARLY_REST,
+  adm_years: [
+    { fiscal_year: 2025, prekindergarten: 165, kindergarten_through_5: 593.45, grades_6_through_8: 305.22, grades_9_through_12: 405.66 },
+    { fiscal_year: 2026, prekindergarten: 157.3, kindergarten_through_5: 581.69, grades_6_through_8: 304.56, grades_9_through_12: 407.67 },
+  ],
+  state_placed_fte: 0,
+};
+
+/** Milton's long-term counts with adjusted poverty and EL counts for each year. */
+const MILTON_ADJUSTED: MembershipInput = {
+  ...MILTON,
+  adm_years: [
+    { fiscal_year: 2025, prekindergarten: null, kindergarten_through_5: null, grades_6_through_8: null, grades_9_through_12: null, poverty_185_fpl: 548.25, english_learners: 41.95 },
+    { fiscal_year: 2026, prekindergarten: null, kindergarten_through_5: null, grades_6_through_8: null, grades_9_through_12: null, poverty_185_fpl: 622.31, english_learners: 46 },
+  ],
+  poverty_185_fpl: null,
+  english_learners: null,
+};
+
+const withWeights = (m: MembershipInput, w: PublishedWeights): MembershipInput => ({ ...m, published_weights: w });
+
+describe('published parts, each optional', () => {
+  it('a null poverty part is worked out from the count; the rest stay published', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, withWeights(MILTON, { ...MILTON_WEIGHTS, poverty: null }));
+    expect(m.total.value).toBeCloseTo(2417.4693, 6);
+    const poverty = keyed(ctx, m.total, 'weights.poverty');
+    expect(poverty).toHaveLength(1);
+    expect(poverty[0]!.value).toBeCloseTo(640.9793, 6);
+    expect(keyed(ctx, m.total, 'weights.poverty.published')).toEqual([]);
+    expect(keyed(ctx, m.total, 'weights.english.published')).toHaveLength(1);
+    expect(m.fromPublishedWeights).toBeUndefined();
+  });
+
+  it('a null English learner part with a count of 40', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, withWeights({ ...MILTON, english_learners: 40 }, { ...MILTON_WEIGHTS, english_learner: null }));
+    expect(m.total.value).toBeCloseTo(2402.53, 6);
+    expect(keyed(ctx, m.total, 'weights.english')).toHaveLength(1);
+    expect(keyed(ctx, m.total, 'weights.english.published')).toEqual([]);
+  });
+
+  it('grade and sparsity null with yearly counts and no long_term; poverty, EL and small school published', () => {
+    const ctx = fy2026();
+    const weights: PublishedWeights = {
+      ...MILTON_WEIGHTS,
+      grade: { prekindergarten: null, grades_6_through_8: null, grades_9_through_12: null },
+      sparsity: null,
+    };
+    const m = computeWeightedMembership(ctx, withWeights(MILTON_YEARLY, weights));
+    expect(m.total.value).toBeCloseTo(2397.13375, 6);
+    expect(m.fromLongTermCounts).toBeUndefined();
+    expect(m.fromPublishedWeights).toBeUndefined();
+    expect(keyed(ctx, m.total, 'weights.poverty.published')).toHaveLength(1);
+    expect(keyed(ctx, m.total, 'weights.english.published')).toHaveLength(1);
+    expect(keyed(ctx, m.total, 'sparse.small_school.published')).toHaveLength(1);
+    expect(keyed(ctx, m.total, 'sparse.weight')).toHaveLength(1);
+  });
+
+  it('sparsity published and small school null: Hill School at 80, density 40', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(
+      ctx,
+      withWeights(
+        { ...MILTON, persons_per_square_mile: 40, small_schools: [{ name: 'Hill School', average_two_year_enrollment: 80 }] },
+        { ...MILTON_WEIGHTS, small_school: null },
+      ),
+    );
+    expect(m.total.value).toBeCloseTo(2434.27, 6);
+    // The small-school weight reads the density, so its box is built even with sparsity published.
+    const density = [...ctx.tags.values()].filter((t) => t.key === 'sparse.density');
+    expect(density).toEqual([{ step: 'sparse_small', key: 'sparse.density', slot: 'density' }]);
+    expect(keyed(ctx, m.total, 'sparse.weight.published')).toHaveLength(1);
+    const school = keyed(ctx, m.total, 'sparse.small_school.weight');
+    expect(school).toHaveLength(1);
+    expect(school[0]!.value).toBeCloseTo(16.8, 6);
+  });
+
+  it('adjusted counts with poverty and EL null, the rest published', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(
+      ctx,
+      withWeights(MILTON_ADJUSTED, { ...MILTON_WEIGHTS, poverty: null, english_learner: null }),
+    );
+    expect(m.total.value).toBeCloseTo(2374.28615, 6);
+  });
+
+  it('every part null gives the long-term computed total', () => {
+    const ctx = fy2026();
+    const m = computeWeightedMembership(ctx, withWeights(MILTON, NOTHING_PUBLISHED));
+    expect(m.total.value).toBeCloseTo(2417.4689, 6);
+    expect(m.fromPublishedWeights).toBeUndefined();
+    expect(walk(m.total).filter((n) => /\.published$/.test(tagOf(ctx, n)?.key ?? ''))).toEqual([]);
+  });
+
+  it('throws on a published grade amount without long_term', () => {
+    const weights: PublishedWeights = {
+      ...NOTHING_PUBLISHED,
+      grade: { prekindergarten: -86.87, grades_6_through_8: null, grades_9_through_12: null },
+    };
+    expect(() => computeWeightedMembership(fy2026(), withWeights(MILTON_YEARLY, weights))).toThrow(
+      'published_weights needs long_term counts',
+    );
+  });
+
+  it('throws on a published sparsity amount without long_term', () => {
+    expect(() =>
+      computeWeightedMembership(fy2026(), withWeights(MILTON_YEARLY, { ...NOTHING_PUBLISHED, sparsity: 0 })),
+    ).toThrow('published_weights needs long_term counts');
+  });
+
+  it('throws on per-year counts with a published poverty amount', () => {
+    expect(() =>
+      computeWeightedMembership(fy2026(), withWeights(MILTON_ADJUSTED, { ...NOTHING_PUBLISHED, poverty: 640.98 })),
+    ).toThrow('published poverty and English learner amounts cannot be used with per-year counts');
+  });
+
+  it('throws on per-year counts with a published English learner amount', () => {
+    expect(() =>
+      computeWeightedMembership(fy2026(), withWeights(MILTON_ADJUSTED, { ...NOTHING_PUBLISHED, english_learner: 114.54 })),
+    ).toThrow('published poverty and English learner amounts cannot be used with per-year counts');
+  });
+
+  it('fullyPublished', () => {
+    expect(fullyPublished(MILTON_WEIGHTS)).toBe(true);
+    expect(fullyPublished({ ...MILTON_WEIGHTS, poverty: null })).toBe(false);
+    expect(fullyPublished(null)).toBe(false);
+    expect(fullyPublished(undefined)).toBe(false);
   });
 });
