@@ -655,6 +655,31 @@ export function rateText(result: TownRateResult | null): string {
     : formatValue(result.billedRate.value, 'rate_per_100');
 }
 
+/**
+ * How far the page's rate today may sit from the State's published homestead
+ * rate and still count as the same: half a hundredth of a cent, so rounding in
+ * the State's four-decimal rates never shows as a difference.
+ */
+export const PUBLISHED_RATE_GAP = 0.0005;
+
+/**
+ * Where this page's rate today is not the homestead rate the State published
+ * for the town, the plain words the row shows; otherwise null (owner decision
+ * on PR #172, 2026-12-20). It reads the row on screen, so it follows the boxes.
+ */
+export function publishedRateNote(row: Pick<CombinerTownRow, 'town' | 'today'>, data: CombinerData): string | null {
+  const mine = row.today?.billedRate.value ?? null;
+  const published = data.towns[row.town]?.published_homestead_rate ?? null;
+  if (mine === null || published === null) return null;
+  if (Math.abs(mine - published) <= PUBLISHED_RATE_GAP + 1e-9) return null;
+  return (
+    `The State published ${formatValue(published, 'rate_per_100')} for ${nameOf(row.town, data)}. ` +
+    `This page gets ${formatValue(mine, 'rate_per_100')}. ` +
+    'They are not the same, so this page’s math does not match the State’s for this town. ' +
+    'The rate if combined uses this page’s math too.'
+  );
+}
+
 function leftOutCount(n: number): string {
   return n === 0 ? '' : ` ${n} district${n === 1 ? '' : 's'} left out.`;
 }

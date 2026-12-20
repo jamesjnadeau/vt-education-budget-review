@@ -142,6 +142,7 @@ import {
   plainText,
   planCombiner,
   readyPicks,
+  publishedRateNote,
   rateText,
   resultStatus,
   stateDensity,
@@ -1408,7 +1409,7 @@ export function initCombinerTool(
         anyToday
           ? 'These rates rest on the figures above. Small changes in those figures move the rate a lot. The rate today is this ' +
               'page’s own math for today, done the same way as the rate if combined. For most districts it is the rate the State ' +
-              'published, but not for all.'
+              'published. Where it is not, the town’s rate today has a note that gives both.'
           : 'These rates rest on the figures entered above for the combined district. Small changes in those ' +
               'figures move the rate a lot. They cannot be compared with the rate the State published.',
       ),
@@ -1455,6 +1456,9 @@ export function initCombinerTool(
       if (anyToday) {
         const todayCell = el('td', 'numeric', rateText(row.today));
         if (row.todayNote !== undefined) todayCell.append(why(row.todayNote));
+        // Where the page's rate today is not the State's published rate, the row says so with both (PR #172).
+        const differs = row.todayNote === undefined ? publishedRateNote(row, data) : null;
+        if (differs !== null) todayCell.append(why(differs));
         tr.append(todayCell);
       }
       const pooledCell = el('td', 'numeric', rateText(row.pooled));

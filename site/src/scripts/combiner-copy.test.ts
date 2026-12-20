@@ -60,8 +60,12 @@ describe('the combiner page words', () => {
     expect(tool).toContain(
       'These rates rest on the figures above. Small changes in those figures move the rate a lot. The rate today is this ' +
         'page’s own math for today, done the same way as the rate if combined. For most districts it is the rate the State ' +
-        'published, but not for all.',
+        'published. Where it is not, the town’s rate today has a note that gives both.',
     );
+    // Was '... For most districts it is the rate the State published, but not for all.' (owner decision on PR #172,
+    // 2026-12-20: name the towns where they differ). The note comes from publishedRateNote, beside a shared town's.
+    expect(tool).toContain('const differs = row.todayNote === undefined ? publishedRateNote(row, data) : null;');
+    expect(tool).toContain('if (differs !== null) todayCell.append(why(differs));');
     // The math fold's heading, once some town has a rate today.
     expect(tool).toContain("el('h4', undefined, anyToday ? 'Published rate' : 'Published rate (not comparable)')");
     expect(tool).toContain(
