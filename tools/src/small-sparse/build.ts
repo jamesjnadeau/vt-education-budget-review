@@ -41,6 +41,7 @@ import {
 
 import { PATHS, rel } from '../paths.ts';
 import { latestYears, parseFallEnrollment, type FallEnrollment } from './enrollment.ts';
+import { densityWithWater, waterComparison, type WaterComparison } from './water.ts';
 import type { RegistryEntity } from '../registry/types.ts';
 
 export interface SmallSparsePublication {
@@ -70,6 +71,19 @@ export interface SmallSparsePublication {
    * cutoff depending on which population series is used. The statute names none.
    */
   readonly series_sensitive_towns: readonly { readonly town: string; readonly decennial_density: number; readonly acs_density: number; readonly pep_density: number }[];
+  /**
+   * Informational only: what the same population gives over land + water, and
+   * which towns with a school would then fall under the sparse cutoff. The
+   * sparse test never reads it. Null when the parameter file has no cutoff.
+   */
+  readonly water_comparison:
+    | (WaterComparison & {
+        readonly population_series: PopulationSeries;
+        readonly area_source: string;
+        readonly area_vintage: string | null;
+        readonly statute: { readonly statute: string; readonly source_url: string | null; readonly quote: string | null };
+      })
+    | null;
   readonly schools: readonly SchoolRow[];
 }
 
@@ -89,6 +103,10 @@ export interface SchoolRow {
   /** Shown beside the determination series, never used for it. */
   readonly population_pep_2025: number | null;
   readonly density_pep_2025: number | null;
+  /** Census water area inside the town's lines. Shown only; the sparse test never uses it. */
+  readonly water_area_sq_mi: number | null;
+  /** The same population over land + water. Shown only; the sparse test never uses it. */
+  readonly density_land_and_water: number | null;
   readonly average_enrollment: number | null;
   readonly average_grade_size: number | null;
   readonly small_screen_met: boolean | null;
@@ -108,9 +126,11 @@ interface DerivedMunicipality {
 
 interface CensusRecord {
   population_series_held: PopulationSeries[];
+  area_vintage?: string;
   towns: Array<{
     entity: string | null;
     land_area_sq_mi: number | null;
+    water_area_sq_mi?: number | null;
     population: Record<string, number | null>;
   }>;
 }
@@ -310,6 +330,8 @@ export function buildSmallSparse(
       population_pep_2025: pep2025,
       density_pep_2025:
         pep2025 !== null && demographics?.landAreaSqMi ? Math.round((pep2025 / demographics.landAreaSqMi) * 10) / 10 : null,
+      water_area_sq_mi: town?.water_area_sq_mi ?? null,
+      density_land_and_water: densityWithWater(population, town?.land_area_sq_mi ?? null, town?.water_area_sq_mi ?? null),
       average_enrollment: result.statutory.enrollment.averageEnrollment ?? null,
       average_grade_size: result.statutory.enrollment.value,
       small_screen_met: result.statutory.smallScreenMet,
@@ -354,6 +376,21 @@ export function buildSmallSparse(
         .sort((x, y) => x.town.localeCompare(y.town))
     : [];
 
+  const cutoffParam = parameters.parameters.get('statutory.screens.sparse_density.threshold');
+  const water_comparison = Number.isFinite(sparseCutoff)
+    ? {
+        ...waterComparison(rows, sparseCutoff),
+        population_series: options.populationSeries,
+        area_source: rel(join(PATHS.warehouse, 'census', 'vt-town-land-and-population.yaml')),
+        area_vintage: census?.area_vintage ?? null,
+        statute: {
+          statute: cutoffParam?.citation.statute ?? '',
+          source_url: cutoffParam?.citation.source_url ?? null,
+          quote: cutoffParam?.citation.quote ?? null,
+        },
+      }
+    : null;
+
   return {
     generated: options.generated,
     parameter_set_ref: options.parameterSetRef,
@@ -382,6 +419,7 @@ export function buildSmallSparse(
     enrollment_bases: ['two_year_average', 'single_year'],
     enrollment_school_years: enrollmentYears,
     series_sensitive_towns: seriesSensitive,
+    water_comparison,
     schools: rows,
   };
 }
