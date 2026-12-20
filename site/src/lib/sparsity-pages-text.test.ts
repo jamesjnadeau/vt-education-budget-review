@@ -221,7 +221,11 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
 describe.skipIf(!built)('links to the sparsity weights page', () => {
   it('from /methodology/ and /methodology/small-sparse/', () => {
     for (const page of ['methodology/index.html', 'methodology/small-sparse/index.html']) {
-      expect(mainOf(readFileSync(new URL(page, dist), 'utf8'))).toMatch(/href="[^"]*\/methodology\/sparsity-weights\/"/);
+      const html = mainOf(readFileSync(new URL(page, dist), 'utf8'));
+      const at = html.search(/<a href="[^"]*\/methodology\/sparsity-weights\/"/);
+      expect(at).toBeGreaterThan(-1);
+      // The new paragraph's words are not glued to its link.
+      expect(gluedWords(html.slice(html.lastIndexOf('<p', at), html.indexOf('</p>', at)))).toEqual([]);
     }
   });
 });
