@@ -1,7 +1,8 @@
 # Rate residual notes: say why the State's rate differs only where this site's math really differs
 
-**Status:** draft, not yet approved. Docs only; no code changes.
-**Base:** `origin/main` at `7464d50` (#177 merged). **Related:** #175 (open; engine rounding D2/D3/§5b), #172 (merged; combiner "rate today" and `publishedRateNote`).
+**Status:** approved by the owner 2026-12-20: all eleven questions as recommended (see "Owner decisions (2026-12-20)"), with the refinements made when planning. Docs only; no code changes.
+**Plan:** `docs/superpowers/plans/2026-12-20-rate-residual-notes.md` (one PR; the stopgap it starts from merged as #180).
+**Base:** `origin/main` at `7464d50` (#177 merged). **Related:** #175 (open; engine rounding D2/D3/§5b), #172 (merged; combiner "rate today" and `publishedRateNote`), #180 (merged; the stopgap, Q2).
 **Closes when built:** the `OWNER:` row "the site tells readers that the State's rate for four districts is higher…" in `docs/follow-ups.md` (section "From the audit's sources and docs fixes").
 
 ## Intent
@@ -10,7 +11,7 @@ The FY2026 `/my/` town and district pages carry a short note when "this site's m
 
 ## Facts the design rests on
 
-All on `7464d50` after `npm ci && npm run build:data`. "Audit chain" = `docs/law-and-aoe-audit/scripts/tax/detail.py`, re-run here: output byte-identical to the committed `detail.out`. "Engine" = the site's own math, run as `combiner-published-rate.test.ts` runs it (every grouping and SU pool, boxes as the page fills them, `runCombiner`), compared with `homestead_rate` in `warehouse/tax-rates/fy2026.yaml`. The engine counts beyond what that test pins (the 78, the 59 list) come from a throwaway probe of the same loop. It was not committed.
+All on `7464d50` after `npm ci && npm run build:data`. "Audit chain" = `docs/law-and-aoe-audit/scripts/tax/detail.py`, re-run here: output byte-identical to the committed `detail.out`. "Engine" = the site's own math, run as `combiner-published-rate.test.ts` runs it (every grouping and SU pool, boxes as the page fills them, `runCombiner`), compared with `homestead_rate` in `warehouse/tax-rates/fy2026.yaml`. The engine counts beyond what that test pins (the 78, the 59 list) come from a throwaway probe of the same loop. It was not committed. When planning, a second probe of the same loop re-derived the 201, the 10 and the 78 (split below) on `7464d50`, and re-ran them on #175's rounding commit (see "Interaction with #175").
 
 1. **Where the notes show** (`site/src/pages/my/[year]/…`, only when `year === RESIDUAL_YEAR` = 2026):
    - town page: `residualFor(page.districtSlug) ?? residualFor('town/' + slug)`. `districtSlug` is the town's `operated_by`, so a union key puts its note on every town that union operates.
@@ -23,7 +24,7 @@ All on `7464d50` after `npm ci && npm run build:data`. "Audit chain" = `docs/law
    - Of the 201, **10 differ from the Tax table by more than 0.0005**: Buels Gore +0.5977; Killington +0.1258, Plymouth +0.1184, Woodstock +0.1019, Pomfret +0.0630, Reading +0.0592, Barnard +0.0587, Bridgewater +0.0539 (Mountain Views); Canaan +0.0245; Hartford +0.0089. These are the same 10 that `combiner-published-rate.test.ts` pins (it reads AOE's copy of the rate; at 0.0005 both sources give the same 10).
    - 78 differ by 0.0001–0.0002 (rounding: −0.0002 ×2, −0.0001 ×42, +0.0001 ×33, +0.0002 ×1). 113 are exact.
 5. **AOE's copy vs the Tax table.** `combiner.json`'s `published_homestead_rate` (AOE's EdSpend copy) differs from the Tax table in 15 towns, all by 0.0001. `/my/` shows the Tax table.
-6. **#175 (D2 CLA÷SA to 4 places, D3 threshold to whole dollars, §5b equalized rate to 4 places)** moves engine rates by a few ten-thousandths. Its spec says #172's `combiner-published-rate` pin does not move. So the 10 above stay, and most of the 78 rounding gaps should close. Its own allow-list (Hartford, Canaan, Buels Gore, Burlington, South Burlington, Ferdinand, Somerset) is a third hand-kept list of causes.
+6. **#175 (D2 CLA÷SA to 4 places, D3 threshold to whole dollars, §5b equalized rate to 4 places)** moves engine rates by a few ten-thousandths. Its spec says #172's `combiner-published-rate` pin does not move. Measured when planning (see "Interaction with #175"): the 10 stay, and 76 of the 78 rounding gaps close. Its own allow-list (Hartford, Canaan, Buels Gore, Burlington, South Burlington, Ferdinand, Somerset) is a third hand-kept list of causes.
 
 ## Problem: each entry, classified
 
@@ -61,19 +62,20 @@ Totals: 5 REAL keys (11 town pages, 1 district page) and 6 JOIN-ERROR keys (27 t
 - **B. Derive the notes at build time (recommended).** The `/my/` build runs the same engine pass the combiner uses for "rate today" and compares it with the Tax table rate the page shows, using the combiner's tolerance (`PUBLISHED_RATE_GAP` = 0.0005). Only the **causes** are kept by hand: a small table keyed by town, each cause with its audit finding. Direction and numbers come from the data. *Follows #175 and later fixes by itself, and matches the combiner by construction.* Costs a little build time (one pass over about 70 pools) and ties `/my/` notes to the combiner's engine path.
 - **C. Remove the notes entirely.** Simplest, never wrong. But the 10 towns where the site's math really differs (and `/combiner/` already says so, with both numbers) would lose the reason on `/my/`.
 
-**Recommendation: B**, with an optional **stopgap first** (Q2): delete the 6 join-error keys and fix Canaan's reason now, a small PR. That stops the wrong text on 27 town pages and 4 district pages while B is built.
+**Chosen: B** (Q1), after a **stopgap** (Q2): a small PR deletes the 6 join-error keys and rewords Canaan (and Mountain Views and Buels Gore) now. That stops the wrong text on 27 town pages and 4 district pages while B is built. After it, 11 FY2026 town pages (the 10 below plus Norwich) and 1 district page (Mountain Views) carry a note; B starts from there.
 
 ## The design (B)
 
-- **Derive.** A pure function, e.g. `townRatesToday(data, params)` in `site/src/scripts/`, returns town → engine billed rate. It is the loop `combiner-published-rate.test.ts` runs today, moved into code so the test and the pages share it. A second function, `rateResiduals(year)`, keeps the towns where `|engine − Tax table| > PUBLISHED_RATE_GAP` and returns `{ town, published, ours, cause }`. The year is `combiner.json`'s `fiscal_year`, which replaces the `RESIDUAL_YEAR` constant.
+- **Derive.** A pure function, e.g. `townRatesToday(data, params)` in `site/src/scripts/`, returns town → engine billed rate. It is the loop `combiner-published-rate.test.ts` runs today, moved into code so the test and the pages share it. A second function, `rateResiduals(today, data)` (the plan's signature; it was `rateResiduals(year)` in the draft), keeps the towns where `|engine − Tax table| > PUBLISHED_RATE_GAP` and returns `{ town, published, ours, cause }`. The year is `combiner.json`'s `fiscal_year`, which replaces the `RESIDUAL_YEAR` constant.
 - **Causes, kept by hand** (`RESIDUAL_CAUSES`, keyed `town/<slug>`; each entry has `kind` and `finding`):
   - `exclusion`: Hartford, Canaan, and the 7 Mountain Views towns (TAX-3);
   - `gore`: Buels Gore (TAX-13);
   - `modified_union`: no entry today. The engine computes no rate today for those towns. Keep the wording ready for when it does (without an MUSD rule).
-- **Where it shows.** Town level only: the State publishes rates by town (`warehouse/tax-rates/fy2026.yaml`), and the gap is per town. The district page drops its district-keyed note. If any member town has a note, it shows one pointer line instead (Q5).
-- **Unknown cause.** A derived gap with no cause fails a test (Q7). No public note ships without a reason a person has read.
+- **Where it shows.** Town level only: the State publishes rates by town (`warehouse/tax-rates/fy2026.yaml`), and the gap is per town. The district page drops its district-keyed note. If any member town has a note, it shows one pointer line instead (Q5: yes). Norwich gets no note (Q4: its gap stays in `docs/act-127-transition.md`).
+- **Unknown cause.** A derived gap with no cause fails a test (Q7: yes). No public note ships without a reason a person has read, and there is no "we don't know why" copy.
+- **Year.** Notes only for `combiner.json`'s `fiscal_year` (Q11: yes; FY2026 now).
 
-### Wording (5th grade; draft for the owner)
+### Wording (5th grade; approved, Q10)
 
 Every note starts with the numbers, said the way `publishedRateNote` says them, and "lower" or "higher" is chosen from the data:
 
@@ -89,51 +91,66 @@ Then one cause sentence:
 
 `ResidualNote.astro` keeps "The State's published rate is shown. Read how we checked." and its link to `docs/act-127-transition.md`.
 
+The site shows these sentences with the curly apostrophe (’), as `publishedRateNote` does; they are written straight here.
+
 ### One story with `/combiner/`
 
-`publishedRateNote` (`site/src/scripts/combiner-view.ts:670`) flags the same 10 towns today. B makes the two share `PUBLISHED_RATE_GAP` and the cause table. Then the combiner row adds the same cause sentence after its own two (Q8). Both compare with the Tax table, which means the combiner switches from AOE's copy (Q9); at 0.0005 this changes no flagged town (fact 5).
+`publishedRateNote` (`site/src/scripts/combiner-view.ts:670`) flags the same 10 towns today. B makes the two share `PUBLISHED_RATE_GAP` (kept at 0.0005, Q6) and the cause table. Then the combiner row adds the same cause sentence after its own sentences (Q8: yes). Both compare with the Tax table, which means the combiner switches from AOE's copy (Q9: yes); at 0.0005 this changes no flagged town (fact 5).
 
 ### Interaction with #175
 
 - Either merge order works. B derives at build time, so #175's rounding flows into the notes on its own.
-- At 0.0005 the flagged set should stay the same 10 (fact 6). The real-data pin below fails loudly if it does not, and whichever PR merges second re-pins it with the new list.
-- Do not lower the tolerance to 0.0001 after #175: Burlington and South Burlington stay 0.0001 off under #175 (its allow-list) and would get a note for rounding.
+- At 0.0005 the flagged set stays the same 10. Measured when planning: the same loop run on #175's rounding commit (`d55ee71`, with its re-pins up to `06a07f9`, on branch `feat/model-matches-state`, not yet pushed) still gives 201 towns with a rate today and the same 10 flagged towns; this site's rate moves by at most 0.0002 in those 10 (Killington $3.4264 → $3.4266); the 78 rounding gaps fall to 2 (Burlington and South Burlington, −0.0001), 189 exact. The real-data pins fail loudly if that changes, and whichever PR merges second re-runs them.
+- Keep the tolerance at 0.0005 after #175 (Q6): Burlington and South Burlington stay 0.0001 off and would get a note for rounding at 0.0001.
 - Later (follow-up, not here): #175's test allow-list could read `RESIDUAL_CAUSES` so there is one hand list.
 
 ## Tests (write first, see them fail)
 
 1. **Wording** (unit, fixture data): each cause kind gives the exact sentences above. Direction follows the sign. Includes the singular district pointer, no semicolons, and curly apostrophes to match the engine text (pin the exact strings).
-2. **Real data** (skips without `site/src/generated`): `rateResiduals(2026)` gives exactly Barnard, Bridgewater, Buels Gore, Canaan, Hartford, Killington, Plymouth, Pomfret, Reading, Woodstock. `combiner-published-rate.test.ts` reuses `townRatesToday` and keeps its 201 / 10 pins.
-3. **Causes match gaps:** every derived town has a cause, and every cause has a derived town (a stale cause fails).
-4. **No join-error notes:** Rockingham, Stannard, Cambridge, North Bennington, Brighton, Windham and Hardwick get no note in FY2026. No district page shows a district-keyed note.
+2. **Real data** (skips without `site/src/generated`): `rateResiduals(townRatesToday(...), combiner)` gives exactly Barnard, Bridgewater, Buels Gore, Canaan, Hartford, Killington, Plymouth, Pomfret, Reading, Woodstock. `combiner-published-rate.test.ts` reuses `townRatesToday` and keeps its 201 / 10 pins.
+3. **Causes match gaps:** every derived town has a cause, and every cause has a derived town (a stale cause fails). A cause that predicts the State's rate is lower (`exclusion`, `gore`) fails when the gap goes the other way.
+4. **No join-error notes:** Rockingham, Stannard, Cambridge, North Bennington, Brighton, Windham and Hardwick get no note in FY2026 (none has a rate today); nor does Norwich (Q4). No district page shows a district-keyed note.
 5. **Registry:** every cause key exists in `registry/entities/town.json` (kept from today's test).
-6. Retire the old pins in `rate-residuals.test.ts` (11 keys, "lower|higher than what this site's math gets", `residualFor('town/norwich')`), test by test, each replaced by one of the above.
+6. Retire the old pins in `rate-residuals.test.ts` as the stopgap left them (five keys, "lower than what this site's math gets", `residualFor('town/norwich')`), test by test, each replaced by one of the above.
 
 ## Risks
 
 - **Coupling:** a combiner engine change now moves `/my/` notes. Tests 2 and 3 make that visible in the PR that causes it.
-- **Notes vanish where the audit still sees a gap** (Norwich, the 10 modified-union towns): honest under goal 1, but the reason then lives only in `docs/act-127-transition.md` (Q4).
+- **Notes vanish where the audit still sees a gap** (Norwich, the 10 modified-union towns): honest under goal 1, and the reason lives only in `docs/act-127-transition.md` (Q4: no hand note).
 - **A new public number** ("This site's math gets $X") on `/my/`: it is engine output from hashed sources, already shown on `/combiner/`. It is not a verdict or a score.
-- **Build time:** one extra engine pass per build. Expected in milliseconds (the real-data test that runs it takes under a second); measure in the plan.
+- **Build time:** one extra engine pass per build: 41 runnable pools of 70, about 160 ms in the planning probe.
 - **Causes are readings:** `exclusion` is an INFERENCE (amounts not on file), so the note says "may". Only a person confirms a cause.
 
-## Open questions for the owner (each with a recommended answer)
+## Owner decisions (2026-12-20)
 
-- **Q1. Approach?** *Recommend B* (derive; hand-keep causes only).
-- **Q2. Stopgap now?** Remove the 6 join-error keys and change Canaan's reason to the exclusion wording, in a small PR before B. *Recommend yes:* the wrong text is live on 27 town and 4 district pages.
-- **Q3. Show both numbers on `/my/`,** as the combiner does? *Recommend yes:* the reader can see the size of the gap, and it matches `/combiner/`.
-- **Q4. Norwich:** the audit sees a gap, but the site's math gives no Norwich rate. Keep a hand note? *Recommend no note.* Keep it in `docs/act-127-transition.md`.
-- **Q5. District page:** a pointer line to the town notes, or nothing? *Recommend the pointer line* (Mountain Views readers often land on the district page).
-- **Q6. Tolerance:** keep 0.0005, one constant shared with the combiner, also after #175? *Recommend yes.*
-- **Q7. A gap with no cause:** fail a test, or show "We don't know why yet"? *Recommend fail the test.* A person adds the cause before it ships.
-- **Q8. Add the cause sentence to the combiner's note too?** *Recommend yes* (one story).
-- **Q9. Compare both pages with the Tax table** (switch the combiner from AOE's copy)? *Recommend yes.* No flagged town changes at 0.0005; the switch can wait for B's PR.
-- **Q10. Wording:** approve the three cause sentences and the pointer line as drafted? *Recommend yes,* with any edits made before the plan pins them.
-- **Q11. Years:** notes only for the combiner's year (FY2026 now), following `combiner.json` when it moves? *Recommend yes.*
+James Nadeau answered "all as recommended" on 2026-12-20. Authoritative; the body above follows them.
+
+- **Q1. Approach:** B, derive at build time; only the causes are kept by hand.
+- **Q2. Stopgap:** yes. A separate PR removes the six join-error keys and rewords Canaan (done: #180). B's plan starts from `main` after it.
+- **Q3. Both numbers on `/my/`:** yes, as the combiner shows them.
+- **Q4. Norwich:** no hand-written note. Its gap stays in `docs/act-127-transition.md`.
+- **Q5. District page:** one pointer line to its towns' notes.
+- **Q6. Tolerance:** 0.0005, one constant shared with the combiner, also after #175.
+- **Q7. A gap with no known cause:** fails a test. No "we don't know why" copy.
+- **Q8. Combiner:** its note adds the same cause sentence.
+- **Q9. Source:** both pages compare with the Tax Department table (`warehouse/tax-rates`), not AOE's copy.
+- **Q10. Wording:** approved as drafted, with this spec's edits (curly apostrophes, below).
+- **Q11. Years:** notes only for the combiner's year (FY2026 now), following `combiner.json`.
+
+## Refinements made when planning
+
+Found while writing the plan; the plan builds them. Owner-visible ones are marked.
+
+1. **The combiner's published rate comes from the Tax table with the name rule `/my/` uses (Q9).** `combiner.json`'s `published_homestead_rate` today comes from AOE's EdSpend copy. The combiner's Tax join leaves Underhill Town unmatched on purpose (for CLA), so a plain swap would blank Underhill Town's published rate. The plan reads the rate with the journey-years rule (the combiner's aliases plus "Underhill" for Underhill Town and "Warrens Gore" for Warrens Grant), and keeps the CLA join as it is, so the 201 towns with a rate today do not change. Measured: the new rate equals the rate `/my/` shows (`journey-years.json`, FY2026) for all 260 combiner towns. *Owner-visible on `/combiner/`:* 16 towns' published rate changes: 15 by 0.0001 (Arlington, Braintree, Bridgewater, Brookfield, Groton, Killington, Middletown Springs, Plymouth, Pomfret, Randolph, Reading, Ryegate, Wells, Wells River, Woodstock) and North Bennington gains one ($1.4691; it had none). No flagged town changes.
+2. **Causes are keyed by the 10 towns,** the 7 Mountain Views towns each with their own entry, so the cause test compares town with town.
+3. **A cause carries the direction it predicts.** `exclusion` and `gore` both mean the State's rate is lower. All 10 gaps today have this site's rate higher. A gap the other way fails the cause test, instead of shipping a cause that cannot explain it.
+4. ***Owner-visible:* curly apostrophes everywhere in the note,** including `ResidualNote.astro`'s fixed sentence ("The State’s published rate is shown."), so one paragraph does not mix ’ and ', and the combiner's cause sentence is the same string.
+5. **`PUBLISHED_RATE_GAP` moves to `site/src/lib/rate-residuals.ts`** with a `differsFromPublished` helper, and `combiner-view.ts` re-exports it. This avoids an import cycle between the two files.
+6. ***Owner-visible:* Norwich's town page loses the note the stopgap keeps** (Q4). After B, 10 town pages carry a note (was 11 after the stopgap) and the Mountain Views district page carries the pointer ("7 towns") instead of its note.
 
 ## Not checked
 
-- The built `/my/` HTML was not rendered. Page counts come from running the pages' own expressions over `journeyFor(2026)`.
-- The engine figures beyond the existing pins (78 rounding gaps; the 59 towns with no rate today) come from a throwaway probe, not a committed script.
-- #175's effect was read from its spec, not run.
-- The draft wording has not had a reading-level check by a person.
+- The built `/my/` HTML was not rendered. Page counts come from running the pages' own expressions over `buildJourney(…, 2026)`.
+- The engine figures beyond the existing pins (78 rounding gaps; the 59 towns with no rate today) come from throwaway probes, not a committed script. The plan's tests commit the ones it relies on.
+- #175 was run from its local, unpushed rounding commits (`d55ee71` to `06a07f9`), not a merged branch. Re-check when it merges.
+- The wording has not had a reading-level check by a person.
