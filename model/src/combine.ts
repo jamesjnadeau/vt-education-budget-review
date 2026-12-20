@@ -74,7 +74,7 @@ export interface CombinerPooledInputs {
 export interface CombinerOptions {
   /** Applied to the members' combined published education spending; 1 is no change. */
   readonly consolidation_factor: number;
-  /** The pooled district's FY2025 Act 84 decrease. No published figure exists; see the assumption. */
+  /** The pooled district's FY2025 Act 84 decrease. The page starts it at the members' largest (Act 84 Sec. 3(g)(1)); see the assumption. */
   readonly pooled_act84_decrease: number;
   /** Persons per square mile across the pooled district. Null leaves the sparsity weights blank. */
   readonly pooled_persons_per_square_mile: number | null;
@@ -811,8 +811,8 @@ function caveats(args: {
   if (args.transitionYear) {
     out.push(
       'This year the Act 84 transition lowers some districts’ rates. Each member keeps its own ' +
-        'decrease today. The pooled district uses the decrease set on this page, which starts at 0 ' +
-        'because no published figure exists for a district that has not been formed.',
+        'decrease today. The pooled district uses the decrease set on this page. It starts at the ' +
+        'largest decrease of the districts combined, because the law gives a combined district that decrease.',
     );
   }
   if (args.enteredCounts.length > 0) {

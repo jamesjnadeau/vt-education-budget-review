@@ -81,7 +81,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -155,7 +155,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -217,7 +217,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -304,7 +304,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -378,7 +378,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
         ],
         "pooledPerPupil": {
           "label": "Per pupil education spending",
@@ -493,7 +493,7 @@ describe('runCombiner parity pin', () => {
           "This engine’s rates can differ from the rates the Department of Taxes published for some districts. Where a town has both a rate today and a pooled rate here, both come from this engine, so the change shown comes from pooling and the assumptions listed. The published rate is not the starting point.",
           "Spending is held at the members’ combined published education spending times the consolidation factor. It is not a forecast of what a pooled board would budget.",
           "Sparsity and small school weights belong to the pooled district, not its members, so the pooled district’s population density is an input. Pooling can gain or lose those weights.",
-          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page, which starts at 0 because no published figure exists for a district that has not been formed.",
+          "This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts combined, because the law gives a combined district that decrease.",
           "Some pooled counts were entered on this page, not published: State-placed students (full-time equivalent), pupils at or below 185 percent of the federal poverty level and English learner pupils. They are labelled in the assumptions.",
         ],
         "pooledPerPupil": {

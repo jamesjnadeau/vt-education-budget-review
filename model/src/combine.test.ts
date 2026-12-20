@@ -565,6 +565,14 @@ describe('the combiner', () => {
     expect(act84).toContain('the greatest decrease under the section available to any of the merged districts');
     expect(act84).toContain('starts at the largest FY2025 decrease of the members');
     expect(act84).not.toMatch(/does not say what a newly formed district/);
+    // The page's caveat says the same in plain words (was "...which starts at 0 because no published figure exists
+    // for a district that has not been formed").
+    const transition = result.caveats.find((c) => c.startsWith('This year the Act 84 transition')) ?? '';
+    expect(transition).toBe(
+      'This year the Act 84 transition lowers some districts’ rates. Each member keeps its own decrease today. ' +
+        'The pooled district uses the decrease set on this page. It starts at the largest decrease of the districts ' +
+        'combined, because the law gives a combined district that decrease.',
+    );
     for (const a of result.assumptions) expect(a.rationale.length).toBeGreaterThan(40);
     expect(result.caveats.some((c) => /differ/.test(c) && /published/.test(c))).toBe(true);
     // 3,400,000 x 0.9 = 3,060,000.
