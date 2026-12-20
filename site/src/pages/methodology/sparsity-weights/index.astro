@@ -1,0 +1,270 @@
+---
+import Base from '../../../layouts/Base.astro';
+import GlossaryLink from '../../../components/GlossaryLink.astro';
+import data from '../../../generated/sparsity-weights.json';
+import registry from '../../../generated/registry.json';
+import { entityLabel } from '../../../lib/display';
+import { displayRows, formatWeight } from '../../../lib/sparsity-weights.ts';
+import type { SparsityWeightsPublication } from '../../../../../tools/src/aoe/sparsity/weights-table.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const d = data as unknown as SparsityWeightsPublication;
+const entities = registry.entities as { slug: string; name: string }[];
+const name = (slug: string) => entityLabel(slug, entities);
+const rows = displayRows(d.rows as unknown as Parameters<typeof displayRows>[0], name);
+
+const one = (n: number) => n.toFixed(1);
+const words = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const say = (n: number) => words[n] ?? String(n);
+const Say = (n: number) => {
+  const w = say(n);
+  return w.charAt(0).toUpperCase() + w.slice(1);
+};
+
+// The FY2026 weight bands, from the verified parameter file.
+const bandText = (b: SparsityWeightsPublication['bands'][number]) => {
+  const range =
+    b.min === null
+      ? `Fewer than ${b.max} people per square mile`
+      : b.max === null
+        ? `${b.min} or more people per square mile`
+        : `${b.min} to just under ${b.max} people per square mile`;
+  return b.weight === 0 ? `${range}: no extra weight.` : `${range}: ${formatWeight(b.weight)} extra for each student.`;
+};
+
+const changed = d.changed.map((c) => ({ ...c, label: name(c.district) })).sort((a, b) => a.label.localeCompare(b.label));
+const allSameStateWeight = changed.length > 0 && changed.every((c) => c.weight_state === c.weight_land_and_water);
+const stateWeights = [...new Set(changed.map((c) => c.weight_state))];
+const neither = d.rows.filter((r) => r.weight_land !== r.weight_state && r.weight_land_and_water !== r.weight_state);
+const nearLine = (r: { density_land: number; density_land_and_water: number }) =>
+  Math.abs(r.density_land - 55) < 1 && Math.abs(r.density_land_and_water - 55) < 1;
+const extraTotal = Math.round(d.extra_weighted_pupils_total);
+const statewide = (Math.round(d.statewide_lt_adm / 100) * 100).toLocaleString('en-US');
+const year = d.population_year;
+const guideDate = d.sources.guidance.published
+  ? new Date(`${d.sources.guidance.published}T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+  : null;
+---
+
+<Base
+  title="FY2026 sparsity weights: land only or with water | Vermont School Budgets"
+  description="How many people live in each square mile of a school district sets its FY2026 sparsity weight. Here is each district's weight with land only, with land and water, and the weight the State used."
+>
+  <h1>FY2026 sparsity weights: land only, or land and water?</h1>
+  <p class="lede">
+    School districts where few people live get extra weight for each student. This page shows how
+    much that depends on one choice: whether you count the lakes and ponds inside town lines.
+  </p>
+
+  <section id="land-or-water" class="sw-explainer">
+    <h2>What this is about</h2>
+    <p>
+      A <strong>sparsity weight</strong> is extra help for school districts where few people live. The
+      State counts each student in such a district as a little more than one student. The total, with
+      the extra weights added, is the{' '}
+      <GlossaryLink term="weightedCount">weighted student count</GlossaryLink>. A bigger count means lower
+      spending per student for the same budget, and that means a lower tax rate.
+    </p>
+    <p>
+      <strong>Density</strong> is how many people live in each square mile of the district. To find it,
+      you divide the number of people by the district's size in square miles. For FY2026 the law sets
+      the weight by density (<a href={d.sources.statute.url} rel="noopener">{d.sources.statute.statute}</a>):
+    </p>
+    <ul>
+      {d.bands.map((b) => <li>{bandText(b)}</li>)}
+    </ul>
+
+    <h3>Land only, or land and water?</h3>
+    <p>
+      The law says to count the people in the <em>land area</em> of the district.
+    </p>
+    <details class="sw-quote">
+      <summary>The law's own words</summary>
+      <blockquote>“{d.sources.statute.quote} …”</blockquote>
+    </details>
+    <p>
+      The Agency of Education does it another way. Its{' '}
+      <a href={d.sources.guidance.url ?? undefined} rel="noopener">guide to how these counts are made</a>{guideDate ? ` (${guideDate})` : ''}
+      divides each district's people by the district's area on Vermont's town maps. Those maps come from
+      the Vermont Center for Geographic Information (VCGI), and they include the lakes and ponds inside
+      town lines.
+    </p>
+    <p>
+      We worked out each district's density both ways, with the people and land from the Agency's own{' '}
+      <a href={d.sources.aoe_file.url ?? undefined} rel="noopener">2025 file of town populations</a>:
+    </p>
+    <ul>
+      <li>
+        With <strong>land only</strong>, we get the weight the State used for{' '}
+        <strong>{d.counts.same_as_state_land} of {d.counts.districts}</strong> districts.
+      </li>
+      <li>
+        With <strong>land and water</strong>, we get it for{' '}
+        <strong>{d.counts.same_as_state_land_and_water} of {d.counts.districts}</strong>.
+      </li>
+    </ul>
+    <p>
+      So the State's weights match the way that counts water. The law's words say land. This page does not
+      say which way is right. It shows what each way gives.
+    </p>
+
+    {changed.length > 0 && (
+      <>
+        <h3>{Say(changed.length)} districts on big lakes</h3>
+        <p>
+          {Say(changed.length)} districts get a different weight when water is counted. All of them sit on
+          Lake Champlain or Lake Memphremagog.
+          {allSameStateWeight && stateWeights.length === 1 &&
+            ` The State gave all ${say(changed.length)} the weight you get with water (${formatWeight(stateWeights[0]!)}).`}
+        </p>
+        <div class="scroll-x">
+        <table class="sw-changed">
+          <caption>Districts where counting water changes the FY2026 sparsity weight</caption>
+          <thead>
+            <tr>
+              <th scope="col">District</th>
+              <th scope="col">People per square mile, land only</th>
+              <th scope="col">Weight, land only</th>
+              <th scope="col">People per square mile, land and water</th>
+              <th scope="col">Weight, land and water</th>
+              <th scope="col">Weight the State used</th>
+              <th scope="col">Extra weighted students with water</th>
+              <th scope="col">Share of the district's weighted count</th>
+            </tr>
+          </thead>
+          <tbody>
+            {changed.map((c) => (
+              <tr>
+                <th scope="row">{c.label}</th>
+                <td>{one(c.density_land)}</td>
+                <td>{formatWeight(c.weight_land)}</td>
+                <td>{one(c.density_land_and_water)}</td>
+                <td>{formatWeight(c.weight_land_and_water)}</td>
+                <td>{formatWeight(c.weight_state)}</td>
+                <td>{one(c.extra_weighted_pupils)}</td>
+                <td>{one(c.extra_pct_of_ltwadm)}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        </div>
+        <p>
+          Together, counting water adds about {extraTotal} weighted students to these {say(changed.length)}{' '}
+          districts. For scale, the State's long-term count for the whole state is about {statewide}{' '}
+          students before any weights are added.
+        </p>
+      </>
+    )}
+
+    {neither.map((r) => (
+      <p>
+        <strong>{name(r.district)}</strong> is the one district where neither way gives the State's weight.
+        It has {one(r.density_land)} people per square mile of land and {one(r.density_land_and_water)}{' '}
+        with water. Land only gives {formatWeight(r.weight_land)}, and land and water gives{' '}
+        {formatWeight(r.weight_land_and_water)}. The State used {formatWeight(r.weight_state)}.
+        {nearLine(r) &&
+          ' Both figures are within 1 of the 55 line, so a small difference between the Census maps and the VCGI maps would be enough to change the weight. We have not checked that.'}
+      </p>
+    ))}
+
+    <h3>The small and sparse grants are different</h3>
+    <p>
+      Another law, for the small and sparse school grants (Act 170 of 2026), also says <em>land</em>. For
+      that test, the Agency's 2025 file divides by land only. Our{' '}
+      <a href={`${base}/small-sparse/`}>small and sparse schools page</a> uses land for that test too, and
+      shows the figure with water only so you can compare.
+    </p>
+
+    <h3>Where the numbers come from</h3>
+    <ul>
+      <li>
+        <strong>People:</strong> the Census Bureau's estimate for July 1, {year}, from the Agency's 2025
+        file. FY2026 uses the estimate from three years before, because the Agency's guide says FY2025
+        used 2022.
+      </li>
+      <li><strong>Land:</strong> from the same Agency file.</li>
+      <li><strong>Water:</strong> the Census Bureau's 2023 map file of towns.</li>
+      <li>
+        <strong>The weight the State used:</strong> the Agency's FY2026 weighting file. For each district
+        we divide its sparsity amount by its long-term student count.
+      </li>
+      <li>
+        A town that is listed twice in one district (a village school district and its town) is counted
+        once.
+      </li>
+    </ul>
+  </section>
+
+  <h2 id="every-district">Every district</h2>
+  <p>
+    {rows.length} districts, in order by name. A district marked <strong>Differs</strong> does not get the
+    same weight all three ways.
+  </p>
+  <p class="sw-download">
+    <a href={`${base}/methodology/sparsity-weights/fy2026-district-sparsity-weights.csv`} download>Download this table as a spreadsheet file (CSV)</a>
+  </p>
+  <div class="scroll-x">
+  <table class="sw-table">
+    <caption>FY2026 sparsity weight for each district: land only, land and water, and the State's (people: July 1, {year})</caption>
+    <thead>
+      <tr>
+        <th scope="col">District</th>
+        <th scope="col">Towns</th>
+        <th scope="col">People (July 1, {year})</th>
+        <th scope="col">Land (sq mi)</th>
+        <th scope="col">Water (sq mi)</th>
+        <th scope="col">People per sq mi, land only</th>
+        <th scope="col">Weight, land only</th>
+        <th scope="col">People per sq mi, land and water</th>
+        <th scope="col">Weight, land and water</th>
+        <th scope="col">Weight the State used</th>
+        <th scope="col">Note</th>
+      </tr>
+    </thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class={r.differs ? 'sw-differs' : undefined}>
+          <th scope="row">{r.district}</th>
+          <td class="sw-towns">{r.towns}</td>
+          <td>{r.population}</td>
+          <td>{r.land}</td>
+          <td>{r.water}</td>
+          <td>{r.densityLand}</td>
+          <td>{r.weightLand}</td>
+          <td>{r.densityWater}</td>
+          <td>{r.weightWater}</td>
+          <td>{r.weightState}</td>
+          <td class="sw-note">{r.differs && <><strong>Differs.</strong>{' '}</>}{r.note}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  </div>
+
+  <p class="note">
+    Made from <code>{d.sources.record.path}</code> and <code>{d.sources.weighting.path}</code>. Generated{' '}
+    {new Date(d.generated).toISOString().slice(0, 10)}.
+  </p>
+</Base>
+
+<style>
+  .sw-explainer {
+    border-left: 4px solid var(--accent);
+    padding-left: 1rem;
+    margin-bottom: 2rem;
+  }
+  .sw-quote blockquote {
+    margin: 0.5rem 0 0.5rem 1rem;
+    font-style: italic;
+  }
+  .sw-towns {
+    font-size: 0.85em;
+    min-width: 12rem;
+  }
+  .sw-differs > * {
+    background: var(--surface-alt);
+  }
+  .sw-note {
+    min-width: 14rem;
+  }
+</style>
