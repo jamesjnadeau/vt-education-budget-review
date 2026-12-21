@@ -403,7 +403,8 @@ const MILTON_BOXES: Boxes = {
   statePlaced: 0,
   poverty: 622.31,
   english: 46,
-  density: 207.9,
+  // The State's FY2026 figure a load fills (plan 2026-12-21-model-aoe-density; was the Census 2020 count over land, 207.9).
+  density: 176.7,
   smallSchoolName: '',
   smallSchoolEnrollment: null,
   priorYear: null,

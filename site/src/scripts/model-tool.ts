@@ -63,7 +63,8 @@ import {
   weightedAdmComparison,
   type Suggestion,
 } from './adm-prefill.ts';
-import type { CombinerData } from './combiner-view.ts';
+import type { CombinerData, DistrictDensitySource } from './combiner-view.ts';
+import { densitySourceFor, runDensityBandNote } from './district-density.ts';
 import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
@@ -795,6 +796,8 @@ export interface FoundationExportState {
   mode: Mode;
   result: ModelResult;
   computed: ModelComputed;
+  /** Where the density box's State figure comes from in this mode's year (combiner.json); null in the example or with none. */
+  densitySource: DistrictDensitySource | null;
 }
 
 export function initModelTool(
@@ -973,6 +976,23 @@ export function initModelTool(
     card.hidden = rateLine === null && note === null;
   };
 
+  // The band note under the density box (decision Q5; runDensityBandNote decides). Made here, so the
+  // built page does not change; the box's field is a flex column, so it is a line of its own.
+  const densityBandBox = ((): HTMLElement | null => {
+    const note = document.querySelector<HTMLElement>('[data-input-note="density"]');
+    if (!note) return null;
+    const box = el('small', 'adm-source');
+    box.dataset.densityBandNote = '';
+    box.hidden = true;
+    note.after(box);
+    return box;
+  })();
+  const showDensityBandNote = (text: string | null): void => {
+    if (!densityBandBox) return;
+    densityBandBox.textContent = text ?? '';
+    densityBandBox.hidden = text === null;
+  };
+
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
@@ -1019,6 +1039,7 @@ export function initModelTool(
     const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
     // After the run: the note hides while AOE's long-term counts are in use.
     refreshBlockedNote(computed?.result.stateCounts ?? false);
+    showDensityBandNote(runDensityBandNote(computed, stateLoad, readBox('density') ?? ''));
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
@@ -1238,8 +1259,10 @@ export function initModelTool(
     // AOE's own counts replace the lunch-count suggestion in FY2026 and
     // FY2026 (adjusted); the older-year boxes are used only when adjusted.
     const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+    // The density box starts from the State's figure for the year in effect (none in the example).
+    const yearMode = parseMode(modeSelect?.value);
     const plans: Record<string, InputPlan> = {
-      ...planDistrictInputs(entity, combinerData),
+      ...planDistrictInputs(entity, combinerData, yearMode.kind === 'live' ? yearMode.year : null),
       'econ-prior': notAdjusted,
       'el-prior': notAdjusted,
       ...planAoeCounts(entity, parseMode(modeSelect?.value), aoeCounts, {
@@ -1555,6 +1578,12 @@ export function initModelTool(
       const field = document.getElementById(id) as HTMLInputElement | null;
       if (field) field.value = '';
     }
+    // A link made before the density box took the State's figure opens with that figure, as loaded
+    // (decision Q4; sharedDistrictOpen decides).
+    if (sharedDistrict.densityRefresh !== null) {
+      const density = document.getElementById('density') as HTMLInputElement | null;
+      if (density) density.value = sharedDistrict.densityRefresh;
+    }
     // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
     // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the
     // CLA town picker a choose-your-town district shows, on the link's town.
@@ -1612,6 +1641,7 @@ export function initModelTool(
       mode: lastResult.mode,
       result: lastResult.computed.result,
       computed: lastResult.computed,
+      densitySource: densitySourceFor(combinerData.district_density_sources, lastResult.mode.kind === 'live' ? lastResult.mode.year : null),
     };
   };
   return { resetDistrict, exportState };
