@@ -1,4 +1,4 @@
-# Questions for the Department of Taxes and the Office of Legislative Counsel: the two-district town rate, and rounding
+# Questions for the Department of Taxes and the Office of Legislative Counsel: the two-district town rate, rounding, and Norwich
 
 > **DRAFT - not sent; for James Nadeau to review.**
 > Nothing in this file has been sent to anyone. Names, addresses and contact details are placeholders.
@@ -8,7 +8,7 @@
 **Cc:** [optional: Agency of Education School Finance team]
 **From:** James Nadeau, [title / affiliation], [email], [phone]
 **Date:** [date sent]
-**Subject:** Two questions on homestead rates: the blend for towns in two districts (32 V.S.A. § 5402(e)(2)(C)) and rounding conventions
+**Subject:** Questions on homestead rates: the blend for towns in two districts (32 V.S.A. § 5402(e)(2)(C)), rounding conventions, and Norwich's FY2026 rate
 
 ---
 
@@ -16,7 +16,7 @@ Dear [names],
 
 I run a public project that rebuilds Vermont's education tax rates from the State's published files and checks each step against the statutes. The project is at https://vermont-school-budgets.org/; its code and data are public at https://github.com/jamesjnadeau/vt-education-budget-review.
 
-Using the Department's FY2026 and FY2027 rate tables and the Agency of Education's inputs, we can reproduce the published homestead rates closely. We reproduce 213 of 253 FY2026 town rates exactly. Of the other 40, 19 are off by ±$0.0001 (rounding, point 2d), one is Buels Gore, whose spending adjustment 16 V.S.A. § 4031(a) sets at one, and 10 are the member towns of two modified union districts. The last 10 are in four districts over the excess-spending threshold whose published rates carry less of the excess-spending penalty than the rule gives; we have asked the Agency of Education for the amounts it left out. Two things we can only match by following a practice that the statute text does not state. We would be grateful if the Department could confirm its practice, and if Legislative Counsel could say how the statute should be read. We may have misread the text.
+Using the Department's FY2026 and FY2027 rate tables and the Agency of Education's inputs, we can reproduce the published homestead rates closely. We reproduce 213 of 253 FY2026 town rates exactly. Of the other 40, 19 are off by ±$0.0001 (rounding, point 2d), one is Buels Gore, whose spending adjustment 16 V.S.A. § 4031(a) sets at one, and 10 are the member towns of two modified union districts. The last 10 are in four districts over the excess-spending threshold whose published rates carry less of the excess-spending penalty than the rule gives; we have asked the Agency of Education for the amounts it left out. Two things we can only match by following a practice that the statute text does not state. We would be grateful if the Department could confirm its practice, and if Legislative Counsel could say how the statute should be read. We may have misread the text. Last, we ask the Department one question about a single town, Norwich (point 3).
 
 The figures come from scripts in our write-up (`docs/law-and-aoe-audit/` in the repository). Each figure names the file that holds the output.
 
@@ -72,6 +72,11 @@ None of the steps below has a rounding rule in the statute. In each case one rou
 
 In FY2026, 19 towns still differ from the published rate by ±$0.0001 under the rules above (`docs/law-and-aoe-audit/scripts/tax/detail.out`, FY2026 block). Seventeen of them are towns split between districts; the other two are Burlington and South Burlington. Rounding each district rate to 4 places before the blend raises the match from 213 to 218 of 253, but no rule we tested matches them all (`detail2.out`; `docs/law-and-aoe-audit/tax-findings.md`, TAX-7). **Question:** could the Department tell us its rounding at each step: per-pupil spending, the spending adjustment, the district rate, and the blend weights?
 
+## 3. Norwich's FY2026 rate carries no excess spending
+
+- **What the published rate fits.** Norwich's FY2026 district rate is 1.9183 (`warehouse/tax-rates/fy2026.yaml`). The Agency of Education's figures give Norwich $18,294.97 of education spending per pupil ($14,935,099 ÷ 816.35 LTWADM, `warehouse/aoe-edspend/fy2026.yaml`). That divided by the $8,596 yield, less Norwich's 0.210 Act 84 decrease, is 1.9183, with no excess spending added. Yet $18,294.97 is $2,368.97 over the $15,926 threshold; with that excess added the rate would be 2.1939. FY2027 looks the same: the published 1.8682 equals the rate with no excess, on the district's own FY2027 spending figure (we do not yet have the Agency's).
+- **Question.** What per-pupil figure (education spending plus excess spending) did the Department receive from the Agency of Education for Norwich when setting its FY2026 rate? We have asked the Agency, separately, what it left out of Norwich's excess-spending comparison and why.
+
 ## Closing
 
 Thank you for your time. Our write-up, with every script and output, is at https://github.com/jamesjnadeau/vt-education-budget-review/tree/main/docs/law-and-aoe-audit. I am glad to send any file as an attachment or to talk by phone. If we have misread the statute or the tables, we will correct our public pages.
@@ -96,6 +101,7 @@ All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md
 | 2b | Act 84 decrease to 3 places; "under subsection (b)" | B3; TAX-7 | `model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt` 31–51 | `scripts/tax/reproduce.out` |
 | 2c | FY2025 spending adjustment to 5 places | B3; TAX-6, TAX-7 | `model/statute/2026-12-16/32-vsa-5401.txt` 183–188; `model/statute/2026-12-20/16-vsa-4031.txt` 11–12 | `scripts/tax/detail2.out`, `reproduce.out` |
 | 2d | Rounding at each step (19 towns at ±0.0001) | TAX-7 | none | `scripts/tax/reproduce.out`, `detail.out`, `detail2.out` |
+| 3 | Norwich's FY2026 rate with no excess spending | B6; TAX-3 | none | `warehouse/tax-rates/fy2026.yaml`, `fy2027.yaml`; `warehouse/aoe-edspend/fy2026.yaml`; `warehouse/aoe-weighting/fy2027.yaml`; `warehouse/aoe-act84/fy2025.yaml`; `model/parameters/fy2026.yaml`, `fy2027.yaml`; `docs/follow-ups.md` (Norwich questions) |
 
 ---
 
@@ -105,8 +111,8 @@ All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md
 - The count of 19 towns at ±0.0001 (2d) is not printed as a total anywhere; it was counted from the FY2026 block of `detail.out` (19 lines with a gap of ±0.0001) and matches TAX-7.
 - The intro's split of the other 40 (19 rounding, Buels Gore, 10 modified-union towns, 10 in four districts over the threshold) is the residual table in `docs/act-127-transition.md` (§ "What is left, at town level"), which sums to 40. It no longer says "a likely cause for each": the four excess districts' amounts are not on file, and for Norwich the budgets on file do not support a bond exclusion of the size needed (`docs/follow-ups.md`, Norwich questions).
 - **Act 127 Sec. 29 was read for this letter (2026-12-21), and it changed point 1.** The enacted PDF (`https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf`, sha256 `79e5a889…986c629`, the same file `model/statute/2026-11-29/act-2022-127-secs-8-30.txt` was cut from) was fetched with `npm run vt:fetch` to scratch only. Page 40: the redline (read from the PDF's drawn lines with PyMuPDF; pdftotext shows struck and inserted words run together) has "equalized pupils" struck and "long-term membership, as defined in 16 V.S.A. § 4001(7)," underlined in (e)(2)(C). Sec. 24 repeals § 4001(3) "Equalized pupils". So the old "we suspect the cross-reference was simply not updated" was wrong and is gone. **Capture Secs. 24 and 29 as a statute snapshot before sending** (the letter cites them by act and page, not by a repository file).
+- **Point 3, Norwich (added 2026-12-21, owner's decision 2).** The question is the Tax Department question from `docs/follow-ups.md` (Norwich questions), reworded only to fit the letter. Re-derived by script from repository files: 14,935,099 ÷ 816.35 = 18,294.97; threshold 13,497 × 1.18 = 15,926.46, published as $15,926; decrease 0.19 × 0.8 ÷ 0.7236 = 0.21006, 0.210 to 3 places; 18,294.97 ÷ 8,596 − 0.210 = 1.918312; with excess (18,294.97 + 2,368.97) ÷ 8,596 − 0.210 = 2.1939; FY2027 15,935,268 (district brochure) ÷ 834.92 = 19,085.98, ÷ 9,401 − 0.162 = 1.868207 against 1.8682. The AOE letter's data request 2 asks the matching AOE question, with the debt figures.
 - **Point 2b(b)** (the "under subsection (b)" cross-reference) is from TAX-7. It was not in the request, but it is in the same text Counsel will read. Delete it if you want the letter to stay on the two named topics.
 - **Left out:** the per-pupil figures for Canaan and NEK Choice in FY2025 (B4) and the excess-spending and threshold requests (in the AOE letter). The unorganized towns' rate of 1.0000 is no longer a gap: 16 V.S.A. § 4031 is on `main` (#177) and is now cited in the intro and 2c.
 - **Your calls (not changed in the letter):**
-  - `docs/follow-ups.md` (Norwich questions) has a Tax Department question marked "Send it with the AOE question": what per-pupil figure (education spending plus excess spending) the Department received from AOE for Norwich, whose FY2026 district rate 1.9183 equals $18,294.97 ÷ $8,596 less the 0.210 decrease with no excess added (re-checked: 1.91831; `warehouse/aoe-edspend/fy2026.yaml` 816.35 pupils, $14,935,099). This letter has no Norwich point. Recommended: add it as a short point 3, so both letters and the follow-ups row agree.
   - Point 1 now says Act 127 itself wrote the unweighted reference. Recommended: keep both questions as they are and change nothing on the site until Counsel answers.
