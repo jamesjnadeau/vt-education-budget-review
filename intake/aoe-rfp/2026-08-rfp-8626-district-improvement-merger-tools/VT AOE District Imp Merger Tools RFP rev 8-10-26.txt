@@ -1,0 +1,1114 @@
+State of Vermont                        [phone]    802-828-1130                     Agency of Education
+1 National Life Drive, Davis 5          [fax]      802-828-6430
+Montpelier, VT 05620-2501
+education.vermont.gov
+
+
+
+
+REVISED 8/10/26: PAGE 4, DELETED 2 WORDS THAT CONTAINED STRIKETHROUGH.
+
+                                          SEALED BID
+                                 REQUEST FOR PROPOSAL
+
+                        District Improvement and Merger Tools
+                                                  Issued by:
+
+                                    Vermont Agency of Education
+
+
+
+ISSUE DATE                                        August 6, 2026
+BIDDER’S CONFERENCE                               August 13, 2026
+QUESTIONS DUE                                     August 17, 2026 – 4:30 PM (EST)
+RFP RESPONSES DUE BY                              August 31, 2026 – 4:30 PM (EST)
+
+
+PLEASE BE ADVISED THAT ALL NOTIFICATIONS, RELEASES, AND ADDENDA ASSOCIATED
+WITH THIS RFP WILL BE POSTED AT:
+
+                                   Vermont Business Registry Bid Site
+
+THE STATE WILL MAKE NO ATTEMPT TO CONTACT INTERESTED PARTIES WITH UPDATED
+INFORMATION. IT IS THE RESPONSIBILITY OF EACH BIDDER TO PERIODICALLY CHECK THE
+ABOVE WEBPAGE FOR ANY AND ALL NOTIFICATIONS, RELEASES AND ADDENDA
+ASSOCIATED WITH THIS RFP.
+
+
+                                      Contact person for this RFP:
+
+                                             Meg Porcella
+                                     Vermont Agency of Education
+                                     1 National Life Drive, Davis 5
+                                      Montpelier, VT 05620-2501
+                                      Aoe.cpteam@vermont.gov
+                                            802-917-1686
+1. OVERVIEW:
+   1.1.     SCOPE AND BACKGROUND: Through this Request for Proposal (RFP) the Agency of
+            Education (hereinafter the “State”) is seeking to establish contracts with one or more
+            companies that can design, develop, and implement an integrated improvement planning
+            ecosystem that enables districts to move seamlessly from understanding educational needs to
+            planning strategic investments, evaluating governance structures, and monitoring
+            implementation over time.
+   1.2.     CONTRACT PERIOD: Contracts arising from this RFP will be for a period of 2 years with an
+            option to renew for up to two additional twelve-month periods. The State anticipates the start
+            date for such contract(s) will be October 1, 2026.
+   1.3.     SINGLE POINT OF CONTACT: All communications concerning this RFP are to be addressed
+            in writing to the State Contact listed on the front page of this RFP. Actual or attempted contact
+            with any other individual from the State concerning this RFP is strictly prohibited and may result
+            in disqualification.
+   1.4.     BIDDERS’ CONFERENCE: A bidders’ conference will be held remotely on August 13, 2026.
+          1.4.1. Details for the remote bidders’ conference will be sent to all who completed the District
+                Improvement and Merger Tools Bidder’s Conference registration form. All potential bidders
+                may send an e-mail to Meg Porcella at aoe.cpteam@vermont.gov to request call-in details.
+   1.5.     QUESTION AND ANSWER PERIOD: Any bidder requiring clarification of any section of this
+            RFP or wishing to comment on any requirement of the RFP must submit specific questions in
+            writing no later than 4:30 PM (EST) on August 17, 2026. Questions may be e-mailed to Meg
+            Porcella at aoe.cpteam@vermont.gov and reference “District Improvement and Merger Tools in
+            the subject line. Questions or comments not raised in writing on or before the last day of the
+            question period are thereafter waived. At the close of the question period, a copy of all
+            questions or comments and the State's responses will be posted on the State’s website:
+            https://www.vermontbusinessregistry.com/. Every effort will be made to post this information as
+            soon as possible after the question period ends, contingent on the number and complexity of
+            the questions. All information provided by vendors during this process will be public, and
+            bidders shall not provide confidential information, except as described in 4.1 below.
+   1.6.     CHANGES TO THIS RFP: Any modifications to this RFP will be made in writing by the State
+            through the issuance of an Addendum to this RFP and posted online:
+            https://www.vermontbusinessregistry.com/. Modifications from any other source are not to be
+            considered.
+2. DETAILED REQUIREMENTS/DESIRED OUTCOMES:
+   2.1. The State of Vermont is interested in obtaining bids to meet the following business need(s): The
+        Vermont Agency of Education (AOE) seeks a qualified contractor to design, develop, and
+        implement a suite of planning and decision-support tools that will support districts, communities,
+        merger study committees, and state leaders in evaluating options for district governance and
+        organizational structures.
+          The tools will provide transparent, data-informed analysis of educational quality, equity, staffing,
+          finances, and operational systems while allowing stakeholders to model potential scenarios and
+          understand the implications of strategic decisions, including district mergers. The tools should be
+          designed to support Vermont's broader education transformation goals of improving educational
+          quality, regardless of a district’s merger status, expanding opportunity, promoting equity, and
+          ensuring long-term sustainability.
+   2.2. The State of Vermont seeks to achieve the following:
+        2.2.1 Specific responsibilities include
+            1. Developing rubrics to establish a coherent framework for evaluating the educational
+                quality and fiscal sustainability of districts in alignment with Vermont standards and
+                during a period where the state is elevating quality expectations and shifting to a more
+                equitable funding system.
+            2. Establishing an equity index to inform resource allocation decisions within and across
+                districts to align resources to quality improvement goals.
+
+Request for Proposal                                                                             Page 2 of 24
+            3. Using the quality rubrics as a foundation, develop user-friendly planning tools and
+               process improvements that support district quality improvement, merger analysis and
+               implementation planning.
+            4. Providing consistent statewide expectations for how Vermont statutes, Education Quality
+               Standards (EQS), and Agency priorities will be operationalized in a period of education
+               transformation and document any new standard operating procedures and business
+               rules.
+            5. Enabling districts and merger committees to evaluate multiple organizational and
+               governance scenarios as part of quality improvement efforts.
+            6. Improving transparency regarding educational opportunities, resource allocation, staffing,
+               and student outcomes.
+            7. Supporting informed decision-making through comparative analytics, actionable data
+               visualizations and scenario modeling based on geographic proximity, demographics, and
+               resource needs.
+
+        2.2.2 Phase1, Task 1: Discovery, Requirements Gathering, and Establishing Clear Quality
+Protocols:
+            1. Support development of quality rubrics for how merger proposals will be measured by the
+                State Board of Education and Agency of Education against educational quality objectives.
+            2. Conduct engagement meetings with Agency staff, district leaders, merger study
+                committees, school boards, and other partners.
+            3. Review applicable documents including, but not limited to, applicable statutes, Education
+                Quality Standards, Academic Excellence for All initiative, Agency Special Education
+                Strategic Plan, accountability measures, staffing guidance, and funding formulas.
+            4. Identify user requirements for each planning tool.
+            5. Document data sources, governance requirements, assumptions, and business rules.
+            6. Develop technical architecture and implementation plan in coordination with the
+                evidence-based practices for instructional improvement and district supports identified in
+                the Academic Excellence for All initiative.
+            7. Deliverables:
+                    a. Quality rubrics
+                    b. Meeting engagement summary
+                    c. User requirements document
+                    d. Technical architecture plan
+                    e. Data inventory and governance plan
+
+        2.2.3 Phase 1, Task 2: Equity Index: The contractor shall develop and implement a
+              comprehensive equity index in coordination with the Agency’s accountability redesign and
+              applicable federal laws to support the evaluation of educational opportunity and resource
+              allocation. The equity indicators shall be embedded within the district quality improvement
+              framework and all subsequent tools. The index shall include, but is not limited to, the
+              following measures:
+            1. Student Access and Opportunity
+                     a. Advanced coursework
+                     b. Career and technical education
+                     c. Work-based learning
+                     d. Early college and dual enrollment
+                     e. Extracurricular participation
+            2. Student Outcomes
+                     a. Academic achievement
+                     b. Student growth
+                     c. Graduation outcomes
+                     d. Postsecondary readiness
+            3. Student Supports
+                     a. Implementation of a multi-tiered system of support
+
+Request for Proposal                                                                         Page 3 of 24
+                 b. Access to intervention services
+                 c. Access to mental health and wellness support
+           4. Resource
+                 a. Staffing access
+                 b. Program availability
+                 c. Funding distribution
+                 d. Student-to-staff ratios
+           5. The index shall:
+                 a. Produce district- and school-level profiles that:
+                            i. Identify disparities across schools and student groups
+                           ii. Support comparison across merger scenarios
+                          iii. Include methodology and weighting recommendation
+           6. Task 5 deliverables:
+                 a. Equity Index methodology in coordination with accountability redesign and quality
+                      rubrics for merger reviews
+
+       2.2.4 Phase 2, Task 1: Foundation Formula Calculator: The contractor shall develop an
+             interactive funding model that enables users to estimate revenue and expenditure
+             implications under Vermont's foundation formula in alignment with education quality rubrics
+             and statutory expectations.
+           1. Model district-level revenue and spending to achieve education quality expectations
+               within established funding parameters under proposed organizational structures.
+           2. Estimate impacts of enrollment changes, demographic shifts, and district configurations.
+           3. Allow users to compare current-state and future-state funding scenarios.
+           4. Display assumptions and calculations transparently.
+           5. Incorporate state and local funding components.
+           6. Produce exportable reports and visualizations
+           7. Deliverables:
+                   a. Foundation Formula Calculator
+                   b. Technical documentation
+                   c. User guide
+           8. Funding parameters are based on assumptions outlined in law and must be adjusted
+               consistent with any legislative changes
+
+       2.2.5 Phase 2, Task 2: Strategic Budget Development Tool: The contractor shall develop a
+             budget planning tool that aligns financial decisions with educational priorities and Education
+             Quality Standards.
+           1. Establish baseline expenditure models.
+           2. Align budget recommendations to educational quality expectations and evidence-based
+               instructional practices.
+           3. Incorporate evidence-based staffing and resource assumptions.
+           4. Allow users to evaluate trade-offs and strategic investment choices.
+           5. Support scenario planning across multiple organizational models.
+           6. Model the impacts of staffing, programming, transportation, facilities, and operational
+               decisions.
+           7. Identify opportunities for resource reallocation to improve student outcomes.
+           8. Generate budget projections and comparative analyses.
+           9. Deliverables:
+                    a. Strategic Budget Development Tool
+                    b. Budget scenario modeling framework
+                    c. User guide
+
+       2.2.6 Phase 2, Task 3: Staffing Matrix and Workforce Planning Tool: The contractor shall develop
+             a staffing planning framework aligned with best practices and educational quality
+             expectations for delivering instruction and providing targeted student supports.
+
+Request for Proposal                                                                          Page 4 of 24
+           1. Establish recommended staffing ranges based on enrollment, grade spans, and student
+              needs.
+           2. Include instructional, intervention, leadership, student support, operational, and
+              specialized service positions.
+           3. Align staffing recommendations to EQS requirements and evidence-based practices.
+           4. Support comparisons between current staffing and recommended staffing models.
+           5. Identify staffing redundancies, gaps, and opportunities for shared services.
+           6. Allow districts to model alternative staffing configurations.
+           7. Task 4 Deliverables:
+                  a. Staffing Matrix Framework
+                  b. Workforce Planning Tool
+
+       2.2.6 Phase 3, Task 1: Integration and Scenario Modeling: The contractor shall integrate all
+             planning tools into a district quality improvement and merger planning platform. The
+             platform shall allow, but is not limited to, the following:
+           1. Support quality improvement efforts now and in the future by supporting integrated
+               planning across districts. Examples of integrated planning include but are not limited to
+               highlighting best practices, bright spot mapping, and comparative resource allocation.
+           2. Create and compare merger scenarios.
+           3. Evaluate impacts on educational quality, equity, staffing, and finances.
+           4. Identify implementation considerations and transition priorities.
+           5. Generate summary reports for merger committees and public engagement processes.
+           6. Support state-level and district-level analysis.
+           7. Deliverables
+                    a. Integrated Scenario Planning Platform
+                    b. Scenario comparison reports
+                    c. Public-facing reporting templates
+
+       2.2.7 Contractor will be required to collaborate with other State vendors providing transformation
+             services. The AOE will facilitate collaboration sessions.
+
+       2.2.3 The contractor shall ensure all deliverables, including technical guides, training materials,
+             and sustainability plans, contain the Vermont Agency of Education’s logo, follow State
+             of Vermont brand standards, and meet Section 508 accessibility standards.
+
+  2.3 Bidder Qualifications
+       2.3.1 For a proposal to be considered, a bidder must demonstrate, at a minimum, the following
+             qualifications:
+           1. Experience and expertise in conducting similar projects
+           2. Knowledge of Vermont’s educational context
+           3. Ability to complete the scope of work on time and within budget
+3. GENERAL REQUIREMENTS:
+   3.1 PRICING: Bidders must price the terms of this solicitation at their best pricing. Any and all costs
+       that Bidder wishes the State to consider must be submitted for consideration. If applicable, all
+       equipment pricing is to include F.O.B. delivery to the ordering facility. No request for extra
+       delivery cost will be honored. All equipment shall be delivered assembled, serviced, and ready
+       for immediate use, unless otherwise requested by the State.
+
+       3.1.1.Prices and/or rates shall remain firm for the initial term of the contract. The pricing policy
+             submitted by Bidder must (i) be clearly structured, accountable, and auditable and (ii) cover the
+             full spectrum of materials and/or services required.
+       3.1.2.Cooperative Agreements. Bidders that have been awarded similar contracts through a
+             competitive bidding process with another state and/or cooperative are welcome to submit
+             the pricing in response to this solicitation.
+
+
+
+Request for Proposal                                                                            Page 5 of 24
+   3.2 STATEMENT OF RIGHTS: The State shall have the authority to evaluate Responses and select
+       the Bidder(s) as may be determined to be in the best interest of the State and consistent with the
+       goals and performance requirements outlined in this RFP. The State of Vermont reserves the
+       right to obtain clarification or additional information necessary to properly evaluate a proposal.
+       Failure of bidder to respond to a request for additional information or clarification could result in
+       rejection of that bidder's proposal. To secure a project that is deemed to be in the best interest of
+       the State, the State reserves the right to accept or reject any and all bids, in whole or in part, with
+       or without cause, and to waive technicalities in submissions. The State also reserves the right to
+       make purchases outside of the awarded contracts where it is deemed in the best interest of the
+       State.
+
+       3.2.1     Best and Final Offer (BAFO). At any time after submission of Responses and prior to
+                 the final selection of Bidder(s) for Contract negotiation or execution, the State may invite
+                 Bidder(s) to provide a BAFO. The state reserves the right to request BAFOs from only
+                 those Bidders that meet the minimum qualification requirements and/or have not been
+                 eliminated from consideration during the evaluation process.
+       3.2.2.    Presentation. An in-person or webinar presentation by the Bidder may be required by
+                 the State if it will help the State’s evaluation process. The State will factor information
+                 presented during presentations into the evaluation. Bidders will be responsible for all
+                 costs associated with providing the presentation.
+
+   3.3 CONFLICTS OF INTEREST:
+
+       3.3.1 Organizational Conflict of Interest (OCOI): An OCOI arises when a bidder as a business
+       entity has interests (for example, customers, partners, contracts) that could undermine, or
+       reasonably be perceived to undermine, its faithful and unbiased performance of a contract with
+       the State that may result from this solicitation.
+
+       3,3,2 Personal Conflict of Interest (PCOI): A PCOI arises when an interest held by an
+       individual, agent or employee of a bidder could undermine, or reasonably be perceived to
+       undermine, its faithful and unbiased performance of a contract with the State that may result from
+       this solicitation.
+
+       3.3.3 Requirements: The State does not seek to contract with any individual or business entity
+       having a conflict of interest that cannot be mitigated to the State’s satisfaction. To ensure the
+       State’s awareness of actual, potential, or reasonably perceived PCOIs and OCOIs, bidders shall:
+           a) Prior to submitting a proposal, conduct an internal review of its current affiliations and
+                activities and identify actual, potential, or reasonably perceived PCOIs or OCOIs relative
+                to a contract with the State that may result from this solicitation.
+           b) Disclose in your proposal any actual or potential PCOI or OCOI or the existence of any
+                facts that may cause a reasonably prudent person to perceive a PCOI or OCOI with
+                respect to a contract with the State that may result from this solicitation. Disclose, also,
+                any actions proposed to mitigate the PCOI or OCOI.
+
+       3.3.4 The State shall have sole discretion to determine whether a PCOI or OCOI can be
+       mitigated to the State’s satisfaction and may discuss the conflict with the bidder if and to the
+       extent the State deems discussion necessary to its determination. The State reserves the right to
+       (a) reject from further consideration any proposal having a PCOI or OCIO that cannot be
+       mitigated to the State’s full satisfaction and (b) terminate a contract upon discovery that a
+       contractor failed to disclose facts pertaining to a PCOI or OCOI in its proposal, or otherwise
+       misrepresented relevant information to the State.
+   3.4 WORKER CLASSIFICATION COMPLIANCE REQUIREMENTS: In accordance with Section 32
+   of The Vermont Recovery and Reinvestment Act of 2009 (Act No. 54), Bidders must comply with the
+   following provisions and requirements.
+         3.4.1     Self-Reporting: For bid amounts exceeding $250,000.00, Bidder shall complete the
+                   appropriate section in the attached Certificate of Compliance for purposes of self-
+                   reporting information relating to past violations, convictions, suspensions, and any
+                   other information related to past performance relative to coding and classification of
+Request for Proposal                                                                              Page 6 of 24
+                   workers. The State is requiring information on any violations that occurred in the
+                   previous 12 months.
+         3.4.2     Subcontractor Reporting: For bid amounts exceeding $250,000.00, Bidders are hereby
+                   notified that upon award of contract, and prior to contract execution, the State shall be
+                   provided with a list of all proposed subcontractors and subcontractors’ subcontractors,
+                   together with the identity of those subcontractors’ workers compensation insurance
+                   providers, and additional required or requested information, as applicable, in
+                   accordance with Section 32 of The Vermont Recovery and Reinvestment Act of 2009
+                   (Act No. 54). This requirement does not apply to subcontractors providing supplies
+                   only and no labor to the overall contract or project. This list MUST be updated and
+                   provided to the State as additional subcontractors are hired. A sample form is available
+                   online at http://bgs.vermont.gov/purchasing-contracting/forms. The subcontractor
+                   reporting form is not required to be submitted with the bid response.
+
+    3.5 EXECUTIVE ORDER 05-16: CLIMATE CHANGE CONSIDERATIONS IN STATE
+         PROCUREMENTS:
+        For bid amounts exceeding $25,000.00 Bidders are requested to complete the Climate Change
+        Considerations in State Procurements Certification, which is included in the Certificate of
+        Compliance for this RFP.
+        After consideration of all relevant factors, a bidder that demonstrates business practices that
+        promote clean energy and address climate change as identified in the Certification, shall be
+        given favorable consideration in the competitive bidding process. Such favorable consideration
+        shall be consistent with and not supersede any preference given to resident bidders of the State
+        and/or products raised or manufactured in the State, as explained in the Method of Award
+        section. But, such favorable consideration shall not be employed if prohibited by law or other
+        relevant authority or agreement.
+    3.6 METHOD OF AWARD: Awards will be made in the best interest of the State. The State may
+       award one or more contracts and reserves the right to make additional awards to other compliant
+       bidders at any time if such award is deemed to be in the best interest of the State. All other
+       considerations being equal, preference will be given first to resident bidders of the state and/or to
+       products raised or manufactured in the state, and then to bidders who have practices that
+       promote clean energy and address climate change, as identified in the applicable Certificate of
+       Compliance.
+         3.6.1 Evaluation Criteria: Consideration shall be given to the Bidder’s project approach and
+         methodology, qualifications and experience, ability to provide the services within the defined
+         timeline, cost, and/or success in completing similar projects, as applicable, and to the extent
+         specified in the attached Scoring Criteria.
+   3.7 CONTRACT NEGOTIATION: Upon completion of the evaluation process, the State may select
+       one or more bidders with which to negotiate a contract, based on the evaluation findings and
+       other criteria deemed relevant for ensuring that the decision made is in the best interest of the
+       State. In the event State is not successful in negotiating a contract with a selected bidder, the
+       State reserves the option of negotiating with another bidder, or to end the proposal process
+       entirely.
+
+   3.8 COST OF PREPARATION: Bidder shall be solely responsible for all expenses incurred in the
+       preparation of a response to this RFP and shall be responsible for all expenses associated with
+       any presentations or demonstrations associated with this request and/or any proposals made.
+   3.9 CONTRACT TERMS: The selected bidder(s) will be expected to sign a contract with the State,
+   including the Standard Contract Form, Attachment C and Attachment D as attached to this RFP for
+   reference. If IT Attachment D is included in this RFP, terms may be modified based upon the solution
+   proposed by the Bidder, subject to approval by the Agency of Digital Services.
+
+       3.9.1     Business Registration. To be awarded a contract by the State of Vermont a bidder
+                 (except an individual doing business in his/her own name) must be registered with the
+                 Vermont Secretary of State’s office https://sos.vermont.gov/corporations/registration/ and
+
+
+Request for Proposal                                                                           Page 7 of 24
+                 must obtain a Contractor’s Business Account Number issued by the Vermont Department
+                 of Taxes http://tax.vermont.gov/ .
+
+         3.9.2   The contract will obligate the bidder to provide the services and/or products identified in
+                 its bid, at the prices listed.
+
+         3.9.3   Payment Terms. Percentage discounts may be offered for prompt payments of invoices;
+                 however, such discounts must be in effect for a period of 30 days or more in order to be
+                 considered in making awards.
+         3.9.4   Retainage. In the discretion of the State, a contract resulting from this RFP may provide
+                 that the State withhold a percentage of the total amount payable for some or all
+                 deliverables, such retainage to be payable upon satisfactory completion and State
+                 acceptance in accordance with the terms and conditions of the contract.
+         3.9.5   Quality. If applicable, all products provided under a contract with the State will be new
+                 and unused, unless otherwise stated. Factory seconds or remanufactured products will
+                 not be accepted unless specifically requested by the purchasing agency. All products
+                 provided by the contractor must meet all federal, state, and local standards for quality
+                 and safety requirements. Products not meeting these standards will be deemed
+                 unacceptable and returned to the contractor for credit at no charge to the State.
+
+4.    CONTENT AND FORMAT OF RESPONSES: The content and format requirements listed below
+      are the minimum requirements for State evaluation. These requirements are not intended to limit
+      the content of a Bidder’s proposal. Bidders may include additional information or offer alternative
+      solutions for the State’s consideration. However, the State discourages overly lengthy and costly
+      proposals, and Bidders are advised to include only such information in their response as may be
+      relevant to the requirements of this solicitation.
+
+     4.1 Unsolicited Bidder-Confidential Information Prohibited. Bidders are hereby expressly
+     directed not to include any confidential information in their proposal submissions, except as
+     specifically permitted below. By submitting a proposal in response to this RFP, bidders acknowledge
+     and agree to abide by the terms and conditions outlined in this document, including the prohibition on
+     submitting confidential information. This prohibition reduces the burden on the State while preventing
+     bidder-confidential information from entering the public record.
+     4.2 Disclosure under Public Records Act. All information received by the State in response to this
+     solicitation will become part of the contract file and subject to public disclosure in accordance with the
+     State’s Public Records Act, 1 V.S.A. § 315 et seq. The State may also choose to publicly post
+     responses to this solicitation and the resulting agreement(s), following conclusion of this procurement
+     process.
+
+     4.3 Unsolicited Confidential Materials. This RFP does not solicit bidders' confidential information,
+     and bidders are expressly prohibited from providing confidential information in response to this RFP.
+     All materials furnished by bidders in response to this RFP, including those marked as confidential by
+     bidders, are subject to disclosure if requested under the Public Records Act, or public posting.
+     4.4 State Not Responsible for Disclosure of Unmarked Bidder-Confidential Information. It is
+     the sole responsibility of the bidder to ensure that, other than where specifically directed or permitted
+     by this RFP and accordingly marked as described below, no information that should not be publicly
+     disclosed is included in their proposal materials, including any 1) trade secrets or intellectual property,
+     2) proprietary financial or business information, 3) personal information, or 4) any other information
+     that should not be disclosed to the public. For example, bidders should avoid including specific
+     details of their proprietary technologies or methodologies that they consider confidential, and any
+     references to previous client engagements should be presented in a manner that does not disclose
+     the client's confidential information.
+     4.5 The bid should include a Cover Letter and Technical Response and Price Schedule.
+     4.6 COVER LETTER:
+
+Request for Proposal                                                                              Page 8 of 24
+       4.6.1 Exceptions to Contract Terms and Conditions. If a bidder wishes to propose an exception to
+       any terms and conditions set forth in the Standard Contract Form and its attachments, such
+       exceptions must be included in the cover letter to the RFP response. Failure to note exceptions
+       when responding to the RFP will be deemed to be acceptance of the State contract terms and
+       conditions. If exceptions are not noted in the response to this RFP but raised during contract
+       negotiations, the State reserves the right to cancel the negotiation if deemed to be in the best
+       interests of the State. Note that exceptions to contract terms may cause rejection of the proposal,
+       and that the State’s non-rejection of a proposal on this basis does not indicate acceptance of the
+       exceptions.
+   4.7 TECHNICAL RESPONSE. In response to this RFP, a bidder shall:
+
+       4.7.1 Provide details concerning your form of business organization, company size and
+       resources.
+       4.7.2 Describe your capabilities and particular experience relevant to the RFP requirements.
+       4.7.3 If you have experience working with the State of Vermont, identify all current or past State
+       projects. Provide the name of the Vermont department or agency and the project title or a brief
+       description of the work. Do not include references or statements from State of Vermont agencies
+       or employees.
+       4.7.4. Identify the names of all subcontractors you intend to use, the portions of the work the
+       subcontractors will perform, and address the background and experience of the subcontractor(s),
+       in response to the questions described above in this section.
+    4.8 REFERENCES. Provide the names, addresses, and phone numbers of at least three companies
+    with whom you have transacted similar business in the last 12 months. You must include contact
+    names who can talk knowledgeably about performance. Do not list a State of Vermont agency or
+    employee as a reference.
+   4.9 REPORTING REQUIREMENTS: Provide a sample of any reporting documentation that may be
+   applicable to the Detailed Requirements of this RFP.
+   4.10 PRICE SCHEDULE: Bidders shall submit their pricing information in the Price Quotation Form.
+   attached to the RFP.
+   4.11 CERTIFICATE OF COMPLIANCE: This form must be completed and submitted as part of
+   the response for the proposal to be considered valid.
+5. SUBMISSION INSTRUCTIONS:
+
+   5.1 CLOSING DATE: Bids must be received by the State by 4:30 PM (EST) on August 31, 2026. Late
+   bids will not be considered.
+
+       5.1.1 The State may, for cause, issue an addendum to change the date and/or time when bids
+       are due. If a change is made, the State will inform all bidders by posting at the webpage
+       indicated on the front page of this RFP.
+
+       5.1.2 There will not be a public bid opening. However, the State will record the name, city and
+       state for any and all bids received by the due date.
+   5.2. ELECTRONIC BIDS ONLY: All bids under this RFP must be submitted electronically in
+        accordance with the submission requirements herein. Electronic bids will be accepted via email
+        submission to Meg Porcella at aoe.cpteam@vermont.gov and reference District Improvement
+        and Merger Tools in the subject line of the email submission.
+
+       5.2.1 Bids must consist of a single email with a single, digitally searchable PDF attachment
+       containing all components of the bid. Multiple emails and/or multiple attachments will not be
+       accepted.
+       5.2.2 There is an attachment size limit of 40 MB. It is the Bidder’s responsibility to compress the
+       PDF file containing its bid if necessary in order to meet this size limitation. It is also the Bidder's
+       responsibility to ensure that their own email system can send and receive messages up to this
+       size.
+6. BID SUBMISSION CHECKLIST:
+Request for Proposal                                                                              Page 9 of 24
+      Cover Letter
+      Technical Response
+      Redacted Technical Response, if applicable
+      References
+      Price Quotation Form
+      Signed Certificate of Compliance
+7. ATTACHMENTS:
+   7.1 Criteria for Scoring
+   7.2 Price Quotation Form
+   7.3 Certificate of Compliance
+   7.4 Worker Classification Compliance Requirement; Subcontractor Reporting Form
+   7.5 Standard State Contract with its associated attachments, including but not limited to, Attachment
+       C: Standard State Provisions for Contracts and Grants (February 13, 2026)
+   7.6 Attachment D: Other Contract Provisions
+
+
+
+
+Request for Proposal                                                                       Page 10 of 24
+CRITERIA FOR SCORING                                                           Total    Bidder
+                                                                               Points   Score
+1. Quality of Bidder’s Experience and Capacity to Perform                          40
+
+
+    a. Bidder’s understanding, experience, and knowledge of the
+        project.
+    b. Bidder’s experience with conducting similar projects.
+    c. Licensures or accreditations of the individual or organization, or
+        other indicators of quality review that attest to the quality of the
+        bidder or bidder programs.
+2. Responsiveness to Specifications                                                40
+
+
+    a. Bidder’s response to program goals and how the bidder will
+        report its performance and quality.
+    b. Bidder’s plan for ensuring the project remains on track for the
+        proposed period.
+    c. Bidder’s plan for working with AOE program staff to ensure
+        appropriate, timely, and accurate completion of the project.
+3. Program Cost                                                                    20
+
+
+    a. Lowest bid received by the State of Vermont.
+
+
+OVERALL TOTAL SCORE                                                               100
+
+
+
+
+Request for Proposal                                                                    Page 11 of 24
+                                       Price Quotation Form
+                            Submit this form at the end of the proposal.
+
+                    The categories below can be changed to meet project needs.
+
+Provide a brief description of each item and the price associated. Only complete the sections
+and items that apply to your proposal. This form can be expanded as needed (not limited to one
+page).
+
+
+       Goal area                        Price Quotation                     Justification/Details
+      Professional                       Management:
+      Development
+                                           Personnel:
+
+                                      Materials/Supplies:
+
+                                           Contracts:
+
+                                             Other:
+
+
+  Technical Assistance                   Management:
+
+                                           Personnel:
+
+                                      Materials/Supplies:
+
+                                           Contracts:
+
+                                             Other:
+
+
+     Evaluation and                      Management:
+      Assessment
+                                           Personnel:
+
+                                      Materials/Supplies:
+
+                                           Contracts:
+
+                                             Other:
+
+
+          Overall                       Other (itemized):
+
+
+      TOTAL QUOTE
+
+
+
+
+Request for Proposal                                                               Page 12 of 24
+                                                                                           RFP/PROJECT:
+                                                                                                   DATE:
+                                                                                               Page 1 of 4
+                                 CERTIFICATE OF COMPLIANCE
+
+For your bid to be considered valid, this form must be completed in its entirety, executed by a
+duly authorized representative of the bidder, and submitted as part of the response to the
+proposal.
+
+
+   A. NON COLLUSION: Bidder hereby certifies that the prices quoted have been arrived at without
+      collusion and that no prior information concerning these prices has been received from or given to
+      a competitive company. If there is sufficient evidence to warrant investigation of the bid/contract
+      process by the Office of the Attorney General, bidder understands that this paragraph might be
+      used as a basis for litigation.
+
+   B. CONTRACT TERMS: Bidder hereby acknowledges that is has read, understands and agrees to
+      the terms of this RFP, including Attachment C: Standard State Contract Provisions, and any other
+      contract attachments included with this RFP.
+
+   C. WORKER CLASSIFICATION COMPLIANCE REQUIREMENT: In accordance with Section 32 of
+      The Vermont Recovery and Reinvestment Act of 2009 (Act No. 54), the following provisions and
+      requirements apply to Bidder when the amount of its bid exceeds $250,000.00.
+
+       Self-Reporting. Bidder hereby self-reports the following information relating to past violations,
+       convictions, suspensions, and any other information related to past performance relative to
+       coding and classification of workers, that occurred in the previous 12 months.
+
+              Summary of Detailed                  Date of Notification                    Outcome
+                 Information
+
+
+
+
+       Subcontractor Reporting. Bidder hereby acknowledges and agrees that if it is a successful
+       bidder, prior to execution of any contract resulting from this RFP, Bidder will provide to the State a
+       list of all proposed subcontractors and subcontractors’ subcontractors, together with the identity of
+       those subcontractors’ workers compensation insurance providers, and additional required or
+       requested information, as applicable, in accordance with Section 32 of The Vermont Recovery and
+       Reinvestment Act of 2009 (Act No. 54), and Bidder will provide any update of such list to the State
+       as additional subcontractors are hired. Bidder further acknowledges and agrees that the failure to
+       submit subcontractor reporting in accordance with Section 32 of The Vermont Recovery and
+       Reinvestment Act of 2009 (Act No. 54) will constitute non-compliance and may result in
+       cancellation of contract and/or restriction from bidding on future state contracts.
+
+
+
+
+Request for Proposal                                                                          Page 13 of 24
+                                                                                        RFP/PROJECT:
+                                                                                                DATE:
+                                                                                            Page 2 of 4
+
+
+   D. Executive Order 05 – 16: Climate Change Considerations in State Procurements
+      Certification
+
+       Bidder certifies to the following (Bidder may attach any desired explanation or
+       substantiation. Please also note that Bidder may be asked to provide documentation for
+       any applicable claims):
+
+       1. Bidder owns, leases or utilizes, for business purposes, space that has received:
+           Energy Star® Certification
+           LEED®, Green Globes®, or Living Buildings Challenge℠ Certification
+           Other internationally recognized building certification:
+
+
+       ____________________________________________________________________________
+
+       2. Bidder has received incentives or rebates from an Energy Efficiency Utility or Energy
+          Efficiency Program in the last five years for energy efficient improvements made at bidder’s
+          place of business. Please explain:
+
+       _____________________________________________________________________________
+
+       3. Please Check all that apply:
+           Bidder can claim on-site renewable power or anaerobic-digester power (“cow-power”). Or
+              bidder consumes renewable electricity through voluntary purchase or offset, provided no
+              such claimed power can be double-claimed by another party.
+           Bidder uses renewable biomass or bio-fuel for the purposes of thermal (heat) energy at
+              its place of business.
+           Bidder’s heating system has modern, high-efficiency units (boilers, furnaces, stoves,
+              etc.), having reduced emissions of particulate matter and other air pollutants.
+           Bidder tracks its energy consumption and harmful greenhouse gas emissions. What tool
+              is used to do this? _____________________
+           Bidder promotes the use of plug-in electric vehicles by providing electric vehicle charging,
+              electric fleet vehicles, preferred parking, designated parking, purchase or lease
+              incentives, etc..
+           Bidder offers employees an option for a fossil fuel divestment retirement account.
+           Bidder offers products or services that reduce waste, conserve water, or promote energy
+              efficiency and conservation. Please explain:
+
+
+       ____________________________________________________________________________
+
+       ____________________________________________________________________________
+
+
+       4. Please list any additional practices that promote clean energy and take action to address
+          climate change:
+
+       _____________________________________________________________________________
+
+       ____________________________________________________________________________
+
+       _____________________________________________________________________________
+
+
+Request for Proposal                                                                         Page 14 of 24
+                                                                                               RFP/PROJECT:
+                                                                                                       DATE:
+                                                                                                   Page 3 of 4
+
+
+   E. Executive Order 02 – 22: Solidarity with the Ukrainian People Instruction:
+
+             By checking this box, Bidder certifies that none of the goods, products, or materials offered in
+              response to this solicitation are Russian-sourced goods or produced by Russian entities. If
+              Bidder is unable to check the box, it shall indicate in the table below which of the applicable
+              offerings are Russian-sourced goods and/or which are produced by Russian entities.
+
+                An additional column is provided for any note or comment that you may have.
+
+
+                      Provided
+                    Equipment or
+                      Product                               Note or Comment
+
+
+
+
+   F.   Certification Regarding Use of Contract Funds for Lobbying - Applicable to contracts over
+        $100,000.00 when federal monies are involved - this clause must be included in all subcontracts over
+        $100,000.00.
+
+          1. The prospective contractor certifies, to the best of his or her knowledge and belief, under the
+          penalties of perjury under the laws of the State of Vermont and the United States that on behalf of the
+          person, firm, association, or corporation he or she represents, that:
+
+             a. No Federal appropriated funds have been paid or will be paid, by or on behalf of the
+          undersigned, to any person for influencing or attempting to influence an officer or employee of any
+          Federal agency, a Member of Congress, an officer or employee of Congress, or an employee of a
+          Member of Congress in connection with the awarding of any Federal contract, the making of any
+          Federal grant, the making of any Federal loan, the entering into of any cooperative agreement, and
+          the extension, continuation, renewal, amendment, or modification of any Federal contract, grant,
+          loan, or cooperative agreement.
+
+             b. If any funds other than Federal appropriated funds have been paid or will be paid to any person
+          for influencing or attempting to influence an officer or employee of any Federal agency, a Member of
+          Congress, an officer or employee of Congress, or an employee of a Member of Congress in
+          connection with this Federal contract, grant, loan, or cooperative agreement, the undersigned shall
+          complete and submit Standard Form-LLL, "Disclosure Form to Report Lobbying," in accordance with
+          its instructions.
+
+            2. This certification is a material representation of fact upon which reliance was placed when this
+          transaction was made or entered into. Submission of this certification is a prerequisite for making or
+          entering into this transaction imposed by 31 U.S.C. 1352. Any person who fails to file the required
+          certification shall be subject to a civil penalty of not less than $10,000 and not more than $100,000
+          for each such failure.
+
+           3. The prospective contractor also agrees that they shall require that the language of this
+          certification be included in all lower tier subcontracts, which exceed $100,000 and that all such
+          recipients shall certify and disclose accordingly.
+
+
+
+
+Request for Proposal                                                                              Page 15 of 24
+                                                                             RFP/PROJECT:
+                                                                                     DATE:
+                                                                                 Page 4 of 4
+
+
+
+Bidder Name:                                     Contact Name:
+
+Address:                                         Fax Number:
+
+                                                 Telephone:
+
+                                                 E-Mail:
+
+By:                                              Name:
+       Signature of Bidder (or Representative)             (Type or Print)
+
+
+
+                             END OF CERTIFICATE OF COMPLIANCE
+
+
+
+
+Request for Proposal                                                           Page 16 of 24
+                                SUBCONTRACTOR REPORTING FORM
+
+This form must be completed in its entirety and submitted prior to contract execution and updated
+as necessary and provided to the State as additional subcontractors are hired.
+
+The Department of Buildings and General Services in accordance with Act 54, Section 32 of the Acts of
+2009 and for total project costs exceeding $250,000.00 requires bidders to comply with the following
+provisions and requirements.
+
+Contractor is required to provide a list of subcontractors on the job along with lists of subcontractor’s
+subcontractors and by whom those subcontractors are insured for workers’ compensation purposes.
+Include additional pages if necessary. This is not a requirement for subcontractor’s providing supplies
+only and no labor to the overall contract or project.
+
+        Subcontractor              Insured By                 Subcontractor’s Sub           Insured By
+
+
+
+
+Date:
+
+Name of Company:                                            Contact Name:
+
+
+Address:                                                    Title:
+
+
+                                                            Phone Number:
+
+
+E-mail:                                                     Fax Number:
+
+By:                                                         Name:
+
+
+
+Failure to adhere to Act 54, Section 32 of the Acts of 2009 and submit Subcontractor Reporting: Worker
+Classification Compliance Requirement will constitute non-compliance and may result in cancellation of
+contract and/or forfeiture of future bidding privileges until resolved.
+
+Send Completed Form to:          State Contracting Entity
+
+
+
+
+Request for Proposal                                                                          Page 17 of 24
+                            STANDARD CONTRACT FOR SERVICES
+
+1. Parties. This is a contract for services between the State of Vermont, _____________ (hereinafter called
+“State”), and _____________, with a principal place of business in _____________, (hereinafter called
+“Contractor”). Contractor’s form of business organization is _____________. It is Contractor’s
+responsibility to contact the Vermont Department of Taxes to determine if, by law, Contractor is required
+to have a Vermont Department of Taxes Business Account Number.
+
+2. Subject Matter. The subject matter of this contract is services generally on the subject of _____________.
+Detailed services to be provided by Contractor are described in Attachment A.
+
+3. Maximum Amount. In consideration of the services to be performed by Contractor, the State agrees to
+pay Contractor, in accordance with the payment provisions specified in Attachment B, a sum not to exceed
+$________.00.
+
+4. Contract Term. The period of Contractor’s performance shall begin on _____________, 20__ and end
+on _____________, 20__.
+
+5. Prior Approvals. This Contract shall not be binding unless and until all requisite prior approvals have
+been obtained in accordance with current State law, bulletins, and interpretations.
+
+6. Conflicts of Interest.
+    6.1 Organizational Conflict of Interest (OCOI): An OCOI arises when the Contractor as a business
+entity has interests (for example, customers, partners, contracts) that could undermine, or reasonably be
+perceived to undermine, its faithful and unbiased performance of this Contract.
+   6.2 Personal Conflict of Interest (PCOI): A PCOI arises when an interest held by an agent or
+employee of the Contractor could undermine, or reasonably be perceived to undermine, the faithful and
+unbiased performance of this Contract.
+    6.3 Requirements: Contractor shall not have PCOIs or OCOI’s with respect to this Contract nor with
+respect to any other contract(s) it may hold with the State. In order to ensure that PCOIs and OCOI’s do
+not exist, the Contractor shall:
+        a. Conduct an internal review of its current affiliations and activities and employees and agents
+           and identify actual, potential, or reasonably perceived PCOIs or OCOIs relative to this
+           Contract.
+        b. Maintain effective oversight to verify compliance with PCOI and OCOI prohibitions.
+        c. Prevent PCOIs, including not assigning or allowing an employee to perform any role or task
+           under this contract for which the Contractor has identified a PCOI.
+        d. Inform employees and agents of their obligation to disclose PCOIs and to comply with the
+           confidentiality provisions and any Non-Disclosure Agreement required by this Contract.
+        e. Make an immediate and full disclosure, in writing, to the State Point of Contact for the
+           Contract of any actual or potential PCOI or OCOI or the existence of any facts that may cause
+           a reasonably prudent person to perceive a PCOI or OCOI with respect to this Contract.
+    6. 4 Remedies:
+
+
+
+Request for Proposal                                                                          Page 18 of 24
+    a. In the event the State determines that a PCOI or OCOI exists, the State will discuss the matter
+       with the Contractor to determine whether the PCOI or OCOI can be mitigated to the State’s
+       satisfaction.
+    b. If the State does not deem mitigation practicable, the State may terminate all or a portion of the
+       contract. for default or pursue such other remedies as may be permitted by law or this contract.
+    c. If a contractor fails to disclose facts pertaining to the existence of a potential or actual PCOI or
+       misrepresents relevant information to the State, the State may terminate the contract for default or
+       pursue such other remedies as may be permitted by law or this contract.
+7. Amendment. No changes, modifications, or amendments in the terms and conditions of this contract
+shall be effective unless reduced to writing, numbered and signed by the duly authorized representative of
+the State and Contractor.
+
+8. Termination for Convenience. This contract may be terminated by the State at any time by giving written
+notice at least thirty (30) days in advance. In such event, Contractor shall be paid under the terms of this
+contract for all services provided to and accepted by the State prior to the effective date of termination.
+
+9. Attachments. This contract consists of ___ pages including the following attachments which are
+incorporated herein:
+        Attachment A - Statement of Work
+        Attachment B - Payment Provisions
+        Attachment C – “Standard State Provisions for Contracts and Grants” a preprinted form (revision
+                        date 02/13/2026)
+        “State of Vermont – Federal Terms Supplement - Non-Construction (December 30, 2024)
+        INSTRUCTION FOR WHEN TO USE SECTION: THIS ATTACHMENT MUST BE INCLUDED IN
+        ANY CONTRACT FOR WHICH FEDERAL FUNDS WILL BE USED. THIS LANGUAGE CAN BE
+        DELETED HERE IF THIS REQUIREMENT IS NOT APPLICABLE.
+        Attachment D - Other Provisions
+        Additional attachments may be lettered as necessary
+
+10. Order of Precedence. Any ambiguity, conflict or inconsistency between the documents comprising
+this contract shall be resolved according to the following order of precedence:
+        (1) Standard Contract
+        (2) Attachment D
+        (3) Attachment C (Standard Contract Provisions for Contracts and Grants)
+        (4) State of Vermont – Federal Terms Supplement (non-construction)
+        (5) Attachment A
+        (6) Attachment B
+        List other attachments, if any, in order of precedence
+WE THE UNDERSIGNED PARTIES AGREE TO BE BOUND BY THIS CONTRACT
+
+By the State of Vermont:                                  By the Contractor:
+Date:                                                     Date:
+Signature:                                                Signature:
+Name:                                                     Name:
+Title:                                                    Title:
+
+
+Request for Proposal                                                                         Page 19 of 24
+                            ATTACHMENT A – STATEMENT OF WORK
+
+The Contractor shall: __________
+
+DELETE THESE INSTRUCTIONS All State contracts must describe the work to be performed in
+clear, concise and complete statements. Attachment A of the Standard State Contract should be used to
+detail the work to be performed or products to be delivered by the contractor. A well written description
+will include the schedule for performance, identification of project deliverables, deliverable milestones,
+and standards by which the contractor’s performance will be measured. This description of the work may
+also be referred to as the Statement of Work, Specifications of Work, or Subject Matter. Please refer to
+Appendix II for further guidance. The deliverables and milestones should be used to inform the payment
+terms in Attachment B. Attaching RFPs and RFP responses to contracts is not permitted. RFP responses
+can be long and complicated and may include both unnecessary information and introduce internally
+inconsistent terms within the contract.
+
+The level of required contract compliance monitoring, if applicable, should be based on the assessment of
+the risk for delay or failure to deliver the services. In assessing the risk, agencies should consider factors
+such as: amount of funds involved; contract duration; contract complexity; history of the Contractor with
+State government; amount of subcontracting involved; and other relevant issues. Whether or not
+liquidated damages, service credits and/or retainage are part of the contract, the document should include
+a section that describes specifically how the Agency will monitor the contract for compliance.
+Types of compliance monitoring processes and steps may include: (i) periodic contractor reports; (ii)
+invoice reviews; (iii) on-site visits; (iv) scheduled meetings; (v) audits; (vi) independent performance
+reviews; (vii) surveys of users/clients; and (viii) post-contract audit or review. This section may also
+describe a process for identification, discussion, and resolution of disputes between the Contractor and the
+State, both during the contract duration and after expiration.
+
+NOTE: Additional guidance for drafting Attachment A is provided in Bulletin 3.5, Appendix II
+
+
+
+
+Request for Proposal                                                                           Page 20 of 24
+                           ATTACHMENT B – PAYMENT PROVISIONS
+
+The maximum dollar amount payable under this contract is not intended as any form of a guaranteed
+amount. The Contractor will be paid for products or services actually delivered or performed, as specified
+in Attachment A, up to the maximum allowable amount specified on page 1 of this contract.
+
+    1. Prior to commencement of work and release of any payments, Contractor shall submit to the State:
+            a. a certificate of insurance consistent with the requirements set forth in Attachment C,
+               Section 8 (Insurance), and with any additional requirements for insurance as may be set
+               forth elsewhere in this contract; and
+            b. a current IRS Form W-9 (signed within the last six months).
+    2. Payment terms are Net 30 days from the date the State receives an error-free invoice with all
+       necessary and complete supporting documentation.
+    3. Contractor shall submit detailed invoices itemizing all work performed during the invoice period,
+       including the dates of service, rates of pay, hours of work performed, and any other information
+       and/or documentation appropriate and sufficient to substantiate the amount invoiced for payment
+       by the State. All invoices must include the Contract # for this contract.
+    4. Contractor shall submit invoices to the State in accordance with the schedule set forth in this
+       Attachment B. Unless a more particular schedule is provided herein, invoices shall be submitted
+       not more frequently than monthly.
+    5. Invoices shall be submitted to the State at the following address: ________________
+    6. The payment schedule for delivered products, or rates for services performed, and any additional
+       reimbursements, are as follows: _____________
+    DELETE THESE INSTRUCTIONS The above language up through section 5 is standard and should
+    be included in all services contracts. Section 6 is merely a prompt for completion of the particular
+    payment terms necessary to the contract, such as the schedule and/or rates of pay. Sample language is
+    provided below, if helpful, but there is no required format.
+        TIME/MATERIALS: If payment will be based upon time and materials, specify the frequency of
+        invoicing and the rate of payment. For example:
+
+                Contractor shall be paid $50.00 per hour for work performed under this Contract, and
+                shall submit invoices to the State not more frequently than monthly.
+
+        FIXED PRICE/DELIVERABLES: If payments are fixed price, specify an invoice schedule that
+        corresponds to completion of the deliverables or phases of work described in Attachment A. For
+        example:
+
+                Contractor shall submit invoices to the State in accordance with the following schedule:
+
+                Deliverable                                              Invoice Amount
+                Phase 1 completed by May 1, 2015                         $5,000.00
+                Phase 2 completed by July 1, 2015                        $5,000.00
+                Submit Final Report by August 31, 2015           $8,000.00
+
+    NOTE: Additional guidance for drafting Attachment B is provided in Bulletin 3.5, Section IX.A.5 and
+    Appendix III
+
+
+Request for Proposal                                                                       Page 21 of 24
+                       ATTACHMENT C: STANDARD STATE PROVISIONS
+                             FOR CONTRACTS AND GRANTS
+                                     REVISED FEBRUARY 13, 2026
+
+“Attachment C: Standard State Provisions for Contracts and Grants” (revision version dated
+February 13, 2026) constitutes part of this Agreement and is hereby incorporated by reference as if
+fully set forth herein and shall apply to the Contractor and to the purchase of all goods and/or services
+by the State under this Agreement. A copy of this document is available online at:
+https://bgs.vermont.gov/purchasing-contracting/forms.
+
+
+
+
+Request for Proposal                                                                      Page 22 of 24
+                                                 ATTACHMENT D
+                                           OTHER CONTRACT PROVISIONS
+
+1. Confidential Information: Any and all information, the release of which is prohibited by state or federal law or
+regulation or which is subject to the protection of the Family Education Rights and Privacy Act (FERPA) obtained by
+the Contractor in the performance of this contract constitutes confidential information. The Contractor shall not use
+or disclose any confidential information except as specifically permitted or required by this contract or as required by
+law.
+
+2. Any and all products of the Contractor’s work under this contract, to the extent that they are specific to this
+contract and to the State, including, but not limited to: outlines, reports, manuals, printed materials, charts, sketches,
+drawings, recordings, videos, art work, plans, photographs, specifications, estimates, digital documents, computer
+programs, websites, surveys, and any and all other intellectual property, become the sole property of the State of
+Vermont, and may not be copyrighted or resold by the Contractor without the prior written approval of the State. In
+the event that the Contractor should request from, and be given permission by, the State to use the intellectual
+property which is the subject of this contract for his, her or its own purposes, the Contractor shall not imply or
+represent any form of endorsement or collaboration on the part of the State.
+
+3. Contractor Fiscal Responsibility: Contractor specifically acknowledges and agrees that:
+
+         a) Contractor will not under any circumstances commence work before the contract has been signed by
+         both Contractor and an authorized representative of the Agency of Education, or, if Contractor has
+         commenced work in error prior to signature by both parties, Contractor shall cease work immediately, until
+         a contract is fully in place, and Contractor recognizes that there is no guarantee of payment for any work
+         done before the contract has been signed by both parties.
+
+         b) Contractor is responsible for tracking Contractor’s cumulative work and billings in relation to the dollar
+         size and time duration of the contract;
+
+         c) If Contractor has done work (regardless of whether it has yet billed State for that work) that nears the
+         total available funding allowed by the Contract, but in advance of the time for completion of the contract, it
+         is Contractor’s responsibility to alert the Agency, and to cease and do no more further work than represents
+         the existing maximum payable amount under the Contract.
+
+         d) No representative of the Agency of Education has authority to commit to or amend contracts in
+         unwritten form.
+
+4. If the contractor is an individual person who is or becomes an employee of another organization or person: You,
+as an individual, have agreed to deliver services and/or products as an independent contractor for the VT Agency of
+Education (“AOE”) as set forth in the scope of work of this Contract.
+
+If you already are, or later become, an employee of any other organization or person (“Employer”), it is your
+responsibility to:
+
+         (a) Inform any Employer(s) in writing that you are working under contract to AOE, and the general subject
+         matter of this Contract;
+
+         (b) Clearly, fully, and transparently segregate and document (and preserve documentation) that any time,
+         work, deliverables, and related activities that you undertake under this Contract are all entirely separate
+         than any that you undertake for Employer(s);
+
+         (c) Avoid situations in which your objectivity or loyalty in any aspect of your work for either AOE or
+         Employer(s) could be compromised- or open to question by an impartial observer- as a result of your several
+         roles, and, should such situation(s) arise, to openly confer with both AOE and Employer(s) to resolve the
+         situation.
+
+5. Any and all electronic or information technology used to promote, communicate or otherwise disseminate
+information about the Contractor’s work, to the extent that it is specific to this contract, including, but not limited to:
+
+Request for Proposal                                                                                       Page 23 of 24
+websites, social media campaigns, online surveys, and digital documents, shall adhere to State of Vermont
+accessibility standards and other relevant web policies:
+https://digitalservices.vermont.gov/working-us/policies. The State of Vermont has adopted Section 508 of the
+Rehabilitation Act of 1973, as amended (29 U.S.C. § 794 (d)) and the W3C Web Accessibility Initiative standards.
+
+6. Section 504 of the Rehabilitation Act of 1973, as amended (29 U.S.C. § 794), prohibits recipients of federal financial
+assistance from discriminating on the basis of disability in their programs or activities.
+
+7. Any and all products of the Contractor’s work under this contract, to the extent that they are specific to this
+contract and to the State, including, but not limited to: outlines, reports, manuals, printed materials, charts, sketches,
+drawings, recordings, videos, art work, plans, photographs, specifications, estimates, digital documents, computer
+programs, websites, surveys, shall adhere to State of Vermont brand standards: http://cmo.vermont.gov/. The
+inclusion of a logo or emblem on any product must be approved by the State prior to final production.
+
+
+
+
+Request for Proposal                                                                                      Page 24 of 24
+
