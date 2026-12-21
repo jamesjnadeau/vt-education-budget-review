@@ -286,7 +286,7 @@ James Nadeau, on PR #194: "I agree with all the recommendations to the questions
 1. **Q1 Population year: July 1 of fiscal year − 3** from AOE's 2025 sparsity file (FY2025 → 2022, FY2026 → 2023, FY2027 → 2024), through `densityYearFor`. The draft letter to AOE (#178, point 8) still asks AOE to confirm; `densityYearFor` is the one place to change.
 2. **Q2 FY2028 (and any later year AOE posts a calculator for): AOE's own district density from the calculator.** It matches AOE's FY2028 band for 121 of 121 districts; it is preliminary, so the FY2028 pins move when AOE re-posts. Ferdinand has no figure.
 3. **Q3 Villages in FY2025-FY2027 count as their whole town**, as `/combiner/` does, and the note names them. Oxbow (55.1 against AOE's 0.12) is handled by Q5's note. Revisit both pages together if AOE answers.
-4. **Q4 An FY2026 link made before this change opens with the State's figure, not counted as typed**, when its density is the district's old Census figure (or blank where that was blank). This is Task 2.4.
+4. **Q4 An FY2026 link made before this change opens with the State's figure, not counted as typed**, when its density is the district's old Census figure (or blank where that was blank). This is Task 2.4. *Narrowed by the owner's decision 2026-12-21 (review of #198, 2a): a non-blank old figure is refreshed only when the link marks it as an estimate (`est=density`); typed, it is kept.*
 5. **Q5 Show the note when the box's density band differs from the band the State's own sparsity amount used** (FY2026, State load, box as loaded). This is Task 2.5; today it applies only to Oxbow.
 6. **Q6 The density stays a ticked estimate in every year** (not `reported`).
 7. **Q7 The 27 supervisory-union loads keep a blank density box.**
