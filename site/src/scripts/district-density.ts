@@ -67,20 +67,24 @@ function sourceWords(source: DistrictDensitySource): string {
       'The area includes lake water.'
     );
   }
-  let text =
+  // The release the file's estimates come from (owner's decision 2026-12-21, review 3a): said in
+  // every sparsity-file year, as the Census publishes newer releases that differ a little.
+  return (
     `It uses the Census estimate of people on July 1, ${source.population_year}, from the Agency of Education’s 2025 sparsity file. ` +
-    'The area is measured the way the Agency of Education does, including lake water.';
-  if (source.population_year < source.census_vintage) text += ` The Census has since revised its ${source.population_year} estimates a little.`;
-  return text;
+    `That estimate is from the Census’s ${source.census_vintage} release (Vintage ${source.census_vintage}). Later releases differ a little. ` +
+    'The area is measured the way the Agency of Education does, including lake water.'
+  );
 }
 
 /**
  * The density box's plan for `entity` in `fiscalYear`: the State's figure, ticked, with its note; or
- * a refusal that says why there is none (no towns, a town the file lacks, no figure for the year).
+ * a refusal that says why there is none (no towns, no year picked, a town the file lacks, no figure
+ * for the year). The one place the box's plan checks for towns (`planDistrictInputs` calls it).
  */
-export function districtDensityPlan(entity: string, data: CombinerData, fiscalYear: number): InputPlan {
+export function districtDensityPlan(entity: string, data: CombinerData, fiscalYear: number | null): InputPlan {
   const district = data.districts[entity];
   if (district === undefined || district.towns.length === 0) return { kind: 'refuse', reason: DENSITY_NOT_PUBLISHED };
+  if (fiscalYear === null) return { kind: 'refuse', reason: DENSITY_PICK_A_YEAR };
   const key = String(fiscalYear);
   const entry = Object.prototype.hasOwnProperty.call(district.state_density_by_year ?? {}, key) ? district.state_density_by_year?.[key] : undefined;
   const source = Object.prototype.hasOwnProperty.call(data.district_density_sources ?? {}, key) ? data.district_density_sources?.[key] : undefined;
@@ -138,7 +142,7 @@ export function densitySourceFor(sources: Readonly<Record<string, DistrictDensit
 }
 
 /** The line under the density box for `entity` in `fiscalYear`: the plan's note, or its reason. */
-export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number): string {
+export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number | null): string {
   const plan = districtDensityPlan(entity, data, fiscalYear);
   return plan.kind === 'suggest' ? plan.note : plan.kind === 'refuse' ? plan.reason : plan.note;
 }
@@ -154,19 +158,23 @@ export function legacyCensusDensity(entity: string, data: CombinerData): string 
 
 /**
  * An old link's scenario with its density brought up to date (decision Q4): when the link's density
- * (blank if absent) is the old load's (`legacy`, by `sameBoxValue`), it becomes what a load fills
- * now (`fresh`; left out when blank), so the box opens as loaded, not typed. Any other density is the
- * sharer's own and the scenario is returned unchanged.
+ * is the old load's (`legacy`, by `sameBoxValue`) and the link marks it as an estimate (`estimated`:
+ * the page marked its ticked suggestion so), or the link has no density where the old load had none,
+ * it becomes what a load fills now (`fresh`; left out when blank), so the box opens as loaded, not
+ * typed. Any other density, including the old figure typed (no estimate mark), is the sharer's own
+ * and the scenario is returned unchanged (owner's decision 2026-12-21, review 2a).
  */
-export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: string): Scenario {
-  if (!sameBoxValue(scenario['density'] ?? '', legacy)) return scenario;
+export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: string, estimated: boolean): Scenario {
+  const density = (scenario['density'] ?? '').trim();
+  const old = density === '' ? legacy.trim() === '' : estimated && sameBoxValue(density, legacy);
+  if (!old) return scenario;
   const { density: _old, ...rest } = scenario;
   return fresh.trim() === '' ? rest : { ...rest, density: fresh };
 }
 
 /** The note under the density box when the State counted the district in another density group (decision Q5). */
 export const DENSITY_BAND_NOTE =
-  'The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box.';
+  'The State counted this district in a different density group than this number gives. The page uses the State’s weighted pupil count unless you change this box.';
 
 const SPARSITY_KEYS = ['weights.sparsity.density_under_36', 'weights.sparsity.density_36_to_55', 'weights.sparsity.density_55_to_100'] as const;
 

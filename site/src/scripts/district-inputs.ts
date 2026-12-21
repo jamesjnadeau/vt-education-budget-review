@@ -14,7 +14,7 @@ import {
   type CombinerData,
 } from './combiner-view.ts';
 import { ADJUSTED_YEARS } from './adjusted-mode.ts';
-import { DENSITY_NOT_PUBLISHED, DENSITY_PICK_A_YEAR, districtDensityPlan } from './district-density.ts';
+import { districtDensityPlan } from './district-density.ts';
 
 export type InputField = 'econ' | 'el' | 'density' | 'cla';
 
@@ -84,12 +84,7 @@ export function planDistrictInputs(entity: string, data: CombinerData, fiscalYea
           tickByDefault: ell.withheld.length === 0 && ell.missing.length === 0,
         };
 
-  const hasTowns = (data.districts[entity]?.towns.length ?? 0) > 0;
-  const density: InputPlan = !hasTowns
-    ? refuse(DENSITY_NOT_PUBLISHED)
-    : fiscalYear === undefined || fiscalYear === null
-      ? refuse(DENSITY_PICK_A_YEAR)
-      : districtDensityPlan(entity, data, fiscalYear);
+  const density = districtDensityPlan(entity, data, fiscalYear ?? null);
 
   return { econ, el, density, cla: planCla(entity, data) };
 }
