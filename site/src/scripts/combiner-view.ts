@@ -85,7 +85,27 @@ export interface CombinerDistrict {
    * worked out (plan 2026-12-19-combiner-rate-today, Q42). Absent in older builds.
    */
   aoe_weights?: PublishedWeights | null;
+  /**
+   * The State's population density for the district by fiscal year (key "2025"-"2028"): AOE's own
+   * calculator figure, else AOE's sparsity file at July 1 of fiscal year − 3, else no key (plan
+   * 2026-12-21-model-aoe-density, P1). No page reads it yet. Absent in older builds.
+   */
+  state_density_by_year?: Record<string, DistrictDensity>;
 }
+
+/** Mirrors `DistrictDensity` in tools/src/district-density.ts. */
+export interface DistrictDensity {
+  density: number | null;
+  municipalities: number;
+  /** `village` is the town slug; `town` the municipality name. */
+  villages: Array<{ village: string; town: string }>;
+  missing: string[];
+}
+
+/** Mirrors `DistrictDensitySource` in tools/src/district-density.ts. */
+export type DistrictDensitySource =
+  | { kind: 'sparsity_file'; fiscal_year: number; population_year: number; census_vintage: number; source: string }
+  | { kind: 'weighting_calculator'; fiscal_year: number; population_basis: string; data_as_of: string; source: string };
 
 /** Mirrors `LongTermCounts` in tools/src/combiner-long-term.ts. */
 export interface CombinerLongTermCounts {
@@ -166,6 +186,8 @@ export interface CombinerData {
   not_listed?: { entity: string; why: string; part_of?: string }[];
   /** Where the towns' `state_*` figures come from (AOE's sparsity file). Absent in older builds. */
   state_density?: CombinerStateDensity;
+  /** Where each fiscal year's `districts[*].state_density_by_year` comes from. Absent in older builds. */
+  district_density_sources?: Record<string, DistrictDensitySource>;
 }
 
 /** The left-out reason for a not-listed pick, from a group or an old link. */

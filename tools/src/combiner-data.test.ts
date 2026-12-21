@@ -256,6 +256,76 @@ describe('buildCombinerData', () => {
       expect(data.state_density).toBeUndefined();
       expect(data.towns['town/aa']!.state_population).toBeNull();
     });
+
+    describe('each district’s State density per fiscal year (plan 2026-12-21-model-aoe-density, P1)', () => {
+      const calculator = {
+        fiscal_year: 2028,
+        status: 'preliminary',
+        data_as_of: '2026-12-18',
+        population_basis: '2025 census',
+        districts: [{ entity: 'ud/alpha', persons_per_square_mile: 27.4, rows: [{ town_entity: 'town/aa' }, { town_entity: 'town/bb' }] }],
+      } as unknown as NonNullable<CombinerInputs['weightingFy28']>;
+
+      it('gives each district its state_density_by_year and the build its district_density_sources', () => {
+        const data = buildCombinerData({ ...fixture(), sparsity: record(), weightingFy28: calculator });
+        // ud/alpha: AA and BB, (495 + 295) / (12 + 20) = 24.7 at July 1, 2022; 800 / 32 = 25 at 2023; 810 / 32 = 25.3 at 2024.
+        expect(data.districts['ud/alpha']!.state_density_by_year).toEqual({
+          '2025': { density: 24.7, municipalities: 2, villages: [], missing: [] },
+          '2026': { density: 25, municipalities: 2, villages: [], missing: [] },
+          '2027': { density: 25.3, municipalities: 2, villages: [], missing: [] },
+          '2028': { density: 27.4, municipalities: 2, villages: [], missing: [] },
+        });
+        // ud/beta: BB and the village CC (its town's figures), (295 + 895) / (20 + 31.5) = 23.1, then 23.3 and 23.5;
+        // no calculator row: no FY2028 entry.
+        expect(data.districts['ud/beta']!.state_density_by_year).toEqual({
+          '2025': { density: 23.1, municipalities: 2, villages: [{ village: 'town/cc', town: 'Big Town' }], missing: [] },
+          '2026': { density: 23.3, municipalities: 2, villages: [{ village: 'town/cc', town: 'Big Town' }], missing: [] },
+          '2027': { density: 23.5, municipalities: 2, villages: [{ village: 'town/cc', town: 'Big Town' }], missing: [] },
+        });
+        // town/solo: not in the record, named, no density.
+        expect(data.districts['town/solo']!.state_density_by_year!['2026']).toEqual({
+          density: null,
+          municipalities: 0,
+          villages: [],
+          missing: ['town/solo'],
+        });
+        expect(data.district_density_sources).toEqual({
+          '2025': { kind: 'sparsity_file', fiscal_year: 2025, population_year: 2022, census_vintage: 2024, source: 'Agency of Education, Schools Sparsity and Population Density 2025' },
+          '2026': { kind: 'sparsity_file', fiscal_year: 2026, population_year: 2023, census_vintage: 2024, source: 'Agency of Education, Schools Sparsity and Population Density 2025' },
+          '2027': { kind: 'sparsity_file', fiscal_year: 2027, population_year: 2024, census_vintage: 2024, source: 'Agency of Education, Schools Sparsity and Population Density 2025' },
+          '2028': {
+            kind: 'weighting_calculator',
+            fiscal_year: 2028,
+            population_basis: '2025 census',
+            data_as_of: '2026-12-18',
+            source: 'Agency of Education, FY2028 LTWADM calculator (preliminary)',
+          },
+        });
+      });
+
+      it('adds only the two new fields: every other field is as without them', () => {
+        const strip = (data: CombinerData) => {
+          const { district_density_sources: _s, ...rest } = data;
+          return {
+            ...rest,
+            districts: Object.fromEntries(Object.entries(rest.districts).map(([k, { state_density_by_year: _d, ...d }]) => [k, d])),
+          };
+        };
+        const before = buildCombinerData({ ...fixture(), sparsity: record() });
+        const after = buildCombinerData({ ...fixture(), sparsity: record(), weightingFy28: calculator });
+        expect(before.district_density_sources).toBeDefined();
+        expect(after.districts['ud/alpha']!.state_density_by_year).toBeDefined();
+        expect(strip(after)).toEqual(strip(before));
+        // And a build with neither record has none of them, every other field as before.
+        expect(strip(buildCombinerData(fixture()))).toEqual(buildCombinerData(fixture()));
+      });
+
+      it('leaves both out without a sparsity record or calculator', () => {
+        const data = buildCombinerData(fixture());
+        expect(data.district_density_sources).toBeUndefined();
+        for (const d of Object.values(data.districts)) expect(d.state_density_by_year, d.entity).toBeUndefined();
+      });
+    });
   });
 
   it('lists each district\'s schools, sorted, by the district that operates them', () => {
@@ -616,6 +686,28 @@ describe('buildCombinerData', () => {
         expect(alburgh.poverty_185_fpl).toBe(177.35);
         expect(alburgh.english_learners).toBe(0);
         expect(alburgh.aoe_weights).toMatchObject({ sparsity: 33.71, small_school: 11.69, ltwadm: 553.17 });
+      });
+
+      it('every listed district has a figure for FY2025-FY2028; of all 131, 129 have FY2025-FY2027 (not Orford NH, Warren’s Grant) and 121 have FY2028 (the 10 without are all not listed)', (ctx) => {
+        const data = load(ctx);
+        const notListed = new Set(NOT_LISTED.map((n) => n.entity));
+        const all = Object.values(data.districts);
+        expect(all).toHaveLength(131);
+        const without = (fy: number) =>
+          all.filter((d) => typeof d.state_density_by_year?.[String(fy)]?.density !== 'number').map((d) => d.entity);
+        for (const fy of [2025, 2026, 2027, 2028]) {
+          expect(without(fy).filter((e) => !notListed.has(e)), `FY${fy}`).toEqual([]);
+        }
+        for (const fy of [2025, 2026, 2027]) {
+          expect(without(fy).map((e) => data.districts[e]!.label).sort(), `FY${fy}`).toEqual([
+            expect.stringMatching(/orford/i),
+            expect.stringMatching(/warren/i),
+          ]);
+        }
+        const fy28 = without(2028);
+        expect(fy28).toHaveLength(10);
+        expect(fy28.every((e) => notListed.has(e))).toBe(true);
+        expect(Object.keys(data.district_density_sources ?? {})).toEqual(['2025', '2026', '2027', '2028']);
       });
     });
   });

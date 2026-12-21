@@ -15,6 +15,12 @@ import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
 import type { Fy26Record } from './aoe/weighting/record.ts';
 import { districtLongTermCounts, districtPublishedWeights, type LongTermCounts } from './combiner-long-term.ts';
 import type { NotListedPlace } from './combiner-not-listed.ts';
+import {
+  districtDensities,
+  type DensityCalculator,
+  type DistrictDensity,
+  type DistrictDensitySource,
+} from './district-density.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
 /** A town's AOE count for one subgroup: a cell as published, or null when there is no record. */
@@ -95,6 +101,12 @@ export interface CombinerInputs {
    * 2026-12-19-combiner-rate-today, P1). Optional: without it no town carries a State figure.
    */
   readonly sparsity?: SparsityRecord | null;
+  /**
+   * AOE's FY2028 LTWADM calculator (`warehouse/aoe-weighting/fy2028.yaml`, a `Fy28Record`): its own
+   * district population density gives each district's FY2028 State density (plan
+   * 2026-12-21-model-aoe-density, Q2). Optional.
+   */
+  readonly weightingFy28?: DensityCalculator | null;
 }
 
 /** One public school, with the numbers § 4019(a)'s small test uses. Not an eligibility finding. */
@@ -142,6 +154,13 @@ export interface CombinerDistrict {
    * combiner takes them as published for each member (plan 2026-12-19-combiner-rate-today, Q42).
    */
   readonly aoe_weights: PublishedWeights | null;
+  /**
+   * The State's population density for the district, keyed by fiscal year (FY2025-FY2028):
+   * AOE's own calculator figure where one is published, else AOE's 2025 sparsity file at July 1
+   * of fiscal year − 3, else no key (`districtDensities`; plan 2026-12-21-model-aoe-density, P1).
+   * Absent when the build has neither record. No page reads it yet.
+   */
+  readonly state_density_by_year?: Record<string, DistrictDensity>;
 }
 
 export interface CombinerTown {
@@ -232,6 +251,8 @@ export interface CombinerData {
   readonly not_listed: NotListedPlace[];
   /** Where the towns' `state_*` figures come from; absent when there are none. */
   readonly state_density?: CombinerStateDensity;
+  /** Where each fiscal year's `districts[*].state_density_by_year` figures come from; absent when there are none. */
+  readonly district_density_sources?: Record<string, DistrictDensitySource>;
 }
 
 const BAND_LABELS: Record<string, string> = {
@@ -530,6 +551,21 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     return { ...n };
   });
 
+  // Each district's State density per fiscal year, added after every other field is built.
+  const densities =
+    inputs.sparsity || inputs.weightingFy28
+      ? districtDensities({
+          districts: Object.values(districts),
+          sparsity: inputs.sparsity ?? null,
+          calculators: inputs.weightingFy28 ? [inputs.weightingFy28] : [],
+        })
+      : null;
+  if (densities) {
+    for (const [slug, d] of Object.entries(districts)) {
+      districts[slug] = { ...d, state_density_by_year: densities.byDistrict[slug] ?? {} };
+    }
+  }
+
   return {
     fiscal_year: COMBINER_FISCAL_YEAR,
     districts,
@@ -548,5 +584,6 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
           },
         }
       : {}),
+    ...(densities && Object.keys(densities.sources).length > 0 ? { district_density_sources: densities.sources } : {}),
   };
 }
