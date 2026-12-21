@@ -142,7 +142,7 @@ export function restatedUp(ctx: EngineContext, label: string, amount: CalcNode, 
 }
 
 /** The price change from FY2025 to the latest full fiscal year, as data. */
-function priceRatioNode(ctx: EngineContext, series: DeflatorRecord | null): {
+export function priceRatioNode(ctx: EngineContext, series: DeflatorRecord | null): {
   node: CalcNode;
   asOf: FoundationResult['asOf'];
 } {
