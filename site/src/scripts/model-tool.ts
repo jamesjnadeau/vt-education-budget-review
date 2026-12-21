@@ -1582,6 +1582,17 @@ export function initModelTool(
     if (sharedDistrict.densityRefresh !== null) {
       const density = document.getElementById('density') as HTMLInputElement | null;
       if (density) density.value = sharedDistrict.densityRefresh;
+      // As a load writes it (review g): the note under the box and, for a figure, the ticked
+      // suggestion, so the box is an estimate with its source.
+      const note = document.querySelector<HTMLElement>('[data-input-note="density"]');
+      if (note) note.textContent = sharedDistrict.densityRefreshNote ?? '';
+      const value = Number(sharedDistrict.densityRefresh);
+      if (sharedDistrict.densityRefresh !== '' && Number.isFinite(value) && sharedDistrict.densityRefreshNote !== null) {
+        setSuggestion('density', { value, label: `Use this number (${value})`, estimate: sharedDistrict.densityRefreshNote });
+        estimates.set('density', { how: sharedDistrict.densityRefreshNote });
+        const check = suggestionBox('density')?.querySelector('input');
+        if (check) check.checked = true;
+      }
     }
     // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
     // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the

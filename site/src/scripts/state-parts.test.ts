@@ -25,6 +25,7 @@ import { planAdmPrefill, weightedAdmComparison } from './adm-prefill.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
+import { districtDensityText } from './district-density.ts';
 import { claSelectOptions, fieldAction, planDistrictInputs } from './district-inputs.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
@@ -846,6 +847,9 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       it('a Milton link with density 207.9 marked as an estimate opens with 176.7, not typed, and the State’s count 2417.47', () => {
         const got = opened(oldLink('town/milton', '207.9'), EST);
         expect(got.open.densityRefresh).toBe('176.7');
+        // Review (g): the note under the box is written as a load writes it.
+        expect(got.open.densityRefreshNote).toBe(districtDensityText('town/milton', data.combiner, 2026));
+        expect(got.open.densityRefreshNote).toMatch(/^The State’s figure for this district: 176\.7 people per square mile, for FY2026\./);
         expect(got.page.density).toBe('176.7');
         expect(got.open.typed.has('density')).toBe(false);
         expect(got.open.blank).not.toContain('density');
@@ -856,6 +860,7 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       it('an Essex Westford link with no density opens with 311.4 and the State’s count 5441.46', () => {
         const got = opened(oldLink('ud/essex-westford-educational-community-unified-union-sd-51', undefined));
         expect(got.open.densityRefresh).toBe('311.4');
+        expect(got.open.densityRefreshNote).toBe(districtDensityText('ud/essex-westford-educational-community-unified-union-sd-51', data.combiner, 2026));
         expect(got.open.blank).not.toContain('density');
         expect(got.open.typed.has('density')).toBe(false);
         expect(got.state?.fully).toBe(true);
@@ -865,6 +870,7 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       it('a Milton link with a typed 207.9 (no estimate mark) keeps it, counted as typed', () => {
         const got = opened(oldLink('town/milton', '207.9'));
         expect(got.open.densityRefresh).toBeNull();
+        expect(got.open.densityRefreshNote).toBeNull();
         expect(got.page.density).toBe('207.9');
         expect(got.open.typed.has('density')).toBe(true);
         expect(got.state?.computed).toEqual(new Set(['sparsity', 'small_school']));

@@ -19,7 +19,7 @@ import type { Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import { encodeCombiner } from './combiner-share.ts';
 import { isListed, nameOf, type CombinerData } from './combiner-view.ts';
-import { legacyCensusDensity, refreshLegacyDensity } from './district-density.ts';
+import { districtDensityText, legacyCensusDensity, refreshLegacyDensity } from './district-density.ts';
 import { claSelectOptions, fieldAction, planDistrictInputs, type InputPlan, type SelectOption } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
@@ -400,6 +400,8 @@ export interface SharedDistrictOpen {
    * 2026-12-21-model-aoe-density, Task 2.4; decision Q4).
    */
   readonly densityRefresh: string | null;
+  /** The note the island writes under the density box with `densityRefresh` (as a load writes it); null when there is no refresh. */
+  readonly densityRefreshNote: string | null;
 }
 
 /** Every box a district load writes, and so every box the island tracks as typed (`userEditedAdm`). */
@@ -436,6 +438,7 @@ export function sharedDistrictOpen(
   // An old link's Census density opens as the State's figure (decision Q4); the rest is the link's.
   const opened = refreshLegacyDensity(scenario, legacyCensusDensity(linked, data.combiner), fresh['density'] ?? '', estimated.has('density'));
   const densityRefresh = opened['density'] === scenario['density'] ? null : (opened['density'] ?? '');
+  const densityRefreshNote = densityRefresh === null ? null : districtDensityText(linked, data.combiner, Number(plan.mode));
   const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && opened[id] === undefined);
 
   const claPlan = planDistrictInputs(linked, data.combiner).cla;
@@ -449,7 +452,7 @@ export function sharedDistrictOpen(
       return !sameBoxValue(opened[id] ?? '', fresh[id] ?? '');
     }),
   );
-  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan, stateLoad.parts), blank, plan, typed, claTown, densityRefresh };
+  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan, stateLoad.parts), blank, plan, typed, claTown, densityRefresh, densityRefreshNote };
 }
 
 /** What a shared link counts as its fields (`shared_link_opened.field_count`): the district only when the link adopted it. */
