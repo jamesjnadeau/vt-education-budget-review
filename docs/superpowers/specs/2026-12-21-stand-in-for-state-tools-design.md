@@ -1,6 +1,6 @@
 # Stand in for the State's Foundation Formula Calculator by 2027-01-15 (design)
 
-Status: **draft, not approved.** Written 2026-12-21 against `origin/main` at `d329951`. Nothing here is built.
+Status: **draft; owner answers recorded, awaiting approval.** Written 2026-12-21 against `origin/main` at `d329951`. Nothing here is built.
 
 ## Intent
 
@@ -78,6 +78,17 @@ Each has a recommendation; "defaults" accepts them all.
 6. **Same page, labelled "recommended, not law"** (recommended), or its own page.
 7. **Citing AIR's weights without copying tables** under "all rights reserved." Recommend yes; ask AIR if you want permission.
 8. **Ask AIR** about the Exhibit 3 vs Exhibit 11 weights, the 18 districts with no school, and how gores and interstate members count in SU totals.
+
+## Owner decisions (2026-12-21, "defaults": all recommendations accepted)
+
+1. AIR column shows payment only, no tax rate.
+2. Yield stays a typed box, with a labelled what-if default (FY2027 property yield, $9,401).
+3. Goal 1 is the narrowed scope: foundation in the mode switch, per-town rows, AOE counts for all 120 districts.
+4. The owner signs the AIR entries after a worksheet quoting each AIR line. Until signed, the AIR column shows nothing.
+5. Special education tiers are typed by the reader only.
+6. AIR sits on the same page, labelled "recommended, not law."
+7. AIR's weights and base are cited; no tables are copied.
+8. Questions for AIR (Exhibit 3 vs 11 weights, 18 districts with no school, gores and interstate members in SU totals) go to the owner to send; nothing is sent by us.
 
 ## Builder-check status
 
