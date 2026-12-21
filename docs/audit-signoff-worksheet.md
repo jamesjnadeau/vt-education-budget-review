@@ -359,9 +359,13 @@ Two things to know about these numbers:
 ### D4 boxes (tick one of (a) or (b); (c) can go with either)
 
 - [ ] **D4 (a) Keep the 2020 count as the screen**
-- [ ] **D4 (b) Switch the screen to AOE's July 1 estimate, year:** [ ] 2024 (AOE's file)  [ ] 2025 (newest Census)
+- [X] **D4 (b) Switch the screen to AOE's July 1 estimate, year:** [X] 2024 (AOE's file)  [ ] 2025 (newest Census)
 - [X] **D4 (c) Show AOE's July 1, 2024 density beside the screen's and mark the schools that flip**
 - [X] **D4 Ask AOE which year it will use** (add to the AOE question list)
+
+*The (b) box and its 2024 year box were ticked by the session on 2026-12-21 at the owner's instruction in chat ("(b) Switch to AOE's July 1, 2024 estimate"), after his commit left (a) and (b) unticked. With (b) as the screen, (c) means the page shows the 2020 count beside it and marks the two schools that flip.*
+
+**Signed: James Nadeau, 2026-12-21** (in chat: "Yes, sign all 7 as me"): E7.1, E7.2, E7.3 and the four C4.1 numbers. E7.4 is a comment/`note` refresh, not a signature. C4.2 and C4.3 leave their entries as they are (C4.2 adds a header note).
 
 Not covered here (audit D4, second sentence): `/model/` and the foundation page use Census land while the combiner uses AOE land + water, so one pool can show different densities on different pages. That is a separate follow-up.
 
