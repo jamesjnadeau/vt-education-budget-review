@@ -169,7 +169,7 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
       'For a different rule, the Agency counts water.',
       'The sparse test on this page uses land only, as the law says.',
       'It does not change any result.',
-      'Both density columns use the same people: the 2020 Census count.',
+      "Both density columns use the same people: the Agency of Education's figure for July 1, 2024.",
       'Lake Champlain or Lake Memphremagog',
     ]) {
       expect(words).toContain(s);
@@ -182,16 +182,16 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
   it('counts the towns and schools that would cross 55 with water, from the data', () => {
     expect(words).toContain(
       'If water were counted, 5 towns with a school would drop under 55 people per square mile: ' +
-        'Alburgh (72.4 on land, 44.4 with water), Ferrisburgh (55.7 on land, 43.2 with water), ' +
-        'Sheldon (55.3 on land, 54.3 with water), South Hero (112.2 on land, 36.0 with water) and ' +
-        'Wilmington (55.7 on land, 53.1 with water). That is 5 schools. The other 175 towns with a school stay on the same side of 55 either way.',
+        'Alburgh (74.5 on land, 45.7 with water), Ferrisburgh (56.7 on land, 44.0 with water), ' +
+        'South Hero (115.8 on land, 37.2 with water), West Windsor (55.1 on land, 54.9 with water) and ' +
+        'Wilmington (56.7 on land, 54.0 with water). That is 5 schools. The other 175 towns with a school stay on the same side of 55 either way.',
     );
   });
 
   it('shows land only and land + water density side by side, and the sparse test still follows land', () => {
     const h = headers(html, /<caption[^>]*>\s*\d+ schools where we know the town/);
-    const land = h.indexOf('Density, land only (2020 count)');
-    const both = h.indexOf('Density, land and water (2020 count, to compare only)');
+    const land = h.indexOf('Density, land only (July 1, 2024 figure; used by the test)');
+    const both = h.indexOf('Density, land and water (July 1, 2024 figure; to compare only)');
     expect(land).toBeGreaterThan(-1);
     expect(both).toBe(land + 1);
     expect(h).toContain('Water area (sq mi)');
@@ -200,7 +200,7 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
     expect(rows).toHaveLength(275);
     const meets = rows.filter((r) => r[sparse]!.startsWith('meets')).length;
     const notMeets = rows.filter((r) => r[sparse]!.startsWith('does not meet')).length;
-    expect([meets, notMeets]).toEqual([105, 170]);
+    expect([meets, notMeets]).toEqual([103, 172]);
     // Row by row, the result is the land-only screen in the data (same order as the page: by name).
     const expected = data.schools
       .filter((s: { municipality: string | null }) => s.municipality !== null)
@@ -213,8 +213,96 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
     expect(rows.filter((r) => r[both]!.includes('only with water'))).toHaveLength(data.water_comparison.schools);
   });
 
+  it("names the sparse test's figure as the Agency's July 1, 2024 one, and says why", () => {
+    for (const s of [
+      "The sparse test uses the Agency of Education's population figure for each town as of July 1, 2024.",
+      // The file name is a link, so the period after it reads as " ." here.
+      'It is a Census Bureau estimate, from the file the Agency gave the State Board of Education in 2025 .',
+      'The law counts the people in a town "as of July 1 of the year of determination." It does not say which year, or which count.',
+      'The 2020 Census counted people on April 1, not July 1.',
+      'In 2025, the State Board used this same file to mark which towns are sparse, under the same 55-person line.',
+      'We are asking the Agency of Education which year it will use.',
+      'Until it says, the table also shows the 2020 count and the July 1, 2025 estimate, so you can compare.',
+      "The sparse test uses the Agency of Education's figure for July 1, 2024. We also hold three Census figures: decennial_2020, acs_5yr, pep_july1_2025. The table shows the 2020 count and the July 1, 2025 estimate beside the test's figure.",
+    ]) {
+      expect(words).toContain(s);
+    }
+    expect(html).toMatch(/<a href="[^"]*edu-sbe-schools-sparsity-pop-density-2025\.xlsx" rel="noopener"[^>]*>the file the Agency gave the State Board of Education in 2025<\/a>/);
+    for (const gone of [
+      'The sparse test uses the Census 2020 count for the town.',
+      'so we chose the 2020 count',
+      'The tests use the 2020 count',
+      'the tests use the first',
+      'Density, land only (2020 count)',
+    ]) {
+      expect(words).not.toContain(gone);
+    }
+  });
+
+  it('names the two schools that come out differently on the 2020 count, with both densities and the town counts', () => {
+    expect(words).toContain(
+      'Of the 180 towns with a school, 97 are sparse on the July 1, 2024 figure and 99 on the 2020 count. ' +
+        '2 schools come out differently (people per square mile): ' +
+        'Newport Town School in Newport Town, 58.3 on the July 1, 2024 figure and 36.7 on the 2020 count; ' +
+        'Albert Bridge School (West Windsor) in West Windsor, 55.1 on the July 1, 2024 figure and 54.4 on the 2020 count. ' +
+        'Each one is sparse on the 2020 count but not on the July 1, 2024 figure. The table marks them.',
+    );
+  });
+
+  it('shows the 2020 count density beside the test figure for every school and marks exactly the two that flip', () => {
+    const marker = /<caption[^>]*>\s*\d+ schools where we know the town/;
+    const h = headers(html, marker);
+    const pop2020 = h.indexOf('Population (2020 count)');
+    const d2020 = h.indexOf('Density, land only (2020 count; to compare only)');
+    expect(h.indexOf('Population (July 1, 2024 figure)')).toBeGreaterThan(-1);
+    expect(pop2020).toBeGreaterThan(h.indexOf('Density, land and water (July 1, 2024 figure; to compare only)'));
+    expect(d2020).toBe(pop2020 + 1);
+    expect(h).toContain('Population (July 2025 est.)');
+    expect(h).toContain('Density (July 2025 est.)');
+    const rows = tableRows(html, marker);
+    for (const r of rows) expect(r[d2020]).toMatch(/^\d+\.\d/);
+    const marked = rows.filter((r) => r[d2020]!.includes('sparse on the 2020 count, not on the 2024 figure'));
+    expect(marked.map((r) => [r[0], r[d2020]])).toEqual([
+      ['Albert Bridge School (West Windsor)', '54.4 sparse on the 2020 count, not on the 2024 figure'],
+      ['Newport Town School', '36.7 sparse on the 2020 count, not on the 2024 figure'],
+    ]);
+  });
+
+  it('says every school town is in the Agency file and how the three village districts are counted', () => {
+    expect(words).toContain(
+      "Every town with a school is in the Agency's file. Three of them are villages that run their own school district, " +
+        "in Barton, Bennington and Bradford. The file lists whole towns only, so for these we use the whole town's people " +
+        "and the whole town's land.",
+    );
+  });
+
+  it('compares all four figures and lists the 8 school towns that flip among them, West Windsor included', () => {
+    expect(words).toContain(
+      '8 towns with a school flip between sparse and not sparse depending on which figure is used ' +
+        '(people per square mile: July 1, 2024 figure, 2020 count, 2019 to 2023 estimate, July 1, 2025 estimate; the test uses the first):',
+    );
+    expect(words).toContain('West Windsor 55.1, 54.4, 44.7 and 54.8');
+    expect(words).toContain('Newport Town 58.3, 36.7, 35.7 and 62.2');
+    // One decimal place throughout, even for a whole number.
+    expect(words).toContain('Richford 54.0, 54.6, 57.8 and 53.9');
+    expect(words).toContain('For these schools, the sparse test is a toss-up until the State says which figure it uses.');
+  });
+
   it('has no word glued to a link, bold or italic text anywhere on the page', () => {
     expect(gluedWords(html)).toEqual([]);
+  });
+});
+
+describe.skipIf(!built)('built /methodology/small-sparse/ names the population the sparse test uses', () => {
+  it("says the test uses the Agency's July 1, 2024 figure and the Census counts are shown beside it", () => {
+    const html = readFileSync(new URL('methodology/small-sparse/index.html', dist), 'utf8');
+    const words = text(mainOf(html));
+    expect(words).toContain(
+      "The sparse test itself uses the Agency of Education's figure for July 1, 2024, from its 2025 file for the State Board.",
+    );
+    expect(words).not.toContain('Pulled for both the 10-year census and the ACS series');
+    // The sentence before it ends in a period, and the next one starts after a space.
+    expect(html).toContain('town-level numbers. This build had one.');
   });
 });
 

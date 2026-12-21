@@ -403,6 +403,10 @@ function main(): number {
     const smallSparseSet = parseParameterSet(
       parseYaml(readFileSync(SMALL_SPARSE_PARAMETER_FILE, 'utf8')),
     );
+    const sparsityRecord = loadSparsityRecord();
+    if (!sparsityRecord) {
+      throw new Error(`small/sparse: the sparse test reads ${rel(SPARSITY_RECORD_PATH)}, which is missing.`);
+    }
     const smallSparse = buildSmallSparse(registry, smallSparseSet, {
       parameterSetRef: SMALL_SPARSE_PARAMETER_REF,
       generated: today.toISOString(),
@@ -410,7 +414,16 @@ function main(): number {
       // frame it published under and the page repeats it. A default chosen here
       // and forgotten downstream is how an unread question becomes an answer.
       enrollmentBasis: 'two_year_average',
-      populationSeries: 'decennial_2020',
+      // The sparse test reads AOE's State Board sparsity file, July 1, 2024 (owner
+      // ruling 2026-12-21, audit sign-off worksheet D4 (b)); the 2020 count is shown
+      // beside it. The statute says "as of July 1 of the year of determination" and
+      // names no year; which year AOE will use is on the list of questions for AOE.
+      populationSeries: 'state_estimate',
+      screenPopulation: {
+        record: sparsityRecord,
+        recordPath: rel(SPARSITY_RECORD_PATH),
+        year: 2024,
+      },
     });
     writeJson(join(PATHS.siteGenerated, 'small-sparse.json'), smallSparse);
     smallSparseCounts = smallSparse.counts;
@@ -616,6 +629,15 @@ function main(): number {
         `${smallSparseCounts['with_population']} with population, ` +
         `${smallSparseCounts['screens_resolved']} screens resolved`,
     );
+    const sc = smallSparseResult?.series_comparison;
+    if (sc) {
+      console.log(
+        `  small/sparse sparse test on AOE's July 1, ${smallSparseResult?.screen_population.year}: ` +
+          `${sc.sparse_towns_screen} of ${sc.towns_compared} school towns sparse (${sc.sparse_towns_2020} on the 2020 count), ` +
+          `${sc.flips.length} flip (${sc.flips.map((f) => f.town).join(', ') || 'none'}), ` +
+          `${sc.towns_without_screen_figure.length} not in the AOE file, ${sc.whole_town_figures.length} villages on whole-town figures`,
+      );
+    }
   }
 
   return 0;
