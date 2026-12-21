@@ -97,6 +97,9 @@ describe('fetchToFolder (integration, localhost)', () => {
     if (req.url === '/page') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
       res.end('<h1>Budget</h1><p>Line one.</p>');
+    } else if (req.url === '/with-links') {
+      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+      res.end('<h1>Data</h1><p><a href="/files/report.pdf">Report</a> <a href="https://example.com/out.csv">Elsewhere</a></p>');
     } else if (req.url === '/files/report.pdf') {
       res.writeHead(200, { 'content-type': 'application/pdf' });
       res.end(PDF_BYTES);
@@ -131,6 +134,29 @@ describe('fetchToFolder (integration, localhost)', () => {
     const onDisk = readFileSync(result.savedPath, 'utf8');
     expect(onDisk).toBe('Budget\nLine one.');
     expect(result.sha256).toBe(createHash('sha256').update(onDisk).digest('hex'));
+  });
+
+  it('with links: writes the page\'s links beside its text, and the text file is unchanged', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vtfetch-'));
+    const plain = await fetchToFolder(`${baseUrl}/with-links`, dir);
+    const textBefore = readFileSync(plain.savedPath, 'utf8');
+    expect(plain.linksPath).toBeUndefined();
+    const withLinks = await fetchToFolder(`${baseUrl}/with-links`, dir, { links: true });
+    expect(readFileSync(withLinks.savedPath, 'utf8')).toBe(textBefore);
+    expect(withLinks.sha256).toBe(plain.sha256);
+    const written = JSON.parse(readFileSync(withLinks.linksPath as string, 'utf8')) as { page: string; links: { href: string; text: string }[] };
+    expect(written.page).toBe(`${baseUrl}/with-links`);
+    expect(written.links).toEqual([
+      { href: `${baseUrl}/files/report.pdf`, text: 'Report' },
+      { href: 'https://example.com/out.csv', text: 'Elsewhere' },
+    ]);
+  });
+
+  it('with links: a document is saved as before and has no links file', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vtfetch-'));
+    const result = await fetchToFolder(`${baseUrl}/files/report.pdf`, dir, { links: true });
+    expect(result.linksPath).toBeUndefined();
+    expect(readFileSync(result.savedPath).equals(PDF_BYTES)).toBe(true);
   });
 
   it('saves a document as raw bytes, unchanged', async () => {
