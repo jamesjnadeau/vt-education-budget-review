@@ -12,6 +12,14 @@
 
 **One branch, one PR.** The owner wants all of this work pushed to `spec/stand-in-by-jan-15` and its draft PR until it is ready, then the PR moves out of draft. This overrides "one plan per phase". Before every push: `gh pr view <N> --json state` and read it (the owner squash-merges mid-session). The PR stays a draft until Task 14 passes; then `gh pr ready <N>`.
 
+## Status and owner rulings during the build (2026-12-21)
+
+- **Done:** Tasks 1-7 and 10. The owner signed all 14 AIR entries (worksheet reading 5: 185% of the poverty line is the reduced-price lunch line and 135% the free-lunch line, so AOE's count and AIR's lunch count are the same group).
+- **Task 8 dropped by the owner.** `/model/` already shows the foundation card at step 8 and `/model/foundation/` is built around it; a new picker option would touch the mode type, share links and about 8 pinned test files to re-show a card that is already there.
+- **Task 9 became option A (owner's choice).** A later year whose grade counts are hidden or missing for the loaded district loads FY2026 instead, with a note, because AOE's FY2026 long-term counts cover all 120 listed districts. `loadYearFallback` in `adm-prefill.ts`; 71 of 120 districts move (22 with no FY2026 or FY2027 row, 49 with a hidden band), counted by `/workspace/scratch/adm-gap.py`. Per-town rows on `/model/` and AOE counts in every mode were not built.
+- **Tasks 11-13 ended at the fetch (owner's choice: skip).** `vt:fetch --links` found the four VED files; they are 2021 snapshots (Staff Information through school year 2021, Exclusionary Discipline 2018-2021, Student Characteristics posted 2021-11-05) and Course Enrollment has no file. Nothing was imported. The four compare rows now read "No current figure. The state has not posted a current public file for this." A draft request to AOE for current files is PR #199.
+- **Still to do:** Task 14.
+
 ## Refinements of the spec
 
 - AIR is a card inside step 8 ("compare"), not a new step. A new step moves `STEP_KEYS` and the step-count tests for no reader benefit.

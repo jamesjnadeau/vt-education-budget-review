@@ -52,6 +52,7 @@ import {
   bandFill,
   pickerGroups,
   blockedBandsText,
+  loadYearFallback,
   planAdmPrefill,
   spendingFill,
   type Act84Entry,
@@ -1456,14 +1457,29 @@ export function initModelTool(
   // With no parameter set for the year, nothing is filled (see planAdmPrefill).
   const applyAdmPrefill = (): void => {
     const entity = loadEntity?.value ?? '';
+    let pickedYear = loadYear?.value ?? '';
+    // A later year whose grade counts are hidden or missing for this district loads FY2026 instead, where AOE's own
+    // counts cover every district (owner's decision, 2026-12-21; the note says so).
+    const moved = loadYearFallback(
+      entity,
+      pickedYear,
+      entities[entity],
+      sets.map((s) => s.fiscal_year),
+      spendingByEntity[entity],
+      combinerData.districts[entity]?.adm_long_term != null,
+    );
+    if (moved !== null && loadYear) {
+      loadYear.value = moved.year;
+      pickedYear = moved.year;
+    }
     const plan = planAdmPrefill(
       entity,
-      loadYear?.value ?? '',
+      pickedYear,
       entities[entity],
       sets.map((s) => s.fiscal_year),
       spendingByEntity[entity],
     );
-    if (loadStatus) loadStatus.textContent = plan.kind === 'no-parameters' ? plan.message : '';
+    if (loadStatus) loadStatus.textContent = plan.kind === 'no-parameters' ? plan.message : (moved?.note ?? '');
     admPlan = plan;
     if (plan.kind !== 'fill') {
       // No district loaded for a year: no State figures.
