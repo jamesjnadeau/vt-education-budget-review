@@ -11,11 +11,14 @@
  * This is pure: no DOM.
  */
 
+import { sparsityBand, type ParameterSet } from '@vt-budget/model';
+
 import { combinedDensity, nameOf, type CombinerData, type DistrictDensitySource } from './combiner-view.ts';
 import type { InputPlan } from './district-inputs.ts';
+import type { ModelComputed } from './model-compute.ts';
 import type { Scenario } from './share-link.ts';
 // A function used only when called, so the import cycle (state-parts -> district-inputs -> here) is harmless.
-import { sameBoxValue } from './state-parts.ts';
+import { sameBoxValue, type StateLoad, type StateParts } from './state-parts.ts';
 
 const MONTHS = [
   'January',
@@ -159,4 +162,51 @@ export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: 
   if (!sameBoxValue(scenario['density'] ?? '', legacy)) return scenario;
   const { density: _old, ...rest } = scenario;
   return fresh.trim() === '' ? rest : { ...rest, density: fresh };
+}
+
+/** The note under the density box when the State counted the district in another density group (decision Q5). */
+export const DENSITY_BAND_NOTE =
+  'The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box.';
+
+const SPARSITY_KEYS = ['weights.sparsity.density_under_36', 'weights.sparsity.density_36_to_55', 'weights.sparsity.density_55_to_100'] as const;
+
+/**
+ * The band note (plan 2026-12-21-model-aoe-density, Task 2.5; decision Q5), or null: the State's
+ * weight is the year's sparsity weight (or 0, no weight) nearest AOE's published sparsity amount over
+ * its long-term count; the box's is the weight of the band its number falls in (`sparsityBand`, 0
+ * outside every band). A note when the two differ. Null with no published amount, no long-term count,
+ * or a box that is not a number.
+ */
+export function densityBandNote(parts: StateParts, density: string, parameters: ParameterSet): string | null {
+  const amount = parts.weights.sparsity;
+  const longTerm = Object.values(parts.long_term.bands).reduce<number>((sum, n) => sum + (n ?? 0), 0);
+  const text = density.trim();
+  const value = text === '' ? Number.NaN : Number(text);
+  if (amount === null || !(longTerm > 0) || !Number.isFinite(value)) return null;
+  const weightOf = (key: string): number | null => {
+    const v = parameters.parameters.get(key)?.value;
+    return typeof v === 'number' ? v : null;
+  };
+  const weights = [0, ...SPARSITY_KEYS.map(weightOf).filter((w): w is number => w !== null)];
+  const share = amount / longTerm;
+  const state = weights.reduce((best, w) => (Math.abs(w - share) < Math.abs(best - share) ? w : best));
+  const band = sparsityBand(value);
+  const box = band === null ? 0 : weightOf(band);
+  if (box === null) return null;
+  return box === state ? null : DENSITY_BAND_NOTE;
+}
+
+/**
+ * The band note for a run on the page: only while the State's sparsity amount is in use (a State load
+ * in effect with the density box as loaded and the counts not edited; `computed.state` says so), else
+ * null, so the note's "unless you change this box" is always true.
+ */
+export function runDensityBandNote(
+  computed: Pick<ModelComputed, 'state' | 'parameters'> | null,
+  stateLoad: StateLoad | null,
+  density: string,
+): string | null {
+  if (computed === null || computed.state === null || stateLoad === null) return null;
+  if (computed.state.computed.has('sparsity')) return null;
+  return densityBandNote(stateLoad.parts, density, computed.parameters);
 }

@@ -64,7 +64,7 @@ import {
   type Suggestion,
 } from './adm-prefill.ts';
 import type { CombinerData, DistrictDensitySource } from './combiner-view.ts';
-import { densitySourceFor } from './district-density.ts';
+import { densitySourceFor, runDensityBandNote } from './district-density.ts';
 import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
@@ -976,6 +976,23 @@ export function initModelTool(
     card.hidden = rateLine === null && note === null;
   };
 
+  // The band note under the density box (decision Q5; runDensityBandNote decides). Made here, so the
+  // built page does not change; the box's field is a flex column, so it is a line of its own.
+  const densityBandBox = ((): HTMLElement | null => {
+    const note = document.querySelector<HTMLElement>('[data-input-note="density"]');
+    if (!note) return null;
+    const box = el('small', 'adm-source');
+    box.dataset.densityBandNote = '';
+    box.hidden = true;
+    note.after(box);
+    return box;
+  })();
+  const showDensityBandNote = (text: string | null): void => {
+    if (!densityBandBox) return;
+    densityBandBox.textContent = text ?? '';
+    densityBandBox.hidden = text === null;
+  };
+
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
@@ -1022,6 +1039,7 @@ export function initModelTool(
     const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
     // After the run: the note hides while AOE's long-term counts are in use.
     refreshBlockedNote(computed?.result.stateCounts ?? false);
+    showDensityBandNote(runDensityBandNote(computed, stateLoad, readBox('density') ?? ''));
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();

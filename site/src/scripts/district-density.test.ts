@@ -12,11 +12,20 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import { combinedDensity, type CombinerData } from './combiner-view.ts';
-import { districtDensityPlan, districtDensityText, legacyCensusDensity, longDate, refreshLegacyDensity } from './district-density.ts';
+import {
+  DENSITY_BAND_NOTE,
+  densityBandNote,
+  districtDensityPlan,
+  districtDensityText,
+  legacyCensusDensity,
+  longDate,
+  refreshLegacyDensity,
+  runDensityBandNote,
+} from './district-density.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor } from './model-compute.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
-import { districtLoadValues, type DistrictLoadData } from './state-parts.ts';
+import { districtLoadValues, stateLoadFor, type DistrictLoadData } from './state-parts.ts';
 
 // combiner.json is generated (git-ignored). Without it the real-data tests skip.
 const DATA_FILE = new URL('../generated/combiner.json', import.meta.url);
@@ -275,5 +284,88 @@ describe.skipIf(!HAVE_DATA)('legacyCensusDensity', () => {
     expect(legacyCensusDensity('town/alburgh', data)).toBe('72.4');
     expect(legacyCensusDensity('ud/essex-westford-educational-community-unified-union-sd-51', data)).toBe('');
     expect(legacyCensusDensity('su/milton', data)).toBe('');
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.5 (decision Q5): a note under the box when the band its
+// number gives differs from the band the State's own sparsity amount used.
+describe.skipIf(!HAVE_ALL)('the band note (decision Q5)', () => {
+  let data: DistrictLoadData;
+  beforeAll(() => {
+    const read = <T>(url: URL): T => JSON.parse(readFileSync(url, 'utf8')) as T;
+    const [combiner, resolved, aoeCounts, parameters] = GENERATED_FILES;
+    data = {
+      combiner: read<CombinerData>(combiner!),
+      resolved: read<ResolvedAdmData>(resolved!),
+      aoeCounts: read<AoeCountsData>(aoeCounts!),
+      sets: liveSets(read<RawParameterSet[]>(parameters!)),
+    };
+  });
+  const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
+  const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
+
+  /** The note under the box for a fresh load of `entity` in `mode`, with `changes` typed since. */
+  const noteFor = (entity: string, mode: Mode, changes: Readonly<Record<string, string>> = {}) => {
+    const values = districtLoadValues(entity, mode, data) ?? {};
+    const year = mode.kind === 'live' ? mode.year : 2026;
+    const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === year));
+    const boxes: Record<string, string> = { ...values, 'state-placed': '0', 'statewide-avg': average === null ? '' : String(average), ...changes };
+    const stateLoad = stateLoadFor(entity, mode, data, new Set());
+    const computed = computeModel((id) => boxes[id] ?? '', {
+      mode,
+      parameters: parametersFor(mode, data.sets),
+      foundation: { set: null, series: null },
+      estimates: new Map(),
+      stateLoad,
+    });
+    return { density: boxes.density, note: runDensityBandNote(computed, stateLoad, boxes.density ?? '') };
+  };
+
+  it('Oxbow FY2026, as loaded: the box is 55.1 and the note shows (the State’s sparsity is 0.12 × 631.66 = 75.80)', () => {
+    const parts = stateLoadFor('ud/oxbow-91', PLAIN, data, new Set())!.parts;
+    const longTerm = Object.values(parts.long_term.bands).reduce((a, b) => a + (b ?? 0), 0);
+    expect(Math.round(longTerm * 100) / 100).toBe(631.66);
+    expect(parts.weights.sparsity).toBe(75.8);
+    expect(Math.round(0.12 * longTerm * 100) / 100).toBe(75.8);
+    for (const mode of [PLAIN, ADJUSTED]) {
+      const got = noteFor('ud/oxbow-91', mode);
+      expect(got.density).toBe('55.1');
+      expect(got.note).toBe(DENSITY_BAND_NOTE);
+    }
+    expect(DENSITY_BAND_NOTE).toBe(
+      'The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box.',
+    );
+  });
+
+  it('no note for the other 99 FY2026 loads, plain or adjusted', () => {
+    const loadable = Object.keys(data.resolved.entities ?? {}).filter((e) => !e.startsWith('su/'));
+    expect(loadable).toHaveLength(100);
+    const noted: string[] = [];
+    for (const mode of [PLAIN, ADJUSTED]) {
+      for (const entity of loadable) if (noteFor(entity, mode).note !== null) noted.push(`${entity} ${mode.kind === 'live' && mode.adjusted}`);
+    }
+    expect(noted).toEqual(['ud/oxbow-91 false', 'ud/oxbow-91 true']);
+  });
+
+  it('no note once density is edited, or outside FY2026', () => {
+    expect(noteFor('ud/oxbow-91', PLAIN, { density: '55' }).note).toBeNull();
+    expect(noteFor('ud/oxbow-91', PLAIN, { density: '40' }).note).toBeNull();
+    // A grade box typed: sparsity is the page's own, so the note's second sentence would be false.
+    expect(noteFor('ud/oxbow-91', PLAIN, { 'k5-1': '1' }).note).toBeNull();
+    for (const year of [2025, 2027, 2028]) expect(noteFor('ud/oxbow-91', { kind: 'live', year, adjusted: false }).note, String(year)).toBeNull();
+    expect(noteFor('ud/oxbow-91', { kind: 'example' }).note).toBeNull();
+  });
+
+  it('densityBandNote: the State’s band is the weight nearest its amount over the long-term count; the box’s is the band of its number', () => {
+    const parts = stateLoadFor('ud/oxbow-91', PLAIN, data, new Set())!.parts;
+    const parameters = parametersFor(PLAIN, data.sets);
+    expect(densityBandNote(parts, '55.1', parameters)).toBe(DENSITY_BAND_NOTE);
+    expect(densityBandNote(parts, '54.9', parameters)).toBeNull();
+    expect(densityBandNote(parts, '', parameters)).toBeNull();
+    expect(densityBandNote(parts, 'abc', parameters)).toBeNull();
+    expect(densityBandNote({ ...parts, weights: { ...parts.weights, sparsity: null } }, '55.1', parameters)).toBeNull();
+    // A State amount of 0 is the no-weight band: a box at 100 or more agrees, one under 100 does not.
+    expect(densityBandNote({ ...parts, weights: { ...parts.weights, sparsity: 0 } }, '150', parameters)).toBeNull();
+    expect(densityBandNote({ ...parts, weights: { ...parts.weights, sparsity: 0 } }, '99', parameters)).toBe(DENSITY_BAND_NOTE);
   });
 });
