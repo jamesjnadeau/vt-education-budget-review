@@ -24,6 +24,7 @@
 import {
   combineMembership,
   computeWeightedMembership,
+  fullyPublished,
   MIXED_COUNTS_REASON,
   perPupilEducationSpending,
   type AdmYear,
@@ -300,7 +301,7 @@ export function runCombiner(
 
   // Every member's named schools stay schools of the pooled district. When every member has AOE's
   // published amounts, its schools are already in them, and the pool carries those amounts instead.
-  const allPublished = members.length > 0 && members.every((m) => m.membership.published_weights);
+  const allPublished = members.length > 0 && members.every((m) => fullyPublished(m.membership.published_weights));
   const pooledSchools = allPublished
     ? []
     : members.flatMap((m) =>
@@ -618,7 +619,7 @@ function memberMembershipReasons(params: ParameterSet, m: CombinerMember, holdHa
     for (const year of window) out.push(...withheldBands(m.entity, year));
   }
   // AOE's published amounts need no density, no poverty or EL count and no school enrollment.
-  const published = Boolean(m.membership.published_weights);
+  const published = fullyPublished(m.membership.published_weights);
   for (const { key, what } of COUNTS) {
     if (key === 'state_placed_fte' && includesStatePlaced(m)) continue;
     if (published && key !== 'state_placed_fte') continue;
@@ -654,7 +655,7 @@ function smallSchoolWeightMayApply(params: ParameterSet, density: number | null)
 
 function ownBlankSchools(params: ParameterSet, m: CombinerMember): SmallSchool[] {
   // AOE's published small-school amount already holds the district's schools.
-  if (m.membership.published_weights) return [];
+  if (fullyPublished(m.membership.published_weights)) return [];
   if (!smallSchoolWeightMayApply(params, m.membership.persons_per_square_mile)) return [];
   return namedSchools(m.membership.small_schools).filter((s) => s.average_two_year_enrollment === null);
 }

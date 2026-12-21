@@ -171,7 +171,7 @@ function fixedTable(): Map<string, Expected> {
   add('spend.pooled', 'spending_town', null, exact('Pooled education spending'));
   add('spend.per_pupil', 'spending_town', null, exact('Per pupil education spending'));
   add('spend.cla', 'spending_town', 'cla', /^.+ common level of appraisal$/);
-  add('spend.cla_ratio', 'spending_town', null, /^.+ common level of appraisal over the statewide adjustment$/);
+  add('spend.cla_ratio', 'spending_town', null, /^.+ common level of appraisal over the statewide adjustment$/, 'state_rounded_4');
 
   // state_figure (tax.ts)
   add(
@@ -180,12 +180,12 @@ function fixedTable(): Map<string, Expected> {
     'statewide_average',
     exact('Statewide average district per pupil education spending, increased by inflation'),
   );
-  add('state.threshold', 'state_figure', null, exact('Excess spending threshold'));
+  add('state.threshold', 'state_figure', null, exact('Excess spending threshold'), 'state_rounded_dollar');
   add('state.excess', 'state_figure', null, exact('Excess spending'), 'clamped_at_0');
   add('state.plus_excess', 'state_figure', null, exact('Per pupil education spending plus excess spending'));
   add('state.vs_yield', 'state_figure', null, exact('Spending relative to the property dollar equivalent yield'));
   add('state.adjustment', 'state_figure', null, exact('Education property tax spending adjustment'));
-  add('state.equalized', 'state_figure', null, exact('Equalized homestead education tax rate'));
+  add('state.equalized', 'state_figure', null, exact('Equalized homestead education tax rate'), 'state_rounded_4');
   add('state.act84_input', 'state_figure', 'act84_decrease', exact('Fiscal year 2025 Act 84 homestead rate decrease'));
   add('state.act84_phased', 'state_figure', null, exact('Act 84 decrease phased in for this year'));
   add(

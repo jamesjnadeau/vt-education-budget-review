@@ -90,20 +90,37 @@ export interface LongTermBands {
  * pupils one § 4010(d) weight adds, summed over the district's town rows. AOE rounds each row, so
  * recomputing them from counts times weights does not reproduce its LTWADM; taken as published,
  * long-term membership plus these is AOE's LTWADM (plan 2026-12-19-combiner-rate-today, Q42).
+ *
+ * Each part may be null: that part is then worked out from the counts exactly as with no
+ * published amounts, and the others stay as published (plan 2026-12-20-model-matches-state).
  */
 export interface PublishedWeights {
   readonly grade: {
-    readonly prekindergarten: number;
-    readonly grades_6_through_8: number;
-    readonly grades_9_through_12: number;
+    readonly prekindergarten: number | null;
+    readonly grades_6_through_8: number | null;
+    readonly grades_9_through_12: number | null;
   };
-  readonly poverty: number;
-  readonly english_learner: number;
-  readonly sparsity: number;
-  readonly small_school: number;
+  readonly poverty: number | null;
+  readonly english_learner: number | null;
+  readonly sparsity: number | null;
+  readonly small_school: number | null;
   /** AOE's published weighted long-term membership, for reference: the engine adds its own total. */
   readonly ltwadm: number;
   readonly source: string;
+}
+
+/** Whether every part of `w` is published (non-null): the district's weighted amounts are all AOE's. */
+export function fullyPublished(w: PublishedWeights | null | undefined): boolean {
+  if (!w) return false;
+  return (
+    w.grade.prekindergarten !== null &&
+    w.grade.grades_6_through_8 !== null &&
+    w.grade.grades_9_through_12 !== null &&
+    w.poverty !== null &&
+    w.english_learner !== null &&
+    w.sparsity !== null &&
+    w.small_school !== null
+  );
 }
 
 /** Why a pool above the small-school density ceiling carries none of its members' small-school amounts. */
@@ -149,10 +166,13 @@ export interface MembershipInput {
   >;
   readonly small_schools: readonly SmallSchool[];
   /**
-   * AOE's own weighted amounts for this district. Only with `long_term`. When set, the prek,
-   * 6-8 and 9-12 grade amounts, poverty, English learner, sparsity and small school are each
-   * one input taken as published; no density is read and no named school is weighted. The
-   * poverty and English learner counts are still shown, for display only.
+   * AOE's own weighted amounts for this district. Each non-null part (prek, 6-8 and 9-12 grade
+   * amounts, poverty, English learner, sparsity, small school) is one input taken as published;
+   * a null part is worked out from the counts. A published grade or sparsity amount needs
+   * `long_term`; a published poverty or English learner amount cannot be used with per-year
+   * counts on `adm_years`. The density is read (and its input built) only when sparsity or small
+   * school is worked out; a published small school weights no named school. The poverty and
+   * English learner counts are always shown.
    */
   readonly published_weights?: PublishedWeights | null;
   /**
@@ -205,7 +225,7 @@ export interface MembershipResult {
   readonly total: CalcNode;
   /** Set only when the membership was built from `long_term` counts. */
   readonly fromLongTermCounts?: true;
-  /** Set only when the weighted amounts were taken as published (`published_weights`). */
+  /** Set only when every weighted amount was taken as published (`fullyPublished(published_weights)`). */
   readonly fromPublishedWeights?: true;
 }
 
@@ -373,11 +393,8 @@ export function smallSchoolTier(averageTwoYearEnrollment: number | null): string
   return null;
 }
 
-/**
- * § 4010(d)(4): the sparsity weight from the district's density. The density is an input node of
- * its own (the page's density box), built first, as it always has been.
- */
-function pushSparsityWeight(ctx: EngineContext, data: MembershipInput, longTermMembership: CalcNode, out: CalcNode[]): void {
+/** § 4010(b)(2): the district's density, an input node of its own (the page's density box). */
+function buildDensityInput(ctx: EngineContext, data: MembershipInput): void {
   tag(
     ctx,
     input(ctx, 'Persons per square mile in the district', data.persons_per_square_mile, 'count', {
@@ -386,6 +403,14 @@ function pushSparsityWeight(ctx: EngineContext, data: MembershipInput, longTermM
     }),
     { step: 'sparse_small', key: 'sparse.density', slot: 'density' },
   );
+}
+
+/**
+ * § 4010(d)(4): the sparsity weight from the district's density. The density is an input node of
+ * its own (the page's density box), built first, as it always has been.
+ */
+function pushSparsityWeight(ctx: EngineContext, data: MembershipInput, longTermMembership: CalcNode, out: CalcNode[]): void {
+  buildDensityInput(ctx, data);
   const band = sparsityBand(data.persons_per_square_mile);
   if (band) {
     out.push(
@@ -434,12 +459,32 @@ export function computeWeightedMembership(
   data: MembershipInput,
   blankReason?: string,
 ): MembershipResult {
-  if (data.published_weights && !data.long_term) throw new Error('published_weights needs long_term counts');
   const longTerm = blankReason === undefined ? (data.long_term ?? null) : null;
-  // AOE's own weighted amounts, taken as published (only with its long-term counts).
-  const published = longTerm ? (data.published_weights ?? null) : null;
+  // AOE's own weighted amounts: each non-null part is taken as published, each null part is
+  // worked out from the counts as if nothing were published.
+  const published = blankReason === undefined ? (data.published_weights ?? null) : null;
+  const perYearCounts = data.adm_years.some((y) => y.poverty_185_fpl !== undefined || y.english_learners !== undefined);
+  if (published) {
+    // Programming errors, not reader states: the page never builds these inputs.
+    const publishedGrade =
+      published.grade.prekindergarten !== null ||
+      published.grade.grades_6_through_8 !== null ||
+      published.grade.grades_9_through_12 !== null;
+    if ((publishedGrade || published.sparsity !== null) && !data.long_term) {
+      throw new Error('published_weights needs long_term counts (a published grade or sparsity amount was given without them)');
+    }
+    if (perYearCounts && (published.poverty !== null || published.english_learner !== null)) {
+      throw new Error('published poverty and English learner amounts cannot be used with per-year counts');
+    }
+  }
   const publishedAmount = (label: string, value: number, where: { readonly step: StepKey; readonly key: string }): CalcNode =>
     tag(ctx, input(ctx, label, value, 'pupils', { source: (published as PublishedWeights).source }), { ...where, slot: null });
+  // Grade and sparsity amounts are AOE's only with its long-term counts (the throw above makes
+  // that always so for a non-null part); poverty, EL and small school need no long-term counts.
+  const publishedSparsity = longTerm && published ? published.sparsity : null;
+  const publishedPoverty = published?.poverty ?? null;
+  const publishedEnglishLearner = published?.english_learner ?? null;
+  const publishedSmallSchool = published?.small_school ?? null;
   // --- Long-term membership, § 4001(7) -------------------------------------
   const bandMemberships = new Map<Band, CalcNode>();
   for (const band of BANDS) {
@@ -481,7 +526,7 @@ export function computeWeightedMembership(
     const membership = bandMemberships.get(band.key);
     if (!membership) continue;
     // K-5 carries no weight and AOE prints no amount for it: it stays computed.
-    const amount = published === null || band.short === 'k5' ? null : publishedGradeAmount(published, band.key);
+    const amount = published === null || longTerm === null || band.short === 'k5' ? null : publishedGradeAmount(published, band.key);
     gradeWeightIncrements.push(
       amount !== null
         ? publishedAmount(`Additional weighting for ${band.label}, as the Agency of Education published it`, amount, {
@@ -498,7 +543,6 @@ export function computeWeightedMembership(
   // Everything else § 4010(d) adds: poverty, English learner, sparsity, small school.
   const demographicWeightIncrements: CalcNode[] = [];
 
-  const perYearCounts = data.adm_years.some((y) => y.poverty_185_fpl !== undefined || y.english_learners !== undefined);
   const counts = perYearCounts
     ? demographicCounts(
         ctx,
@@ -523,10 +567,10 @@ export function computeWeightedMembership(
       { step: 'extra_weight', key: 'weights.poverty_185.later', slot: 'poverty_185.later' },
     );
   demographicWeightIncrements.push(
-    published
+    publishedPoverty !== null
       ? publishedAmount(
           'Additional weighting for pupils at or below 185 percent of the federal poverty level, as the Agency of Education published it',
-          published.poverty,
+          publishedPoverty,
           { step: 'extra_weight', key: 'weights.poverty.published' },
         )
       : tag(
@@ -553,8 +597,8 @@ export function computeWeightedMembership(
       { step: 'extra_weight', key: 'weights.english_learners.later', slot: 'english_learners.later' },
     );
   demographicWeightIncrements.push(
-    published
-      ? publishedAmount('Additional weighting for English learner pupils, as the Agency of Education published it', published.english_learner, {
+    publishedEnglishLearner !== null
+      ? publishedAmount('Additional weighting for English learner pupils, as the Agency of Education published it', publishedEnglishLearner, {
           step: 'extra_weight',
           key: 'weights.english.published',
         })
@@ -572,10 +616,10 @@ export function computeWeightedMembership(
   );
 
   // Sparsity applies to every pupil in a qualifying district, not a subset.
-  if (published) {
-    // AOE's own amount: no density is read, so none is shown.
+  if (publishedSparsity !== null) {
+    // AOE's own amount: no density is read for it.
     demographicWeightIncrements.push(
-      publishedAmount('Additional weighting for low population density, as the Agency of Education published it', published.sparsity, {
+      publishedAmount('Additional weighting for low population density, as the Agency of Education published it', publishedSparsity, {
         step: 'sparse_small',
         key: 'sparse.weight.published',
       }),
@@ -591,9 +635,14 @@ export function computeWeightedMembership(
       ? data.persons_per_square_mile <= ceiling.value
       : null;
 
-  if (published) {
+  // A worked-out small-school weight reads the density, so its box is built even when sparsity is
+  // published (pushSparsityWeight builds it when sparsity is worked out).
+  if (publishedSmallSchool === null && publishedSparsity !== null) buildDensityInput(ctx, data);
+
+  if (publishedSmallSchool !== null) {
+    // Used as given: AOE's amount already holds the district's schools (no ceiling check).
     demographicWeightIncrements.push(
-      publishedAmount('Additional weighting for small schools, as the Agency of Education published it', published.small_school, {
+      publishedAmount('Additional weighting for small schools, as the Agency of Education published it', publishedSmallSchool, {
         step: 'sparse_small',
         key: 'sparse.small_school.published',
       }),
@@ -734,7 +783,7 @@ export function computeWeightedMembership(
     holdHarmlessFloor: floor,
     total,
     ...(longTerm ? { fromLongTermCounts: true as const } : {}),
-    ...(published ? { fromPublishedWeights: true as const } : {}),
+    ...(fullyPublished(published) ? { fromPublishedWeights: true as const } : {}),
   };
 }
 
@@ -862,13 +911,13 @@ export function combineMembership(
     if (withLongTerm.length < parts.length) return computeWeightedMembership(ctx, pooledInput, MIXED_COUNTS_REASON);
     const band = (k: Band): number =>
       Math.round(withLongTerm.reduce((a, p) => a + p.long_term!.bands[k], 0) * 1e6) / 1e6;
-    // Every member has AOE's own amounts: the pool carries their small-school amounts (Q44), and
-    // works the other weights out from the summed counts. A mix carries nothing.
-    const withPublished = parts.filter((p) => p.published_weights);
+    // Every member has AOE's own amounts, every part: the pool carries their small-school amounts
+    // (Q44), and works the other weights out from the summed counts. A mix carries nothing.
+    const withPublished = parts.filter((p) => fullyPublished(p.published_weights));
     const carried =
       withPublished.length === parts.length
         ? {
-            amount: Math.round(withPublished.reduce((a, p) => a + p.published_weights!.small_school, 0) * 1e6) / 1e6,
+            amount: Math.round(withPublished.reduce((a, p) => a + (p.published_weights!.small_school ?? 0), 0) * 1e6) / 1e6,
             source: [...new Set(withPublished.map((p) => p.published_weights!.source))].join('; '),
           }
         : null;

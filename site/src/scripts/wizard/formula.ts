@@ -23,7 +23,7 @@ import {
 } from '@vt-budget/model';
 
 import { FULL_STEP_SET, type StepSet } from './page-steps.ts';
-import { LAW_NAME, LAW_NAME_FALLBACK, MODEL_MAPS, RULE_NAME, RULE_NAME_FALLBACK, type FormulaMaps } from './steps.ts';
+import { LAW_NAME, LAW_NAME_FALLBACK, MODEL_MAPS, RULE_NAME, RULE_NAME_FALLBACK, STATE_FIGURE_LABEL, type FormulaMaps } from './steps.ts';
 
 export type Term =
   /**
@@ -172,6 +172,11 @@ function termFor(ctx: EngineContext, n: CalcNode, step: StepKey, blankBoxes: Rea
   const name = nameOf(ctx, n, maps);
   if (tag?.hint === 'data') {
     return { kind: 'data', nodeId: n.id, value: n.value, text, name, source: sourceOf(n) };
+  }
+  if (n.op === 'input' && tag !== undefined && maps.stateFigureKeys?.has(tag.key) === true) {
+    // The State's own figure (a loaded district on /model/): not the reader's box, so a data chip with its source.
+    const labelled = name.endsWith(STATE_FIGURE_LABEL) ? name : `${name} ${STATE_FIGURE_LABEL}`;
+    return { kind: 'data', nodeId: n.id, value: n.value, text, name: labelled, source: sourceOf(n) };
   }
   if (n.op === 'input') {
     const box = boxOf(tag, maps);
@@ -349,7 +354,14 @@ export function stepRows(
       estimated: estimateNote !== null,
       estimateNote,
       badges: badges.get(n.id) ?? [],
-      hint: tag.hint === 'clamped_at_0' || tag.hint === 'rounded' || tag.hint === 'rounded_up' ? tag.hint : null,
+      hint:
+        tag.hint === 'clamped_at_0' ||
+        tag.hint === 'rounded' ||
+        tag.hint === 'rounded_up' ||
+        tag.hint === 'state_rounded_4' ||
+        tag.hint === 'state_rounded_dollar'
+          ? tag.hint
+          : null,
       needs: needsFor(n, blank, maps),
       blankBoxes: blank,
       boxes: [...(boxesUnder.get(n.id) ?? [])],

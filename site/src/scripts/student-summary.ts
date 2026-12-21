@@ -22,13 +22,19 @@ export interface SummarySection {
 }
 
 export function studentSummarySections(m: MembershipResult): SummarySection[] {
+  // With AOE's long-term counts (a loaded FY2026 district) there is no count per year: the engine's
+  // both-years node is a blank display input, so the row would read "blocked". The State's two-year
+  // average is the count used, and it says so.
+  const students: SummaryRow[] = m.fromLongTermCounts
+    ? [{ label: 'Two-year average from the State (the count the formula uses)', node: m.longTermMembership }]
+    : [
+        { label: 'Both years added together', node: m.enteredHeadcountBothYears },
+        { label: 'Two-year average (the count the formula uses)', node: m.longTermMembership },
+      ];
   return [
     {
       heading: 'Students',
-      rows: [
-        { label: 'Both years added together', node: m.enteredHeadcountBothYears },
-        { label: 'Two-year average (the count the formula uses)', node: m.longTermMembership },
-      ],
+      rows: students,
     },
     {
       heading: 'Extra pupils added by weights',

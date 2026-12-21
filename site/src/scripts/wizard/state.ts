@@ -4,7 +4,7 @@
  * marks each step, and the hash that names a step.
  */
 
-import { decodeScenario } from '../share-link.ts';
+import { decodeScenario, withoutDistrict } from '../share-link.ts';
 import { COMPARE_BOXES } from './steps.ts';
 
 /** The scenario field that picks the year or the example. A link with only this opens at Start. */
@@ -15,7 +15,12 @@ const STEP_HASH = /^#step-([1-9]\d*)$/;
 
 /** What a page can change about how a link picks its opening step. Each default is the what-if page's. */
 export interface OpeningOptions {
-  /** The scenario fields a link carries, from its query string. Default: the keys of `decodeScenario(search)`. */
+  /**
+   * The scenario fields a link carries, from its query string. Default: the keys of
+   * `decodeScenario(search)` without the district (a choice of district, like the mode, is not a
+   * box; plan 2026-12-20-model-matches-state, Task 9), so a link opens where it did before links
+   * carried the district.
+   */
   fieldsOf?: (search: string) => string[];
   /** The field that picks the year or the example; a link with only this opens at the first step. Default `'parameter-mode'`. */
   modeField?: string;
@@ -46,7 +51,7 @@ export function openingStep(
   opts: OpeningOptions = {},
 ): number {
   const {
-    fieldsOf = (query: string) => Object.keys(decodeScenario(query)),
+    fieldsOf = (query: string) => Object.keys(withoutDistrict(decodeScenario(query))),
     modeField = MODE_FIELD,
     resultId = 'result',
     compareId = 'compare',

@@ -39,6 +39,7 @@ import {
   type FoundationData,
   type ModelResult,
 } from './model-tool.ts';
+import { editedBoxes, membershipParts, stateLoadInEffect, type StateLoad, type StatePart } from './state-parts.ts';
 
 /** A box's text by its DOM id, or null when the box is not on the page. */
 export type BoxReader = (id: string) => string | null;
@@ -79,6 +80,13 @@ export interface ModelComputed {
   perPupil: CalcNode;
   rate: ReturnType<typeof townRate>;
   result: ModelResult;
+  /**
+   * AOE's published parts for a loaded FY2026 district, as this run used them; null when no State
+   * load applies. `computed` names the parts the page worked out (an edited box, or a part AOE left
+   * blank), `fully` is true when none was, and `edited` lists the count's boxes the reader changed
+   * since the load.
+   */
+  state: { readonly computed: ReadonlySet<StatePart>; readonly fully: boolean; readonly edited: ReadonlySet<string> } | null;
 }
 
 const BAND_FIELD: Record<string, string> = {
@@ -104,7 +112,14 @@ export function bandEstimates(estimates: ReadonlyMap<string, InputEstimate>, slo
  */
 export function computeModel(
   read: BoxReader,
-  options: { mode: Mode; parameters: ParameterSet; foundation: FoundationData; estimates: ReadonlyMap<string, InputEstimate> },
+  options: {
+    mode: Mode;
+    parameters: ParameterSet;
+    foundation: FoundationData;
+    estimates: ReadonlyMap<string, InputEstimate>;
+    /** A loaded FY2026 district's published parts; used only in its own year (`stateLoadInEffect`). */
+    stateLoad?: StateLoad | null;
+  },
 ): ModelComputed | null {
   const { mode, parameters, foundation, estimates } = options;
   const num = (id: string): number | null => boxNumber(read(id));
@@ -114,6 +129,13 @@ export function computeModel(
   const earlierYear = laterYear - 1;
   const floorApplies = parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
   if (shouldClearCard(parameters)) return null;
+
+  // AOE's own parts for a loaded district: an edited box switches only the part it feeds
+  // (state-parts.ts). In adjusted mode poverty and EL are always the page's, so the engine never
+  // gets a published amount beside the per-year counts.
+  const stateLoad = stateLoadInEffect(options.stateLoad, mode, parameters);
+  const edited = stateLoad === null ? null : editedBoxes(read, stateLoad.loaded);
+  const choice = stateLoad === null || edited === null ? null : membershipParts(stateLoad.parts, edited, adjusted);
 
   // With a foundation set, the context reads both sets (the page's keys are
   // unchanged; the foundation keys are added beside them), so the card's
@@ -165,6 +187,7 @@ export function computeModel(
         ? [{ name: smallSchoolName, average_two_year_enrollment: smallSchoolEnrollment }]
         : [],
     source: 'figures entered by you in this form',
+    ...(choice === null ? {} : { long_term: choice.long_term, published_weights: choice.published_weights }),
   });
 
   const spendingEstimate = estimates.get('spending');
@@ -232,6 +255,10 @@ export function computeModel(
     membership,
     perPupil,
     rate,
+    state:
+      choice === null || edited === null
+        ? null
+        : { computed: choice.computed, fully: choice.computed.size === 0, edited },
     result: {
       ctx,
       roots: [
@@ -244,6 +271,7 @@ export function computeModel(
       ],
       billed: rate.billedRate,
       compare,
+      stateCounts: choice !== null && choice.long_term !== null,
     },
   };
 }

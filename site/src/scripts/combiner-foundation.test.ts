@@ -257,9 +257,9 @@ describe('foundationForTowns: one build per town, on that town’s pooled tree',
     expect(f.years[2030].payment.value as number).toBeCloseTo(11_000 * weighted + 0.8 * (f.gap.value as number), 6);
     expect(f.years[2034].payment.value).toBe(f.formulaPayment.value);
     const a = found.towns[0]!.foundation.years[2034];
-    // Billed = equalized over (CLA 0.8 over the FY2026 statewide adjustment).
+    // Billed = equalized over (CLA 0.8 over the FY2026 statewide adjustment, rounded to 4 places as the State does).
     const adjustment = FY2026.parameters.get('tax.statewide_adjustment')!.value as number;
-    expect(a.billedRate.value as number).toBeCloseTo((a.equalizedRate.value as number) / (0.8 / adjustment), 12);
+    expect(a.billedRate.value as number).toBeCloseTo((a.equalizedRate.value as number) / (Math.round((0.8 / adjustment) * 1e4) / 1e4), 12);
   });
 });
 

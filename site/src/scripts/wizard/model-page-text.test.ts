@@ -32,5 +32,21 @@ describe('modelPageText', () => {
     const ok = "---\nconst {\n  id = 'a',\n} = Astro.props;\n---\n<div id={id}></div>\n";
     expect(inlineFoundationCard('x <FoundationCard /> y', ok)).toBe('x <div id="a"></div> y');
     expect(() => inlineFoundationCard('no card', ok)).toThrow(/one <FoundationCard/);
+    expect(() => inlineFoundationCard('<FoundationCard /> <FoundationCard></FoundationCard>', ok)).toThrow(/one <FoundationCard/);
+  });
+
+  it('puts a child passed by slot name in that slot’s place, and leaves other slots at their fallback', () => {
+    const card = "---\nconst {\n  id = 'a',\n} = Astro.props;\n---\n<div id={id}><slot name=\"towns\"></slot><slot name=\"x\">X</slot></div>\n";
+    const use = 'p <FoundationCard>\n  {/* a note */}\n  <div slot="towns" data-n hidden></div>\n</FoundationCard> q';
+    expect(inlineFoundationCard(use, card)).toBe('p <div id="a"><div data-n hidden></div>X</div> q');
+    expect(inlineFoundationCard('<FoundationCard />', card)).toBe('<div id="a">X</div>');
+  });
+
+  it('writes the shared-town note holder right after the two rates on /model/', () => {
+    const rates = page.indexOf('<dd data-card-foundation></dd>');
+    const holder = page.indexOf('<div data-shared-town-note hidden></div>');
+    expect(rates).toBeGreaterThan(0);
+    expect(holder).toBeGreaterThan(rates);
+    expect(holder).toBeLessThan(page.indexOf('data-math="compare"'));
   });
 });

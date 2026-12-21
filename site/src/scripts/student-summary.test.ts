@@ -44,4 +44,26 @@ describe('studentSummarySections', () => {
     expect(students!.rows[0]!.node.value).toBe(610);
     expect(students!.rows[1]!.node.value).toBe(310);
   });
+
+  // With AOE's long-term counts (a loaded FY2026 district, plan 2026-12-20-model-matches-state Task 8) the
+  // engine has no count per year: its both-years node is a blank display input, which would read
+  // "blocked: figure not published". The State's two-year average is the count used, so it is labelled so.
+  it('with the State’s long-term counts, shows only the average, labelled as from the State', () => {
+    const fromState = { ...membership, fromLongTermCounts: true } as unknown as MembershipResult;
+    const [students, ...rest] = studentSummarySections(fromState);
+    expect(students!.heading).toBe('Students');
+    expect(students!.rows.map((r) => [r.label, r.node.value])).toEqual([
+      ['Two-year average from the State (the count the formula uses)', 310],
+    ]);
+    // The weights and the total are as before.
+    expect(rest.flatMap((s) => s.rows).map((r) => r.node.value)).toEqual([92.5, 56, 148.5, 458.5]);
+  });
+
+  it('without them, keeps both rows and the usual labels', () => {
+    const [students] = studentSummarySections(membership);
+    expect(students!.rows.map((r) => r.label)).toEqual([
+      'Both years added together',
+      'Two-year average (the count the formula uses)',
+    ]);
+  });
 });

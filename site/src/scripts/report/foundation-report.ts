@@ -21,6 +21,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardMode
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
+import { someStatePart, stateFiguresLine, stateSourceParts } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -214,6 +215,15 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   const filledAny = (ids: readonly string[]): boolean => ids.some((id) => input.filled.has(id) || input.estimates.has(id));
   if (filledAny(['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'])) {
     add(textLine(at('source', 'Student counts'), 'Agency of Education (AOE) counts of students, or the district’s budget where it gives them'));
+  }
+  // The weighted pupil count's source (Task 9; final review I1). All the State's: AOE's file. Some
+  // parts the reader's: the Result step's own sentence (stateFiguresLine, one copy of the wording),
+  // then AOE's file for the parts that are still AOE's. None left: nothing (someStatePart).
+  const state = computed.state;
+  if (state !== null && state.fully) add(textLine(at('source', 'State’s weighted pupil count'), 'AOE FY2026 weighting file'));
+  else if (someStatePart(state)) {
+    add(textLine(at('source', 'Weighted pupil count'), stateFiguresLine(state, computed.adjusted) ?? ''));
+    add(textLine(at('source', 'State’s figures'), `AOE FY2026 weighting file, for ${stateSourceParts(state) ?? ''}`));
   }
   if (filledAny(['spending', 'fy2025-spending'])) add(textLine(at('source', 'Spending'), 'Agency of Education (AOE) education spending figures'));
   if (filledAny(['act84-decrease'])) add(textLine(at('source', 'Act 84 rate decrease'), 'the State’s Act 84 worksheet from the Agency of Education (AOE)'));

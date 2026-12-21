@@ -4,15 +4,24 @@
  * Q19, Q20). It loads the parameter sets and price series the foundation page loads, rebuilds the
  * run from the link in the browser with the same math (rebuildFoundation -> computeModel), and
  * draws the report from one ReportModel (foundationReport). The district picker's names come from
- * resolved-adm.json's `labels` only. Not for search engines (lib/indexing.mjs).
+ * resolved-adm.json's `labels` only. For a link whose district has AOE's FY2026 parts, the rebuild
+ * uses them by the page's rule, from a small table built here (stateDistrictTable: each such
+ * district's parts and what a load fills; plan 2026-12-20-model-matches-state, Task 9). Not for
+ * search engines (lib/indexing.mjs).
  */
 import Base from '../../../../layouts/Base.astro';
 import parameters from '../../../../generated/parameters.json';
 import resolvedAdm from '../../../../generated/resolved-adm.json';
+import combiner from '../../../../generated/combiner.json';
+import aoeCounts from '../../../../generated/aoe-counts.json';
 import deflator from '../../../../generated/deflator.json';
 import coverage from '../../../../generated/coverage.json';
 import { realOrigin } from '../../../../lib/indexing.mjs';
+import type { AoeCountsData } from '../../../../scripts/aoe-count-plans.ts';
+import type { CombinerData } from '../../../../scripts/combiner-view.ts';
+import { liveSets, type RawParameterSet, type ResolvedAdmData } from '../../../../scripts/model-tool.ts';
 import { PRINT_WORDS } from '../../../../scripts/report/report-markup.ts';
+import { stateDistrictTable } from '../../../../scripts/state-parts.ts';
 import '../../../../styles/report.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -24,6 +33,14 @@ const pageRule = `@page { @top-left { content: ${JSON.stringify(siteLine)}; font
 const liveParameters = JSON.stringify(parameters);
 const labelsData = JSON.stringify({ entities: {}, labels: (resolvedAdm as { labels?: Record<string, unknown> }).labels ?? {} });
 const deflatorData = JSON.stringify(deflator);
+const stateDistrictsData = JSON.stringify(
+  stateDistrictTable({
+    resolved: resolvedAdm as unknown as ResolvedAdmData,
+    combiner: combiner as unknown as CombinerData,
+    aoeCounts: aoeCounts as unknown as AoeCountsData,
+    sets: liveSets(parameters as unknown as RawParameterSet[]),
+  }),
+);
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -37,10 +54,11 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+  window.__VT_STATE_DISTRICTS__ = JSON.parse(stateDistrictsData);
 </script>
 
 <script>
@@ -57,7 +75,11 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   const sets = window.__VT_PARAMETERS__ ?? [];
   const labels = window.__VT_RESOLVED_ADM__?.labels ?? {};
   const foundationSet = foundationSetOf(sets);
-  const rebuilt = rebuildFoundation(location.search, { sets, foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null } });
+  const rebuilt = rebuildFoundation(location.search, {
+    sets,
+    foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null },
+    stateDistricts: window.__VT_STATE_DISTRICTS__ ?? {},
+  });
   let outcome: ReportOutcome;
   if (rebuilt.kind === 'ran') {
     const { mode, extras } = rebuilt;
