@@ -23,6 +23,7 @@ import { realOrigin } from '../../../../lib/indexing.mjs';
 import type { AoeCountsData } from '../../../../scripts/aoe-count-plans.ts';
 import type { CombinerData } from '../../../../scripts/combiner-view.ts';
 import { liveSets, type RawParameterSet, type ResolvedAdmData } from '../../../../scripts/model-tool.ts';
+import { airTableFrom } from '../../../../scripts/air-card.ts';
 import { PRINT_WORDS } from '../../../../scripts/report/report-markup.ts';
 import { stateDistrictTable, townNoteData } from '../../../../scripts/state-parts.ts';
 import '../../../../styles/report.css';
@@ -47,6 +48,8 @@ const stateDistrictsData = JSON.stringify(
 // What /model/'s shared-town note and Tax Department's-rate line read (sharedTownNote, stateRateLine):
 // districts' towns, towns' names, CLAs, published rates, registry and State districts.
 const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as CombinerData));
+// The AIR card's counts for every district (a small table; this page does not carry combiner.json).
+const airTableJson = JSON.stringify(airTableFrom(combiner as unknown as CombinerData));
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -60,16 +63,21 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson, airTableJson }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
   window.__VT_STATE_DISTRICTS__ = JSON.parse(stateDistrictsData);
   window.__VT_TOWN_NOTE_DATA__ = JSON.parse(townNoteJson);
+  window.__VT_AIR_TABLE__ = JSON.parse(airTableJson);
 </script>
 
 <script>
   import { track } from '../../../../lib/track';
+  import { AIR_PARAMETER_FILE, buildAirCardModel } from '../../../../scripts/air-card';
+  import { typedCountsFrom, AIR_TYPED_IDS } from '../../../../scripts/air-card-view';
+  import { toParameterSet } from '../../../../scripts/foundation-params';
+  import { SHARE_DISTRICT_ID } from '../../../../scripts/share-link';
   import { pickerGroups } from '../../../../scripts/adm-prefill';
   import { foundationSetOf, liveSets } from '../../../../scripts/model-tool';
   import { rebuildFoundation, rebuiltStateRateLine, rebuiltTownNote } from '../../../../scripts/report/foundation-rebuild';
@@ -98,6 +106,16 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     const townData = window.__VT_TOWN_NOTE_DATA__;
     const townNote = townData === undefined ? null : rebuiltTownNote(rebuilt, townData);
     const stateRate = townData === undefined ? null : rebuiltStateRateLine(rebuilt, townData);
+    // The AIR card for the link's district: the same words and rule as the page (buildAirCardModel).
+    const airRaw = sets.find((s) => s.file !== undefined && AIR_PARAMETER_FILE.test(s.file));
+    const airEntity = rebuilt.scenario[SHARE_DISTRICT_ID] ?? district;
+    const air = buildAirCardModel({
+      entity: airEntity ?? null,
+      table: window.__VT_AIR_TABLE__ ?? {},
+      set: airRaw ? toParameterSet(airRaw) : null,
+      series: window.__VT_DEFLATOR__ ?? null,
+      typed: typedCountsFrom(AIR_TYPED_IDS.map((id) => rebuilt.scenario[id] ?? '')),
+    });
     outcome = {
       kind: 'ran',
       model: foundationReport({
@@ -116,6 +134,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
         now: new Date(),
         townNote: townNote === null ? null : { note: townNote, siteRoot: `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}` },
         stateRate,
+        air,
       }),
     };
   } else {

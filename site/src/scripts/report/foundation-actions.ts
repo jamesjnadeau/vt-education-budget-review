@@ -6,8 +6,10 @@
  * `ModelTool.exportState()` at click time.
  */
 import { track } from '../../lib/track.ts';
+import { AIR_PARAMETER_FILE, buildAirCardModel } from '../air-card.ts';
+import { AIR_TYPED_IDS, typedCountsFrom } from '../air-card-view.ts';
 import { liveSets, type FoundationExportState, type ModelTool, type RawParameterSet } from '../model-tool.ts';
-import { foundationSetOf } from '../foundation-params.ts';
+import { foundationSetOf, toParameterSet } from '../foundation-params.ts';
 import { shareUrl } from '../share-link.ts';
 import { ACTION_WORDS, browserDownload, downloadCsv, openReport, reportBase } from './export-dom.ts';
 import { foundationReport } from './foundation-report.ts';
@@ -63,6 +65,14 @@ export function attachFoundationActions(root: HTMLElement, tool: ModelTool): voi
     say('');
     const now = new Date();
     const set = yearSet(state, sets);
+    const airRaw = sets.find((s) => s.file !== undefined && AIR_PARAMETER_FILE.test(s.file));
+    const air = buildAirCardModel({
+      entity: state.district,
+      data: window.__VT_COMBINER__,
+      set: airRaw ? toParameterSet(airRaw) : null,
+      series: window.__VT_DEFLATOR__ ?? null,
+      typed: typedCountsFrom(AIR_TYPED_IDS.map((id) => state.scenario[id] ?? '')),
+    });
     const model = foundationReport({
       computed: state.computed,
       mode: state.mode,
@@ -77,6 +87,7 @@ export function attachFoundationActions(root: HTMLElement, tool: ModelTool): voi
       dataBuilt,
       linkToken: null,
       now,
+      air,
     });
     downloadCsv(reportCsv(model), reportFilename('foundation_best_guess', model.fiscalYear, localDate(now)), browserDownload());
     track('results_exported', { format: 'csv' }, { page: 'foundation_best_guess' });

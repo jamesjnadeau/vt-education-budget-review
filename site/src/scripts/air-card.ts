@@ -117,6 +117,24 @@ export function airCountsFor(entity: string, data: CombinerData): AirCounts | nu
   };
 }
 
+/** One district's name and AOE counts: all the AIR card reads about a district. */
+export interface AirPlace {
+  readonly label: string;
+  readonly counts: AirCounts;
+}
+
+/** The counts for every district the combiner holds, small enough to ship to the report page (which does not carry combiner.json). */
+export type AirTable = Record<string, AirPlace>;
+
+export function airTableFrom(data: CombinerData): AirTable {
+  const out: AirTable = {};
+  for (const entity of Object.keys(data.districts)) {
+    const counts = airCountsFor(entity, data);
+    if (counts !== null) out[entity] = { label: data.districts[entity]?.label ?? entity, counts };
+  }
+  return out;
+}
+
 const NO_TYPED: AirTypedCounts = { sped: [null, null, null, null], cteStandard: null, cteHigh: null };
 
 function dollars(n: number): string {
@@ -139,7 +157,9 @@ function countLines(c: AirCounts): AirCountLine[] {
 export interface AirCardArgs {
   /** The loaded district's entity (combiner key), or null when none is loaded. */
   readonly entity: string | null;
-  readonly data: CombinerData;
+  /** Either the combiner data (the what-if page) or the table built from it (the report page). */
+  readonly data?: CombinerData;
+  readonly table?: AirTable;
   /** The AIR parameter set; null when the build has none. */
   readonly set: ParameterSet | null;
   readonly series: DeflatorRecord | null;
@@ -166,9 +186,18 @@ export function buildAirCardModel(args: AirCardArgs): AirCardModel {
   if (args.entity === null || args.entity === '') {
     return base({ why: 'Load a district above to see what this formula would pay it.' });
   }
-  const counts = airCountsFor(args.entity, args.data);
-  if (counts === null) return base({ why: 'The State’s counts for this place are not on file.' });
-  const districtLabel = args.data.districts[args.entity]?.label ?? args.entity;
+  const place: AirPlace | null =
+    args.table !== undefined
+      ? (args.table[args.entity] ?? null)
+      : args.data === undefined
+        ? null
+        : (() => {
+            const c = airCountsFor(args.entity as string, args.data as CombinerData);
+            return c === null ? null : { label: args.data?.districts[args.entity as string]?.label ?? (args.entity as string), counts: c };
+          })();
+  if (place === null) return base({ why: 'The State’s counts for this place are not on file.' });
+  const counts = place.counts;
+  const districtLabel = place.label;
   const lines = countLines(counts);
   if (args.set === null) return base({ state: 'blocked', districtLabel, counts: lines, why: 'This build has no copy of the report’s numbers.' });
 

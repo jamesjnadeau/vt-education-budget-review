@@ -706,6 +706,8 @@ const compareStep = step('compare');
   // The AIR card follows the district picker. A district that comes in on a shared link is handled with the share link.
   const picker = document.getElementById('load-entity') as HTMLSelectElement | null;
   picker?.addEventListener('change', () => air?.setEntity(picker.value));
+  // A district (and typed AIR counts) that arrived on a shared link are already in the boxes by now.
+  if (picker && picker.value !== '') air?.setEntity(picker.value);
   // /model/foundation/'s report and CSV buttons, in a chunk of their own that /model/ never loads.
   if (root?.dataset.page === 'foundation_best_guess') void import('../scripts/report/foundation-actions.ts').then((m) => m.attachFoundationActions(root, tool));
 </script>

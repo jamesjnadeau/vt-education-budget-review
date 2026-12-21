@@ -67,6 +67,13 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'fy2025-spending', param: 'fy2025_spending' },
   { id: 'foundation-rate', param: 'foundation_rate' },
   { id: 'foundation-yield', param: 'foundation_yield' },
+  // The AIR card's typed counts (special education tiers and CTE; outside the form, see components/AirCard.astro).
+  { id: 'air-sped-low', param: 'air_sped_low' },
+  { id: 'air-sped-medium', param: 'air_sped_medium' },
+  { id: 'air-sped-high', param: 'air_sped_high' },
+  { id: 'air-sped-very-high', param: 'air_sped_very_high' },
+  { id: 'air-cte-standard', param: 'air_cte_standard' },
+  { id: 'air-cte-high', param: 'air_cte_high' },
 ];
 
 /**

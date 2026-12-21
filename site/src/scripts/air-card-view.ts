@@ -11,7 +11,7 @@
 
 import type { AirTypedCounts, DeflatorRecord, ParameterSet } from '@vt-budget/model';
 
-import { buildAirCardModel, type AirCardModel } from './air-card.ts';
+import { buildAirCardModel, type AirCardModel, type AirTable } from './air-card.ts';
 import type { CombinerData } from './combiner-view.ts';
 
 export const AIR_TYPED_IDS = [
@@ -38,7 +38,8 @@ export function typedCountsFrom(texts: readonly string[]): AirTypedCounts {
 }
 
 export interface AirCardDeps {
-  readonly data: CombinerData;
+  readonly data?: CombinerData;
+  readonly table?: AirTable;
   readonly set: ParameterSet | null;
   readonly series: DeflatorRecord | null;
 }
