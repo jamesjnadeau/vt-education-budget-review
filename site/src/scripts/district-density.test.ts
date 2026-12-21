@@ -36,8 +36,8 @@ const HAVE_ALL = GENERATED_FILES.every((f) => existsSync(f));
 const MILTON_2026 =
   'The State’s figure for this district: 176.7 people per square mile, for FY2026. ' +
   'It uses the Census estimate of people on July 1, 2023, from the Agency of Education’s 2025 sparsity file. ' +
-  'The area is measured the way the Agency of Education does, including lake water. ' +
-  'The Census has since revised its 2023 estimates a little.';
+  'That estimate is from the Census’s 2024 release (Vintage 2024). Later releases differ a little. ' +
+  'The area is measured the way the Agency of Education does, including lake water.';
 
 describe('longDate', () => {
   it('writes an ISO date the way the page does', () => {
@@ -105,12 +105,15 @@ describe.skipIf(!HAVE_DATA)('districtDensityPlan on the built data', () => {
     data = JSON.parse(readFileSync(DATA_FILE, 'utf8')) as CombinerData;
   });
 
-  it('Milton FY2026: 176.7, ticked, with the July 1, 2023 note and the revised sentence', () => {
+  // Owner's decision 2026-12-21 (review 3a): the Census sentence names the release (the file's
+  // census_vintage) in every sparsity-file year; it was "The Census has since revised its 2023
+  // estimates a little.", only where the estimate's year was before the release.
+  it('Milton FY2026: 176.7, ticked, with the July 1, 2023 note and the release sentence', () => {
     expect(districtDensityPlan('town/milton', data, 2026)).toEqual({ kind: 'suggest', value: 176.7, note: MILTON_2026, tickByDefault: true });
     expect(districtDensityText('town/milton', data, 2026)).toBe(MILTON_2026);
   });
 
-  it('Milton FY2027: 177.2 and no revised sentence (July 1, 2024 is the file’s own vintage)', () => {
+  it('Milton FY2027: 177.2, with the release sentence too (was none: July 1, 2024 is the release’s own year)', () => {
     const plan = districtDensityPlan('town/milton', data, 2027);
     expect(plan).toEqual({
       kind: 'suggest',
@@ -118,16 +121,32 @@ describe.skipIf(!HAVE_DATA)('districtDensityPlan on the built data', () => {
       note:
         'The State’s figure for this district: 177.2 people per square mile, for FY2027. ' +
         'It uses the Census estimate of people on July 1, 2024, from the Agency of Education’s 2025 sparsity file. ' +
+        'That estimate is from the Census’s 2024 release (Vintage 2024). Later releases differ a little. ' +
         'The area is measured the way the Agency of Education does, including lake water.',
       tickByDefault: true,
     });
   });
 
-  it('Milton FY2025: 176.2, July 1, 2022, revised', () => {
+  it('Milton FY2025: 176.2, July 1, 2022, the release sentence', () => {
     const plan = districtDensityPlan('town/milton', data, 2025);
     expect(plan.kind === 'suggest' && plan.value).toBe(176.2);
     expect(districtDensityText('town/milton', data, 2025)).toContain('July 1, 2022');
-    expect(districtDensityText('town/milton', data, 2025)).toContain('The Census has since revised its 2022 estimates a little.');
+    expect(districtDensityText('town/milton', data, 2025)).toContain(' That estimate is from the Census’s 2024 release (Vintage 2024). Later releases differ a little. ');
+  });
+
+  it('the release sentence follows the file’s census_vintage, not a fixed year, and never shows for FY2028’s calculator', () => {
+    const later = {
+      ...data,
+      district_density_sources: { ...data.district_density_sources, '2026': { ...data.district_density_sources!['2026']!, census_vintage: 2025 } },
+    } as CombinerData;
+    expect(districtDensityText('town/milton', later, 2026)).toContain('from the Census’s 2025 release (Vintage 2025)');
+    expect(districtDensityText('town/milton', data, 2028)).not.toMatch(/release|Vintage/);
+    for (const entity of Object.keys(data.districts)) {
+      for (const year of [2025, 2026, 2027]) {
+        const plan = districtDensityPlan(entity, data, year);
+        if (plan.kind === 'suggest') expect(plan.note, `${entity} ${year}`).toContain('(Vintage 2024). Later releases differ a little.');
+      }
+    }
   });
 
   it('Milton FY2028: 174.6 from the calculator, data as of December 18, 2026', () => {
@@ -172,9 +191,19 @@ describe.skipIf(!HAVE_DATA)('districtDensityPlan on the built data', () => {
     expect(districtDensityPlan('town/ferdinand', data, 2027).kind).toBe('suggest');
   });
 
-  it('Orford NH FY2026: the entry has no density (not listed), so nothing is filled in', () => {
-    const plan = districtDensityPlan('town/orford-nh', data, 2026);
-    expect(plan.kind).toBe('refuse');
+  it('Orford NH FY2025-FY2027: the entry has no density (not in the file), so nothing is filled in, and the reason names it', () => {
+    for (const year of [2025, 2026, 2027]) {
+      expect(districtDensityPlan('town/orford-nh', data, year), String(year)).toEqual({
+        kind: 'refuse',
+        reason:
+          'The State’s figure for this district is not complete: Orford NH has no figure in the Agency of Education’s file, so nothing is filled in. Enter your own estimate or leave it blank.',
+      });
+    }
+  });
+
+  it('no year: a district with towns asks for one; one with none stays not published (review iii: one check, here)', () => {
+    expect(districtDensityPlan('town/milton', data, null)).toEqual({ kind: 'refuse', reason: 'Pick a tax year and this box can start from the State’s figure.' });
+    expect(districtDensityPlan('su/milton', data, null)).toEqual({ kind: 'refuse', reason: 'The population density for this district is not published.' });
   });
 
   it('su/milton: refused as today', () => {
@@ -261,19 +290,26 @@ describe.skipIf(!HAVE_ALL)('the page’s own sparsity with the State’s density
 
 // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4).
 describe('refreshLegacyDensity', () => {
-  it('replaces a density equal to the old Census figure (as numbers) with the fresh one', () => {
-    expect(refreshLegacyDensity({ density: '207.9', econ: '1' }, '207.9', '176.7')).toEqual({ density: '176.7', econ: '1' });
-    expect(refreshLegacyDensity({ density: '207.90' }, '207.9', '176.7')).toEqual({ density: '176.7' });
+  // Owner's decision 2026-12-21 (review 2a): a non-blank density is refreshed only when the link marks it as an estimate.
+  it('replaces a density marked as an estimate and equal to the old Census figure (as numbers) with the fresh one', () => {
+    expect(refreshLegacyDensity({ density: '207.9', econ: '1' }, '207.9', '176.7', true)).toEqual({ density: '176.7', econ: '1' });
+    expect(refreshLegacyDensity({ density: '207.90' }, '207.9', '176.7', true)).toEqual({ density: '176.7' });
+    expect(refreshLegacyDensity({ density: '207.9' }, '207.9', '', true)).toEqual({});
   });
-  it('a blank density where the old figure was blank gets the fresh one; a fresh blank leaves the box out', () => {
-    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4')).toEqual({ econ: '1', density: '311.4' });
-    expect(refreshLegacyDensity({ density: '207.9' }, '207.9', '')).toEqual({});
+  it('keeps a typed density (no estimate mark), even the old Census figure', () => {
+    const typed = { density: '207.9' };
+    expect(refreshLegacyDensity(typed, '207.9', '176.7', false)).toBe(typed);
+  });
+  it('a blank density where the old figure was blank gets the fresh one, marked or not; a fresh blank leaves the box out', () => {
+    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4', false)).toEqual({ econ: '1', density: '311.4' });
+    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4', true)).toEqual({ econ: '1', density: '311.4' });
+    expect(refreshLegacyDensity({ econ: '1' }, '', '', false)).toEqual({ econ: '1' });
   });
   it('leaves any other density alone, the same object', () => {
     const typed = { density: '50' };
-    expect(refreshLegacyDensity(typed, '207.9', '176.7')).toBe(typed);
+    expect(refreshLegacyDensity(typed, '207.9', '176.7', true)).toBe(typed);
     const blanked = { econ: '1' };
-    expect(refreshLegacyDensity(blanked, '207.9', '176.7')).toBe(blanked);
+    expect(refreshLegacyDensity(blanked, '207.9', '176.7', true)).toBe(blanked);
   });
 });
 
@@ -333,7 +369,7 @@ describe.skipIf(!HAVE_ALL)('the band note (decision Q5)', () => {
       expect(got.note).toBe(DENSITY_BAND_NOTE);
     }
     expect(DENSITY_BAND_NOTE).toBe(
-      'The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box.',
+      'The State counted this district in a different density group than this number gives. The page uses the State’s weighted pupil count unless you change this box.',
     );
   });
 
