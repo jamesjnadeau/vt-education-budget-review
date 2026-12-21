@@ -17,6 +17,7 @@
  */
 import { FOUNDATION_YEARS, formatValue, type CalcNode, type CombinerResult, type Unit } from '@vt-budget/model';
 
+import { hiddenBoxes } from '../combiner-groups.ts';
 import { COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation } from '../combiner-foundation.ts';
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { districtTodayText, leftOutLine, resultRows, sharedTodayLine, shownTownsText } from '../combiner-result.ts';
@@ -336,9 +337,11 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   // --- Numbers you typed, and numbers from the State ---------------------------------
   const maps = makeCombinerMaps(name);
   const origins = combinerOrigins(state, data, input.starts);
+  // A box the page hides for these picks is not the visitor's number (a link may still carry one): leave it out.
+  const hidden = new Set(hiddenBoxes(picked, data));
   for (const id of COMBINER_STEP_SET.boxOrder) {
     const box = BOXES[id];
-    if (box === undefined) continue; // the year is said under "What this is"
+    if (box === undefined || hidden.has(id)) continue; // the year is said under "What this is"
     const origin = origins[id] ?? null;
     let value = text(state, box.key);
     if (box.key === 'schoolIn' && value !== '') value = name(value);

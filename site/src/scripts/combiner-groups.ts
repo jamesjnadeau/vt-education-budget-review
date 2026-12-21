@@ -401,6 +401,18 @@ export function allPublishedWeights(slugs: readonly string[], data: CombinerData
   return slugs.length > 0 && slugs.every((slug) => Boolean(data.districts[slug]?.aoe_weights));
 }
 
+/**
+ * The ids of the boxes the page hides for these picks: the State-placed box when every pick has AOE's long-term counts,
+ * and the poverty, English learner and small-school boxes when every pick has AOE's weighted amounts. The engine reads
+ * none of them then, so a figure a share link left in one is not the visitor's number.
+ */
+export function hiddenBoxes(slugs: readonly string[], data: CombinerData): string[] {
+  const hidden: string[] = [];
+  if (allLongTerm(slugs, data)) hidden.push('combiner-state-placed');
+  if (allPublishedWeights(slugs, data)) hidden.push('combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in');
+  return hidden;
+}
+
 const TOWN_SUMS = 'the State’s counts by town, added up';
 
 /** "A", "A and B", "A, B and C". */
