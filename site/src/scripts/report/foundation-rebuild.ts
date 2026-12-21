@@ -16,6 +16,7 @@
 import type { InputEstimate } from '@vt-budget/model';
 
 import { liveModeOptions, parseMode, type Mode } from '../adjusted-mode.ts';
+import type { CombinerData } from '../combiner-view.ts';
 import { computeModel, parametersFor, type ModelComputed } from '../model-compute.ts';
 import {
   defaultLiveYear,
@@ -27,7 +28,7 @@ import {
   type RawParameterSet,
 } from '../model-tool.ts';
 import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
-import { stateLoadFromTable, type StateDistrictTable } from '../state-parts.ts';
+import { linkedTownPick, sharedTownNote, stateLoadFromTable, type SharedTownNote, type StateDistrictTable } from '../state-parts.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { decodeReportExtras } from './report-links.ts';
 
@@ -94,6 +95,11 @@ export type FoundationRebuild =
       filled: Set<string>;
       computed: ModelComputed;
       extras: ReturnType<typeof decodeReportExtras>;
+      /**
+       * The district the page opened on this link loads (the island's `sharedDistrictOpen`): the
+       * link's district when it gets the State's parts here (`stateLoadFromTable`); null otherwise.
+       */
+      loaded: string | null;
     }
   | { kind: 'none'; message: string };
 
@@ -117,13 +123,26 @@ export function rebuildFoundation(
   const extras = decodeReportExtras(query);
   const parameters = parametersFor(opened.mode, inputs.sets);
   const district = opened.scenario[SHARE_DISTRICT_ID] ?? extras.district;
+  const stateLoad = stateLoadFromTable(inputs.stateDistricts, district, opened.mode);
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,
     parameters,
     foundation: inputs.foundation,
     estimates: opened.estimates,
-    stateLoad: stateLoadFromTable(inputs.stateDistricts, district, opened.mode),
+    stateLoad,
   });
   if (computed === null) return { kind: 'none', message: NO_FILE_MESSAGE };
-  return { kind: 'ran', ...opened, computed, extras };
+  return { kind: 'ran', ...opened, computed, extras, loaded: stateLoad === null ? null : (district ?? null) };
+}
+
+/**
+ * The shared-town note /model/ shows for the page this link opens (`sharedTownNote`, one copy of the
+ * rule and the words): the district the open loads (`loaded`) and the town the link's CLA box picks
+ * (`linkedTownPick`). `data` is combiner.json, or its `townNoteData` part.
+ */
+export function rebuiltTownNote(
+  rebuilt: Pick<Extract<FoundationRebuild, { kind: 'ran' }>, 'mode' | 'scenario' | 'loaded'>,
+  data: CombinerData,
+): SharedTownNote | null {
+  return sharedTownNote(linkedTownPick(rebuilt.mode, rebuilt.loaded, rebuilt.scenario['cla'] ?? '', data), data);
 }

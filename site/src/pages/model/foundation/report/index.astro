@@ -6,8 +6,10 @@
  * draws the report from one ReportModel (foundationReport). The district picker's names come from
  * resolved-adm.json's `labels` only. For a link whose district has AOE's FY2026 parts, the rebuild
  * uses them by the page's rule, from a small table built here (stateDistrictTable: each such
- * district's parts and what a load fills; plan 2026-12-20-model-matches-state, Task 9). Not for
- * search engines (lib/indexing.mjs).
+ * district's parts and what a load fills; plan 2026-12-20-model-matches-state, Task 9). The
+ * shared-town note /model/ shows beside the billed rate is printed after the billed-rate lines when
+ * sharedTownNote says it applies to the link's district and town (rebuiltTownNote, on townNoteData:
+ * the part of combiner.json the note reads). Not for search engines (lib/indexing.mjs).
  */
 import Base from '../../../../layouts/Base.astro';
 import parameters from '../../../../generated/parameters.json';
@@ -21,7 +23,7 @@ import type { AoeCountsData } from '../../../../scripts/aoe-count-plans.ts';
 import type { CombinerData } from '../../../../scripts/combiner-view.ts';
 import { liveSets, type RawParameterSet, type ResolvedAdmData } from '../../../../scripts/model-tool.ts';
 import { PRINT_WORDS } from '../../../../scripts/report/report-markup.ts';
-import { stateDistrictTable } from '../../../../scripts/state-parts.ts';
+import { stateDistrictTable, townNoteData } from '../../../../scripts/state-parts.ts';
 import '../../../../styles/report.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -41,6 +43,8 @@ const stateDistrictsData = JSON.stringify(
     sets: liveSets(parameters as unknown as RawParameterSet[]),
   }),
 );
+// What /model/'s shared-town note reads (sharedTownNote): districts' towns, towns' names, CLAs and districts.
+const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as CombinerData));
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -54,18 +58,19 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
   window.__VT_STATE_DISTRICTS__ = JSON.parse(stateDistrictsData);
+  window.__VT_TOWN_NOTE_DATA__ = JSON.parse(townNoteJson);
 </script>
 
 <script>
   import { track } from '../../../../lib/track';
   import { pickerGroups } from '../../../../scripts/adm-prefill';
   import { foundationSetOf, liveSets } from '../../../../scripts/model-tool';
-  import { rebuildFoundation } from '../../../../scripts/report/foundation-rebuild';
+  import { rebuildFoundation, rebuiltTownNote } from '../../../../scripts/report/foundation-rebuild';
   import { foundationReport } from '../../../../scripts/report/foundation-report';
   import { backLink } from '../../../../scripts/report/report-links';
   import { drawReport, type ReportOutcome } from '../../../../scripts/report/report-page';
@@ -86,6 +91,9 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     const district = extras.district;
     // The picker's own name for the district; a slug the build does not know is not named.
     const districtName = district !== null && labels[district] !== undefined ? (pickerGroups([district], labels)[0]?.options[0]?.text ?? null) : null;
+    // /model/'s note for a town other districts also bill, for the page this link opens.
+    const townData = window.__VT_TOWN_NOTE_DATA__;
+    const townNote = townData === undefined ? null : rebuiltTownNote(rebuilt, townData);
     outcome = {
       kind: 'ran',
       model: foundationReport({
@@ -102,6 +110,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
         dataBuilt: body?.dataset.built ?? '',
         linkToken: extras.token,
         now: new Date(),
+        townNote: townNote === null ? null : { note: townNote, siteRoot: `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}` },
       }),
     };
   } else {

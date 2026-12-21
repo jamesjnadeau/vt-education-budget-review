@@ -17,7 +17,7 @@ import type { Mode } from './adjusted-mode.ts';
 import { decodeCombiner } from './combiner-share.ts';
 import { isListed, nameOf, type CombinerData, type CombinerDistrict, type CombinerTown } from './combiner-view.ts';
 import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
-import { loadedTown, sharedTownNote, type SharedTownPick } from './state-parts.ts';
+import { linkTownPick, linkedTownPick, loadedTown, sharedTownNote, townNoteData, type SharedTownPick } from './state-parts.ts';
 
 const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
 const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
@@ -176,6 +176,63 @@ describe('sharedTownNote: no note', () => {
     expect(note('ud/nowhere', 1)).toBeNull();
     const odd: CombinerData = { ...DATA, towns: { ...DATA.towns, 'town/pair': town('Pair', ['ud/hi', 'ud/jr']) } };
     expect(sharedTownNote({ mode: PLAIN, loaded: loaded('town/pair'), townPick: -1 }, odd)).toBeNull();
+  });
+});
+
+describe('linkTownPick: the town picker a shared link opens on (the link carries the CLA box, not the picker)', () => {
+  it('is -1 (no picker) for a one-town district, whatever the box says', () => {
+    expect(linkTownPick('town/pair', '0.9', DATA)).toBe(-1);
+    expect(linkTownPick('town/pair', '', DATA)).toBe(-1);
+    expect(linkTownPick('town/pair', '0.5', DATA)).toBe(-1);
+  });
+  it('is the option whose CLA is the box’s, read as a number', () => {
+    expect(linkTownPick('ud/u', '0.8', DATA)).toBe(1);
+    expect(linkTownPick('ud/u', '0.7', DATA)).toBe(2);
+    expect(linkTownPick('ud/u', ' 0.70 ', DATA)).toBe(2);
+  });
+  it('is 0 ("Pick your town") for a blank box or a CLA no town has', () => {
+    expect(linkTownPick('ud/u', '', DATA)).toBe(0);
+    expect(linkTownPick('ud/u', '0.95', DATA)).toBe(0);
+    expect(linkTownPick('ud/u', 'abc', DATA)).toBe(0);
+  });
+  it('is -1 for an unknown district or one with no CLA published (the picker stays hidden)', () => {
+    expect(linkTownPick('ud/nowhere', '0.8', DATA)).toBe(-1);
+    const none: CombinerData = { ...DATA, districts: { ...DATA.districts, 'ud/none': district('ud/none', ['town/nocla', 'town/missing']) } };
+    expect(linkTownPick('ud/none', '0.8', none)).toBe(-1);
+  });
+});
+
+describe('linkedTownPick: what sharedTownNote reads on a page opened on a link', () => {
+  it('loads the adopted district for FY2026 with the link’s town', () => {
+    expect(linkedTownPick(PLAIN, 'ud/u', '0.7', DATA)).toEqual({ mode: PLAIN, loaded: { entity: 'ud/u', year: 2026 }, townPick: 2 });
+    expect(linkedTownPick(ADJUSTED, 'town/pair', '', DATA)).toEqual({ mode: ADJUSTED, loaded: { entity: 'town/pair', year: 2026 }, townPick: -1 });
+  });
+  it('loads nothing when the open adopted no district', () => {
+    expect(linkedTownPick(PLAIN, null, '0.7', DATA)).toEqual({ mode: PLAIN, loaded: null, townPick: -1 });
+  });
+  it('gives the note for a picked shared town, and none with no town picked or a town one district bills', () => {
+    expect(sharedTownNote(linkedTownPick(PLAIN, 'ud/u', '0.7', DATA), DATA)?.text).toContain('Brook also pays school tax to another school district.');
+    expect(sharedTownNote(linkedTownPick(PLAIN, 'ud/u', '', DATA), DATA)).toBeNull();
+    expect(sharedTownNote(linkedTownPick(PLAIN, 'ud/u', '0.8', DATA), DATA)).toBeNull();
+    expect(sharedTownNote(linkedTownPick(FY2027, 'town/pair', '0.9', DATA), DATA)).toBeNull();
+  });
+});
+
+describe('townNoteData: the part of combiner.json the note reads', () => {
+  it('gives the same picks and notes as the whole file, and leaves the other figures blank', () => {
+    const part = townNoteData(DATA);
+    for (const entity of Object.keys(DATA.districts)) {
+      for (const cla of ['', '0.7', '0.8', '0.9']) {
+        expect(linkTownPick(entity, cla, part)).toBe(linkTownPick(entity, cla, DATA));
+        for (const mode of [PLAIN, ADJUSTED, FY2027]) {
+          const pick = linkedTownPick(mode, entity, cla, DATA);
+          expect(sharedTownNote(pick, part)).toEqual(sharedTownNote(pick, DATA));
+        }
+      }
+    }
+    expect(part.sus).toEqual({});
+    expect(part.not_listed).toEqual([{ entity: 'ud/far', why: '' }]);
+    expect(Object.values(part.towns).every((t) => t.published_homestead_rate === null)).toBe(true);
   });
 });
 

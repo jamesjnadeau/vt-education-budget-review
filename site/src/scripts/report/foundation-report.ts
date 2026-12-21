@@ -21,7 +21,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardMode
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
-import { someStatePart, stateFiguresLine, stateSourceParts } from '../state-parts.ts';
+import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -64,6 +64,20 @@ export interface FoundationReportInput {
   dataBuilt: string;
   linkToken: string | null;
   now: Date;
+  /**
+   * /model/'s shared-town note for this run (`sharedTownNote`; on the report, `rebuiltTownNote`),
+   * and the site's address with its base and no trailing slash, for the note's Combine districts
+   * address. Absent or null: no note.
+   */
+  townNote?: { note: SharedTownNote; siteRoot: string } | null;
+}
+
+/** The shared-town note's item (the CSV's `item`; the printed report shows the words alone). */
+export const TOWN_NOTE_ITEM = 'Town other districts also bill';
+
+/** The note as printed text: its words, then the link's words with the link's address in brackets. */
+export function townNoteWords(note: SharedTownNote, siteRoot: string): string {
+  return `${note.text} ${note.lead} ${note.link} (${siteRoot}${note.path}).`;
 }
 
 export const FOUNDATION_REPORT_TITLE = 'The new school funding formula: a best guess';
@@ -180,6 +194,10 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
       add(line('town', model.todayLabel, todayNode(compare, year), model.todayText, rateNeeds));
       add(line('town', model.foundationLabel, y.billedRate, model.foundationText, rateNeeds));
     }
+    // /model/'s note for a town other districts also bill, after the billed-rate lines (one copy of the
+    // rule and words: sharedTownNote, decided by the caller). Printed, so the link is its address.
+    const townNote = input.townNote ?? null;
+    if (townNote !== null) add({ ...textLine(at('town', TOWN_NOTE_ITEM), townNoteWords(townNote.note, townNote.siteRoot)), ticked: true });
   }
 
   // --- Numbers you typed, and numbers from the State ---------------------------------
