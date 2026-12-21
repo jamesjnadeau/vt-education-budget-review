@@ -35,7 +35,7 @@ Owner decisions that gate the rest (none is recorded as settled):
 | AOE's FY2028 LTWADM calculator not in the repo | All six versions (Dec 11–18) are in `intake/`; the newest is imported. | #174 |
 | Foundation floor wording | Floor wording and Sec. 82(a) citations shipped; whether the § 4010(e) floor reaches the payment is still open (F1/F2). | #158, #162 |
 
-**Still open from the audit:** E7 and C4 (sign-off worksheet merged in #183, nothing signed), B5/B6 and A1/A5 (data requests; draft letters #178).
+**Still open from the audit:** B5/B6 and A1/A5 (data requests; draft letters #178).
 
 **State side, as far as public documents show (2026-12-21):**
 - The Secretary's December 16 report to the State Board still calls the quality framework "proposed". It adds a drop of about 6% in reported poverty counts and promises a public district-level review.
@@ -66,7 +66,7 @@ The RFP's Strategic Budget Development Tool (Phase 2 Task 2) and Integrated Scen
 | Strategic Budget Development Tool (RFP only) | `scenario.ts` applies one consolidation factor to published totals; per-SU budget documents. | Line-item staffing, programming, transportation and facilities models. These conflict with `scenario.ts`'s rule that merger math runs on published totals only. Needs a decision. |
 | Staffing and Resource Matrix / workforce tool | Nothing. Class-size minimum and small/sparse rules are modelled. | Staff FTE data, recommended staffing ranges (the state's call) and a current-vs-recommended comparison. |
 | Integrated scenario platform (RFP only) | Finance (combiner, foundation) and facts (compare pages) are separate pages. | One scenario carrying quality, equity, staffing and finance; saving and comparing several configurations side by side (**still not built**); reporting templates. |
-| Transparent, adaptable parameters | Dated parameter files with citations, sign-off and goldens; the engine refuses unverified inputs. FY2025–FY2027 verified. The audit's C1, D1, D2, D3 are fixed. | Open: E7 and C4 (worksheet merged, nothing signed), the FY2028 excess-spending base (not on file). |
+| Transparent, adaptable parameters | Dated parameter files with citations, sign-off and goldens; the engine refuses unverified inputs. FY2025–FY2027 verified. The audit's C1, D1, D2, D3, D4, E7 and C4 are fixed (E7 and C4 signed by the owner and merged in #192). | Open: the FY2028 excess-spending base (not on file). |
 | Section 508 | `aria-` attributes throughout. #196 adds an axe-core check in CI (14 pages, 0 violations after 6 fixes). | Merge #196; the first CI run is unverified. |
 | Plain-language explanation per tool | AGENT.md 5th-grade rule, FAQ, methodology, explanations; new methodology pages for sparsity weights (#170). | Audit E2–E5 are fixed (#176, #172); E10 is fixed in #196. |
 | Training, office hours, demos, state branding | None, and not site features. | Out of scope. |
