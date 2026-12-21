@@ -160,7 +160,9 @@ function originOf(id: string, value: string, estimates: ReadonlyMap<string, Inpu
   if (value.trim() === '') return null;
   const e = estimates.get(id);
   if (e !== undefined) return e.lowerLimit === true ? 'lower_limit' : 'estimate';
-  return filled.has(id) ? 'state' : 'typed';
+  // The yield box's starting figure is a what-if the page chose, not a State figure.
+  if (filled.has(id)) return id === 'foundation-yield' ? 'start' : 'state';
+  return 'typed';
 }
 
 export function foundationReport(input: FoundationReportInput): ReportModel {

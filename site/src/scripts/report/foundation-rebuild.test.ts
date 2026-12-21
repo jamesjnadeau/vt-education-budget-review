@@ -35,13 +35,22 @@ describe('openedFoundation', () => {
     const published = publishedStatewideAverage(SETS.find((s) => s.fiscal_year === 2027));
     expect(published).not.toBeNull();
     expect(openedFoundation('?mode=2027', SETS, FOUNDATION).scenario['statewide-avg']).toBe(String(published));
-    expect(openedFoundation('?mode=2027', SETS, FOUNDATION).filled).toEqual(new Set(['statewide-avg', 'foundation-rate']));
-    expect(openedFoundation('?mode=2027&statewide_avg=12345&foundation_rate=1', SETS, FOUNDATION).filled).toEqual(new Set());
+    // The yield box also starts at the year's property yield (a what-if; Task 7 of the stand-in plan).
+    expect(openedFoundation('?mode=2027', SETS, FOUNDATION).filled).toEqual(new Set(['statewide-avg', 'foundation-rate', 'foundation-yield']));
+    expect(openedFoundation('?mode=2027&statewide_avg=12345&foundation_rate=1&foundation_yield=8000', SETS, FOUNDATION).filled).toEqual(new Set());
     expect(openedFoundation('?mode=2027&statewide_avg=12345', SETS, FOUNDATION).scenario['statewide-avg']).toBe('12345');
     expect(openedFoundation('?mode=2027', SETS, FOUNDATION).scenario['foundation-rate']).toBeDefined();
     expect(openedFoundation('?mode=2027&foundation_rate=1.2', SETS, FOUNDATION).scenario['foundation-rate']).toBe('1.2');
     // No foundation set: the card cannot show, so its rate box is not filled.
     expect(openedFoundation('?mode=2027', SETS, { set: null, series: null }).scenario['foundation-rate']).toBeUndefined();
+    expect(openedFoundation('?mode=2027', SETS, { set: null, series: null }).scenario['foundation-yield']).toBeUndefined();
+  });
+
+  it('the yield box starts at the year’s property yield, a carried yield stays, and a year with no yield leaves it blank', () => {
+    expect(openedFoundation('?mode=2027', SETS, FOUNDATION).scenario['foundation-yield']).toBe('9401');
+    expect(openedFoundation('?mode=2027&foundation_yield=8000', SETS, FOUNDATION).scenario['foundation-yield']).toBe('8000');
+    // FY2028 carries its yield only as a forecast (value null): nothing to start from.
+    expect(openedFoundation('?mode=2028', SETS, FOUNDATION).scenario['foundation-yield']).toBeUndefined();
   });
 
   it('keeps the estimates the link marks', () => {

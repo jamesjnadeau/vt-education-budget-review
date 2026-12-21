@@ -24,6 +24,7 @@ import {
   liveSets,
   publishedStatewideAverage,
   yearBaseRate,
+  yearYield,
   type FoundationData,
   type RawParameterSet,
 } from '../model-tool.ts';
@@ -89,6 +90,8 @@ export function openedFoundation(
   if (mode.kind === 'example' || foundation.set !== null) {
     const rate = nextStatewideAverage(yearBaseRate(mode, sets), scenario['foundation-rate'] ?? '', null);
     if (rate !== null) setBox(scenario, 'foundation-rate', rate.field, filled);
+    const yieldStart = nextStatewideAverage(yearYield(mode, sets), scenario['foundation-yield'] ?? '', null);
+    if (yieldStart !== null) setBox(scenario, 'foundation-yield', yieldStart.field, filled);
   }
   return { mode, scenario, estimates, filled };
 }

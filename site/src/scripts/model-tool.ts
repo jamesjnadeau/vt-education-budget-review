@@ -257,6 +257,30 @@ export function yearBaseRate(mode: Mode, liveParameters: readonly RawParameterSe
   return set === undefined ? null : homesteadBaseRate(toParameterSet(set));
 }
 
+/**
+ * The year's property yield (dollars a $1.00 tax rate raises per pupil), the what-if the foundation card's yield box
+ * starts at (owner's decision, 2026-12-21: there is no supplemental yield in law yet). Null when the set has none,
+ * has not checked it, or carries it only as a forecast; an unchecked figure must not pass into the card as typed.
+ */
+export const PROPERTY_YIELD_KEY = 'yield.property_dollar_equivalent';
+export function propertyYield(parameters: ParameterSet): number | null {
+  const p = parameters.parameters.get(PROPERTY_YIELD_KEY);
+  if (p === undefined || p.citation.verified !== true) return null;
+  return typeof p.value === 'number' && Number.isFinite(p.value) && p.value > 0 ? p.value : null;
+}
+
+/** The selected mode's property yield: the example set's, or the live year file's; null when there is none. */
+export function yearYield(mode: Mode, liveParameters: readonly RawParameterSet[]): number | null {
+  if (mode.kind === 'example') return propertyYield(exampleParameters());
+  const set = liveParameters.find((p) => p.fiscal_year === mode.year && (p.file === undefined || MAIN_FORMULA_FILE.test(p.file)));
+  return set === undefined ? null : propertyYield(toParameterSet(set));
+}
+
+/** What the yield box says under it while it still holds the year's starting figure. */
+export function yieldStartNote(value: number): string {
+  return `Starts at this year’s property yield, $${value.toLocaleString('en-US')}. The State has not set a yield for extra spending under the new formula, so this is a what-if. You can change it.`;
+}
+
 const SYNTHETIC_CITATION = {
   statute: 'SYNTHETIC TEST FIXTURE: not a statutory value and not Vermont law',
   session_law: null,
@@ -1143,10 +1167,36 @@ export function initModelTool(
       lastFoundationRateAutofill = result.autofilled;
     }
   };
-  /** Every box the selected year fills: the statewide average and the card's statewide rate. */
+  // The card's yield box starts at the selected year's property yield, by the same rule (a what-if the owner chose).
+  const foundationYieldField = document.getElementById('foundation-yield') as HTMLInputElement | null;
+  let lastFoundationYieldAutofill: number | null = null;
+  let yieldNote: HTMLElement | null = null;
+  const applyFoundationYieldPrefill = (): void => {
+    if (!foundationYieldField) return;
+    const m = parseMode(modeSelect?.value);
+    if (m.kind !== 'example' && foundation.set === null) return;
+    const result = nextStatewideAverage(yearYield(m, liveParameters), foundationYieldField.value, lastFoundationYieldAutofill);
+    if (result !== null) {
+      foundationYieldField.value = result.field;
+      if (result.field !== '') hooks.onFieldSet?.('foundation-yield', 'prefill');
+      lastFoundationYieldAutofill = result.autofilled;
+    }
+    // The note shows only while the box holds the starting figure.
+    if (yieldNote === null && foundationYieldField.parentElement) {
+      yieldNote = document.createElement('small');
+      yieldNote.className = 'adm-source';
+      foundationYieldField.after(yieldNote);
+    }
+    if (yieldNote) {
+      const holds = lastFoundationYieldAutofill !== null && foundationYieldField.value === String(lastFoundationYieldAutofill);
+      yieldNote.textContent = holds ? yieldStartNote(lastFoundationYieldAutofill as number) : '';
+    }
+  };
+  /** Every box the selected year fills: the statewide average, the card's statewide rate and its yield. */
   const applyYearPrefills = (): void => {
     applyStatewidePrefill();
     applyFoundationRatePrefill();
+    applyFoundationYieldPrefill();
   };
 
   // Load-a-district ADM prefill. Unlike statewide-avg (which starts blank), the
