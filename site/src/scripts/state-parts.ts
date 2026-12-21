@@ -407,9 +407,9 @@ export function sharedDistrictOpen(
   const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && scenario[id] === undefined);
 
   const claPlan = planDistrictInputs(linked, data.combiner).cla;
-  const linkCla = scenario['cla'] ?? '';
   const townOptions = claSelectOptions(claPlan);
-  const picked = townOptions.find((o) => o.value !== '' && linkCla.trim() !== '' && sameBoxValue(linkCla, o.value));
+  const pick = linkTownPick(linked, scenario['cla'] ?? '', data.combiner);
+  const picked = pick > 0 ? townOptions[pick] : undefined;
   const claTown = claPlan.kind === 'choose' ? { options: townOptions, value: picked?.value ?? '' } : null;
   const typed = new Set(
     LOAD_TYPED_BOXES.filter((id) => {
@@ -683,5 +683,67 @@ export function sharedTownNote(pick: SharedTownPick, data: CombinerData): Shared
     lead: 'To work with more than one district at a time, use',
     link: 'Combine districts',
     path: `/combiner/${query}`,
+  };
+}
+
+/**
+ * The CLA town picker's index a shared link opens on (`sharedDistrictOpen` sets the picker to it, so
+ * the island's `townPick` reads it back): for a district that shows the picker, the first town option
+ * whose CLA is the link's `cla` box (`sameBoxValue`), else 0 ("Pick your town"); -1 when the district
+ * shows no picker (one town, or no CLA published). A link carries the box, not the picker.
+ */
+export function linkTownPick(entity: string, cla: string, data: CombinerData): number {
+  const plan = planDistrictInputs(entity, data).cla;
+  if (plan.kind !== 'choose') return -1;
+  const options = claSelectOptions(plan);
+  if (cla.trim() === '') return 0;
+  const at = options.findIndex((o) => o.value !== '' && sameBoxValue(cla, o.value));
+  return at < 0 ? 0 : at;
+}
+
+/**
+ * What `sharedTownNote` reads on a page opened on a shared link. `loaded` is the link's district when
+ * the open adopts it (the island's `sharedDistrictOpen`; the report's `rebuildFoundation`), else null:
+ * then nothing is loaded. An adopted district is loaded for FY2026, with the town picker on the town
+ * the link's `cla` box names (`linkTownPick`).
+ */
+export function linkedTownPick(mode: Mode, loaded: string | null, cla: string, data: CombinerData): SharedTownPick {
+  if (loaded === null) return { mode, loaded: null, townPick: -1 };
+  return { mode, loaded: { entity: loaded, year: STATE_YEAR }, townPick: linkTownPick(loaded, cla, data) };
+}
+
+/**
+ * The part of combiner.json `sharedTownNote` and `linkTownPick` read (districts' names and towns;
+ * towns' names, CLAs and districts; who Combine districts leaves out), for a page that ships it to
+ * the browser (the foundation report). The other figures are blank, so no other use may read it.
+ */
+export function townNoteData(data: CombinerData): CombinerData {
+  const districts: CombinerData['districts'] = {};
+  for (const [slug, d] of Object.entries(data.districts)) {
+    districts[slug] = {
+      entity: d.entity,
+      label: d.label,
+      su: null,
+      towns: d.towns,
+      adm_years: null,
+      spending: null,
+      state_placed_fte: null,
+      poverty_185_fpl: null,
+      english_learners: null,
+      act84_decrease: null,
+      blockers: [],
+    };
+  }
+  const towns: CombinerData['towns'] = {};
+  for (const [slug, t] of Object.entries(data.towns)) {
+    towns[slug] = { label: t.label, cla: t.cla, cla_source: null, published_homestead_rate: null, districts: t.districts };
+  }
+  return {
+    fiscal_year: data.fiscal_year,
+    districts,
+    towns,
+    sus: {},
+    groupings: [],
+    ...(data.not_listed === undefined ? {} : { not_listed: data.not_listed.map((n) => ({ entity: n.entity, why: '' })) }),
   };
 }
