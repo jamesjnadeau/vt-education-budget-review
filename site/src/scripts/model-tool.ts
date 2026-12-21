@@ -105,9 +105,12 @@ import {
   stateFiguresLine,
   stateLoadAfterModeSwitch,
   stateLoadFor,
+  stateRateLine,
   type DistrictLoadData,
   type SharedTownNote,
+  type SharedTownPick,
   type StateLoad,
+  type StateRateLine,
 } from './state-parts.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
@@ -947,32 +950,36 @@ export function initModelTool(
     p.append(link, '.');
     return p;
   };
-  // The note for a town other districts also bill (state-parts.ts decides), and the copy of it on the
-  // new-formula card beside "Your rate as billed today". Null clears the card's copy.
-  const townNoteFor = (mode: Mode): SharedTownNote | null => {
+  // The note for a town the State also bills through other districts, and the Tax Department's
+  // published rate for a town it bills through the loaded district alone (state-parts.ts decides
+  // both; at most one shows). Each is written under the Result step's rates and copied into the
+  // new-formula card beside "Your rate as billed today"; null clears the card's copy.
+  const townPickFor = (mode: Mode): SharedTownPick => {
     const entity = (document.getElementById('load-entity') as HTMLSelectElement | null)?.value ?? '';
     const picker = document.getElementById('cla-town') as HTMLSelectElement | null;
-    const note = sharedTownNote(
-      {
-        mode,
-        loaded: admPlan.kind === 'fill' && entity !== '' ? { entity, year: Number(admPlan.mode) } : null,
-        townPick: picker && !picker.hidden ? picker.selectedIndex : -1,
-      },
-      combinerData,
-    );
+    return {
+      mode,
+      loaded: admPlan.kind === 'fill' && entity !== '' ? { entity, year: Number(admPlan.mode) } : null,
+      townPick: picker && !picker.hidden ? picker.selectedIndex : -1,
+    };
+  };
+  const showCardTownLines = (rateLine: StateRateLine | null, note: SharedTownNote | null): void => {
     const card = document.querySelector<HTMLElement>('[data-shared-town-note]');
-    if (card) {
-      card.replaceChildren(...(note === null ? [] : [townNoteParagraph(note, 'foundation-small')]));
-      card.hidden = note === null;
-    }
-    return note;
+    if (!card) return;
+    card.replaceChildren(
+      ...(rateLine === null ? [] : [el('p', 'foundation-small state-rate-line', rateLine.text)]),
+      ...(note === null ? [] : [townNoteParagraph(note, 'foundation-small')]),
+    );
+    card.hidden = rateLine === null && note === null;
   };
 
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
     const adjusted = mode.kind === 'live' && mode.adjusted;
-    const townNote = townNoteFor(mode);
+    const townPick = townPickFor(mode);
+    const townNote = sharedTownNote(townPick, combinerData);
+    showCardTownLines(null, townNote);
     if (exampleWarning) exampleWarning.hidden = !useExample;
     if (adjustedNotice) adjustedNotice.hidden = !adjusted;
     for (const part of document.querySelectorAll<HTMLElement>('[data-adjusted-only]')) part.hidden = !adjusted;
@@ -1057,7 +1064,11 @@ export function initModelTool(
       dl.append(dd);
     }
     summary.append(dl);
-    // Right under the billed rate: a town other districts also bill (townNoteFor).
+    // Right under the billed rate: the Tax Department's rate for a town the State bills through this
+    // district alone, or the note for a town it also bills through others (stateRateLine / sharedTownNote).
+    const rateLine = stateRateLine(townPick, rate.billedRate.value, combinerData);
+    showCardTownLines(rateLine, townNote);
+    if (rateLine !== null) summary.append(el('p', 'field-help state-rate-line', rateLine.text));
     if (townNote !== null) summary.append(townNoteParagraph(townNote, 'field-help shared-town-note'));
 
     // Which parts of the count are the State's own figures, said once under the result.

@@ -178,6 +178,31 @@ export interface CombinerTown {
   readonly state_municipality?: string | null;
   readonly state_part_of?: string | null;
   readonly districts: string[];
+  /**
+   * The districts the State's FY2026 books bill this town through: the districts AOE's weighting
+   * file lists for the town with some of its weighted pupils (`stateDistrictsByTown`). Null when the
+   * build has no weighting record or AOE lists no row for the town (the unorganized gores without
+   * pupils, Orford NH). Can differ from `districts`, which is the registry's membership: Norwich is
+   * a member of the Dresden interstate union there, and Fairfield of Maple Run, but AOE bills each
+   * through one district. Optional only so callers that build a town by hand need not list it;
+   * `buildCombinerData` always writes it.
+   */
+  readonly state_districts?: string[] | null;
+}
+
+/**
+ * Each town's districts on the State's FY2026 books, from AOE's weighting file town table
+ * (`towns[].by_district`): the districts that carry some of the town's weighted pupils (LTWADM
+ * above 0; a district with none has no weight in the town's blended rate), sorted. A town AOE does
+ * not list is absent. Pure.
+ */
+export function stateDistrictsByTown(record: Pick<Fy26Record, 'towns'> | undefined): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const town of record?.towns ?? []) {
+    const districts = town.by_district.filter((b) => b.ltwadm > 0).map((b) => b.entity);
+    out.set(town.entity, [...new Set(districts)].sort());
+  }
+  return out;
 }
 
 /** Where the towns' State density figures come from. Absent when the build has no sparsity record for the year. */
@@ -453,6 +478,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     throw new Error(`buildCombinerData: the sparsity record's area is ${sparsity.area_measure}, expected aland_plus_awater`);
   }
   const sparsityByTown = new Map((sparsity?.towns ?? []).map((t) => [t.entity, t] as const));
+  const stateDistricts = stateDistrictsByTown(inputs.weightingFy26);
   const subgroupByTown = new Map((inputs.subgroupTowns ?? []).map((t) => [t.slug, t] as const));
   const subgroupCell = (slug: string, kind: 'ell' | 'nslelg'): TownCount => {
     const t = subgroupByTown.get(slug);
@@ -488,6 +514,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       state_municipality: hasState ? st.municipality : null,
       state_part_of: hasState ? (st.part_of ?? null) : null,
       districts: serving.sort(),
+      state_districts: stateDistricts.get(slug) ?? null,
     };
   }
 

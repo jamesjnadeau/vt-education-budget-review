@@ -12,7 +12,7 @@
  * `StateLoad` (Task 6).
  */
 
-import type { MembershipInput, ParameterSet, PublishedWeights } from '@vt-budget/model';
+import { formatValue, type MembershipInput, type ParameterSet, type PublishedWeights } from '@vt-budget/model';
 
 import { act84Fill, bandFill, planAdmPrefill, spendingFill, type PrefillPlan } from './adm-prefill.ts';
 import type { Mode } from './adjusted-mode.ts';
@@ -615,7 +615,8 @@ export function blockedBandsNote(text: string | null, stateCounts: boolean): str
 
 /**
  * The note beside the billed rate (Result step and the new-formula card) when the town of the loaded
- * FY2026 district is billed by more than one district (combiner.json `towns[town].districts`). The
+ * FY2026 district is billed by more than one district on the State's books (`stateDistrictsOf`:
+ * AOE's weighting file, not the registry's membership in `towns[town].districts`). The
  * page's rate is this district's alone; the town's billed rate mixes in its other districts, so the
  * note says that and links to Combine districts. It names no number as the town's rate.
  * `link` is the link's words; `lead` the words before it; `path` is from the site root (the island
@@ -656,17 +657,43 @@ export function loadedTown(entity: string, townPick: number, data: CombinerData)
 }
 
 /**
+ * The districts the State's FY2026 books bill `town` through (combiner.json
+ * `towns[town].state_districts`, from AOE's weighting file town table); null when AOE lists no row
+ * for the town, the town is unknown, or the data predates the field. This, not the registry's
+ * membership (`towns[town].districts`), decides whether a town is shared: the registry also lists
+ * Norwich in the Dresden interstate union and Fairfield in Maple Run, but the State bills each
+ * through one district.
+ */
+export function stateDistrictsOf(town: string, data: CombinerData): readonly string[] | null {
+  if (!Object.prototype.hasOwnProperty.call(data.towns, town)) return null;
+  return data.towns[town]?.state_districts ?? null;
+}
+
+/** Whether the State's FY2026 books bill `town` through `entity` and no other district. */
+export function billedByOneStateDistrict(town: string, entity: string, data: CombinerData): boolean {
+  const districts = stateDistrictsOf(town, data);
+  return districts !== null && districts.length === 1 && districts[0] === entity;
+}
+
+/** Whether a live FY2026 run has a district loaded for FY2026 (the gate both town lines share). */
+function loadedForStateYear(pick: SharedTownPick, data: CombinerData): pick is SharedTownPick & { loaded: { entity: string; year: number } } {
+  const { mode, loaded } = pick;
+  if (mode.kind !== 'live' || mode.year !== STATE_YEAR || data.fiscal_year !== STATE_YEAR) return false;
+  return loaded !== null && loaded.year === STATE_YEAR;
+}
+
+/**
  * The note for this run, or null: only in a live FY2026 mode (plain or adjusted), for a district
- * loaded for FY2026 whose town (`loadedTown`) other districts also bill. FY2027, FY2025, the
- * example, "Type my own", a district with no town picked and a town only one district bills get none.
+ * loaded for FY2026 whose town (`loadedTown`) the State also bills through other districts
+ * (`stateDistrictsOf`). FY2027, FY2025, the example, "Type my own", a district with no town picked,
+ * a town the State bills through one district, and a town the State lists no districts for get none.
  */
 export function sharedTownNote(pick: SharedTownPick, data: CombinerData): SharedTownNote | null {
-  const { mode, loaded } = pick;
-  if (mode.kind !== 'live' || mode.year !== STATE_YEAR || data.fiscal_year !== STATE_YEAR) return null;
-  if (loaded === null || loaded.year !== STATE_YEAR) return null;
+  if (!loadedForStateYear(pick, data)) return null;
+  const { loaded } = pick;
   const town = loadedTown(loaded.entity, pick.townPick, data);
   if (town === null) return null;
-  const districts = data.towns[town]?.districts ?? [];
+  const districts = stateDistrictsOf(town, data) ?? [];
   if (!districts.includes(loaded.entity)) return null;
   const others = districts.filter((d) => d !== loaded.entity).length;
   if (others === 0) return null;
@@ -684,6 +711,45 @@ export function sharedTownNote(pick: SharedTownPick, data: CombinerData): Shared
     link: 'Combine districts',
     path: `/combiner/${query}`,
   };
+}
+
+/**
+ * The line beside the billed rate (Result step, the new-formula card, the printable report) that
+ * gives the Tax Department's published FY2026 homestead rate for the loaded district's town (owner's
+ * decision 2026-12-21). Labelled as the Tax Department's; it never says why the page's rate differs.
+ */
+export interface StateRateLine {
+  readonly text: string;
+  /** The Tax Department's published homestead rate for the town (combiner.json `published_homestead_rate`). */
+  readonly published: number;
+  /** Whether the page's billed rate shows as the same 4-place figure. */
+  readonly matches: boolean;
+}
+
+/** The words added when the page's billed rate shows as the same figure as the published one. */
+export const STATE_RATE_MATCH_WORDS = 'This page’s rate matches it.';
+
+/**
+ * The State's-rate line for this run, or null. Only where the published town rate is the same kind
+ * of figure as the page's: a live FY2026 mode (plain or adjusted), a district loaded for FY2026,
+ * its town (`loadedTown`: its only town or the picked one) billed through that district alone on
+ * the State's books (`billedByOneStateDistrict`), and a published rate on file. A town billed by
+ * more districts pays a blend, which is not this district's rate, so it gets `sharedTownNote`
+ * instead. `billed` is the page's billed homestead rate (null when it shows none); when it shows as
+ * the same 4-place figure the line says so, and otherwise adds nothing: the page's rate is right
+ * there, and the cause of a gap is not always known.
+ */
+export function stateRateLine(pick: SharedTownPick, billed: number | null, data: CombinerData): StateRateLine | null {
+  if (!loadedForStateYear(pick, data)) return null;
+  const { loaded } = pick;
+  const town = loadedTown(loaded.entity, pick.townPick, data);
+  if (town === null || !billedByOneStateDistrict(town, loaded.entity, data)) return null;
+  const published = data.towns[town]?.published_homestead_rate ?? null;
+  if (published === null || !Number.isFinite(published)) return null;
+  const shown = formatValue(published, 'rate_per_100');
+  const matches = billed !== null && Number.isFinite(billed) && formatValue(billed, 'rate_per_100') === shown;
+  const text = `The Tax Department’s published rate for ${nameOf(town, data)} is ${shown}.`;
+  return { text: matches ? `${text} ${STATE_RATE_MATCH_WORDS}` : text, published, matches };
 }
 
 /**
@@ -713,9 +779,10 @@ export function linkedTownPick(mode: Mode, loaded: string | null, cla: string, d
 }
 
 /**
- * The part of combiner.json `sharedTownNote` and `linkTownPick` read (districts' names and towns;
- * towns' names, CLAs and districts; who Combine districts leaves out), for a page that ships it to
- * the browser (the foundation report). The other figures are blank, so no other use may read it.
+ * The part of combiner.json `sharedTownNote`, `stateRateLine` and `linkTownPick` read (districts'
+ * names and towns; towns' names, CLAs, published homestead rates, registry and State districts; who
+ * Combine districts leaves out), for a page that ships it to the browser (the foundation report).
+ * The other figures are blank, so no other use may read it.
  */
 export function townNoteData(data: CombinerData): CombinerData {
   const districts: CombinerData['districts'] = {};
@@ -736,7 +803,14 @@ export function townNoteData(data: CombinerData): CombinerData {
   }
   const towns: CombinerData['towns'] = {};
   for (const [slug, t] of Object.entries(data.towns)) {
-    towns[slug] = { label: t.label, cla: t.cla, cla_source: null, published_homestead_rate: null, districts: t.districts };
+    towns[slug] = {
+      label: t.label,
+      cla: t.cla,
+      cla_source: null,
+      published_homestead_rate: t.published_homestead_rate,
+      districts: t.districts,
+      ...(t.state_districts === undefined ? {} : { state_districts: t.state_districts }),
+    };
   }
   return {
     fiscal_year: data.fiscal_year,

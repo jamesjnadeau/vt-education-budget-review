@@ -19,11 +19,13 @@ Today it does not match, for three reasons:
 
 ## Goals
 
-1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a one-town district whose town only that district bills (45 in FY2026 on the builder check, 44 on the page's data; owner's decision Q1). For the other districts it matches once the reader picks a town that only this district bills. Towns also billed by a union get their blended rate from `/combiner/`, not here.
+1. **The State's figures by default.** With an FY2026 district loaded in plain FY2026 mode and nothing edited, `/model/`'s weighted pupil count equals AOE's published LTWADM. Its billed homestead rate equals the Tax table's to 4 places for a one-town district whose town only that district bills (45 in FY2026, on the builder check and, since 2026-12-21, on the page's data; owner's decision Q1). For the other districts it matches once the reader picks a town that only this district bills. Towns also billed by a union get their blended rate from `/combiner/`, not here.
    - **Measured by the builder check** (a throwaway probe on the 8787bef warehouse files): of the 62 one-town FY2026 districts, 17 towns are also billed by a union, which leaves 45 to test. With D1, D2 and D3 the billed rate matches in 34 of 45. Rounding the equalized rate to 4 places as well (§5b, owner's decision Q2) raises that to 39.
-   - **Re-measured on the page's own data and engine (plan 2026-12-20):** `/model/` reads `combiner.json`, which lists Norwich as also billed by the Dresden interstate union, so the page's population is **44**. Run through the real engine with the boxes a district load fills and compared with the Tax Department table: D1 alone matches 25 of 44, D1+D2+D3 32, and with §5b **37**.
-   - **The 7 left are documented causes outside the pupil count:**
-     - bond exclusions we can't see: Hartford, Canaan (TAX-3); Norwich has the same cause but is outside the 44;
+   - **Re-measured on the page's own data and engine (plan 2026-12-20):** `/model/` read `combiner.json`'s `towns[].districts`, the registry's membership, which lists Norwich as also billed by the Dresden interstate union, so the page's population was 44. Run through the real engine with the boxes a district load fills and compared with the Tax Department table: D1 alone matches 25 of 44, D1+D2+D3 32, and with §5b **37**.
+   - **Norwich is a one-district town (owner's decision 2026-12-21).** Which districts bill a town is now read from the State's own books: AOE's FY2026 weighting file puts all 816.35 of Norwich's weighted pupils in `town/norwich` and has no Dresden row, so the State bills Norwich through one district (`combiner.json` `towns[].state_districts`). The population is **45**, and 37 of 45 match. Norwich misses: the page's 1.6120 against the Tax table's 1.4095 is all the excess spending charge (Norwich spends $2,368.97 per pupil over the line), and the State's published rate has none. Why is not established; the budgets on file do not support a bond exclusion (see `docs/follow-ups.md` for the questions to AOE and the Tax Department).
+   - **The 8 left are causes outside the pupil count:**
+     - bond exclusions we can't see: Hartford, Canaan (TAX-3);
+     - Norwich: the State's rate carries no excess spending charge although spending is over the line; cause not established, an open question to AOE (not read as a bond exclusion);
      - Buels Gore, an unorganized gore with a rate fixed at 1.00 (TAX-13);
      - Burlington and South Burlington, whose district rate is 0.0001 off (TAX-7);
      - Ferdinand and Somerset show no rate: AOE lists $0 FY2026 spending for them, the page fills no spending, so the rate waits for that box (§3 already says so).
@@ -149,11 +151,11 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
   - per-part published input (each part alone, the dependency rule, the two throws);
   - the D2 and D3 rounding, with a fraction below .5 so round-to-nearest is actually exercised;
   - the combiner's output unchanged with all parts given.
-- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district (44 on the page's data; see Goal 1):
+- **Page:** a real-data test over the FY2026 districts that are one town billed only by that district on the State's books (45; see Goal 1):
   - run `computeModel` with the prefilled boxes and published parts;
   - assert the weighted count equals `ltwadm_published` (within 0.01);
   - assert the billed rate equals the Tax table (`warehouse/tax-rates/fy2026.yaml`, not `combiner.json`'s `published_homestead_rate`, which is AOE's copy and differs in 15 towns) to 4 places;
-  - check failures against an allow-list in the test, each entry with its audit reason: Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7); and Ferdinand and Somerset, whose rate is blank because the spending box is.
+  - check failures against an allow-list in the test, each entry with its audit reason: Hartford, Canaan (TAX-3); Buels Gore (TAX-13); Burlington and South Burlington (TAX-7); Ferdinand and Somerset, whose rate is blank because the spending box is; and Norwich (no excess spending charge in the State's rate; cause not established).
     - Georgia, Halifax, South Hero, Stowe, Winhall and Winooski must match: they depend on §5b.
 
   Milton is a named case: 2,417.47 pupils, billed 1.2462.
@@ -193,7 +195,7 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 
 ## Owner's decisions (2026-12-20)
 
-1. **Q1, match promise.** "Matches the State's rate" covers one-town districts whose town only that district bills (45 in FY2026 on the builder check; 44 on the page's data, see the corrections below), with the allow-list in §6. Other districts match once the reader picks a town only this district bills.
+1. **Q1, match promise.** "Matches the State's rate" covers one-town districts whose town only that district bills on the State's books (45 in FY2026; see the corrections below), with the allow-list in §6. Other districts match once the reader picks a town only this district bills.
 2. **Q2, equalized rate.** Round the equalized rate to 4 places before dividing by CLA ÷ SA (§5b), labelled as State practice.
 3. **Q3, shared links.** Shared links carry the district, so they show the State's figures the sharer saw (§3).
 4. **Approach.** AOE's published parts, part by part (approach 1).
@@ -207,8 +209,8 @@ In the billed-rate chain, round the equalized (district) homestead rate to 4 pla
 
 The plan (`docs/superpowers/plans/2026-12-20-model-matches-state.md`) re-read every file and symbol this design cites on `435f53a` and ran the real chain. The line numbers cited above still hold (`model-compute.ts:179`, `membership.ts:437,440,594,588-592,867-872`, `combine.ts:303,621,657`, `model-tool.ts:982-989,1080-1084,1277,1361`, `share-link.ts:39`, `district-inputs.ts:54`, `math-view.ts:22`, `goldens.test.ts:225`, `fy2025.yaml:550-551`). What changed:
 
-1. **Population and counts (Goal 1, §6).** 44 districts on the page's data, not 45 (Norwich, see Goal 1). 37 of 44 match the Tax table with D1+D2+D3+§5b. Ferdinand and Somerset join the allow-list as "no rate: spending box blank".
-2. **Which published rate.** The test compares with the Tax Department table in `warehouse/tax-rates/fy2026.yaml`, joined on the `combiner.json` town label. `combiner.json`'s `published_homestead_rate` is AOE's EdSpend copy and is 0.0001 off the Tax table in 15 towns (Arlington among them).
+1. **Population and counts (Goal 1, §6).** 44 districts on the page's data, not 45 (Norwich, see Goal 1). 37 of 44 match the Tax table with D1+D2+D3+§5b. Ferdinand and Somerset join the allow-list as "no rate: spending box blank". **Superseded 2026-12-21 (owner):** the page reads which districts bill a town from AOE's weighting file, not the registry, so Norwich is back in: 45 districts, 37 of 45 match, and Norwich joins the allow-list with its own reason (no excess spending charge in the State's rate; cause not established, open question to AOE). `/model/` now also shows the Tax Department's published town rate beside its own for these towns, labelled as the Tax Department's, in FY2026 only.
+2. **Which published rate.** The test compares with the Tax Department table in `warehouse/tax-rates/fy2026.yaml`, joined on the `combiner.json` town label. `combiner.json`'s `published_homestead_rate` is AOE's EdSpend copy and is 0.0001 off the Tax table in 15 towns (Arlington among them). **Since then** (rate residual notes, owner decision Q9) `combiner.json` takes the rate from the Tax table itself; on 2026-12-21 it equals `warehouse/tax-rates/fy2026.yaml` for every town matched by name, so the Tax Department's-rate line on `/model/` reads it there.
 3. **Goldens with §5b (§6).** Three FY2025 Addison Central rows leave the fixture, for the Cornwall cause.
 4. **Tests that move (§6).** Re-measured list above; the plan carries each re-pin with its value.
 5. **Where §5b rounds (§5b).** The plan rounds the `state.equalized` node in place (base rate × spending adjustment, to 4 places) rather than adding a node. That equals rounding the rate after the Act 84 step, because the Act 84 decrease is rounded to 3 places and its floor is $1.00. `TownRateResult.equalizedRate` therefore carries the 4-place rate, so the foundation card's "today" figure moves with it.

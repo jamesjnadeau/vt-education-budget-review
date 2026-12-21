@@ -21,7 +21,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardMode
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
-import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote } from '../state-parts.ts';
+import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote, type StateRateLine } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -70,10 +70,18 @@ export interface FoundationReportInput {
    * address. Absent or null: no note.
    */
   townNote?: { note: SharedTownNote; siteRoot: string } | null;
+  /**
+   * /model/'s Tax Department's-rate line for this run (`stateRateLine`; on the report,
+   * `rebuiltStateRateLine`). Absent or null: no line.
+   */
+  stateRate?: StateRateLine | null;
 }
 
 /** The shared-town note's item (the CSV's `item`; the printed report shows the words alone). */
 export const TOWN_NOTE_ITEM = 'Town other districts also bill';
+
+/** The Tax Department's-rate line's item (the CSV's `item`; the printed report shows the words alone). */
+export const STATE_RATE_ITEM = 'The Tax Department’s published rate';
 
 /** The note as printed text: its words, then the link's words with the link's address in brackets. */
 export function townNoteWords(note: SharedTownNote, siteRoot: string): string {
@@ -194,8 +202,12 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
       add(line('town', model.todayLabel, todayNode(compare, year), model.todayText, rateNeeds));
       add(line('town', model.foundationLabel, y.billedRate, model.foundationText, rateNeeds));
     }
-    // /model/'s note for a town other districts also bill, after the billed-rate lines (one copy of the
-    // rule and words: sharedTownNote, decided by the caller). Printed, so the link is its address.
+    // /model/'s Tax Department's rate for a town the State bills through this district alone, or its
+    // note for a town other districts also bill, after the billed-rate lines (one copy of each rule
+    // and its words: stateRateLine, sharedTownNote, decided by the caller). Printed, so the note's
+    // link is its address.
+    const stateRate = input.stateRate ?? null;
+    if (stateRate !== null) add({ ...textLine(at('town', STATE_RATE_ITEM), stateRate.text), ticked: true });
     const townNote = input.townNote ?? null;
     if (townNote !== null) add({ ...textLine(at('town', TOWN_NOTE_ITEM), townNoteWords(townNote.note, townNote.siteRoot)), ticked: true });
   }

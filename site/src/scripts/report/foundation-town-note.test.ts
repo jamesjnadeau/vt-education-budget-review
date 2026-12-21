@@ -1,11 +1,12 @@
 /**
- * The shared-town note on the printable report (/model/foundation/report/): /model/ says, beside the
- * billed rate, when the loaded district's town is also billed by other districts (`sharedTownNote`).
- * The report rebuilds the page from its link, so it must give the note for exactly the district and
+ * The town lines on the printable report (/model/foundation/report/): /model/ says, beside the billed
+ * rate, either the Tax Department's published rate (a town the State bills through the loaded
+ * district alone: `stateRateLine`) or that other districts also bill the town (`sharedTownNote`).
+ * The report rebuilds the page from its link, so it must give each line for exactly the district and
  * town the page opened on that link would show it for. The link carries the district (only while the
  * State load is in effect: `linkScenario`) and the CLA box, not the town picker: `rebuiltTownNote`
- * reads the town from the box (`linkTownPick`). The sharer's page is emulated with the island's own
- * pure functions, as in shared-district-flows.test.ts.
+ * and `rebuiltStateRateLine` read the town from the box (`linkTownPick`). The sharer's page is
+ * emulated with the island's own pure functions, as in shared-district-flows.test.ts.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +29,7 @@ import {
   stateDistrictTable,
   stateLoadAfterModeSwitch,
   stateLoadFor,
+  stateRateLine,
   townNoteData,
   type DistrictLoadData,
   type SharedTownNote,
@@ -35,8 +37,8 @@ import {
   type StateLoad,
 } from '../state-parts.ts';
 import { esc } from '../wizard/math-view.ts';
-import { rebuildFoundation, rebuiltTownNote, type FoundationRebuild } from './foundation-rebuild.ts';
-import { TOWN_NOTE_ITEM, foundationReport, townNoteWords } from './foundation-report.ts';
+import { rebuildFoundation, rebuiltStateRateLine, rebuiltTownNote, type FoundationRebuild } from './foundation-rebuild.ts';
+import { STATE_RATE_ITEM, TOWN_NOTE_ITEM, foundationReport, townNoteWords } from './foundation-report.ts';
 import { foundationReportUrl } from './report-links.ts';
 import { reportMarkup } from './report-markup.ts';
 import { reportCsv } from './report-model.ts';
@@ -67,14 +69,19 @@ const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
 const FY2027: Mode = { kind: 'live', year: 2027, adjusted: false };
 const NORWICH = 'town/norwich';
 const MILTON = 'town/milton';
+const HARTFORD = 'town/hartford';
+/** A town the State bills through two districts: its own and the Bellows Falls union high school. */
+const ROCKINGHAM = 'town/rockingham';
 const MAPLE_RUN = 'ud/maple-run-57';
+/** A union with a town picker whose towns the State also bills through the Bellows Falls union. */
+const ATHENS_GRAFTON = 'ud/athens-grafton';
 const ROOT = 'https://vt.example';
 
 const modeValue = (mode: Mode): string => (mode.kind === 'live' ? `${mode.year}${mode.adjusted ? '-adjusted' : ''}` : 'example');
 
 type Ran = Extract<FoundationRebuild, { kind: 'ran' }>;
 
-describe.skipIf(!HAVE_DATA)('the report’s shared-town note, from the page’s link (real data)', () => {
+describe.skipIf(!HAVE_DATA)('the report’s town lines, from the page’s link (real data)', () => {
   let data: DistrictLoadData;
   let sets: RawParameterSet[];
   let table: StateDistrictTable;
@@ -114,10 +121,11 @@ describe.skipIf(!HAVE_DATA)('the report’s shared-town note, from the page’s 
     if (rebuilt.kind !== 'ran') throw new Error('report did not run');
     return rebuilt;
   };
-  /** The report page: the rebuild, the note (on the shipped part of combiner.json), the model and its markup. */
+  /** The report page: the rebuild, the two lines (on the shipped part of combiner.json), the model and its markup. */
   const report = (query: string) => {
     const rebuilt = rebuild(query);
     const note = rebuiltTownNote(rebuilt, part);
+    const rate = rebuiltStateRateLine(rebuilt, part);
     const mode = rebuilt.mode;
     const model = foundationReport({
       computed: rebuilt.computed,
@@ -134,9 +142,11 @@ describe.skipIf(!HAVE_DATA)('the report’s shared-town note, from the page’s 
       linkToken: rebuilt.extras.token,
       now: new Date('2026-12-20T12:00:00Z'),
       townNote: note === null ? null : { note, siteRoot: ROOT },
+      stateRate: rate,
     });
     const line = model.lines.find((l) => l.item === TOWN_NOTE_ITEM);
-    return { rebuilt, note, model, line, markup: reportMarkup(model) };
+    const rateItem = model.lines.find((l) => l.item === STATE_RATE_ITEM);
+    return { rebuilt, note, rate, model, line, rateItem, markup: reportMarkup(model) };
   };
   /** The link of a page that loaded `entity` in `mode` (State load in effect), optionally after picking a town. */
   const freshLink = (entity: string, mode: Mode = PLAIN, cla?: string, over: Scenario = {}): string =>
@@ -147,115 +157,174 @@ describe.skipIf(!HAVE_DATA)('the report’s shared-town note, from the page’s 
     if (option === undefined) throw new Error(`${entity}: no option for ${town}`);
     return option.value;
   };
+  /** The section the year-by-year table and the town lines print in. */
+  const yearSection = (markup: string): string => /<h2>The new formula, year by year<\/h2>(.*?)<\/section>/.exec(markup)?.[1] ?? '';
 
-  it('a Norwich link (one town, also billed by Dresden) prints the note after the billed-rate lines', () => {
-    const { rebuilt, note, line, markup, model } = report(freshLink(NORWICH));
-    expect(rebuilt.loaded).toBe(NORWICH);
-    expect(note).toEqual(sharedTownNote({ mode: PLAIN, loaded: { entity: NORWICH, year: 2026 }, townPick: -1 }, data.combiner));
+  it('a Rockingham link (one town, also billed by the Bellows Falls union) prints the note after the billed-rate lines', () => {
+    const { rebuilt, note, rate, line, markup, model } = report(freshLink(ROCKINGHAM));
+    expect(rebuilt.loaded).toBe(ROCKINGHAM);
+    expect(rate).toBeNull();
+    expect(note).toEqual(sharedTownNote({ mode: PLAIN, loaded: { entity: ROCKINGHAM, year: 2026 }, townPick: -1 }, data.combiner));
     const words =
-      'Norwich also pays school tax to another school district. The rate shown here is for this district alone. ' +
-      'The rate Norwich pays mixes in the other district too. To work with more than one district at a time, use ' +
-      'Combine districts (https://vt.example/combiner/?y=2026&d=town%2Fnorwich).';
+      'Rockingham also pays school tax to another school district. The rate shown here is for this district alone. ' +
+      'The rate Rockingham pays mixes in the other district too. To work with more than one district at a time, use ' +
+      'Combine districts (https://vt.example/combiner/?y=2026&d=town%2Frockingham).';
     expect(line).toMatchObject({ section: 'town', year: null, note: words, ticked: true });
     // Right after the last year's billed-rate lines, and once.
-    const at = model.lines.indexOf(line!);
-    expect(model.lines[at - 1]?.item).toBe('Your rate under the new formula, an assumption');
-    expect(model.lines[at - 2]?.item).toBe('Your rate as billed today');
+    const i = model.lines.indexOf(line!);
+    expect(model.lines[i - 1]?.item).toBe('Your rate under the new formula, an assumption');
+    expect(model.lines[i - 2]?.item).toBe('Your rate as billed today');
     expect(model.lines.filter((l) => l.item === TOWN_NOTE_ITEM)).toHaveLength(1);
+    expect(model.lines.filter((l) => l.item === STATE_RATE_ITEM)).toHaveLength(0);
     // Printed as a sentence under the year-by-year table, in that section; never a table row; in the CSV once.
-    const section = /<h2>The new formula, year by year<\/h2>(.*?)<\/section>/.exec(markup)?.[1] ?? '';
+    const section = yearSection(markup);
     expect(section).toContain(`</table>`);
     expect(section.endsWith(`<p>${esc(words)}</p>`)).toBe(true);
-    expect(markup.split('Norwich also pays school tax').length - 1).toBe(1);
-    expect(reportCsv(model).split('Norwich also pays school tax').length - 1).toBe(1);
+    expect(markup.split('Rockingham also pays school tax').length - 1).toBe(1);
+    expect(reportCsv(model).split('Rockingham also pays school tax').length - 1).toBe(1);
   });
 
-  it('a Milton link has no note (one district bills Milton)', () => {
-    const { rebuilt, note, line, markup } = report(freshLink(MILTON));
-    expect(rebuilt.loaded).toBe(MILTON);
+  it('a Norwich link prints the Tax Department’s rate after the billed-rate lines, and no shared-town note', () => {
+    const { rebuilt, note, rate, line, rateItem, markup, model } = report(freshLink(NORWICH));
+    expect(rebuilt.loaded).toBe(NORWICH);
     expect(note).toBeNull();
     expect(line).toBeUndefined();
     expect(markup).not.toContain('also pays school tax');
+    expect(markup).not.toContain('another school district');
+    const words = 'The Tax Department’s published rate for Norwich is $1.4095.';
+    expect(rate).toEqual({ text: words, published: 1.4095, matches: false });
+    expect(rateItem).toMatchObject({ section: 'town', year: null, note: words, ticked: true });
+    const i = model.lines.indexOf(rateItem!);
+    expect(model.lines[i - 1]?.item).toBe('Your rate under the new formula, an assumption');
+    expect(model.lines[i - 2]?.item).toBe('Your rate as billed today');
+    // The page's own billed rate, which the report works out from the link.
+    expect(rebuilt.computed.rate.billedRate.value).toBeCloseTo(1.612, 4);
+    expect(yearSection(markup).endsWith(`<p>${esc(words)}</p>`)).toBe(true);
+    expect(markup.split('published rate for Norwich').length - 1).toBe(1);
+    expect(reportCsv(model).split('published rate for Norwich').length - 1).toBe(1);
   });
 
-  it('Maple Run (a town picker): the note for a picked Fairfield, none for St. Albans City or no town picked', () => {
+  it('a Milton link prints the Tax Department’s rate and that the page’s rate matches it; no note', () => {
+    const { rebuilt, note, rate, markup } = report(freshLink(MILTON));
+    expect(rebuilt.loaded).toBe(MILTON);
+    expect(note).toBeNull();
+    expect(markup).not.toContain('also pays school tax');
+    expect(rate?.text).toBe('The Tax Department’s published rate for Milton is $1.2462. This page’s rate matches it.');
+    expect(markup).toContain(`<p>${esc(rate!.text)}</p>`);
+  });
+
+  it('a Hartford link: the Tax Department’s 1.2590 beside the page’s 1.2680, with no cause given', () => {
+    const { rebuilt, rate } = report(freshLink(HARTFORD));
+    expect(rate?.text).toBe('The Tax Department’s published rate for Hartford is $1.2590.');
+    expect(rebuilt.computed.rate.billedRate.value).toBeCloseTo(1.268, 4);
+  });
+
+  it('Maple Run (a town picker): the Tax Department’s rate for a picked Fairfield or St. Albans City; nothing with no town picked', () => {
     const fairfield = report(freshLink(MAPLE_RUN, PLAIN, claOf(MAPLE_RUN, 'town/fairfield')));
     expect(fairfield.rebuilt.loaded).toBe(MAPLE_RUN);
-    expect(fairfield.note?.text.startsWith('Fairfield also pays school tax to another school district.')).toBe(true);
-    expect(fairfield.note?.path).toBe('/combiner/?y=2026&d=ud%2Fmaple-run-57');
-    expect(report(freshLink(MAPLE_RUN, PLAIN, claOf(MAPLE_RUN, 'town/st-albans-city'))).note).toBeNull();
+    expect(fairfield.note).toBeNull();
+    expect(fairfield.rate?.text.startsWith(`The Tax Department’s published rate for Fairfield is $${data.combiner.towns['town/fairfield']!.published_homestead_rate!.toFixed(4)}.`)).toBe(true);
+    expect(report(freshLink(MAPLE_RUN, PLAIN, claOf(MAPLE_RUN, 'town/st-albans-city'))).rate?.text).toMatch(/^The Tax Department’s published rate for St\. Albans City is /);
     const none = report(freshLink(MAPLE_RUN));
     expect(new URLSearchParams(freshLink(MAPLE_RUN)).has('cla')).toBe(false);
     expect(none.rebuilt.loaded).toBe(MAPLE_RUN);
     expect(none.note).toBeNull();
+    expect(none.rate).toBeNull();
     // A typed CLA no town has picks no town.
-    expect(report(freshLink(MAPLE_RUN, PLAIN, '0.81')).note).toBeNull();
+    expect(report(freshLink(MAPLE_RUN, PLAIN, '0.81')).rate).toBeNull();
+  });
+
+  it('Athens-Grafton (a town picker): the note for a picked Athens, nothing with no town picked', () => {
+    const athens = report(freshLink(ATHENS_GRAFTON, PLAIN, claOf(ATHENS_GRAFTON, 'town/athens')));
+    expect(athens.rebuilt.loaded).toBe(ATHENS_GRAFTON);
+    expect(athens.rate).toBeNull();
+    expect(athens.note?.text.startsWith('Athens also pays school tax to another school district.')).toBe(true);
+    expect(athens.note?.path).toBe('/combiner/?y=2026&d=ud%2Fathens-grafton');
+    expect(report(freshLink(ATHENS_GRAFTON)).note).toBeNull();
   });
 
   it('the picker the island opens the link on is the town the report reads (sharedDistrictOpen)', () => {
-    const query = freshLink(MAPLE_RUN, PLAIN, claOf(MAPLE_RUN, 'town/fairfield'));
+    const query = freshLink(ATHENS_GRAFTON, PLAIN, claOf(ATHENS_GRAFTON, 'town/athens'));
     const linked = decodeScenario(query);
     const open = sharedDistrictOpen(linked, new Set(Object.keys(data.combiner.districts)), PLAIN, data);
     const index = open?.claTown?.options.findIndex((o) => o.value === open.claTown?.value) ?? -1;
-    expect(open?.claTown?.options[index]?.text.startsWith('Fairfield (')).toBe(true);
-    expect(rebuiltTownNote(report(query).rebuilt, part)).toEqual(
-      sharedTownNote({ mode: PLAIN, loaded: { entity: MAPLE_RUN, year: 2026 }, townPick: index }, data.combiner),
-    );
+    expect(open?.claTown?.options[index]?.text.startsWith('Athens (')).toBe(true);
+    const pick = { mode: PLAIN, loaded: { entity: ATHENS_GRAFTON, year: 2026 }, townPick: index };
+    expect(rebuiltTownNote(report(query).rebuilt, part)).toEqual(sharedTownNote(pick, data.combiner));
+    expect(rebuiltTownNote(report(query).rebuilt, part)).not.toBeNull();
   });
 
-  it('FY2026 adjusted shows it as FY2026 does; an FY2027 link has no district and no note', () => {
-    expect(report(freshLink(NORWICH, ADJUSTED)).note).toEqual(report(freshLink(NORWICH)).note);
-    const fy2027 = reportQuery(loadedPage(NORWICH, FY2027), stateLoadFor(NORWICH, FY2027, data, new Set()), FY2027);
-    expect(new URLSearchParams(fy2027).has('district')).toBe(false);
-    expect(report(fy2027).note).toBeNull();
-    // A hand-made FY2027 link that keeps the district: still no note.
+  it('FY2026 adjusted shows the lines as FY2026 does; an FY2027 link has no district and no line', () => {
+    expect(report(freshLink(ROCKINGHAM, ADJUSTED)).note).toEqual(report(freshLink(ROCKINGHAM)).note);
+    expect(report(freshLink(NORWICH, ADJUSTED)).rate?.text).toBe(report(freshLink(NORWICH)).rate?.text);
+    for (const entity of [NORWICH, ROCKINGHAM]) {
+      const fy2027 = reportQuery(loadedPage(entity, FY2027), stateLoadFor(entity, FY2027, data, new Set()), FY2027);
+      expect(new URLSearchParams(fy2027).has('district')).toBe(false);
+      const got = report(fy2027);
+      expect(got.note).toBeNull();
+      expect(got.rate).toBeNull();
+      expect(got.markup).not.toContain('Tax Department’s published rate');
+    }
+    // A hand-made FY2027 link that keeps the district: still no line.
     const kept = report(`?mode=2027&district=${encodeURIComponent(NORWICH)}&k5_1=100`);
     expect(kept.rebuilt.loaded).toBeNull();
     expect(kept.note).toBeNull();
+    expect(kept.rate).toBeNull();
   });
 
-  it('a hand-made FY2026 link whose district the page drops (no State parts: the Dresden union, which bills Norwich) has no note', () => {
+  it('a hand-made FY2026 link whose district the page drops (no State parts: the Dresden union, which the registry lists for Norwich) has no line', () => {
     const dresden = 'ud/dresden-interstate-union-school';
     const open = sharedDistrictOpen(decodeScenario(`?mode=2026&district=${encodeURIComponent(dresden)}`), new Set(Object.keys(data.combiner.districts)), PLAIN, data);
     expect(open).toBeNull();
-    const { rebuilt, note } = report(`?mode=2026&district=${encodeURIComponent(dresden)}&k5_1=100&cla=1`);
+    const { rebuilt, note, rate } = report(`?mode=2026&district=${encodeURIComponent(dresden)}&k5_1=100&cla=1`);
     expect(rebuilt.loaded).toBeNull();
     expect(note).toBeNull();
+    expect(rate).toBeNull();
   });
 
-  it('a link with no district has no note', () => {
-    const { 'load-entity': _gone, ...page } = loadedPage(NORWICH, PLAIN);
-    const query = reportQuery(page, null, PLAIN);
-    expect(new URLSearchParams(query).has('district')).toBe(false);
-    const { rebuilt, note, line } = report(query);
-    expect(rebuilt.loaded).toBeNull();
-    expect(note).toBeNull();
-    expect(line).toBeUndefined();
+  it('a link with no district has no line', () => {
+    for (const entity of [ROCKINGHAM, NORWICH]) {
+      const { 'load-entity': _gone, ...page } = loadedPage(entity, PLAIN);
+      const query = reportQuery(page, null, PLAIN);
+      expect(new URLSearchParams(query).has('district')).toBe(false);
+      const { rebuilt, note, rate, line, rateItem } = report(query);
+      expect(rebuilt.loaded).toBeNull();
+      expect(note).toBeNull();
+      expect(rate).toBeNull();
+      expect(line).toBeUndefined();
+      expect(rateItem).toBeUndefined();
+    }
   });
 
-  it('after a year trip (FY2026 → FY2027 → FY2026) the link carries no district, so no note', () => {
-    const first = stateLoadFor(NORWICH, PLAIN, data, new Set());
-    const back = stateLoadAfterModeSwitch(stateLoadAfterModeSwitch(first, NORWICH, FY2027, data, new Set()), NORWICH, PLAIN, data, new Set());
-    expect(back).toBeNull();
-    const query = reportQuery(loadedPage(NORWICH, PLAIN), back, PLAIN);
-    expect(new URLSearchParams(query).has('district')).toBe(false);
-    expect(report(query).note).toBeNull();
+  it('after a year trip (FY2026 → FY2027 → FY2026) the link carries no district, so no line', () => {
+    for (const entity of [ROCKINGHAM, NORWICH]) {
+      const first = stateLoadFor(entity, PLAIN, data, new Set());
+      const back = stateLoadAfterModeSwitch(stateLoadAfterModeSwitch(first, entity, FY2027, data, new Set()), entity, PLAIN, data, new Set());
+      expect(back).toBeNull();
+      const query = reportQuery(loadedPage(entity, PLAIN), back, PLAIN);
+      expect(new URLSearchParams(query).has('district')).toBe(false);
+      expect(report(query).note).toBeNull();
+      expect(report(query).rate).toBeNull();
+    }
   });
 
-  it('a link with every box the load fills edited still carries the district, so the note stays', () => {
+  it('a link with every box the load fills edited still carries the district, so the line stays; the rate no longer matches', () => {
     const edited = Object.fromEntries(LOAD_TYPED_BOXES.map((id) => [id, id === 'cla' ? '0.95' : '7']));
-    const query = freshLink(NORWICH, PLAIN, undefined, edited);
-    expect(new URLSearchParams(query).get('district')).toBe(NORWICH);
-    const { rebuilt, note, line } = report(query);
-    expect(rebuilt.computed.state?.edited.size).toBeGreaterThan(0);
-    expect(note?.text.startsWith('Norwich also pays school tax')).toBe(true);
-    expect(line).toBeDefined();
+    const shared = report(freshLink(ROCKINGHAM, PLAIN, undefined, edited));
+    expect(new URLSearchParams(freshLink(ROCKINGHAM, PLAIN, undefined, edited)).get('district')).toBe(ROCKINGHAM);
+    expect(shared.rebuilt.computed.state?.edited.size).toBeGreaterThan(0);
+    expect(shared.note?.text.startsWith('Rockingham also pays school tax')).toBe(true);
+    expect(shared.line).toBeDefined();
+    const milton = report(freshLink(MILTON, PLAIN, undefined, edited));
+    expect(milton.rate?.text).toBe('The Tax Department’s published rate for Milton is $1.2462.');
+    expect(milton.rate?.matches).toBe(false);
   });
 
-  it('over every FY2026 district and town: the report’s note is /model/’s, for exactly the same picks', () => {
+  it('over every FY2026 district and town: the report’s lines are /model/’s, for exactly the same picks', () => {
     expect(data.combiner.fiscal_year).toBe(2026);
     let picks = 0;
     let noted = 0;
+    let rated = 0;
     const towns = new Set<string>();
     for (const [entity, d] of Object.entries(data.combiner.districts)) {
       // /model/ loads a district for FY2026 only on a fill plan (admPlan.kind === 'fill').
@@ -267,20 +336,31 @@ describe.skipIf(!HAVE_DATA)('the report’s shared-town note, from the page’s 
       const choices: Array<{ townPick: number; cla?: string | undefined }> = d.towns.length === 1 || options.length === 0 ? [{ townPick: -1 }] : options.map((o, i) => ({ townPick: i, cla: i === 0 ? undefined : o.value }));
       for (const c of choices) {
         picks += 1;
-        const page = sharedTownNote({ mode: PLAIN, loaded, townPick: c.townPick }, data.combiner);
         const got = report(freshLink(entity, PLAIN, c.cla));
+        const pagePick = { mode: PLAIN, loaded, townPick: c.townPick };
+        const page = sharedTownNote(pagePick, data.combiner);
+        const pageRate = stateRateLine(pagePick, got.rebuilt.computed.rate.billedRate.value, data.combiner);
         expect(got.note, `${entity} pick ${c.townPick}`).toEqual(page);
+        expect(got.rate, `${entity} pick ${c.townPick}`).toEqual(pageRate);
         expect(got.line !== undefined, `${entity} pick ${c.townPick}`).toBe(page !== null);
+        expect(got.rateItem !== undefined, `${entity} pick ${c.townPick}`).toBe(pageRate !== null);
+        expect(page !== null && pageRate !== null, `${entity} pick ${c.townPick}: never both`).toBe(false);
+        if (pageRate !== null) {
+          rated += 1;
+          expect(got.markup).toContain(`<p>${esc(pageRate.text)}</p>`);
+        }
         if (page === null) continue;
         noted += 1;
         towns.add(d.towns.length === 1 ? (d.towns[0] as string) : (planDistrictInputs(entity, data.combiner).cla as { choices: { town: string }[] }).choices[c.townPick - 1]!.town);
         expect(got.markup).toContain(`<p>${esc(townNoteWords(page, ROOT))}</p>`);
       }
     }
-    // 94 district-town picks have a note on /model/ when loaded (state-parts.shared-town.test.ts); two of
-    // them (Fairfield's own district, the Dresden interstate union) cannot be loaded for FY2026.
-    expect(noted).toBe(92);
-    expect(towns.size).toBe(44);
+    // The 90 district-town picks with a note on /model/ (state-parts.shared-town.test.ts) can all be loaded.
+    expect(noted).toBe(90);
+    expect(towns.size).toBe(42);
+    // The 210 picks with the Tax Department's rate (state-parts.real.test.ts: 45 one-town districts,
+    // 165 picked towns) can all be loaded too.
+    expect(rated).toBe(210);
     expect(picks).toBeGreaterThan(131);
   });
 });
