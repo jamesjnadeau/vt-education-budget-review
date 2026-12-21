@@ -47,7 +47,8 @@
     "statute:sync": "tsx tools/src/cli/statute-sync.ts",
     "vt:fetch": "tsx tools/src/cli/vt-fetch.ts",
     "compare:assessment-extract": "node --stack-size=50000 --import tsx tools/src/cli/assessment-extract.ts",
-    "trackers:weekly": "tsx tools/src/cli/trackers-weekly.ts"
+    "trackers:weekly": "tsx tools/src/cli/trackers-weekly.ts",
+    "a11y": "node scripts/a11y-check.mjs --tools \"${A11Y_TOOLS:-.}\""
   },
   "devDependencies": {
     "@types/node": "^26.1.2",

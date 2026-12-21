@@ -307,7 +307,7 @@ describe('the wizard shell', () => {
     expect(history.replaceState).toHaveBeenLastCalledWith(null, '', '#step-8');
     expect(b.next.disabled).toBe(true);
     expect(b.back.disabled).toBe(false);
-    expect(barButtons(b).map((x) => x.getAttribute('aria-label'))[7]).toBe('Step 8: New formula');
+    expect(barButtons(b).map((x) => x.getAttribute('aria-label'))[7]).toBe('8 New formula, step 8 of 8');
     b.next.click();
     settle();
     expect(b.wizard.current()).toBe(7);

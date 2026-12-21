@@ -1,0 +1,41 @@
+name: Accessibility
+
+# axe-core (WCAG 2.0/2.1 A and AA rules) on the built site. A page with a violation not listed in
+# scripts/a11y-known.json fails the check. The browser driver is installed outside the repo's lockfile.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: a11y-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          lfs: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:data
+      - run: npm run build:site
+      - name: Install the browser and axe-core outside the lockfile
+        run: |
+          mkdir -p "$RUNNER_TEMP/a11y-tools"
+          cd "$RUNNER_TEMP/a11y-tools"
+          npm init -y >/dev/null
+          npm i playwright@1.49.1 axe-core@4.14.1
+          npx playwright install --with-deps chromium
+      - name: Run axe on the built pages
+        run: node scripts/a11y-check.mjs --tools "$RUNNER_TEMP/a11y-tools"

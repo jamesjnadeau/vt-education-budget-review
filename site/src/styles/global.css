@@ -515,6 +515,7 @@ th {
 
 .scroll-x {
   overflow-x: auto;
+  /* A scrolling region must be reachable by keyboard; the markup gives it tabindex=0. */
   max-width: 100%;
 }
 
@@ -535,7 +536,7 @@ th {
 }
 .tag.missing-input {
   border-color: var(--state-intake);
-  color: var(--state-intake);
+  color: var(--state-intake-text);
 }
 /* Neither of the next two is a failure state, and neither may borrow the
    colour of one. `undetermined` is a decision the State has not made;
