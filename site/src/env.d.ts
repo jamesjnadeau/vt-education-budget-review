@@ -29,6 +29,8 @@ declare global {
     __VT_DEFLATOR__?: DeflatorRecord | null;
     // AOE's published FY2026 parts per district and what a load fills (the foundation report page; stateDistrictTable).
     __VT_STATE_DISTRICTS__?: StateDistrictTable;
+    // The part of combiner.json the shared-town note reads (the foundation report page; townNoteData).
+    __VT_TOWN_NOTE_DATA__?: CombinerData;
     // PostHog's queueing stub or full client; absent in dev, previews and when the script is blocked.
     // Only lib/track.ts calls it.
     posthog?: {
