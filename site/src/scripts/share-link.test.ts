@@ -242,12 +242,31 @@ describe('the foundation card boxes', () => {
     'foundation-yield': '10000',
   };
 
-  it('are the last three shared fields', () => {
-    expect(SHARE_FIELDS.slice(-3)).toEqual([
+  it('are the three shared fields before the AIR card boxes', () => {
+    expect(SHARE_FIELDS.slice(-9, -6)).toEqual([
       { id: 'fy2025-spending', param: 'fy2025_spending' },
       { id: 'foundation-rate', param: 'foundation_rate' },
       { id: 'foundation-yield', param: 'foundation_yield' },
     ]);
+  });
+
+  it('are followed by the six AIR card boxes, the last shared fields', () => {
+    expect(SHARE_FIELDS.slice(-6)).toEqual([
+      { id: 'air-sped-low', param: 'air_sped_low' },
+      { id: 'air-sped-medium', param: 'air_sped_medium' },
+      { id: 'air-sped-high', param: 'air_sped_high' },
+      { id: 'air-sped-very-high', param: 'air_sped_very_high' },
+      { id: 'air-cte-standard', param: 'air_cte_standard' },
+      { id: 'air-cte-high', param: 'air_cte_high' },
+    ]);
+  });
+
+  it('carry the AIR boxes through a link, and a blank AIR box stays out of it', () => {
+    const air = { 'air-sped-low': '12.5', 'air-cte-high': '3' };
+    const query = encodeScenario(air);
+    expect(query).toBe('air_sped_low=12.5&air_cte_high=3');
+    expect(decodeScenario(query)).toEqual(air);
+    expect(encodeScenario({ 'air-sped-low': '', 'air-cte-standard': '2' })).toBe('air_cte_standard=2');
   });
 
   it('round-trip through a link', () => {

@@ -20,6 +20,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { statuteAgent } from '../statute/fetch.ts';
+import { extractLinks, type PageLink } from './links.ts';
 
 /** True for `vermont.gov` or any `*.vermont.gov` host over http/https. */
 export function isVermontGovUrl(url: string): boolean {
@@ -181,6 +182,14 @@ export interface FetchResult {
   readonly sha256: string;
   readonly bytes: number;
   readonly kind: 'text' | 'raw';
+  /** With `links: true` on an HTML page: the JSON file listing the page's links, and the links. Absent otherwise. */
+  readonly linksPath?: string;
+  readonly links?: readonly PageLink[];
+}
+
+export interface FetchOptions {
+  /** Also write `<saved name>.links.json` beside an HTML page's text (the text drops link targets). */
+  readonly links?: boolean;
 }
 
 /**
@@ -190,7 +199,7 @@ export interface FetchResult {
  * the file on disk. Throws on any status >= 400 rather than saving an error
  * page. Does not enforce the vermont.gov allowlist -- the CLI does that.
  */
-export async function fetchToFolder(url: string, outDir: string): Promise<FetchResult> {
+export async function fetchToFolder(url: string, outDir: string, options: FetchOptions = {}): Promise<FetchResult> {
   const res = await fetchRaw(url);
   if (res.status >= 400) {
     throw new Error(
@@ -206,6 +215,14 @@ export async function fetchToFolder(url: string, outDir: string): Promise<FetchR
   const savedPath = join(outDir, savedFileName(res.finalUrl, html));
   writeFileSync(savedPath, bytes);
 
+  let linksPath: string | undefined;
+  let links: PageLink[] | undefined;
+  if (options.links === true && html) {
+    links = extractLinks(res.body.toString('utf8'), res.finalUrl);
+    linksPath = savedPath.replace(/\.txt$/, '') + '.links.json';
+    writeFileSync(linksPath, JSON.stringify({ page: res.finalUrl, links }, null, 2) + '\n');
+  }
+
   return {
     requestedUrl: url,
     finalUrl: res.finalUrl,
@@ -215,5 +232,6 @@ export async function fetchToFolder(url: string, outDir: string): Promise<FetchR
     sha256: createHash('sha256').update(bytes).digest('hex'),
     bytes: bytes.length,
     kind: html ? 'text' : 'raw',
+    ...(linksPath === undefined || links === undefined ? {} : { linksPath, links }),
   };
 }

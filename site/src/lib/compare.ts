@@ -236,6 +236,9 @@ export function schoolLine(s: SchoolRef, cell: CompareCell): string {
   }
 }
 
+/** What a row with no current public file says. The state's posted dashboard files for these measures are from 2021, or are missing. */
+export const NO_CURRENT_FILE = 'No current figure. The state has not posted a current public file for this.';
+
 export function cellText(cell: CompareCell, unit: Unit, dataset: string | null = null): string {
   const hides = hiddenThing(dataset);
   switch (cell.state) {
@@ -258,6 +261,9 @@ export function cellText(cell: CompareCell, unit: Unit, dataset: string | null =
       if (cell.reason === 'two_records_one_figure') {
         return "Not loaded yet. We have only part of this district's figure.";
       }
+      // The four dashboard rows with no current public file (Course Enrollment, Exclusionary Discipline,
+      // Student Characteristics, Staff Information): the state's downloads are from 2021, or missing.
+      if (cell.reason === undefined || cell.reason === null) return NO_CURRENT_FILE;
       return 'Not loaded yet';
     case 'withheld': {
       // A union cell has no count of schools hidden: the state hides the union's own figure.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countStatutoryParameters, isForecastSet, isFoundationSet, parameterSetLabel } from './parameter-sets.ts';
+import { countStatutoryParameters, isForecastSet, isFoundationSet, isRecommendationSet, parameterSetLabel } from './parameter-sets.ts';
 
 function set(file: string, unverified: number, total: number, fiscalYear = 2030) {
   return { file, fiscal_year: fiscalYear, unverified_count: unverified, parameters: new Array(total).fill(null) };
@@ -75,5 +75,22 @@ describe('parameterSetLabel', () => {
 
   it('does not hide a file with an unknown suffix', () => {
     expect(parameterSetLabel(set('model/parameters/fy2031-other.yaml', 0, 1, 2031))).toBe('FY2031 (other.yaml)');
+  });
+});
+
+describe('the AIR recommended formula set', () => {
+  const air = set('model/parameters/fy2030-air-recommended.yaml', 14, 14);
+
+  it('is a recommendation set, and no other file is', () => {
+    expect(isRecommendationSet(air)).toBe(true);
+    for (const s of SETS) expect(isRecommendationSet(s), s.file).toBe(false);
+  });
+
+  it('is labelled as a recommendation, not law', () => {
+    expect(parameterSetLabel(air)).toBe('FY2030, the AIR recommended formula (a report’s recommendation, not law)');
+  });
+
+  it('is left out of the count of numbers the homestead calculations draw on', () => {
+    expect(countStatutoryParameters([...SETS, air])).toEqual(countStatutoryParameters(SETS));
   });
 });

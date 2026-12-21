@@ -89,3 +89,40 @@ describe.skipIf(!built)('built FY2026 page text', () => {
     expect(checked).toBeGreaterThan(100);
   });
 });
+
+// Audit E10: the page linked the December 11 calculator, which AOE has since replaced. AOE re-posts the file under a new
+// dated name, so the page links the newest version we have checked and AOE's own folder for the rest.
+describe('the FY2028 calculator link on the LTWADM page', () => {
+  const folder = new URL('../../../intake/aoe-weighting/fy2028/', import.meta.url);
+  const source = readFileSync(new URL('../pages/ltwadm-error/index.astro', import.meta.url), 'utf8');
+  const dated = readdirSync(folder)
+    .map((f) => /^FY28 LTWADM Calculator (\d{4}-\d{2}-\d{2})\.xlsx$/.exec(f)?.[1])
+    .filter((d): d is string => d !== undefined)
+    .sort();
+  const newest = dated[dated.length - 1] as string;
+
+  it('links the newest version in intake/, so importing a newer one fails here until the page is updated', () => {
+    expect(newest).toBe('2026-12-18');
+    expect(source).toContain(`FY28%20LTWADM%20Calculator%20${newest}.xlsx`);
+    for (const older of dated.slice(0, -1)) expect(source, older).not.toContain(`Calculator%20${older}.xlsx`);
+  });
+
+  it('says which version we checked and gives AOE’s folder for the others', () => {
+    expect(source).toContain('the newest version we have checked is dated December 18, 2026');
+    expect(source).toContain('School%20Finance%20Reports%2FLTWADM');
+    expect(source).toContain('We rebuilt the December 18 version’s count for all');
+  });
+
+  it('no longer says only that AOE posted a calculator on December 11', () => {
+    expect(source).not.toMatch(/On December 11, 2026, AOE did post a/);
+  });
+});
+
+describe.skipIf(!built)('built FY2028 calculator text', () => {
+  it('shows the dated link and the folder link in the built page', () => {
+    const html = readFileSync(page, 'utf8');
+    expect(html).toContain('FY28%20LTWADM%20Calculator%202026-12-18.xlsx');
+    expect(html).toContain('December 18, 2026');
+    expect(html).not.toContain('Calculator%202026-12-11.xlsx');
+  });
+});

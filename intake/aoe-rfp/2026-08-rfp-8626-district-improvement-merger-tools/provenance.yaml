@@ -1,0 +1,28 @@
+schema_version: "1.0"
+entity: source/aoe-rfp
+fiscal_year: 2027
+# Vermont Business Registry bid 75032. These were downloaded with curl, because vt:fetch only accepts vermont.gov
+# addresses and the registry is vermontbusinessregistry.com.
+artifacts:
+  - file: "VT AOE District Imp Merger Tools RFP rev 8-10-26.pdf"
+    source_url: "https://www.vermontbusinessregistry.com/bidAttachments/75032/VT%20AOE%20District%20Imp%20Merger%20Tools%20RFP%20rev%208-10-26.pdf"
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: e6dbc1102f9d09d27f6bbb24fbea36ff6f8c420054c4af472781c5abad172f8d
+    bytes: 976891
+    media_type: application/pdf
+    retrieved_by: "Claude Code session, for James Nadeau"
+    document_type: aoe_report
+    note: >-
+      Vermont Agency of Education, Request for Proposals 8626, District Improvement and Merger Tools, as revised August 10, 2026 (the version of record; the only attachment on the bid page, which was posted August 6, 2026). It names the Foundation Formula Calculator (Section 2.2.4, Phase 2 Task 1) among the tools to be built. The August 10 revision deleted two words ("equity") on page 4. The .txt beside it is the PDF text from pdftotext -layout; layout is approximate and the PDF governs.
+  - file: "QA District Imp Merger Tools 8-25-26.pdf"
+    source_url: "https://www.vermontbusinessregistry.com/bidAttachments/75032/QA%20District%20Imp%20Merger%20Tools%208-25-26.pdf"
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 432100d8d38f86115d97c623c412ac94dd1bc18731bee6034b2b06c272ca8266
+    bytes: 588635
+    media_type: application/pdf
+    retrieved_by: "Claude Code session, for James Nadeau"
+    document_type: aoe_report
+    note: >-
+      Agency of Education's official answers to bidders' questions on RFP 8626. Cover page dated August 17, 2026; page footers read "Issued: 8/25/2026". The .txt beside it is the PDF text from pdftotext -layout.

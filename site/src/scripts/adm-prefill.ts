@@ -363,6 +363,44 @@ export function planAdmPrefill(
   return { kind: 'fill', mode: String(fy), earlier: rows?.[String(fy - 1)], later: rows?.[year], spending: spending?.[year], spendingHistory: spending };
 }
 
+/** The year AOE's long-term counts cover every district (combiner.json `adm_long_term`, the weighting file). */
+export const STATE_COUNTS_YEAR = '2026';
+
+/** True when the row has every band and none is hidden. */
+function rowIsComplete(row: PrefillRow | undefined): boolean {
+  if (row === undefined) return false;
+  const bands = Object.values(row);
+  return bands.length > 0 && bands.every((b) => b.source !== 'withheld' && b.value !== null);
+}
+
+/**
+ * A later year's load that cannot run on that year's own counts. When the picked year is after the State's
+ * counts year and either of the two years the page counts is missing or has a hidden band, FY2026 loads
+ * instead, because AOE's long-term counts cover every district in that year. Null when the pick is fine,
+ * is not a later year, or FY2026 would not load either (no State counts, or nothing to fill).
+ *
+ * @param stateCounts  whether AOE's FY2026 long-term counts exist for this district
+ */
+export function loadYearFallback(
+  entity: string,
+  year: string,
+  rows: Readonly<Record<string, PrefillRow>> | undefined,
+  parameterYears: readonly number[],
+  spending: Readonly<Record<string, PrefillSpending>> | undefined,
+  stateCounts: boolean,
+): { year: string; note: string } | null {
+  const fy = Number(year);
+  if (!entity || !Number.isInteger(fy) || fy <= Number(STATE_COUNTS_YEAR)) return null;
+  if (rowIsComplete(rows?.[year]) && rowIsComplete(rows?.[String(fy - 1)])) return null;
+  if (!stateCounts || planAdmPrefill(entity, STATE_COUNTS_YEAR, rows, parameterYears, spending).kind !== 'fill') return null;
+  return {
+    year: STATE_COUNTS_YEAR,
+    note:
+      `The State’s FY${fy} grade counts for this district are hidden or missing, so this loaded FY${STATE_COUNTS_YEAR} instead. ` +
+      `For FY${STATE_COUNTS_YEAR}, AOE’s own counts cover every district.`,
+  };
+}
+
 /**
  * Why a picked district's result may be blocked: the grade bands the State
  * hides to protect students. Looks at both years the page counts. `filled`

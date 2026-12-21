@@ -1,0 +1,30 @@
+# A reproduction of the report's own worked example, using the weights the example uses.
+# The example's special education low and medium weights (0.71, 0.65) differ from Exhibit 3's
+# (0.65, 0.89); the report disagrees with itself, so this fixture overrides those two.
+kind: reproduction
+source:
+  publisher: American Institutes for Research (for the Vermont Joint Fiscal Office)
+  document: "Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume III, Exhibit 11 (example district)"
+  url: https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf
+  retrieved: "2026-12-21"
+inputs:
+  long_term_membership: 400
+  su_long_term_membership: 1500
+  economic_disadvantage: 164.0
+  english_learners: 8.8
+  prekindergarten: 34.8
+  grades_6_8: 90.0
+  grades_9_12: 116.4
+  school_scale_count: 100.0
+  su_scale_count: 40.0
+  sped: [54.8, 12.0, 12.0, 7.2]
+  cte_standard: 5.6
+  cte_high: 1.2
+  price_ratio: 1
+weight_overrides:
+  air.weights.sped_low_cost: 0.71
+  air.weights.sped_medium_cost: 0.65
+expected:
+  total_funding: 10622833
+  weight_based_funding: 5427633
+  tolerance: 1
