@@ -100,7 +100,10 @@ describe.skipIf(!HAVE_DATA)('Milton: page, link, opened link and report agree', 
       const { 'load-entity': _dropped, ...page } = linked;
       return { page, stateLoad: null, open };
     }
-    return { page: { ...linked, ...Object.fromEntries(open.blank.map((id) => [id, ''])) }, stateLoad: open.stateLoad, open };
+    // The island also writes the density an old link's Census figure gives way to (plan 2026-12-21-model-aoe-density, Task 2.4).
+    const page: Scenario = { ...linked, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+    if (open.densityRefresh !== null) page['density'] = open.densityRefresh;
+    return { page, stateLoad: open.stateLoad, open };
   };
   const rebuild = (query: string): Extract<FoundationRebuild, { kind: 'ran' }> => {
     const rebuilt = rebuildFoundation(`?${query}`, { sets, foundation, stateDistricts: table });
@@ -148,6 +151,33 @@ describe.skipIf(!HAVE_DATA)('Milton: page, link, opened link and report agree', 
     expect(count(report.computed)).toBe(count(sharer));
     expect(billed(report.computed)).toBe(billed(sharer));
     expect(reportOf(query, report).lines.find((l) => l.item === SOURCE_ITEM)?.note).toBe('AOE FY2026 weighting file');
+  });
+
+  // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): a link made before the change.
+  it('the report page rebuilds the same: Milton’s link with 207.9 gives the State’s count and no "you changed" line', () => {
+    const page = { ...loadedPage(PLAIN), density: '207.9' };
+    const query = shareQuery(page, stateLoadFor(MILTON, PLAIN, data, new Set()), PLAIN);
+    expect(new URLSearchParams(query).get('density')).toBe('207.9');
+    const opened = openLink(query, PLAIN);
+    expect(opened.page['density']).toBe('176.7');
+    const receiver = runPage(opened.page, PLAIN, opened.stateLoad);
+    expect(Math.abs(count(receiver) - 2417.47)).toBeLessThanOrEqual(0.01);
+    expect(receiver.state?.fully).toBe(true);
+
+    const report = rebuild(query);
+    expect(report.scenario['density']).toBe('176.7');
+    expect(report.computed.state?.fully).toBe(true);
+    expect(report.computed.state?.edited).toEqual(new Set());
+    expect(count(report.computed)).toBe(count(receiver));
+    expect(billed(report.computed)).toBe(billed(receiver));
+    const lines = reportOf(query, report).lines;
+    expect(lines.find((l) => l.item === SOURCE_ITEM)?.note).toBe('AOE FY2026 weighting file');
+    expect(lines.some((l) => l.item === MIXED_ITEM || l.item === PARTS_ITEM)).toBe(false);
+    for (const l of lines) expect(`${l.note} ${l.shown}`).not.toMatch(/you changed|your numbers/i);
+    // A density the sharer typed (50) still counts as theirs on the report.
+    const typed = rebuild(shareQuery({ ...loadedPage(PLAIN), density: '50' }, stateLoadFor(MILTON, PLAIN, data, new Set()), PLAIN));
+    expect(typed.scenario['density']).toBe('50');
+    expect(typed.computed.state?.edited).toEqual(new Set(['density']));
   });
 
   it('FY2026 → FY2027 → FY2026: the page shows its own 2,397.13 / $1.2573; the link has no district, and the opened page and report agree', () => {

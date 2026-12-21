@@ -16,6 +16,8 @@
 import { FOUNDATION_YEARS, defaultAssumptions, formatValue, type CalcNode, type InputEstimate, type Unit } from '@vt-budget/model';
 
 import type { Mode } from '../adjusted-mode.ts';
+import type { DistrictDensitySource } from '../combiner-view.ts';
+import { densitySourceLine } from '../district-density.ts';
 import { CLA_SOURCE } from '../district-inputs.ts';
 import type { AirCardModel } from '../air-card.ts';
 import { AIR_TYPED_IDS } from '../air-card-view.ts';
@@ -83,6 +85,12 @@ export interface FoundationReportInput {
    * for the loaded district. Absent or null: no AIR lines.
    */
   air?: AirCardModel | null;
+  /**
+   * Where the density box's State figure comes from for the run's year (combiner.json
+   * `district_density_sources`; plan 2026-12-21-model-aoe-density, Task 2.3). Absent or null: no
+   * density source line.
+   */
+  densitySource?: DistrictDensitySource | null;
 }
 
 /** The AIR result line's item (the CSV's `item`). */
@@ -304,7 +312,8 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   if (filledAny(['spending', 'fy2025-spending'])) add(textLine(at('source', 'Spending'), 'Agency of Education (AOE) education spending figures'));
   if (filledAny(['act84-decrease'])) add(textLine(at('source', 'Act 84 rate decrease'), 'the State’s Act 84 worksheet from the Agency of Education (AOE)'));
   if (filledAny(['econ', 'el', 'econ-prior', 'el-prior'])) add(textLine(at('source', 'Student groups'), 'Agency of Education (AOE) counts of students from lower-income homes and students learning English'));
-  if (filledAny(['density'])) add(textLine(at('source', 'People per square mile'), 'U.S. Census Bureau: the 2020 count and land area of the towns'));
+  const densitySource = input.densitySource ?? null;
+  if (filledAny(['density']) && densitySource !== null) add(textLine(at('source', 'People per square mile'), densitySourceLine(densitySource)));
   if (filledAny(['cla'])) add(textLine(at('source', 'Common level of appraisal'), CLA_SOURCE));
   const average = set?.inputs?.find((i) => i.key === 'statewide_average_per_pupil');
   if (average !== undefined && input.filled.has('statewide-avg')) add(textLine(at('source', 'Statewide average spending per student', { source: average.citation.statute }), average.citation.statute));

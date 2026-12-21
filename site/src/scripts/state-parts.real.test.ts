@@ -17,7 +17,7 @@ import { parse as parseYaml } from 'yaml';
 
 import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
-import type { CombinerData } from './combiner-view.ts';
+import { combinedDensity, type CombinerData } from './combiner-view.ts';
 import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor } from './model-compute.ts';
@@ -25,6 +25,7 @@ import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './mod
 import {
   billedByOneStateDistrict,
   districtLoadValues,
+  sharedDistrictOpen,
   loadedTown,
   sharedTownNote,
   STATE_COUNT_LINE,
@@ -43,6 +44,7 @@ const FILES = ['combiner.json', 'resolved-adm.json', 'aoe-counts.json', 'paramet
 const HAVE_DATA = FILES.every((f) => existsSync(f)) && existsSync(TAX_FILE);
 
 const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
+const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
 
 /** Districts whose billed rate is not the Tax table's, and why. */
 const ALLOW: Readonly<Record<string, string>> = {
@@ -260,5 +262,131 @@ describe.skipIf(!HAVE_DATA)('the Tax Department’s rate line over every FY2026 
       /^The Tax Department’s published rate for Fairfield is \$\d\.\d{4}\.$/,
     );
     expect(stateRateLine({ mode: PLAIN, loaded: { entity: 'ud/dresden-interstate-union-school', year: 2026 }, townPick: -1 }, null, combiner)).toBeNull();
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.2 (and Global Constraints): the density box now starts
+// from the State's figure, but with the State's parts in use and nothing edited the box is not read
+// (the published sparsity and small-school amounts are used), so no FY2026 State-load run moves.
+describe.skipIf(!HAVE_DATA)('the State’s density leaves every FY2026 State-load run where it was', () => {
+  it('no FY2026 State-load run moves: count and billed rate for all 100 loadable districts equal a run with the old Census density in both the box and the load', () => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    const combiner = read<CombinerData>('combiner.json');
+    const data: DistrictLoadData = {
+      combiner,
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+    const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
+    const loadable = Object.keys(data.resolved.entities ?? {}).filter((e) => !e.startsWith('su/'));
+    expect(loadable).toHaveLength(100);
+    let runs = 0;
+    let differentBox = 0;
+    const moved: string[] = [];
+    for (const mode of [PLAIN, ADJUSTED]) {
+      const parameters = parametersFor(mode, data.sets);
+      for (const entity of loadable) {
+        const values = districtLoadValues(entity, mode, data);
+        const stateLoad = stateLoadFor(entity, mode, data, new Set());
+        if (values === null || stateLoad === null) continue;
+        runs += 1;
+        // The old load: the Census 2020 count over land, in the box and in what the load recorded.
+        const census = String(combinedDensity([entity], combiner)?.density2020 ?? '');
+        if (census !== values.density) differentBox += 1;
+        const run = (density: string) => {
+          const boxes: Record<string, string> = {
+            ...values,
+            density,
+            'state-placed': '0',
+            'statewide-avg': average === null ? '' : String(average),
+          };
+          const loaded = new Map(stateLoad.loaded);
+          loaded.set('density', density);
+          const computed = computeModel((id) => boxes[id] ?? '', {
+            mode,
+            parameters,
+            foundation: { set: null, series: null },
+            estimates: new Map(),
+            stateLoad: { parts: stateLoad.parts, loaded },
+          });
+          return [computed?.membership.total.value ?? null, computed?.rate.billedRate.value ?? null];
+        };
+        const now = run(values.density ?? '');
+        const before = run(census);
+        if (now[0] !== before[0] || now[1] !== before[1]) moved.push(`${entity} ${mode.kind === 'live' && mode.adjusted ? 'adjusted' : 'plain'}: ${before} -> ${now}`);
+      }
+    }
+    expect(moved).toEqual([]);
+    // Every loadable district gets the State's parts in both FY2026 options, and 91 of the 100 load
+    // a different density than before (the plan's count), in each option.
+    expect(runs).toBe(200);
+    expect(differentBox).toBe(182);
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): every FY2026 link made before the
+// change (a fresh load's boxes with the old Census density, left out where it was blank) opens with
+// the State's count. Without the rule, 64 such links would open with another count (5 of them
+// blank) and 27 more would lose "This uses the State’s own weighted pupil count".
+describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (decision Q4)', () => {
+  it('open with the State’s count and line: 0 move (64 would, and 27 would lose the line, without the rule)', () => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    const combiner = read<CombinerData>('combiner.json');
+    const data: DistrictLoadData = {
+      combiner,
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+    const parameters = parametersFor(PLAIN, data.sets);
+    const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
+    const loadable = Object.keys(data.resolved.entities ?? {}).filter((e) => !e.startsWith('su/'));
+    const options = new Set(loadable);
+    const runOn = (page: Record<string, string>, stateLoad: ReturnType<typeof stateLoadFor>) => {
+      const computed = computeModel((id) => page[id] ?? '', {
+        mode: PLAIN,
+        parameters,
+        foundation: { set: null, series: null },
+        estimates: new Map(),
+        stateLoad,
+      });
+      return { count: computed?.membership.total.value ?? null, line: computed === null ? null : stateFiguresLine(computed.state, false) };
+    };
+    let links = 0;
+    const moved: string[] = [];
+    const lostLine: string[] = [];
+    let wouldMove = 0;
+    let wouldBlank = 0;
+    let wouldLoseLine = 0;
+    for (const entity of loadable) {
+      const values = districtLoadValues(entity, PLAIN, data);
+      if (values === null) continue;
+      const census = String(combinedDensity([entity], combiner)?.density2020 ?? '');
+      if (census === values.density) continue;
+      links += 1;
+      const link: Record<string, string> = { 'parameter-mode': '2026', 'load-entity': entity, 'state-placed': '0', 'statewide-avg': String(average) };
+      for (const [id, v] of Object.entries(values)) if (v !== '' && id !== 'density') link[id] = v;
+      if (census !== '') link.density = census;
+      const open = sharedDistrictOpen(link, options, PLAIN, data);
+      expect(open, entity).not.toBeNull();
+      const page: Record<string, string> = { ...link, ...Object.fromEntries(open!.blank.map((id) => [id, ''])) };
+      const asLoaded = runOn({ ...page, density: values.density ?? '' }, open!.stateLoad);
+      expect(asLoaded.line, entity).toBe(STATE_COUNT_LINE);
+      // With the rule (what the island writes).
+      const withRule = runOn(open!.densityRefresh === null ? page : { ...page, density: open!.densityRefresh }, open!.stateLoad);
+      if (withRule.count !== asLoaded.count) moved.push(entity);
+      if (withRule.line !== STATE_COUNT_LINE) lostLine.push(entity);
+      // Without it: the link's own density.
+      const without = runOn(page, open!.stateLoad);
+      if (without.count !== asLoaded.count) {
+        wouldMove += 1;
+        if (without.count === null) wouldBlank += 1;
+      } else if (without.line !== STATE_COUNT_LINE) wouldLoseLine += 1;
+    }
+    expect(links).toBe(91);
+    expect(moved).toEqual([]);
+    expect(lostLine).toEqual([]);
+    expect([wouldMove, wouldBlank, wouldLoseLine]).toEqual([64, 5, 27]);
   });
 });

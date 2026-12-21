@@ -50,6 +50,8 @@ const stateDistrictsData = JSON.stringify(
 const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as CombinerData));
 // The AIR card's counts for every district (a small table; this page does not carry combiner.json).
 const airTableJson = JSON.stringify(airTableFrom(combiner as unknown as CombinerData));
+// Where each year's density figure comes from, for the report's source line (plan 2026-12-21-model-aoe-density, Task 2.3).
+const densitySourcesJson = JSON.stringify((combiner as unknown as CombinerData).district_density_sources ?? {});
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -63,13 +65,14 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson, airTableJson }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson, densitySourcesJson, airTableJson }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
   window.__VT_STATE_DISTRICTS__ = JSON.parse(stateDistrictsData);
   window.__VT_TOWN_NOTE_DATA__ = JSON.parse(townNoteJson);
   window.__VT_AIR_TABLE__ = JSON.parse(airTableJson);
+  window.__VT_DENSITY_SOURCES__ = JSON.parse(densitySourcesJson);
 </script>
 
 <script>
@@ -94,6 +97,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     sets,
     foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null },
     stateDistricts: window.__VT_STATE_DISTRICTS__ ?? {},
+    densitySources: window.__VT_DENSITY_SOURCES__ ?? {},
   });
   let outcome: ReportOutcome;
   if (rebuilt.kind === 'ran') {
@@ -135,6 +139,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
         townNote: townNote === null ? null : { note: townNote, siteRoot: `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}` },
         stateRate,
         air,
+        densitySource: rebuilt.densitySource,
       }),
     };
   } else {
