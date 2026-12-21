@@ -410,13 +410,15 @@ export const LOAD_TYPED_BOXES: readonly string[] = [...BAND_BOXES, 'spending', '
  * district that is a picker option (`options`) and has the State's parts in `mode` (the mode the
  * link opened in) is loaded, as a fresh FY2026 load with nothing typed, so the link's boxes count as
  * edited where they differ from what that load fills. Null otherwise: the link then opens as it did
- * before links carried the district (no district picked, no State figures).
+ * before links carried the district (no district picked, no State figures). `estimated` is the boxes
+ * the link marks as estimates (`decodeEstimated`): an old Census density is refreshed only when marked.
  */
 export function sharedDistrictOpen(
   scenario: Scenario,
   options: ReadonlySet<string>,
   mode: Mode,
   data: DistrictLoadData,
+  estimated: ReadonlySet<string> = new Set(),
 ): SharedDistrictOpen | null {
   const linked = scenario[SHARE_DISTRICT_ID];
   if (linked === undefined || !options.has(linked)) return null;
@@ -432,7 +434,7 @@ export function sharedDistrictOpen(
   if (plan.kind !== 'fill') return null;
   const fresh = districtLoadValues(linked, mode, data) ?? {};
   // An old link's Census density opens as the State's figure (decision Q4); the rest is the link's.
-  const opened = refreshLegacyDensity(scenario, legacyCensusDensity(linked, data.combiner), fresh['density'] ?? '');
+  const opened = refreshLegacyDensity(scenario, legacyCensusDensity(linked, data.combiner), fresh['density'] ?? '', estimated.has('density'));
   const densityRefresh = opened['density'] === scenario['density'] ? null : (opened['density'] ?? '');
   const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && opened[id] === undefined);
 

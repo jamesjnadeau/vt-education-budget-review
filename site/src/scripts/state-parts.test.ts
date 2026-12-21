@@ -811,8 +811,11 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
 
     // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): a link made before the density box
     // took the State's figure carries the old Census figure (or no density where that was blank). It
-    // opens with the State's figure, not counted as typed, so it keeps the State's count.
+    // opens with the State's figure, not counted as typed, so it keeps the State's count. Narrowed by
+    // the owner's decision 2026-12-21 (review 2a): a density is refreshed only when the link marks it
+    // as an estimate (est=density, as the page wrote for the ticked suggestion); a typed one is kept.
     describe('an old FY2026 link (decision Q4)', () => {
+      const EST = new Set(['density']);
       /** The page a sharer had before the change: a fresh load's non-blank boxes, with `density` as the link held it. */
       const oldLink = (entity: string, density: string | undefined): Record<string, string> => {
         const values = Object.entries(districtLoadValues(entity, PLAIN, data) ?? {}).filter(([id, v]) => v !== '' && id !== 'density');
@@ -825,8 +828,8 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         });
       };
       /** The receiver's page as the island leaves it: the link's boxes, the left-out ones blank, the density the open writes. */
-      const opened = (link: Record<string, string>) => {
-        const open = sharedDistrictOpen(link, new Set(Object.keys(data.combiner.districts)), PLAIN, data);
+      const opened = (link: Record<string, string>, estimated: ReadonlySet<string> = new Set()) => {
+        const open = sharedDistrictOpen(link, new Set(Object.keys(data.combiner.districts)), PLAIN, data, estimated);
         if (open === null) throw new Error('no open');
         const page: Record<string, string> = { ...link, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
         if (open.densityRefresh !== null) page.density = open.densityRefresh;
@@ -840,8 +843,8 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         return { open, page, count: Math.round((computed?.membership.total.value ?? Number.NaN) * 100) / 100, state: computed?.state ?? null };
       };
 
-      it('a Milton link with density 207.9 opens with 176.7, not typed, and the State’s count 2417.47', () => {
-        const got = opened(oldLink('town/milton', '207.9'));
+      it('a Milton link with density 207.9 marked as an estimate opens with 176.7, not typed, and the State’s count 2417.47', () => {
+        const got = opened(oldLink('town/milton', '207.9'), EST);
         expect(got.open.densityRefresh).toBe('176.7');
         expect(got.page.density).toBe('176.7');
         expect(got.open.typed.has('density')).toBe(false);
@@ -859,14 +862,25 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         expect(got.count).toBe(5441.46);
       });
 
-      it('an Alburgh link with density 72.4 opens with the State’s count 553.17, not 527.43', () => {
-        const got = opened(oldLink('town/alburgh', '72.4'));
+      it('a Milton link with a typed 207.9 (no estimate mark) keeps it, counted as typed', () => {
+        const got = opened(oldLink('town/milton', '207.9'));
+        expect(got.open.densityRefresh).toBeNull();
+        expect(got.page.density).toBe('207.9');
+        expect(got.open.typed.has('density')).toBe(true);
+        expect(got.state?.computed).toEqual(new Set(['sparsity', 'small_school']));
+        // A lower-limit mark is not an estimate mark.
+        expect(sharedDistrictOpen(oldLink('town/milton', '207.9'), new Set(['town/milton']), PLAIN, data, new Set(['econ']))?.densityRefresh).toBeNull();
+      });
+
+      it('an Alburgh link with density 72.4 marked as an estimate opens with the State’s count 553.17, not 527.43', () => {
+        const got = opened(oldLink('town/alburgh', '72.4'), EST);
         expect(got.page.density).toBe('45.7');
         expect(got.state?.fully).toBe(true);
         expect(got.count).toBe(553.17);
-        // Without the rule, 72.4 counts as typed and the page works sparsity out at 0.07.
+        // Without the mark (a typed 72.4), it counts as typed and the page works sparsity out at 0.07.
         const typed = { ...oldLink('town/alburgh', '72.4') };
         const open = sharedDistrictOpen(typed, new Set(['town/alburgh']), PLAIN, data)!;
+        expect(open.densityRefresh).toBeNull();
         const page: Record<string, string> = { ...typed, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
         const computed = computeModel((id) => page[id] ?? '', {
           mode: PLAIN,
@@ -878,7 +892,8 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         expect(Math.round((computed?.membership.total.value ?? 0) * 100) / 100).toBe(527.43);
       });
 
-      it('a Milton link with density 50 keeps 50 and counts it as typed', () => {
+      it('a Milton link with density 50 keeps 50 and counts it as typed, marked or not', () => {
+        expect(opened(oldLink('town/milton', '50'), EST).open.densityRefresh).toBeNull();
         const got = opened(oldLink('town/milton', '50'));
         expect(got.open.densityRefresh).toBeNull();
         expect(got.page.density).toBe('50');
@@ -887,7 +902,7 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       });
 
       it('a new link with the State’s figure opens as it did; one the sharer blanked stays blank', () => {
-        const fresh = opened(oldLink('town/milton', '176.7'));
+        const fresh = opened(oldLink('town/milton', '176.7'), EST);
         expect(fresh.open.densityRefresh).toBeNull();
         expect(fresh.open.typed.has('density')).toBe(false);
         const blanked = opened(oldLink('town/milton', undefined));

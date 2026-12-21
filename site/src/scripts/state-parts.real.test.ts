@@ -15,6 +15,8 @@ import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
+import { formatValue } from '@vt-budget/model';
+
 import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import { combinedDensity, type CombinerData } from './combiner-view.ts';
@@ -325,12 +327,17 @@ describe.skipIf(!HAVE_DATA)('the State’s density leaves every FY2026 State-loa
   });
 });
 
-// Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): every FY2026 link made before the
-// change (a fresh load's boxes with the old Census density, left out where it was blank) opens with
-// the State's count. Without the rule, 64 such links would open with another count (5 of them
-// blank) and 27 more would lose "This uses the State’s own weighted pupil count".
+// Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): every FY2026 link the page made before
+// the change (a fresh load's boxes with the old Census density, marked as an estimate as the ticked
+// suggestion was, and left out where it was blank) opens with the State's count. Without the rule,
+// as the page shows them (weighted count to 2 decimals, billed rate to 4), 49 such links would open
+// with another result (47 another count, 5 of them blank; 2 only another rate: Arlington and
+// Sandgate, by $0.0001) and 42 more would lose "This uses the State’s own weighted pupil count" (91
+// in all). Comparing the exact count alone gives 64 and 27, the figures #198 gave (review i). A link
+// whose density is not marked as an estimate is the sharer's own and is kept (owner's decision
+// 2026-12-21, review 2a).
 describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (decision Q4)', () => {
-  it('open with the State’s count and line: 0 move (64 would, and 27 would lose the line, without the rule)', () => {
+  it('open with the State’s count and line: 0 move (49 would as shown, and 42 would lose the line, without the rule)', () => {
     const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
     const combiner = read<CombinerData>('combiner.json');
     const data: DistrictLoadData = {
@@ -343,6 +350,8 @@ describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (dec
     const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
     const loadable = Object.keys(data.resolved.entities ?? {}).filter((e) => !e.startsWith('su/'));
     const options = new Set(loadable);
+    // The weighted count and billed rate as the page shows them (formatValue: up to 2 decimals, and 4).
+    const shownAs = (n: number | null): string => formatValue(n, 'pupils');
     const runOn = (page: Record<string, string>, stateLoad: ReturnType<typeof stateLoadFor>) => {
       const computed = computeModel((id) => page[id] ?? '', {
         mode: PLAIN,
@@ -351,14 +360,16 @@ describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (dec
         estimates: new Map(),
         stateLoad,
       });
-      return { count: computed?.membership.total.value ?? null, line: computed === null ? null : stateFiguresLine(computed.state, false) };
+      const count = computed?.membership.total.value ?? null;
+      const billed = formatValue(computed?.rate.billedRate.value ?? null, 'rate_per_100');
+      return { count, shown: `${shownAs(count)} ${billed}`, line: computed === null ? null : stateFiguresLine(computed.state, false) };
     };
     let links = 0;
     const moved: string[] = [];
     const lostLine: string[] = [];
-    let wouldMove = 0;
-    let wouldBlank = 0;
-    let wouldLoseLine = 0;
+    const typedKept: string[] = [];
+    const shown = { move: 0, blank: 0, loseLine: 0 };
+    const exact = { move: 0, blank: 0, loseLine: 0 };
     for (const entity of loadable) {
       const values = districtLoadValues(entity, PLAIN, data);
       if (values === null) continue;
@@ -368,7 +379,8 @@ describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (dec
       const link: Record<string, string> = { 'parameter-mode': '2026', 'load-entity': entity, 'state-placed': '0', 'statewide-avg': String(average) };
       for (const [id, v] of Object.entries(values)) if (v !== '' && id !== 'density') link[id] = v;
       if (census !== '') link.density = census;
-      const open = sharedDistrictOpen(link, options, PLAIN, data);
+      const estimated = new Set(census === '' ? [] : ['density']);
+      const open = sharedDistrictOpen(link, options, PLAIN, data, estimated);
       expect(open, entity).not.toBeNull();
       const page: Record<string, string> = { ...link, ...Object.fromEntries(open!.blank.map((id) => [id, ''])) };
       const asLoaded = runOn({ ...page, density: values.density ?? '' }, open!.stateLoad);
@@ -379,14 +391,24 @@ describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (dec
       if (withRule.line !== STATE_COUNT_LINE) lostLine.push(entity);
       // Without it: the link's own density.
       const without = runOn(page, open!.stateLoad);
-      if (without.count !== asLoaded.count) {
-        wouldMove += 1;
-        if (without.count === null) wouldBlank += 1;
-      } else if (without.line !== STATE_COUNT_LINE) wouldLoseLine += 1;
+      for (const [tally, same] of [
+        [shown, without.shown === asLoaded.shown],
+        [exact, without.count === asLoaded.count],
+      ] as const) {
+        if (!same) {
+          tally.move += 1;
+          if (without.count === null) tally.blank += 1;
+        } else if (without.line !== STATE_COUNT_LINE) tally.loseLine += 1;
+      }
+      // The same density typed (no estimate mark) is kept.
+      if (census !== '' && sharedDistrictOpen(link, options, PLAIN, data, new Set())?.densityRefresh === null) typedKept.push(entity);
     }
     expect(links).toBe(91);
     expect(moved).toEqual([]);
     expect(lostLine).toEqual([]);
-    expect([wouldMove, wouldBlank, wouldLoseLine]).toEqual([64, 5, 27]);
+    expect(shown).toEqual({ move: 49, blank: 5, loseLine: 42 });
+    expect(exact).toEqual({ move: 64, blank: 5, loseLine: 27 });
+    // 86 of the 91 carried a figure (5 were blank, and are refreshed whether marked or not).
+    expect(typedKept).toHaveLength(86);
   });
 });

@@ -144,7 +144,9 @@ export function rebuildFoundation(
   // An old link's Census density opens as the State's figure, as on the page (sharedDistrictOpen; decision Q4).
   const row = stateLoad === null || district === undefined || district === null ? undefined : inputs.stateDistricts?.[district];
   if (stateLoad !== null && row?.legacy_density !== undefined) {
-    opened.scenario = refreshLegacyDensity(opened.scenario, row.legacy_density, stateLoad.loaded.get('density') ?? '');
+    // Only a density the link marks as an estimate (a lower limit is not one), as on the page (review 2a).
+    const marked = opened.estimates.has('density') && opened.estimates.get('density')?.lowerLimit !== true;
+    opened.scenario = refreshLegacyDensity(opened.scenario, row.legacy_density, stateLoad.loaded.get('density') ?? '', marked);
   }
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,

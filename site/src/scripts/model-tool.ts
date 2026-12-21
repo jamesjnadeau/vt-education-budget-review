@@ -1561,7 +1561,13 @@ export function initModelTool(
   const linkedScenario = decodeScenario(window.location.search);
   applyScenario(withoutDistrict(linkedScenario));
   const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
-  const sharedDistrict = sharedDistrictOpen(linkedScenario, pickerOptions, parseMode(modeSelect?.value), loadData);
+  const sharedDistrict = sharedDistrictOpen(
+    linkedScenario,
+    pickerOptions,
+    parseMode(modeSelect?.value),
+    loadData,
+    decodeEstimated(window.location.search),
+  );
   const sharedFields = sharedLinkFields(linkedScenario, sharedDistrict !== null);
   if (sharedDistrict !== null && loadEntity) {
     loadEntity.value = sharedDistrict.entity;

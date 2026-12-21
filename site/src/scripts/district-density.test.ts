@@ -290,19 +290,26 @@ describe.skipIf(!HAVE_ALL)('the page’s own sparsity with the State’s density
 
 // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4).
 describe('refreshLegacyDensity', () => {
-  it('replaces a density equal to the old Census figure (as numbers) with the fresh one', () => {
-    expect(refreshLegacyDensity({ density: '207.9', econ: '1' }, '207.9', '176.7')).toEqual({ density: '176.7', econ: '1' });
-    expect(refreshLegacyDensity({ density: '207.90' }, '207.9', '176.7')).toEqual({ density: '176.7' });
+  // Owner's decision 2026-12-21 (review 2a): a non-blank density is refreshed only when the link marks it as an estimate.
+  it('replaces a density marked as an estimate and equal to the old Census figure (as numbers) with the fresh one', () => {
+    expect(refreshLegacyDensity({ density: '207.9', econ: '1' }, '207.9', '176.7', true)).toEqual({ density: '176.7', econ: '1' });
+    expect(refreshLegacyDensity({ density: '207.90' }, '207.9', '176.7', true)).toEqual({ density: '176.7' });
+    expect(refreshLegacyDensity({ density: '207.9' }, '207.9', '', true)).toEqual({});
   });
-  it('a blank density where the old figure was blank gets the fresh one; a fresh blank leaves the box out', () => {
-    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4')).toEqual({ econ: '1', density: '311.4' });
-    expect(refreshLegacyDensity({ density: '207.9' }, '207.9', '')).toEqual({});
+  it('keeps a typed density (no estimate mark), even the old Census figure', () => {
+    const typed = { density: '207.9' };
+    expect(refreshLegacyDensity(typed, '207.9', '176.7', false)).toBe(typed);
+  });
+  it('a blank density where the old figure was blank gets the fresh one, marked or not; a fresh blank leaves the box out', () => {
+    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4', false)).toEqual({ econ: '1', density: '311.4' });
+    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4', true)).toEqual({ econ: '1', density: '311.4' });
+    expect(refreshLegacyDensity({ econ: '1' }, '', '', false)).toEqual({ econ: '1' });
   });
   it('leaves any other density alone, the same object', () => {
     const typed = { density: '50' };
-    expect(refreshLegacyDensity(typed, '207.9', '176.7')).toBe(typed);
+    expect(refreshLegacyDensity(typed, '207.9', '176.7', true)).toBe(typed);
     const blanked = { econ: '1' };
-    expect(refreshLegacyDensity(blanked, '207.9', '176.7')).toBe(blanked);
+    expect(refreshLegacyDensity(blanked, '207.9', '176.7', true)).toBe(blanked);
   });
 });
 

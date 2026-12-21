@@ -158,12 +158,16 @@ export function legacyCensusDensity(entity: string, data: CombinerData): string 
 
 /**
  * An old link's scenario with its density brought up to date (decision Q4): when the link's density
- * (blank if absent) is the old load's (`legacy`, by `sameBoxValue`), it becomes what a load fills
- * now (`fresh`; left out when blank), so the box opens as loaded, not typed. Any other density is the
- * sharer's own and the scenario is returned unchanged.
+ * is the old load's (`legacy`, by `sameBoxValue`) and the link marks it as an estimate (`estimated`:
+ * the page marked its ticked suggestion so), or the link has no density where the old load had none,
+ * it becomes what a load fills now (`fresh`; left out when blank), so the box opens as loaded, not
+ * typed. Any other density, including the old figure typed (no estimate mark), is the sharer's own
+ * and the scenario is returned unchanged (owner's decision 2026-12-21, review 2a).
  */
-export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: string): Scenario {
-  if (!sameBoxValue(scenario['density'] ?? '', legacy)) return scenario;
+export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: string, estimated: boolean): Scenario {
+  const density = (scenario['density'] ?? '').trim();
+  const old = density === '' ? legacy.trim() === '' : estimated && sameBoxValue(density, legacy);
+  if (!old) return scenario;
   const { density: _old, ...rest } = scenario;
   return fresh.trim() === '' ? rest : { ...rest, density: fresh };
 }
