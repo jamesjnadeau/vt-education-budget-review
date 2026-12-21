@@ -118,7 +118,7 @@ describe('cellText (every row of the wording table)', () => {
       'rate',
       "We could not match every town here to the state's table.",
     ],
-    ['not_loaded', reasoned('not_loaded'), 'rate', 'Not loaded yet'],
+    ['not_loaded', reasoned('not_loaded'), 'rate', 'No current figure. The state has not posted a current public file for this.'],
     [
       'not_loaded, no_town_list',
       reasoned('not_loaded', 'no_town_list'),
