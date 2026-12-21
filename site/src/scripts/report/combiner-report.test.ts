@@ -321,6 +321,33 @@ describe('combinerReport', () => {
     expect(of(run({ density: '25.6' }).model, 'state', 'People per square mile')).toHaveLength(1);
   });
 
+  it('leaves a hidden box out of the typed list when every pick has the State’s figures, as a link can carry one', () => {
+    const weights = {
+      grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+      poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+    };
+    const longTerm = {
+      bands: { prekindergarten: 0, kindergarten_through_5: 10, grades_6_through_8: 0, grades_9_through_12: 0 },
+      total: 10, fiscal_year: 2026, source: 'AOE FY2026 weighting file', includes_state_placed: true,
+    };
+    const typedItems = (m: ReportModel) => of(m, 'typed').map((l) => l.item);
+    const link = { statePlaced: '3', poverty: '50', povertyEstimate: false, el: '6', elEstimate: false, school: 'Hill School', schoolIn: 'town/alpha', enrollment: '40' };
+    // Today's behaviour for picks without them: the entries are listed.
+    const HIDDEN = ['State-placed students', 'Students from lower-income homes', 'English learners', 'Small school name', 'Small school enrollment', 'District the small school is in'];
+    expect(typedItems(run(link).model)).toEqual(expect.arrayContaining(HIDDEN));
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: Object.fromEntries(
+        Object.entries(FIXTURE_DATA.districts).map(([slug, d]) => [slug, { ...d, aoe_weights: weights, adm_long_term: longTerm }]),
+      ),
+    };
+    const { model } = run(link, { data, spending: FIXTURE_SPENDING });
+    for (const hidden of HIDDEN) expect(typedItems(model), hidden).not.toContain(hidden);
+    expect(reportCsv(model)).not.toContain('Hill School');
+    // A box that stays on the page is still listed.
+    expect(typedItems(model)).toContain('Yield for extra spending');
+  });
+
   it('origins', () => {
     const set = liveSets(SETS).find((s) => s.fiscal_year === 2026) as RawParameterSet;
     const starts: CombinerStarts = { publishedAverage: publishedStatewideAverage(set), baseRate: homesteadBaseRate(toParameterSet(set)), spending: FIXTURE_SPENDING };

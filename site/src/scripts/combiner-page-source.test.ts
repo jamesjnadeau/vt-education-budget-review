@@ -640,3 +640,12 @@ describe.skipIf(!existsSync(BUILT))('the built combiner page', () => {
     expect(cardHtml.slice(0, cardHtml.indexOf('</table>'))).not.toMatch(/\bYour\b/);
   });
 });
+
+describe('the pooled Act 84 box (Act 84 Sec. 3(g)(1))', () => {
+  it('is not called an assumption: its legend says the law gives the start, and the help cites the section', () => {
+    const legend = /<legend>(Act 84 decrease[^<]*)<\/legend>/.exec(src)?.[1] ?? '';
+    expect(legend).toBe('Act 84 decrease (starts where the law puts it; you can change it)');
+    expect(src).toContain('Act 84, Sec. 3(g)(1), added by Act 183 of 2024');
+  });
+});
+

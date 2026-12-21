@@ -1,0 +1,95 @@
+CITATION: 2022 Acts and Resolves No. 127 (S.287), Secs. 24 and 29, with the effective-date lines of Sec. 30(b)(7) and (12)
+SOURCE:   https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf
+RETRIEVED:2026-12-21T10:18:00Z
+HTTP:     200
+SHA256:   79e5a8893d9066356e096820dd463bdff315aab6321c3945c3356ac35986c629 (raw PDF via npm run vt:fetch; the same file the 2026-11-29 Secs. 8 and 30(a)(7) snapshot was taken from; PDF kept at intake/vt-legislature/2022-acts/)
+
+Text extracted from the enacted PDF with pdftotext -layout; blank lines removed. pdftotext does NOT show the Act's redline (strike-through = deleted, underline = new), so read the lines below as the amendment's text with both old and new wording run together. Redline recovered from the PDF's vector lines with PyMuPDF (page numbers are the Act's own "Page N of 42"):
+  Sec. 24, 16 V.S.A. § 4001(3) "Equalized pupils" means ... : whole definition struck, replaced by "[Repealed.]" (Act p. 29). This is the repeal of "equalized pupils".
+  Sec. 24, § 4001(8) "Poverty ratio" ...: whole definition struck, "[Repealed.]" (Act p. 30).
+  Sec. 24, § 4001(14): "Adjusted education payment" ... struck; "Per pupil education spending" of a school district ... under subsection 4010(f) inserted (Act p. 30).
+  Sec. 24, § 4001(7) "Long-term membership": the text as it reads after the Act (mean of two years of average daily membership, plus State-placed students for the most recent year). Which words in (7) are new was not checked in the redline.
+  Sec. 29, 32 V.S.A. § 5402(e)(2)(C) (Act p. 40): each "equalized pupils" struck; "long-term membership" inserted in its place (the first one with ", as defined in 16 V.S.A. § 4001(7),"). So Sec. 29 does not amend § 4001(7); it makes § 5402(e)(2)(C) point at it. Whether the "per equalized pupil" wording in (e)(1), (e)(2)(A) and (B) is struck was not checked in the redline.
+Effective date: Sec. 30(b) says Secs. 24 and 29 take effect July 1, 2024 (lines at the end of this file).
+Do not edit.
+----------------------------------------------------------------------------
+Sec. 24. 16 V.S.A. § 4001 is amended to read:
+§ 4001. DEFINITIONS
+   As used in this chapter:
+                                        ***
+      (3) “Equalized pupils” means the long-term weighted average daily
+membership multiplied by the ratio of the statewide long-term average daily
+membership to the statewide long-term weighted average daily membership.
+[Repealed.]
+                                        ***
+      (7) “Long-term membership” of a school district in any school year
+means the:
+            (A) mean average of the district’s average daily membership,
+excluding full-time equivalent enrollment of State-placed students, over two
+school years, the latter of which is the current school year, plus
+            (B) full-time equivalent enrollment of State-placed students for the
+most recent of the two years.
+                                                                     VT LEG #363603 v.1
+No. 127                                                             Page 30 of 42
+2022
+                                      ***
+      (8) “Poverty ratio” means the number of persons in the school district
+who are aged six through 17 and who are from economically deprived
+backgrounds, divided by the long-term membership of the school district. A
+person from an economically deprived background means a person who
+resides with a family unit receiving nutrition benefits. A person who does not
+reside with a family unit receiving nutrition benefits but for whom English is
+not the primary language shall also be counted in the numerator of the ratio.
+The Secretary shall use a method of measuring the nutrition benefits
+population that produces data reasonably representative of long-term trends.
+Persons for whom English is not the primary language shall be identified
+pursuant to subsection 4010(e) of this title. [Repealed.]
+                                      ***
+      (14) “Adjusted education payment” means the district’s education
+spending per equalized pupil “Per pupil education spending” of a school
+district in any school year means the per pupil education spending of that
+school district as determined under subsection 4010(f) of this title.
+                                      ***
+[...]
+Sec. 29. 32 V.S.A. § 5402(e) is amended to read:
+   (e) The Commissioner of Taxes shall determine a homestead education tax
+rate for each municipality that is a member of a union or unified union school
+district as follows:
+      (1) For a municipality that is a member of a unified union school
+district, use the base rate determined under subdivision (a)(2) of this section
+and a spending adjustment under subdivision 5401(13) of this title based upon
+the per pupil education spending per equalized pupil of the unified union.
+      (2) For a municipality that is a member of a union school district:
+          (A) Determine the municipal district homestead tax rate using the
+base rate determined under subdivision (a)(2) of this section and a spending
+adjustment under subdivision 5401(13) of this title based on the per pupil
+education spending per total equalized pupil in the municipality who attends a
+school other than the union school.
+          (B) Determine the union district homestead tax rate using the base
+rate determined under subdivision (a)(2) of this section and a spending
+adjustment under subdivision 5401(13) of this title based on the per pupil
+education spending per equalized pupil of the union school district.
+                                                                   VT LEG #363603 v.1
+No. 127                                                            Page 40 of 42
+2022
+           (C) Determine a combined homestead tax rate by calculating the
+weighted average of the rates determined under subdivisions (A) and (B) of
+this subdivision (2), with weighting based upon the ratio of union school
+equalized pupils long-term membership, as defined in 16 V.S.A. § 4001(7),
+from the member municipality to total equalized pupils long-term membership
+of the member municipality; and the ratio of equalized pupils long-term
+membership attending a school other than the union school to total equalized
+pupils long-term membership of the member municipality. Total equalized
+pupils long-term membership of the member municipality is based on the
+number of pupils who are legal residents of the municipality and attending
+school at public expense. If necessary, the Commissioner may adopt a rule to
+clarify and facilitate implementation of this subsection (e).
+                               * * * Effective Dates * * *
+[...]
+Sec. 30. EFFECTIVE DATES
+[...]
+   (b) The following sections shall take effect on July 1, 2024:
+[...]
+      (7) Sec. 24 (amendment to 16 V.S.A. § 4001; definitions);
+[...]
+      (12) Sec. 29 (amendment to 32 V.S.A. § 5402(e); determination of

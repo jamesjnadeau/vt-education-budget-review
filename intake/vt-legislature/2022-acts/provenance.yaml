@@ -1,0 +1,28 @@
+schema_version: "1.0"
+entity: source/vt-legislature
+# The first fiscal year Secs. 24 and 29 change anything: both take effect
+# July 1, 2024 (Act 127 Sec. 30(b)(7) and (12)).
+fiscal_year: 2025
+artifacts:
+  - file: ACT127 As Enacted.pdf
+    source_url: https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 79e5a8893d9066356e096820dd463bdff315aab6321c3945c3356ac35986c629
+    bytes: 189978
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    note: >-
+      2022 Acts and Resolves No. 127 (S.287), as enacted: the pupil weighting
+      act. Sec. 24 amends 16 V.S.A. § 4001 (repeals "equalized pupils" in (3)
+      and "poverty ratio" in (8); "per pupil education spending" replaces
+      "adjusted education payment" in (14)). Sec. 29 amends 32 V.S.A. § 5402(e)
+      so the combined union-district rate is weighted by long-term membership
+      as defined in 16 V.S.A. § 4001(7) instead of equalized pupils. Secs. 24
+      and 29 take effect July 1, 2024 (Sec. 30(b)). Sec. 8 (suspension of laws)
+      was already snapshotted in model/statute/2026-11-29/ from this same file
+      (same sha256); the PDF itself was not in the repo until now. The .txt
+      beside it is pdftotext -layout output, kept for grepping; the PDF is the
+      record. Verbatim text of Secs. 24 and 29 is in model/statute/2026-12-21/
+      act-2022-127-secs-24-29.txt.
