@@ -104,6 +104,24 @@ describe('C3: the grant amounts say they are before the inflation adjustment', (
   });
 });
 
+describe('C4: the contingent sentence makes room for the tables that hold the law’s figures', () => {
+  // Since 2026-12-21 the four § 4019 numbers (3157, 1954, 12, 55) are contingent: true with the
+  // figure the law states (audit item C4.1), as the foundation formula's numbers already were.
+  // A sentence saying every contingent number "holds no value at all" would contradict both tables.
+  const text = flat(methodology);
+  it('names the small and sparse grants table beside the foundation formula table as holding the law’s figures', () => {
+    expect(text).toContain(
+      "Two tables above are different: the foundation formula table, and the law's numbers in the small and sparse school grants table. They hold the figures the new law states.",
+    );
+    expect(text).not.toContain('The foundation formula table above is different.');
+  });
+
+  it('says those numbers are marked contingent, not unchecked (every one is signed)', () => {
+    expect(text).toContain('They are marked contingent because they are not law yet');
+    expect(text).not.toContain('They are marked not checked');
+  });
+});
+
 const dist = new URL('../../dist/', import.meta.url);
 const builtSmallSparse = new URL('methodology/small-sparse/index.html', dist);
 const builtMethodology = new URL('methodology/index.html', dist);

@@ -174,6 +174,30 @@ Two things to know when reading the file:
 - The page merges parameter files with `mergeParameterSets`, which throws when two files share
   a key. That is why the keys have their own prefix and do not reuse `foundation.*`.
 
+## The FY2026 annual amounts
+
+`fy2026.yaml`'s two yields and nonhomestead rate (8,596, 12,172 and 1.703) were signed on
+2026-08-01 with placeholder quotes ("has not been transcribed here"). On 2026-12-21 James Nadeau
+re-cited them to 2025 Acts No. 24, Sec. 1 (snapshot
+`model/statute/2026-11-28/act-2025-024-secs-1-3.txt`) and re-signed them in the same commit, so
+the file stayed `status: verified` (audit item E7, `docs/audit-signoff-worksheet.md`). Each entry's
+`structural_note` keeps the old citation. Re-citing a signed entry in a verified file has to
+re-sign it in the same change: the loader refuses a verified file with an unsigned entry.
+
+## The small/sparse grant keys
+
+`model/parameters/fy2030-small-sparse.yaml` holds 17 statutory entries (16 from 16 V.S.A. § 4019,
+Act 170 Sec. 29; `statutory.determination.rules_due_date` from Act 170 Sec. 26) and 12 framework
+entries (`is_law: false`). Since 2026-12-21 (audit item C4) the four § 4019 numbers, the grants
+($3,157 and $1,954) and the screens (12 and 55), are `contingent: true` with a one-point range like
+the foundation keys, signed James Nadeau, 2026-12-21. The twelve text entries from § 4019 are just
+as contingent but stay `contingent: false`: `parseRange` needs a numeric low and high, so the
+loader refuses a contingent text value (a loader change would be its own PR). `rules_due_date` is
+in force and stays `false`. The two `framework.open_questions.*` entries are still unsigned.
+`statutory.screens.sparse_density.population_series` stays `unspecified_in_statute`; the owner's
+2026-12-21 choice of series (AOE's July 1, 2024 estimate) is a reading, recorded in its
+`structural_note`.
+
 ## The recurring checklist
 
 Add to the calendar, once per legislative session:

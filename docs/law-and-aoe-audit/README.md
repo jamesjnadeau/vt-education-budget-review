@@ -299,7 +299,7 @@ These are documented in the code; the findings are agent-only.
 - **Weights:** Only the lowest English-learner weight is used, with no special-education or newcomer weights. That makes the payment a lower bound; for Burlington the EL gap alone may be about $18.8M. (FOUNDATION-2)
 - **Not modelled:** the FY2035–38 caps, § 5401(22) legacy debt and construction, and Sec. 80(b) tuition. (FOUNDATION-3)
 - **Index convention:** The base amount is shown in FY2026 dollars; other index conventions give about $16,020 against $15,536. (FOUNDATION-4)
-- **Labels:** The grant parameters are marked `contingent: false`, but the grants are contingent. (FOUNDATION-8)
+- **Labels:** The grant parameters are marked `contingent: false`, but the grants are contingent. (FOUNDATION-8) **Fixed for the four numbers 2026-12-21** (3157, 1954, 12, 55: `contingent: true` with a one-point range, re-signed by James Nadeau; the twelve text entries stay `false` with a header note, since the loader cannot mark a text value contingent; `docs/audit-signoff-worksheet.md` C4).
 - [ ] Noted  Note:
 
 ### C5. Smaller engine errors
@@ -335,6 +335,8 @@ Our thresholds come out as $15,926.46 and $16,470.44, not AOE's $15,926 and $16,
 We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools flip: Newport Town School and Albert Bridge School. Separately, `/model/` and the foundation page use Census land while the combiner uses AOE land plus water, so one pool can get different densities on different pages. *(FOUNDATION-6; COMBDATA-2.)*
 - [ ] Noted  Note:
 
+**Decided 2026-12-21** (`docs/audit-signoff-worksheet.md` D4): the screen switches to AOE's July 1, 2024 estimate, with the 2020 count shown beside it and the two schools marked; ask AOE which year it will use. Recorded in the `population_series` `structural_note`; the page and build change is #191. The land vs land + water point is still open.
+
 ### D5. Joining tax rates by town name
 - **Codes don't line up:** the Tax Department's school code isn't AOE's id; 244 of 260 rows differ.
 - **Two alias maps** do the same job (`combiner-data.ts`, `ltwadm-correction.ts`).
@@ -356,7 +358,7 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 | E4 | `site/src/pages/methodology/sparsity-weights/index.astro:182` | Says FY2026 uses the three-years-before estimate "because the Agency's guide says" so. The guide states only FY2025. | "We assume the same lag". **Fixed in #176** (also cites AOE's preliminary FY2028 calculator, which fits the same gap). | [x] |
 | E5 | `site/src/components/CombinerWizardPage.astro:379` | "No one has said what cut a combined district would get". The law does say (C1). | Fix with C1 (approved for #172, 2026-12-20) | [ ] |
 | E6 | `model/src/membership.ts:631` | Comment says hold harmless "binds in FY2025"; it is suspended FY2025–29. The parameter is correct. | Comment fix | [ ] |
-| E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off) | [ ] |
+| E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off). **Fixed on branch `params/audit-signoff-2026-12-21`** (re-cited to Act 24 Sec. 1 and re-signed by James Nadeau, 2026-12-21; `docs/audit-signoff-worksheet.md` E7). | [x] |
 | E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update. **Fixed in #177** (NEEP for the FY2026–27 thresholds as set; NIPA in force under Act 164 Sec. 14 and from FY2028; the B5 data request stands). | [x] |
 | E9 | `docs/sparse-schools/`, `model/src/foundation.ts` | Stale copies and a dead stub that reads removed keys (FOUNDATION-11). Act 73 as enacted isn't in `intake/` (FOUNDATION-12). | Tidy; add Act 73 to intake. **Fixed in #177** (stale `docs/sparse-schools/` copies and the `foundation.ts` stub deleted; Act 73 is now in `intake/vt-legislature/2025-acts/`). | [x] |
 | E10 | `site/src/pages/ltwadm-error/index.astro:16, 131` | The page links the Dec 11 calculator, which AOE has since replaced five times. Its claim that our rebuild matches AOE's count for all 148 districts within 0.03 of a student still holds on the Dec 18 version (worst gap 0.03). | Link AOE's LTWADM folder, or the newest version, and say which version was checked | [ ] |

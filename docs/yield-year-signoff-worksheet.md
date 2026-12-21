@@ -53,6 +53,8 @@ Applying it would drop two signatures on a `verified` file, so FY2026 would then
 - [ ] Apply the FY2026 re-cite in a follow-up (you re-sign the two entries), or
 - [ ] Leave FY2026 as is.
 
+**Done 2026-12-21 (not ticked here):** James Nadeau ticked the re-cite in `docs/audit-signoff-worksheet.md` (E7.1-E7.3) and signed it in chat ("Yes, sign all 7 as me"). Both yields and `tax.nonhomestead_base_rate` now quote 2025 Acts No. 24, Sec. 1 and carry his 2026-12-21 signature; the file stayed `status: verified` because they were re-cited and re-signed in one commit.
+
 ## 5. Public text
 
 Read the changed lines in `site/src/content/explanations/vt-2-how-your-rate-is-set.md` (lines 49, 65, 81, 175).
