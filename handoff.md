@@ -188,8 +188,8 @@ Student Information). The compare pages now show, for the 18 groups:
   `build.ts`, `rollup.ts`, `csv.ts`, `tools/src/cli/build-data.ts`; wording in
   `site/src/lib/compare.ts`; display in `groupings/[number]/compare.astro` and
   `admin/compare-coverage.astro`.
-- Still `not_loaded`: Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
-  Information (Assessment was loaded in stage 3). Truancy and promotion are left out on purpose (mostly withheld).
+- Still `not_loaded` (no current public file; see "Still not loaded" below): Course Enrollment,
+  Exclusionary Discipline, Student Characteristics, Staff Information (Assessment was loaded in stage 3). Truancy and promotion are left out on purpose (mostly withheld).
 
 **Withheld chronic absence, and why no ranges.** In `site/src/generated/group-compare.json`, the
 2025-26 district row has 116 member cells in the 18 groups: 53 `value`, 47 `withheld`, 16
@@ -342,7 +342,14 @@ hanged from the plan's table:* the rounding note reads "The state's file for tha
   its numbers, so we show the lowest and highest they could be" ("this year's" could be misread).
 
 **Still not loaded:** Course Enrollment, Exclusionary Discipline, Student Characteristics, Staff
-Information; these need the `vt:fetch --links` work.
+Information. `vt:fetch --links` now exists and found the files (2026-12-21), and the answer is that
+there are no current public files: Staff Information is `StaffInformation.xlsx` (school years 2004 to
+2021), Exclusionary Discipline is `ExclusionIncidentType.zip` (2018 to 2021, posted 12-30-21), Student
+Characteristics is `Student_Characteristics_2021_05_11.zip` (posted 11-05-21; not opened), and Course
+Enrollment's dataset page has no file. The owner decided (2026-12-21) not to import 2021 snapshots. The
+compare pages say "No current figure. The state has not posted a current public file for this." A
+draft request to AOE is PR #199 (`docs/letters/2026-12-aoe-equity-data-request.md`, not sent). Import
+work resumes when AOE sends or posts current files.
 
 ## How to check this handoff's claims
 

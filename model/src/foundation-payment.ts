@@ -128,7 +128,7 @@ function roundUpDollars(x: number): number {
 }
 
 /** `amount x ratio`, rounded up to a whole dollar, as a product node. */
-function restatedUp(ctx: EngineContext, label: string, amount: CalcNode, ratio: CalcNode, unit: 'usd' | 'usd_per_pupil'): CalcNode {
+export function restatedUp(ctx: EngineContext, label: string, amount: CalcNode, ratio: CalcNode, unit: 'usd' | 'usd_per_pupil'): CalcNode {
   return derive(ctx, {
     op: 'product',
     label,
@@ -142,7 +142,7 @@ function restatedUp(ctx: EngineContext, label: string, amount: CalcNode, ratio: 
 }
 
 /** The price change from FY2025 to the latest full fiscal year, as data. */
-function priceRatioNode(ctx: EngineContext, series: DeflatorRecord | null): {
+export function priceRatioNode(ctx: EngineContext, series: DeflatorRecord | null): {
   node: CalcNode;
   asOf: FoundationResult['asOf'];
 } {

@@ -111,8 +111,13 @@ host and works fine unauthenticated. That is what the registry sync uses.
 a browser and not a generic web-fetch tool.**
 
 ```bash
-npm run vt:fetch -- <url> [<url> ...] [--out <dir>]
+npm run vt:fetch -- <url> [<url> ...] [--out <dir>] [--links]
 ```
+
+`--links` also writes `<page>.links.json` beside an HTML page's text: every link on the page as
+an absolute address with its text. The saved text drops link targets, so this is how to find a
+file a page links to (the Vermont Education Dashboard's data files are reached that way). Listing
+a link fetches nothing; any address you then fetch with `vt:fetch` must still be on vermont.gov.
 
 It saves into `/tmp` by default. HTML pages are saved as extracted text (`.txt`);
 PDFs, spreadsheets and other documents are saved as raw bytes under the name the site

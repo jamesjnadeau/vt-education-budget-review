@@ -55,14 +55,15 @@ describe('model-tool.ts hooks', () => {
     const handler = modelTool.slice(start, start + 300);
     expect(handler).toContain("if (loadEntity.value !== '') hooks.onDistrictPicked?.(loadEntity.value);");
   });
-  it('keeps every prefill hook call: 7 \'prefill\' call sites (+1 suggestion = 8 onFieldSet?.( calls)', () => {
-    // Sites: statewide-avg, foundation-rate, district inputs (tick), spending, fy2025-spending,
+  it('keeps every prefill hook call: 8 \'prefill\' call sites (+1 suggestion = 9 onFieldSet?.( calls)', () => {
+    // Sites: statewide-avg, foundation-rate, foundation-yield, district inputs (tick), spending, fy2025-spending,
     // act84-decrease, ADM band rows. Update the numbers when a site is added or removed.
-    expect(modelTool.match(/onFieldSet\?\.\(/g)?.length).toBe(8);
-    expect(modelTool.match(/onFieldSet\?\.\([^)]*'prefill'\)/g)?.length).toBe(7);
+    expect(modelTool.match(/onFieldSet\?\.\(/g)?.length).toBe(9);
+    expect(modelTool.match(/onFieldSet\?\.\([^)]*'prefill'\)/g)?.length).toBe(8);
     expect(modelTool.match(/onFieldSet\?\.\([^)]*'suggestion'\)/g)?.length).toBe(1);
     expect(modelTool).toContain("if (result.field !== '') hooks.onFieldSet?.('statewide-avg', 'prefill')");
     expect(modelTool).toContain("if (result.field !== '') hooks.onFieldSet?.('foundation-rate', 'prefill')");
+    expect(modelTool).toContain("if (result.field !== '') hooks.onFieldSet?.('foundation-yield', 'prefill')");
   });
   it('the page hands both hooks to the island', () => {
     expect(astro).toContain('onFieldSet: page.onFieldSet');

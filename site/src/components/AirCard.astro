@@ -1,0 +1,56 @@
+---
+/**
+ * The AIR card: the formula a report to the Legislature recommends, for the district the reader loaded.
+ * A recommendation, not law. The words come from scripts/air-card.ts; scripts/air-card-view.ts fills this
+ * markup. Shown on the last step of the what-if pages, below the new-formula card.
+ */
+const typedBoxes = [
+  { id: 'air-sped-low', label: 'Students with disabilities, low-cost tier' },
+  { id: 'air-sped-medium', label: 'Students with disabilities, medium-cost tier' },
+  { id: 'air-sped-high', label: 'Students with disabilities, high-cost tier' },
+  { id: 'air-sped-very-high', label: 'Students with disabilities, very-high-cost tier' },
+  { id: 'air-cte-standard', label: 'Pupils in standard-cost career and technical education (full-time equivalent)' },
+  { id: 'air-cte-high', label: 'Pupils in high-cost career and technical education (full-time equivalent)' },
+];
+---
+
+<section id="air-card" class="air-card" aria-labelledby="air-card-heading">
+  <h3 id="air-card-heading" data-air-heading></h3>
+  <p data-air-intro></p>
+  <p class="notice" data-air-why role="status"></p>
+
+  <div data-air-detail hidden>
+    <p><strong data-air-district></strong></p>
+    <div class="scroll-x">
+      <table>
+        <caption>What we count for this district</caption>
+        <thead>
+          <tr><th scope="col">Count</th><th scope="col">Pupils</th></tr>
+        </thead>
+        <tbody data-air-counts></tbody>
+      </table>
+    </div>
+
+    <fieldset class="controls">
+      <legend>Counts we do not have for any district</legend>
+      <p class="field-help">
+        The State does not publish these by district. Type them if you know them. Leave a box empty to leave it out.
+      </p>
+      {typedBoxes.map((b) => (
+        <div class="field">
+          <label for={b.id}>{b.label}</label>
+          <input id={b.id} type="number" min="0" step="any" inputmode="decimal" value="" data-air-typed />
+          <small class="field-error" data-air-error-for={b.id} hidden>Type a number that is 0 or more, or leave it empty.</small>
+        </div>
+      ))}
+    </fieldset>
+
+    <p class="air-result" data-air-result aria-live="polite"></p>
+    <p data-air-missing></p>
+  </div>
+
+  <details class="notice-more">
+    <summary>How this differs from the report</summary>
+    <ul data-air-departures></ul>
+  </details>
+</section>

@@ -23,6 +23,7 @@ import { describe, expect, it } from 'vitest';
 
 import { FOUNDATION_YEARS, exampleFoundationParameters, formatValue, type InputEstimate } from '@vt-budget/model';
 
+import type { AirCardModel } from '../air-card.ts';
 import type { Mode } from '../adjusted-mode.ts';
 import { cardModel, type CardLine } from '../foundation-card.ts';
 import { computeModel, type ModelComputed } from '../model-compute.ts';
@@ -30,7 +31,7 @@ import { FOUNDATION_FILE, foundationSetOf, liveSets, type RawParameterSet } from
 import { readerFor } from '../wizard/matrix-reader.ts';
 import { treeMatrix, type MatrixScenario } from '../wizard/tree-matrix.ts';
 import type { DistrictDensitySource } from '../combiner-view.ts';
-import { cardNumbers, foundationReport, type FoundationReportInput } from './foundation-report.ts';
+import { AIR_ITEM, cardNumbers, foundationReport, type FoundationReportInput } from './foundation-report.ts';
 import { stateDensitySourceLine } from './combiner-report.ts';
 import { rebuildFoundation } from './foundation-rebuild.ts';
 import { showsNumber, type ReportModel } from './report-model.ts';
@@ -211,6 +212,64 @@ describe('foundationReport', () => {
 
   it('uses the real foundation set when it is in the build', () => {
     expect(SETS.some((x) => x.file !== undefined && FOUNDATION_FILE.test(x.file))).toBe(true);
+  });
+});
+
+describe('foundationReport: the AIR card (a report’s recommended formula, not law)', () => {
+  const s = (): MatrixScenario => CARD_SCENARIOS().find((x) => x.name === 'foundation card, filled') as MatrixScenario;
+  const base = () => input({ computed: scenarioRun(s()), mode: { kind: 'example' }, scenario: { 'parameter-mode': 'example' } });
+  const airModel = (over: Partial<AirCardModel> = {}): AirCardModel => ({
+    state: 'ready',
+    heading: 'The formula a report recommends, not law',
+    intro: '',
+    districtLabel: 'ALBURGH',
+    counts: [],
+    paymentLine: 'At least $7,384,845 a year',
+    payment: 7384845.4,
+    missing: ['special education counts by cost tier', 'career and technical education counts'],
+    why: null,
+    departures: ['Prekindergarten uses the weight Act 73 sets.'],
+    ...over,
+  });
+
+  it('adds nothing when there is no AIR model, or no district is loaded', () => {
+    const none = foundationReport(base());
+    const idle = foundationReport({ ...base(), air: airModel({ state: 'no_district', paymentLine: null, payment: null }) });
+    expect(idle.lines).toEqual(none.lines);
+  });
+
+  it('prints the figure as an at-least sentence that says it is not law and what it leaves out, with the dollars in the CSV value', () => {
+    const model = foundationReport({ ...base(), air: airModel() });
+    const line = model.lines.find((l) => l.item === AIR_ITEM)!;
+    expect(line.section).toBe('town');
+    expect(line.year).toBeNull();
+    expect(line.ticked).toBe(true);
+    expect(line.value).toBe('7384845');
+    expect(line.shown).toBe('At least $7,384,845 a year');
+    expect(line.note).toMatch(/not law, and not a State figure/);
+    expect(line.note).toMatch(/Left out because we do not have them: special education counts by cost tier; career and technical education counts\./);
+    expect(model.lines.some((l) => l.section === 'leaves_out' && l.note === 'Prekindergarten uses the weight Act 73 sets.')).toBe(true);
+  });
+
+  it('prints no digit and says why when there is no figure', () => {
+    const model = foundationReport({ ...base(), air: airModel({ state: 'unsigned', paymentLine: null, payment: null, why: 'Nobody has checked the numbers yet.' }) });
+    const line = model.lines.find((l) => l.item === AIR_ITEM)!;
+    expect(line.value).toBe('');
+    expect(line.shown).toBe('');
+    expect(line.whyBlank).toBe('Nobody has checked the numbers yet.');
+    expect(line.note).toBe('Nobody has checked the numbers yet.');
+  });
+
+  it('lists a typed AIR count among the numbers you typed, and leaves a blank one out', () => {
+    const scenario = { 'parameter-mode': 'example', 'air-sped-low': '12', 'air-cte-high': '' };
+    const model = foundationReport({ ...base(), scenario, air: airModel() });
+    const typed = of(model, 'typed').filter((l) => l.item.startsWith('Students with disabilities') || l.item.startsWith('Pupils in'));
+    expect(typed.map((l) => [l.item, l.value])).toEqual([['Students with disabilities, low-cost tier', '12']]);
+  });
+
+  it('keeps every value beside a number on the page', () => {
+    const model = foundationReport({ ...base(), air: airModel() });
+    for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
   });
 });
 

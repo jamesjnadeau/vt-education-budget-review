@@ -292,7 +292,7 @@ These are agent-only findings:
 - **We do:** We show the raw $3,157 and $1,954. With the FY2026 price change they are already about $3,263 and $2,020.
 - *(FOUNDATION-5.)*
 - **Update:** **Labelled in #176**: the two amounts now read "in FY2025 dollars, before the inflation adjustment the law requires" with the § 4019(d) cite, on `/methodology/` and `/methodology/small-sparse/` (no page shows them on `/small-sparse/`). The engine still does not apply the adjustment; that is a separate engine change.
-- [x] Label the figures as FY2025 dollars (#176)  [ ] Apply the adjustment  Note:
+- [x] Label the figures as FY2025 dollars (#176)  [ ] Apply the adjustment  Note: **Owner decision 2026-12-21: keep the label; do not apply the adjustment now.** Applying it would put a figure in the engine that no State number confirms, and it needs an index choice. Reopen when AOE publishes the adjusted amounts.
 
 ### C4. Other foundation simplifications
 These are documented in the code; the findings are agent-only.
@@ -361,7 +361,7 @@ We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools f
 | E7 | `model/parameters/fy2026.yaml` (about lines 358, 456, 473) | Quotes say "left null" or "not transcribed" beside signed values 1.703, 8,596 and 12,172. | Re-cite to the Act 24 snapshot (needs your sign-off). **Fixed on branch `params/audit-signoff-2026-12-21`** (re-cited to Act 24 Sec. 1 and re-signed by James Nadeau, 2026-12-21; `docs/audit-signoff-worksheet.md` E7). | [x] |
 | E8 | `docs/excess-spending-threshold.md` | Describes NEEP as the current index (B5). | Update. **Fixed in #177** (NEEP for the FY2026–27 thresholds as set; NIPA in force under Act 164 Sec. 14 and from FY2028; the B5 data request stands). | [x] |
 | E9 | `docs/sparse-schools/`, `model/src/foundation.ts` | Stale copies and a dead stub that reads removed keys (FOUNDATION-11). Act 73 as enacted isn't in `intake/` (FOUNDATION-12). | Tidy; add Act 73 to intake. **Fixed in #177** (stale `docs/sparse-schools/` copies and the `foundation.ts` stub deleted; Act 73 is now in `intake/vt-legislature/2025-acts/`). | [x] |
-| E10 | `site/src/pages/ltwadm-error/index.astro:16, 131` | The page links the Dec 11 calculator, which AOE has since replaced five times. Its claim that our rebuild matches AOE's count for all 148 districts within 0.03 of a student still holds on the Dec 18 version (worst gap 0.03). | Link AOE's LTWADM folder, or the newest version, and say which version was checked | [ ] |
+| E10 | `site/src/pages/ltwadm-error/index.astro:16, 131` | The page links the Dec 11 calculator, which AOE has since replaced five times. Its claim that our rebuild matches AOE's count for all 148 districts within 0.03 of a student still holds on the Dec 18 version (worst gap 0.03). | Link AOE's LTWADM folder, or the newest version, and say which version was checked | [x] Fixed in #196: the page links the Dec 18 version (the newest we have; the Dec 19 to 21 dated names return errors, checked 2026-12-21), says so, and links AOE's folder. A test fails when a newer version is imported into `intake/aoe-weighting/fy2028/` until the page names it. |
 
 ---
 

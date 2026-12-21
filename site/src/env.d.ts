@@ -29,6 +29,7 @@ declare global {
     __VT_DEFLATOR__?: DeflatorRecord | null;
     // AOE's published FY2026 parts per district and what a load fills (the foundation report page; stateDistrictTable).
     __VT_STATE_DISTRICTS__?: StateDistrictTable;
+    __VT_AIR_TABLE__?: import('./scripts/air-card.ts').AirTable;
     // The part of combiner.json the shared-town note reads (the foundation report page; townNoteData).
     __VT_TOWN_NOTE_DATA__?: CombinerData;
     // Where each year's density figure comes from (the foundation report page; combiner.json district_density_sources).

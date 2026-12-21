@@ -114,10 +114,11 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     n.setAttribute('aria-hidden', 'true');
     const name = document.createElement('span');
     name.className = 'wizard-bar-name';
-    name.textContent = step.bar;
     const blanks = document.createElement('span');
     blanks.className = 'wizard-bar-blanks';
     blanks.textContent = 'has blanks';
+    // The space keeps the visible text "1 Start" (not "1Start") so it matches the start of the accessible name.
+    name.textContent = ` ${step.bar}`;
     button.append(n, name, blanks);
     item.append(button);
     list.append(item);
@@ -138,7 +139,8 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
       blanks.hidden = !hasBlanks;
       button.setAttribute(
         'aria-label',
-        `Step ${i + 1}: ${step.bar}${state === 'visited' ? ', visited' : ''}${hasBlanks ? ', has blanks' : ''}`,
+        // Starts with the visible text (the number or check mark, then the name) so the accessible name contains it (WCAG 2.5.3).
+        `${n.textContent} ${step.bar}${hasBlanks ? ' has blanks' : ''}, step ${i + 1} of ${steps.length}${state === 'visited' ? ', visited' : ''}`,
       );
     });
     back.disabled = shown === 0;

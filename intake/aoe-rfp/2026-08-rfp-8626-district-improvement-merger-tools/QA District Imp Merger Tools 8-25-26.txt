@@ -1,0 +1,381 @@
+                                                        LEADERSHIP | SUPPORT | OVERSIGHT
+                                                        (802) 828-1130 | education.vermont.gov
+
+                                                                   Issue Date: August 17, 2026
+
+
+  RFP Questions and Responses: District Improvement
+                  and Merger Tools
+Vendor Collaboration & Award Structure
+Q) Does AOE envision awarding this work to one integrated team, or are you considering
+   multiple contractors for different components of the scope?
+Q) May bidders propose to deliver selected phases or tool components, or must each proposal
+   cover the complete scope? If multiple contracts are awarded, which party will be responsible
+   for overall architecture, integration, data governance, and acceptance of the integrated
+   platform?
+
+   A) Bidders may propose delivering selected phases or components, provided they describe
+      how they will collaborate with AOE staff and other AOE-contracted vendors to support
+      the full scope of work. If AOE selects multiple contractors, it will establish roles,
+      responsibilities, project governance, integration expectations, and acceptance processes
+      during contracting and project initiation.
+
+Q) Will the State accept a bid covering a subset of the tasks in section 2.2 (e.g., Phase 1 in full
+   together with parts of Phase 2)? Will such a bid be scored against the tasks it covers rather
+   than the full scope?
+Q) May a bidder partially respond to the bid, given its breadth and complexity?
+
+   A) A bidder may partially respond to the bid as long as they describe how they will
+      collaborate with AOE staff or other AOE-contracted vendors to deliver on the full scope
+      of the work. The review committee will determine the number and scope of the resulting
+      contracts based on the bids we receive.
+
+Q) The RFP says the contractor will collaborate with other State vendors. Can AOE describe
+   the other transformation initiatives or vendors that this project is expected to connect with?
+Q) Can the State identify the other vendors providing transformation services or the scope of
+   their engagements so bidders can assess overlap and dependencies?
+
+   A) We will provide this information once contracts are fully executed.
+
+Intellectual Property & Proprietary Information
+
+Q) Regarding Attachment D, Section 2 (ownership of work product): will the
+   State consider a bidder or its subcontractors licensing pre-existing, general-
+   purpose software, models, or methodologies (background intellectual
+
+
+Contact: Meg Porcella, AOE.cpteam@vermont.gov
+   property) to the State for use under this contract, while the State retains ownership of the
+   Vermont-specific configurations, data, and deliverables created under it? Should such an
+   arrangement be raised as an exception in the cover letter, as a written question, or both?
+
+   A) Yes. Bidders should include relevant information regarding the proposed solution.
+      Existing platforms should be priced differently from a custom-built project. The State
+      owns all of the data.
+
+
+Q) How does AOE intend to distinguish contract-specific work product owned by the State from
+   a contractor's pre-existing intellectual property, software, frameworks, or reusable tools?
+
+
+R) Can pre-existing vendor engines developed prior to this exchange be licensed to the State
+   rather than assigned?
+
+   A) Yes. The bid should include information such as the reliance on that platform, terms,
+      cost, and ongoing maintenance needs.
+
+
+Q) The RFP prohibits bidders from including confidential or proprietary information in their
+   proposals. Given that our technical approach may reference proprietary methodologies,
+   tools, or platforms, can you clarify the level of detail expected when describing these
+   components, and how bidders should reference proprietary elements without disclosing
+   confidential details?
+
+   A) Bidders can provide “dummy” or fake information with a disclaimer to that effect. Bidders
+      may also redact confidential or sensitive information.
+
+
+Q) Please confirm that the provision in Attachment D #2 – Intellectual Property, applies only to
+   Vermont-specific deliverables and data, and that a contractor's pre-existing methodologies,
+   frameworks, templates, and generalized tools (adapted for use in this engagement) remain
+   the contractor's property, with only the Vermont-specific instance and underlying State data
+   belonging to the State.(Provision in question, Attachment D #2: "Any and all products of the
+   Contractor's work under this contract, to the extent that they are specific to this contract and
+   to the State...become the sole property of the State of Vermont, and may not be copyrighted
+   or resold by the Contractor without the prior written approval of the State.")
+
+   A) That is correct.
+
+
+Q) For a commercially hosted SaaS solution, will the State accept terms under which the
+   contractor retains ownership of its pre-existing platform, reusable software components,
+   frameworks, and generalized enhancements, while the State owns its data, Vermont-
+   specific business rules, configurations, reports, documentation, and other contract-specific
+   deliverables?
+
+ District Improvement RFP Q&A               Page 2 of 8
+ (Issued: 8/25/2026)
+   A) This is something that the State could consider. The bid should include information such
+      as the reliance on that platform, terms, cost, and ongoing maintenance needs.
+
+Data Provision, Governance & Privacy
+Q) What district-, school-, and state-level data will the State make available to the contractor
+   (e.g., district geography, property valuation, enrollment, finance, staffing, and student
+   outcome data), in what format, and what are the associated data-governance, privacy, and
+   access requirements?
+
+   A) AOE anticipates making available State-held data necessary to support the work, which
+      may include enrollment and demographic data, student outcomes, staffing, finance,
+      district and school characteristics, geographic information, and other relevant datasets.
+      Data currently exists across multiple systems and formats and should not be assumed to
+      reside within a single integrated source. As part of discovery, the contractor will work
+      with AOE to identify available datasets, assess their fitness for use, and establish
+      appropriate methods for access and integration. All data access and use will be subject
+      to applicable State and federal privacy, security, and data-governance requirements.
+
+Q) What data systems and datasets do AOE expect to make available to the contractor, and
+   what level of data integration should bidders assume?
+
+   A) AOE expects to provide access to relevant State-held datasets necessary to perform the
+      work. Bidders should not assume that these datasets currently exist within a single
+      integrated data environment or are available in a common format.
+
+Q) What data suppression rules do the AOE expect to be applied to district-level and subgroup-
+   level displays?
+
+   A) AOE's existing privacy and suppression requirements will apply to public-facing displays.
+      AOE will establish specific suppression rules and display requirements during design
+      and development based on the data being presented, the intended audience, and
+      applicable State and federal privacy requirements.
+
+Q) Please identify the anticipated source systems, datasets, data owners, exchange methods,
+   update frequencies, historical depth, and level of granularity for the equity, finance, staffing,
+   enrollment, outcomes, transportation, and facilities data. Should bidders assume access to
+   student-level FERPA-protected records, or will AOE provide de-identified or aggregated
+   datasets?
+
+   A) The identification and documentation of relevant source systems, datasets, data owners,
+      exchange methods, update frequencies, historical availability, and appropriate levels of
+      granularity will be part of the discovery process.
+
+
+
+ District Improvement RFP Q&A                Page 3 of 8
+ (Issued: 8/25/2026)
+Q) Do the contemplated tools involve access to student-level data subject to FERPA, or will the
+   contractor work exclusively from aggregate and published data?
+
+Technical Platform, Infrastructure & Security Requirements
+
+Q) Does AOE have an existing technology/data platform that these tools should build on or
+   integrate with, or should bidders assume a new platform will be developed?
+Q) Does VT AOE have a preferred software or platform for the Integrated Scenario Planning
+   Platform? Or are there any requirements for that software or platform?
+
+   A) The state currently relies on the Microsoft Office suite of technologies.
+
+
+Q) Will the Agency provide hosting infrastructure, or should bidders include hosting,
+   maintenance, security, and ongoing support costs in their proposals?
+
+   A) The bid should include information such as the reliance on that platform, terms, cost,
+      and ongoing maintenance needs.
+
+
+Q) What Agency of Digital Services requirements should bidders use to price cloud hosting,
+   security review, identity and access management, single sign-on, data residency,
+   encryption, audit logging, penetration testing, incident response, backup, disaster recovery,
+   and service availability?
+
+   A) Ideally, the bid would spell out the cost of what’s included in the bidder’s service level
+      agreement.
+
+
+Q) Section 2.2.3 refers to AOE branding. Does the Agency require its own visual identity be
+   applied to the tools? Will the tools be hosted on AOE infrastructure?
+
+   A) Yes. The branding guidelines will be codified in the final contract. Web-based materials
+      must follow applicable Section 508 digital accessibility laws and policies.
+
+Scope of Work, Methodology & Tool Functionality
+Q) What does AOE mean by "implementation"? For the integrated platform, what level
+   of implementation does AOE expect within the two-year contract—prototype, pilot, fully
+   operational statewide platform, or something else
+
+   A) AOE's expectation is not limited to development of a prototype. The engagement should
+       result in functional tools that can be used by AOE and Vermont school districts in actual
+       improvement and merger planning processes. AOE anticipates iterative development,
+       testing, refinement, and implementation, with usable components becoming operational
+
+
+ District Improvement RFP Q&A               Page 4 of 8
+ (Issued: 8/25/2026)
+       throughout the engagement and a fully functional integrated solution resulting from the
+       work.
+
+Q) How much of the quality rubric and equity framework has already been developed by AOE
+   versus what is expected to be developed through this contract?
+
+   A) AOE has existing policies, standards, data sources, accountability measures, and
+      strategic frameworks that will inform development, but bidders should not assume that a
+      complete quality rubric or equity framework already exists. A central purpose of this
+      engagement is to synthesize existing requirements, evidence, and data into coherent,
+      practical tools that districts and the Agency can use for planning and decision-making.
+
+Q) Who does AOE see as the primary users of the tools—the Agency, districts, merger
+   committees, school boards, or all of these—and how do you envision their use differing?
+
+   A) The tools should support multiple audiences. Primary users will include AOE staff and
+      district/SU/SD leaders, with appropriate functionality and outputs for school boards,
+      merger or governance committees, and other stakeholders involved in district planning.
+      The contractor should use discovery and user-centered design to determine how
+      functionality, access, and information should differ across audiences.
+
+Q) What does AOE envision for public-facing reporting—exportable reports and templates, or
+   direct public access to portions of the platform?
+
+   A) AOE anticipates that the tools will support clear, accessible, and exportable outputs that
+       can be used in public planning and decision-making processes. Whether particular
+       components are directly public-facing or generate reports and other public-facing
+       products will be determined during design based on functionality, privacy considerations,
+       and user needs.
+
+Q) For the purposes of these tools, what does the RFP mean by “District”? Are approved
+   independent schools, interstate school districts, and CTE centers inside or outside the
+   scope of these tools?
+
+   A) For purposes of this RFP, “District” refers to Vermont local education agencies (LEAs),
+      including public school districts, supervisory unions/supervisory districts, and CTE
+      centers. These entities are within the scope of the tools developed through this
+      engagement. Approved independent schools and interstate school districts should be
+      considered where their relationships with Vermont LEAs are relevant to improvement,
+      governance, resource allocation, or merger planning; however, they are not the primary
+      unit of analysis for purposes of this RFP.
+
+Q) In Section 2.2.2 Item #3- Phase 1, Task 1 (pg.3), the RFP states: "Review applicable
+   documents including, but not limited to, applicable statutes, Education Quality Standards,
+
+ District Improvement RFP Q&A               Page 5 of 8
+ (Issued: 8/25/2026)
+   Academic Excellence for All initiative, Agency Special Education Strategic Plan,
+   accountability measures, staffing guidance, and funding formulas." In the event two or more
+   of these sources conflict (e.g., EQS staffing expectations versus statutory funding
+   parameters), which source governs? Should the contractor propose a resolution
+   methodology as part of the Task 1 deliverables, or will AOE provide a governing hierarchy in
+   advance?
+
+   A) Applicable State and federal law will govern where requirements conflict. AOE will
+      provide policy and legal interpretation as necessary during the engagement. The
+      contractor is expected to identify potential conflicts, inconsistencies, or implementation
+      tensions encountered during discovery and bring them to AOE for resolution rather than
+      independently determining governing State policy.
+
+Q) Please confirm whether the "evidence-based practices" standard referenced in 2.2.6 –
+   Staffing Matrix and Workforce Planning Tool is defined in an existing Agency document, or
+   whether the contractor is expected to establish this definition as part of the deliverable.
+
+   A) The contractor should draw from existing AOE guidance, State and federal
+      requirements, and established research and evidence bases. AOE does not intend for
+      the contractor to independently establish State policy regarding what constitutes an
+      evidence-based practice. Rather, the contractor should work with AOE to translate
+      applicable evidence and existing expectations into usable decision-making criteria within
+      the tool.
+
+Q) Does the Agency have preferred equity indicators, weighting approaches, or statistical
+   methodologies that bidders should incorporate into the Equity Index design?
+
+   A) AOE has not prescribed a final set of indicators, weights, or statistical methodology for
+      the Equity Index. Developing and validating an appropriate methodology is part of the
+      scope of work. The selected contractor will collaborate closely with AOE, the Agency’s
+      Technical Advisory Committee (TAC), and its accountability redesign contractor to
+      ensure the Equity Index is methodologically sound and aligned with Vermont’s broader
+      accountability redesign. This collaboration will include identifying and selecting
+      appropriate indicators, determining and testing weighting and statistical approaches,
+      assessing potential unintended consequences, and validating the resulting methodology
+      prior to implementation.
+
+Q) How many districts, merger committees, and stakeholder groups should bidders assume will
+   participate in engagement activities?
+
+   A) The details of the engagement meetings can be finalized during the contract
+      development. We welcome bidders to make suggestions based on their experience and
+      expertise.
+
+
+
+ District Improvement RFP Q&A              Page 6 of 8
+ (Issued: 8/25/2026)
+Q) Consultant recommendations are due December 1, 2026. What does the State expect the
+   calculator to display for a parameter that has not been fixed in law at that time?
+
+   A) Where parameters have not yet been established in law or policy, the tool should be
+      capable of modeling alternative assumptions or scenarios rather than presenting an
+      unsettled parameter as final. The calculator should allow assumptions to be clearly
+      identified and updated as State policy or statutory parameters are established. One
+      purpose of the tool is to enable AOE and stakeholders to understand the implications of
+      different policy choices as those decisions are developed.
+
+Pricing, Budget & Scoring Methodology
+Q) How is the cost score (20%) determined? is the lowest compliant bid awarded full points with
+   other bids scored proportionally, or by another method?
+
+   A) The lowest bid receives 20 points. All other bids receive 0 in that section of the rubric.
+      The lowest cost bid does not guarantee the contract, however.
+
+Q) The Price Quotation Form uses categories (Professional Development, Technical
+   Assistance, Evaluation and Assessment) that do not map directly to the RFP's phases and
+   deliverables. The form notes that categories "can be changed to meet project needs”. Can
+   we restructure the form to price by task, phase, or deliverable instead?
+
+   A) Yes.
+
+Q) What is the anticipated budget for this engagement?
+
+   A) Your budget should be based on the cost of carrying out the scope of work and include
+      how you developed your cost estimate.
+
+Timeline, Milestones & Deliverables
+
+Q) While the contract period is two years, does the Agency expect all deliverables to be
+   completed over the full two-year term, or is there an anticipated implementation timeline that
+   would require completion sooner?
+
+   A) The two-year contract period is intended to support phased design, development,
+      implementation, refinement, and sustainability and should not be interpreted to mean
+      that all products are first delivered at the end of the contract. AOE expects usable
+      deliverables throughout the engagement, with earlier-priority components informing
+      subsequent development. Bidders should propose a timeline that provides AOE and
+      districts with usable tools as early as feasible while building toward the fully integrated
+      solution.
+
+
+
+ District Improvement RFP Q&A               Page 7 of 8
+ (Issued: 8/25/2026)
+Q) What target milestones or required production dates apply to discovery, the equity index,
+   foundation-formula calculator, budgeting tool, workforce tool, and integrated scenario
+   platform, and what are the State’s acceptance criteria for each phase?
+
+   A) Bidders should propose a detailed implementation schedule that reflects the
+      dependencies among the components of the RFP and identifies milestones for
+      discovery, design, development, testing, initial implementation, refinement, and final
+      implementation. AOE expects usable components to become available throughout the
+      engagement rather than all components being delivered at the end of the two-year
+      period. AOE will establish final milestones, production dates, and acceptance criteria
+      with the selected contractor(s) during contract development, taking into account State
+      policy and implementation timelines.
+
+Administrative, Legal & Compliance Requirements
+
+Q) Can you please confirm whether this opportunity is federally funded, in whole or in part? If it
+   is, can you provide the applicable Federal Terms and Conditions Supplement review?
+
+   A) This work is NOT federally funded.
+
+
+Q) The RFP states: "To be awarded a contract by the State of Vermont a bidder (except an
+   individual doing business in his/her own name) must be registered with the Vermont
+   Secretary of State’s office and must obtain a Contractor’s Business Account Number issued
+   by the Vermont Department of Taxes”. Can you please confirm whether we need to
+   complete this before submitting our proposal?
+
+   A) You do not need to complete that form before submitting a proposal.
+
+
+Q) Does the State consider prior employment by the Agency of Education, including work on
+   the systems and funding formula calculations within the scope of this RFP, to be a personal
+   conflict of interest that can be mitigated under section 3.3.4?
+
+   A) AOE does not consider prior employment as a state employee to be a conflict of interest,
+      unless additional facts are present to indicate an organizational conflict of interest or
+      personal conflict of interest with the specific entity. Additionally, AOE adheres to the
+      Department of Human Resources policy 11.5, Income from Outside Sources, and
+      requires any current state employee to obtain written approval from their appointing
+      authority as a condition of receiving an AOE contract for services.
+
+
+
+
+ District Improvement RFP Q&A               Page 8 of 8
+ (Issued: 8/25/2026)
+

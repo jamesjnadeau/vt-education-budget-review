@@ -19,6 +19,8 @@ import type { Mode } from '../adjusted-mode.ts';
 import type { DistrictDensitySource } from '../combiner-view.ts';
 import { densitySourceLine } from '../district-density.ts';
 import { CLA_SOURCE } from '../district-inputs.ts';
+import type { AirCardModel } from '../air-card.ts';
+import { AIR_TYPED_IDS } from '../air-card-view.ts';
 import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardModel } from '../foundation-card.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
@@ -43,6 +45,7 @@ import {
   type ReportLine,
   type ReportModel,
   type ReportSection,
+  UNIT_WORDS,
 } from './report-model.ts';
 
 export { cardNumbers };
@@ -78,12 +81,29 @@ export interface FoundationReportInput {
    */
   stateRate?: StateRateLine | null;
   /**
+   * The AIR card's model for this run (`buildAirCardModel`): the formula a report to the Legislature recommends,
+   * for the loaded district. Absent or null: no AIR lines.
+   */
+  air?: AirCardModel | null;
+  /**
    * Where the density box's State figure comes from for the run's year (combiner.json
    * `district_density_sources`; plan 2026-12-21-model-aoe-density, Task 2.3). Absent or null: no
    * density source line.
    */
   densitySource?: DistrictDensitySource | null;
 }
+
+/** The AIR result line's item (the CSV's `item`). */
+export const AIR_ITEM = 'The report’s recommended formula (not law)';
+
+const AIR_BOX_LABEL: Readonly<Record<(typeof AIR_TYPED_IDS)[number], string>> = {
+  'air-sped-low': 'Students with disabilities, low-cost tier',
+  'air-sped-medium': 'Students with disabilities, medium-cost tier',
+  'air-sped-high': 'Students with disabilities, high-cost tier',
+  'air-sped-very-high': 'Students with disabilities, very-high-cost tier',
+  'air-cte-standard': 'Pupils in standard-cost career and technical education',
+  'air-cte-high': 'Pupils in high-cost career and technical education',
+};
 
 /** The shared-town note's item (the CSV's `item`; the printed report shows the words alone). */
 export const TOWN_NOTE_ITEM = 'Town other districts also bill';
@@ -148,7 +168,9 @@ function originOf(id: string, value: string, estimates: ReadonlyMap<string, Inpu
   if (value.trim() === '') return null;
   const e = estimates.get(id);
   if (e !== undefined) return e.lowerLimit === true ? 'lower_limit' : 'estimate';
-  return filled.has(id) ? 'state' : 'typed';
+  // The yield box's starting figure is a what-if the page chose, not a State figure.
+  if (filled.has(id)) return id === 'foundation-yield' ? 'start' : 'state';
+  return 'typed';
 }
 
 export function foundationReport(input: FoundationReportInput): ReportModel {
@@ -220,7 +242,30 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
     if (townNote !== null) add({ ...textLine(at('town', TOWN_NOTE_ITEM), townNoteWords(townNote.note, townNote.siteRoot)), ticked: true });
   }
 
+  // The AIR card's line, printed under the year table beside the other sentences: the formula a report to the
+  // Legislature recommends, not law, with what it leaves out and how its inputs differ from the report's.
+  const air = input.air ?? null;
+  if (air !== null && air.state !== 'no_district') {
+    const sentence =
+      air.paymentLine !== null
+        ? `${air.paymentLine} for ${air.districtLabel ?? 'the district'}, if the Legislature adopted the formula a report recommends. This is not law, and not a State figure.` +
+          (air.missing.length === 0 ? '' : ` Left out because we do not have them: ${air.missing.join('; ')}.`)
+        : (air.why ?? 'Not worked out.');
+    add({
+      ...textLine(at('town', AIR_ITEM), sentence),
+      value: air.payment === null ? '' : String(Math.round(air.payment)),
+      unit: air.payment === null ? '' : UNIT_WORDS.usd,
+      shown: air.paymentLine ?? '',
+      whyBlank: air.payment === null ? (air.why ?? '') : '',
+      ticked: true,
+    });
+  }
+
   // --- Numbers you typed, and numbers from the State ---------------------------------
+  for (const id of AIR_TYPED_IDS) {
+    const value = scenario[id] ?? '';
+    if (air !== null && air.state !== 'no_district' && value.trim() !== '') add(boxLine(at('typed', AIR_BOX_LABEL[id]), value, 'pupils', 'typed', LEFT_BLANK));
+  }
   for (const id of boxes) {
     const value = scenario[id] ?? '';
     const origin = originOf(id, value, input.estimates, input.filled);
@@ -234,6 +279,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   for (const l of lawLines(roots)) add(l);
 
   // --- What this leaves out -------------------------------------------------------------
+  if (air !== null && air.state !== 'no_district') for (const d of air.departures) add(textLine(at('leaves_out', 'How the report’s formula and this site’s inputs line up'), d));
   for (const a of defaultAssumptions()) add(textLine(at('leaves_out', 'We assumed'), `${a.label}: ${formatValue(a.value, a.unit)}. ${a.rationale}`));
   const first = card(2030);
   if (first !== null) {
