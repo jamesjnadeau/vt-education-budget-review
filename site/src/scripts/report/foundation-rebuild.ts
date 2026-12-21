@@ -28,7 +28,15 @@ import {
   type RawParameterSet,
 } from '../model-tool.ts';
 import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
-import { linkedTownPick, sharedTownNote, stateLoadFromTable, type SharedTownNote, type StateDistrictTable } from '../state-parts.ts';
+import {
+  linkedTownPick,
+  sharedTownNote,
+  stateLoadFromTable,
+  stateRateLine,
+  type SharedTownNote,
+  type StateDistrictTable,
+  type StateRateLine,
+} from '../state-parts.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { decodeReportExtras } from './report-links.ts';
 
@@ -145,4 +153,17 @@ export function rebuiltTownNote(
   data: CombinerData,
 ): SharedTownNote | null {
   return sharedTownNote(linkedTownPick(rebuilt.mode, rebuilt.loaded, rebuilt.scenario['cla'] ?? '', data), data);
+}
+
+/**
+ * The Tax Department's-rate line /model/ shows for the page this link opens (`stateRateLine`, one
+ * copy of the rule and the words): the district the open loads, the town the link's CLA box picks,
+ * and the billed rate the rebuild works out. `data` is combiner.json, or its `townNoteData` part.
+ */
+export function rebuiltStateRateLine(
+  rebuilt: Pick<Extract<FoundationRebuild, { kind: 'ran' }>, 'mode' | 'scenario' | 'loaded' | 'computed'>,
+  data: CombinerData,
+): StateRateLine | null {
+  const pick = linkedTownPick(rebuilt.mode, rebuilt.loaded, rebuilt.scenario['cla'] ?? '', data);
+  return stateRateLine(pick, rebuilt.computed.rate.billedRate.value, data);
 }

@@ -1,9 +1,11 @@
 /**
- * Real-data check (plan 2026-12-20-model-matches-state, Task 7): the 44 one-town FY2026 districts
- * that only their own district bills. With AOE's parts loaded and nothing edited, /model/'s
- * weighted count is AOE's LTWADM, and its billed homestead rate is the Tax Department's, to 4
- * places, except the districts on ALLOW, each with the reason it differs. The list is exact both
- * ways: a district on it that now matches fails, and so does one off it that misses.
+ * Real-data check (plan 2026-12-20-model-matches-state, Task 7): the 45 one-town FY2026 districts
+ * whose town the State bills through that district alone (AOE's weighting file: `stateDistrictsOf`;
+ * Norwich is one, though the registry also lists the Dresden interstate union). With AOE's parts
+ * loaded and nothing edited, /model/'s weighted count is AOE's LTWADM, and its billed homestead
+ * rate is the Tax Department's, to 4 places, except the districts on ALLOW, each with the reason it
+ * differs. The list is exact both ways: a district on it that now matches fails, and so does one off
+ * it that misses. Each gets the Tax Department's published rate beside the page's (`stateRateLine`).
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,10 +18,23 @@ import { parse as parseYaml } from 'yaml';
 import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
+import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor } from './model-compute.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
-import { districtLoadValues, STATE_COUNT_LINE, stateFiguresLine, stateLoadFor, type DistrictLoadData } from './state-parts.ts';
+import {
+  billedByOneStateDistrict,
+  districtLoadValues,
+  loadedTown,
+  sharedTownNote,
+  STATE_COUNT_LINE,
+  stateDistrictsOf,
+  stateFiguresLine,
+  stateLoadFor,
+  stateRateLine,
+  type DistrictLoadData,
+  type StateRateLine,
+} from './state-parts.ts';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const GENERATED = join(HERE, '..', 'generated');
@@ -38,6 +53,11 @@ const ALLOW: Readonly<Record<string, string>> = {
   'town/south-burlington': "TAX-7: the Tax table's district rate is 0.0001 off",
   'town/ferdinand': 'AOE lists $0 FY2026 spending, so the spending box is blank and no rate shows',
   'town/somerset': 'AOE lists $0 FY2026 spending, so the spending box is blank and no rate shows',
+  // Owner's decision 2026-12-21: Norwich joins as a one-district town (AOE bills it through
+  // town/norwich alone). The gap is the excess spending charge (+0.2025 billed); why the State's
+  // rate has none is not known (docs/follow-ups.md, the questions to AOE and the Tax Department).
+  'town/norwich':
+    "the State's published rate carries no excess spending charge, although spending is $2,368.97 per pupil over the line; cause not established, open question to AOE",
 };
 
 const ROUNDING_SIX = ['town/georgia', 'town/halifax', 'town/south-hero', 'town/stowe', 'town/winhall', 'town/winooski'];
@@ -50,9 +70,11 @@ interface Row {
   published: number | null;
   /** The Result step's State's-figures line for this run. */
   line: string | null;
+  /** The Tax Department's-rate line beside the billed rate for this run. */
+  rateLine: StateRateLine | null;
 }
 
-describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves (FY2026)', () => {
+describe.skipIf(!HAVE_DATA)('the 45 one-town districts the State bills alone (FY2026)', () => {
   let rows: Map<string, Row>;
   /** Milton loaded with nothing edited, then these boxes changed: the run's count, billed rate and line. */
   let miltonWith: (changes: Readonly<Record<string, string>>) => { count: number | null; billed: number | null; line: string | null };
@@ -99,8 +121,8 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
       const townKey = d.towns[0]!;
       const town = combiner.towns[townKey];
       if (town === undefined) continue;
-      const billedBy = town.districts;
-      if (billedBy.length !== 1 || billedBy[0] !== entity) continue;
+      const billedBy = stateDistrictsOf(townKey, combiner);
+      if (billedBy === null || billedBy.length !== 1 || billedBy[0] !== entity) continue;
 
       const result = run(entity);
       const matches = tax.filter((t) => t.town === town.label);
@@ -112,6 +134,7 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
         billed: result.billed,
         published: matches[0]!.homestead_rate,
         line: result.line,
+        rateLine: stateRateLine({ mode: PLAIN, loaded: { entity, year: 2026 }, townPick: -1 }, result.billed, combiner),
       });
     }
   });
@@ -123,10 +146,10 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
     return r;
   };
 
-  it('the population is the 44 one-town districts billed only by themselves', () => {
-    expect(rows.size).toBe(44);
+  it('the population is the 45 one-town districts the State bills alone, Norwich among them', () => {
+    expect(rows.size).toBe(45);
     expect(rows.has('town/milton')).toBe(true);
-    expect(rows.has('town/norwich')).toBe(false);
+    expect(rows.has('town/norwich')).toBe(true);
   });
 
   it("every district's weighted count is AOE's LTWADM", () => {
@@ -137,9 +160,32 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
   it('the billed rate equals the Tax table to 4 places, except the allow-list', () => {
     const misses = [...rows.values()].filter((r) => !same(r)).map((r) => r.entity).sort();
     expect(misses).toEqual(Object.keys(ALLOW).sort());
+    expect(Object.keys(ALLOW)).toHaveLength(8);
     expect(rows.size - misses.length).toBe(37);
     expect(row('town/ferdinand').billed).toBeNull();
     expect(row('town/somerset').billed).toBeNull();
+  });
+
+  it('Norwich: 816.35 pupils, billed 1.6120 against the Tax table’s 1.4095 (the excess spending charge, +0.2025)', () => {
+    expect(Math.abs(row('town/norwich').count! - 816.35)).toBeLessThanOrEqual(0.01);
+    expect(row('town/norwich').billed).toBeCloseTo(1.612, 4);
+    expect(row('town/norwich').published).toBe(1.4095);
+  });
+
+  it('every one of the 45 gets the Tax Department’s published rate beside the page’s, equal to the Tax table’s', () => {
+    for (const r of rows.values()) {
+      expect(r.rateLine, r.entity).not.toBeNull();
+      expect(r.rateLine!.published, r.entity).toBe(r.published);
+      expect(r.rateLine!.text.startsWith('The Tax Department’s published rate for '), r.entity).toBe(true);
+      expect(r.rateLine!.text, r.entity).toContain(`is $${r.published!.toFixed(4)}.`);
+      // "matches" exactly where the billed rate is the Tax table's to 4 places; never on the allow-list.
+      expect(r.rateLine!.matches, r.entity).toBe(same(r));
+      expect(r.rateLine!.text.endsWith('This page’s rate matches it.'), r.entity).toBe(same(r));
+    }
+    for (const entity of Object.keys(ALLOW)) expect(row(entity).rateLine!.matches, entity).toBe(false);
+    expect(row('town/norwich').rateLine!.text).toBe('The Tax Department’s published rate for Norwich is $1.4095.');
+    expect(row('town/hartford').rateLine!.text).toBe('The Tax Department’s published rate for Hartford is $1.2590.');
+    expect(row('town/milton').rateLine!.text).toBe('The Tax Department’s published rate for Milton is $1.2462. This page’s rate matches it.');
   });
 
   it('the six that depend on rounding the equalized rate match', () => {
@@ -156,7 +202,7 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
   });
 
   // Controller ruling on Task 8: the Result line says only what is true, the State's count, never that the rate matches.
-  it('every one of the 44, the 7 whose rate differs among them, gets the count sentence and no rate claim', () => {
+  it('every one of the 45, the 8 whose rate differs among them, gets the count sentence and no rate claim', () => {
     for (const r of rows.values()) expect(r.line, r.entity).toBe(STATE_COUNT_LINE);
     for (const entity of Object.keys(ALLOW)) {
       expect(same(row(entity)), entity).toBe(false);
@@ -177,5 +223,42 @@ describe.skipIf(!HAVE_DATA)('the 44 one-town districts billed only by themselves
     }
     // A blank CLA (as an unpicked "choose your town" box leaves it) gives no rate at all.
     expect(miltonWith({ cla: '' }).billed).toBeNull();
+  });
+});
+
+describe.skipIf(!HAVE_DATA)('the Tax Department’s rate line over every FY2026 district and town pick', () => {
+  it('shows for exactly the picks whose town the State bills through that district alone, with the Tax table’s number', () => {
+    const combiner = JSON.parse(readFileSync(join(GENERATED, 'combiner.json'), 'utf8')) as CombinerData;
+    const tax = (parseYaml(readFileSync(TAX_FILE, 'utf8')) as { towns: { town: string; homestead_rate: number }[] }).towns;
+    let lines = 0;
+    let pickedTowns = 0;
+    for (const [entity, d] of Object.entries(combiner.districts)) {
+      const options = claSelectOptions(planDistrictInputs(entity, combiner).cla);
+      const picks = d.towns.length === 1 ? [-1] : options.map((_, i) => i);
+      for (const townPick of picks) {
+        const town = loadedTown(entity, townPick, combiner);
+        const got = stateRateLine({ mode: PLAIN, loaded: { entity, year: 2026 }, townPick }, null, combiner);
+        const expected = town !== null && billedByOneStateDistrict(town, entity, combiner);
+        expect(got !== null, `${entity} pick ${townPick}`).toBe(expected);
+        if (got === null || town === null) continue;
+        lines += 1;
+        if (d.towns.length > 1) pickedTowns += 1;
+        const rows = tax.filter((t) => t.town === combiner.towns[town]!.label);
+        if (rows.length === 1) expect(got.published, `${entity} / ${town}`).toBe(rows[0]!.homestead_rate);
+        else expect(got.published, `${entity} / ${town}`).toBe(combiner.towns[town]!.published_homestead_rate);
+        // Never both lines for one pick.
+        expect(sharedTownNote({ mode: PLAIN, loaded: { entity, year: 2026 }, townPick }, combiner), `${entity} pick ${townPick}`).toBeNull();
+      }
+    }
+    // 45 one-town districts (the population above; Dresden and Fairfield's own district get none),
+    // and 165 towns picked in a union's town picker that the State bills through that union alone.
+    expect(lines - pickedTowns).toBe(45);
+    expect(pickedTowns).toBe(165);
+    // Maple Run with Fairfield picked: the State bills Fairfield through Maple Run alone.
+    const mapleRun = claSelectOptions(planDistrictInputs('ud/maple-run-57', combiner).cla).findIndex((o) => o.text.startsWith('Fairfield ('));
+    expect(stateRateLine({ mode: PLAIN, loaded: { entity: 'ud/maple-run-57', year: 2026 }, townPick: mapleRun }, null, combiner)?.text).toMatch(
+      /^The Tax Department’s published rate for Fairfield is \$\d\.\d{4}\.$/,
+    );
+    expect(stateRateLine({ mode: PLAIN, loaded: { entity: 'ud/dresden-interstate-union-school', year: 2026 }, townPick: -1 }, null, combiner)).toBeNull();
   });
 });

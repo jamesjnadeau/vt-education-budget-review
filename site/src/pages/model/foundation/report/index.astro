@@ -8,8 +8,9 @@
  * uses them by the page's rule, from a small table built here (stateDistrictTable: each such
  * district's parts and what a load fills; plan 2026-12-20-model-matches-state, Task 9). The
  * shared-town note /model/ shows beside the billed rate is printed after the billed-rate lines when
- * sharedTownNote says it applies to the link's district and town (rebuiltTownNote, on townNoteData:
- * the part of combiner.json the note reads). Not for search engines (lib/indexing.mjs).
+ * sharedTownNote says it applies to the link's district and town (rebuiltTownNote), and so is the
+ * Tax Department's published rate where stateRateLine gives it (rebuiltStateRateLine); both read
+ * townNoteData, the part of combiner.json they need. Not for search engines (lib/indexing.mjs).
  */
 import Base from '../../../../layouts/Base.astro';
 import parameters from '../../../../generated/parameters.json';
@@ -43,7 +44,8 @@ const stateDistrictsData = JSON.stringify(
     sets: liveSets(parameters as unknown as RawParameterSet[]),
   }),
 );
-// What /model/'s shared-town note reads (sharedTownNote): districts' towns, towns' names, CLAs and districts.
+// What /model/'s shared-town note and Tax Department's-rate line read (sharedTownNote, stateRateLine):
+// districts' towns, towns' names, CLAs, published rates, registry and State districts.
 const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as CombinerData));
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
@@ -70,7 +72,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   import { track } from '../../../../lib/track';
   import { pickerGroups } from '../../../../scripts/adm-prefill';
   import { foundationSetOf, liveSets } from '../../../../scripts/model-tool';
-  import { rebuildFoundation, rebuiltTownNote } from '../../../../scripts/report/foundation-rebuild';
+  import { rebuildFoundation, rebuiltStateRateLine, rebuiltTownNote } from '../../../../scripts/report/foundation-rebuild';
   import { foundationReport } from '../../../../scripts/report/foundation-report';
   import { backLink } from '../../../../scripts/report/report-links';
   import { drawReport, type ReportOutcome } from '../../../../scripts/report/report-page';
@@ -91,9 +93,11 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     const district = extras.district;
     // The picker's own name for the district; a slug the build does not know is not named.
     const districtName = district !== null && labels[district] !== undefined ? (pickerGroups([district], labels)[0]?.options[0]?.text ?? null) : null;
-    // /model/'s note for a town other districts also bill, for the page this link opens.
+    // /model/'s line for the link's town: the Tax Department's rate (a town the State bills through this
+    // district alone) or the note for a town other districts also bill.
     const townData = window.__VT_TOWN_NOTE_DATA__;
     const townNote = townData === undefined ? null : rebuiltTownNote(rebuilt, townData);
+    const stateRate = townData === undefined ? null : rebuiltStateRateLine(rebuilt, townData);
     outcome = {
       kind: 'ran',
       model: foundationReport({
@@ -111,6 +115,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
         linkToken: extras.token,
         now: new Date(),
         townNote: townNote === null ? null : { note: townNote, siteRoot: `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}` },
+        stateRate,
       }),
     };
   } else {

@@ -134,6 +134,12 @@ export interface CombinerTown {
   state_part_of?: string | null;
   /** Every district that taxes this town. */
   districts: string[];
+  /**
+   * The districts the State's FY2026 books bill this town through (AOE's weighting file town table;
+   * `stateDistrictsByTown` in tools/src/combiner-data.ts). Null when AOE lists no row for the town.
+   * Can be shorter than `districts` (Norwich, Fairfield). Absent in older builds.
+   */
+  state_districts?: string[] | null;
 }
 
 /** Mirrors `CombinerStateDensity` in tools/src/combiner-data.ts. */

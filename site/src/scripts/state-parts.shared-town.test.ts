@@ -17,7 +17,7 @@ import type { Mode } from './adjusted-mode.ts';
 import { decodeCombiner } from './combiner-share.ts';
 import { isListed, nameOf, type CombinerData, type CombinerDistrict, type CombinerTown } from './combiner-view.ts';
 import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
-import { linkTownPick, linkedTownPick, loadedTown, sharedTownNote, townNoteData, type SharedTownPick } from './state-parts.ts';
+import { linkTownPick, linkedTownPick, loadedTown, sharedTownNote, stateDistrictsOf, townNoteData, type SharedTownPick } from './state-parts.ts';
 
 const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
 const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
@@ -41,14 +41,18 @@ function district(entity: string, towns: string[]): CombinerDistrict {
   };
 }
 
-function town(label: string, districts: string[], cla: number | null = 0.9): CombinerTown {
-  return { label, cla, cla_source: null, published_homestead_rate: null, districts };
+/** A town; the State's books bill it through `stateDistricts`, by default the registry's `districts`. */
+function town(label: string, districts: string[], cla: number | null = 0.9, stateDistricts: string[] | null = districts): CombinerTown {
+  return { label, cla, cla_source: null, published_homestead_rate: null, districts, state_districts: stateDistricts };
 }
 
 /**
  * Pair is billed by 2 districts, Trio by 3, Quad by 4, Brook by 2 (both unions), Solo, Uplands and
  * Nocla by 1. Uplands Union's town picker lists Uplands then Brook (Nocla has no CLA, so no option).
- * Far Union is not listed on Combine districts.
+ * Far Union is not listed on Combine districts. Lone is a member of the Dres union in the registry
+ * (its only town), but the State bills Lone through its own district alone, as it bills Norwich
+ * (the registry also lists the Dresden interstate union). Bare has no districts on the State's
+ * books (AOE lists no row for it).
  */
 const DATA: CombinerData = {
   fiscal_year: 2026,
@@ -57,9 +61,12 @@ const DATA: CombinerData = {
     'town/pair': district('town/pair', ['town/pair']),
     'town/trio': district('town/trio', ['town/trio']),
     'town/quad': district('town/quad', ['town/quad']),
+    'town/lone': district('town/lone', ['town/lone']),
+    'town/bare': district('town/bare', ['town/bare']),
     'ud/hi': district('ud/hi', ['town/pair', 'town/trio', 'town/quad', 'town/ub']),
     'ud/jr': district('ud/jr', ['town/trio', 'town/quad']),
     'ud/far': district('ud/far', ['town/quad']),
+    'ud/dres': district('ud/dres', ['town/lone']),
     'ud/u': district('ud/u', ['town/ua', 'town/nocla', 'town/ub']),
   },
   towns: {
@@ -67,6 +74,8 @@ const DATA: CombinerData = {
     'town/pair': town('Pair', ['town/pair', 'ud/hi']),
     'town/trio': town('Trio', ['town/trio', 'ud/hi', 'ud/jr']),
     'town/quad': town('Quad', ['town/quad', 'ud/hi', 'ud/jr', 'ud/far']),
+    'town/lone': town('Lone', ['town/lone', 'ud/dres'], 0.9, ['town/lone']),
+    'town/bare': town('Bare', ['town/bare'], 0.9, null),
     'town/ua': town('Uplands', ['ud/u'], 0.8),
     'town/nocla': town('Nocla', ['ud/u'], null),
     'town/ub': town('Brook', ['ud/u', 'ud/hi'], 0.7),
@@ -153,6 +162,21 @@ describe('sharedTownNote: no note', () => {
     expect(note('town/solo')).toBeNull();
     expect(note('ud/u', 1)).toBeNull();
   });
+  it('for a town the registry lists 2 districts for but the State bills through one (as Norwich), loaded as either', () => {
+    expect(DATA.towns['town/lone']!.districts).toHaveLength(2);
+    expect(note('town/lone')).toBeNull();
+    expect(note('ud/dres')).toBeNull();
+  });
+  it('for a town the State lists no districts for, or data from before the State’s list', () => {
+    expect(note('town/bare')).toBeNull();
+    const { state_districts: _gone, ...older } = DATA.towns['town/pair']!;
+    expect(sharedTownNote({ mode: PLAIN, loaded: loaded('town/pair'), townPick: -1 }, { ...DATA, towns: { ...DATA.towns, 'town/pair': older } })).toBeNull();
+  });
+  it('counts the other districts on the State’s books, not the registry’s', () => {
+    const fewer: CombinerData = { ...DATA, towns: { ...DATA.towns, 'town/quad': town('Quad', ['town/quad', 'ud/hi', 'ud/jr', 'ud/far'], 0.9, ['town/quad', 'ud/hi']) } };
+    expect(sharedTownNote({ mode: PLAIN, loaded: loaded('town/quad'), townPick: -1 }, fewer)?.text).toContain('Quad also pays school tax to another school district.');
+    expect(sharedTownNote({ mode: PLAIN, loaded: loaded('ud/far'), townPick: -1 }, fewer)).toBeNull();
+  });
   it('for a district with more than one town and none picked', () => {
     expect(note('ud/u', 0)).toBeNull();
     expect(note('ud/u', -1)).toBeNull();
@@ -232,7 +256,18 @@ describe('townNoteData: the part of combiner.json the note reads', () => {
     }
     expect(part.sus).toEqual({});
     expect(part.not_listed).toEqual([{ entity: 'ud/far', why: '' }]);
-    expect(Object.values(part.towns).every((t) => t.published_homestead_rate === null)).toBe(true);
+    expect(Object.values(part.towns).every((t) => t.cla_source === null)).toBe(true);
+  });
+  it('keeps each town’s published homestead rate and the State’s districts (the State’s-rate line reads them)', () => {
+    const rated: CombinerData = { ...DATA, towns: { ...DATA.towns, 'town/solo': { ...DATA.towns['town/solo']!, published_homestead_rate: 1.2345 } } };
+    const part = townNoteData(rated);
+    expect(part.towns['town/solo']!.published_homestead_rate).toBe(1.2345);
+    expect(part.towns['town/lone']!.state_districts).toEqual(['town/lone']);
+    expect(part.towns['town/bare']!.state_districts).toBeNull();
+    for (const [slug, t] of Object.entries(rated.towns)) {
+      expect(stateDistrictsOf(slug, part), slug).toEqual(stateDistrictsOf(slug, rated));
+      expect(part.towns[slug]!.published_homestead_rate, slug).toBe(t.published_homestead_rate);
+    }
   });
 });
 
@@ -262,9 +297,9 @@ describe.skipIf(!existsSync(COMBINER))('sharedTownNote over every FY2026 distric
     return out;
   }
 
-  it('shows the note for exactly the towns more than one district bills (44 towns, 94 district-town picks)', () => {
+  it('shows the note for exactly the towns the State bills through more than one district (42 towns, 90 district-town picks)', () => {
     expect(data.fiscal_year).toBe(2026);
-    const shared = new Set(Object.keys(data.towns).filter((t) => data.towns[t]!.districts.length > 1));
+    const shared = new Set(Object.keys(data.towns).filter((t) => (stateDistrictsOf(t, data)?.length ?? 0) > 1));
     const noted = new Set<string>();
     let notedPicks = 0;
     for (const p of picks()) {
@@ -273,26 +308,44 @@ describe.skipIf(!existsSync(COMBINER))('sharedTownNote over every FY2026 distric
       if (n === null) continue;
       notedPicks += 1;
       noted.add(p.town);
-      const others = data.towns[p.town]!.districts.length - 1;
+      const others = stateDistrictsOf(p.town, data)!.length - 1;
       expect(n.text.startsWith(`${nameOf(p.town, data)} also pays school tax to ${others === 1 ? 'another school district' : `${others} other school districts`}.`)).toBe(true);
       expect(n.path).toBe(isListed(p.entity, data) ? `/combiner/?y=2026&d=${encodeURIComponent(p.entity)}` : '/combiner/');
       // No FY2027 note for the same pick.
       expect(sharedTownNote({ mode: FY2027, loaded: { entity: p.entity, year: 2026 }, townPick: p.townPick }, data)).toBeNull();
     }
     expect([...noted].sort()).toEqual([...shared].sort());
-    expect(noted.size).toBe(44);
-    expect(notedPicks).toBe(94);
+    expect(noted.size).toBe(42);
+    expect(notedPicks).toBe(90);
   });
 
-  it('Norwich (also billed by Dresden) has the note; Milton does not', () => {
-    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'town/norwich', year: 2026 }, townPick: -1 }, data)).toEqual({
+  it('the registry lists 44 shared towns; the note was wrong for 2 (Fairfield, Norwich) and is kept for the other 42', () => {
+    const registryShared = Object.keys(data.towns).filter((t) => data.towns[t]!.districts.length > 1);
+    const stateShared = registryShared.filter((t) => (stateDistrictsOf(t, data)?.length ?? 0) > 1);
+    expect(registryShared).toHaveLength(44);
+    expect(stateShared).toHaveLength(42);
+    expect(registryShared.filter((t) => !stateShared.includes(t))).toEqual(['town/fairfield', 'town/norwich']);
+  });
+
+  it('Norwich (the State bills it through its own district; the registry also lists Dresden) and Milton have no note', () => {
+    expect(data.towns['town/norwich']!.districts).toEqual(['town/norwich', 'ud/dresden-interstate-union-school']);
+    expect(stateDistrictsOf('town/norwich', data)).toEqual(['town/norwich']);
+    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'town/norwich', year: 2026 }, townPick: -1 }, data)).toBeNull();
+    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'town/milton', year: 2026 }, townPick: -1 }, data)).toBeNull();
+  });
+
+  it('Maple Run: no note with Fairfield picked (the State bills Fairfield through Maple Run alone); the note for a true shared town', () => {
+    const options = claSelectOptions(planDistrictInputs('ud/maple-run-57', data).cla);
+    const fairfield = options.findIndex((o) => o.text.startsWith('Fairfield ('));
+    expect(fairfield).toBeGreaterThan(0);
+    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'ud/maple-run-57', year: 2026 }, townPick: fairfield }, data)).toBeNull();
+    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'town/rockingham', year: 2026 }, townPick: -1 }, data)).toEqual({
       text:
-        'Norwich also pays school tax to another school district. The rate shown here is for this district alone. ' +
-        'The rate Norwich pays mixes in the other district too.',
+        'Rockingham also pays school tax to another school district. The rate shown here is for this district alone. ' +
+        'The rate Rockingham pays mixes in the other district too.',
       lead: 'To work with more than one district at a time, use',
       link: 'Combine districts',
-      path: '/combiner/?y=2026&d=town%2Fnorwich',
+      path: '/combiner/?y=2026&d=town%2Frockingham',
     });
-    expect(sharedTownNote({ mode: PLAIN, loaded: { entity: 'town/milton', year: 2026 }, townPick: -1 }, data)).toBeNull();
   });
 });

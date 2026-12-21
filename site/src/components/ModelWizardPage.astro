@@ -558,7 +558,9 @@ const compareStep = step('compare');
                holds the containers, the labels and the three boxes' help. The boxes and the slider
                sit outside the form: the boxes tell the tool themselves; the slider only redraws. -->
           <FoundationCard>
-            {/* Filled by the model tool (state-parts.ts sharedTownNote) for a town another district also bills. */}
+            {/* Filled by the model tool beside "Your rate as billed today": the Tax Department's published rate for a town
+                the State bills through this district alone (state-parts.ts stateRateLine), or the note for a town it also
+                bills through other districts (sharedTownNote). */}
             <div slot="towns" data-shared-town-note hidden></div>
           </FoundationCard>{Astro.slots.has('results-actions') && <slot name="results-actions" />}
         </section>
