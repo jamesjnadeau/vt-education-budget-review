@@ -5,7 +5,8 @@
  *
  *   registry/entities/school.json                who the schools are, and their grade spans
  *   derived/school-municipality/                 which town each building stands in
- *   warehouse/census/                            land area, and population where it was retrieved
+ *   warehouse/census/                            land area, and the Census population series
+ *   warehouse/aoe-sparsity/sbe-2025.yaml         AOE's July 1 populations, which the sparse test reads
  *   model/parameters/fy2030-small-sparse.yaml    the thresholds, all null and unverified
  *
  * As of writing the fourth of those makes every screen return `unverified`, so
@@ -37,10 +38,12 @@ import {
   type PopulationSeries,
   type SchoolRef,
   type SmallSparseResult,
+  type SparsityRecord,
 } from '@vt-budget/model';
 
 import { PATHS, rel } from '../paths.ts';
 import { latestYears, parseFallEnrollment, type FallEnrollment } from './enrollment.ts';
+import { aoePopulation, seriesComparison, type SeriesComparison } from './series.ts';
 import { densityWithWater, waterComparison, type WaterComparison } from './water.ts';
 import type { RegistryEntity } from '../registry/types.ts';
 
@@ -63,6 +66,25 @@ export interface SmallSparsePublication {
     readonly screens_resolved: number;
   };
   readonly population_series_held: readonly string[];
+  /**
+   * The population the sparse test reads (owner ruling 2026-12-21, worksheet D4 (b)):
+   * AOE's State Board sparsity file, July 1 of `year`. Land area stays the Census figure.
+   */
+  readonly screen_population: {
+    readonly series: PopulationSeries;
+    readonly year: number;
+    readonly source: string;
+    readonly document_date: string;
+    readonly census_vintage: number;
+  };
+  /**
+   * D4 (c): the screen's figure against the 2020 count, per town with a school, and the
+   * village entries whose figure is their whole town's (AOE's file lists towns only).
+   * Null when the parameter file has no cutoff.
+   */
+  readonly series_comparison:
+    | (SeriesComparison & { readonly whole_town_figures: readonly { readonly town: string; readonly part_of: string }[] })
+    | null;
   readonly enrollment_bases: readonly EnrollmentBasis[];
   /** School years of the October 1 counts the screen drew on, as AOE labels them. */
   readonly enrollment_school_years: readonly number[];
@@ -70,7 +92,14 @@ export interface SmallSparsePublication {
    * Towns with a school in the table that fall on opposite sides of the sparse
    * cutoff depending on which population series is used. The statute names none.
    */
-  readonly series_sensitive_towns: readonly { readonly town: string; readonly decennial_density: number; readonly acs_density: number; readonly pep_density: number }[];
+  readonly series_sensitive_towns: readonly {
+    readonly town: string;
+    /** The screen's figure (AOE, July 1, 2024). */
+    readonly screen_density: number;
+    readonly decennial_density: number;
+    readonly acs_density: number;
+    readonly pep_density: number;
+  }[];
   /**
    * Informational only: what the same population gives over land + water, and
    * which towns with a school would then fall under the sparse cutoff. The
@@ -100,12 +129,19 @@ export interface SchoolRow {
   readonly population: number | null;
   readonly population_series: PopulationSeries;
   readonly density: number | null;
+  /** The 2020 decennial count over the same land. Shown beside the screen's figure, never used for it (D4 (c)). */
+  readonly population_decennial_2020: number | null;
+  readonly density_decennial_2020: number | null;
+  /** Whether the town would be under the cutoff on the 2020 count. Null when there is no 2020 density. */
+  readonly sparse_on_2020_count: boolean | null;
+  /** True when the sparse test and the 2020 count fall on opposite sides of the cutoff. */
+  readonly flips_vs_2020: boolean;
   /** Shown beside the determination series, never used for it. */
   readonly population_pep_2025: number | null;
   readonly density_pep_2025: number | null;
   /** Census water area inside the town's lines. Shown only; the sparse test never uses it. */
   readonly water_area_sq_mi: number | null;
-  /** The same population over land + water. Shown only; the sparse test never uses it. */
+  /** The screen's population over land + water. Shown only; the sparse test never uses it. */
   readonly density_land_and_water: number | null;
   readonly average_enrollment: number | null;
   readonly average_grade_size: number | null;
@@ -173,8 +209,21 @@ export function buildSmallSparse(
     readonly generated: string;
     readonly enrollmentBasis: EnrollmentBasis;
     readonly populationSeries: PopulationSeries;
+    /**
+     * Where the screen's population comes from. Only AOE's sparsity record is wired: a town it
+     * does not hold gets no population and a blank sparse test, never another series.
+     */
+    readonly screenPopulation: {
+      readonly record: SparsityRecord;
+      readonly recordPath: string;
+      readonly year: number;
+    };
   },
 ): SmallSparsePublication {
+  if (options.populationSeries !== 'state_estimate') {
+    throw new Error(`small/sparse: the screen reads AOE's sparsity record (state_estimate), not ${options.populationSeries}.`);
+  }
+  const screen = options.screenPopulation;
   const derived = readYaml<DerivedMunicipality>(
     join(PATHS.derived, 'school-municipality', 'vt-school-municipality.yaml'),
   );
@@ -203,6 +252,11 @@ export function buildSmallSparse(
   const enrollmentYears = fall ? latestYears(fall) : [];
   const asOfFiscalYear = enrollmentYears.length === 2 ? (enrollmentYears[1] as number) + 1 : parameters.fiscal_year;
 
+  const sparseCutoff = Number(
+    (parameters.parameters.get('statutory.screens.sparse_density.threshold') as { value?: unknown } | undefined)?.value,
+  );
+  const wholeTown = new Map<string, string>();
+
   const rows: SchoolRow[] = [];
   let withMunicipality = 0;
   let withLandArea = 0;
@@ -222,7 +276,10 @@ export function buildSmallSparse(
       : 'unknown';
 
     const town = municipality ? townData.get(municipality) : undefined;
-    const population = town?.population?.[options.populationSeries] ?? null;
+    const aoe = municipality ? aoePopulation(screen.record, municipality, screen.year) : null;
+    if (aoe?.part_of && municipality) wholeTown.set(municipality, aoe.part_of);
+    const population = aoe?.population ?? null;
+    const dec2020 = town?.population?.['decennial_2020'] ?? null;
     const pep2025 = town?.population?.['pep_july1_2025'] ?? null;
 
     const school: SchoolRef = {
@@ -311,8 +368,11 @@ export function buildSmallSparse(
           : demographics?.landAreaSqMi == null
             ? 'no land area for the town'
             : population === null
-              ? 'no population for the town'
+              ? 'town not in the AOE population file'
               : 'density could not be computed';
+    const land = demographics?.landAreaSqMi ?? null;
+    const density2020 = dec2020 !== null && land ? dec2020 / land : null;
+    const sparse2020 = density2020 !== null && Number.isFinite(sparseCutoff) ? density2020 < sparseCutoff : null;
 
     rows.push({
       school: entity.slug,
@@ -327,6 +387,11 @@ export function buildSmallSparse(
       population,
       population_series: options.populationSeries,
       density: result.statutory.density.value,
+      population_decennial_2020: dec2020,
+      density_decennial_2020: density2020,
+      sparse_on_2020_count: sparse2020,
+      flips_vs_2020:
+        result.statutory.sparseScreenMet !== null && sparse2020 !== null && result.statutory.sparseScreenMet !== sparse2020,
       population_pep_2025: pep2025,
       density_pep_2025:
         pep2025 !== null && demographics?.landAreaSqMi ? Math.round((pep2025 / demographics.landAreaSqMi) * 10) / 10 : null,
@@ -345,27 +410,27 @@ export function buildSmallSparse(
     });
   }
 
-  const sparseCutoff = Number(
-    (parameters.parameters.get('statutory.screens.sparse_density.threshold') as { value?: unknown } | undefined)?.value,
-  );
   const schoolTowns = new Set(rows.map((r) => r.municipality).filter((m): m is string => m !== null));
   const seriesSensitive = Number.isFinite(sparseCutoff)
     ? [...townData.entries()]
         .filter(([slug]) => schoolTowns.has(slug))
         .flatMap(([slug, t]) => {
           const area = t.land_area_sq_mi;
+          const aoe = aoePopulation(screen.record, slug, screen.year).population;
           const dec = t.population?.['decennial_2020'];
           const acs = t.population?.['acs_5yr'];
           const pep = t.population?.['pep_july1_2025'];
-          if (!area || !dec || !acs || !pep) return [];
+          if (!area || !aoe || !dec || !acs || !pep) return [];
+          const s = aoe / area;
           const d = dec / area;
           const a = acs / area;
           const p = pep / area;
-          const sides = [d, a, p].map((x) => x < sparseCutoff);
+          const sides = [s, d, a, p].map((x) => x < sparseCutoff);
           return sides.some((x) => x !== sides[0])
             ? [
                 {
                   town: slug,
+                  screen_density: Math.round(s * 10) / 10,
                   decennial_density: Math.round(d * 10) / 10,
                   acs_density: Math.round(a * 10) / 10,
                   pep_density: Math.round(p * 10) / 10,
@@ -416,6 +481,21 @@ export function buildSmallSparse(
       screens_resolved: screensResolved,
     },
     population_series_held: census?.population_series_held ?? [],
+    screen_population: {
+      series: options.populationSeries,
+      year: screen.year,
+      source: screen.recordPath,
+      document_date: String(screen.record.document_date),
+      census_vintage: screen.record.census_vintage,
+    },
+    series_comparison: Number.isFinite(sparseCutoff)
+      ? {
+          ...seriesComparison(rows, sparseCutoff),
+          whole_town_figures: [...wholeTown.entries()]
+            .map(([town, part_of]) => ({ town, part_of }))
+            .sort((a, b) => a.town.localeCompare(b.town)),
+        }
+      : null,
     enrollment_bases: ['two_year_average', 'single_year'],
     enrollment_school_years: enrollmentYears,
     series_sensitive_towns: seriesSensitive,
