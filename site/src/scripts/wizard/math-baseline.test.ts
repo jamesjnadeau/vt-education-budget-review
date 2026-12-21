@@ -18,8 +18,17 @@ import { treeMatrix } from './tree-matrix.ts';
  * from 32 V.S.A. § 5401(12) to 24 V.S.A. § 2804(b). A dump of every part before
  * and after reproduced the old hash (b2ddc8ec...) and differed only in that
  * entry's two citation strings (the law chip and the "Law:" line).
+ *
+ * Re-pinned 2026-12-21: fy2026.yaml's two yields and nonhomestead rate were
+ * re-cited to the FY2026 yield act (2025 Acts No. 24, Sec. 1; audit item E7,
+ * signed by James Nadeau). A dump of every part before and after reproduced the
+ * old hash (f4e9a930...); 7 of 414 parts differed, the State-figure step of the
+ * seven "FY2026 file" scenarios, and only in the property yield's citation, 21
+ * times: "32 V.S.A. § 5401(15) (Vermont law, title 32, section 5401)" became
+ * "32 V.S.A. § 5402b(b); definition at § 5401(15) (Vermont law, title 32,
+ * section 5402)". The wizard does not print the other two entries' citations.
  */
-const BASELINE = 'f4e9a9302bce40aebb42eaa195ec3f584919c6d5b59ddb0d4ffd91e2b452da8e';
+const BASELINE = '301e80dec447ec7cbc9c9a4c1c547ff7a2dceb01b7fe54c299c8e93d52226c2c';
 
 it('draws the same markup as before the focus change when no box is selected', () => {
   const parts: string[] = [];
