@@ -226,7 +226,7 @@ const data = smallSparse as unknown as { counts: Record<string, number>; paramet
       year. Water area is kept alongside, and nothing ever divides by it.
     </li>
     <li>
-      For population, the Census data feed needs a key for town-level numbers.
+      For population, the Census data feed needs a key for town-level numbers.{' '}
       {data.counts['with_population'] === 0
         ? 'This build had none, so no population was pulled, and the density test reports population as missing input.'
         : "This build had one. The sparse test itself uses the Agency of Education's figure for July 1, 2024, from its 2025 file for the State Board. The Census counts for 2020, for 2019 to 2023, and for July 1, 2025 are shown beside it on the small and sparse page, so the towns that shift between them can be seen."}

@@ -328,7 +328,7 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
       {data.series_sensitive_towns.length} towns with a school flip between sparse and not sparse
       depending on which figure is used (people per square mile: July 1, {screenYear} figure, 2020 count, 2019 to 2023 estimate, July 1, 2025 estimate; the test uses the first):
       {data.series_sensitive_towns.map((t, i) => (
-        <>{i > 0 ? '; ' : ' '}{townName(t.town)} {t.screen_density}, {t.decennial_density}, {t.acs_density} and {t.pep_density}</>
+        <>{i > 0 ? '; ' : ' '}{townName(t.town)} {t.screen_density.toFixed(1)}, {t.decennial_density.toFixed(1)}, {t.acs_density.toFixed(1)} and {t.pep_density.toFixed(1)}</>
       ))}.
       For these schools, the sparse test is a toss-up until the State says which figure it uses.
     </p>

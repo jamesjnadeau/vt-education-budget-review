@@ -283,6 +283,8 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
     );
     expect(words).toContain('West Windsor 55.1, 54.4, 44.7 and 54.8');
     expect(words).toContain('Newport Town 58.3, 36.7, 35.7 and 62.2');
+    // One decimal place throughout, even for a whole number.
+    expect(words).toContain('Richford 54.0, 54.6, 57.8 and 53.9');
     expect(words).toContain('For these schools, the sparse test is a toss-up until the State says which figure it uses.');
   });
 
@@ -293,11 +295,14 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
 
 describe.skipIf(!built)('built /methodology/small-sparse/ names the population the sparse test uses', () => {
   it("says the test uses the Agency's July 1, 2024 figure and the Census counts are shown beside it", () => {
-    const words = text(mainOf(readFileSync(new URL('methodology/small-sparse/index.html', dist), 'utf8')));
+    const html = readFileSync(new URL('methodology/small-sparse/index.html', dist), 'utf8');
+    const words = text(mainOf(html));
     expect(words).toContain(
       "The sparse test itself uses the Agency of Education's figure for July 1, 2024, from its 2025 file for the State Board.",
     );
     expect(words).not.toContain('Pulled for both the 10-year census and the ACS series');
+    // The sentence before it ends in a period, and the next one starts after a space.
+    expect(html).toContain('town-level numbers. This build had one.');
   });
 });
 
