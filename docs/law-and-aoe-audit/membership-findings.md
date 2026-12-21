@@ -85,8 +85,8 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **AOE does:** guide divides by "VCGI district Area" (`guide.txt:75–77`). In the FY28 calculator, 278 of 291 town areas (BQ) are nearer Census land+water than land. The 13 others are small-water towns where VCGI and Census differ by under 1%. Example: Burlington 15.3485 = 10.30 land + 5.05 water.
 - **We do:** `sparsityArea` = land + water (`population-density.ts:69–71`; owner ruling Q43). The statute gap is documented in the same comment.
 - **Evidence:**
-  - My recompute (pop July 2023, land+water) matches AOE's FY2026 band for 119/122 districts; land-only matches 114/122. FY2027 (pop 2024): land+water 112/115, land 106/115.
-  - The 3 residuals that remain under land+water (Lake Region U024/U093, Oxbow U091) are my village-mapping artifacts: Orleans and Bradford ID carry whole-town figures in sbe-2025. AOE's FY28 densities for them (32.0 and 51.6) are consistent with AOE's bands. The repo's own 121/122 vs 116/122 is taken from `population-density.ts:60–61`, not re-run.
+  - My recompute (pop July 2023, land+water) matches AOE's FY2026 band for 121/122 districts; land-only matches 116/122. FY2027 (pop 2024): land+water 114/115, land 108/115 (`repro.dec21.out`). These equal the site's pinned counts (`band-check.test.ts`). An earlier version of this line said 119/122, 114/122, 112/115 and 106/115; that was a bug in `repro.py`, which counted Barton twice for Lake Region (Barton ID and Orleans ID both carry Barton's whole-town figures), giving density 37.59 instead of 32.65 and two false misses (U024, U093).
+  - The one residual that remains under land+water is Oxbow U091 (55.06). The other two earlier residuals (Lake Region U024 and U093) were my double count of Barton, fixed in `repro.py`: Barton ID and Orleans ID carry whole-town figures in sbe-2025. AOE's FY28 densities for them (32.0 and 51.6) are consistent with AOE's bands. The repo's own 121/122 vs 116/122 (`population-density.ts:60–61`) now matches the re-run.
   - FY2028 land-only effect, using AOE's own population: 6 districts change, total **−281.53** [−281.49] weighted pupils:
     - Addison NW: −43.11 [−43.12] sparsity, −52.64 small-school
     - Alburgh: −13.65, −12.64
@@ -138,8 +138,8 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **AOE does:** FY25 uses July 2022 (`guide.txt:82`), FY26 2023, FY27 2024, FY28 "2025 census" (calc BR15). That is FY−3; a literal reading gives FY−2 (e.g. FY2026 determined December 2024 → July 1, 2024).
 - **We do:** `densityYearFor` = FY − 3 (`population-density.ts:82–86`). Follows AOE.
 - **Evidence:**
-  - FY2026 band match: pop 2022 and 2023 both 119/122; pop 2024 118/122 (Newport Town flips at 55.63).
-  - FY2027: pop 2024 112/115; pop 2023 111/115 (`repro.dec18.out`).
+  - FY2026 band match: pop 2022 and 2023 both 121/122; pop 2024 120/122 (Newport Town flips at 55.63). (Earlier 119/119/118: Barton double count, see A2.)
+  - FY2027: pop 2024 114/115; pop 2023 113/115 (`repro.dec21.out`; `repro.dec18.out` has the old 112/111 from the double count).
   - The July 1 estimate for the determination year is not published by the Census Bureau until the following spring, so FY−3 is the "best available" reading.
 - **Suggested action:** none beyond documenting it as a reasoned reading.
 

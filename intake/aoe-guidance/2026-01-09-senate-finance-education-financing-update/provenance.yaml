@@ -1,0 +1,27 @@
+schema_version: "1.0"
+entity: source/aoe-guidance
+# FY2027 initial education finance update; its slide 11 gives the FY2026 and
+# FY2027 excess spending thresholds.
+fiscal_year: 2027
+artifacts:
+  - file: W~Ted Gates~AOE Education Financing Update~1-9-2026.pdf
+    source_url: http://legislature.vermont.gov/Documents/2026/Workgroups/Senate%20Finance/Education%20Funding/W~Ted%20Gates~AOE%20Education%20Financing%20Update~1-9-2026.pdf
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 157efc88313b6f7cdeb898e1a97d6f762e52601cbc56baf1a807122197d57870
+    bytes: 531299
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    note: >-
+      Agency of Education, "FY27 Initial AOE Education Finance Update",
+      January 9, 2026, presented to the Senate Committee on Finance
+      (1:30 PM, Agency of Education Update; Ted Gates, Kelly Murphy, Jill
+      Briggs Campbell) and posted on the committee's documents page
+      (https://legislature.vermont.gov/committee/document/2026/25/Date/1-9-2026).
+      16 pages. Page 11 ("Excess Spending") says the threshold is 118% of the
+      FY25 average ed spending adjusted for inflation, that 6 districts were
+      over it in FY26 (by $400 to $1,500), and that the threshold is $15,926
+      for FY26 and $16,470 for FY27 (vs. $18,756 in FY21). The .txt beside
+      it is pdftotext -layout output. The source_url is the http:// form the
+      legislature's search listing gives; it is the one fetched.

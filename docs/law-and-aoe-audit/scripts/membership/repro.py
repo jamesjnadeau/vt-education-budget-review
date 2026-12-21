@@ -53,11 +53,15 @@ for d in w27['districts'] + w25['districts']:
 def density(town_ids, year, area='lw'):
     pop = ar = 0.0
     miss = []
+    seen = set()  # each municipality counts once per district (villages carry their whole town's figures)
     for tid in town_ids:
         e = ID2ENT.get(tid)
         t = TOWN.get(e)
         if t is None:
             miss.append(tid); continue
+        if t['municipality'] in seen:
+            continue  # e.g. Barton ID and Orleans ID in Lake Region both carry Barton's whole-town figures
+        seen.add(t['municipality'])
         pop += t['population'][str(year)]
         ar += t['land_sq_mi'] + (t['water_sq_mi'] if area == 'lw' else 0)
     if ar == 0: return None, miss
