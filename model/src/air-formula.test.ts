@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { buildAir, type AirInputs } from './air-formula.ts';
 import { createContext, input, walk } from './node.ts';
-import { loadParameterFile } from './parameters/index.ts';
-import { AIR_FILE as FILE, signedAirCopy as signedCopy } from './testing/air-fixtures.ts';
+import { signedAirCopy as signedCopy, unsignedAirCopy } from './testing/air-fixtures.ts';
 import type { CalcNode, EngineContext, ParameterSet } from './types.ts';
 
 /** Exhibit 11's own weights for the two tiers where it disagrees with Exhibit 3. */
@@ -72,7 +71,7 @@ describe('buildAir', () => {
   });
 
   it('shows no figure while the entries are unsigned', () => {
-    const { result } = run(loadParameterFile(FILE));
+    const { result } = run(unsignedAirCopy());
     expect(result.payment.value).toBeNull();
     const kinds = new Set<string>();
     walk(result.payment, (n) => n.blockers.forEach((b) => kinds.add(b.kind)));

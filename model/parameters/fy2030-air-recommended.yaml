@@ -9,9 +9,13 @@ status: draft
 # has not voted on it. Every entry is is_law: false and cites the report, never a
 # statute (parse.ts refuses a V.S.A. cite on an is_law: false entry).
 #
-# UNSIGNED. Every entry carries verified: false. The engine shows no figure from
-# an unverified entry, so the AIR card on /model/ shows "not signed yet" until the
-# owner signs them from docs/air-signoff-worksheet.md. Only a person signs.
+# SIGNED 2026-12-21 by James Nadeau, who reviewed docs/air-signoff-worksheet.md and told
+# the agent that he had verified all 14 entries (the agent wrote the fields at his
+# direction). Each carries verified: true, verified_date "2026-12-21", verified_by James
+# Nadeau. The file stays status: draft: it is a recommendation, not law, and no figure
+# from it is a State figure. Owner's reading on the poverty count (worksheet reading 5):
+# 185% of the poverty line is the reduced-price lunch line and 135% is the free-lunch
+# line, so AOE's 185% count and AIR's free-or-reduced-price lunch count are the same group.
 #
 # Keys start with air. so they never share a name with a signed foundation.* or
 # foundation_formula.* key (mergeParameterSets throws on a shared key).
@@ -38,9 +42,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "Base Amount ($ 2025) $12,988"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Stored in 2025 dollars. AIR says the base should rise with inflation but names no index; the page restates it with the same BEA price series the foundation card uses and says so.
 
@@ -55,11 +59,11 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "Economic Disadvantage 0.99"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
-      AIR counted economic disadvantage with free or reduced-price lunch data; this site has AOE's 185%-of-poverty count. The page labels the difference.
+      AIR counted economic disadvantage with free or reduced-price lunch data. The owner's reading (2026-12-21): 185% of the poverty line is the reduced-price lunch line and 135% the free-lunch line, so AOE's 185%-of-poverty count is the same group.
 
   air.weights.sped_low_cost:
     value: 0.65
@@ -72,9 +76,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "SWD Low Cost 0.65"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Exhibit 3 and the text of Volumes III and IV give 0.65. The worked example (Exhibit 11) uses 0.71 for this tier. Open question for AIR; see docs/air-signoff-worksheet.md.
 
@@ -89,9 +93,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "SWD Medium Cost 0.89"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Exhibit 11 uses 0.65 for this tier. Open question for AIR.
 
@@ -106,9 +110,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "SWD High Cost 1.97"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Counts by cost tier are not published by district; the reader types them.
 
@@ -123,9 +127,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "SWD Very High Cost 4.92"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Counts by cost tier are not published by district; the reader types them.
 
@@ -140,9 +144,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "English Learner 1.40"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       One weight for all English learners, not by level.
 
@@ -157,9 +161,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "PK Enrollment -0.54"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       AIR did not study prekindergarten cost; it kept the weight Act 73 sets. Negative: prekindergarten pupils lower the weighted count.
 
@@ -174,9 +178,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "Grades 6-8 Enrollment 0.22"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       AIR's cost model used enrollment; this site applies it to AOE long-term counts. Our reading; the worksheet says so.
 
@@ -191,9 +195,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "Grades 9-12 Enrollment 0.49"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Same reading as grades 6-8.
 
@@ -208,9 +212,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "CTE Standard 0.54"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Counts (full-time equivalent, by tier) are not published by district; the reader types them.
 
@@ -225,9 +229,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "CTE High 0.98"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Counts are not published by district; the reader types them.
 
@@ -242,9 +246,9 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "First 50 of School Enrollment 0.58"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Applied to the sum over the district's schools of the lesser of 50 and the school's fall enrollment. Our reading of the example in Exhibit 11; to confirm with AIR.
 
@@ -259,8 +263,8 @@ parameters:
       session_law: null
       source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
       quote: "First 150 of SU/SD Enrollment 0.43"
-      verified: false
-      verified_date: null
-      verified_by: null
+      verified: true
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
     structural_note: >-
       Applied to 150 times the district's count over its supervisory union's count (Exhibit 11: 150 x 400 / 1,500 = 40). Our reading; to confirm with AIR.

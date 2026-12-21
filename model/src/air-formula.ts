@@ -18,8 +18,8 @@
  * leaving the term out can only lower the payment. `missing` names each omitted
  * input; `atLeast` is true while any is missing.
  *
- * The parameter file stays unsigned until the owner signs it; an unverified entry
- * gives no value (parameterNode), so no AIR dollar figure exists before then.
+ * The parameter file was signed by the owner on 2026-12-21. An unverified entry gives no
+ * value (parameterNode), so a copy with any entry unsigned shows no AIR dollar figure.
  */
 
 import { restatedUp } from './foundation-payment.ts';

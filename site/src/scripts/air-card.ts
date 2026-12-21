@@ -35,7 +35,7 @@ export const AIR_INTRO =
 
 /** What the card tells the reader about where its inputs differ from AIR’s, one plain line each. */
 export const AIR_DEPARTURES: readonly string[] = [
-  'Economic disadvantage uses AOE’s count of pupils from families under 185 percent of the poverty line. The report used free and reduced-price lunch counts.',
+  'Economic disadvantage uses AOE’s count of pupils from families under 185 percent of the poverty line. That is the reduced-price lunch line (free lunch is 135 percent), so it is the same group the report counted with free and reduced-price lunch.',
   'Prekindergarten uses the weight Act 73 sets. The report did not study prekindergarten cost and kept it.',
   'Pupil counts are AOE’s FY2026 long-term counts. The report’s cost model used enrollment.',
   'The base amount is moved to today’s dollars with the same price series as the new-formula card. The report says the base should rise with prices but names no series.',

@@ -195,8 +195,10 @@ const GRANT_AMOUNT_LABEL = 'in FY2025 dollars, before the inflation adjustment t
             <h2>Recommended in a report, not law</h2>
             <p>
               A report to the Legislature recommends a different funding formula. The Legislature has not
-              voted on it. The numbers below are copied from the report and nobody has checked them yet, so
-              the site shows no figure from them.
+              voted on it.{' '}
+              {set.unverified_count > 0
+                ? 'The numbers below are copied from the report and nobody has checked them yet, so the site shows no figure from them.'
+                : 'The numbers below are copied from the report and the project owner checked them against it. Any figure worked out from them is an estimate, not a State figure.'}
             </p>
           </>
         )}
