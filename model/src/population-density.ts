@@ -70,6 +70,40 @@ export function sparsityArea(t: { readonly land_sq_mi: number; readonly water_sq
   return t.land_sq_mi + t.water_sq_mi;
 }
 
+/** One municipality's population and area, as a density over municipalities sums them. */
+export interface MunicipalityPart {
+  /** The municipality's name; a village entry carries its town's name (`part_of`). */
+  readonly municipality: string;
+  readonly population: number;
+  readonly land_sq_mi: number;
+  readonly water_sq_mi: number;
+}
+
+/**
+ * A sparsity density over a set of municipalities: each municipality once,
+ * population summed over the summed `sparsityArea` (land plus water), rounded
+ * to 1 decimal. A village carries its whole town's figures, so Barton ID and
+ * Orleans ID with Barton count Barton once; when a name repeats, the last
+ * entry wins. Null for no parts or zero area.
+ *
+ * The rounding is the page's: the density box holds the figure to 1 decimal
+ * and the engine bands the box, so 54.96 is 55.0 and takes the 55-and-over
+ * weight. `/combiner/`'s pooled density and each district's density per fiscal
+ * year (`tools/src/district-density.ts`) both go through this one function.
+ */
+export function densityOverMunicipalities(parts: ReadonlyArray<MunicipalityPart>): number | null {
+  const byMunicipality = new Map<string, { population: number; area: number }>();
+  for (const p of parts) byMunicipality.set(p.municipality, { population: p.population, area: sparsityArea(p) });
+  let population = 0;
+  let area = 0;
+  for (const m of byMunicipality.values()) {
+    population += m.population;
+    area += m.area;
+  }
+  if (byMunicipality.size === 0 || !(area > 0)) return null;
+  return Math.round((population / area) * 10) / 10;
+}
+
 /**
  * Which July 1 population estimate a fiscal year's sparsity density uses: the
  * one three years before. AOE's "Calculation Steps for Long Term Weighted

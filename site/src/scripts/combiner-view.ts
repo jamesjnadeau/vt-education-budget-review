@@ -15,14 +15,15 @@
  */
 
 import {
+  densityOverMunicipalities,
   formatValue,
-  sparsityArea,
   type AdmYear,
   type CombinerMember,
   type CombinerOptions,
   type CombinerPooledInputs,
   type CombinerResult,
   type CombinerTownRow,
+  type MunicipalityPart,
   type PublishedWeights,
   type SmallSchool,
   type TownRateResult,
@@ -805,7 +806,8 @@ export function combinedDensityText(d: CombinedDensity | null): string {
  * the combiner's density box starts from it (plan 2026-12-19-combiner-rate-today,
  * P1). People are the Census estimate for July 1 of `state_density.population_year`
  * (fiscal year − 3) from AOE's 2025 sparsity file; area is land plus water
- * (`sparsityArea`), the way AOE measures (the owner's ruling Q43). Each
+ * (`sparsityArea`), the way AOE measures (the owner's ruling Q43), through
+ * `densityOverMunicipalities`, which each district's density per year shares. Each
  * municipality counts once: a village carries its whole town's figures, so
  * Barton ID and Orleans ID count Barton once, and Wells River with Newbury counts
  * Newbury once. If any town has no figure, nothing is given and the towns are
@@ -831,7 +833,7 @@ export function stateDensity(slugs: readonly string[], data: CombinerData): Stat
   const towns = new Set<string>();
   for (const slug of slugs) for (const t of data.districts[slug]?.towns ?? []) towns.add(t);
   if (towns.size === 0) return null;
-  const byMunicipality = new Map<string, { population: number; area: number }>();
+  const parts: MunicipalityPart[] = [];
   const missing: string[] = [];
   const villages: StateDensity['villages'] = [];
   for (const slug of [...towns].sort()) {
@@ -844,20 +846,13 @@ export function stateDensity(slugs: readonly string[], data: CombinerData): Stat
       missing.push(nameOf(slug, data));
       continue;
     }
-    byMunicipality.set(municipality, { population, area: sparsityArea({ land_sq_mi: land, water_sq_mi: water }) });
+    parts.push({ municipality, population, land_sq_mi: land, water_sq_mi: water });
     if (t?.state_part_of) villages.push({ village: nameOf(slug, data), town: t.state_part_of });
   }
-  let population = 0;
-  let area = 0;
-  for (const m of byMunicipality.values()) {
-    population += m.population;
-    area += m.area;
-  }
-  const round = (n: number): number => Math.round(n * 10) / 10;
   return {
     towns: towns.size,
-    municipalities: byMunicipality.size,
-    density: missing.length === 0 && area > 0 ? round(population / area) : null,
+    municipalities: new Set(parts.map((p) => p.municipality)).size,
+    density: missing.length === 0 ? densityOverMunicipalities(parts) : null,
     year: source.population_year,
     missing,
     villages,
