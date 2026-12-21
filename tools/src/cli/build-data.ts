@@ -474,6 +474,7 @@ function main(): number {
         subgroupTowns: subgroupTownsForCombiner(subgroupPublication),
         schools: smallSparseResult?.schools ?? [],
         weightingFy26: loadWeighting(2026),
+        weightingFy28: loadWeighting(2028),
         notListed: NOT_LISTED,
         sparsity: loadSparsityRecord(),
       }),
