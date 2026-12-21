@@ -1,0 +1,46 @@
+=== FY2025 ===
+FY2025 pp=exact: towns computable 211/259; district rate match 186; billed-from-published match 211
+FY2025 pp=aoe: towns computable 211/259; district rate match 197; billed-from-published match 211
+=== FY2026 ===
+FY2026 pp=exact thr=15926 dec=3dp blend=weighted: towns computable 253/259; district rate match 213; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=3dp blend=unweighted: towns computable 253/259; district rate match 198; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=2dp blend=weighted: towns computable 253/259; district rate match 141; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=2dp blend=unweighted: towns computable 253/259; district rate match 127; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=4dp blend=weighted: towns computable 253/259; district rate match 132; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=4dp blend=unweighted: towns computable 253/259; district rate match 117; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=raw blend=weighted: towns computable 253/259; district rate match 139; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=raw blend=unweighted: towns computable 253/259; district rate match 124; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=literal blend=weighted: towns computable 253/259; district rate match 147; billed-from-published match 253
+FY2026 pp=exact thr=15926 dec=literal blend=unweighted: towns computable 253/259; district rate match 133; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=3dp blend=weighted: towns computable 253/259; district rate match 212; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=3dp blend=unweighted: towns computable 253/259; district rate match 197; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=2dp blend=weighted: towns computable 253/259; district rate match 141; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=2dp blend=unweighted: towns computable 253/259; district rate match 127; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=4dp blend=weighted: towns computable 253/259; district rate match 132; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=4dp blend=unweighted: towns computable 253/259; district rate match 117; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=raw blend=weighted: towns computable 253/259; district rate match 139; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=raw blend=unweighted: towns computable 253/259; district rate match 124; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=literal blend=weighted: towns computable 253/259; district rate match 147; billed-from-published match 253
+FY2026 pp=exact thr=15926.46 dec=literal blend=unweighted: towns computable 253/259; district rate match 133; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=3dp blend=weighted: towns computable 253/259; district rate match 213; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=3dp blend=unweighted: towns computable 253/259; district rate match 198; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=2dp blend=weighted: towns computable 253/259; district rate match 141; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=2dp blend=unweighted: towns computable 253/259; district rate match 127; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=4dp blend=weighted: towns computable 253/259; district rate match 132; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=4dp blend=unweighted: towns computable 253/259; district rate match 117; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=raw blend=weighted: towns computable 253/259; district rate match 139; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=raw blend=unweighted: towns computable 253/259; district rate match 124; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=literal blend=weighted: towns computable 253/259; district rate match 147; billed-from-published match 253
+FY2026 pp=aoe thr=15926 dec=literal blend=unweighted: towns computable 253/259; district rate match 133; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=3dp blend=weighted: towns computable 253/259; district rate match 212; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=3dp blend=unweighted: towns computable 253/259; district rate match 197; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=2dp blend=weighted: towns computable 253/259; district rate match 141; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=2dp blend=unweighted: towns computable 253/259; district rate match 127; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=4dp blend=weighted: towns computable 253/259; district rate match 132; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=4dp blend=unweighted: towns computable 253/259; district rate match 117; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=raw blend=weighted: towns computable 253/259; district rate match 139; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=raw blend=unweighted: towns computable 253/259; district rate match 124; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=literal blend=weighted: towns computable 253/259; district rate match 147; billed-from-published match 253
+FY2026 pp=aoe thr=15926.46 dec=literal blend=unweighted: towns computable 253/259; district rate match 133; billed-from-published match 253
+FY2026 div=rounded: towns computable 253/259; district rate match 213; billed-from-published match 253
+FY2026 div=exact: towns computable 253/259; district rate match 213; billed-from-published match 144

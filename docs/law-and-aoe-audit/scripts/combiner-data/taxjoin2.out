@@ -1,0 +1,15 @@
+
+FY2025 tax rows 260 dups []
+ keys ['town', 'school_code', 'cla', 'district_rate', 'homestead_rate', 'nonhomestead_rate']  no homestead: []  no cla: []
+ tax names not in edspend (exact name_as_published): ['Averys Gore', 'Barton', 'Bennington', 'Bradford', 'Middlebury', 'Mount Holly', 'Mount Tabor', 'North Bennington', 'Shaftsbury ID', 'Underhill', 'Warners Grant', 'Winooski']
+ edspend names not in tax: ["Avery's Gore", 'Barton ID', 'Bennington ID', 'Bradford ID', 'Middlebury ID', 'Mt. Holly', 'Mt. Tabor', 'North Bennington ID', 'Underhill Town', "Warner's Grant", 'Winooski ID']
+ Tax Dept vs AOE edspend homestead rate differ>0.0005: 0 []
+
+FY2026 tax rows 260 dups []
+ keys ['town', 'school_code', 'cla', 'statewide_adjustment', 'cla_over_sa', 'district_rate', 'homestead_rate', 'nonhomestead_rate']  no homestead: []  no cla: []
+ tax names not in edspend (exact name_as_published): ['Averys Gore', 'Barton', 'Bennington', 'Bradford', 'Middlebury', 'Mount Holly', 'Mount Tabor', 'North Bennington', 'Shaftsbury ID', 'Underhill', 'Warners Grant', 'Winooski']
+ edspend names not in tax: ["Avery's Gore", 'Barton ID', 'Bennington ID', 'Bradford ID', 'Middlebury ID', 'Mt. Holly', 'Mt. Tabor', 'North Bennington ID', 'Underhill Town', "Warner's Grant", 'Winooski ID']
+ Tax Dept vs AOE edspend homestead rate differ>0.0005: 0 []
+
+FY2027 tax rows 260 dups []
+ keys ['town', 'school_code', 'cla', 'statewide_adjustment', 'cla_over_sa', 'district_rate', 'homestead_rate', 'nonhomestead_rate']  no homestead: []  no cla: []

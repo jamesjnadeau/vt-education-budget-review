@@ -83,11 +83,35 @@ import {
   decodeEstimated,
   decodeScenario,
   shareUrl,
+  withoutDistrict,
   type Scenario,
 } from './share-link.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
+import {
+  DISTRICT_INPUT_IDS,
+  LTWADM_NOTE,
+  adjustedAdmLine,
+  aoeFigureApplies,
+  aoeWeightedAdmOf,
+  blockedBandsNote,
+  linkScenario,
+  sharedDistrictOpen,
+  sharedLinkFields,
+  showAdmComparison,
+  showLtwadmNote,
+  sharedTownNote,
+  stateFiguresLine,
+  stateLoadAfterModeSwitch,
+  stateLoadFor,
+  stateRateLine,
+  type DistrictLoadData,
+  type SharedTownNote,
+  type SharedTownPick,
+  type StateLoad,
+  type StateRateLine,
+} from './state-parts.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -736,6 +760,8 @@ export interface ModelResult {
    * are not in `roots`: five years of same-keyed nodes would repeat rows.
    */
   compare: FoundationResult | null;
+  /** True while AOE's long-term counts are in use (a loaded FY2026 district with no band or State-placed box edited). */
+  stateCounts: boolean;
 }
 
 /** The foundation parameter file and the BEA price series, as the page hands them in. */
@@ -878,14 +904,25 @@ export function initModelTool(
   let scenarioSource: 'blank' | 'prefill' | 'shared_link' = 'blank';
   let resultViewedSent = false;
 
-  // AOE's weighted ADM for the district and year the reader loaded, or null
-  // when none is loaded or AOE has none. Set by applyAdmPrefill.
-  let aoeWeightedAdm: { loaded: boolean; published: number | null } = { loaded: false, published: null };
+  // AOE's weighted ADM for the district and year the reader loaded (`year`, null when none is
+  // loaded), or `published` null when AOE has none. Set by applyAdmPrefill. It shows only in a live
+  // mode of that year (aoeFigureApplies), so a later move to another year or the example drops it.
+  let aoeWeightedAdm: { year: number | null; published: number | null } = { year: null, published: null };
+
+  // AOE's published parts for the FY2026 district the reader loaded, and what the load wrote into
+  // the count's boxes; null when none applies. Every decision is in state-parts.ts: a district load
+  // records it (stateLoadFor), an FY2026 plain <-> adjusted switch rebuilds it
+  // (stateLoadAfterModeSwitch), any other year change, another load and a Start card clear it.
+  // computeModel ignores it outside its own year (stateLoadInEffect).
+  let stateLoad: StateLoad | null = null;
+  const loadData: DistrictLoadData = { resolved: resolvedAdmData, combiner: combinerData, aoeCounts, sets };
 
   // The note above the result about hidden grade bands. It follows the form:
-  // it names only the bands whose boxes are still empty.
+  // it names only the bands whose boxes are still empty. While AOE's long-term
+  // counts are in use the band boxes are not read, so there is no note
+  // (blockedBandsNote); recompute passes the run's `stateCounts`.
   let admPlan: PrefillPlan = { kind: 'none' };
-  const refreshBlockedNote = (): void => {
+  const refreshBlockedNote = (stateCounts = false): void => {
     const box = document.getElementById('blocked-bands');
     if (!box) return;
     const filled = new Set<string>();
@@ -894,7 +931,7 @@ export function initModelTool(
         if (numberField(`${prefix}-${slot}`) !== null) filled.add(`${band}:${slot}`);
       }
     }
-    const text = blockedBandsText(admPlan, filled);
+    const text = blockedBandsNote(blockedBandsText(admPlan, filled), stateCounts);
     box.textContent = text ?? '';
     box.hidden = text === null;
   };
@@ -904,11 +941,45 @@ export function initModelTool(
   /** The last run that worked something out, for exportState(); null before the first, or with no parameter file. */
   let lastResult: { computed: ModelComputed; mode: Mode } | null = null;
 
+  /** A note as a paragraph: its words, then the link words before a link, then a full stop. */
+  const townNoteParagraph = (note: SharedTownNote, cls: string): HTMLElement => {
+    const p = el('p', cls, `${note.text} ${note.lead} `);
+    const link = document.createElement('a');
+    link.textContent = note.link;
+    link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${note.path}`;
+    p.append(link, '.');
+    return p;
+  };
+  // The note for a town the State also bills through other districts, and the Tax Department's
+  // published rate for a town it bills through the loaded district alone (state-parts.ts decides
+  // both; at most one shows). Each is written under the Result step's rates and copied into the
+  // new-formula card beside "Your rate as billed today"; null clears the card's copy.
+  const townPickFor = (mode: Mode): SharedTownPick => {
+    const entity = (document.getElementById('load-entity') as HTMLSelectElement | null)?.value ?? '';
+    const picker = document.getElementById('cla-town') as HTMLSelectElement | null;
+    return {
+      mode,
+      loaded: admPlan.kind === 'fill' && entity !== '' ? { entity, year: Number(admPlan.mode) } : null,
+      townPick: picker && !picker.hidden ? picker.selectedIndex : -1,
+    };
+  };
+  const showCardTownLines = (rateLine: StateRateLine | null, note: SharedTownNote | null): void => {
+    const card = document.querySelector<HTMLElement>('[data-shared-town-note]');
+    if (!card) return;
+    card.replaceChildren(
+      ...(rateLine === null ? [] : [el('p', 'foundation-small state-rate-line', rateLine.text)]),
+      ...(note === null ? [] : [townNoteParagraph(note, 'foundation-small')]),
+    );
+    card.hidden = rateLine === null && note === null;
+  };
+
   const recompute = (): void => {
-    refreshBlockedNote();
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
     const adjusted = mode.kind === 'live' && mode.adjusted;
+    const townPick = townPickFor(mode);
+    const townNote = sharedTownNote(townPick, combinerData);
+    showCardTownLines(null, townNote);
     if (exampleWarning) exampleWarning.hidden = !useExample;
     if (adjustedNotice) adjustedNotice.hidden = !adjusted;
     for (const part of document.querySelectorAll<HTMLElement>('[data-adjusted-only]')) part.hidden = !adjusted;
@@ -945,7 +1016,9 @@ export function initModelTool(
     if (priorYearGroup) priorYearGroup.hidden = !floorApplies;
 
     // The math itself lives in model-compute.ts (the foundation report page runs the same function).
-    const computed = computeModel(readBox, { mode, parameters, foundation, estimates });
+    const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
+    // After the run: the note hides while AOE's long-term counts are in use.
+    refreshBlockedNote(computed?.result.stateCounts ?? false);
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
@@ -972,6 +1045,9 @@ export function initModelTool(
       ['Homestead rate as billed', rate.billedRate],
     ];
     const dl = el('dl', 'facts');
+    // AOE's weighted count from the load, only in its own year; the old comparison lines only while
+    // the count is not all the State's own (state-parts.ts decides both).
+    const compareWithAoe = aoeFigureApplies(aoeWeightedAdm.year, mode) && showAdmComparison(computed.state, adjusted);
     for (const [label, node] of results) {
       dl.append(el('dt', undefined, label));
       const dd = el('dd');
@@ -979,21 +1055,33 @@ export function initModelTool(
       dd.append(el('span', `tag ${statusClass(node)}`, statusLabel(node)));
       const factBand = formatRange(node.range, node.unit);
       if (factBand) dd.append(el('span', 'fact-range', ` (range ${factBand})`));
-      if (node === membership.total && aoeWeightedAdm.loaded && adjusted) {
-        // AOE's published figure used one year of counts, so it is not expected to match here.
-        const published = aoeWeightedAdm.published;
-        const text =
-          published === null
-            ? 'The State used one year of counts, so its own figure would not match this one.'
-            : `The State's figure was ${published.toLocaleString('en-US')}, worked out with one year of counts.`;
-        dd.append(el('small', 'adm-source', ` ${text}`));
-      } else if (node === membership.total && aoeWeightedAdm.loaded) {
+      if (node === membership.total && compareWithAoe && adjusted) {
+        dd.append(el('small', 'adm-source', ` ${adjustedAdmLine(aoeWeightedAdm.published)}`));
+      } else if (node === membership.total && compareWithAoe) {
         const compare = weightedAdmComparison(node.value, aoeWeightedAdm.published);
         dd.append(el('small', 'adm-source', ` ${compare.text}`));
       }
       dl.append(dd);
     }
     summary.append(dl);
+    // Right under the billed rate: the Tax Department's rate for a town the State bills through this
+    // district alone, or the note for a town it also bills through others (stateRateLine / sharedTownNote).
+    const rateLine = stateRateLine(townPick, rate.billedRate.value, combinerData);
+    showCardTownLines(rateLine, townNote);
+    if (rateLine !== null) summary.append(el('p', 'field-help state-rate-line', rateLine.text));
+    if (townNote !== null) summary.append(townNoteParagraph(townNote, 'field-help shared-town-note'));
+
+    // Which parts of the count are the State's own figures, said once under the result.
+    const figuresLine = stateFiguresLine(computed.state, adjusted);
+    if (figuresLine !== null) summary.append(el('p', 'state-figures', figuresLine));
+    if (showLtwadmNote(computed.state, adjusted)) {
+      const note = el('p', 'field-help state-figures-note', `${LTWADM_NOTE.text} `);
+      const link = document.createElement('a');
+      link.textContent = LTWADM_NOTE.link;
+      link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${LTWADM_NOTE.path}`;
+      note.append(link, '.');
+      summary.append(note);
+    }
 
     if (!resultViewedSent && rate.billedRate.value !== null) {
       resultViewedSent = true;
@@ -1078,7 +1166,6 @@ export function initModelTool(
   const loadStatus = document.getElementById('load-status');
   const admFieldIds = Object.values(BAND_FIELD).flatMap((prefix) => [`${prefix}-1`, `${prefix}-2`]);
   const userEditedAdm = new Set<string>();
-  const DISTRICT_INPUT_IDS: readonly string[] = ['econ', 'el', 'econ-prior', 'el-prior', 'density', 'cla'];
   for (const id of [...admFieldIds, 'spending', 'act84-decrease', 'fy2025-spending', ...DISTRICT_INPUT_IDS]) {
     document.getElementById(id)?.addEventListener('input', () => userEditedAdm.add(id));
   }
@@ -1306,6 +1393,8 @@ export function initModelTool(
     if (loadStatus) loadStatus.textContent = plan.kind === 'no-parameters' ? plan.message : '';
     admPlan = plan;
     if (plan.kind !== 'fill') {
+      // No district loaded for a year: no State figures.
+      stateLoad = null;
       refreshBlockedNote();
       return;
     }
@@ -1320,11 +1409,10 @@ export function initModelTool(
     fillFy2025Spending(entity);
     fillAct84((resolvedAdmData.act84 ?? {})[entity], plan.mode);
     applyDistrictInputs(entity);
-    const aoeRow = plan.spending;
-    aoeWeightedAdm = {
-      loaded: true,
-      published: aoeRow && aoeRow.pupil_measure === 'long_term_weighted_adm' ? aoeRow.pupils : null,
-    };
+    // Record AOE's parts and what this load wrote, for the mode in effect after the load. Boxes the
+    // reader typed before it (kept, never written) are left out, so they count as edited.
+    stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
+    aoeWeightedAdm = aoeWeightedAdmOf(plan, stateLoad?.parts ?? null);
     scenarioSource = 'prefill';
     recompute();
     track(
@@ -1343,15 +1431,17 @@ export function initModelTool(
     for (const o of group.options) optgroup.append(new Option(o.text, o.value));
     loadEntity?.append(optgroup);
   }
+  // The year options for an entity: any year with grade counts or spending.
+  const fillLoadYears = (entity: string): void => {
+    if (!loadYear) return;
+    loadYear.replaceChildren(new Option('— none —', ''));
+    const years = new Set([...Object.keys(entities[entity] ?? {}), ...Object.keys(spendingByEntity[entity] ?? {})]);
+    for (const y of [...years].sort()) loadYear.append(new Option(`FY${y}`, y));
+  };
   loadEntity?.addEventListener('change', () => {
     if (loadEntity.value !== '') hooks.onDistrictPicked?.(loadEntity.value);
     if (!loadYear) return;
-    loadYear.replaceChildren(new Option('— none —', ''));
-    const years = new Set([
-      ...Object.keys(entities[loadEntity.value] ?? {}),
-      ...Object.keys(spendingByEntity[loadEntity.value] ?? {}),
-    ]);
-    for (const y of [...years].sort()) loadYear.append(new Option(`FY${y}`, y));
+    fillLoadYears(loadEntity.value);
     applyAdmPrefill();
   });
   loadYear?.addEventListener('change', applyAdmPrefill);
@@ -1372,7 +1462,8 @@ export function initModelTool(
     userEditedAdm.clear();
     admPlan = { kind: 'none' };
     districtPlans = null;
-    aoeWeightedAdm = { loaded: false, published: null };
+    aoeWeightedAdm = { year: null, published: null };
+    stateLoad = null;
     refreshBlockedNote();
     return loaded;
   };
@@ -1391,6 +1482,12 @@ export function initModelTool(
     // counts in FY2026 and FY2026 adjusted), so a loaded district's are redone.
     // Numbers the reader typed stay (see fieldAction).
     if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
+    // FY2026 plain <-> adjusted keeps the loaded district's State figures, rebuilt from the boxes the
+    // switch refilled; any other mode drops them until a new load.
+    stateLoad =
+      admPlan?.kind === 'fill' && loadEntity?.value
+        ? stateLoadAfterModeSwitch(stateLoad, loadEntity.value, parseMode(modeSelect.value), loadData, userEditedAdm)
+        : null;
     recompute();
     const mode = parseMode(modeSelect.value);
     if (mode.kind === 'example') track('parameter_mode_selected', { mode: 'example' }, { page: wizardPage });
@@ -1408,10 +1505,13 @@ export function initModelTool(
   // permission) the URL is shown in the status line so it can be copied by hand.
   const shareButton = document.getElementById('share-link');
   const shareStatus = document.getElementById('share-status');
+  // What a share or report link carries: the page's boxes, and its district only while the State's
+  // parts are in use (fix round 1, I1; linkScenario).
+  const linkedBoxes = (): Scenario => linkScenario(readScenario(), stateLoad, parseMode(modeSelect?.value));
   shareButton?.addEventListener('click', () => {
     const base = window.location.origin + window.location.pathname;
     const lowerLimitIds = new Set([...estimates].filter(([, e]) => e.lowerLimit).map(([id]) => id));
-    const url = shareUrl(base, readScenario(), new Set(estimates.keys()), lowerLimitIds);
+    const url = shareUrl(base, linkedBoxes(), new Set(estimates.keys()), lowerLimitIds);
     const clipboard = navigator.clipboard;
     if (clipboard) {
       clipboard.writeText(url).then(
@@ -1435,16 +1535,47 @@ export function initModelTool(
   // before applyStatewidePrefill (so a statewide-average carried in the link
   // counts as user-entered and the prefill leaves it alone). Fields the link
   // omits keep their HTML defaults.
-  const sharedScenario = decodeScenario(window.location.search);
-  applyScenario(sharedScenario);
-  if (Object.keys(sharedScenario).length > 0) {
+  //
+  // The link's district (owner's decision Q3) is applied only where it has the State's parts in
+  // the mode the link opened in (sharedDistrictOpen): then the district and FY2026 are picked as a
+  // load picks them (no prefill runs, so the link's own boxes stay), the boxes the link leaves out
+  // are blanked (the sharer had them blank), and the State load is a fresh load's, so the link's
+  // boxes count as edited where they differ. Any other link opens exactly as before it carried
+  // the district: the district is dropped.
+  const linkedScenario = decodeScenario(window.location.search);
+  applyScenario(withoutDistrict(linkedScenario));
+  const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
+  const sharedDistrict = sharedDistrictOpen(linkedScenario, pickerOptions, parseMode(modeSelect?.value), loadData);
+  const sharedFields = sharedLinkFields(linkedScenario, sharedDistrict !== null);
+  if (sharedDistrict !== null && loadEntity) {
+    loadEntity.value = sharedDistrict.entity;
+    fillLoadYears(sharedDistrict.entity);
+    if (loadYear) loadYear.value = sharedDistrict.loadYear;
+    for (const id of sharedDistrict.blank) {
+      const field = document.getElementById(id) as HTMLInputElement | null;
+      if (field) field.value = '';
+    }
+    // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
+    // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the
+    // CLA town picker a choose-your-town district shows, on the link's town.
+    admPlan = sharedDistrict.plan;
+    for (const id of sharedDistrict.typed) userEditedAdm.add(id);
+    if (claTown && sharedDistrict.claTown) {
+      claTown.replaceChildren(...sharedDistrict.claTown.options.map((o) => new Option(o.text, o.value)));
+      claTown.value = sharedDistrict.claTown.value;
+      claTown.hidden = false;
+    }
+    aoeWeightedAdm = sharedDistrict.aoeWeightedAdm;
+    stateLoad = sharedDistrict.stateLoad;
+  }
+  if (Object.keys(sharedFields).length > 0) {
     scenarioSource = 'shared_link';
     // Counts only, from the link; never the values.
     const estimateCount = decodeEstimated(window.location.search).size;
     track(
       'shared_link_opened',
       {
-        field_count: Object.keys(sharedScenario).length,
+        field_count: Object.keys(sharedFields).length,
         estimate_count: estimateCount,
       },
       { page: wizardPage },
@@ -1472,7 +1603,7 @@ export function initModelTool(
     if (lastResult === null) return null;
     const lowerLimits = new Set([...estimates].filter(([, e]) => e.lowerLimit).map(([id]) => id));
     return {
-      scenario: readScenario(),
+      scenario: linkedBoxes(),
       estimated: new Set(estimates.keys()),
       lowerLimits,
       estimates: new Map(estimates),

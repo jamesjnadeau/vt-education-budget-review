@@ -119,6 +119,29 @@ function fixedTable(): Map<string, Expected> {
   add('weights.english_learners.later', 'extra_weight', 'english_learners.later', exact('English learner pupils'));
   add('weights.english', 'extra_weight', null, exact('Additional weighting for English learner pupils'));
 
+  // extra_weight and sparse_small (membership.ts, published_weights): AOE's own amounts, taken as
+  // published (plan 2026-12-19-combiner-rate-today, P2). No box links them.
+  const AS_PUBLISHED = ', as the Agency of Education published it';
+  for (const b of ['prek', 'g68', 'g912'] as const) {
+    add(`weights.grade.${b}.published`, 'extra_weight', null, exact(`Additional weighting for ${BAND_WORDS[b]}${AS_PUBLISHED}`));
+  }
+  add(
+    'weights.poverty.published',
+    'extra_weight',
+    null,
+    exact(`Additional weighting for pupils at or below 185 percent of the federal poverty level${AS_PUBLISHED}`),
+  );
+  add('weights.english.published', 'extra_weight', null, exact(`Additional weighting for English learner pupils${AS_PUBLISHED}`));
+  add('sparse.weight.published', 'sparse_small', null, exact(`Additional weighting for low population density${AS_PUBLISHED}`));
+  add('sparse.small_school.published', 'sparse_small', null, exact(`Additional weighting for small schools${AS_PUBLISHED}`));
+  // The pool of such members carries their small-school amounts (0 above the density ceiling).
+  add(
+    'sparse.small_school.carried',
+    'sparse_small',
+    null,
+    exact('Additional weighting for small schools, carried from the districts’ published amounts'),
+  );
+
   // sparse_small (membership.ts)
   add('weights.demographic_total', 'sparse_small', null, exact('Extra pupils from demographic weights'));
   add('weights.all_total', 'sparse_small', null, exact('Extra pupils from all weights'));
@@ -148,7 +171,7 @@ function fixedTable(): Map<string, Expected> {
   add('spend.pooled', 'spending_town', null, exact('Pooled education spending'));
   add('spend.per_pupil', 'spending_town', null, exact('Per pupil education spending'));
   add('spend.cla', 'spending_town', 'cla', /^.+ common level of appraisal$/);
-  add('spend.cla_ratio', 'spending_town', null, /^.+ common level of appraisal over the statewide adjustment$/);
+  add('spend.cla_ratio', 'spending_town', null, /^.+ common level of appraisal over the statewide adjustment$/, 'state_rounded_4');
 
   // state_figure (tax.ts)
   add(
@@ -157,12 +180,12 @@ function fixedTable(): Map<string, Expected> {
     'statewide_average',
     exact('Statewide average district per pupil education spending, increased by inflation'),
   );
-  add('state.threshold', 'state_figure', null, exact('Excess spending threshold'));
+  add('state.threshold', 'state_figure', null, exact('Excess spending threshold'), 'state_rounded_dollar');
   add('state.excess', 'state_figure', null, exact('Excess spending'), 'clamped_at_0');
   add('state.plus_excess', 'state_figure', null, exact('Per pupil education spending plus excess spending'));
   add('state.vs_yield', 'state_figure', null, exact('Spending relative to the property dollar equivalent yield'));
   add('state.adjustment', 'state_figure', null, exact('Education property tax spending adjustment'));
-  add('state.equalized', 'state_figure', null, exact('Equalized homestead education tax rate'));
+  add('state.equalized', 'state_figure', null, exact('Equalized homestead education tax rate'), 'state_rounded_4');
   add('state.act84_input', 'state_figure', 'act84_decrease', exact('Fiscal year 2025 Act 84 homestead rate decrease'));
   add('state.act84_phased', 'state_figure', null, exact('Act 84 decrease phased in for this year'));
   add(
@@ -224,6 +247,38 @@ const asOnThePage = (m: CombinerMember, school: SmallSchool | null = null): Comb
 const TYPED_SCHOOL: SmallSchool = { name: 'Hilltop School', average_two_year_enrollment: 80 };
 const pageMembers = (): CombinerMember[] => [asOnThePage(A()), asOnThePage(B(), TYPED_SCHOOL)];
 
+/**
+ * The page's member shape from P2 of plan 2026-12-19-combiner-rate-today: AOE's long-term counts
+ * and its published weighted amounts and counts, no density and no school.
+ */
+const withPublished = (m: CombinerMember, smallSchool: number): CombinerMember => ({
+  ...m,
+  membership: {
+    ...m.membership,
+    adm_years: [],
+    long_term: {
+      bands: { prekindergarten: 4, kindergarten_through_5: 50, grades_6_through_8: 30, grades_9_through_12: 20 },
+      source: 'AOE FY2026 weighting file',
+      includes_state_placed: true,
+    },
+    published_weights: {
+      grade: { prekindergarten: -2, grades_6_through_8: 10.8, grades_9_through_12: 7.8 },
+      poverty: 12.4,
+      english_learner: 3.1,
+      sparsity: 12.5,
+      small_school: smallSchool,
+      ltwadm: 104 + 44.6 + smallSchool,
+      source: 'AOE FY2026 weighting file',
+    },
+    state_placed_fte: null,
+    poverty_185_fpl: 12,
+    english_learners: 3,
+    persons_per_square_mile: null,
+    small_schools: [],
+  },
+});
+const publishedMembers = (): CombinerMember[] => [withPublished(A(), 6.5), withPublished(B(), 0)];
+
 /** The parity scenarios do not have these; the spec's matrix asks for them. */
 const EXTRA: Record<string, CombinerScenario> = {
   blankSmallSchool: {
@@ -241,6 +296,14 @@ const EXTRA: Record<string, CombinerScenario> = {
   pageShapeNoDensity: {
     members: pageMembers(),
     opts: { ...OPTIONS, pooled_persons_per_square_mile: null },
+  },
+  publishedWeights: {
+    members: publishedMembers(),
+    opts: { ...OPTIONS, pooled_persons_per_square_mile: 40 },
+  },
+  publishedWeightsDense: {
+    members: publishedMembers(),
+    opts: { ...OPTIONS, pooled_persons_per_square_mile: 60 },
   },
 };
 
@@ -359,6 +422,8 @@ describe('the combiner tag matrix', () => {
       'estimatesTicked',
       'pageShape',
       'pageShapeNoDensity',
+      'publishedWeights',
+      'publishedWeightsDense',
     ]);
     for (const r of RUNS) {
       expect(r.nodes.length, r.name).toBeGreaterThan(50);
@@ -372,6 +437,14 @@ describe('the combiner tag matrix', () => {
     expect(runNamed('estimatesTicked').result.assumptions.filter((a) => a.label.includes('estimated'))).toHaveLength(2);
     // A blank school blocks the pool.
     expect(runNamed('blankSmallSchool').result.pooled.perPupil.value).toBeNull();
+    // Members with AOE's published amounts have a rate today, and the pool carries their
+    // small-school amounts at 40 people per square mile, none at 60 (Q42, Q44).
+    for (const name of ['publishedWeights', 'publishedWeightsDense']) {
+      const r = runNamed(name);
+      expect(r.todayTowns.length, name).toBe(r.result.towns.length);
+      const carried = r.nodes.filter((n) => keyOf(r, n) === 'sparse.small_school.carried').map((n) => n.value);
+      expect(carried, name).toEqual([name === 'publishedWeights' ? 6.5 : 0]);
+    }
   });
 
   it('produces every key in the hand table, and both keyed families, somewhere', () => {

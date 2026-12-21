@@ -63,17 +63,14 @@ const blockedNow = blockedCount(combiner as unknown as CombinerData);
 // Why 11 places are not in the list (Q28, Q32); null when the build marks none.
 const notListed = notListedLine(combiner as unknown as CombinerData);
 
-/** "Why are some boxes blank?": the old notice's part about unpublished figures, shown on steps 3 to 5. */
+/**
+ * "Why are some boxes blank?", shown on steps 3 to 5. Each member carries AOE's own weighted amounts and counts
+ * (plan 2026-12-19-combiner-rate-today, P2), so the reason a box is blank is a missing figure, not an unpublished
+ * density. One paragraph per string, so a test can find each whole.
+ */
 const WHY_BLANK = [
-  "For now, this page shows one thing: each town's rate if the districts were combined. It cannot show the " +
-    "rate today, or the change, yet. The State does not publish each district's own population density. It also " +
-    "does not publish each district's own count of state-placed students, students from lower-income homes, or " +
-    'English learners. The math for the rate today needs them, so this page does not show the rate today or the ' +
-    'change. It can offer labeled estimates for two of them (lower-income students and English learners), built ' +
-    "from the State's town-level counts. State-placed students are still yours to enter.",
-  'The “if combined” rate is what this tool shows. To see it, enter those figures for all the districts ' +
-    'together, in the boxes below, or tick “Use estimate” where it is offered. An estimate is not a published ' +
-    'figure, and the result depends heavily on it.',
+  'A combined district does not exist yet, so the State has not published its figures. This page starts each box from what the State publishes for each district and town. The Agency of Education (AOE) publishes each district’s weighted student counts, so the boxes for students from lower-income homes, English learners and small schools are not shown. How spread out people are starts from the State’s town figures.',
+  'A box is blank only when a figure is missing for a district or town you picked, and the result names what is missing. For a district without AOE’s counts, the page can offer a labeled estimate (tick “Use estimate”). You can type your own number in any box. A typed number is not a published figure, and the result depends heavily on it.',
 ];
 ---
 
@@ -225,7 +222,8 @@ const WHY_BLANK = [
                 <summary>Why are some boxes blank?</summary>
                 {WHY_BLANK.map((p) => <p>{p}</p>)}
               </details>
-              <fieldset class="field-group">
+              <p id="combiner-counts-included" class="field-help" hidden>Students from lower-income homes and English learners are already counted, from the Agency of Education (AOE) FY2026 weighting file, so there are no boxes for them here.</p>
+              <fieldset class="field-group" id="combiner-counts-group">
                 <legend>Figures the State does not publish</legend>
                 <p class="field-help">
                   Each of these changes how students are counted. Leave a box blank and the result names it
@@ -293,7 +291,8 @@ const WHY_BLANK = [
                 </div>
               </fieldset>
 
-              <fieldset class="field-group">
+              <p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>
+              <fieldset class="field-group" id="combiner-school-group">
                 <legend>A small school (optional)</legend>
                 <p class="field-help">
                   A very small school can add to the student count. Leave these blank if none of the schools
@@ -372,13 +371,16 @@ const WHY_BLANK = [
                   <div class="field">
                     <label for="combiner-act84">Pooled Act 84 decrease, dollars per $100</label>
                     <input id="combiner-act84" type="number" min="0" step="any" />
+                    <small id="combiner-act84-note" class="field-help"></small>
+                    <button type="button" id="combiner-act84-use" class="combiner-remove" hidden>Use the largest cut</button>
                   </div>
                 </div>
                 <p class="field-help">
                   Act 84 of 2024 gives some districts a short-term cut in their tax rate. The cut shrinks each
-                  year until 2029. For “today,” each district's own cut is used. No one has said what cut a
-                  combined district would get, so this starts at 0. This is a guess, not a published figure.
-                  Enter it in dollars per $100 of property value (13 cents is 0.13).
+                  year until 2029. For “today,” each district’s own cut is used. The law says a combined district
+                  gets the largest cut any of its districts had (Act 84, Sec. 3(g)(1), added by Act 183 of 2024,
+                  Sec. 17). So this box starts at the largest FY2025 cut of the districts you picked, and follows
+                  your picks until you type in it. Enter it in dollars per $100 of property value (13 cents is 0.13).
                 </p>
               </fieldset>
             </div>

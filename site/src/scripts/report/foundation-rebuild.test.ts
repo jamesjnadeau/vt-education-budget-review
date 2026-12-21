@@ -3,13 +3,18 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { foundationSetOf, liveSets, defaultLiveYear, publishedStatewideAverage, type RawParameterSet } from '../model-tool.ts';
-import { encodeScenario } from '../share-link.ts';
+import { foundationSetOf, liveSets, defaultLiveYear, publishedStatewideAverage, type RawParameterSet, type ResolvedAdmData } from '../model-tool.ts';
+import type { AoeCountsData } from '../aoe-count-plans.ts';
+import type { CombinerData } from '../combiner-view.ts';
+import { encodeScenario, type Scenario } from '../share-link.ts';
+import { stateDistrictTable, type StateDistrictTable } from '../state-parts.ts';
 import { boxTexts } from '../wizard/matrix-reader.ts';
 import { treeMatrix } from '../wizard/tree-matrix.ts';
-import { NO_CHOICES_MESSAGE, openedFoundation, rebuildFoundation } from './foundation-rebuild.ts';
+import { NO_CHOICES_MESSAGE, openedFoundation, rebuildFoundation, type FoundationRebuild } from './foundation-rebuild.ts';
+import { foundationReport } from './foundation-report.ts';
 
-const SETS = JSON.parse(readFileSync(fileURLToPath(new URL('../../generated/parameters.json', import.meta.url)), 'utf8')) as RawParameterSet[];
+const generated = (name: string): unknown => JSON.parse(readFileSync(fileURLToPath(new URL(`../../generated/${name}`, import.meta.url)), 'utf8'));
+const SETS = generated('parameters.json') as RawParameterSet[];
 const FOUNDATION = { set: foundationSetOf(SETS), series: null };
 const DEFAULT_YEAR = defaultLiveYear(liveSets(SETS));
 
@@ -68,5 +73,118 @@ describe('rebuildFoundation', () => {
     const ran = rebuildFoundation('?mode=2027&econ=3&ps=d&district=ud/x&filled=statewide_avg', { sets: SETS, foundation: FOUNDATION });
     if (ran.kind !== 'ran') throw new Error('did not run');
     expect(ran.extras).toEqual({ token: 'd', district: 'ud/x', filled: new Set(['statewide-avg']) });
+  });
+
+  it('a link that carries only a district (and report params) has no choices in it', () => {
+    expect(rebuildFoundation('?district=town%2Fmilton', { sets: SETS, foundation: FOUNDATION })).toEqual({ kind: 'none', message: NO_CHOICES_MESSAGE });
+    expect(rebuildFoundation('?district=town%2Fmilton&ps=v&filled=econ', { sets: SETS, foundation: FOUNDATION })).toEqual({
+      kind: 'none',
+      message: NO_CHOICES_MESSAGE,
+    });
+  });
+});
+
+// Plan 2026-12-20-model-matches-state, Task 9 (owner's decision Q3): the report re-applies the
+// State's parts for the link's district, from the page's build-time table, by the island's rule.
+describe("rebuildFoundation with the State's parts", () => {
+  const TABLE: StateDistrictTable = stateDistrictTable({
+    resolved: generated('resolved-adm.json') as ResolvedAdmData,
+    combiner: generated('combiner.json') as CombinerData,
+    aoeCounts: generated('aoe-counts.json') as AoeCountsData,
+    sets: liveSets(SETS),
+  });
+  const milton = TABLE['town/milton']!;
+  /** A link holding Milton's loaded boxes (blank ones left out, as a share link does), plus `over`. */
+  const link = (over: Scenario, loaded: Record<string, string> = milton.loaded.plain): string =>
+    `?${encodeScenario({ 'parameter-mode': '2026', 'load-entity': 'town/milton', ...loaded, ...over })}`;
+  /** Rebuild `query` with the table, or with no `stateDistricts` input at all when `table` is 'none' (the run before Task 9). */
+  const run = (query: string, table: StateDistrictTable | 'none' = TABLE): Extract<FoundationRebuild, { kind: 'ran' }> => {
+    const rebuilt = rebuildFoundation(query, table === 'none' ? { sets: SETS, foundation: FOUNDATION } : { sets: SETS, foundation: FOUNDATION, stateDistricts: table });
+    if (rebuilt.kind !== 'ran') throw new Error(`${query} did not run`);
+    return rebuilt;
+  };
+  /** The report the page draws from a rebuild (as index.astro builds it), at a fixed time. */
+  const reportOf = (query: string, rebuilt: Extract<FoundationRebuild, { kind: 'ran' }>) => {
+    const mode = rebuilt.mode;
+    return foundationReport({
+      computed: rebuilt.computed,
+      mode,
+      set: mode.kind === 'example' ? null : (liveSets(SETS).find((s) => s.fiscal_year === mode.year) ?? null),
+      foundationSet: FOUNDATION.set,
+      scenario: rebuilt.scenario,
+      estimates: rebuilt.estimates,
+      filled: new Set([...rebuilt.extras.filled, ...rebuilt.filled]),
+      district: rebuilt.extras.district,
+      districtName: null,
+      link: `https://x/model/foundation/report/${query}`,
+      dataBuilt: '2026-12-20',
+      linkToken: rebuilt.extras.token,
+      now: new Date('2026-12-20T12:00:00Z'),
+    });
+  };
+  const SOURCE_ITEM = 'State’s weighted pupil count';
+
+  it("Milton's loaded boxes in FY2026: AOE's count, every part the State's", () => {
+    const rebuilt = run(link({}));
+    expect(Math.abs((rebuilt.computed.membership.total.value as number) - 2417.47)).toBeLessThanOrEqual(0.01);
+    expect(rebuilt.computed.state?.fully).toBe(true);
+    expect(rebuilt.computed.state?.edited).toEqual(new Set());
+  });
+
+  it('a box the link holds that differs from the load counts as edited: econ 700 switches only poverty', () => {
+    const rebuilt = run(link({ econ: '700' }));
+    expect(rebuilt.computed.state?.computed).toEqual(new Set(['poverty']));
+    expect(rebuilt.computed.state?.edited).toEqual(new Set(['econ']));
+    expect(rebuilt.computed.membership.total.value).toBeCloseTo(2497.49, 6);
+  });
+
+  it("the adjusted option uses the adjusted load's boxes", () => {
+    const rebuilt = run(link({ 'parameter-mode': '2026-adjusted' }, milton.loaded.adjusted));
+    expect(rebuilt.computed.state?.computed).toEqual(new Set(['poverty', 'english']));
+    expect(rebuilt.computed.membership.total.value).toBeCloseTo(2374.28615, 6);
+  });
+
+  it('no State parts for FY2027, su/milton, town/nowhere, Object names, or with no table (as before)', () => {
+    expect(run(link({ 'parameter-mode': '2027' })).computed.state).toBeNull();
+    for (const district of ['su/milton', 'town/nowhere', '__proto__', 'constructor', '<b>x</b>']) {
+      expect(run(link({ 'load-entity': district })).computed.state, district).toBeNull();
+    }
+    expect(run(link({}), 'none').computed.state).toBeNull();
+  });
+
+  it('a link with no district, or a district or year with no parts, draws the same report with or without the table', () => {
+    const queries = [
+      // No district.
+      `?${encodeScenario({ 'parameter-mode': '2026', ...milton.loaded.plain })}`,
+      '?mode=2027&econ=3&ps=d&filled=statewide_avg',
+      '?mode=example&spending=14000000',
+      // A district or year with no published parts.
+      link({ 'parameter-mode': '2027' }),
+      link({ 'load-entity': 'su/milton' }),
+      link({ 'load-entity': 'town/nowhere' }),
+      link({ 'load-entity': 'town/averill' }),
+      link({ 'load-entity': '__proto__' }),
+    ];
+    for (const query of queries) {
+      const withTable = run(query);
+      const without = run(query, 'none');
+      expect(withTable.computed.state, query).toBeNull();
+      expect(withTable.computed.result.billed.value, query).toBe(without.computed.result.billed.value);
+      expect(withTable.computed.membership.total.value, query).toBe(without.computed.membership.total.value);
+      expect(JSON.stringify(reportOf(query, withTable)), query).toBe(JSON.stringify(reportOf(query, without)));
+      expect(reportOf(query, withTable).lines.some((l) => l.item === SOURCE_ITEM), query).toBe(false);
+    }
+  });
+
+  it("the report names AOE's weighting file as the source of the count while the State's parts are in use", () => {
+    const query = link({});
+    const line = reportOf(query, run(query)).lines.find((l) => l.item === SOURCE_ITEM);
+    expect(line?.section).toBe('source');
+    expect(line?.note).toBe('AOE FY2026 weighting file');
+    // Final review I1: with one part the reader's, the report names AOE's file only for the other parts.
+    const edited = reportOf(query, run(link({ econ: '700' }))).lines;
+    expect(edited.some((l) => l.item === SOURCE_ITEM)).toBe(false);
+    expect(edited.find((l) => l.item === 'State’s figures')?.note).toMatch(/^AOE FY2026 weighting file, for /);
+    expect(reportOf(query, run(query, 'none')).lines.some((l) => l.item === SOURCE_ITEM)).toBe(false);
   });
 });

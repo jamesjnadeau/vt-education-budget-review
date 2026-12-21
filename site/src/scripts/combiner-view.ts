@@ -23,11 +23,13 @@ import {
   type CombinerPooledInputs,
   type CombinerResult,
   type CombinerTownRow,
+  type PublishedWeights,
   type SmallSchool,
   type TownRateResult,
 } from '@vt-budget/model';
 
 import type { CombinerShareState } from './combiner-share.ts';
+import { RESIDUAL_CAUSES, causeSentence, differsFromPublished } from '../lib/rate-residuals.ts';
 
 // combiner.json is a build artifact under site/src/generated/ (gitignored), so
 // a .ts file must not import it (see the note in model-tool.ts). These types
@@ -76,6 +78,12 @@ export interface CombinerDistrict {
    * in them. When set, the page pools on these, not on `adm_years`. Absent in older builds.
    */
   adm_long_term?: CombinerLongTermCounts | null;
+  /**
+   * AOE's own FY2026 weighted amounts for the district (the weighting file), with its LTWADM. When set, each
+   * member takes them as published, with AOE's poverty and English learner counts, so its rate today can be
+   * worked out (plan 2026-12-19-combiner-rate-today, Q42). Absent in older builds.
+   */
+  aoe_weights?: PublishedWeights | null;
 }
 
 /** Mirrors `LongTermCounts` in tools/src/combiner-long-term.ts. */
@@ -126,6 +134,12 @@ export interface CombinerTown {
   state_part_of?: string | null;
   /** Every district that taxes this town. */
   districts: string[];
+  /**
+   * The districts the State's FY2026 books bill this town through (AOE's weighting file town table;
+   * `stateDistrictsByTown` in tools/src/combiner-data.ts). Null when AOE lists no row for the town.
+   * Can be shorter than `districts` (Norwich, Fairfield). Absent in older builds.
+   */
+  state_districts?: string[] | null;
 }
 
 /** Mirrors `CombinerStateDensity` in tools/src/combiner-data.ts. */
@@ -277,7 +291,11 @@ export function admYearsFor(d: CombinerDistrict, fiscalYear: number, mode: Count
     });
 }
 
-/** One engine member from the data. Its own density is never published, so it is blank. */
+/**
+ * One engine member from the data. Its own density is never published, so it is blank. A district with AOE's own
+ * weighted amounts takes them as published, so it needs no density; the visitor's school is then not passed,
+ * because AOE's small-school amount already holds the district's schools.
+ */
 export function toMember(
   d: CombinerDistrict,
   data: CombinerData,
@@ -285,6 +303,8 @@ export function toMember(
   mode: CountMode = 'published',
 ): CombinerMember {
   const longTerm = d.adm_long_term ?? null;
+  // AOE's amounts go with its long-term counts (the engine refuses them without).
+  const published = longTerm ? (d.aoe_weights ?? null) : null;
   return {
     entity: d.entity,
     membership: {
@@ -294,11 +314,12 @@ export function toMember(
       ...(longTerm
         ? { long_term: { bands: longTerm.bands, source: AOE_COUNT_SOURCE, includes_state_placed: longTerm.includes_state_placed } }
         : {}),
+      ...(published ? { published_weights: { ...published, source: AOE_COUNT_SOURCE } } : {}),
       state_placed_fte: d.state_placed_fte,
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
       persons_per_square_mile: null,
-      small_schools: school ? [school] : [],
+      small_schools: school && !published ? [school] : [],
       source: ADM_SOURCE,
     },
     education_spending: d.spending,
@@ -436,7 +457,11 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
     poverty_185_fpl: null,
     english_learners: null,
   };
+  // Every pick has AOE's own amounts: the page hides the poverty, English learner and small-school boxes, so an
+  // entry a link carries there is not read (the engine would ignore it anyway, Q42, Q44).
+  const hidesBoxes = ready.every((slug) => Boolean(data.districts[slug]?.aoe_weights));
   for (const { key, field, box, what } of COUNT_FIELDS) {
+    if (hidesBoxes && key !== 'state_placed_fte') continue;
     const p = parse(state[field]);
     if (p.bad || (p.value !== null && p.value < 0)) {
       problems.push({ box, text: `The pooled count of ${what} must be a number, 0 or more.` });
@@ -451,7 +476,9 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
   let school: SmallSchool | null = null;
   const schoolName = state.school.trim();
   const enrollment = parse(state.enrollment);
-  if (schoolName === '') {
+  if (hidesBoxes) {
+    // No school box is shown, and no school is passed (toMember).
+  } else if (schoolName === '') {
     if (state.enrollment.trim() !== '') {
       problems.push({ box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' });
     }
@@ -633,6 +660,36 @@ export function rateText(result: TownRateResult | null): string {
   return result === null || result.billedRate.value === null
     ? 'not worked out'
     : formatValue(result.billedRate.value, 'rate_per_100');
+}
+
+/**
+ * How far the page's rate today may sit from the State's published homestead
+ * rate and still count as the same. One constant with the /my/ notes (owner
+ * decision Q6); it lives in site/src/lib/rate-residuals.ts.
+ */
+export { PUBLISHED_RATE_GAP } from '../lib/rate-residuals.ts';
+
+/**
+ * Where this page's rate today is not the homestead rate the State published
+ * for the town, the plain words the row shows; otherwise null (owner decision
+ * on PR #172, 2026-12-20). It reads the row on screen, so it follows the boxes.
+ * For a town in the hand-kept cause table it adds the same cause sentence the
+ * town's /my/ page gives (owner decision Q8, 2026-12-20).
+ */
+export function publishedRateNote(row: Pick<CombinerTownRow, 'town' | 'today'>, data: CombinerData): string | null {
+  const mine = row.today?.billedRate.value ?? null;
+  const published = data.towns[row.town]?.published_homestead_rate ?? null;
+  if (mine === null || published === null) return null;
+  if (!differsFromPublished(mine, published)) return null;
+  const name = nameOf(row.town, data);
+  const cause = Object.hasOwn(RESIDUAL_CAUSES, row.town) ? RESIDUAL_CAUSES[row.town] : undefined;
+  return (
+    `The State published ${formatValue(published, 'rate_per_100')} for ${name}. ` +
+    `This page gets ${formatValue(mine, 'rate_per_100')}. ` +
+    'They are not the same, so this page’s math does not match the State’s for this town. ' +
+    'The rate if combined uses this page’s math too.' +
+    (cause ? ` ${causeSentence(name, cause)}` : '')
+  );
 }
 
 function leftOutCount(n: number): string {
@@ -835,6 +892,68 @@ export function stateDensityText(d: StateDensity | null): string {
     text += ` ${andList(names)} ${names.length === 1 ? 'is' : 'are'} counted as part of ${town}, because the file lists whole towns.`;
   }
   return text;
+}
+
+/**
+ * Where the pooled Act 84 box starts. 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17
+ * (snapshot model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt; in effect on passage, Sec. 25(a)(3)): when a
+ * district whose rate was decreased merges, "the combined district shall receive the greatest decrease under the
+ * section available to any of the merged districts." Every district's decrease phases out on the same schedule
+ * (Sec. 3(c)), so the greatest FY2025 decrease gives the greatest decrease in any year; the box takes the FY2025 figure,
+ * as each member's does. A pick whose decrease is not on file (null) is left out of the start and named in `unknown`:
+ * the law's "greatest" can only be read from the figures on file, and the note says so. 0 when no pick has a decrease
+ * on file (owner decision on PR #172, 2026-12-20; review PR #171 findings C1, E5).
+ */
+export interface PooledAct84Start {
+  /** The start, dollars per $100 (the FY2025 decrease). */
+  value: number;
+  /** The picks with that decrease, in pick order; empty when it is 0. */
+  from: string[];
+  /** The picks with no decrease on file, in pick order. */
+  unknown: string[];
+}
+
+export function pooledAct84Start(slugs: readonly string[], data: CombinerData): PooledAct84Start {
+  const known: Array<{ slug: string; value: number }> = [];
+  const unknown: string[] = [];
+  for (const slug of slugs) {
+    const value = data.districts[slug]?.act84_decrease ?? null;
+    if (value === null) unknown.push(slug);
+    else known.push({ slug, value });
+  }
+  const value = known.reduce((max, k) => Math.max(max, k.value), 0);
+  const from = value > 0 ? known.filter((k) => k.value === value).map((k) => k.slug) : [];
+  return { value, from, unknown };
+}
+
+/** The line under the pooled Act 84 box: where its start comes from, for the picks. */
+export function pooledAct84Text(slugs: readonly string[], data: CombinerData): string {
+  if (slugs.length === 0) return 'Pick districts and this box starts at the largest cut among them.';
+  const start = pooledAct84Start(slugs, data);
+  const names = (list: readonly string[]): string => andList(list.map((slug) => nameOf(slug, data)));
+  if (start.unknown.length === slugs.length) return `No cut is on file for ${names(start.unknown)}, so it starts at 0.`;
+  const text =
+    start.value > 0
+      ? `It starts at $${start.value.toFixed(2)}, the FY2025 cut for ${names(start.from)}. That is the largest cut of the districts you picked.`
+      : 'It starts at 0, because none of the districts you picked got a cut.';
+  if (start.unknown.length === 0) return text;
+  return `${text} The cut for ${names(start.unknown)} ${start.unknown.length === 1 ? 'is' : 'are'} not on file, so the start leaves ${start.unknown.length === 1 ? 'it' : 'them'} out.`;
+}
+
+/**
+ * The Result step's sentence beside the count source, and the report's (owner decision on PR #172, 2026-12-20;
+ * review PR #171 finding MEMBERSHIP-9): AOE's FY2026 weighted amounts, which the page uses for each district, carry
+ * the one-year poverty and English learner count AOE said was a mistake (/ltwadm-error/). No verdict.
+ */
+export const COUNT_MISTAKE_TEXT =
+  'The State’s FY2026 weighted student counts, which this page uses for each district, include the counting mistake the State has said it made.';
+export const COUNT_MISTAKE_LINK = 'Read about the mistake.';
+/** The page about the mistake, under the site's base path. */
+export const COUNT_MISTAKE_PATH = '/ltwadm-error/';
+
+/** True when some pick uses AOE's FY2026 weighted amounts, so the count-mistake sentence applies. */
+export function countMistakeLine(slugs: readonly string[], data: CombinerData): boolean {
+  return slugs.some((slug) => Boolean(data.districts[slug]?.aoe_weights));
 }
 
 export interface SubgroupEstimate {

@@ -245,10 +245,10 @@ export interface LinkNote {
   items: string[];
 }
 
-/** Each figure a link can fill, how to say it, and the value the page starts from. */
+/** Each figure a link can fill, how to say it, and the value the page starts from (the Act 84 start depends on the picks, so it is passed in). */
 const LINK_FIGURES: readonly { key: TextField; name: string; unit?: string; start?: number }[] = [
   { key: 'factor', name: 'Spending factor', start: 1 },
-  { key: 'act84', name: 'Pooled Act 84 decrease', unit: 'dollars per $100', start: 0 },
+  { key: 'act84', name: 'Pooled Act 84 decrease', unit: 'dollars per $100' },
   { key: 'density', name: 'Population density', unit: 'people per square mile' },
   { key: 'statePlaced', name: 'State-placed students' },
   { key: 'poverty', name: 'Students from lower-income homes' },
@@ -260,18 +260,20 @@ const LINK_FIGURES: readonly { key: TextField; name: string; unit?: string; star
  * A note naming every figure a link filled in that the page would not have
  * filled on its own, so the visitor knows those numbers came from whoever made
  * the link and not from the State. A spending factor of 1 and an Act 84
- * decrease of 0 are where the page starts, so they are not listed. A statewide
- * average equal to the published one is not listed; one that differs is, and
- * says so. Null when the link filled nothing of the kind.
+ * decrease equal to `act84Start` (the picks' largest decrease, Act 84 Sec.
+ * 3(g)(1); 0 when not given) are where the page starts, so they are not listed.
+ * A statewide average equal to the published one is not listed; one that
+ * differs is, and says so. Null when the link filled nothing of the kind.
  */
-export function linkFigureNote(state: CombinerShareState, publishedAverage: number | null): LinkNote | null {
+export function linkFigureNote(state: CombinerShareState, publishedAverage: number | null, act84Start = 0): LinkNote | null {
   const items: string[] = [];
   for (const { key, name, unit, start } of LINK_FIGURES) {
     const value = state[key].trim();
     if (value === '') continue;
     if (key === 'poverty' && state.povertyEstimate) continue;
     if (key === 'el' && state.elEstimate) continue;
-    if (start !== undefined && Number(value) === start) continue;
+    const startHere = key === 'act84' ? act84Start : start;
+    if (startHere !== undefined && Number(value) === startHere) continue;
     items.push(`${name}: ${clip(value)}${unit ? ` ${unit}` : ''}.`);
   }
   if (state.povertyEstimate) {

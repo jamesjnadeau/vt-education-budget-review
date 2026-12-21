@@ -392,6 +392,15 @@ export function allLongTerm(slugs: readonly string[], data: CombinerData): boole
   return slugs.length > 0 && slugs.every((slug) => Boolean(data.districts[slug]?.adm_long_term));
 }
 
+/**
+ * True when every pick carries AOE's own FY2026 weighted amounts (`aoe_weights`): the page then hides the poverty,
+ * English learner and small-school boxes, as it hides the State-placed box (plan 2026-12-19-combiner-rate-today, Q42,
+ * Q44). False for no picks.
+ */
+export function allPublishedWeights(slugs: readonly string[], data: CombinerData): boolean {
+  return slugs.length > 0 && slugs.every((slug) => Boolean(data.districts[slug]?.aoe_weights));
+}
+
 const TOWN_SUMS = 'the State’s counts by town, added up';
 
 /** "A", "A and B", "A, B and C". */

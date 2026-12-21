@@ -24,6 +24,7 @@
 import {
   combineMembership,
   computeWeightedMembership,
+  fullyPublished,
   MIXED_COUNTS_REASON,
   perPupilEducationSpending,
   type AdmYear,
@@ -74,7 +75,7 @@ export interface CombinerPooledInputs {
 export interface CombinerOptions {
   /** Applied to the members' combined published education spending; 1 is no change. */
   readonly consolidation_factor: number;
-  /** The pooled district's FY2025 Act 84 decrease. No published figure exists; see the assumption. */
+  /** The pooled district's FY2025 Act 84 decrease. The page starts it at the members' largest (Act 84 Sec. 3(g)(1)); see the assumption. */
   readonly pooled_act84_decrease: number;
   /** Persons per square mile across the pooled district. Null leaves the sparsity weights blank. */
   readonly pooled_persons_per_square_mile: number | null;
@@ -298,10 +299,14 @@ export function runCombiner(
     );
   }
 
-  // Every member's named schools stay schools of the pooled district.
-  const pooledSchools = members.flatMap((m) =>
-    namedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
-  );
+  // Every member's named schools stay schools of the pooled district. When every member has AOE's
+  // published amounts, its schools are already in them, and the pool carries those amounts instead.
+  const allPublished = members.length > 0 && members.every((m) => fullyPublished(m.membership.published_weights));
+  const pooledSchools = allPublished
+    ? []
+    : members.flatMap((m) =>
+        namedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
+      );
   const pooledBlankSchools = smallSchoolWeightMayApply(params, opts.pooled_persons_per_square_mile)
     ? pooledSchools.filter(({ school }) => school.average_two_year_enrollment === null)
     : [];
@@ -613,11 +618,14 @@ function memberMembershipReasons(params: ParameterSet, m: CombinerMember, holdHa
     if (window.length === 0) out.push(`${m.entity} has no average daily membership.`);
     for (const year of window) out.push(...withheldBands(m.entity, year));
   }
+  // AOE's published amounts need no density, no poverty or EL count and no school enrollment.
+  const published = fullyPublished(m.membership.published_weights);
   for (const { key, what } of COUNTS) {
     if (key === 'state_placed_fte' && includesStatePlaced(m)) continue;
+    if (published && key !== 'state_placed_fte') continue;
     if (m.membership[key] === null) out.push(`${m.entity}: the count of ${what} was not published.`);
   }
-  if (m.membership.persons_per_square_mile === null) {
+  if (!published && m.membership.persons_per_square_mile === null) {
     out.push(
       `${m.entity}: population density (persons per square mile) is blank, so the sparsity and ` +
         `small school weights cannot be worked out.`,
@@ -646,6 +654,8 @@ function smallSchoolWeightMayApply(params: ParameterSet, density: number | null)
 }
 
 function ownBlankSchools(params: ParameterSet, m: CombinerMember): SmallSchool[] {
+  // AOE's published small-school amount already holds the district's schools.
+  if (fullyPublished(m.membership.published_weights)) return [];
   if (!smallSchoolWeightMayApply(params, m.membership.persons_per_square_mile)) return [];
   return namedSchools(m.membership.small_schools).filter((s) => s.average_two_year_enrollment === null);
 }
@@ -762,9 +772,11 @@ function act84Assumption(opts: CombinerOptions): Assumption {
       'The Act 84 transition decrease is a figure the Agency of Education worked out once, ' +
       'district by district, from the drop in each district’s share of long-term weighted ' +
       'membership (2024 Acts No. 84, Sec. 3(b)). A pooled district does not exist, so ' +
-      'it is not on the Agency’s FY2025 worksheet, and the statute text this project has ' +
-      'snapshotted does not say what a newly formed district would get. It starts at 0, the ' +
-      'figure for a district not on the worksheet, and you can change it. Each member’s rate ' +
+      'it is not on the Agency’s FY2025 worksheet. The law says what a merged district gets: ' +
+      '“the combined district shall receive the greatest decrease under the section available ' +
+      'to any of the merged districts” (2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts ' +
+      'No. 183, Sec. 17, in effect on passage). So it starts at the largest FY2025 decrease of the ' +
+      'members on the worksheet (0 when none has one), and you can change it. Each member’s rate ' +
       'today uses its own published decrease. In a year without the transition it has no effect.',
     userAdjustable: true,
   };
@@ -800,8 +812,8 @@ function caveats(args: {
   if (args.transitionYear) {
     out.push(
       'This year the Act 84 transition lowers some districts’ rates. Each member keeps its own ' +
-        'decrease today. The pooled district uses the decrease set on this page, which starts at 0 ' +
-        'because no published figure exists for a district that has not been formed.',
+        'decrease today. The pooled district uses the decrease set on this page. It starts at the ' +
+        'largest decrease of the districts combined, because the law gives a combined district that decrease.',
     );
   }
   if (args.enteredCounts.length > 0) {

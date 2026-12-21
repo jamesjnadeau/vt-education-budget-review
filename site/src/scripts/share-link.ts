@@ -34,10 +34,13 @@ export interface ShareField {
 }
 
 // The order here is the order params appear in the URL. parameter-mode leads so
-// the fiscal year / example choice is the first thing a reader sees in the link.
+// the fiscal year / example choice is the first thing a reader sees in the link;
+// the loaded district follows it (plan 2026-12-20-model-matches-state, Task 9:
+// owner's decision Q3, so a link can show the State's figures the sharer saw).
 // Every id below is an existing element id in site/src/components/ModelWizardPage.astro.
 export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'parameter-mode', param: 'mode' },
+  { id: 'load-entity', param: 'district' },
   { id: 'prek-1', param: 'prek1' },
   { id: 'k5-1', param: 'k5_1' },
   { id: 'g68-1', param: 'g68_1' },
@@ -94,6 +97,19 @@ export function encodeScenario(
 export const ESTIMATED_PARAM = 'est';
 /** The query key listing the fields that hold a range's lower limit. */
 export const LOWER_LIMIT_PARAM = 'est_low';
+
+/** The district picker's DOM id: the one shared field that is a choice of district, not a box. */
+export const SHARE_DISTRICT_ID = 'load-entity';
+
+/**
+ * The scenario without its district: what a link opens as when its district has no published
+ * parts (the link then opens as it did before links carried the district), and what counts as
+ * choices on the report page (a district alone is not one).
+ */
+export function withoutDistrict(scenario: Scenario): Scenario {
+  const { [SHARE_DISTRICT_ID]: _district, ...rest } = scenario;
+  return rest;
+}
 
 /**
  * The DOM ids a query string marks as estimates (or, with LOWER_LIMIT_PARAM,

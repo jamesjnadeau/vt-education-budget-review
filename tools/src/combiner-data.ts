@@ -9,11 +9,11 @@
  * is never turned into a value.
  */
 
-import { densityYearFor, type SparsityRecord } from '@vt-budget/model';
+import { densityYearFor, type PublishedWeights, type SparsityRecord } from '@vt-budget/model';
 
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
 import type { Fy26Record } from './aoe/weighting/record.ts';
-import { districtLongTermCounts, type LongTermCounts } from './combiner-long-term.ts';
+import { districtLongTermCounts, districtPublishedWeights, type LongTermCounts } from './combiner-long-term.ts';
 import type { NotListedPlace } from './combiner-not-listed.ts';
 import type { RegistryEntity } from './registry/types.ts';
 
@@ -51,7 +51,10 @@ export interface CombinerInputs {
   readonly groupings: ReadonlyArray<{ readonly number: number; readonly name: string; readonly members: readonly string[] }>;
   /** Tax Department FY2026 rows. */
   readonly taxRates: ReadonlyArray<{ readonly town: string; readonly cla: number; readonly homestead_rate?: number | null }>;
-  /** EdSpend `towns[]`: published homestead rate and the union districts that serve each town. */
+  /**
+   * EdSpend `towns[]`: the union districts that serve each town. Its `homestead_rate` (AOE's copy)
+   * is not read: the published rate comes from `taxRates` (owner decision Q9, 2026-12-20).
+   */
   readonly edspendTowns: ReadonlyArray<{
     readonly entity: string;
     readonly homestead_rate?: number | null;
@@ -133,12 +136,22 @@ export interface CombinerDistrict {
    * it. The combiner pools on these, not on `adm_years`, which stays for display.
    */
   readonly adm_long_term: LongTermCounts | null;
+  /**
+   * AOE's own FY2026 weighted amounts for the district (grade, poverty, English learner, sparsity,
+   * small school) and its LTWADM, from the weighting file, when the district is in it. The
+   * combiner takes them as published for each member (plan 2026-12-19-combiner-rate-today, Q42).
+   */
+  readonly aoe_weights: PublishedWeights | null;
 }
 
 export interface CombinerTown {
   readonly label: string;
   readonly cla: number | null;
   readonly cla_source: string | null;
+  /**
+   * The Tax Department table's FY2026 homestead rate, matched with `taxRateRowName` (the rule
+   * the /my/ pages use), so it equals journey-years.json's rate for the town.
+   */
   readonly published_homestead_rate: number | null;
   /** Census land area (not total area), square miles. Null when the Census file has no row. */
   readonly land_area_sq_mi: number | null;
@@ -165,6 +178,31 @@ export interface CombinerTown {
   readonly state_municipality?: string | null;
   readonly state_part_of?: string | null;
   readonly districts: string[];
+  /**
+   * The districts the State's FY2026 books bill this town through: the districts AOE's weighting
+   * file lists for the town with some of its weighted pupils (`stateDistrictsByTown`). Null when the
+   * build has no weighting record or AOE lists no row for the town (the unorganized gores without
+   * pupils, Orford NH). Can differ from `districts`, which is the registry's membership: Norwich is
+   * a member of the Dresden interstate union there, and Fairfield of Maple Run, but AOE bills each
+   * through one district. Optional only so callers that build a town by hand need not list it;
+   * `buildCombinerData` always writes it.
+   */
+  readonly state_districts?: string[] | null;
+}
+
+/**
+ * Each town's districts on the State's FY2026 books, from AOE's weighting file town table
+ * (`towns[].by_district`): the districts that carry some of the town's weighted pupils (LTWADM
+ * above 0; a district with none has no weight in the town's blended rate), sorted. A town AOE does
+ * not list is absent. Pure.
+ */
+export function stateDistrictsByTown(record: Pick<Fy26Record, 'towns'> | undefined): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  for (const town of record?.towns ?? []) {
+    const districts = town.by_district.filter((b) => b.ltwadm > 0).map((b) => b.entity);
+    out.set(town.entity, [...new Set(districts)].sort());
+  }
+  return out;
 }
 
 /** Where the towns' State density figures come from. Absent when the build has no sparsity record for the year. */
@@ -228,6 +266,37 @@ export const TAX_NAME_ALIASES: Record<string, string> = {
   'bradford id': 'bradford',
   'warrens grant': 'warren gore',
 };
+
+/** Apostrophes come and go between years ("Avery's Gore" in FY2023, "Averys Gore" after). */
+export function taxKey(name: string): string {
+  return normalizeTown(name.replace(/['\u2019]/g, ''));
+}
+
+/**
+ * Names a registry town's row may carry beyond the combiner's aliases, where
+ * the match is certain for every year the Tax tables on file cover (FY2020 on).
+ * Used for the published homestead rate (here and in journey-years.ts), not for
+ * the combiner's CLA, which keeps TAX_NAME_ALIASES only.
+ *
+ * - Underhill: the table has one "Underhill" row. The registry's other
+ *   candidate, Underhill ID, closed on 2015-07-01, so from FY2020 the row can
+ *   only be Underhill Town. (The combiner's CLA join leaves it unmatched; that
+ *   is its call for CLA and is not changed here.)
+ * - Warrens Grant: printed "Warren Gore" in most years, "Warren's Gore" in FY2023.
+ */
+export const TAX_RATE_EXTRA_NAMES: Record<string, string[]> = {
+  'underhill town': ['underhill'],
+  'warrens grant': ['warrens gore'],
+};
+
+/**
+ * The Tax table row name (a `taxKey`) that holds a registry town's published
+ * rate: its own key or alias first, then its extra names; the first one the
+ * table has. `own` is `taxKey(registry name)`.
+ */
+export function taxRateRowName(own: string, has: (name: string) => boolean): string | undefined {
+  return [TAX_NAME_ALIASES[own] ?? own, ...(TAX_RATE_EXTRA_NAMES[own] ?? [])].find(has);
+}
 
 function isDistrictLike(e: RegistryEntity): boolean {
   return e.type === 'ud' || (e.type === 'town' && !e.operated_by && !e.reporting_only);
@@ -370,24 +439,28 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       towns: [...(memberTowns.get(slug) ?? [])].sort(),
       adm_years,
       spending,
-      // Not published per district: the subgroup table is by town of residence.
-      // The page sums the picked towns' cells (CombinerTown.ell_sy25/frl_sy25)
-      // as a labeled estimate; the free-or-reduced-lunch count is not the 185%
-      // poverty count the law uses.
+      // Not published per district outside AOE's weighting file: the subgroup table is by town of
+      // residence. A district in the weighting file takes AOE's own counts (sums of its member
+      // rows, Q42); for any other the page sums the picked towns' cells (CombinerTown.ell_sy25 /
+      // frl_sy25) as a labeled estimate. The free-or-reduced-lunch count is not the 185% poverty
+      // count the law uses.
       state_placed_fte: null,
-      poverty_185_fpl: null,
-      english_learners: null,
+      poverty_185_fpl: weightingRow ? weightingRow.poverty_count : null,
+      english_learners: weightingRow ? weightingRow.el_count : null,
       act84_decrease: resolved.act84[slug]?.value ?? null,
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
       lower_limit_ok,
       adm_long_term,
+      aoe_weights: weightingRow ? districtPublishedWeights(weightingRow) : null,
     };
   }
 
   // Tax Department rows by normalised name.
   const taxByName = new Map(inputs.taxRates.map((r) => [normalizeTown(r.town), r] as const));
-  const edspendByTown = new Map(inputs.edspendTowns.map((t) => [t.entity, t] as const));
+  // The published homestead rate comes from the same table, read with the name rule
+  // the /my/ pages use (journey-years.ts), so both pages compare with one rate.
+  const taxByRateKey = new Map(inputs.taxRates.map((r) => [taxKey(r.town), r] as const));
 
   const districtsOfTown = new Map<string, string[]>();
   for (const d of Object.values(districts)) {
@@ -405,6 +478,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     throw new Error(`buildCombinerData: the sparsity record's area is ${sparsity.area_measure}, expected aland_plus_awater`);
   }
   const sparsityByTown = new Map((sparsity?.towns ?? []).map((t) => [t.entity, t] as const));
+  const stateDistricts = stateDistrictsByTown(inputs.weightingFy26);
   const subgroupByTown = new Map((inputs.subgroupTowns ?? []).map((t) => [t.slug, t] as const));
   const subgroupCell = (slug: string, kind: 'ell' | 'nslelg'): TownCount => {
     const t = subgroupByTown.get(slug);
@@ -418,7 +492,8 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     if (!e) continue;
     const key = normalizeTown(e.name);
     const row = taxByName.get(TAX_NAME_ALIASES[key] ?? key);
-    const rate = edspendByTown.get(slug)?.homestead_rate;
+    const rateName = taxRateRowName(taxKey(e.name), (n) => taxByRateKey.has(n));
+    const rate = rateName === undefined ? undefined : taxByRateKey.get(rateName)?.homestead_rate;
     const st = sparsityByTown.get(slug);
     const statePopulation = st?.population[String(densityYear)];
     const hasState = st !== undefined && typeof statePopulation === 'number';
@@ -439,6 +514,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       state_municipality: hasState ? st.municipality : null,
       state_part_of: hasState ? (st.part_of ?? null) : null,
       districts: serving.sort(),
+      state_districts: stateDistricts.get(slug) ?? null,
     };
   }
 

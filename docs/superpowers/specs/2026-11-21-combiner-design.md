@@ -201,5 +201,8 @@ values are null (blocked on spending). It is not used here.
    SU" shortcut. Confirmed.
 2. **Pooled Act 84 decrease** — defaults to none (0), shown as a labelled assumption with a
    plain note on the page, and the visitor can change it. Confirmed.
+   **Superseded 2026-12-20 (owner, PR #172):** it starts at the largest FY2025 decrease of the
+   picked districts, as 2024 Acts No. 84, Sec. 3(g)(1) (added by Act 183, Sec. 17) gives a
+   merged district; still a labelled assumption the visitor can change.
 
 Status: approved.

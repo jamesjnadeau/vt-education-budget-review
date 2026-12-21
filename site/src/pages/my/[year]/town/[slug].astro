@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { claFor, journeyFor } from '../../../../lib/journey-data.ts';
+import { claFor, journeyFor, rateResidualsFor } from '../../../../lib/journey-data.ts';
 import { describe } from '../../../../lib/seo.ts';
 import { ratePerHundredText } from '../../../../lib/rate-format.ts';
 import { YEARS } from '../../../../lib/years.ts';
@@ -11,7 +11,7 @@ import { percentileWords } from '../../../../lib/journey-scale.ts';
 import JourneyStats from '../../../../components/JourneyStats.astro';
 import SourceLine from '../../../../components/SourceLine.astro';
 import ResidualNote from '../../../../components/ResidualNote.astro';
-import { residualFor, RESIDUAL_YEAR } from '../../../../lib/rate-residuals.ts';
+import { residualNoteText } from '../../../../lib/rate-residuals.ts';
 import { showsTownRateNotes } from '../../../../lib/rate-copy.ts';
 import { sourceFromRecord } from '../../../../lib/sources.ts';
 import JourneyNext from '../../../../components/JourneyNext.astro';
@@ -44,8 +44,10 @@ const rateSeries = YEARS.map((y) => {
   return { year: y, rate: r && r.kind === 'value' ? r.value : null, cla: claFor(y, `town/${page.slug}`) };
 });
 
-// The note about this site's own math applies only to the year that math was run for.
-const residual = year === RESIDUAL_YEAR ? (residualFor(page.districtSlug) ?? residualFor(`town/${page.slug}`)) : null;
+// Where this site's math does not get the State's rate for this town, both numbers and why.
+// Worked out at build time; only the combiner's year has notes (owner decisions Q3, Q11).
+const residual = rateResidualsFor(year).get(`town/${page.slug}`);
+const note = residual ? residualNoteText(residual) : null;
 
 const ratePct = page.rateScale.kind === 'value' ? page.rateScale.value : null;
 const studentsPct = page.studentsScale.kind === 'value' ? page.studentsScale.value : null;
@@ -149,7 +151,7 @@ const shareCards = [
     showsTownRateNotes(page.rate) && (
       <>
         {rateSource && <SourceLine source={sourceFromRecord(rateSource)} label="Tax rate source:" />}
-        {residual && <ResidualNote reason={residual} />}
+        {note && <ResidualNote reason={note} />}
       </>
     )
   }

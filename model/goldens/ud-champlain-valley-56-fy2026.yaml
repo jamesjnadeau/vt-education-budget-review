@@ -58,10 +58,9 @@ expected:
     - { town: town/hinesburg, billed_rate: 1.0207 }
     - { town: town/st-george, billed_rate: 1.8018 }
     - { town: town/shelburne, billed_rate: 1.8777 }
-    # Williston is left out: published 1.8632 = 1.6193 / 0.8691, CLA / SA rounded
-    # to four places. The engine divides by the unrounded 0.869126 and gets
-    # 1.86308, 1.2 units off in the fourth place. That is the billed-rate
-    # rounding question still open in handoff.md (item 4), not the transition.
+    # Williston (1.8632 = 1.6193 / 0.8691) reproduces now that the engine rounds
+    # CLA / SA to four places as the Department does.
+    - { town: town/williston, billed_rate: 1.8632 }
 
 tolerance:
   rates: 0.0001

@@ -230,6 +230,15 @@ function perBandNames(): Record<string, string> {
 /** Short chip names, by tag key. Engine labels are full sentences; these are the plain words a chip shows. */
 export const SHORT_NAME: Record<string, string> = {
   ...perBandNames(),
+  // AOE's own weighted amounts for a loaded FY2026 district (plan 2026-12-20-model-matches-state),
+  // the names `/combiner/` gives them (combiner-steps.ts PUBLISHED_NAMES). No box links them.
+  'weights.grade.prek.published': 'change for pre-K (the State’s figure)',
+  'weights.grade.g68.published': 'change for grades 6–8 (the State’s figure)',
+  'weights.grade.g912.published': 'change for grades 9–12 (the State’s figure)',
+  'weights.poverty.published': 'extra for low-income homes (the State’s figure)',
+  'weights.english.published': 'extra for English learners (the State’s figure)',
+  'sparse.weight.published': 'extra for sparse areas (the State’s figure)',
+  'sparse.small_school.published': 'extra for small schools (the State’s figure)',
   'students.rule_window': 'averaging rule',
   'students.state_placed': 'State-placed students',
   'students.total': 'students counted',
@@ -415,7 +424,31 @@ export interface FormulaMaps {
   withInputSource?: boolean;
   /** The box that picks a law number, by the key of the row it sits in (see `PICKED_BY`). */
   pickedBy?: Record<string, string>;
+  /**
+   * Tag keys whose `input` nodes are the State's own figures (`/model/` with a district loaded):
+   * such a term draws as a `data` chip with the node's source, its name ending `STATE_FIGURE_LABEL`.
+   */
+  stateFigureKeys?: ReadonlySet<string>;
 }
+
+/** What a State's-figure chip's name ends with. */
+export const STATE_FIGURE_LABEL = '(the State’s figure)';
+
+/**
+ * `/model/`'s State's figures for a loaded FY2026 district (plan 2026-12-20-model-matches-state,
+ * Task 8): AOE's 7 published amounts and its four long-term band counts. `/combiner/` passes none,
+ * so its chips are unchanged.
+ */
+export const STATE_FIGURE_KEYS: ReadonlySet<string> = new Set([
+  'weights.grade.prek.published',
+  'weights.grade.g68.published',
+  'weights.grade.g912.published',
+  'weights.poverty.published',
+  'weights.english.published',
+  'sparse.weight.published',
+  'sparse.small_school.published',
+  ...Object.keys(BANDS).map((band) => `students.band_mean.${band}`),
+]);
 
 /** `/model/`'s maps: the tables above, as they are. */
 export const MODEL_MAPS: FormulaMaps = {
@@ -424,4 +457,5 @@ export const MODEL_MAPS: FormulaMaps = {
   shortName: SHORT_NAME,
   boxLabel: BOX_LABEL,
   pickedBy: PICKED_BY,
+  stateFigureKeys: STATE_FIGURE_KEYS,
 };

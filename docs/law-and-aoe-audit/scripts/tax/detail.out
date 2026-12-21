@@ -1,0 +1,114 @@
+
+##### FY2025 {'pp_mode': 'aoe'}: 211 computable, 197 match, 14 do not
+  Ferdinand              chain=2.7312 pub=1.0000 gap(pub-chain)=-1.7312  :: Ferdinand[pp=27020.25 exc=0.00 eq0=2.7312 dec=0.0 eq=2.7312 act84_25=0]
+  Somerset               chain=1.5470 pub=1.0000 gap(pub-chain)=-0.5470  :: Somerset[pp=15304.35 exc=0.00 eq0=1.5470 dec=0.0 eq=1.5470 act84_25=0]
+  Bridport               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Cornwall               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Middlebury ID          chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Ripton                 chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Salisbury              chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Shoreham               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Weybridge              chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Peacham                chain=1.6396 pub=1.6397 gap(pub-chain)=+0.0001  :: Peacham[pp=16221.03 exc=0.00 eq0=1.6396 dec=0.0 eq=1.6396 act84_25=0]
+  Bakersfield            chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Berkshire              chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Montgomery             chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Sheldon                chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  not computable: ['Bennington ID:no_weights', 'North Bennington ID:no_weights', 'Pownal:no_weights', 'Shaftsbury:no_weights', 'Woodford:no_weights', 'Glastenbury:no_data', 'Averill:no_data', "Avery's Gore:no_data", 'Lewis:no_data', "Warner's Grant:no_data", 'Warren Gore:no_data', 'Belvidere:no_weights', 'Cambridge:no_weights', 'Eden:no_weights', 'Hyde Park:no_weights', 'Johnson:no_weights', 'Waterville:no_weights', 'Brighton:no_weights', 'Charleston:no_weights', 'Derby:no_weights', 'Holland:no_weights', 'Jay:no_weights', 'Lowell:no_weights', 'Morgan:no_weights', 'Newport City:no_weights', 'Newport Town:no_weights', 'Troy:no_weights', 'Westfield:no_weights', 'Albany:no_weights', 'Barton ID:no_weights', 'Brownington:no_weights', 'Glover:no_weights', 'Irasburg:no_weights', 'Orleans ID:no_weights', 'Westmore:no_weights', 'Greensboro:no_weights', 'Hardwick:no_weights', 'Stannard:no_weights', 'Woodbury:no_weights', 'Brookline:no_weights', 'Jamaica:no_weights', 'Newfane:no_weights', 'Townshend:no_weights', 'Windham:no_weights', 'Athens:no_weights', 'Grafton:no_weights', 'Rockingham:no_weights', 'Westminster:no_weights']
+
+##### FY2025 {'pp_mode': 'exact'}: 211 computable, 186 match, 25 do not
+  Ferdinand              chain=2.7312 pub=1.0000 gap(pub-chain)=-1.7312  :: Ferdinand[pp=27020.25 exc=0.00 eq0=2.7312 dec=0.0 eq=2.7312 act84_25=0]
+  Somerset               chain=1.5470 pub=1.0000 gap(pub-chain)=-0.5470  :: Somerset[pp=15304.35 exc=0.00 eq0=1.5470 dec=0.0 eq=1.5470 act84_25=0]
+  Bloomfield             chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Brunswick              chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  East Haven             chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Granby                 chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Guildhall              chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Kirby                  chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Lemington              chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Maidstone              chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Norton                 chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Victory                chain=1.2691 pub=1.2559 gap(pub-chain)=-0.0132  :: Northeast Kingdom Choice USD[pp=12555.28 exc=0.00 eq0=1.2691 dec=0.0 eq=1.2691 act84_25=0]
+  Canaan                 chain=1.3279 pub=1.3171 gap(pub-chain)=-0.0108  :: Canaan[pp=13136.54 exc=0.00 eq0=1.3279 dec=0.0 eq=1.3279 act84_25=0]
+  Bridport               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Cornwall               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Middlebury ID          chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Ripton                 chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Salisbury              chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Shoreham               chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Weybridge              chain=1.4973 pub=1.4974 gap(pub-chain)=+0.0001  :: Addison Central USD[pp=16099.36 exc=0.00 eq0=1.6273 dec=0.13 eq=1.4973 act84_25=0.13]
+  Peacham                chain=1.6396 pub=1.6397 gap(pub-chain)=+0.0001  :: Peacham[pp=16221.03 exc=0.00 eq0=1.6396 dec=0.0 eq=1.6396 act84_25=0]
+  Bakersfield            chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Berkshire              chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Montgomery             chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  Sheldon                chain=1.0705 pub=1.0706 gap(pub-chain)=+0.0001  :: Northern Mountain Valley UUSD[pp=10590.94 exc=0.00 eq0=1.0705 dec=0.0 eq=1.0705 act84_25=0]
+  not computable: ['Bennington ID:no_weights', 'North Bennington ID:no_weights', 'Pownal:no_weights', 'Shaftsbury:no_weights', 'Woodford:no_weights', 'Glastenbury:no_data', 'Averill:no_data', "Avery's Gore:no_data", 'Lewis:no_data', "Warner's Grant:no_data", 'Warren Gore:no_data', 'Belvidere:no_weights', 'Cambridge:no_weights', 'Eden:no_weights', 'Hyde Park:no_weights', 'Johnson:no_weights', 'Waterville:no_weights', 'Brighton:no_weights', 'Charleston:no_weights', 'Derby:no_weights', 'Holland:no_weights', 'Jay:no_weights', 'Lowell:no_weights', 'Morgan:no_weights', 'Newport City:no_weights', 'Newport Town:no_weights', 'Troy:no_weights', 'Westfield:no_weights', 'Albany:no_weights', 'Barton ID:no_weights', 'Brownington:no_weights', 'Glover:no_weights', 'Irasburg:no_weights', 'Orleans ID:no_weights', 'Westmore:no_weights', 'Greensboro:no_weights', 'Hardwick:no_weights', 'Stannard:no_weights', 'Woodbury:no_weights', 'Brookline:no_weights', 'Jamaica:no_weights', 'Newfane:no_weights', 'Townshend:no_weights', 'Windham:no_weights', 'Athens:no_weights', 'Grafton:no_weights', 'Rockingham:no_weights', 'Westminster:no_weights']
+
+##### FY2026 {'thr': 15926, 'dec_mode': '3dp', 'blend': 'weighted'}: 253 computable, 213 match, 40 do not
+  Buels Gore             chain=1.8362 pub=1.0000 gap(pub-chain)=-0.8362  :: Buels Gore[pp=15783.75 exc=0.00 eq0=1.8362 dec=0.0 eq=1.8362 act84_25=0]
+  Norwich                chain=2.1939 pub=1.9183 gap(pub-chain)=-0.2756  :: Norwich[pp=18294.97 exc=2368.97 eq0=2.4039 dec=0.21 eq=2.1939 act84_25=0.19]
+  Barnard                chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Bridgewater            chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Plymouth               chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Pomfret                chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Reading                chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Killington             chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Woodstock              chain=2.1735 pub=2.0936 gap(pub-chain)=-0.0799  :: Mountain Views School District[pp=17352.06 exc=1426.06 eq0=2.1845 dec=0.011 eq=2.1735 act84_25=0.01]
+  Canaan                 chain=2.0938 pub=2.0638 gap(pub-chain)=-0.0300  :: Canaan[pp=16962.32 exc=1036.32 eq0=2.0938 dec=0.0 eq=2.0938 act84_25=0]
+  Hartford               chain=1.8122 pub=1.7994 gap(pub-chain)=-0.0128  :: Hartford[pp=16035.34 exc=109.34 eq0=1.8782 dec=0.066 eq=1.8122 act84_25=0.06]
+  Brookline              chain=1.8758 pub=1.8647 gap(pub-chain)=-0.0111  :: West River Modified Union Education District A[pp=16098.86 exc=172.86 eq0=1.8929 dec=0.0 eq=1.8929 act84_25=0]; West River Modified Union Education District B[pp=15959.79 exc=33.79 eq0=1.8606 dec=0.0 eq=1.8606 act84_25=0]
+  Jamaica                chain=1.8738 pub=1.8647 gap(pub-chain)=-0.0091  :: West River Modified Union Education District A[pp=16098.86 exc=172.86 eq0=1.8929 dec=0.0 eq=1.8929 act84_25=0]; West River Modified Union Education District B[pp=15959.79 exc=33.79 eq0=1.8606 dec=0.0 eq=1.8606 act84_25=0]
+  Newfane                chain=1.8793 pub=1.8647 gap(pub-chain)=-0.0146  :: West River Modified Union Education District A[pp=16098.86 exc=172.86 eq0=1.8929 dec=0.0 eq=1.8929 act84_25=0]; West River Modified Union Education District B[pp=15959.79 exc=33.79 eq0=1.8606 dec=0.0 eq=1.8606 act84_25=0]
+  Townshend              chain=1.8767 pub=1.8647 gap(pub-chain)=-0.0120  :: West River Modified Union Education District A[pp=16098.86 exc=172.86 eq0=1.8929 dec=0.0 eq=1.8929 act84_25=0]; West River Modified Union Education District B[pp=15959.79 exc=33.79 eq0=1.8606 dec=0.0 eq=1.8606 act84_25=0]
+  Belvidere              chain=1.5311 pub=1.5407 gap(pub-chain)=+0.0096  :: Lamoille North MUSD A[pp=14267.10 exc=0.00 eq0=1.6597 dec=0.0 eq=1.6597 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Eden                   chain=1.5525 pub=1.5407 gap(pub-chain)=-0.0118  :: Lamoille North MUSD A[pp=14267.10 exc=0.00 eq0=1.6597 dec=0.0 eq=1.6597 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Hyde Park              chain=1.5307 pub=1.5407 gap(pub-chain)=+0.0100  :: Lamoille North MUSD A[pp=14267.10 exc=0.00 eq0=1.6597 dec=0.0 eq=1.6597 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Johnson                chain=1.5420 pub=1.5407 gap(pub-chain)=-0.0013  :: Lamoille North MUSD A[pp=14267.10 exc=0.00 eq0=1.6597 dec=0.0 eq=1.6597 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Waterville             chain=1.5471 pub=1.5407 gap(pub-chain)=-0.0064  :: Lamoille North MUSD A[pp=14267.10 exc=0.00 eq0=1.6597 dec=0.0 eq=1.6597 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Windham                chain=1.7221 pub=1.7207 gap(pub-chain)=-0.0014  :: Windham[pp=14117.28 exc=0.00 eq0=1.6423 dec=0.0 eq=1.6423 act84_25=0]; West River Modified Union Education District B[pp=15959.79 exc=33.79 eq0=1.8606 dec=0.0 eq=1.8606 act84_25=0]
+  Athens                 chain=1.5112 pub=1.5111 gap(pub-chain)=-0.0001  :: Bellows Falls UHSD[pp=12722.55 exc=0.00 eq0=1.4801 dec=0.0 eq=1.4801 act84_25=0]; Athens Grafton UESD[pp=13146.22 exc=0.00 eq0=1.5293 dec=0.0 eq=1.5293 act84_25=0]
+  Grafton                chain=1.5106 pub=1.5105 gap(pub-chain)=-0.0001  :: Bellows Falls UHSD[pp=12722.55 exc=0.00 eq0=1.4801 dec=0.0 eq=1.4801 act84_25=0]; Athens Grafton UESD[pp=13146.22 exc=0.00 eq0=1.5293 dec=0.0 eq=1.5293 act84_25=0]
+  Shaftsbury             chain=1.3522 pub=1.3523 gap(pub-chain)=+0.0001  :: Mt. Anthony UHSD[pp=10882.36 exc=0.00 eq0=1.2660 dec=0.0 eq=1.2660 act84_25=0]; Southwest Vermont UESD[pp=12419.21 exc=0.00 eq0=1.4448 dec=0.0 eq=1.4448 act84_25=0]
+  Burlington             chain=1.7246 pub=1.7247 gap(pub-chain)=+0.0001  :: Burlington[pp=14825.07 exc=0.00 eq0=1.7246 dec=0.0 eq=1.7246 act84_25=0]
+  South Burlington       chain=1.6166 pub=1.6167 gap(pub-chain)=+0.0001  :: South Burlington[pp=14464.02 exc=0.00 eq0=1.6826 dec=0.066 eq=1.6166 act84_25=0.06]
+  Cambridge              chain=1.5242 pub=1.5241 gap(pub-chain)=-0.0001  :: Cambridge[pp=13832.53 exc=0.00 eq0=1.6092 dec=0.0 eq=1.6092 act84_25=0]; Lamoille North MUSD B[pp=12260.76 exc=0.00 eq0=1.4263 dec=0.0 eq=1.4263 act84_25=0]
+  Charleston             chain=1.5788 pub=1.5789 gap(pub-chain)=+0.0001  :: Charleston[pp=13810.35 exc=0.00 eq0=1.6066 dec=0.0 eq=1.6066 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  Holland                chain=1.2904 pub=1.2905 gap(pub-chain)=+0.0001  :: Holland[pp=9799.95 exc=0.00 eq0=1.1401 dec=0.0 eq=1.1401 act84_25=0]; North Country Jr UHSD[pp=13382.75 exc=0.00 eq0=1.5569 dec=0.0 eq=1.5569 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  Newport Town           chain=1.5360 pub=1.5361 gap(pub-chain)=+0.0001  :: Newport Town[pp=13382.99 exc=0.00 eq0=1.5569 dec=0.0 eq=1.5569 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  Troy                   chain=1.4180 pub=1.4181 gap(pub-chain)=+0.0001  :: Troy[pp=11945.52 exc=0.00 eq0=1.3897 dec=0.0 eq=1.3897 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  Westfield              chain=1.6478 pub=1.6479 gap(pub-chain)=+0.0001  :: Westfield[pp=15072.75 exc=0.00 eq0=1.7535 dec=0.0 eq=1.7535 act84_25=0]; North Country Jr UHSD[pp=13382.75 exc=0.00 eq0=1.5569 dec=0.0 eq=1.5569 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  Albany                 chain=1.5359 pub=1.5360 gap(pub-chain)=+0.0001  :: Lake Region UHSD[pp=13624.75 exc=0.00 eq0=1.5850 dec=0.0 eq=1.5850 act84_25=0]; Lake Region Union Elementary-Middle School District[pp=12957.26 exc=0.00 eq0=1.5074 dec=0.0 eq=1.5074 act84_25=0]
+  Brownington            chain=1.5353 pub=1.5354 gap(pub-chain)=+0.0001  :: Lake Region UHSD[pp=13624.75 exc=0.00 eq0=1.5850 dec=0.0 eq=1.5850 act84_25=0]; Lake Region Union Elementary-Middle School District[pp=12957.26 exc=0.00 eq0=1.5074 dec=0.0 eq=1.5074 act84_25=0]
+  Glover                 chain=1.5360 pub=1.5361 gap(pub-chain)=+0.0001  :: Lake Region UHSD[pp=13624.75 exc=0.00 eq0=1.5850 dec=0.0 eq=1.5850 act84_25=0]; Lake Region Union Elementary-Middle School District[pp=12957.26 exc=0.00 eq0=1.5074 dec=0.0 eq=1.5074 act84_25=0]
+  Orleans ID             chain=1.5296 pub=1.5297 gap(pub-chain)=+0.0001  :: Lake Region UHSD[pp=13624.75 exc=0.00 eq0=1.5850 dec=0.0 eq=1.5850 act84_25=0]; Lake Region Union Elementary-Middle School District[pp=12957.26 exc=0.00 eq0=1.5074 dec=0.0 eq=1.5074 act84_25=0]
+  Hardwick               chain=1.7770 pub=1.7771 gap(pub-chain)=+0.0001  :: Hazen UHSD[pp=14986.32 exc=0.00 eq0=1.7434 dec=0.0 eq=1.7434 act84_25=0]; Orleans Southwest UESD[pp=15582.40 exc=0.00 eq0=1.8128 dec=0.0 eq=1.8128 act84_25=0]
+  Stannard               chain=1.8194 pub=1.8195 gap(pub-chain)=+0.0001  :: Stannard[pp=15750.46 exc=0.00 eq0=1.8323 dec=0.0 eq=1.8323 act84_25=0]; Orleans Southwest UESD[pp=15582.40 exc=0.00 eq0=1.8128 dec=0.0 eq=1.8128 act84_25=0]
+  Rockingham             chain=1.4885 pub=1.4886 gap(pub-chain)=+0.0001  :: Rockingham[pp=12833.47 exc=0.00 eq0=1.4930 dec=0.0 eq=1.4930 act84_25=0]; Bellows Falls UHSD[pp=12722.55 exc=0.00 eq0=1.4801 dec=0.0 eq=1.4801 act84_25=0]
+  Newport City           chain=1.6161 pub=1.6162 gap(pub-chain)=+0.0001  :: Newport City[pp=14792.93 exc=0.00 eq0=1.7209 dec=0.0 eq=1.7209 act84_25=0]; North Country Jr UHSD[pp=13382.75 exc=0.00 eq0=1.5569 dec=0.0 eq=1.5569 act84_25=0]; North Country Sr UHSD[pp=12772.58 exc=0.00 eq0=1.4859 dec=0.0 eq=1.4859 act84_25=0]
+  not computable: ['Glastenbury:no_data', 'Averill:no_data', "Avery's Gore:no_data", 'Lewis:no_data', "Warner's Grant:no_data", 'Warren Gore:no_data']
+
+threshold 15926 vs 15926.46 flips: [('Hartland', 0.0, -0.0001)]
+
+weighted vs unweighted blend flips (town, gap weighted, gap unweighted):
+   Bennington ID 0.0 0.009 2
+   North Bennington ID 0.0 0.0074 2
+   Pownal -0.0 0.0085 2
+   Woodford 0.0 0.0044 2
+   Brighton 0.0 -0.0029 2
+   Derby 0.0 -0.0152 3
+   Jay 0.0 0.0272 3
+   Lowell -0.0 -0.0001 2
+   Morgan 0.0 -0.0258 3
+   Barton ID 0.0 -0.0022 2
+   Irasburg 0.0 -0.0029 2
+   Westmore 0.0 -0.0014 2
+   Greensboro 0.0 0.0035 2
+   Woodbury -0.0 0.0039 2
+   Westminster 0.0 0.013 2
+
+FY2026 billed (published district rate / exact CLA/SA) - published, distribution: [(-0.0001, 58), (0.0, 144), (0.0001, 50), (0.0002, 1)]
+FY2026 rows where cla_over_sa != round(cla/0.7236,4): []
+FY2027 rows where cla_over_sa != round(cla/0.7033,4): []
+FY2026 all 260 rows: SA values {0.7236: 260}; homestead = district/rounded(CLA/SA): 260; /exact: 150; nonhomestead 1.703/rounded: 260; /exact: 151; engine-style (1.703/SA)/(CLA/SA)=1.703/CLA: 0; district<1: []; district==1: ['Averill', 'Averys Gore', 'Buels Gore', 'Ferdinand', 'Glastenbury', 'Lewis', 'Somerset', 'Warners Grant', 'Warren Gore']
+FY2027 all 260 rows: SA values {0.7033: 260}; homestead = district/rounded(CLA/SA): 260; /exact: 174; nonhomestead 1.643/rounded: 260; /exact: 179; engine-style (1.643/SA)/(CLA/SA)=1.643/CLA: 0; district<1: []; district==1: ['Averill', 'Averys Gore', 'Buels Gore', 'Ferdinand', 'Glastenbury', 'Lewis', 'Somerset', 'Warners Grant', 'Warren Gore']
+FY2025 all 260 rows: homestead = district/CLA: 260; nonhomestead 1.391/CLA: 260; district==1: ['Averill', 'Averys Gore', 'Buels Gore', 'Ferdinand', 'Glastenbury', 'Lewis', 'Somerset', 'Stratton', 'Warners Grant', 'Warren Gore']

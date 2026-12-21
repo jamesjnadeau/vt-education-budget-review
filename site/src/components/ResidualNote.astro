@@ -1,8 +1,9 @@
 ---
 /**
- * A short note for the eleven districts whose rate this site's math does not
- * reproduce. It gives the reason, says the State's rate is shown, and links to
- * the write-up.
+ * A short note where this site's math does not get the State's rate: on a
+ * town page, both numbers and the reason; on a district page, a pointer to
+ * those towns' pages (site/src/lib/rate-residuals.ts). It says the State's
+ * rate is shown and links to the write-up.
  */
 interface Props {
   reason: string;
@@ -13,7 +14,7 @@ const DOC = 'https://github.com/jamesjnadeau/vt-education-budget-review/blob/mai
 ---
 
 <p class="residual-note">
-  {reason} The State's published rate is shown. <a href={DOC}>Read how we checked</a>.
+  {reason} The State’s published rate is shown. <a href={DOC}>Read how we checked</a>.
 </p>
 
 <style>

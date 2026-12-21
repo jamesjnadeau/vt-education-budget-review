@@ -71,11 +71,11 @@ expected:
     - { town: town/waitsfield, billed_rate: 2.3287 }
     - { town: town/warren, billed_rate: 1.1599 }
     - { town: town/waterbury, billed_rate: 2.2567 }
-    # town/fayston is left out: published 2.4630 = 1.6492 / 0.6696, CLA / SA
-    # rounded to four places. The engine divides by the unrounded quotient and gets
-    # 2.46317, 1.7 units off in the fourth place (the convention in the FY2026 fixtures).
+    # Fayston (2.4630 = 1.6492 / 0.6696) reproduces now that the engine rounds
+    # CLA / SA to four places as the Department does.
+    - { town: town/fayston, billed_rate: 2.4630 }
 
 tolerance:
-  # One unit in the fourth place: the Department rounds CLA / SA to four places
-  # before dividing and the engine does not.
+  # One unit in the fourth place, the precision of the published rates. The
+  # engine rounds CLA / SA to four places as the Department does.
   rates: 0.0001

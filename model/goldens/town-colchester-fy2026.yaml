@@ -47,12 +47,10 @@ expected:
   per_weighted_pupil: 14382.44
   # The Tax Department's figures, after the Act 84 decrease.
   equalized_homestead_rate: 1.5852
-  # No town rate. Published 1.8634 = 1.5852 / 0.8507, CLA / SA rounded to four
-  # places; the engine divides by the unrounded 0.850746 and gets 1.86325, 1.5
-  # units off in the fourth place. That is the billed-rate rounding question
-  # still open in handoff.md (item 4), not the transition, so this fixture
-  # checks the district rate only.
-  town_rates: []
+  # Colchester (1.8634 = 1.5852 / 0.8507) reproduces now that the engine rounds
+  # CLA / SA to four places as the Department does.
+  town_rates:
+    - { town: town/colchester, billed_rate: 1.8634 }
 
 tolerance:
   rates: 0.0001

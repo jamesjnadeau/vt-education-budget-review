@@ -240,8 +240,9 @@ describe('a bigger count never raises the pooled rate', () => {
     const at500 = rateWith(12_000_000, 500);
     const at505 = rateWith(12_000_000, 505);
     expect(at500.perPupil).toBeCloseTo(11_333.33, 2);
-    expect(at500.rate).toBeCloseTo(1.1333333, 6);
-    expect(at505.rate).toBeCloseTo(1.1295681, 6);
+    // The equalized rate is rounded to 4 places as the State does (1.1333333 and 1.1295681 before).
+    expect(at500.rate).toBeCloseTo(1.1333, 10);
+    expect(at505.rate).toBeCloseTo(1.1296, 10);
     expect(at505.rate!).toBeLessThan(at500.rate!);
   });
 

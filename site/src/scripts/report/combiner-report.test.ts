@@ -8,11 +8,11 @@ import { SHARED_TOWN_TODAY_NOTE, collectParameters, type CalcNode, type Deflator
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { resultRows, sharedTodayLine } from '../combiner-result.ts';
 import { encodeCombiner, type CombinerShareState } from '../combiner-share.ts';
-import { combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
+import { COUNT_MISTAKE_LINK, COUNT_MISTAKE_TEXT, changeText, combinedDensity, rateText, readyPicks, type CombinerData } from '../combiner-view.ts';
 import { loadLowerLimitFixture } from '../fixtures/combiner-lower-limit-fixture.ts';
 import { FOUNDATION_FILE, homesteadBaseRate, liveSets, publishedStatewideAverage, toParameterSet, type RawParameterSet } from '../model-tool.ts';
 import { rebuildCombiner, type CombinerSpending, type CombinerStarts } from './combiner-rebuild.ts';
-import { SHARED_TODAY_STATUS, combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
+import { SHARED_TODAY_STATUS, act84SourceLine, combinerOrigins, combinerReport, type CombinerReportInput } from './combiner-report.ts';
 import { FIXTURE_DATA, FIXTURE_SHARED, FIXTURE_SPENDING, linkState } from './fixtures.ts';
 import { reportMarkup } from './report-markup.ts';
 import { reportCsv, showsNumber, type ReportLine, type ReportModel } from './report-model.ts';
@@ -146,7 +146,8 @@ describe('combinerReport', () => {
 
   it('when some town has a rate today, a shared town’s Rate today and Change are blank with its note', () => {
     const { input } = shared({ ...SHARED_BOTH });
-    // No real pool has a rate today (no member has its own density), so give Alpha one.
+    // The fixture's members have no AOE amounts, so no town has a rate today: give Alpha one. (Real pools have
+    // rate today since plan 2026-12-19-combiner-rate-today P2; see the real Group 1 test below.)
     const towns = input.result.towns.map((r) => (r.town === 'town/alpha' ? { ...r, today: r.pooled, delta: 0, direction: 'none' as const } : r));
     const model = combinerReport({ ...input, result: { ...input.result, towns } });
     const today = of(model, 'town', 'Rate today');
@@ -156,6 +157,47 @@ describe('combinerReport', () => {
     expect(of(model, 'town', 'Rate if combined').find((l) => l.town === 'Epsilon')?.value).toMatch(/^\d+\.\d{4}$/);
     for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
     expect(SHARED_TODAY_STATUS).toBe('left blank: more than one district today');
+  });
+
+  it('real Group 1: every ticked town has Rate today and Change lines whose values are numbers the page shows', () => {
+    const real = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+    const members = real.groupings.find((g) => g.number === 1)!.members;
+    const { model, input } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data: real });
+    const shownRows = resultRows(input.result.towns, input.towns, input.ticks);
+    expect(shownRows).toHaveLength(16);
+    const today = of(model, 'town', 'Rate today').filter((l) => l.ticked);
+    const change = of(model, 'town', 'Change').filter((l) => l.ticked);
+    expect(today).toHaveLength(16);
+    expect(change).toHaveLength(16);
+    shownRows.forEach((row) => {
+      const t = today[shownRows.indexOf(row)]!;
+      const c = change[shownRows.indexOf(row)]!;
+      // The same figure and words the page's table shows.
+      expect(t.shown, row.town).toBe(rateText(row.today));
+      expect(t.value, row.town).toMatch(/^\d+\.\d{4}$/);
+      expect(c.shown, row.town).toBe(changeText(row));
+      expect(c.value, row.town).toMatch(/^-?\d+\.\d{4}$/);
+    });
+    for (const l of model.lines) expect(l.value === '' || showsNumber(l.shown), `${l.section} ${l.item} ${l.shown}`).toBe(true);
+  });
+
+  it('the CSV has a Rate today and a Change row per ticked town, and no published rate', () => {
+    const real = JSON.parse(readFileSync(generated('combiner.json'), 'utf8')) as CombinerData;
+    const members = real.groupings.find((g) => g.number === 1)!.members;
+    const { model, input } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data: real });
+    const csv = reportCsv(model).split('\n');
+    expect(csv.filter((r) => r.startsWith('town,Rate today,'))).toHaveLength(input.result.towns.length);
+    expect(csv.filter((r) => r.startsWith('town,Change,'))).toHaveLength(input.result.towns.length);
+    for (const row of input.result.towns) {
+      const published = real.towns[row.town]?.published_homestead_rate;
+      if (published === null || published === undefined) continue;
+      const today = row.today?.billedRate.value ?? null;
+      // A published rate may equal the page's own figure to four places; the CSV never carries it as its own line.
+      if (today !== null && Math.abs(today - published) < 0.00005) continue;
+      expect(csv.join('\n'), row.town).not.toContain(`,${published.toFixed(4)},`);
+    }
+    // No line is the published rate (the engine's caveat may say the published rate is not the starting point).
+    expect(csv.filter((r) => /^[^,]*,[^,]*published/i.test(r))).toEqual([]);
   });
 
   it('tags every lower-limit rate in the CSV and the report', () => {
@@ -292,6 +334,44 @@ describe('combinerReport', () => {
     // Alpha and Beta publish every lunch count: an estimate. Beta withholds an English learner count: a lower limit.
     expect(combinerOrigins(full({ povertyEstimate: true }), FIXTURE_DATA, starts)['combiner-poverty']).toBe('estimate');
     expect(combinerOrigins(full({ el: '6', elEstimate: true, lowerLimits: true }), FIXTURE_DATA, starts)['combiner-el']).toBe('lower_limit');
+  });
+
+  it('starts the Act 84 box at the largest decrease of the districts combined, and says where it comes from (Act 84 Sec. 3(g)(1))', () => {
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: { ...FIXTURE_DATA.districts, 'ud/beta-1': { ...FIXTURE_DATA.districts['ud/beta-1']!, act84_decrease: 0.12 } },
+    };
+    const { model } = run({}, { data, spending: FIXTURE_SPENDING });
+    const box = of(model, 'state', 'Act 84 rate decrease');
+    expect(box.map((l) => l.value)).toEqual(['0.12']);
+    expect(box[0]?.from).toBe('State figure');
+    expect(of(model, 'source', 'Act 84 decrease').map((l) => l.note || l.shown)).toEqual([
+      'The largest FY2025 Act 84 decrease of the districts combined (Beta Unified Union School District #1), from the Agency of Education Act 84 tax rate discount worksheet. ' +
+        'The law gives a combined district the largest decrease of the districts it joins: 2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17.',
+    ]);
+    expect(act84SourceLine(['Beta Unified Union School District #1'])).toBe(of(model, 'source', 'Act 84 decrease')[0]?.shown);
+    // A link that carries 0 keeps it, and it was typed.
+    const typed = run({ act84: '0' }, { data, spending: FIXTURE_SPENDING }).model;
+    expect(of(typed, 'typed', 'Act 84 rate decrease').map((l) => l.value)).toEqual(['0']);
+    expect(of(typed, 'source', 'Act 84 decrease')).toEqual([]);
+    // No district combined has a decrease: 0, where the page starts, as before.
+    const none = run({}).model;
+    expect(of(none, 'state', 'Act 84 rate decrease').map((l) => [l.value, l.from])).toEqual([['0', 'where the page starts']]);
+    expect(of(none, 'source', 'Act 84 decrease')).toEqual([]);
+  });
+
+  it('says the State’s weighted counts include the counting mistake, under the student-count source, only when they are used', () => {
+    expect(of(run({}).model, 'source', 'Counting mistake')).toEqual([]);
+    const path = generated('combiner.json');
+    const data = JSON.parse(readFileSync(path, 'utf8')) as CombinerData;
+    const members = data.groupings.find((g) => g.number === 13)!.members;
+    const { model } = run({ districts: members, povertyEstimate: false, elEstimate: false }, { data, spending: {} });
+    const lines = of(model, 'source', 'Counting mistake');
+    expect(lines.map((l) => l.shown)).toEqual([`${COUNT_MISTAKE_TEXT} ${COUNT_MISTAKE_LINK} https://example.org/ltwadm-error/`]);
+    // Right after the student-count source.
+    const sources = of(model, 'source').map((l) => l.item);
+    expect(sources.indexOf('Counting mistake')).toBe(sources.indexOf('Student counts') + 1);
+    expect(reportCsv(model)).toContain('https://example.org/ltwadm-error/');
   });
 
   it('puts typed boxes under typed and the rest under State figures', () => {

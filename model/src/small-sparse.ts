@@ -525,8 +525,8 @@ export function densityScreen(
       `${school.name} sits in ${demographics?.municipality ?? 'its municipality'}, which has ` +
       `${population.value} residents (${demographics?.populationSeries.replace(/_/g, ' ') ?? 'series unstated'}) ` +
       `across ${landArea.value?.toFixed(1)} square miles of land, a density of ${value?.toFixed(1)} persons ` +
-      `per square mile. Act 73 defines a sparsely populated area as one below ${threshold} persons per ` +
-      `square mile of land, so this school ${meets ? 'meets' : 'does not meet'} the sparsity screen. ` +
+      `per square mile. 16 V.S.A. § 4019 (added by Act 170 of 2026, Sec. 29) defines a sparse area as one ` +
+      `below ${threshold} persons per square mile of land, so this school ${meets ? 'meets' : 'does not meet'} the sparsity screen. ` +
       `Land area is used, not total area, per the statutory wording. The test looks at the town the ` +
       `school building is in, not at every town in the district.`,
   });

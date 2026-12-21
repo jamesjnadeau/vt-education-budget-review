@@ -1,0 +1,67 @@
+A. rounding hypotheses (exact pp; FY2025 pp variants)
+  FY2025 pp=exact adj_round=None pre_blend_r4=False: 186/211
+  FY2025 pp=exact adj_round=None pre_blend_r4=True: 186/211
+  FY2025 pp=exact adj_round=5 pre_blend_r4=False: 198/211
+  FY2025 pp=exact adj_round=5 pre_blend_r4=True: 198/211
+  FY2025 pp=exact adj_round=6 pre_blend_r4=False: 186/211
+  FY2025 pp=exact adj_round=6 pre_blend_r4=True: 186/211
+  FY2025 pp=aoe adj_round=None pre_blend_r4=False: 197/211
+  FY2025 pp=aoe adj_round=None pre_blend_r4=True: 197/211
+  FY2025 pp=aoe adj_round=5 pre_blend_r4=False: 209/211
+  FY2025 pp=aoe adj_round=5 pre_blend_r4=True: 209/211
+  FY2025 pp=aoe adj_round=6 pre_blend_r4=False: 197/211
+  FY2025 pp=aoe adj_round=6 pre_blend_r4=True: 197/211
+  FY2026 pp=exact adj_round=None pre_blend_r4=False: 213/253
+  FY2026 pp=exact adj_round=None pre_blend_r4=True: 218/253
+  FY2026 pp=exact adj_round=5 pre_blend_r4=False: 207/253
+  FY2026 pp=exact adj_round=5 pre_blend_r4=True: 211/253
+  FY2026 pp=exact adj_round=6 pre_blend_r4=False: 213/253
+  FY2026 pp=exact adj_round=6 pre_blend_r4=True: 218/253
+  FY2026 pp=aoe adj_round=None pre_blend_r4=False: 213/253
+  FY2026 pp=aoe adj_round=None pre_blend_r4=True: 218/253
+  FY2026 pp=aoe adj_round=5 pre_blend_r4=False: 207/253
+  FY2026 pp=aoe adj_round=5 pre_blend_r4=True: 211/253
+  FY2026 pp=aoe adj_round=6 pre_blend_r4=False: 213/253
+  FY2026 pp=aoe adj_round=6 pre_blend_r4=True: 218/253
+
+B. FY2026 districts over the threshold 15926 (pp = spending/pupils)
+  Canaan                                        pp= 16962.32 over= 1036.32 chain_with_excess=2.0938 chain_no_excess=1.9733 published=[2.0638] implied_excess=778.11 implied_excluded_per_pupil=258.21 (x pupils = $66,714)
+  Thetford                                      pp= 17292.83 over= 1366.83 chain_with_excess=1.9937 chain_no_excess=1.8347 published=[1.9937] implied_excess=1366.51 implied_excluded_per_pupil=0.32 (x pupils = $184)
+  Jay                                           pp= 17123.47 over= 1197.47 chain_with_excess=2.1313 chain_no_excess=1.9920 published=[]
+  Marlboro                                      pp= 16355.74 over=  429.74 chain_with_excess=1.9527 chain_no_excess=1.9027 published=[1.9527] implied_excess=429.67 implied_excluded_per_pupil=0.06 (x pupils = $14)
+  West River Modified Union Education District A pp= 16098.86 over=  172.86 chain_with_excess=1.8929 chain_no_excess=1.8728 published=[]
+  West River Modified Union Education District B pp= 15959.79 over=   33.79 chain_with_excess=1.8606 chain_no_excess=1.8567 published=[1.7207] implied_excess<=0 => excluded >= $14,502
+  Mountain Views School District                pp= 17352.06 over= 1426.06 chain_with_excess=2.1735 chain_no_excess=2.0076 published=[2.0936] implied_excess=739.08 implied_excluded_per_pupil=686.98 (x pupils = $1,006,703)
+  Hartland                                      pp= 17507.96 over= 1581.96 chain_with_excess=2.1658 chain_no_excess=1.9818 published=[2.1658] implied_excess=1582.04 implied_excluded_per_pupil=-0.09 (x pupils = $-55)
+  Hartford                                      pp= 16035.34 over=  109.34 chain_with_excess=1.8122 chain_no_excess=1.7994 published=[1.7994] implied_excess<=0 => excluded >= $235,345
+  Norwich                                       pp= 18294.97 over= 2368.97 chain_with_excess=2.1939 chain_no_excess=1.9183 published=[1.9183] implied_excess<=0 => excluded >= $1,933,909
+
+C. MUSDs treated as one district (FY2026)
+  ids ['U058A', 'U058B'] ['U072A', 'U072B']
+  separate: 213/253 [('Belvidere', 1.5311, 1.5407, 0.0096), ('Cambridge', 1.5242, 1.5241, -0.0001), ('Eden', 1.5525, 1.5407, -0.0118), ('Hyde Park', 1.5307, 1.5407, 0.01), ('Johnson', 1.542, 1.5407, -0.0013), ('Waterville', 1.5471, 1.5407, -0.0064), ('Brookline', 1.8758, 1.8647, -0.0111), ('Jamaica', 1.8738, 1.8647, -0.0091), ('Newfane', 1.8793, 1.8647, -0.0146), ('Townshend', 1.8767, 1.8647, -0.012), ('Windham', 1.7221, 1.7207, -0.0014)]
+  LN merged: 213/253 [('Belvidere', 1.5222, 1.5407, 0.0185), ('Cambridge', 1.5688, 1.5241, -0.0447), ('Eden', 1.5222, 1.5407, 0.0185), ('Hyde Park', 1.5222, 1.5407, 0.0185), ('Johnson', 1.5222, 1.5407, 0.0185), ('Waterville', 1.5222, 1.5407, 0.0185), ('Brookline', 1.8758, 1.8647, -0.0111), ('Jamaica', 1.8738, 1.8647, -0.0091), ('Newfane', 1.8793, 1.8647, -0.0146), ('Townshend', 1.8767, 1.8647, -0.012), ('Windham', 1.7221, 1.7207, -0.0014)]
+  LN+WR merged: 213/253 [('Belvidere', 1.5222, 1.5407, 0.0185), ('Cambridge', 1.5688, 1.5241, -0.0447), ('Eden', 1.5222, 1.5407, 0.0185), ('Hyde Park', 1.5222, 1.5407, 0.0185), ('Johnson', 1.5222, 1.5407, 0.0185), ('Waterville', 1.5222, 1.5407, 0.0185), ('Brookline', 1.8764, 1.8647, -0.0117), ('Jamaica', 1.8764, 1.8647, -0.0117), ('Newfane', 1.8764, 1.8647, -0.0117), ('Townshend', 1.8764, 1.8647, -0.0117), ('Windham', 1.7279, 1.7207, -0.0072)]
+  LN+WR merged, WR no excess: 213/253 [('Belvidere', 1.5222, 1.5407, 0.0185), ('Cambridge', 1.5688, 1.5241, -0.0447), ('Eden', 1.5222, 1.5407, 0.0185), ('Hyde Park', 1.5222, 1.5407, 0.0185), ('Johnson', 1.5222, 1.5407, 0.0185), ('Waterville', 1.5222, 1.5407, 0.0185), ('Brookline', 1.8646, 1.8647, 0.0001), ('Jamaica', 1.8646, 1.8647, 0.0001), ('Newfane', 1.8646, 1.8647, 0.0001), ('Townshend', 1.8646, 1.8647, 0.0001), ('Windham', 1.7236, 1.7207, -0.0029)]
+
+D. Tax-table towns whose district_rate equals the doc's "published" figures
+  1.8195: ['Stannard']
+  1.4886: ['Rockingham']
+  1.3044: ['North Bennington', 'Shaftsbury ID']
+  1.5241: ['Cambridge']
+  1.4251: ['Brighton']
+  1.7207: ['Windham']
+  2.0936: ['Barnard', 'Bridgewater', 'Killington', 'Plymouth', 'Pomfret', 'Reading', 'Woodstock']
+  1.9183: ['Norwich']
+Lamoille North: A eq 1.6597 (LTWADM in A 1106.72), B eq 1.4263 (members LTWADM in B 1151.35) -> uniform 1.5407; published [1.5407]
+West River: A eq 1.8929 (LTWADM in A 411.39), B eq 1.8606 (members LTWADM in B 411.52) -> uniform 1.8768; published [1.8647]
+West River (no excess): A eq 1.8728 (LTWADM in A 411.39), B eq 1.8567 (members LTWADM in B 411.52) -> uniform 1.8647; published [1.8647]
+Cambridge published 1.5241
+Windham published 1.7207
+
+FY2026 adj_round=None pre_blend_r4=False: 213/253; small (<=0.0002) misses: [('Shaftsbury', 1.35225, 1.3523, 0.0001), ('Burlington', 1.72465, 1.7247, 0.0001), ('South Burlington', 1.61665, 1.6167, 0.0001), ('Cambridge', 1.52416, 1.5241, -0.0001), ('Charleston', 1.57881, 1.5789, 0.0001), ('Holland', 1.29036, 1.2905, 0.0001), ('Newport City', 1.6161, 1.6161999999999999, 0.0001), ('Newport Town', 1.53599, 1.5361, 0.0001), ('Troy', 1.41797, 1.4181, 0.0001), ('Westfield', 1.6478, 1.6479, 0.0001), ('Albany', 1.53592, 1.536, 0.0001), ('Brownington', 1.53533, 1.5354, 0.0001), ('Glover', 1.53603, 1.5361, 0.0001), ('Orleans ID', 1.52962, 1.5296999999999998, 0.0001), ('Hardwick', 1.77705, 1.7771, 0.0001), ('Stannard', 1.8194, 1.8195, 0.0001), ('Athens', 1.51116, 1.5110999999999999, -0.0001), ('Grafton', 1.51056, 1.5105, -0.0001), ('Rockingham', 1.48855, 1.4886, 0.0001)]
+
+FY2026 adj_round=None pre_blend_r4=True: 218/253; small (<=0.0002) misses: [('Burlington', 1.7246, 1.7247, 0.0001), ('South Burlington', 1.6166, 1.6167, 0.0001), ('Cambridge', 1.52415, 1.5241, -0.0001), ('Charleston', 1.57882, 1.5789, 0.0001), ('Holland', 1.2904, 1.2905, 0.0001), ('Newport City', 1.61611, 1.6161999999999999, 0.0001), ('Newport Town', 1.53601, 1.5361, 0.0001), ('Troy', 1.41801, 1.4181, 0.0001), ('Westfield', 1.64783, 1.6479, 0.0001), ('Albany', 1.53594, 1.536, 0.0001), ('Orleans ID', 1.52964, 1.5296999999999998, 0.0001), ('Westmore', 1.52237, 1.5223, -0.0001), ('Stannard', 1.81943, 1.8195, 0.0001), ('Grafton', 1.51055, 1.5105, -0.0001)]
+
+FY2026 adj_round=5 pre_blend_r4=True: 211/253; small (<=0.0002) misses: [('Arlington', 1.561, 1.5609, -0.0001), ('Cambridge', 1.52415, 1.5241, -0.0001), ('Groton', 1.5508, 1.5507, -0.0001), ('Ryegate', 1.5508, 1.5507, -0.0001), ('Wells River', 1.5508, 1.5507, -0.0001), ('Braintree', 1.8301, 1.83, -0.0001), ('Brookfield', 1.8301, 1.83, -0.0001), ('Randolph', 1.8301, 1.83, -0.0001), ('Charleston', 1.57882, 1.5789, 0.0001), ('Holland', 1.2904, 1.2905, 0.0001), ('Newport City', 1.61611, 1.6161999999999999, 0.0001), ('Newport Town', 1.53601, 1.5361, 0.0001), ('Troy', 1.41801, 1.4181, 0.0001), ('Westfield', 1.64783, 1.6479, 0.0001), ('Albany', 1.53594, 1.536, 0.0001), ('Orleans ID', 1.52964, 1.5296999999999998, 0.0001), ('Westmore', 1.52237, 1.5223, -0.0001), ('Stannard', 1.81943, 1.8195, 0.0001), ('Grafton', 1.51055, 1.5105, -0.0001), ('Middletown Springs', 1.4913, 1.4912, -0.0001), ('Wells', 1.4913, 1.4912, -0.0001)]
+
+FY2025 aoe pp + adj_round=5 misses: [('Ferdinand', 1, -1.7313), ('Somerset', 1, -0.547)]

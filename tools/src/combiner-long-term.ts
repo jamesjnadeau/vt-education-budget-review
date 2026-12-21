@@ -9,7 +9,7 @@
  * every figure is AOE's, summed over the member rows.
  */
 
-import type { LongTermBands } from '@vt-budget/model';
+import type { LongTermBands, PublishedWeights } from '@vt-budget/model';
 
 import type { Fy26District } from './aoe/weighting/record.ts';
 
@@ -58,4 +58,66 @@ export function districtLongTermCounts(d: Fy26District): LongTermCounts {
     source: AOE_COUNT_SOURCE,
     includes_state_placed: true,
   };
+}
+
+/** How far AOE's long-term ADM plus its amounts may sit from its LTWADM: its own row rounding. */
+const LTWADM_TOLERANCE = 0.015;
+
+/**
+ * `PublishedWeights` with every part present, as AOE's weighting file always gives them. The
+ * engine's parts may each be null (worked out from the counts); this builder never leaves one out.
+ */
+export type AllPublishedWeights = PublishedWeights & {
+  readonly grade: {
+    readonly prekindergarten: number;
+    readonly grades_6_through_8: number;
+    readonly grades_9_through_12: number;
+  };
+  readonly poverty: number;
+  readonly english_learner: number;
+  readonly sparsity: number;
+  readonly small_school: number;
+};
+
+/**
+ * A district's weighted amounts as AOE published them (plan 2026-12-19-combiner-rate-today, P2,
+ * Q42): the member rows' grade (prek, 6-8, 9-12), poverty, English learner, sparsity and small
+ * school amounts, summed and rounded to 2 places, with the published LTWADM. Throws, naming the
+ * district, when its long-term ADM plus these is more than 0.015 from that LTWADM, so a change in
+ * AOE's file that breaks the sum cannot pass silently.
+ */
+export function districtPublishedWeights(d: Fy26District): AllPublishedWeights {
+  const sum = (pick: (r: Fy26District['rows'][number]) => number | null): number => round2(d.rows.reduce((a, r) => a + (pick(r) ?? 0), 0));
+  const weights: AllPublishedWeights = {
+    grade: {
+      prekindergarten: sum((r) => r.grade_weighted.prek),
+      grades_6_through_8: sum((r) => r.grade_weighted.middle),
+      grades_9_through_12: sum((r) => r.grade_weighted.secondary),
+    },
+    poverty: sum((r) => r.poverty_weighted),
+    english_learner: sum((r) => r.el_weighted),
+    sparsity: sum((r) => r.sparsity_weighted),
+    small_school: sum((r) => r.small_school_weighted),
+    ltwadm: d.ltwadm_published,
+    source: AOE_COUNT_SOURCE,
+  };
+  const lt = districtLongTermCounts(d).bands;
+  const total =
+    lt.prekindergarten +
+    lt.kindergarten_through_5 +
+    lt.grades_6_through_8 +
+    lt.grades_9_through_12 +
+    weights.grade.prekindergarten +
+    weights.grade.grades_6_through_8 +
+    weights.grade.grades_9_through_12 +
+    weights.poverty +
+    weights.english_learner +
+    weights.sparsity +
+    weights.small_school;
+  if (Math.abs(total - d.ltwadm_published) > LTWADM_TOLERANCE) {
+    throw new Error(
+      `${d.entity}: its long-term ADM plus AOE's weighted amounts is ${round2(total)}, not its published LTWADM ${d.ltwadm_published}`,
+    );
+  }
+  return weights;
 }

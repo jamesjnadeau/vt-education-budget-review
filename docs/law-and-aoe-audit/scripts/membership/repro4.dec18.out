@@ -1,0 +1,3 @@
+FY2026 weight minus count*w: (rows, sum, max abs) {'prek': (247, -0.075, 0.01), 'mid': (275, -0.093, 0.0116), 'sec': (252, 1.409, 0.02), 'pov': (299, 0.085, 0.005), 'el': (118, 0.003, 0.004)}
+FY2028 weight minus count*w: {'prek': (251, -0.076, 0.01), 'mid': (285, -0.007, 0.0096), 'sec': (262, 1.176, 0.02), 'pov': (299, 0.111, 0.005), 'el': (149, 0.394, 0.005)}
+FY2028 schools with two-year average at/near 100 or 250: [('U064', 'SUTTON VILLAGE SCHOOL', 100.5)]

@@ -4,15 +4,27 @@
  * Q19, Q20). It loads the parameter sets and price series the foundation page loads, rebuilds the
  * run from the link in the browser with the same math (rebuildFoundation -> computeModel), and
  * draws the report from one ReportModel (foundationReport). The district picker's names come from
- * resolved-adm.json's `labels` only. Not for search engines (lib/indexing.mjs).
+ * resolved-adm.json's `labels` only. For a link whose district has AOE's FY2026 parts, the rebuild
+ * uses them by the page's rule, from a small table built here (stateDistrictTable: each such
+ * district's parts and what a load fills; plan 2026-12-20-model-matches-state, Task 9). The
+ * shared-town note /model/ shows beside the billed rate is printed after the billed-rate lines when
+ * sharedTownNote says it applies to the link's district and town (rebuiltTownNote), and so is the
+ * Tax Department's published rate where stateRateLine gives it (rebuiltStateRateLine); both read
+ * townNoteData, the part of combiner.json they need. Not for search engines (lib/indexing.mjs).
  */
 import Base from '../../../../layouts/Base.astro';
 import parameters from '../../../../generated/parameters.json';
 import resolvedAdm from '../../../../generated/resolved-adm.json';
+import combiner from '../../../../generated/combiner.json';
+import aoeCounts from '../../../../generated/aoe-counts.json';
 import deflator from '../../../../generated/deflator.json';
 import coverage from '../../../../generated/coverage.json';
 import { realOrigin } from '../../../../lib/indexing.mjs';
+import type { AoeCountsData } from '../../../../scripts/aoe-count-plans.ts';
+import type { CombinerData } from '../../../../scripts/combiner-view.ts';
+import { liveSets, type RawParameterSet, type ResolvedAdmData } from '../../../../scripts/model-tool.ts';
 import { PRINT_WORDS } from '../../../../scripts/report/report-markup.ts';
+import { stateDistrictTable, townNoteData } from '../../../../scripts/state-parts.ts';
 import '../../../../styles/report.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -24,6 +36,17 @@ const pageRule = `@page { @top-left { content: ${JSON.stringify(siteLine)}; font
 const liveParameters = JSON.stringify(parameters);
 const labelsData = JSON.stringify({ entities: {}, labels: (resolvedAdm as { labels?: Record<string, unknown> }).labels ?? {} });
 const deflatorData = JSON.stringify(deflator);
+const stateDistrictsData = JSON.stringify(
+  stateDistrictTable({
+    resolved: resolvedAdm as unknown as ResolvedAdmData,
+    combiner: combiner as unknown as CombinerData,
+    aoeCounts: aoeCounts as unknown as AoeCountsData,
+    sets: liveSets(parameters as unknown as RawParameterSet[]),
+  }),
+);
+// What /model/'s shared-town note and Tax Department's-rate line read (sharedTownNote, stateRateLine):
+// districts' towns, towns' names, CLAs, published rates, registry and State districts.
+const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as CombinerData));
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -37,17 +60,19 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+  window.__VT_STATE_DISTRICTS__ = JSON.parse(stateDistrictsData);
+  window.__VT_TOWN_NOTE_DATA__ = JSON.parse(townNoteJson);
 </script>
 
 <script>
   import { track } from '../../../../lib/track';
   import { pickerGroups } from '../../../../scripts/adm-prefill';
   import { foundationSetOf, liveSets } from '../../../../scripts/model-tool';
-  import { rebuildFoundation } from '../../../../scripts/report/foundation-rebuild';
+  import { rebuildFoundation, rebuiltStateRateLine, rebuiltTownNote } from '../../../../scripts/report/foundation-rebuild';
   import { foundationReport } from '../../../../scripts/report/foundation-report';
   import { backLink } from '../../../../scripts/report/report-links';
   import { drawReport, type ReportOutcome } from '../../../../scripts/report/report-page';
@@ -57,13 +82,22 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   const sets = window.__VT_PARAMETERS__ ?? [];
   const labels = window.__VT_RESOLVED_ADM__?.labels ?? {};
   const foundationSet = foundationSetOf(sets);
-  const rebuilt = rebuildFoundation(location.search, { sets, foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null } });
+  const rebuilt = rebuildFoundation(location.search, {
+    sets,
+    foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null },
+    stateDistricts: window.__VT_STATE_DISTRICTS__ ?? {},
+  });
   let outcome: ReportOutcome;
   if (rebuilt.kind === 'ran') {
     const { mode, extras } = rebuilt;
     const district = extras.district;
     // The picker's own name for the district; a slug the build does not know is not named.
     const districtName = district !== null && labels[district] !== undefined ? (pickerGroups([district], labels)[0]?.options[0]?.text ?? null) : null;
+    // /model/'s line for the link's town: the Tax Department's rate (a town the State bills through this
+    // district alone) or the note for a town other districts also bill.
+    const townData = window.__VT_TOWN_NOTE_DATA__;
+    const townNote = townData === undefined ? null : rebuiltTownNote(rebuilt, townData);
+    const stateRate = townData === undefined ? null : rebuiltStateRateLine(rebuilt, townData);
     outcome = {
       kind: 'ran',
       model: foundationReport({
@@ -80,6 +114,8 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
         dataBuilt: body?.dataset.built ?? '',
         linkToken: extras.token,
         now: new Date(),
+        townNote: townNote === null ? null : { note: townNote, siteRoot: `${location.origin}${import.meta.env.BASE_URL.replace(/\/$/, '')}` },
+        stateRate,
       }),
     };
   } else {

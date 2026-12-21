@@ -94,12 +94,14 @@ describe('FY2026 rates both ways', () => {
     expect(p.change_per_100k).toBeCloseTo((p.change as number) * 1000, 10);
   });
 
-  it('Pownal district equalized rates: 1.36579 as administered, 1.38393 ± 0.00002 two-year (blend)', () => {
+  // Re-pinned for the State's rounding (CLA over SA and the equalized rate to 4 places): 1.36579 and
+  // 1.38393 before.
+  it('Pownal district equalized rates: 1.36582 as administered, 1.38392 ± 0.00002 two-year (blend)', () => {
     // Pownal's town rate is the blend of U014 and U087; check through the town's billed ratio.
     const p = town('Pownal');
     const cla = taxRates26.towns.find((r) => r.town === 'Pownal')!.cla_over_sa;
-    expect(Math.abs((p.billed_as_administered as number) * cla - 1.36579)).toBeLessThanOrEqual(0.00002);
-    expect(Math.abs((p.billed_two_year as number) * cla - 1.38393)).toBeLessThanOrEqual(0.00002);
+    expect(Math.abs((p.billed_as_administered as number) * cla - 1.36582)).toBeLessThanOrEqual(0.00002);
+    expect(Math.abs((p.billed_two_year as number) * cla - 1.38392)).toBeLessThanOrEqual(0.00002);
   });
 
   it.each([
@@ -116,11 +118,13 @@ describe('FY2026 rates both ways', () => {
     expect(town('Bristol').change as number).toBeLessThan(0);
   });
 
-  it('rebuild_gap is within 0.0001 for 225 of 250 towns; Canaan, Hartford, Woodstock, Troy are flagged', () => {
+  // Re-pinned for the State's rounding: 225 of 250 and 25 flagged (Troy among them) before.
+  it('rebuild_gap is within 0.0001 for 229 of 250 towns; Canaan, Hartford, Woodstock are flagged, Troy is not', () => {
     const ok = withFigure.filter((t) => Math.abs(t.rebuild_gap as number) <= 0.0001);
-    expect(ok).toHaveLength(225);
-    expect(withFigure.filter((t) => t.rebuild_off)).toHaveLength(25);
-    for (const n of ['Canaan', 'Hartford', 'Woodstock', 'Troy']) expect(town(n).rebuild_off, n).toBe(true);
+    expect(ok).toHaveLength(229);
+    expect(withFigure.filter((t) => t.rebuild_off)).toHaveLength(21);
+    for (const n of ['Canaan', 'Hartford', 'Woodstock']) expect(town(n).rebuild_off, n).toBe(true);
+    expect(town('Troy').rebuild_off).toBe(false);
   });
 
   it('Charleston: rebuild_gap (equalized vs district_rate) is within tolerance, billed_gap is not', () => {

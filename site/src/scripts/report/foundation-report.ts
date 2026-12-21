@@ -21,6 +21,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardMode
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
+import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote, type StateRateLine } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -63,6 +64,28 @@ export interface FoundationReportInput {
   dataBuilt: string;
   linkToken: string | null;
   now: Date;
+  /**
+   * /model/'s shared-town note for this run (`sharedTownNote`; on the report, `rebuiltTownNote`),
+   * and the site's address with its base and no trailing slash, for the note's Combine districts
+   * address. Absent or null: no note.
+   */
+  townNote?: { note: SharedTownNote; siteRoot: string } | null;
+  /**
+   * /model/'s Tax Department's-rate line for this run (`stateRateLine`; on the report,
+   * `rebuiltStateRateLine`). Absent or null: no line.
+   */
+  stateRate?: StateRateLine | null;
+}
+
+/** The shared-town note's item (the CSV's `item`; the printed report shows the words alone). */
+export const TOWN_NOTE_ITEM = 'Town other districts also bill';
+
+/** The Tax Department's-rate line's item (the CSV's `item`; the printed report shows the words alone). */
+export const STATE_RATE_ITEM = 'The Tax Department’s published rate';
+
+/** The note as printed text: its words, then the link's words with the link's address in brackets. */
+export function townNoteWords(note: SharedTownNote, siteRoot: string): string {
+  return `${note.text} ${note.lead} ${note.link} (${siteRoot}${note.path}).`;
 }
 
 export const FOUNDATION_REPORT_TITLE = 'The new school funding formula: a best guess';
@@ -179,6 +202,14 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
       add(line('town', model.todayLabel, todayNode(compare, year), model.todayText, rateNeeds));
       add(line('town', model.foundationLabel, y.billedRate, model.foundationText, rateNeeds));
     }
+    // /model/'s Tax Department's rate for a town the State bills through this district alone, or its
+    // note for a town other districts also bill, after the billed-rate lines (one copy of each rule
+    // and its words: stateRateLine, sharedTownNote, decided by the caller). Printed, so the note's
+    // link is its address.
+    const stateRate = input.stateRate ?? null;
+    if (stateRate !== null) add({ ...textLine(at('town', STATE_RATE_ITEM), stateRate.text), ticked: true });
+    const townNote = input.townNote ?? null;
+    if (townNote !== null) add({ ...textLine(at('town', TOWN_NOTE_ITEM), townNoteWords(townNote.note, townNote.siteRoot)), ticked: true });
   }
 
   // --- Numbers you typed, and numbers from the State ---------------------------------
@@ -214,6 +245,15 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   const filledAny = (ids: readonly string[]): boolean => ids.some((id) => input.filled.has(id) || input.estimates.has(id));
   if (filledAny(['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2'])) {
     add(textLine(at('source', 'Student counts'), 'Agency of Education (AOE) counts of students, or the district’s budget where it gives them'));
+  }
+  // The weighted pupil count's source (Task 9; final review I1). All the State's: AOE's file. Some
+  // parts the reader's: the Result step's own sentence (stateFiguresLine, one copy of the wording),
+  // then AOE's file for the parts that are still AOE's. None left: nothing (someStatePart).
+  const state = computed.state;
+  if (state !== null && state.fully) add(textLine(at('source', 'State’s weighted pupil count'), 'AOE FY2026 weighting file'));
+  else if (someStatePart(state)) {
+    add(textLine(at('source', 'Weighted pupil count'), stateFiguresLine(state, computed.adjusted) ?? ''));
+    add(textLine(at('source', 'State’s figures'), `AOE FY2026 weighting file, for ${stateSourceParts(state) ?? ''}`));
   }
   if (filledAny(['spending', 'fy2025-spending'])) add(textLine(at('source', 'Spending'), 'Agency of Education (AOE) education spending figures'));
   if (filledAny(['act84-decrease'])) add(textLine(at('source', 'Act 84 rate decrease'), 'the State’s Act 84 worksheet from the Agency of Education (AOE)'));

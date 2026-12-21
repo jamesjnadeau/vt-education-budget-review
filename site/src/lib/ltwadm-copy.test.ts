@@ -165,8 +165,9 @@ describe.skipIf(!existsSync(file))('pins against the generated data', () => {
     const p = data.towns.find((t) => t.entity === 'town/pownal')!;
     const b = data.towns.find((t) => t.entity === 'town/bristol')!;
     const a = data.districts.find((d) => d.entity === 'ud/addison-central-55')!;
-    expect(p.change!).toBeCloseTo(0.01852, 5);
-    expect(townLine(p, data.statewide.pct_change!)).toContain('about 1.9 cents per $100');
+    // Re-pinned for the State's rounding (0.01852 and "about 1.9 cents" before).
+    expect(p.change!).toBeCloseTo(0.018474, 6);
+    expect(townLine(p, data.statewide.pct_change!)).toContain('about 1.8 cents per $100');
     expect(b.change!).toBeLessThan(0);
     expect(a.pct_change!).toBeCloseTo(-4.85, 2);
     expect(data.statewide.pct_change!).toBeCloseTo(-0.23, 2);

@@ -231,6 +231,39 @@ describe('the combiner page source', () => {
     expect(island).not.toMatch(/\bcombinedDensity(Text)?\b/);
   });
 
+  it('starts the Act 84 box at the picks’ largest cut, citing Act 84 Sec. 3(g)(1) as Act 183 Sec. 17 added it (owner, PR #172, 2026-12-20)', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const HELP =
+      'Act 84 of 2024 gives some districts a short-term cut in their tax rate. The cut shrinks each year until 2029. ' +
+      'For “today,” each district’s own cut is used. The law says a combined district gets the largest cut any of its ' +
+      'districts had (Act 84, Sec. 3(g)(1), added by Act 183 of 2024, Sec. 17). So this box starts at the largest FY2025 ' +
+      'cut of the districts you picked, and follows your picks until you type in it. Enter it in dollars per $100 of ' +
+      'property value (13 cents is 0.13).';
+    expect(flat(src)).toContain(HELP);
+    expect(src).not.toContain('No one has said');
+    expect(src).toContain('<small id="combiner-act84-note" class="field-help"></small>');
+    expect(src).toContain('<button type="button" id="combiner-act84-use" class="combiner-remove" hidden>Use the largest cut</button>');
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    // The box follows the picks until the visitor types or a link carries a figure, like the density box.
+    expect(island).toContain("const DEFAULTS = { factor: '1' } as const;");
+    expect(island).toMatch(/\bpooledAct84Start\(readyNow\(\), data\)/);
+    expect(island).toMatch(/\bpooledAct84Text\(readyNow\(\), data\)/);
+    expect(island).toContain("if (state.act84 !== '') act84Touched = true;");
+    expect(island).toMatch(/act84Input\?\.addEventListener\('input', \(\) => \{\s*act84Touched = true;/);
+    expect(island).toMatch(/act84Use\?\.addEventListener\('click', \(\) => \{\s*act84Touched = false;/);
+    // A link's figure is listed only when it is not the start for its picks.
+    expect(island).toMatch(/linkFigureNote\([\s\S]{0,300}pooledAct84Start\(readyNow\(\), data\)\.value,?\s*\)/);
+  });
+
+  it('says beside the count source on Result that the State’s weighted counts include its counting mistake, linking /ltwadm-error/', () => {
+    const island = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    expect(island).toContain('if (countMistakeLine(outcome.members.map((m) => m.entity), data)) parts.push(countMistakeParagraph());');
+    // After the count source line, and through the site's base path.
+    expect(island.indexOf('countMistakeParagraph());')).toBeGreaterThan(island.indexOf("'field-help combiner-count-source', countSource"));
+    expect(island).toContain("const SITE_BASE = import.meta.env.BASE_URL.replace(/\\/$/, '');");
+    expect(island).toContain('link.href = `${SITE_BASE}${COUNT_MISTAKE_PATH}`;');
+  });
+
   it('glosses the common level of appraisal where the Start step first names it', () => {
     expect(panels(src).get('start')?.replace(/\s+/g, ' ')).toContain(
       "common level of appraisal (how close the town's listed property values are to what homes really sell for)",
@@ -245,6 +278,25 @@ describe('the combiner page source', () => {
     }
     // The warning that the rate does not match the State's goes on Result.
     expect(byStep.get('result')).toContain("This page's math does not match the rate the State published");
+  });
+
+  it('gives the real reason in the "Why are some boxes blank?" fold: a missing figure, not an unpublished density', () => {
+    // Was: "It cannot show the rate today, or the change, yet. The State does not publish each district's own
+    // population density. ..." Members carry AOE's weighted amounts now (plan 2026-12-19-combiner-rate-today, P2).
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const page = flat(src);
+    const WHY = [
+      'A combined district does not exist yet, so the State has not published its figures. This page starts each box ' +
+        'from what the State publishes for each district and town. The Agency of Education (AOE) publishes each ' +
+        'district’s weighted student counts, so the boxes for students from lower-income homes, English learners and ' +
+        'small schools are not shown. How spread out people are starts from the State’s town figures.',
+      'A box is blank only when a figure is missing for a district or town you picked, and the result names what is ' +
+        'missing. For a district without AOE’s counts, the page can offer a labeled estimate (tick “Use estimate”). You ' +
+        'can type your own number in any box. A typed number is not a published figure, and the result depends heavily on it.',
+    ];
+    for (const p of WHY) expect(page).toContain(p);
+    expect(page).not.toMatch(/does not publish each district's own population density/);
+    expect(page).not.toMatch(/cannot show the rate today/i);
   });
 });
 
@@ -268,6 +320,29 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     expect(src).toMatch(
       /<p id="combiner-state-placed-included" class="field-help" hidden>State-placed students are already in these counts, so there is no box for them here\.<\/p>/,
     );
+  });
+
+  it('wraps the poverty, EL and small-school fieldsets so the island can hide them, with their replacement lines', () => {
+    const flat = (text: string) => text.replace(/\s+/g, ' ');
+    const byStep = panels(src);
+    const weights = flat(byStep.get('extra_weight') ?? '');
+    expect(weights).toContain(
+      '<p id="combiner-counts-included" class="field-help" hidden>Students from lower-income homes and English learners are already counted, ' +
+        'from the Agency of Education (AOE) FY2026 weighting file, so there are no boxes for them here.</p>',
+    );
+    expect(weights).toMatch(/<fieldset class="field-group" id="combiner-counts-group"> <legend>Figures the State does not publish<\/legend>[\s\S]*id="combiner-poverty"[\s\S]*id="combiner-el"[\s\S]*<\/fieldset>/);
+    const sparse = flat(byStep.get('sparse_small') ?? '');
+    expect(sparse).toContain(
+      '<p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. ' +
+        'The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>',
+    );
+    expect(sparse).toMatch(/<fieldset class="field-group" id="combiner-school-group"> <legend>A small school \(optional\)<\/legend>[\s\S]*id="combiner-school"[\s\S]*id="combiner-school-in"[\s\S]*<\/fieldset>/);
+    // The island hides them, as it hides the State-placed box, from allPublishedWeights.
+    const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
+    for (const id of ['combiner-counts-group', 'combiner-counts-included', 'combiner-school-group', 'combiner-school-included']) {
+      expect(tool, id).toContain(`byId<HTMLElement>('${id}')`);
+    }
+    expect(tool).toMatch(/allPublishedWeights\(/);
   });
 
   it('has each new id once', () => {
@@ -312,6 +387,9 @@ describe('the lower-limit switch, status lines and notice holders', () => {
     expect(render).not.toMatch(/nameOf\(row\.district, data\)/);
     expect(render).toMatch(/const sharedToday = sharedTodayLine\(shown, data\);/);
     expect(render).toMatch(/if \(row\.todayNote !== undefined\) todayCell\.append\(why\(row\.todayNote\)\)/);
+    // Its Change cell says "not worked out" with the same note, as the report and CSV do (P2 of the rate-today plan).
+    expect(render).toMatch(/const changeWhy = row\.todayNote \?\? row\.notComputable;/);
+    expect(render).toMatch(/if \(row\.direction === null && changeWhy\) change\.append\(why\(changeWhy\)\)/);
     // The shared-town line sits above the table, after the "Showing" line.
     expect(render.indexOf('sharedTodayLine(')).toBeGreaterThan(render.indexOf('view.showing'));
     expect(render.indexOf('sharedTodayLine(')).toBeLessThan(render.indexOf("el('table', 'combiner-towns')"));
