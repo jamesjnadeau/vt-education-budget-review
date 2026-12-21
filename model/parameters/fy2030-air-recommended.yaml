@@ -1,0 +1,266 @@
+schema_version: "1.0"
+fiscal_year: 2030
+status: draft
+
+# ---------------------------------------------------------------------------
+# The recommended funding formula in the JFO/AIR report "Education Finance in
+# Vermont: Refining the Act 73 Foundation Formula" (American Institutes for
+# Research, 2026; Volume I, Exhibit 3). A RECOMMENDATION, NOT LAW: the Legislature
+# has not voted on it. Every entry is is_law: false and cites the report, never a
+# statute (parse.ts refuses a V.S.A. cite on an is_law: false entry).
+#
+# UNSIGNED. Every entry carries verified: false. The engine shows no figure from
+# an unverified entry, so the AIR card on /model/ shows "not signed yet" until the
+# owner signs them from docs/air-signoff-worksheet.md. Only a person signs.
+#
+# Keys start with air. so they never share a name with a signed foundation.* or
+# foundation_formula.* key (mergeParameterSets throws on a shared key).
+#
+# The weights and the base are numbers in a public report. The report is marked
+# "all rights reserved", so no table or text beyond each short label is copied.
+# Report PDF (fetched with npm run vt:fetch, sha256 f86400953695ec519fc523dca79c14f48fd12004cf3b032075f41573918a9c06):
+# https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf
+# ---------------------------------------------------------------------------
+
+note: >-
+  JFO/AIR recommended foundation formula (Volume I, Exhibit 3). A recommendation,
+  not law. Unsigned. See docs/air-signoff-worksheet.md.
+
+parameters:
+  air.base_amount:
+    value: 12988
+    unit: usd_per_pupil
+    is_law: false
+    description: the AIR recommended base amount per pupil, in 2025 dollars
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "Base Amount ($ 2025) $12,988"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Stored in 2025 dollars. AIR says the base should rise with inflation but names no index; the page restates it with the same BEA price series the foundation card uses and says so.
+
+  air.weights.economic_disadvantage:
+    value: 0.99
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for pupils who are economically disadvantaged
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "Economic Disadvantage 0.99"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      AIR counted economic disadvantage with free or reduced-price lunch data; this site has AOE's 185%-of-poverty count. The page labels the difference.
+
+  air.weights.sped_low_cost:
+    value: 0.65
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for students with disabilities in the low-cost tier
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "SWD Low Cost 0.65"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Exhibit 3 and the text of Volumes III and IV give 0.65. The worked example (Exhibit 11) uses 0.71 for this tier. Open question for AIR; see docs/air-signoff-worksheet.md.
+
+  air.weights.sped_medium_cost:
+    value: 0.89
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for students with disabilities in the medium-cost tier
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "SWD Medium Cost 0.89"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Exhibit 11 uses 0.65 for this tier. Open question for AIR.
+
+  air.weights.sped_high_cost:
+    value: 1.97
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for students with disabilities in the high-cost tier
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "SWD High Cost 1.97"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Counts by cost tier are not published by district; the reader types them.
+
+  air.weights.sped_very_high_cost:
+    value: 4.92
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for students with disabilities in the very-high-cost tier
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "SWD Very High Cost 4.92"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Counts by cost tier are not published by district; the reader types them.
+
+  air.weights.english_learner:
+    value: 1.4
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for English learners
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "English Learner 1.40"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      One weight for all English learners, not by level.
+
+  air.weights.prekindergarten:
+    value: -0.54
+    unit: multiplier
+    is_law: false
+    description: the weight for prekindergarten enrollment in the AIR model
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "PK Enrollment -0.54"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      AIR did not study prekindergarten cost; it kept the weight Act 73 sets. Negative: prekindergarten pupils lower the weighted count.
+
+  air.weights.grades_6_8:
+    value: 0.22
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for grades 6-8 enrollment
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "Grades 6-8 Enrollment 0.22"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      AIR's cost model used enrollment; this site applies it to AOE long-term counts. Our reading; the worksheet says so.
+
+  air.weights.grades_9_12:
+    value: 0.49
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for grades 9-12 enrollment
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "Grades 9-12 Enrollment 0.49"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Same reading as grades 6-8.
+
+  air.weights.cte_standard:
+    value: 0.54
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for standard-cost career and technical education
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "CTE Standard 0.54"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Counts (full-time equivalent, by tier) are not published by district; the reader types them.
+
+  air.weights.cte_high:
+    value: 0.98
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for high-cost career and technical education
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "CTE High 0.98"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Counts are not published by district; the reader types them.
+
+  air.weights.school_scale:
+    value: 0.58
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for the first 50 pupils of each school
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "First 50 of School Enrollment 0.58"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Applied to the sum over the district's schools of the lesser of 50 and the school's fall enrollment. Our reading of the example in Exhibit 11; to confirm with AIR.
+
+  air.weights.su_scale:
+    value: 0.43
+    unit: multiplier
+    is_law: false
+    description: the AIR recommended weight for the first 150 pupils of the supervisory union or district
+    applies_to: every district, if the Legislature adopts the AIR recommendation
+    citation:
+      statute: "AIR, Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume I: Study Overview, Exhibit 3 (a recommendation, not law)"
+      session_law: null
+      source_url: "https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf"
+      quote: "First 150 of SU/SD Enrollment 0.43"
+      verified: false
+      verified_date: null
+      verified_by: null
+    structural_note: >-
+      Applied to 150 times the district's count over its supervisory union's count (Exhibit 11: 150 x 400 / 1,500 = 40). Our reading; to confirm with AIR.
