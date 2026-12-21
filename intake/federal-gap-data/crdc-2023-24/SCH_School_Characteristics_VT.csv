@@ -1,0 +1,296 @@
+LEA_STATE,LEA_STATE_NAME,LEAID,LEA_NAME,SCHID,SCH_NAME,COMBOKEY,SCH_JUST,SCH_NBS_IND,SCH_VIRT_IND,SCH_JUST_IND,SCH_GRADE_PS,SCH_GRADE_KG,SCH_GRADE_G01,SCH_GRADE_G02,SCH_GRADE_G03,SCH_GRADE_G04,SCH_GRADE_G05,SCH_GRADE_G06,SCH_GRADE_G07,SCH_GRADE_G08,SCH_GRADE_G09,SCH_GRADE_G10,SCH_GRADE_G11,SCH_GRADE_G12,SCH_GRADE_UG,SCH_UGDETAIL_ES,SCH_UGDETAIL_MS,SCH_UGDETAIL_HS,SCH_STATUS_SPED,SCH_STATUS_MAGNET,SCH_STATUS_CHARTER,SCH_STATUS_ALT,SCH_MAGNETDETAIL,SCH_ALTFOCUS
+VT,VERMONT,5000024,Rivendell Interstate School District,00131,SAMUEL MOREY ELEMENTARY SCHOOL,500002400131,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000024,Rivendell Interstate School District,00180,RIVENDELL ACADEMY,500002400180,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000024,Rivendell Interstate School District,00250,WESTSHIRE ELEMENTARY SCHOOL,500002400250,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000390,Barstow Unified School District,09274,BARSTOW MEMORIAL SCHOOL,500039009274,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000392,Otter Valley Unified Union School District #53,00234,OTTER VALLEY UNION HIGH SCHOOL,500039200234,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000392,Otter Valley Unified Union School District #53,00239,LOTHROP SCHOOL,500039200239,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000392,Otter Valley Unified Union School District #53,00411,NESHOBE SCHOOL,500039200411,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000392,Otter Valley Unified Union School District #53,00544,OTTER CREEK ACADEMY AT LEICESTER SUDBURY AND WHITING,500039200544,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000393,Mill River Unified School District,00086,CLARENDON ELEMENTARY SCHOOL,500039300086,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000393,Mill River Unified School District,00326,TINMOUTH ELEMENTARY SCHOOL,500039300326,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000393,Mill River Unified School District,00344,MILL RIVER UNION HIGH SCHOOL,500039300344,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000393,Mill River Unified School District,00358,WALLINGFORD VILLAGE SCHOOL,500039300358,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000393,Mill River Unified School District,00446,SHREWSBURY MOUNTAIN SCHOOL,500039300446,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00115,ALBERT D. LAWTON SCHOOL,500039500115,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00117,HIAWATHA SCHOOL,500039500117,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00120,ESSEX HIGH SCHOOL,500039500120,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00121,ESSEX MIDDLE SCHOOL,500039500121,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00122,THE CENTER FOR TECHNOLOGY - ESSEX,500039500122,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00123,ESSEX ELEMENTARY SCHOOL,500039500123,No,-10,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00373,WESTFORD ELEMENTARY SCHOOL,500039500373,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00403,FOUNDERS MEMORIAL SCHOOL,500039500403,No,-10,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00452,SUMMIT STREET SCHOOL,500039500452,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000395,Essex-Westford Educational Community Unified School District,00453,THOMAS FLEMING SCHOOL,500039500453,No,-10,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000396,Champlain Valley Unified School District,00082,CHAMPLAIN VALLEY UNION HIGH SCHOOL,500039600082,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000396,Champlain Valley Unified School District,00084,CHARLOTTE CENTRAL SCHOOL,500039600084,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000396,Champlain Valley Unified School District,00158,HINESBURG ELEMENTARY SCHOOL,500039600158,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000396,Champlain Valley Unified School District,00243,WILLISTON SCHOOLS,500039600243,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000396,Champlain Valley Unified School District,00284,SHELBURNE COMMUNITY SCHOOL,500039600284,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000397,Lamoille North Modified USD #058B,00171,LAMOILLE UNION HIGH SCHOOL,500039700171,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000397,Lamoille North Modified USD #058B,00198,LAMOILLE UNION MIDDLE SCHOOL,500039700198,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000398,Addison Northwest Unified School District,00133,FERRISBURGH CENTRAL SCHOOL,500039800133,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000398,Addison Northwest Unified School District,00349,VERGENNES UNION ELEMENTARY SCHOOL,500039800349,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000398,Addison Northwest Unified School District,00350,VERGENNES UNION HIGH SCHOOL,500039800350,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000398,Addison Northwest Unified School District,09276,VERGENNES UNION MIDDLE SCHOOL,500039809276,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000399,Maple Run Unified School District,00205,BELLOWS FREE ACADEMY UHSD #48,500039900205,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000399,Maple Run Unified School District,00304,ST. ALBANS CITY ELEMENTARY SCHOOL,500039900304,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000399,Maple Run Unified School District,00306,ST. ALBANS TOWN EDUCATIONAL CENTER,500039900306,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000399,Maple Run Unified School District,00432,FAIRFIELD CENTER SCHOOL,500039900432,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000400,Orange Southwest Unified School District,00042,RANDOLPH UNION HIGH SCHOOL,500040000042,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000400,Orange Southwest Unified School District,00057,BROOKFIELD SCHOOL,500040000057,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000400,Orange Southwest Unified School District,00098,RANDOLPH TECHNICAL CAREER CENTER,500040000098,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000400,Orange Southwest Unified School District,00422,BRAINTREE SCHOOL,500040000422,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000400,Orange Southwest Unified School District,00443,RANDOLPH ELEMENTARY SCHOOL,500040000443,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000401,Lamoille North Modified USD #058A,00111,EDEN CENTRAL SCHOOL,500040100111,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000401,Lamoille North Modified USD #058A,00161,HYDE PARK ELEMENTARY SCHOOL,500040100161,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000401,Lamoille North Modified USD #058A,00168,JOHNSON ELEMENTARY SCHOOL,500040100168,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000401,Lamoille North Modified USD #058A,00364,WATERVILLE ELEMENTARY SCHOOL,500040100364,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00052,BRIDPORT CENTRAL SCHOOL,500040200052,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00095,BINGHAM MEMORIAL SCHOOL,500040200095,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00187,MIDDLEBURY ID #4 SCHOOL,500040200187,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00189,MIDDLEBURY UNION HIGH SCHOOL,500040200189,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00259,RIPTON ELEMENTARY SCHOOL,500040200259,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00288,SHOREHAM ELEMENTARY SCHOOL,500040200288,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00376,WEYBRIDGE ELEMENTARY SCHOOL,500040200376,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00445,SALISBURY COMMUNITY SCHOOL,500040200445,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000402,Addison Central Unified School District,00469,MIDDLEBURY UNION MIDDLE SCHOOL,500040200469,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00130,THATCHER BROOK PRIMARY SCHOOL,500040300130,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00132,FAYSTON ELEMENTARY SCHOOL,500040300132,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00146,CROSSETT BROOK MIDDLE SCHOOL,500040300146,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00148,HARWOOD UNION HIGH SCHOOL,500040300148,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00202,MORETOWN ELEMENTARY SCHOOL,500040300202,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00353,WAITSFIELD ELEMENTARY SCHOOL,500040300353,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000403,Harwood Unified School District,00360,WARREN ELEMENTARY SCHOOL,500040300360,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000408,Paine Mountain School District,00227,NORTHFIELD MIDDLE/HIGH SCHOOL,500040800227,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000408,Paine Mountain School District,00379,WILLIAMSTOWN ELEMENTARY SCHOOL,500040800379,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000408,Paine Mountain School District,00380,WILLIAMSTOWN MIDDLE/HIGH SCHOOL,500040800380,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000408,Paine Mountain School District,00440,NORTHFIELD ELEMENTARY SCHOOL,500040800440,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000409,Wells Spring Unified Union School District,00191,MIDDLETOWN SPRINGS ELEMENTARY SCHOOL,500040900191,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000409,Wells Spring Unified Union School District,00367,WELLS VILLAGE SCHOOL,500040900367,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000410,Montpelier Roxbury Unified Union School District,00199,MONTPELIER HIGH SCHOOL,500041000199,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000410,Montpelier Roxbury Unified Union School District,00200,MAIN STREET SCHOOL,500041000200,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000410,Montpelier Roxbury Unified Union School District,00201,UNION ELEMENTARY SCHOOL,500041000201,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000410,Montpelier Roxbury Unified Union School District,00265,ROXBURY VILLAGE SCHOOL,500041000265,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000411,Quarry Valley Unified Union School District #70,00244,POULTNEY ELEMENTARY SCHOOL,500041100244,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000411,Quarry Valley Unified Union School District #70,00245,POULTNEY HIGH SCHOOL,500041100245,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000411,Quarry Valley Unified Union School District #70,00247,PROCTOR ELEMENTARY SCHOOL,500041100247,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000411,Quarry Valley Unified Union School District #70,00248,PROCTOR JUNIOR/SENIOR HIGH SCHOOL,500041100248,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000411,Quarry Valley Unified Union School District #70,00370,WEST RUTLAND SCHOOL,500041100370,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000412,Caledonia Cooperative Unified School District,00363,WATERFORD ELEMENTARY SCHOOL,500041200363,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000412,Caledonia Cooperative Unified School District,00421,BARNET ELEMENTARY SCHOOL,500041200421,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000412,Caledonia Cooperative Unified School District,00448,WALDEN SCHOOL,500041200448,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000417,Taconic and Green Regional School District,00104,DORSET ELEMENTARY SCHOOL,500041700104,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000417,Taconic and Green Regional School District,00185,MANCHESTER ELEMENTARY/MIDDLE SCHOOL,500041700185,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000417,Taconic and Green Regional School District,00321,SUNDERLAND ELEMENTARY SCHOOL,500041700321,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000417,Taconic and Green Regional School District,00337,FLOOD BROOK SCHOOL,500041700337,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000417,Taconic and Green Regional School District,00341,CURRIER MEMORIAL UNION SCHOOL,500041700341,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000418,Twin Valley Unified School District,00382,TWIN VALLEY ELEMENTARY SCHOOL,500041800382,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000418,Twin Valley Unified School District,00540,TWIN VALLEY MIDDLE HIGH SCHOOL,500041800540,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000419,Mettawee School District,00177,METTAWEE COMMUNITY SCHOOL,500041900177,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00212,NEWARK SCHOOL,500042100212,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00322,SUTTON VILLAGE SCHOOL,500042100322,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00336,MILLERS RUN UNION HIGH SCHOOL,500042100336,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00424,BURKE TOWN SCHOOL,500042100424,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00427,CONCORD GRADED/MIDDLE SCHOOL,500042100427,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00435,LUNENBURG & GILMAN SCHOOLS,500042100435,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000421,Kingdom East Unified Union School District,00436,LYNDON TOWN SCHOOL,500042100436,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000422,Ludlow Mt. Holly Unified Union School District,00176,LUDLOW ELEMENTARY SCHOOL,500042200176,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000422,Ludlow Mt. Holly Unified Union School District,00209,MT. HOLLY SCHOOL,500042200209,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000423,Rochester Stockbridge Unified School District,00408,STOCKBRIDGE CENTRAL SCHOOL,500042300408,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000423,Rochester Stockbridge Unified School District,00549,ROCHESTER SCHOOL,500042300549,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000425,Mt. Abraham Unified School District,00196,MONKTON CENTRAL SCHOOL,500042500196,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000425,Mt. Abraham Unified School District,00211,BEEMAN ELEMENTARY SCHOOL,500042500211,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000425,Mt. Abraham Unified School District,00317,ROBINSON SCHOOL,500042500317,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000425,Mt. Abraham Unified School District,00338,MT. ABRAHAM UNION HIGH SCHOOL #61,500042500338,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000425,Mt. Abraham Unified School District,00423,BRISTOL ELEMENTARY SCHOOL,500042500423,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000426,White River Unified School District,00036,BETHEL ELEMENTARY SCHOOL,500042600036,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000426,White River Unified School District,00543,WHITE RIVER VALLEY HIGH SCHOOL,500042600543,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000426,White River Unified School District,00545,WHITE RIVER VALLEY MIDDLE SCHOOL,500042600545,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000426,White River Unified School District,00547,SOUTH ROYALTON ELEMENTARY SCHOOL,500042600547,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000427,Green Mountain Unified School District,00081,CAVENDISH TOWN ELEMENTARY SCHOOL,500042700081,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000427,Green Mountain Unified School District,00345,CHESTER ANDOVER ELEMENTARY SCHOOL,500042700345,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000427,Green Mountain Unified School District,00348,GREEN MOUNTAIN UNION HIGH SCHOOL,500042700348,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000429,First Branch Unified School District,00330,TUNBRIDGE CENTRAL SCHOOL,500042900330,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000429,First Branch Unified School District,00550,CHELSEA ELEMENTARY MIDDLE SCHOOL,500042900550,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000430,Echo Valley Community School District,00548,WASHINGTON VILLAGE SCHOOL,500043000548,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000430,Echo Valley Community School District,00551,ORANGE CENTER SCHOOL,500043000551,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00051,BRATTLEBORO UNION HIGH SCHOOL,500043100051,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00056,CANAL STREET/OAK GROVE SCHOOLS,500043100056,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00061,GREEN STREET SCHOOL,500043100061,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00079,ACADEMY SCHOOL,500043100079,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00144,GUILFORD CENTRAL SCHOOL,500043100144,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00249,PUTNEY CENTRAL SCHOOL,500043100249,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00430,DUMMERSTON SCHOOLS,500043100430,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000431,Windham Southeast School District,00485,BRATTLEBORO AREA MIDDLE SCHOOL,500043100485,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000432,West River Valley Modified Union Education District #72B,00173,LELAND & GRAY UNION MIDDLE & HIGH SCHOOL,500043200173,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000433,Missisquoi Valley School District #89,00049,SWANTON SCHOOLS,500043300049,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000433,Missisquoi Valley School District #89,00135,FRANKLIN CENTRAL SCHOOL,500043300135,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000433,Missisquoi Valley School District #89,00195,MISSISQUOI VALLEY UNION HIGH SCHOOL,500043300195,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000433,Missisquoi Valley School District #89,00434,HIGHGATE SCHOOL,500043300434,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00028,BENNINGTON ELEMENTARY SCHOOL,500043400028,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00031,MOLLY STARK SCHOOL,500043400031,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00032,MONUMENT SCHOOL,500043400032,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00246,POWNAL ELEMENTARY SCHOOL,500043400246,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00282,SHAFTSBURY ELEMENTARY SCHOOL,500043400282,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000434,Southwest Vermont Union Elementary School District #87,00393,WOODFORD HOLLOW SCHOOL,500043400393,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000435,Champlain Islands Unified Union School District #66,00140,GRAND ISLE ELEMENTARY SCHOOL,500043500140,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000435,Champlain Islands Unified Union School District #66,00221,NORTH HERO ELEMENTARY SCHOOL,500043500221,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00025,BARTON GRADED SCHOOL,500043600025,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00059,BROWNINGTON CENTRAL SCHOOL,500043600059,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00137,GLOVER VILLAGE SCHOOL,500043600137,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00163,IRASBURG VILLAGE SCHOOL,500043600163,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00232,ORLEANS ELEMENTARY SCHOOL,500043600232,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000436,Lake Region Union Elementary Middle School District,00420,ALBANY COMMUNITY SCHOOL,500043600420,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000437,Oxbow Unified Union School District #91,00039,BRADFORD ELEMENTARY SCHOOL,500043700039,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000437,Oxbow Unified Union School District #91,00118,RIVER BEND CAREER & TECHNICAL CENTER,500043700118,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000437,Oxbow Unified Union School District #91,00213,NEWBURY ELEMENTARY SCHOOL,500043700213,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000437,Oxbow Unified Union School District #91,09272,OXBOW UNION HIGH SCHOOL,500043709272,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000438,Orleans Southwest Union Elementary School District #94,00147,HARDWICK ELEMENTARY SCHOOL,500043800147,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000438,Orleans Southwest Union Elementary School District #94,00392,WOODBURY ELEMENTARY SCHOOL,500043800392,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000438,Orleans Southwest Union Elementary School District #94,00461,LAKEVIEW USD #43,500043800461,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00035,BERLIN ELEMENTARY SCHOOL,500043900035,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00076,CALAIS ELEMENTARY SCHOOL,500043900076,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00110,EAST MONTPELIER ELEMENTARY SCHOOL,500043900110,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00190,RUMNEY SCHOOL (MIDDLESEX),500043900190,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00339,U-32 MIDDLE & HIGH SCHOOL,500043900339,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000439,Washington Central Unified Union School District #92,00396,DOTY MEMORIAL SCHOOL,500043900396,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000440,Slate Valley Unified Union School District #62,00033,BENSON VILLAGE SCHOOL,500044000033,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000440,Slate Valley Unified Union School District #62,00126,FAIR HAVEN GRADE SCHOOL,500044000126,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000440,Slate Valley Unified Union School District #62,00127,FAIR HAVEN UNION HIGH SCHOOL,500044000127,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000440,Slate Valley Unified Union School District #62,00233,ORWELL VILLAGE SCHOOL,500044000233,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000440,Slate Valley Unified Union School District #62,00542,CASTLETON ELEMENTARY SCHOOL,500044000542,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000441,Northern Mountain Valley Unified Union School District #85,00009,BAKERSFIELD SCHOOL,500044100009,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000441,Northern Mountain Valley Unified Union School District #85,00034,BERKSHIRE ELEMENTARY SCHOOL,500044100034,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000441,Northern Mountain Valley Unified Union School District #85,00197,MONTGOMERY CENTER SCHOOL,500044100197,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000441,Northern Mountain Valley Unified Union School District #85,00286,SHELDON ELEMENTARY SCHOOL,500044100286,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000442,Mount Ascutney School District #86,00371,ALBERT BRIDGE SCHOOL (WEST WINDSOR),500044200371,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000442,Mount Ascutney School District #86,00539,WINDSOR SCHOOL,500044200539,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00038,SMILIE MEMORIAL ELEMENTARY SCHOOL,500044300038,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00160,BREWSTER PIERCE SCHOOL,500044300160,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00167,JERICHO ELEMENTARY SCHOOL,500044300167,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00210,MT MANSFIELD UNION HIGH SCHOOL,500044300210,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00258,RICHMOND ELEMENTARY SCHOOL,500044300258,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00333,UNDERHILL CENTRAL SCHOOL,500044300333,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00398,BROWN RIVER MIDDLE SCHOOL,500044300398,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000443,Mount Mansfield Unified Union School District #401,00399,CAMELS HUMP MIDDLE SCHOOL,500044300399,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000444,Enosburgh-Richford Unified Union School District #88,00022,ENOSBURG FALLS JUNIOR/SENIOR HIGH SCHOOL,500044400022,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000444,Enosburgh-Richford Unified Union School District #88,00113,ENOSBURG FALLS ELEMENTARY SCHOOL,500044400113,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000444,Enosburgh-Richford Unified Union School District #88,00255,RICHFORD ELEMENTARY SCHOOL,500044400255,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000444,Enosburgh-Richford Unified Union School District #88,00256,RICHFORD JUNIOR/SENIOR HIGH SCHOOL,500044400256,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000445,Barre Unified Union School District #97,00024,BARRE TOWN ELEMENTARY SCHOOL,500044500024,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000445,Barre Unified Union School District #97,00055,BARRE CITY ELEMENTARY/MIDDLE SCHOOL,500044500055,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000445,Barre Unified Union School District #97,00419,SPAULDING UNION HIGH SCHOOL,500044500419,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000446,Athens Grafton School District,00138,GRAFTON ELEMENTARY SCHOOL,500044600138,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000447,River Valleys Unified School District #73,00105,DOVER ELEMENTARY SCHOOL,500044700105,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000447,River Valleys Unified School District #73,00359,WARDSBORO CENTRAL SCHOOL,500044700359,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000448,Elmore-Morristown Unified Union School District #90,00112,LAKE ELMORE SCHOOL,500044800112,No,-10,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000448,Elmore-Morristown Unified Union School District #90,00157,PEOPLES ACADEMY MIDDLE SCHOOL,500044800157,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000448,Elmore-Morristown Unified Union School District #90,00207,PEOPLES ACADEMY,500044800207,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000448,Elmore-Morristown Unified Union School District #90,00438,MORRISTOWN ELEMENTARY SCHOOL,500044800438,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000449,West River Valley Modified Union Education District #72A,00165,JAMAICA VILLAGE SCHOOL,500044900165,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000449,West River Valley Modified Union Education District #72A,00327,TOWNSHEND VILLAGE SCHOOL,500044900327,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000449,West River Valley Modified Union Education District #72A,00537,NEWBROOK ELEMENTARY SCHOOL,500044900537,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00011,BARNARD ACADEMY,500045000011,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00253,READING ELEMENTARY SCHOOL,500045000253,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00287,KILLINGTON ELEMENTARY SCHOOL,500045000287,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00394,WOODSTOCK ELEMENTARY SCHOOL,500045000394,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00395,WOODSTOCK UNION MIDDLE/HIGH SCHOOL,500045000395,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5000450,Windsor Central Unified Union School District,00538,PROSPER VALLEY SCHOOL,500045000538,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5001770,Alburg School District,00004,ALBURG COMMUNITY EDUCATION CENTER,500177000004,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002610,Brighton School District,00054,BRIGHTON ELEMENTARY SCHOOL,500261000054,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00063,BURLINGTON SENIOR HIGH SCHOOL,500282000063,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00064,C. P. SMITH SCHOOL,500282000064,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00065,CHAMPLAIN SCHOOL,500282000065,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00066,EDMUNDS MIDDLE SCHOOL,500282000066,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00068,J. J. FLYNN SCHOOL,500282000068,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00069,SUSTAINABILITY ACADEMY AT LAWRENCE BARNES,500282000069,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,Yes,No,No,Yes,-9
+VT,VERMONT,5002820,Burlington School District,00070,LYMAN C. HUNT MIDDLE SCHOOL,500282000070,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00071,EDMUNDS ELEMENTARY SCHOOL,500282000071,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002820,Burlington School District,00073,INTEGRATED ARTS ACADEMY AT H. O. WHEELER,500282000073,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,Yes,No,No,Yes,-9
+VT,VERMONT,5002820,Burlington School District,99998,HORIZON,500282099998,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,Yes,-9,Discipline
+VT,VERMONT,5002820,Burlington School District,99999,ONTOP SCHOOL,500282099999,No,-10,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,Yes,No,No,Yes,-9,Discipline
+VT,VERMONT,5002850,Cabot School District,00074,CABOT SCHOOL,500285000074,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002910,Cambridge School District,00077,CAMBRIDGE ELEMENTARY SCHOOL,500291000077,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5002940,Canaan School District,00426,CANAAN SCHOOLS,500294000426,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,Yes,No,No,No,-9,-9
+VT,VERMONT,5003060,Charleston School District,00083,CHARLESTON ELEMENTARY SCHOOL,500306000083,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,Yes,No,No,No,-9,-9
+VT,VERMONT,5003240,Colchester School District,00087,COLCHESTER HIGH SCHOOL,500324000087,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003240,Colchester School District,00088,COLCHESTER MIDDLE SCHOOL,500324000088,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003240,Colchester School District,00090,MALLETTS BAY SCHOOL,500324000090,No,-10,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003240,Colchester School District,00091,PORTERS POINT SCHOOL,500324000091,No,-10,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003240,Colchester School District,00092,UNION MEMORIAL SCHOOL,500324000092,No,-10,No,No,No,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003360,Coventry School District,00096,COVENTRY VILLAGE SCHOOL,500336000096,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003390,Craftsbury Town School District,00428,CRAFTSBURY SCHOOLS,500339000428,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003450,Danville School District,00451,DANVILLE SCHOOL,500345000451,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003480,Derby School District,00429,DERBY ELEMENTARY SCHOOL,500348000429,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003930,Fairfax School District,00204,BFA HIGH SCHOOL - FAIRFAX,500393000204,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5003930,Fairfax School District,00206,BFA ELEMENTARY/MIDDLE SCHOOL,500393000206,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004080,Fletcher School District,00134,FLETCHER ELEMENTARY SCHOOL,500408000134,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004140,Georgia School District,00136,GEORGIA ELEMENTARY & MIDDLE SCHOOL,500414000136,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004500,Halifax School District,00145,HALIFAX WEST SCHOOL,500450000145,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004590,Hartford School District,00047,DOTHAN BROOK SCHOOL,500459000047,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004590,Hartford School District,00062,OTTAUQUECHEE SCHOOL,500459000062,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004590,Hartford School District,00150,HARTFORD MEMORIAL MIDDLE SCHOOL,500459000150,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004590,Hartford School District,00151,HARTFORD HIGH SCHOOL,500459000151,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004590,Hartford School District,00153,WHITE RIVER SCHOOL,500459000153,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004620,Hartland School District,00155,HARTLAND ELEMENTARY SCHOOL,500462000155,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5004960,Jay/Westfield Joint Elementary School District,00015,JAY/WESTFIELD JOINT ELEMENTARY SCHOOL,500496000015,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005050,Lake Region UHSD #24,00170,LAKE REGION UHSD #24,500505000170,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005160,Lincoln Town School District,00174,Lincoln Community School,500516000174,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005220,Lowell School District,00175,LOWELL VILLAGE SCHOOL,500522000175,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005400,Marlboro School District,00186,MARLBORO ELEMENTARY SCHOOL,500540000186,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005610,Milton Incorporated School District,00125,MILTON SENIOR HIGH SCHOOL,500561000125,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005610,Milton Incorporated School District,00193,MILTON MIDDLE SCHOOL,500561000193,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005610,Milton Incorporated School District,00437,MILTON ELEMENTARY SCHOOL,500561000437,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005810,Mount Anthony UHSD #14,00208,MT. ANTHONY SENIOR UHSD #14,500581000208,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5005810,Mount Anthony UHSD #14,00463,MT. ANTHONY UNION MIDDLE SCHOOL,500581000463,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006000,Newport City School District,00439,NEWPORT CITY ELEMENTARY SCHOOL,500600000439,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006030,Newport Town School District,00218,NEWPORT TOWN SCHOOL,500603000218,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,Yes,Yes,Yes,No,Yes,-9
+VT,VERMONT,5006180,Norwich School District,00230,MARION W. CROSS SCHOOL,500618000230,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006390,Peacham School District,00237,PEACHAM ELEMENTARY SCHOOL,500639000237,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006780,Readsboro School District,00254,READSBORO ELEMENTARY SCHOOL,500678000254,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006930,Rockingham School District,00262,BELLOWS FALLS MIDDLE SCHOOL,500693000262,No,-10,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006930,Rockingham School District,00263,ROCKINGHAM CENTRAL ELEMENTARY SCHOOL,500693000263,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5006930,Rockingham School District,00264,SAXTON RIVER ELEMENTARY SCHOOL,500693000264,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00075,RUTLAND INTERMEDIATE SCHOOL,500705000075,No,-10,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00094,STAFFORD TECHNICAL CENTER,500705000094,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00271,RUTLAND SENIOR HIGH SCHOOL,500705000271,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00274,RUTLAND NORTHEAST PRIMARY SCHOOL,500705000274,No,-10,No,No,No,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00275,RUTLAND NORTHWEST SCHOOL,500705000275,No,-10,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007050,Rutland City School District,00468,RUTLAND MIDDLE SCHOOL,500705000468,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007080,Rutland Town School District,00279,RUTLAND TOWN ELEMENTARY SCHOOL,500708000279,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007260,Sharon School District,00283,SHARON ELEMENTARY SCHOOL,500726000283,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007470,South Burlington School District,00291,CHAMBERLIN SCHOOL,500747000291,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007470,South Burlington School District,00292,ORCHARD SCHOOL,500747000292,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007470,South Burlington School District,00293,RICK MARCOTTE CENTRAL SCHOOL,500747000293,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007470,South Burlington School District,00294,SOUTH BURLINGTON HIGH SCHOOL,500747000294,No,-10,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007470,South Burlington School District,00295,FREDERICK H. TUTTLE MIDDLE SCHOOL,500747000295,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007500,South Hero School District,00296,FOLSOM EDUCATION & COMMUNITY CENTER,500750000296,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007530,Springfield School District,00298,RIVERSIDE SCHOOL,500753000298,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007530,Springfield School District,00299,ELM HILL SCHOOL,500753000299,No,-10,No,No,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007530,Springfield School District,00300,SPRINGFIELD HIGH SCHOOL,500753000300,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007530,Springfield School District,00303,UNION SCHOOL,500753000303,No,-10,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007650,Saint Johnsbury School District,00181,ST. JOHNSBURY SCHOOL,500765000181,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007680,Stamford School District,00316,STAMFORD ELEMENTARY SCHOOL,500768000316,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007800,Stowe Town School District,00318,STOWE ELEMENTARY SCHOOL,500780000318,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007800,Stowe Town School District,00552,STOWE MIDDLE SCHOOL,500780000552,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007800,Stowe Town School District,00553,STOWE HIGH SCHOOL,500780000553,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5007830,Strafford School District,00320,NEWTON ELEMENTARY SCHOOL,500783000320,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008010,Thetford School District,00325,THETFORD ELEMENTARY SCHOOL,500801000325,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008130,Troy School District,00328,TROY SCHOOL,500813000328,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008224,Blue Mountain USD #21,00334,BLUE MOUNTAIN USD #21,500822400334,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008225,Twinfield USD #33,00335,TWINFIELD USD #33,500822500335,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008242,Waits River Valley USD #36,00340,WAITS RIVER VALLEY USD #36,500824200340,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008243,Hazen UHSD #26,00343,HAZEN UHSD # 26,500824300343,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008246,Bellows Falls UHSD #27,00346,BELLOWS FALLS UHSD #27,500824600346,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008310,Vernon School District,00351,VERNON ELEMENTARY SCHOOL,500831000351,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008700,Weathersfield School District,00536,WEATHERSFIELD SCHOOL,500870000536,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5008970,Westminster School District,00460,Westminster Schools,500897000460,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009270,Windham School District,00384,WINDHAM ELEMENTARY SCHOOL,500927000384,No,-10,No,No,No,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009360,Winooski School District,00183,WINOOSKI MIDDLE SCHOOL,500936000183,No,-10,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009360,Winooski School District,00388,J. F. KENNEDY ELEMENTARY SCHOOL,500936000388,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009360,Winooski School District,00389,WINOOSKI HIGH SCHOOL,500936000389,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009390,Wolcott School District,00391,WOLCOTT ELEMENTARY SCHOOL,500939000391,No,-10,No,No,Yes,Yes,Yes,Yes,Yes,Yes,Yes,Yes,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009570,North Country Junior UHSD #22,00470,NORTH COUNTRY JUNIOR UHSD #22,500957000470,No,-10,No,No,No,No,No,No,No,No,No,No,Yes,Yes,No,No,No,No,Yes,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5009600,North Country Senior UHSD #22,00220,NORTH COUNTRY SENIOR UHSD #22,500960000220,No,-10,No,No,No,No,No,No,No,No,No,No,No,No,Yes,Yes,Yes,Yes,No,-9,-9,-9,No,No,No,No,-9,-9
+VT,VERMONT,5099901,Mt. Abraham Unified School District (Supervisory),99999,EARLY EDUCATION PROGRAM (EEP),509990199999,No,-10,No,No,Yes,No,No,No,No,No,No,No,No,No,No,No,No,No,No,-9,-9,-9,No,No,No,No,-9,-9

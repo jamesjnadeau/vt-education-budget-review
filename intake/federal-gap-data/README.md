@@ -1,0 +1,106 @@
+# Federal files for the Foundation Formula gaps
+
+Vermont-only rows from three federal data sets, pulled on 2026-12-21 to stand in for
+AOE files we do not have (the counts AIR's formula report says it got from AOE). **Read
+"What these cannot do" before using any of it.** Nothing here is wired into the engine,
+the warehouse or the site. Parsers, schemas and a warehouse record are a separate step
+(the import chain in the `vt-warehouse-source-import` skill); none of it is written yet.
+
+Each CSV is the national file with the other states' rows removed. Header, column order
+and every kept value are as the federal file has them. `extract_vermont.py` redoes the cut
+(re-running it reproduces these files byte for byte); `crosscheck.py` prints every number in
+the Findings section below. Both read only files in the repo or the download folder.
+
+## What is here
+
+| Folder | Source | Level | Year | Files |
+|---|---|---|---|---|
+| `ccd-2024-25/` | NCES Common Core of Data, final 1a (as of 2025-07-30) | school, LEA | 2024-25 | school directory, school lunch, school teacher FTE, LEA directory, LEA staff FTE by category |
+| `crdc-2023-24/` | Office for Civil Rights, Civil Rights Data Collection, public-use (released Aug 2026) | school, LEA | 2023-24 | Enrollment (EL and IDEA counts), School Support (staff FTE), School Characteristics, LEA Characteristics |
+| `idea-618-lea/` | OSEP, IDEA Part B child count by disability category, LEA level | LEA | 2023-24, 2024-25 | one file per year |
+
+LEA = local education agency (a school district or supervisory union that reports on its own).
+IDEA = the federal special education law. Addresses, byte counts and hashes of both the cut
+files and the national files they came from are in each folder's `provenance.yaml`.
+
+## Which AIR input each one can fill
+
+AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2026 report.
+
+| AIR input | Does this help? | Where | What is still missing |
+|---|---|---|---|
+| School enrollment and grade shares | Not needed: `intake/aoe-enrollment` already has AOE's school counts by grade. CCD only confirms them. | | |
+| English learner counts, by school | Partly | `crdc-2023-24/SCH_Enrollment_VT.csv` (`TOT_ELENR_*`) | 132 of 295 schools carry `-9` (not reported) in both the male and the female EL cell, so a school with no EL students and a school that hid its count look the same. The repo's `aoe-adm-subgroups` already has EL by town and supervisory union, for 2024 to 2026. |
+| Free or reduced-price lunch, by school | Partly | `ccd-2024-25/ccd_sch_033_*` | One total per school (free and reduced are not split). Direct certification is `Not reported` for all 288 schools. The repo already has the AOE count by town. |
+| Special education counts by AIR cost category (A; B and C) | **No** | | AOE's own counts. See below. |
+| Special education, by disability type | Yes, by LEA | `idea-618-lea/` | Types, not cost categories. 464 of 1,690 school-age category cells (27%) are hidden in 2024-25; 500 (30%) in 2023-24. |
+| Special education share of enrollment, by school | Cross-check only | `crdc-2023-24/SCH_Enrollment_VT.csv` (`TOT_IDEAENR_*`) | One total per school, no cost category. |
+| CTE counts by sending school, center and program | **No** | | No federal file at that grain that I found. None of the school-level files in the CRDC 2023-24 zip is about CTE (I read the zip's member list); Perkins data is state-level (from a search, not a file I opened). |
+| School latitude and longitude | Not needed | | Already in `registry/entities/school.json`. |
+| Staff by type, per school and LEA | Yes | `ccd-2024-25/ccd_sch_059_*`, `ccd_lea_059_*`; `crdc-2023-24/SCH_School_Support_VT.csv` | See "Staff". |
+| Expenditures per student | Not needed | | `warehouse/aoe-edspend` has AOE's own. |
+
+## Findings (from `crosscheck.py`, run on 2026-12-21)
+
+- **The school lists line up.** CCD 2024-25 lists 306 Vermont schools, 304 open. The AOE
+  dashboard's fall count for file year 2025 has 287 schools and 285 for 2026. The CCD
+  `ST_SCHID` ends in the AOE school id (`VT-U146-PS106` -> `PS106`). Every one of the 287
+  AOE ids matches a CCD school; 17 open CCD schools have no AOE row that year. CRDC joins to
+  CCD by `COMBOKEY` = `NCESSCH`: 292 of 295 match (the three that do not are HORIZON, ONTOP SCHOOL and EARLY EDUCATION PROGRAM (EEP)). So one chain, CRDC -> CCD -> AOE id -> registry, covers
+  almost every school. AIR's 2025 sample has 284 schools.
+- **Enrollment totals agree.** CCD 2024-25 education-unit totals sum to 77,756; AOE's fall
+  count (file year 2025, 287 schools) sums to 77,408, 0.4% lower. CRDC 2023-24 sums to 72,803
+  (a different year and count date; not comparable to the other two).
+- **Special education share matches AIR.** CRDC 2023-24: 13,278 IDEA students of 72,803, or
+  18.2%. AIR's Exhibit A-3 (2025) has category A 9.77% plus categories B and C 8.50% =
+  18.3%. IDEA LEA files: 16,146 children aged 3-21 in 2023-24 (four LEA totals hidden) and
+  16,354 in 2024-25 (none hidden).
+- **English learners are 2.4%** of CRDC enrollment (1,760 of 72,803, with hidden cells left
+  out). AIR's 2025 school-weighted mean is 3.28%. Different year and weighting; not a
+  match to chase.
+- **Teacher FTE does not agree between sources.** Across the 290 schools with a value in
+  both, CCD 2024-25 sums to 6,971 and CRDC 2023-24 to 8,613. The per-school ratio runs
+  from 0.29 to 3.8 (median 1.26). They count different things (CRDC counts teachers
+  preschool to grade 12 and certified or not; CCD counts what the state reports for its
+  universe file) and different years. Do not mix them in one column.
+
+## Staff
+
+CCD LEA staff FTE for 2024-25 (`ccd_lea_059`, major categories, summed over 188 LEAs):
+teachers 7,881.7; guidance counselors 472.0; school staff 7,271.9; LEA staff 1,417.9; other
+staff 2,004.4; all staff 19,047.9. CCD school teacher FTE sums to 7,175.7 over 304 schools.
+CRDC 2023-24 school FTE (295 schools): teachers 8,637.9 (certified 8,293.7), counselors
+470.6, nurses 285.8, psychologists 78.8, social workers 74.0. This is
+headcount-in-FTE by job type. It has no pay. AIR priced special education and CTE staff from
+AOE salary and benefit data (Vol. I), which these files do not hold, and the AOE Dashboard
+staff file we found is from 2021 (see the letter in PR #199).
+
+## What these cannot do
+
+- **Cost categories.** IDEA by disability type is not the A / B / C cost split AIR used.
+  Autism or emotional disturbance does not map to a cost tier. Do not turn disability types
+  into AIR's four weighted groups (0.65, 0.89, 1.97, 4.92 in the explainer) by guesswork. Use
+  these counts for a rough sort or a check, labeled as such.
+- **CTE.** Nothing federal at school or district grain. Only AOE has it.
+- **Hidden cells.** IDEA `-8` is a small cell; `-9` is flagged for quality. CRDC `-9` and
+  other negatives are not reported. None of them is zero. The repo's rule is to keep a hidden
+  value hidden (see `registry/compare-suppression.yaml`).
+- **Years differ.** CCD 2024-25, CRDC 2023-24, IDEA 2023-24 and 2024-25. AIR's base year is
+  2025 for most inputs. Never add a count from one year to a count from another.
+- **Not the source of record.** These files restate what Vermont reported to the federal
+  government. For anything the site publishes as the State's figure, the AOE file wins. The
+  draft letter in the sibling PR asks AOE for the files it sent AIR.
+
+## What I did not check
+
+- I did not recompute a figure the publishers print (for example NCES's own Vermont
+  enrollment table). The agreement checks above are between files, not against a publisher's
+  total.
+- I read the NCES permission-to-reuse statement (information on `ies.ed.gov` and `nces.ed.gov`
+  is public domain unless stated). I did not read the reuse terms for the CRDC site
+  (`civilrightsdata.ed.gov` loads its download page with script) or for `data.ed.gov`.
+- I did not open the CRDC files beyond the four kept here, and did not check the 2021-22
+  CRDC file at all.
+- I did not pull the EDFacts English learner file (FS141): its school-level release is not
+  among the public files I found. The CCD LEA files I pulled (directory, membership, staff) carry no EL or IDEA counts.
+- I did not look for Perkins school-level files beyond a search.
