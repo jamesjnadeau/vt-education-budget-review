@@ -11,7 +11,8 @@ engine, site. The warehouse holds AOE's education spending, pupils and tax rates
 town for FY2023–FY2026, ADM by resident district, Act 127 subgroup counts by town, and Census
 land area. All twenty Act 170 groupings are transcribed. FY2025 parameters are 27/27
 countersigned (`status: verified`, 2026-11-29; seven FY2025 golden fixtures). FY2026 parameters are 25/25 verified
-and countersigned (`status: verified`, 2026-11-25). FY2027 is 27/27 countersigned and
+and countersigned (`status: verified`, 2026-11-25; the two yields and the nonhomestead rate were
+re-cited to 2025 Acts No. 24, Sec. 1 and re-signed 2026-12-21, audit item E7). FY2027 is 27/27 countersigned and
 `status: verified` (2026-12-19; six FY2027 golden fixtures).
 FY2028 has a draft file: yields and nonhomestead rate carried as the December 1 forecast,
 all 25 entries countersigned 2026-12-19; the excess spending base is not on file
