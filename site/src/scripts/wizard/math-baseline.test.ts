@@ -27,8 +27,17 @@ import { treeMatrix } from './tree-matrix.ts';
  * "The State rounds this ..." hint line and a rounding clause at the end of the
  * row's explanation) and, in one entry ("spending over the threshold", result
  * step), the billed rate computed from them ($7.4932 -> $7.4931).
+ *
+ * Re-pinned 2026-12-21: fy2026.yaml's two yields and nonhomestead rate were
+ * re-cited to the FY2026 yield act (2025 Acts No. 24, Sec. 1; audit item E7,
+ * signed by James Nadeau). A dump of every part before and after reproduced the
+ * old hash (de2768f3...); 7 of 414 parts differed, the State-figure step of the
+ * seven "FY2026 file" scenarios, and only in the property yield's citation, 21
+ * times: "32 V.S.A. § 5401(15) (Vermont law, title 32, section 5401)" became
+ * "32 V.S.A. § 5402b(b); definition at § 5401(15) (Vermont law, title 32,
+ * section 5402)". The wizard does not print the other two entries' citations.
  */
-const BASELINE = 'de2768f355bbfa3fab3618e9112190c4ee44c75f3331d1153d6d09781b17c92c';
+const BASELINE = '97e13c589107f8ff765ffefafa27f7e287c4d8aa144d1b7c232d1a6517cef064';
 
 it('draws the same markup as before the focus change when no box is selected', () => {
   const parts: string[] = [];

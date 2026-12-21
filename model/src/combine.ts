@@ -75,7 +75,7 @@ export interface CombinerPooledInputs {
 export interface CombinerOptions {
   /** Applied to the members' combined published education spending; 1 is no change. */
   readonly consolidation_factor: number;
-  /** The pooled district's FY2025 Act 84 decrease. The page starts it at the members' largest (Act 84 Sec. 3(g)(1)); see the assumption. */
+  /** The pooled district's FY2025 Act 84 decrease. The page starts it at the members' largest (Act 84 Sec. 3(g)(1)); see the assumption listed with the result. */
   readonly pooled_act84_decrease: number;
   /** Persons per square mile across the pooled district. Null leaves the sparsity weights blank. */
   readonly pooled_persons_per_square_mile: number | null;
@@ -450,7 +450,7 @@ export function runCombiner(
       );
       const pooled = townRate(ctx, pooledPerPupil, town, opts.statewide_average_per_pupil, pooledAdjustments, {
         fy2025RateDecrease: opts.pooled_act84_decrease,
-        source: 'an assumption set on this page for the pooled district',
+        source: POOLED_ACT84_SOURCE,
       });
 
       trees.set(town.town, { town: town.town, today, pooled });
@@ -499,7 +499,7 @@ export function runCombiner(
   for (const { index, town } of fullyPooled) {
     const pooled = townRate(ctx, pooledPerPupil, town, opts.statewide_average_per_pupil, pooledAdjustments, {
       fy2025RateDecrease: opts.pooled_act84_decrease,
-      source: 'an assumption set on this page for the pooled district',
+      source: POOLED_ACT84_SOURCE,
     });
     trees.set(town.town, { town: town.town, today: null, pooled });
     const townReasons = [...averageReason];
@@ -761,6 +761,16 @@ function consolidationAssumption(value: number): Assumption {
   if (!base) throw new Error('The consolidation_factor assumption is missing from defaultAssumptions().');
   return { ...base, value };
 }
+
+/**
+ * Where the pooled district's FY2025 Act 84 decrease comes from: the law's rule for a merged district, quoted from the
+ * snapshot model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt (a test checks the quote against it). The page starts
+ * the box at the members' largest decrease; a figure typed there replaces it.
+ */
+const POOLED_ACT84_SOURCE =
+  '2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17: “the combined district shall receive the greatest ' +
+  'decrease under the section available to any of the merged districts”. The page starts the box at the largest decrease ' +
+  'of the districts picked, and a figure typed there replaces it';
 
 function act84Assumption(opts: CombinerOptions): Assumption {
   return {

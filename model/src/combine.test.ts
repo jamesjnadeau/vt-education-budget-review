@@ -13,6 +13,7 @@ import {
   SHARED_TOWN_TODAY_NOTE,
   tag,
   tagOf,
+  walk,
   type CombinerMember,
   type CombinerResult,
   type MembershipInput,
@@ -538,6 +539,28 @@ describe('the combiner', () => {
       expect(r.notComputable).toMatch(/population density/);
       // Each member's own density was supplied, so today still computes.
       expect(r.today).not.toBeNull();
+    }
+  });
+
+  it('the pooled Act 84 decrease names Act 84 Sec. 3(g)(1) as its source, in words the snapshot holds, not an assumption', () => {
+    const snapshot = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), '..', 'statute', '2026-10-22', 'act-2024-183-secs-16-17-25.txt'),
+      'utf8',
+    ).replace(/\s+/g, ' ');
+    const result = runCombiner(syntheticParameters({ transition: true }), [A(), B()], { ...OPTIONS, pooled_act84_decrease: 0.02 });
+    const nodes: string[] = [];
+    for (const t of result.townTrees) {
+      walk(t.pooled.billedRate, (n) => {
+        if (n.label === 'Fiscal year 2025 Act 84 homestead rate decrease') nodes.push(n.explanation);
+      });
+    }
+    expect(nodes.length).toBeGreaterThan(0);
+    for (const text of nodes) {
+      expect(text).toContain('2024 Acts No. 84, Sec. 3(g)(1), added by 2024 Acts No. 183, Sec. 17');
+      expect(text).not.toMatch(/an assumption/);
+      const quoted = /“([^”]+)”/.exec(text)?.[1] ?? '';
+      expect(quoted).toContain('the combined district shall receive the greatest decrease');
+      expect(snapshot).toContain(quoted);
     }
   });
 

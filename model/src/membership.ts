@@ -123,9 +123,13 @@ export function fullyPublished(w: PublishedWeights | null | undefined): boolean 
   );
 }
 
-/** Why a pool above the small-school density ceiling carries none of its members' small-school amounts. */
-export const CARRIED_SMALL_SCHOOL_ABOVE_CEILING =
-  'The combined district has more than 55 people per square mile, so its small schools get no extra weight. The law gives that weight only where a district has 55 or fewer.';
+/** Why a pool above the small-school density ceiling carries none of its members' small-school amounts. The ceiling is the parameter's, not a typed 55. */
+export function carriedSmallSchoolAboveCeilingNote(ceiling: number): string {
+  return (
+    `The combined district has more than ${ceiling} people per square mile, so its small schools get no extra weight. ` +
+    `The law gives that weight only where a district has ${ceiling} or fewer.`
+  );
+}
 
 export interface SmallSchool {
   readonly name: string;
@@ -660,7 +664,7 @@ export function computeWeightedMembership(
           'pupils',
           {
             source: data.carried_small_school.source,
-            ...(eligibleForSmallSchool ? {} : { notes: [CARRIED_SMALL_SCHOOL_ABOVE_CEILING] }),
+            ...(eligibleForSmallSchool || ceiling.value === null ? {} : { notes: [carriedSmallSchoolAboveCeilingNote(ceiling.value)] }),
           },
         ),
         { step: 'sparse_small', key: 'sparse.small_school.carried', slot: null },
@@ -697,8 +701,9 @@ export function computeWeightedMembership(
         input(ctx, 'Additional weighting for small schools', null, 'pupils', {
           notes: [
             'District population density was not supplied, so small school eligibility ' +
-              'cannot be determined. The weight applies only where the district has 55 or ' +
-              'fewer persons per square mile.',
+              `cannot be determined. The weight applies only where the district has ${
+                ceiling.value === null ? 'no more than the ceiling in the law' : `${ceiling.value} or fewer persons per square mile`
+              }.`,
           ],
         }),
         { step: 'sparse_small', key: 'sparse.small_school.weight', slot: null },

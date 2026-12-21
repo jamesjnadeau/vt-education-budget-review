@@ -367,6 +367,8 @@ Two things to know about these numbers:
 
 **Signed: James Nadeau, 2026-12-21** (in chat: "Yes, sign all 7 as me"): E7.1, E7.2, E7.3 and the four C4.1 numbers. E7.4 is a comment/`note` refresh, not a signature. C4.2 and C4.3 leave their entries as they are (C4.2 adds a header note).
 
+**Applied 2026-12-21** on branch `params/audit-signoff-2026-12-21`: E7.1-E7.3 re-cited and signed as proposed, E7.4 header and `note:` refreshed, the four C4.1 numbers marked contingent with one-point ranges and signed, the C4.2 header note added, `rules_due_date` left as is (C4.3), and the D4 choice recorded in the `population_series` `structural_note` (the page change is #191). `math-baseline.test.ts` was re-pinned on top of #184's re-pin, so the hashes differ from the dry run above: the old dump reproduced `de2768f3…` and the new one is `97e13c58…`, with the same 7 parts and 21 citation strings changed. The four C4.1 entries keep their old signer line in a YAML comment, not a `structural_note`, because `/methodology/small-sparse/` prints every `structural_note` as a shape warning.
+
 Not covered here (audit D4, second sentence): `/model/` and the foundation page use Census land while the combiner uses AOE land + water, so one pool can show different densities on different pages. That is a separate follow-up.
 
 ---

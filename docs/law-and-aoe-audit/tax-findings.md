@@ -197,6 +197,7 @@ Act 169 of 2026).
 - **Law:** n/a. The values are right: Act 24 Sec. 1 sets $8,596, $12,172 and $1.703 (act-2025-024 lines 21-27).
 - **We do:** `fy2026.yaml:358` says "Left null rather than assumed" beside `value: 1.703`. Lines 456 and 473 say "has not been transcribed here" beside 8596 and 12172. All are marked `verified: true`.
 - **Suggested action:** Re-cite these three to the Act 24 snapshot.
+- **Fixed 2026-12-21:** re-cited to 2025 Acts No. 24, Sec. 1(1)-(3) and re-signed by James Nadeau (audit item E7, `docs/audit-signoff-worksheet.md`); the old quotes are in each entry's `structural_note`.
 
 ## Checked and OK
 
