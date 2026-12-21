@@ -12,8 +12,13 @@ const s = d.statewide;
 const PRESS = 'https://education.vermont.gov/press-release/secretary-saunders-issues-statement-ltwadm-calculation-error';
 const GUIDE =
   'https://education.vermont.gov/sites/aoe/files/documents/edu-calculation-steps-for-long-term-weighted-average-daily-membership.pdf';
+// AOE re-posts the FY2028 calculator under a new dated name as fall counts are checked, and links no page to it. CALC is the
+// newest version we have checked (the newest file in intake/aoe-weighting/fy2028/; a test fails when a newer one is imported),
+// and CALC_FOLDER is AOE's own library with the other dates.
 const CALC =
-  'https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-11.xlsx';
+  'https://outside.vermont.gov/agency/aoe/School%20Finance/School%20Finance%20Reports/LTWADM/FY28%20LTWADM%20Calculator%202026-12-18.xlsx';
+const CALC_FOLDER =
+  'https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM';
 const count = (n: number) => n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const withFigure = d.towns.filter((t) => t.change !== null).length;
 const checked =
@@ -116,8 +121,10 @@ const checked =
       it will "complete and publicly share a detailed analysis of the impact of the methodological error
       on prior-year LTWADM calculations, including district-level impacts." It has not said it will publish
       new counts. When AOE shares that analysis, we will see if it gives district counts for FY2026. If it
-      does, we will add them in the last column and link to them. On December 11, 2026, AOE did post a{' '}
-      <a href={CALC} rel="noopener">corrected calculator for FY2028</a>. It covers FY2028 only, so it
+      does, we will add them in the last column and link to them. On December 11, 2026, AOE posted a corrected calculator for FY2028. AOE re-posts it
+      under a new date as fall counts are checked; the newest version we have checked is dated December 18, 2026
+      (<a href={CALC} rel="noopener">open that file</a>). AOE keeps{' '}
+      <a href={CALC_FOLDER} rel="noopener">every version in its own folder</a>. The calculator covers FY2028 only, so it
       cannot fill that column.
     </li>
     <li>
@@ -130,7 +137,7 @@ const checked =
   <h2>Other years</h2>
   <p>AOE says it made the same mistake in FY2025 and FY2027 too.</p>
   <p>
-    <strong>FY2028:</strong> AOE's new calculator uses the two-year average. We rebuilt its count for all
+    <strong>FY2028:</strong> AOE's new calculator uses the two-year average. We rebuilt the December 18 version’s count for all
     148 districts the same way we did FY2026. Every district came within 0.03 of a student of AOE's number.
     That is rounding. So the method on this page is the same one AOE now uses.
   </p>
