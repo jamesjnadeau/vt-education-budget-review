@@ -78,11 +78,13 @@ function sourceWords(source: DistrictDensitySource): string {
 
 /**
  * The density box's plan for `entity` in `fiscalYear`: the State's figure, ticked, with its note; or
- * a refusal that says why there is none (no towns, a town the file lacks, no figure for the year).
+ * a refusal that says why there is none (no towns, no year picked, a town the file lacks, no figure
+ * for the year). The one place the box's plan checks for towns (`planDistrictInputs` calls it).
  */
-export function districtDensityPlan(entity: string, data: CombinerData, fiscalYear: number): InputPlan {
+export function districtDensityPlan(entity: string, data: CombinerData, fiscalYear: number | null): InputPlan {
   const district = data.districts[entity];
   if (district === undefined || district.towns.length === 0) return { kind: 'refuse', reason: DENSITY_NOT_PUBLISHED };
+  if (fiscalYear === null) return { kind: 'refuse', reason: DENSITY_PICK_A_YEAR };
   const key = String(fiscalYear);
   const entry = Object.prototype.hasOwnProperty.call(district.state_density_by_year ?? {}, key) ? district.state_density_by_year?.[key] : undefined;
   const source = Object.prototype.hasOwnProperty.call(data.district_density_sources ?? {}, key) ? data.district_density_sources?.[key] : undefined;
@@ -140,7 +142,7 @@ export function densitySourceFor(sources: Readonly<Record<string, DistrictDensit
 }
 
 /** The line under the density box for `entity` in `fiscalYear`: the plan's note, or its reason. */
-export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number): string {
+export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number | null): string {
   const plan = districtDensityPlan(entity, data, fiscalYear);
   return plan.kind === 'suggest' ? plan.note : plan.kind === 'refuse' ? plan.reason : plan.note;
 }

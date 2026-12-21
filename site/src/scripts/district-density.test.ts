@@ -201,6 +201,11 @@ describe.skipIf(!HAVE_DATA)('districtDensityPlan on the built data', () => {
     }
   });
 
+  it('no year: a district with towns asks for one; one with none stays not published (review iii: one check, here)', () => {
+    expect(districtDensityPlan('town/milton', data, null)).toEqual({ kind: 'refuse', reason: 'Pick a tax year and this box can start from the State’s figure.' });
+    expect(districtDensityPlan('su/milton', data, null)).toEqual({ kind: 'refuse', reason: 'The population density for this district is not published.' });
+  });
+
   it('su/milton: refused as today', () => {
     expect(districtDensityPlan('su/milton', data, 2026)).toEqual({ kind: 'refuse', reason: 'The population density for this district is not published.' });
   });
