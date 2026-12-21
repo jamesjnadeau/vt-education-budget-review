@@ -1,6 +1,6 @@
 # Stand in for the State's Foundation Formula Calculator by 2027-01-15 (design)
 
-Status: **draft; owner answers recorded, awaiting approval.** Written 2026-12-21 against `origin/main` at `d329951`. Nothing here is built.
+Status: **approved by the owner 2026-12-21.** Written 2026-12-21 against `origin/main` at `d329951`. Nothing here is built.
 
 ## Intent
 
@@ -51,7 +51,7 @@ Why: a district or merger committee should be able to use this site on 2027-01-1
 Phased, each phase its own branch and PR from `origin/main`; phase 1 first.
 
 1. **Foundation in the mode switch on `/model/`** (see goal 1 for what is new; the yield box stays unless the owner picks a source). Reuses `foundation-params.ts`, `foundation-card.ts` and the combiner's foundation code.
-2. **AIR formula in the engine.** A new engine function and parameter file (`model/parameters/air-recommended.yaml`, draft), goldens in their own folder `model/goldens/air/` with their own runner (a golden at the top of `model/goldens/` is fed to the membership engine). One reproduces Exhibit 11 using Exhibit 11's own weights (the builder check says it totals $10,622,833 only with 0.71 and 0.65; to be recomputed before the plan). A second records the Exhibit 3 result as hand-worked, not a reproduction. The page shows Act 73 and AIR side by side for one district as "at least" figures, with typed boxes for special education and CTE. Payment only; no AIR tax rate (see owner questions). The file is named `fyNNNN-air-recommended.yaml` with `is_law: false`, and `/methodology/` must not list it under "Numbers from the law".
+2. **AIR formula in the engine.** A new engine function and parameter file (`model/parameters/air-recommended.yaml`, draft), goldens in their own folder `model/goldens/air/` with their own runner (a golden at the top of `model/goldens/` is fed to the membership engine). One reproduces Exhibit 11 using Exhibit 11's own weights (recomputed 2026-12-21: $10,622,833 with 0.71 and 0.65; $10,617,534 with Exhibit 3 weights). A second records the Exhibit 3 result as hand-worked, not a reproduction. The page shows Act 73 and AIR side by side for one district as "at least" figures, with typed boxes for special education and CTE. Payment only; no AIR tax rate (see owner questions). The file is named `fyNNNN-air-recommended.yaml` with `is_law: false`, and `/methodology/` must not list it under "Numbers from the law".
 3. **Equity data.** `vt:fetch --links`; fetch the dashboard "full dataset" zip and the Teacher and Staff FTE Report; import the files that parse cleanly into `warehouse/`; fill the matching compare rows. Stop at the first file that needs a browser or a request to AOE.
 4. **Leftovers:** C3, E10, a CI accessibility check, capture of the RFP papers into `intake/`.
 
