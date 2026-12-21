@@ -9,7 +9,7 @@ the warehouse or the site. Parsers, schemas and a warehouse record are a separat
 Each CSV is the national file with the other states' rows removed. Header, column order
 and every kept value are as the federal file has them. `extract_vermont.py` redoes the cut
 (re-running it reproduces these files byte for byte); `crosscheck.py` prints every number in
-the Findings section below. Both read only files in the repo or the download folder.
+the Findings section below. `extract_vermont.py` reads the download folder; `crosscheck.py` reads only files in the repo.
 
 ## What is here
 
@@ -37,7 +37,7 @@ AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2
 | Special education share of enrollment, by school | Cross-check only | `crdc-2023-24/SCH_Enrollment_VT.csv` (`TOT_IDEAENR_*`) | One total per school, no cost category. |
 | CTE counts by sending school, center and program | **No** | | No federal file at that grain that I found. None of the school-level files in the CRDC 2023-24 zip is about CTE (I read the zip's member list); Perkins data is state-level (from a search, not a file I opened). |
 | School latitude and longitude | Not needed | | Already in `registry/entities/school.json`. |
-| Staff by type, per school and LEA | Yes | `ccd-2024-25/ccd_sch_059_*`, `ccd_lea_059_*`; `crdc-2023-24/SCH_School_Support_VT.csv` | See "Staff". |
+| Staff by type, per school and LEA | **Yes, and AOE's own file is public** | `intake/aoe-staff-fte/fy2026/` (AOE, FY2020 to FY2026, with salary and benefits); federal copies here only as a cross-check | See "Staff". |
 | Expenditures per student | Not needed | | `warehouse/aoe-edspend` has AOE's own. |
 
 ## Findings (from `crosscheck.py`, run on 2026-12-21)
@@ -58,7 +58,10 @@ AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2
 - **English learners are 2.4%** of CRDC enrollment (1,760 of 72,803, with hidden cells left
   out). AIR's 2025 school-weighted mean is 3.28%. Different year and weighting; not a
   match to chase.
-- **Teacher FTE does not agree between sources.** Across the 290 schools with a value in
+- **CCD staff is AOE's FTE report.** AOE FY2025 teachers (7,881.7) and guidance counselors
+  (472.0) equal CCD 2024-25 LEA teachers and counselors exactly. Use the AOE file; keep
+  the CCD copy only as a check. (`crosscheck.py` prints both; it needs `openpyxl` for this part.)
+- **Teacher FTE does not agree between CCD school rows and CRDC.** Across the 290 schools with a value in
   both, CCD 2024-25 sums to 6,971 and CRDC 2023-24 to 8,613. The per-school ratio runs
   from 0.29 to 3.8 (median 1.26). They count different things (CRDC counts teachers
   preschool to grade 12 and certified or not; CCD counts what the state reports for its
@@ -66,14 +69,28 @@ AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2
 
 ## Staff
 
-CCD LEA staff FTE for 2024-25 (`ccd_lea_059`, major categories, summed over 188 LEAs):
-teachers 7,881.7; guidance counselors 472.0; school staff 7,271.9; LEA staff 1,417.9; other
-staff 2,004.4; all staff 19,047.9. CCD school teacher FTE sums to 7,175.7 over 304 schools.
-CRDC 2023-24 school FTE (295 schools): teachers 8,637.9 (certified 8,293.7), counselors
-470.6, nurses 285.8, psychologists 78.8, social workers 74.0. This is
-headcount-in-FTE by job type. It has no pay. AIR priced special education and CTE staff from
-AOE salary and benefit data (Vol. I), which these files do not hold, and the AOE Dashboard
-staff file we found is from 2021 (see the letter in PR #199).
+AOE posts its own staffing file, and it is better than any federal copy:
+`intake/aoe-staff-fte/fy2026/edu-teacher-and-staff-fte-report-fy2020-fy2026.xlsx`
+(AOE "Teacher and Staff FTE Report FY2020-FY2026", dated June 12, 2026; fetched with
+`vt:fetch` from the document page's file name). AIR's Vol. I (p. 3) says AOE posts its staffing
+data publicly, and this is that page's current file. `DATA1` has one row per school year,
+school, staff category and function, with FTE, salary and benefits: 44,531 rows, 2020 to 2026
+(FY2026 has 363 organizations in 56 supervisory unions or districts and about 60 staff
+categories, including SPED Ungraded Teachers, Intensive Special Needs Teacher, Career and
+Technical Education Teacher and Special Education Directors). This closes the staff gap and
+adds one thing the federal files lack: **pay**. AIR priced special education and CTE staff
+from average pay (Vol. I p. 4: "average compensation inclusive of salaries and benefits by
+staff type"). It also gives CTE teacher FTE by school or center (FY2026: 260.8, FY2025:
+267.6), though not CTE student counts.
+
+The federal staff files agree with it to the decimal. CCD 2024-25 LEA staff FTE (`ccd_lea_059`,
+major categories, 188 LEAs): teachers 7,881.7 and guidance counselors 472.0. AOE FY2025
+(school year 2024-25), summed over `DATA1`: teachers (subclass "Teacher") 7,881.7 and guidance
+counselors 472.0. The same numbers, so CCD's LEA staff file is AOE's own report passed
+through. The other CCD categories (school staff 7,271.9; LEA staff 1,417.9; other staff
+2,004.4; all staff 19,047.9) were not matched line by line. CRDC 2023-24 school FTE (295
+schools) counts differently: teachers 8,637.9 (certified 8,293.7), counselors 470.6, nurses
+285.8, psychologists 78.8, social workers 74.0.
 
 ## What these cannot do
 

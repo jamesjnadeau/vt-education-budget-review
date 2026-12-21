@@ -1,0 +1,22 @@
+schema_version: "1.0"
+entity: source/aoe-staff-fte
+fiscal_year: 2026
+artifacts:
+  - file: edu-teacher-and-staff-fte-report-fy2020-fy2026.xlsx
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-teacher-and-staff-fte-report-fy2020-fy2026.xlsx
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: fc32e748e8264ebc0938b7a6a2ec15ff5cd07260d302e1cc702afdcd661417fd
+    bytes: 7259062
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      AOE "Teacher and Staff FTE Report FY2020-FY2026" (document page
+      https://education.vermont.gov/documents/teacher-and-staff-fte-report, dated June 12, 2026, "6.92 MB",
+      format Spreadsheet), linked from https://education.vermont.gov/accountability-data/school-reports/staff-fte-report
+      ("Collected annually each fall"). The file address was guessed from the document page's file name
+      (edu-teacher-and-staff-fte-report-fy2020-fy2026) plus .xlsx and returned HTTP 200. Sheets: DATA1 (44,531 rows: school year,
+      supervisory union, school id, staff category, FTE, salary and benefits; 7 school years, 2020 to 2026), DATA2 (2,502 rows:
+      school and LEA enrollment, teacher FTE, total FTE and ratios), DATA3 (388 rows by supervisory union), and pivot
+      tabs. This is the staffing file the AIR report (Vol. I p. 3) says AOE posts publicly. Never edited.

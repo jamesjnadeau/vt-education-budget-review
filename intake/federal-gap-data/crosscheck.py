@@ -105,3 +105,23 @@ g = collections.Counter((r['LUNCH_PROGRAM'], r['DMS_FLAG']) for r in ccd_lun if 
 print('education-unit-total rows by flag:', dict(g))
 direct = [r for r in ccd_lun if r['DATA_GROUP'] == 'Direct Certification']
 print('direct-certification rows', len(direct), dict(collections.Counter(r['DMS_FLAG'] for r in direct)))
+
+print('== Staff: AOE Teacher and Staff FTE Report (FY2025) vs CCD 2024-25 LEA staff')
+try:
+    import openpyxl
+except ImportError:
+    print('openpyxl is not installed; skipped (pip install openpyxl)')
+else:
+    X = os.path.join(R, '..', 'aoe-staff-fte', 'fy2026', 'edu-teacher-and-staff-fte-report-fy2020-fy2026.xlsx')
+    ws = openpyxl.load_workbook(X, read_only=True, data_only=True)['DATA1']
+    it = ws.iter_rows(values_only=True)
+    hdr = list(next(it))[:20]
+    aoe = [dict(zip(hdr, r)) for r in it if r[0] is not None]
+    fy25 = [d for d in aoe if d['SY'] == 2025]
+    teachers = sum(d['StaffFTE'] or 0 for d in fy25 if d['Subclass'] == 'Teacher')
+    counselors = sum(d['StaffFTE'] or 0 for d in fy25 if 'Guidance' in (d['STFCAT'] or ''))
+    print('AOE FY2025 teachers', round(teachers, 1), 'guidance counselors', round(counselors, 1))
+    lea = rows('ccd-2024-25/ccd_lea_059_2425_l_1a_073025_VT.csv')
+    for label in ('Teachers', 'Guidance Counselors'):
+        v = sum(float(r['STAFF_COUNT']) for r in lea if r['TOTAL_INDICATOR'] == 'Derived - Major Staffing Category' and r['STAFF'] == label)
+        print('CCD', label, round(v, 1))
