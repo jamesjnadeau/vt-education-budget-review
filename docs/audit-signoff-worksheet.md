@@ -91,7 +91,7 @@ Proposed YAML (the date is the day you sign):
 
 Changes: `statute` "32 V.S.A. § 5402(a)(1)" → "2025 Acts and Resolves No. 24 (H.491), Sec. 1(3), overriding 32 V.S.A. § 5402(a)(1)"; `session_law` null → "2025 Acts and Resolves No. 24 (H.491), Sec. 1(3), eff. July 1, 2025 (Sec. 3)"; `source_url` → the act PDF; the quote → the act's words.
 
-- [ ] **E7.1 Replace the citation as proposed and sign as me**
+- [X] **E7.1 Replace the citation as proposed and sign as me**
 - [ ] **E7.1 Leave as is** (the stale quote stays under your 2026-08-01 signature)
 
 ### E7.2 `yield.property_dollar_equivalent` = 8596
@@ -130,7 +130,7 @@ Proposed YAML (the date is the day you sign):
 
 Changes: `statute` "32 V.S.A. § 5401(15)" → "32 V.S.A. § 5402b(b); definition at § 5401(15)"; `session_law` null → "2025 Acts and Resolves No. 24 (H.491), Sec. 1(1), eff. July 1, 2025 (Sec. 3)"; `source_url` → the act PDF; the quote → the act's words.
 
-- [ ] **E7.2 Replace the citation as proposed and sign as me**
+- [X] **E7.2 Replace the citation as proposed and sign as me**
 - [ ] **E7.2 Leave as is** (the stale quote stays under your 2026-08-01 signature)
 
 ### E7.3 `yield.income_dollar_equivalent` = 12172
@@ -173,14 +173,14 @@ Proposed YAML (the date is the day you sign):
 
 Changes: `statute` "32 V.S.A. § 5401(16)" → "32 V.S.A. § 5402b(b); definition at § 5401(16)"; `session_law` null → "2025 Acts and Resolves No. 24 (H.491), Sec. 1(2), eff. July 1, 2025 (Sec. 3)"; `source_url` → the act PDF; the quote → the act's words.
 
-- [ ] **E7.3 Replace the citation as proposed and sign as me**
+- [X] **E7.3 Replace the citation as proposed and sign as me**
 - [ ] **E7.3 Leave as is** (the stale quote stays under your 2026-08-01 signature)
 
 ### E7.4 Housekeeping in the same file (no signature involved)
 
 The header comment (line 28, "Still outstanding ... the annually set amounts") and the `note:` (lines 38-39, "should be filled in from the FY2026 yield act ... Awaiting human countersignature") are stale whatever you pick above: every entry already carries your name. The `note:` is built into the page data of `/model/`, `/model/foundation/`, `/combiner/` and their report pages (checked in the built site). I would rewrite both to say the yields and the nonhomestead rate come from 2025 Acts No. 24, Sec. 1, and that the file is countersigned. I have not dry-run this one against the page tests.
 
-- [ ] **E7.4 Refresh the stale header comment and note**
+- [X] **E7.4 Refresh the stale header comment and note**
 - [ ] **E7.4 Leave them**
 
 ---
@@ -289,19 +289,19 @@ Since #176 the site labels $3,157 and $1,954 as FY2025 dollars before that adjus
 
 **C4.1 The four number entries** (`statutory.grants.small_school.per_pupil` 3157, `statutory.grants.sparse_school.per_pupil` 1954, `statutory.screens.small_enrollment.threshold` 12, `statutory.screens.sparse_density.threshold` 55):
 
-- [ ] **C4.1 Mark all four contingent with a one-point range and re-sign them as me**
+- [X] **C4.1 Mark all four contingent with a one-point range and re-sign them as me**
 - [ ] **C4.1 Leave them `contingent: false`.** Why: ______
 
 If you want only some of the four, tick the first box and strike the ones to leave out.
 
 **C4.2 The twelve text entries** (rows marked "no, not without a loader change"):
 
-- [ ] **C4.2 Leave them `contingent: false` for now, and say in the file's header comment that they are contingent with § 4019 but the loader cannot mark a text value contingent** *(recommended: nothing reads `contingent` on these, and the header and page text already say § 4019 starts only if the conditions are met)*
+- [X] **C4.2 Leave them `contingent: false` for now, and say in the file's header comment that they are contingent with § 4019 but the loader cannot mark a text value contingent** *(recommended: nothing reads `contingent` on these, and the header and page text already say § 4019 starts only if the conditions are met)*
 - [ ] **C4.2 Change the loader first (its own PR), then mark them contingent and re-sign them as me**
 
 **C4.3 `statutory.determination.rules_due_date`:**
 
-- [ ] **C4.3 Leave it `contingent: false`** *(recommended: Sec. 26 is in force)*
+- [X] **C4.3 Leave it `contingent: false`** *(recommended: Sec. 26 is in force)*
 - [ ] **C4.3 Something else:** ______
 
 ---
@@ -360,8 +360,8 @@ Two things to know about these numbers:
 
 - [ ] **D4 (a) Keep the 2020 count as the screen**
 - [ ] **D4 (b) Switch the screen to AOE's July 1 estimate, year:** [ ] 2024 (AOE's file)  [ ] 2025 (newest Census)
-- [ ] **D4 (c) Show AOE's July 1, 2024 density beside the screen's and mark the schools that flip**
-- [ ] **D4 Ask AOE which year it will use** (add to the AOE question list)
+- [X] **D4 (c) Show AOE's July 1, 2024 density beside the screen's and mark the schools that flip**
+- [X] **D4 Ask AOE which year it will use** (add to the AOE question list)
 
 Not covered here (audit D4, second sentence): `/model/` and the foundation page use Census land while the combiner uses AOE land + water, so one pool can show different densities on different pages. That is a separate follow-up.
 
