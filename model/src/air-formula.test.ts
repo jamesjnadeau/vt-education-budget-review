@@ -3,25 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { buildAir, type AirInputs } from './air-formula.ts';
 import { createContext, input, walk } from './node.ts';
 import { loadParameterFile } from './parameters/index.ts';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { AIR_FILE as FILE, signedAirCopy as signedCopy } from './testing/air-fixtures.ts';
 import type { CalcNode, EngineContext, ParameterSet } from './types.ts';
-
-const FILE = join(dirname(fileURLToPath(import.meta.url)), '..', 'parameters', 'fy2030-air-recommended.yaml');
-
-/** The real AIR file, with every citation marked signed. TEST ONLY: only the owner signs the real file. */
-function signedCopy(over: Record<string, number> = {}): ParameterSet {
-  const real = loadParameterFile(FILE);
-  const params = new Map(real.parameters);
-  for (const [k, p] of params) {
-    params.set(k, {
-      ...p,
-      value: over[k] ?? p.value,
-      citation: { ...p.citation, verified: true, verified_by: 'test', verified_date: '2026-12-21' },
-    });
-  }
-  return { ...real, parameters: params };
-}
 
 /** Exhibit 11's own weights for the two tiers where it disagrees with Exhibit 3. */
 const EXHIBIT_11_WEIGHTS = { 'air.weights.sped_low_cost': 0.71, 'air.weights.sped_medium_cost': 0.65 };

@@ -1,0 +1,28 @@
+# The same district under Exhibit 3's weights. NOT a published figure: the report prints no
+# total for this combination. Hand-worked with the same arithmetic as Exhibit 11
+# (12,988 x (400 + sum of weight x count)); a green run means the arithmetic is right.
+kind: hand_worked
+source:
+  publisher: American Institutes for Research (for the Vermont Joint Fiscal Office)
+  document: "Education Finance in Vermont: Refining the Act 73 Foundation Formula, 2026, Volume III, Exhibit 11 (example district)"
+  url: https://legislature.vermont.gov/assets/Legislative-Reports/Education-Finance-in-Vermont-Refining-the-Act-73-Foundation-Formula-All-Volumes.pdf
+  retrieved: "2026-12-21"
+inputs:
+  long_term_membership: 400
+  su_long_term_membership: 1500
+  economic_disadvantage: 164.0
+  english_learners: 8.8
+  prekindergarten: 34.8
+  grades_6_8: 90.0
+  grades_9_12: 116.4
+  school_scale_count: 100.0
+  su_scale_count: 40.0
+  sped: [54.8, 12.0, 12.0, 7.2]
+  cte_standard: 5.6
+  cte_high: 1.2
+  price_ratio: 1
+weight_overrides: {}
+expected:
+  total_funding: 10617534
+  weight_based_funding: 5422334
+  tolerance: 1
