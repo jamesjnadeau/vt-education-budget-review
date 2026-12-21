@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Status: plan only (draft).** Nothing here is built. The owner questions at the end are open; every task below follows the recommended answer, and the tasks that a different answer would change are named in each question.
+**Status: approved 2026-12-21** (James Nadeau, on PR #194: all seven owner questions answered as recommended; see "Owner decisions (2026-12-21)" at the end). Nothing here is built yet.
 
 **Goal:** On `/model/` (Funding & Taxes) and `/model/foundation/` (Foundation Formula Best Guess), a district load starts the "Persons per square mile in the district" box from the State's figure for that fiscal year (AOE's population over land plus water area, the way `/combiner/` does since #169), instead of the Census 2020 count over land area, and the foundation report names that source.
 
@@ -12,7 +12,7 @@
 
 **Spec:** none. The plan argues from the owner's ruling Q45 (plan `docs/superpowers/plans/2026-12-19-combiner-rate-today.md`, "Owner decisions (2026-12-19)": `/model/` and the foundation page move to the AOE file in a separate, later plan), Q43 in the same plan (land + water for the sparsity weight's density only; `/small-sparse/` stays on land), its finding (a) (fiscal year − 3), the `docs/follow-ups.md` rows "`/model/` and the foundation page still start from the Census 2020 count over land area" and "Checked against #174" (villages), and `docs/superpowers/specs/2026-12-20-model-matches-state-design.md` (merged as #184/#185/#188/#189: a loaded FY2026 district uses the State's published weight parts while its boxes are as loaded).
 
-**Base:** `origin/main` at `d329951` (#191 merged). Every count below was made by throwaway probes run on that commit after `npm run build:data`, through the page's own code (`districtLoadValues`, `statePartsFor`, `computeModel`) with the boxes a district load fills; the probes are not in the repo. Re-derive a disputed pin the same way.
+**Base:** `origin/main` at `d329951` (#191 merged); re-checked on `9150276` (#192, #193, #195 merged), where every probe output was byte-identical and the dry run gave the same 3 failures. Every count below was made by throwaway probes run after `npm run build:data`, through the page's own code (`districtLoadValues`, `statePartsFor`, `computeModel`) with the boxes a district load fills; the probes are not in the repo. Re-derive a disputed pin the same way.
 
 ## What changes, measured (base `d329951`)
 
@@ -22,7 +22,7 @@
 - **Loadable entities:** 127 (`resolved-adm.json` `entities`): 100 districts and 27 supervisory unions. Load years: FY2025, FY2026, FY2027 (no entity has an FY2028 row; FY2028 is reached by loading and then switching the year option, which re-plans the box).
 - **FY2026 with a district loaded and nothing edited (the page's main path since #185):** sparsity and small school are the State's published amounts; the density box is not read (spec correction 7). Switching the source changes the box and what the load recorded together, so **no count or rate moves**: 0 of 100 districts in plain mode, 0 of 100 in adjusted mode (probe; the dry run below also keeps `state-parts.real.test.ts`, 37 of 45 matches, green).
 - **Where it does matter:** FY2025, FY2027 and FY2028 (no published parts on `/model/`); FY2026 once a grade-band or State-placed box is edited (sparsity becomes the page's) or the density box itself is edited; any year when the reader types a small school (the ≤ 55 ceiling); and the foundation card's "today" rate, which is `/model/`'s billed rate (the FY2030 card figures do not read density: small and sparse grants are left out, `foundation-card.ts:281`).
-- **The 27 supervisory unions** are not in `combiner.json` `districts`, so their density is refused today ("The population density for this district is not published.") and stays refused (non-goal; Q7).
+- **The 27 supervisory unions** are not in `combiner.json` `districts`, so their density is refused today ("The population density for this district is not published.") and stays refused (non-goal; decision Q7).
 
 ### Density, band and weighted pupils moved (land + water; FY2025-FY2027 at July 1 of FY − 3; FY2028 AOE's calculator)
 
@@ -51,21 +51,21 @@ Over the 100 loadable districts the median density change is 0.6 people per squa
 
 ### Old FY2026 links that carry a district
 
-A link made since #185 carries `district` and the density box as the sharer saw it (the Census figure). On open, a box that differs from a fresh load counts as edited (`sharedDistrictOpen`, `state-parts.ts:388`). After the switch, 91 of the 100 FY2026 districts load a different density text, so without a rule (Q4 (b)) 64 such links would open with a different weighted count (5 of them blank: the 5 newly filled districts, whose links carry no density) and 27 more would lose "This uses the State’s own weighted pupil count". With the rule in Task 2.4 (Q4 (a)), 0.
+A link made since #185 carries `district` and the density box as the sharer saw it (the Census figure). On open, a box that differs from a fresh load counts as edited (`sharedDistrictOpen`, `state-parts.ts:388`). After the switch, 91 of the 100 FY2026 districts load a different density text, so without a rule 64 such links would open with a different weighted count (5 of them blank: the 5 newly filled districts, whose links carry no density) and 27 more would lose "This uses the State’s own weighted pupil count". With the rule in Task 2.4 (decision Q4), 0.
 
 ### Which pins and fixtures move
 
 - **Golden fixtures: none.** The 8 `model/goldens/town-*.yaml` and `ud-*.yaml` fixtures divide by `weighted_membership_published` and never read density; the `model/goldens/small-sparse/` fixtures are the land-only screen (Q43, unchanged).
-- **Dry run** (a scratch edit that made `planDistrictInputs` use the combiner's FY2026 `stateDensity`, then `npx vitest run site/src tools/src model/src`): 3 tests failed of 5,637, all Milton's density text `207.9` → `176.7`: `district-inputs.test.ts` › "density is suggested from the 2020 Census and ticked"; `state-parts.test.ts` › "districtLoadValues › town/milton FY2026 plain" and "stateLoadFor › Milton plain: the parts and what the load filled into the count's boxes". `state-parts.real.test.ts` (45 districts, 37 match), `ltwadm-*`, `combiner-*` and `math-baseline.test.ts` stayed green. Changing `MILTON_BOXES.density` in `site/src/scripts/wizard/tree-matrix.ts:406` to 176.7 also leaves all 1,051 wizard tests green, `math-baseline.test.ts`'s hash included (no density node is drawn while sparsity is published).
+- **Dry run** (a scratch edit that made `planDistrictInputs` use the combiner's FY2026 `stateDensity`, then `npx vitest run site/src tools/src model/src`): 3 tests failed of 5,651 on `9150276` (5,637 on `d329951`), all Milton's density text `207.9` → `176.7`: `district-inputs.test.ts` › "density is suggested from the 2020 Census and ticked"; `state-parts.test.ts` › "districtLoadValues › town/milton FY2026 plain" and "stateLoadFor › Milton plain: the parts and what the load filled into the count's boxes". `state-parts.real.test.ts` (45 districts, 37 match), `ltwadm-*`, `combiner-*` and `math-baseline.test.ts` stayed green. Changing `MILTON_BOXES.density` in `site/src/scripts/wizard/tree-matrix.ts:406` to 176.7 also leaves every wizard test green, `math-baseline.test.ts`'s hash included (main re-pinned that hash in #192 for a citation change; the density edit does not move it) (no density node is drawn while sparsity is published).
 - Not dry-run: the year-dependent FY2025/FY2027/FY2028 plans, the new `combiner.json` fields, the report line and the link rule (P2 tasks add their tests).
 
-## Refinements this plan makes (read before reviewing)
+## Refinements this plan makes (all approved 2026-12-21)
 
 1. **Per district, per fiscal year, at build time.** `/model/` loads one district, and FY2028's State figure is per district (the calculator), so the build stores each district's density by fiscal year in `combiner.json` rather than town populations for every year. `/combiner/` keeps its town-level `state_*` fields and `stateDensity` (pools); both go through one new pure helper, so "each municipality once, land + water" lives in one place.
-2. **The State's own district figure wins where it exists.** For a fiscal year whose AOE weighting record publishes a district density (FY2028's calculator), the page uses it; otherwise the 2025 sparsity file at fiscal year − 3; otherwise nothing (no fallback to another year, as P1 of the combiner plan). Under this rule FY2025-FY2027 use the file and FY2028 the calculator (Q2).
+2. **The State's own district figure wins where it exists.** For a fiscal year whose AOE weighting record publishes a district density (FY2028's calculator), the page uses it; otherwise the 2025 sparsity file at fiscal year − 3; otherwise nothing (no fallback to another year, as P1 of the combiner plan). Under this rule FY2025-FY2027 use the file and FY2028 the calculator (decisions Q1, Q2).
 3. **"The Census has since revised" only where true.** The combiner's note says it for 2023. The file is Census Vintage 2024, so the sentence is written only when the population year is before `census_vintage` (FY2025, FY2026), not for FY2027 (July 1, 2024).
-4. **An old link's Census density counts as the load's.** Not asked in Q45, but without it a day-old feature (district links, #185) would change what 91 of 100 FY2026 links show (Q4).
-5. **One note for a band the State did not use** (Oxbow, FY2026). Not asked in Q45; one district (Q5).
+4. **An old link's Census density counts as the load's.** Not asked in Q45, but without it a day-old feature (district links, #185) would change what 91 of 100 FY2026 links show (decision Q4).
+5. **One note for a band the State did not use** (Oxbow, FY2026). Not asked in Q45; one district (decision Q5).
 
 ## Phases
 
@@ -84,7 +84,7 @@ One branch from `origin/main` and one draft PR per phase. **Gate:** do not start
 - `combiner.json` keeps every existing field and value; P1 only adds. `/combiner/`'s pooled density (`stateDensity`, `state_density`) is unchanged.
 - FY2026 State-load results do not move: `state-parts.real.test.ts` stays as it is (45 districts, 37 match), and `math-baseline.test.ts` keeps its hash.
 - Public text: AGENT.md's 5th-grade rule; "the Agency of Education" spelled out in box notes; no "savings"; never "what the law says" for AOE's area measure.
-- The density suggestion stays a ticked estimate (`tickByDefault: true`, not `reported`) in every year (Q6).
+- The density suggestion stays a ticked estimate (`tickByDefault: true`, not `reported`) in every year (decision Q6).
 - A test that pins today's data changes only in the PR that moves it, and its commit message gives old value, new value and why.
 - Worktree setup per phase: `git worktree add <a scratch folder>/wt-<branch> -b <branch> origin/main`; a real `node_modules` directory linking each entry of an installed tree's `node_modules` (and `.bin`) except `@vt-budget`, plus `node_modules/@vt-budget/{model,site,tools} -> ../../{model,site,tools}`; `site/node_modules` may be a symlink; check `readlink -f node_modules/@vt-budget/model` points into the new worktree; `PATH=$HOME/.local/bin:/var/lib/pn/.local/bin:$PATH`; `npm run build:data` before `npx vitest run`.
 
@@ -210,7 +210,7 @@ Page copy (exact; pin in tests; curly apostrophes as the neighbouring text):
 - A town without a figure: "The State’s figure for this district is not complete: {names} {has/have} no figure in the Agency of Education’s file, so nothing is filled in. Enter your own estimate or leave it blank."
 - No figure for the year: "The Agency of Education’s files have no figure for this district for FY{FY}, so nothing is filled in. Enter your own estimate or leave it blank."
 - A district with no towns (supervisory unions): unchanged, "The population density for this district is not published."
-- Band note (Q5), under the box while the State load is in effect and the box is as loaded: "The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box."
+- Band note (decision Q5), under the box while the State load is in effect and the box is as loaded: "The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box."
 - Report source line, file years: `stateDensitySourceLine(population_year)` from `combiner-report.ts:99` (same words as `/combiner/`). Calculator years: "Agency of Education, FY{FY} LTWADM calculator, not final (data as of {Month D, YYYY}): its own population density for the district, with the area including lake water".
 
 ### Task 2.1: the plan and its words
@@ -249,7 +249,7 @@ Page copy (exact; pin in tests; curly apostrophes as the neighbouring text):
 - [ ] **Step 4: Run.** Expected: PASS.
 - [ ] **Step 5: Commit** `feat(foundation-report): the density source line names AOE's file and year`.
 
-### Task 2.4: old FY2026 links keep the State's count (Q4 (a))
+### Task 2.4: old FY2026 links keep the State's count (decision Q4)
 
 - [ ] **Step 1: Write the failing tests** in `state-parts.test.ts` (real data) and `report/shared-district-flows.test.ts` (Review Focus 4):
   - `it('a Milton link with density 207.9 opens with 176.7, not typed, and the State’s count 2417.47')`.
@@ -262,7 +262,7 @@ Page copy (exact; pin in tests; curly apostrophes as the neighbouring text):
 - [ ] **Step 4: Run** `npx vitest run site/src/scripts`. Expected: PASS.
 - [ ] **Step 5: Commit** `feat(model-page): an FY2026 link made with the old Census density opens with the State's figure`.
 
-### Task 2.5: the band note (Q5 (a))
+### Task 2.5: the band note (decision Q5)
 
 - [ ] **Step 1: Write the failing tests**: `it('Oxbow FY2026, as loaded: the box is 55.1 and the note shows (the State’s sparsity is 0.12 × 631.66 = 75.80)')`; `it('no note for the other 99 FY2026 loads, plain or adjusted')`; `it('no note once density is edited, or outside FY2026')`.
 - [ ] **Step 2: Run.** Expected: FAIL.
@@ -274,22 +274,22 @@ Page copy (exact; pin in tests; curly apostrophes as the neighbouring text):
 
 - [ ] Checks; built-site comparison (P2 row).
 - [ ] Browser walk (`cd site && npm run preview`, the sandbox Chromium per the `vt-open-pull-request` skill): Milton FY2026: box 176.7 (207.9 on `main`), note names July 1, 2023 and lake water; Result still says "This uses the State’s own weighted pupil count for FY2026" and 1.2462. Switch to FY2027: 177.2, no "revised" sentence. Load Alburgh in FY2027: box 45.7, sparsity weight 0.12. Oxbow FY2026: band note. Open a Milton FY2026 link with `density=207.9`: box 176.7, State's count. Print the foundation report for Milton FY2026: the source line names AOE's file and July 1, 2023.
-- [ ] `docs/follow-ups.md`: mark the row "`/model/` and the foundation page still start from the Census 2020 count over land area" done (this PR), fix the foundation report sentence in it, and add rows for what is left (Q-answers not taken; FY2028 calculator re-posts move the FY2028 pins; supervisory unions still blank; `/my/`'s "People (2020 Census)" is a different figure and unchanged).
+- [ ] `docs/follow-ups.md`: mark the row "`/model/` and the foundation page still start from the Census 2020 count over land area" and the Q45 plan row done (this PR), and add rows for what is left (FY2028 calculator re-posts move the FY2028 pins; supervisory unions still blank; `/my/`'s "People (2020 Census)" is a different figure and unchanged).
 - [ ] Draft PR `The what-if pages start the density box from the State's figure for the year, measured with lake water, as the combiner does`.
 
 ---
 
-## Owner questions
+## Owner decisions (2026-12-21)
 
-Each is worded so "yes" takes the recommendation.
+James Nadeau, on PR #194: "I agree with all the recommendations to the questions on 194." The tasks above already follow these.
 
-1. **Q1. Population year by fiscal year: July 1 of fiscal year − 3 from AOE's 2025 sparsity file (FY2025 → 2022, FY2026 → 2023, FY2027 → 2024)?** Options: (a) yes, the combiner's rule (`densityYearFor`), resting on AOE's FY2025 guide sentence, the FY2026/FY2027 band fits (finding (a) of the combiner plan) and the FY2028 calculator's "2025 census"; the draft letter to AOE (PR #178, point 8) asks AOE to confirm; (b) one year for every fiscal year (July 1, 2024, the file's newest). Recommended: (a). (b) would drop `densityYearFor` from Task 1.2 and change every FY2025/FY2026 pin.
-2. **Q2. FY2028 (and any later year AOE posts a calculator for): AOE's own district density from its calculator?** Options: (a) yes: it is AOE's figure, reproduces AOE's FY2028 band for 121 of 121 districts, and gives Quarry Valley 98.9 (0.07) and Oxbow 51.6 (0.12) as AOE does; it is preliminary and moves when AOE re-posts (the pins say so); Ferdinand gets no figure; (b) the 2025 file's newest year (July 1, 2024) with villages as whole towns, labelled as not FY − 3 (119 of 121; misses Quarry Valley and Oxbow); (c) leave the box blank in FY2028 until a certified file. Recommended: (a). (b) or (c) changes Task 1.2's rule and Task 2.1's FY2028 copy.
-3. **Q3. Villages in FY2025-FY2027: counted as their whole town, as `/combiner/` does?** Options: (a) yes (`part_of`; the note names them; Oxbow is 55.1 against AOE's 0.12, and the cause is visible in the FY2028 calculator: Wells River is counted in Newbury for Oxbow and again for Blue Mountain); (b) split each village out of its town using the FY2028 calculator's village area and population share for the earlier years (fixes Oxbow, not measured for FY2026; mixes a FY2028 file into earlier years, and `/model/` would then disagree with `/combiner/` for the same towns). Recommended: (a), with Q5's note; revisit both pages together if AOE answers.
-4. **Q4. Should an FY2026 link made before this change, whose density is the district's old Census figure (or blank where that was blank), open with the State's figure and count as not typed?** Options: (a) yes (Task 2.4); 0 links change what they show; a sharer who had typed exactly the Census figure is treated as not having typed it; (b) no: the old figure counts as typed, and 64 of 100 districts' links open with a different count (5 blank), 27 more without the State's-count line. Recommended: (a).
-5. **Q5. Show a note when the box's density band differs from the band the State's own sparsity amount used (FY2026, State load, box as loaded)?** Options: (a) yes (Task 2.5): 1 of 100 districts today, Oxbow; (b) no note, a follow-ups row only (the count is still the State's; only the box disagrees). Recommended: (a).
-6. **Q6. Keep the density a ticked estimate (the "~" chip, listed as an estimate in the report) in every year?** Options: (a) yes, no change from today: it is this site's sum of AOE's town figures in FY2025-FY2027, and preliminary in FY2028; (b) mark it the State's figure (`reported`) in FY2028 only, where AOE published the district figure; (c) in every year. Recommended: (a). (b) or (c) adds `reported: true` in Task 2.1 and moves the report's estimate lines.
-7. **Q7. Leave the 27 supervisory-union loads with a blank density box?** Options: (a) yes, as today: the law and AOE measure density per school district, and an SU-wide figure is not one the State uses; (b) fill it from the SU's member districts' towns, like a combiner pool. Recommended: (a).
+1. **Q1 Population year: July 1 of fiscal year − 3** from AOE's 2025 sparsity file (FY2025 → 2022, FY2026 → 2023, FY2027 → 2024), through `densityYearFor`. The draft letter to AOE (#178, point 8) still asks AOE to confirm; `densityYearFor` is the one place to change.
+2. **Q2 FY2028 (and any later year AOE posts a calculator for): AOE's own district density from the calculator.** It matches AOE's FY2028 band for 121 of 121 districts; it is preliminary, so the FY2028 pins move when AOE re-posts. Ferdinand has no figure.
+3. **Q3 Villages in FY2025-FY2027 count as their whole town**, as `/combiner/` does, and the note names them. Oxbow (55.1 against AOE's 0.12) is handled by Q5's note. Revisit both pages together if AOE answers.
+4. **Q4 An FY2026 link made before this change opens with the State's figure, not counted as typed**, when its density is the district's old Census figure (or blank where that was blank). This is Task 2.4.
+5. **Q5 Show the note when the box's density band differs from the band the State's own sparsity amount used** (FY2026, State load, box as loaded). This is Task 2.5; today it applies only to Oxbow.
+6. **Q6 The density stays a ticked estimate in every year** (not `reported`).
+7. **Q7 The 27 supervisory-union loads keep a blank density box.**
 
 ## Out of scope
 
@@ -306,4 +306,4 @@ Each is worded so "yes" takes the recommendation.
 - The file's 2022 and 2023 figures are Census Vintage 2024 (revised), not the vintage AOE had when it set those years' weights; the note says so for those years.
 - Area is Census 2023 land plus water, not the VCGI boundaries AOE's guide names; the departure from § 4010's "land area" is the owner's ruling Q43 for this weight, recorded in `docs/follow-ups.md`.
 - The impact table's "weighted pupils moved" uses AOE's long-term ADM × the weight change; the page's own long-term count differs slightly (engine figures in brackets where the boxes allow a count). FY2025 loads have no FY2024 grade counts for most districts, so FY2025 counts stay blank either way.
-- Not run for this plan: the site build and the built-site comparison, a browser walk, the P1 data change (only a FY2026 stand-in for P2 was dry-run), and any check on a later calculator version. No repo checks were run for this docs-only PR; CI's Validate is the check.
+- Not run for this plan (as of approval): the site build and the built-site comparison, a browser walk, the P1 data change (only a FY2026 stand-in for P2 was dry-run), and any check on a later calculator version. No repo checks were run for this docs-only PR; CI's Validate is the check.
