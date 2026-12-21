@@ -482,9 +482,17 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         el: '46',
         'econ-prior': '',
         'el-prior': '',
-        density: '207.9',
+        // Plan 2026-12-21-model-aoe-density, Task 2.2: the State's FY2026 figure (was the Census 2020 count over land, '207.9').
+        density: '176.7',
         cla: '0.8848',
       });
+    });
+    it('town/milton fills 176.2, 176.7 and 177.2 for FY2025, FY2026 (both options) and FY2027', () => {
+      const density = (mode: Mode) => districtLoadValues('town/milton', mode, data)?.density;
+      expect(density({ kind: 'live', year: 2025, adjusted: false })).toBe('176.2');
+      expect(density(PLAIN)).toBe('176.7');
+      expect(density(ADJUSTED)).toBe('176.7');
+      expect(density(FY2027)).toBe('177.2');
     });
     it('town/milton FY2026 adjusted fills the older-year counts', () => {
       expect(districtLoadValues('town/milton', ADJUSTED, data)).toMatchObject({
@@ -527,7 +535,8 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         el: '46',
         'econ-prior': '',
         'el-prior': '',
-        density: '207.9',
+        // Plan 2026-12-21-model-aoe-density, Task 2.2: was '207.9' (the Census 2020 count over land).
+        density: '176.7',
       });
     });
     it('a kept box is left out of loaded, so it counts as edited', () => {
@@ -631,6 +640,12 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       expect(Object.keys(table)).toHaveLength(122);
       expect(Object.keys(table).sort()).toEqual(accepted.sort());
       expect(Object.keys(table).filter((e) => e.startsWith('su/'))).toEqual([]);
+    });
+
+    it('Milton’s loaded density is 176.7 in both FY2026 options', () => {
+      const milton = table['town/milton']!;
+      expect(milton.loaded.plain.density).toBe('176.7');
+      expect(milton.loaded.adjusted.density).toBe('176.7');
     });
 
     it("town/milton: the parts, and what a load fills in each FY2026 option", () => {

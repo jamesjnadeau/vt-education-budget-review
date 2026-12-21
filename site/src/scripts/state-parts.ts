@@ -151,7 +151,7 @@ export function districtLoadValues(entity: string, mode: Mode, data: DistrictLoa
   // FY2026 (adjusted). `nameOf` only changes notes, never values.
   const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
   const plans: Record<string, InputPlan> = {
-    ...planDistrictInputs(entity, data.combiner),
+    ...planDistrictInputs(entity, data.combiner, fy),
     'econ-prior': notAdjusted,
     'el-prior': notAdjusted,
     ...planAoeCounts(entity, mode, data.aoeCounts, { sus: data.combiner.sus, nameOf: (slug) => slug }),

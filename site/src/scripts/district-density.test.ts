@@ -9,12 +9,20 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import type { CombinerData } from './combiner-view.ts';
+import type { Mode } from './adjusted-mode.ts';
+import type { AoeCountsData } from './aoe-count-plans.ts';
+import { combinedDensity, type CombinerData } from './combiner-view.ts';
 import { districtDensityPlan, districtDensityText, longDate } from './district-density.ts';
+import type { RawParameterSet } from './foundation-params.ts';
+import { computeModel, parametersFor } from './model-compute.ts';
+import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
+import { districtLoadValues, type DistrictLoadData } from './state-parts.ts';
 
 // combiner.json is generated (git-ignored). Without it the real-data tests skip.
 const DATA_FILE = new URL('../generated/combiner.json', import.meta.url);
 const HAVE_DATA = existsSync(DATA_FILE);
+const GENERATED_FILES = ['combiner.json', 'resolved-adm.json', 'aoe-counts.json', 'parameters.json'].map((f) => new URL(`../generated/${f}`, import.meta.url));
+const HAVE_ALL = GENERATED_FILES.every((f) => existsSync(f));
 
 const MILTON_2026 =
   'The State’s figure for this district: 176.7 people per square mile, for FY2026. ' +
@@ -173,5 +181,71 @@ describe.skipIf(!HAVE_DATA)('districtDensityPlan on the built data', () => {
         expect(plan.reported, `${entity} ${year}`).toBeUndefined();
       }
     }
+  });
+});
+
+/**
+ * What the box moves where the page works sparsity out itself (no State load: the run has no
+ * `stateLoad`), with the boxes a district load fills, State-placed 0 and the year's published
+ * statewide average, as state-parts.real.test.ts builds a run. Beside each new figure, the run with
+ * the old Census 2020 figure over land in the density box gives the figure before this change.
+ */
+describe.skipIf(!HAVE_ALL)('the page’s own sparsity with the State’s density (no State load)', () => {
+  let data: DistrictLoadData;
+  beforeAll(() => {
+    const read = <T>(url: URL): T => JSON.parse(readFileSync(url, 'utf8')) as T;
+    const [combiner, resolved, aoeCounts, parameters] = GENERATED_FILES;
+    data = {
+      combiner: read<CombinerData>(combiner!),
+      resolved: read<ResolvedAdmData>(resolved!),
+      aoeCounts: read<AoeCountsData>(aoeCounts!),
+      sets: liveSets(read<RawParameterSet[]>(parameters!)),
+    };
+  });
+
+  const run = (entity: string, year: number, census = false) => {
+    const mode: Mode = { kind: 'live', year, adjusted: false };
+    const values = districtLoadValues(entity, mode, data) ?? {};
+    const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === year));
+    const boxes: Record<string, string> = {
+      ...values,
+      'state-placed': '0',
+      'statewide-avg': average === null ? '' : String(average),
+      ...(census ? { density: String(combinedDensity([entity], data.combiner)?.density2020 ?? '') } : {}),
+    };
+    const computed = computeModel((id) => boxes[id] ?? '', {
+      mode,
+      parameters: parametersFor(mode, data.sets),
+      foundation: { set: null, series: null },
+      estimates: new Map(),
+    });
+    const sparsity = computed?.membership.demographicWeightIncrements.find((n) => n.label === 'Additional weighting for low population density');
+    return {
+      count: computed?.membership.total.value ?? null,
+      billed: computed?.rate.billedRate.value ?? null,
+      sparsity: sparsity?.value ?? null,
+    };
+  };
+  const two = (n: number | null): number | null => (n === null ? null : Math.round(n * 100) / 100);
+  const four = (n: number | null): number | null => (n === null ? null : Math.round(n * 10000) / 10000);
+
+  it('FY2026 Alburgh: weighted count 536.33, billed 1.7854 (Census figure: 522.51, 1.8326)', () => {
+    expect([two(run('town/alburgh', 2026).count), four(run('town/alburgh', 2026).billed)]).toEqual([536.33, 1.7854]);
+    expect([two(run('town/alburgh', 2026, true).count), four(run('town/alburgh', 2026, true).billed)]).toEqual([522.51, 1.8326]);
+  });
+
+  it('FY2026 South Hero: weighted count 328.16, billed 2.3031 (Census figure: 301.79, 2.7157)', () => {
+    expect([two(run('town/south-hero', 2026).count), four(run('town/south-hero', 2026).billed)]).toEqual([328.16, 2.3031]);
+    expect([two(run('town/south-hero', 2026, true).count), four(run('town/south-hero', 2026, true).billed)]).toEqual([301.79, 2.7157]);
+  });
+
+  it('FY2026 Oxbow: sparsity adds 43.93 pupils (Census figure: 75.31)', () => {
+    expect(two(run('ud/oxbow-91', 2026).sparsity)).toBe(43.93);
+    expect(two(run('ud/oxbow-91', 2026, true).sparsity)).toBe(75.31);
+  });
+
+  it('FY2027 sparsity: Alburgh 33.62, South Hero 26.49, Oxbow 42.69 (were 19.61, 0, 73.19)', () => {
+    expect(['town/alburgh', 'town/south-hero', 'ud/oxbow-91'].map((e) => two(run(e, 2027).sparsity))).toEqual([33.62, 26.49, 42.69]);
+    expect(['town/alburgh', 'town/south-hero', 'ud/oxbow-91'].map((e) => two(run(e, 2027, true).sparsity))).toEqual([19.61, 0, 73.19]);
   });
 });

@@ -1238,8 +1238,10 @@ export function initModelTool(
     // AOE's own counts replace the lunch-count suggestion in FY2026 and
     // FY2026 (adjusted); the older-year boxes are used only when adjusted.
     const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+    // The density box starts from the State's figure for the year in effect (none in the example).
+    const yearMode = parseMode(modeSelect?.value);
     const plans: Record<string, InputPlan> = {
-      ...planDistrictInputs(entity, combinerData),
+      ...planDistrictInputs(entity, combinerData, yearMode.kind === 'live' ? yearMode.year : null),
       'econ-prior': notAdjusted,
       'el-prior': notAdjusted,
       ...planAoeCounts(entity, parseMode(modeSelect?.value), aoeCounts, {
