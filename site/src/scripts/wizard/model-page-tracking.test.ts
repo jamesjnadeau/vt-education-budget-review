@@ -69,3 +69,29 @@ describe('model-tool.ts hooks', () => {
     expect(astro).toContain('onDistrictPicked: page.onDistrictPicked');
   });
 });
+
+// Task 9 review M1 and fix round 1: the shared-link glue only calls the tested pure functions.
+describe('model-tool.ts shared links and the district', () => {
+  it('applies a link without its district, and counts the district only when the link adopted it', () => {
+    expect(modelTool).toContain('applyScenario(withoutDistrict(linkedScenario));');
+    expect(modelTool).not.toMatch(/applyScenario\(linkedScenario\)/);
+    expect(modelTool.match(/applyScenario\(/g)).toHaveLength(2); // the definition and the one call
+    expect(modelTool).toContain('const sharedFields = sharedLinkFields(linkedScenario, sharedDistrict !== null);');
+    expect(modelTool).toContain('field_count: Object.keys(sharedFields).length,');
+  });
+  it('an adopted link sets the load plan, the typed boxes and the State load from sharedDistrictOpen', () => {
+    expect(modelTool).toContain('admPlan = sharedDistrict.plan;');
+    expect(modelTool).toContain('for (const id of sharedDistrict.typed) userEditedAdm.add(id);');
+    expect(modelTool).toContain('stateLoad = sharedDistrict.stateLoad;');
+  });
+  it("a load's AOE figure falls back to the parts it used (final review M1)", () => {
+    expect(modelTool).toContain('aoeWeightedAdm = aoeWeightedAdmOf(plan, stateLoad?.parts ?? null);');
+    expect(modelTool.match(/aoeWeightedAdmOf\(/g)).toHaveLength(1);
+  });
+  it('the share link and the exports read the page through linkScenario only', () => {
+    expect(modelTool).toContain('const linkedBoxes = (): Scenario => linkScenario(readScenario(), stateLoad, parseMode(modeSelect?.value));');
+    expect(modelTool.match(/readScenario\(\)/g)).toHaveLength(2); // its definition and linkedBoxes
+    expect(modelTool).toContain('shareUrl(base, linkedBoxes(), ');
+    expect(modelTool).toContain('scenario: linkedBoxes(),');
+  });
+});

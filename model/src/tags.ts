@@ -27,7 +27,18 @@ export const STEP_KEYS: readonly StepKey[] = [
   'compare',
 ];
 
-export type NodeHint = 'clamped_at_0' | 'rounded' | 'rule_check' | 'data' | 'rounded_up';
+/**
+ * `state_rounded_4` and `state_rounded_dollar` mark a figure the State rounds (to 4 decimal places,
+ * or to a whole dollar) as a matter of practice, not statute; the walkthrough must never call it law.
+ */
+export type NodeHint =
+  | 'clamped_at_0'
+  | 'rounded'
+  | 'rule_check'
+  | 'data'
+  | 'rounded_up'
+  | 'state_rounded_4'
+  | 'state_rounded_dollar';
 
 type AdmGroup = 'prek' | 'k5' | 'g68' | 'g912';
 type Period = 'earlier' | 'later';

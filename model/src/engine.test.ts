@@ -1,3 +1,6 @@
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -15,13 +18,15 @@ import {
   smallSchoolTier,
   sparsityBand,
   spendingAdjustment,
+  tagOf,
   toSteps,
   townRate,
   unverifiedParameters,
   walk,
 } from './index.ts';
 import type { MembershipInput } from './membership.ts';
-import type { CalcNode } from './types.ts';
+import { loadParameterFile } from './parameters/index.ts';
+import type { CalcNode, EngineContext } from './types.ts';
 import type { DistrictBudget } from './scenario.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
@@ -484,7 +489,8 @@ describe('the homestead tax rate', () => {
     const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
     const result = townRate(c, perPupil, { town: 'town/test', cla: 0.8, cla_source: 'test' }, 10_000);
 
-    expect(result.billedRate.value).toBeCloseTo(1 / (0.8 / 1.03), 10);
+    // 0.8 / 1.03 = 0.776699..., which the State rounds to 4 places: 0.7767.
+    expect(result.billedRate.value).toBeCloseTo(1 / 0.7767, 10);
     expect(result.billedRate.value).not.toBeCloseTo(1.25, 4);
   });
 
@@ -822,5 +828,146 @@ describe('the CLA divisor on the town rate', () => {
     expect(result.claDivisor).toBe(result.billedRate.inputs[1]);
     expect(c.tags.get(result.claDivisor.id)?.key).toBe('spend.cla_ratio');
     expect(result.claDivisor.value).toBeCloseTo(0.8, 10);
+  });
+});
+
+describe("the State's rounding", () => {
+  const PARAMETERS_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'parameters');
+  const yearCtx = (fy: number): EngineContext => createContext(loadParameterFile(join(PARAMETERS_DIR, `fy${fy}.yaml`)));
+  const NO_DECREASE = { fy2025RateDecrease: 0, source: 'test' };
+
+  /** The one node tagged `key` under `root`. */
+  function keyed(c: EngineContext, root: CalcNode, key: string): CalcNode {
+    const found: CalcNode[] = [];
+    walk(root, (n) => {
+      if (tagOf(c, n)?.key === key && !found.includes(n)) found.push(n);
+    });
+    expect(found, key).toHaveLength(1);
+    return found[0] as CalcNode;
+  }
+
+  /** FY2026 town rate at 10,000 per pupil and CLA 0.6156, no Act 84 decrease. */
+  function tenThousand() {
+    const c = yearCtx(2026);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 0.6156, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    return { c, result };
+  }
+
+  /** The threshold node for a year and a statewide average (or excess spending base). */
+  function threshold(fy: number, average: number): CalcNode {
+    const c = yearCtx(fy);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, average, {}, NO_DECREASE);
+    return keyed(c, result.billedRate, 'state.threshold');
+  }
+
+  it('CLA over SA to 4 places, a fraction below one half', () => {
+    // 0.6156 / the FY2026 statewide adjustment = 0.850746...; a ceiling would give 0.8508.
+    const { c, result } = tenThousand();
+    expect(result.claDivisor.value).toBe(0.8507);
+    expect(tagOf(c, result.claDivisor)?.hint).toBe('state_rounded_4');
+    // The CLA input itself stays as typed.
+    expect(keyed(c, result.billedRate, 'spend.cla').value).toBe(0.6156);
+  });
+
+  it('rounds the CLA over SA, not the CLA itself', () => {
+    // A 5-place CLA: 0.61564 / 0.7236 = 0.850801...; rounding the CLA first would give
+    // 0.6156 / 0.7236 = 0.850746... -> 0.8507.
+    const c = yearCtx(2026);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 0.61564, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    expect(keyed(c, result.billedRate, 'spend.cla').value).toBe(0.61564);
+    expect(result.claDivisor.value).toBe(0.8508);
+  });
+
+  it('CLA over SA to 4 places, a fraction above one half', () => {
+    // 0.8 / 1.03 = 0.776699...; a floor would give 0.7766.
+    const c = createContext(syntheticParameters({ overrides: { 'tax.statewide_adjustment': 1.03 } }));
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 0.8, cla_source: 'test' }, 10_000);
+    expect(result.claDivisor.value).toBe(0.7767);
+  });
+
+  it('equalized rate to 4 places', () => {
+    const { c, result } = tenThousand();
+    const equalized = keyed(c, result.billedRate, 'state.equalized');
+    // Raw 1.16333...
+    expect(equalized.value).toBe(1.1633);
+    expect(tagOf(c, equalized)?.hint).toBe('state_rounded_4');
+    expect(result.equalizedRate.value).toBe(1.1633);
+
+    // Milton, FY2026: 33,266,933 over 2,417.47 pupils, CLA 0.8848, Act 84 FY2025 decrease 0.07.
+    const m = yearCtx(2026);
+    const spending = input(m, 'Education spending', 33_266_933, 'usd');
+    const pupils = input(m, 'Weighted long-term membership', 2_417.47, 'pupils');
+    const perPupil = perPupilEducationSpending(m, spending, pupils);
+    const milton = townRate(m, perPupil, { town: 'town/milton', cla: 0.8848, cla_source: 'test' }, 13_497, {}, {
+      fy2025RateDecrease: 0.07,
+      source: 'test',
+    });
+    // Raw 1.600867...
+    expect(keyed(m, milton.billedRate, 'state.equalized').value).toBe(1.6009);
+    expect(milton.transitionDecrease?.value).toBe(0.077);
+    // 1.6009 - 0.077; before the rounding this was 1.523867...
+    expect(milton.equalizedRate.value).toBe(1.5239);
+    expect(milton.billedRate.value).toBe(1.2462381419692508);
+  });
+
+  it('threshold to whole dollars (FY2026 and FY2027)', () => {
+    const fy2026 = threshold(2026, 13_497);
+    expect(fy2026.value).toBe(15_926); // raw 15,926.46
+    expect(threshold(2026, 13_498).value).toBe(15_928); // raw 15,927.64
+    expect(threshold(2027, 13_958).value).toBe(16_470); // raw 16,470.44
+  });
+
+  it('FY2027 still rounds: a fraction below one half goes down', () => {
+    // 13,957 x 1.18 = 16,469.26 and 13,958 x 1.18 = 16,470.44: both fractions are under .5.
+    const c = yearCtx(2027);
+    expect(c.parameters.parameters.get('tax.excess_spending_threshold_ratio')?.value).toBe(1.18);
+    expect(threshold(2027, 13_957).value).toBe(16_469);
+    expect(threshold(2027, 13_958).value).toBe(16_470);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, 13_957, {}, NO_DECREASE);
+    expect(tagOf(c, keyed(c, result.billedRate, 'state.threshold'))?.hint).toBe('state_rounded_dollar');
+  });
+
+  // Owner decision 2026-12-20: no FY2028 threshold is published, so there is no source for rounding it.
+  it('FY2028 does not round: 13,497 x 1.155 = 15,589.035 stays 15,589.035', () => {
+    const c = yearCtx(2028);
+    expect(c.parameters.parameters.get('tax.excess_spending_threshold_ratio')?.value).toBe(1.155);
+    const t = threshold(2028, 13_497);
+    expect(t.value).toBeCloseTo(15_589.035, 9);
+    expect(Number.isInteger(t.value)).toBe(false);
+    expect(t.value).toBe(13_497 * 1.155);
+  });
+
+  it('the FY2028 threshold has no whole-dollar hint and no rounding or unconfirmed text', () => {
+    const c = yearCtx(2028);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    const t = keyed(c, result.billedRate, 'state.threshold');
+    expect(tagOf(c, t)?.hint).toBeUndefined();
+    const words = [...t.notes, t.explanation].join(' ');
+    expect(words).not.toMatch(/whole dollar|unconfirmed|published yet|not statute/);
+    // The CLA/SA and equalized-rate roundings are unchanged in FY2028.
+    expect(tagOf(c, keyed(c, result.billedRate, 'spend.cla_ratio'))?.hint).toBe('state_rounded_4');
+    expect(tagOf(c, keyed(c, result.billedRate, 'state.equalized'))?.hint).toBe('state_rounded_4');
+  });
+
+  it('marks the threshold with its hint', () => {
+    const c = yearCtx(2026);
+    const perPupil = input(c, 'Per pupil education spending', 10_000, 'usd_per_pupil');
+    const result = townRate(c, perPupil, { town: 'town/test', cla: 1, cla_source: 'test' }, 13_497, {}, NO_DECREASE);
+    expect(tagOf(c, keyed(c, result.billedRate, 'state.threshold'))?.hint).toBe('state_rounded_dollar');
+  });
+
+  it('the notes call it practice, not law', () => {
+    const { c, result } = tenThousand();
+    for (const key of ['spend.cla_ratio', 'state.equalized', 'state.threshold']) {
+      expect(keyed(c, result.billedRate, key).notes.join(' '), key).toContain('not statute');
+    }
+    expect(threshold(2027, 13_958).notes.join(' ')).toContain('Rounded to a whole dollar.');
+    expect(threshold(2026, 13_497).notes.join(' ')).not.toContain('published yet');
   });
 });

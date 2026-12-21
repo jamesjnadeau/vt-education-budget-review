@@ -586,9 +586,8 @@ parameters:
       Albert Bridge School, which stop being sparse candidates on the 2024
       estimate). The value stays unspecified_in_statute: the statute names no
       series, so this is a reading, and AOE is to be asked which year it will use
-      for "the year of determination". The page and build change comes in a
-      separate pull request; until it lands, the page and the build still use the
-      2020 count.
+      for "the year of determination". The page and the build made the switch the
+      same day (pull request #191).
 
   # --- Who determines necessity, and when -----------------------------------
 

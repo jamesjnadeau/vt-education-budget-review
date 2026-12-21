@@ -91,13 +91,13 @@ describe('runCombiner parity pin', () => {
         "towns": [
           {
             "cla": 1,
-            "delta": 0.07666666666666666,
+            "delta": 0.07669999999999999,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.0766666666666667,
+              "value": 1.0767,
             },
             "today": {
               "label": "town/a homestead education tax rate as billed",
@@ -108,13 +108,13 @@ describe('runCombiner parity pin', () => {
           },
           {
             "cla": 1,
-            "delta": -0.1433333333333333,
+            "delta": -0.14329999999999998,
             "direction": "down",
             "notComputable": null,
             "pooled": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.0766666666666667,
+              "value": 1.0767,
             },
             "today": {
               "label": "town/b homestead education tax rate as billed",
@@ -227,13 +227,13 @@ describe('runCombiner parity pin', () => {
         "towns": [
           {
             "cla": 1,
-            "delta": 0.1333333333333333,
+            "delta": 0.13329999999999997,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.1333333333333333,
+              "value": 1.1333,
             },
             "today": {
               "label": "town/a homestead education tax rate as billed",
@@ -250,20 +250,20 @@ describe('runCombiner parity pin', () => {
             "pooled": {
               "label": "town/shared homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.2592592592592593,
+              "value": 1.2592222222222222,
             },
             "today": null,
             "town": "town/shared",
           },
           {
             "cla": 1,
-            "delta": -0.08666666666666667,
+            "delta": -0.0867,
             "direction": "down",
             "notComputable": null,
             "pooled": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.1333333333333333,
+              "value": 1.1333,
             },
             "today": {
               "label": "town/b homestead education tax rate as billed",
@@ -314,13 +314,13 @@ describe('runCombiner parity pin', () => {
         "towns": [
           {
             "cla": 1,
-            "delta": 0.027190332326284095,
+            "delta": 0.02719999999999989,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.027190332326284,
+              "value": 1.0272,
             },
             "today": {
               "label": "town/a homestead education tax rate as billed",
@@ -331,18 +331,18 @@ describe('runCombiner parity pin', () => {
           },
           {
             "cla": 1,
-            "delta": -0.03475657032858326,
+            "delta": -0.034700000000000175,
             "direction": "down",
             "notComputable": null,
             "pooled": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.027190332326284,
+              "value": 1.0272,
             },
             "today": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.0619469026548674,
+              "value": 1.0619,
             },
             "town": "town/b",
           },
@@ -388,52 +388,52 @@ describe('runCombiner parity pin', () => {
         "towns": [
           {
             "cla": 0.8,
-            "delta": 0.19484144636225453,
+            "delta": 0.1948749999999999,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.52798212248003,
+              "value": 1.5279999999999998,
             },
             "today": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.3331406761177755,
+              "value": 1.333125,
             },
             "town": "town/a",
           },
           {
             "cla": 1.05,
-            "delta": 0.14845062579981305,
+            "delta": 0.14847619047619043,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a2 homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.1641768552228802,
+              "value": 1.164190476190476,
             },
             "today": {
               "label": "town/a2 homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.0157262294230671,
+              "value": 1.0157142857142856,
             },
             "town": "town/a2",
           },
           {
             "cla": 1.1,
-            "delta": -0.1160979635999102,
+            "delta": -0.11609090909090902,
             "direction": "down",
             "notComputable": null,
             "pooled": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.1112597254400218,
+              "value": 1.1112727272727272,
             },
             "today": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.227357689039932,
+              "value": 1.2273636363636362,
             },
             "town": "town/b",
           },
@@ -504,18 +504,18 @@ describe('runCombiner parity pin', () => {
         "towns": [
           {
             "cla": 0.8,
-            "delta": 0.4562789851792093,
+            "delta": 0.45625000000000004,
             "direction": "up",
             "notComputable": null,
             "pooled": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.7894196612969848,
+              "value": 1.789375,
             },
             "today": {
               "label": "town/a homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.3331406761177755,
+              "value": 1.333125,
             },
             "town": "town/a",
           },
@@ -527,7 +527,7 @@ describe('runCombiner parity pin', () => {
             "pooled": {
               "label": "town/b homestead education tax rate as billed",
               "status": "ok",
-              "value": 1.301396117306898,
+              "value": 1.3013636363636363,
             },
             "today": null,
             "town": "town/b",

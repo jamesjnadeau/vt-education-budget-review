@@ -8,11 +8,15 @@
  * `est_low`), then the two year prefills into blank boxes (the statewide
  * average and the card's statewide rate, through `nextStatewideAverage`). A
  * change to those rules in the island must change this file too.
- * `rebuildFoundation` then runs `computeModel`, the function the island runs.
+ * `rebuildFoundation` then runs `computeModel`, the function the island runs,
+ * with the State's parts for the link's district where the island would load
+ * them on opening the link (`sharedDistrictOpen` there, `stateLoadFromTable`
+ * here; plan 2026-12-20-model-matches-state, Task 9).
  */
 import type { InputEstimate } from '@vt-budget/model';
 
 import { liveModeOptions, parseMode, type Mode } from '../adjusted-mode.ts';
+import type { CombinerData } from '../combiner-view.ts';
 import { computeModel, parametersFor, type ModelComputed } from '../model-compute.ts';
 import {
   defaultLiveYear,
@@ -23,7 +27,16 @@ import {
   type FoundationData,
   type RawParameterSet,
 } from '../model-tool.ts';
-import { LOWER_LIMIT_PARAM, decodeEstimated, decodeScenario, type Scenario } from '../share-link.ts';
+import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
+import {
+  linkedTownPick,
+  sharedTownNote,
+  stateLoadFromTable,
+  stateRateLine,
+  type SharedTownNote,
+  type StateDistrictTable,
+  type StateRateLine,
+} from '../state-parts.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { decodeReportExtras } from './report-links.ts';
 
@@ -90,23 +103,67 @@ export type FoundationRebuild =
       filled: Set<string>;
       computed: ModelComputed;
       extras: ReturnType<typeof decodeReportExtras>;
+      /**
+       * The district the page opened on this link loads (the island's `sharedDistrictOpen`): the
+       * link's district when it gets the State's parts here (`stateLoadFromTable`); null otherwise.
+       */
+      loaded: string | null;
     }
   | { kind: 'none'; message: string };
 
 export const NO_CHOICES_MESSAGE = 'This link has no choices in it. Open the page, fill in the steps, then open the report from there.';
 export const NO_FILE_MESSAGE = 'No law numbers are on file for this year.';
 
-/** The foundation what-if a link describes, worked out as the page works it out; or why it cannot run. */
-export function rebuildFoundation(query: string, inputs: { sets: readonly RawParameterSet[]; foundation: FoundationData }): FoundationRebuild {
-  if (Object.keys(decodeScenario(query)).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
+/**
+ * The foundation what-if a link describes, worked out as the page works it out; or why it cannot run.
+ * With `stateDistricts` (the report page's build-time table, Task 9), the link's district gets the
+ * State's parts by the island's rule (`stateLoadFromTable`): a fresh FY2026 load, so the link's
+ * boxes count as edited where they differ from what that load fills. Without it, or for a district
+ * or year with no parts, the run is the one before links carried the district. A district alone is
+ * not a choice.
+ */
+export function rebuildFoundation(
+  query: string,
+  inputs: { sets: readonly RawParameterSet[]; foundation: FoundationData; stateDistricts?: StateDistrictTable },
+): FoundationRebuild {
+  if (Object.keys(withoutDistrict(decodeScenario(query))).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
   const opened = openedFoundation(query, inputs.sets, inputs.foundation);
+  const extras = decodeReportExtras(query);
   const parameters = parametersFor(opened.mode, inputs.sets);
+  const district = opened.scenario[SHARE_DISTRICT_ID] ?? extras.district;
+  const stateLoad = stateLoadFromTable(inputs.stateDistricts, district, opened.mode);
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,
     parameters,
     foundation: inputs.foundation,
     estimates: opened.estimates,
+    stateLoad,
   });
   if (computed === null) return { kind: 'none', message: NO_FILE_MESSAGE };
-  return { kind: 'ran', ...opened, computed, extras: decodeReportExtras(query) };
+  return { kind: 'ran', ...opened, computed, extras, loaded: stateLoad === null ? null : (district ?? null) };
+}
+
+/**
+ * The shared-town note /model/ shows for the page this link opens (`sharedTownNote`, one copy of the
+ * rule and the words): the district the open loads (`loaded`) and the town the link's CLA box picks
+ * (`linkedTownPick`). `data` is combiner.json, or its `townNoteData` part.
+ */
+export function rebuiltTownNote(
+  rebuilt: Pick<Extract<FoundationRebuild, { kind: 'ran' }>, 'mode' | 'scenario' | 'loaded'>,
+  data: CombinerData,
+): SharedTownNote | null {
+  return sharedTownNote(linkedTownPick(rebuilt.mode, rebuilt.loaded, rebuilt.scenario['cla'] ?? '', data), data);
+}
+
+/**
+ * The Tax Department's-rate line /model/ shows for the page this link opens (`stateRateLine`, one
+ * copy of the rule and the words): the district the open loads, the town the link's CLA box picks,
+ * and the billed rate the rebuild works out. `data` is combiner.json, or its `townNoteData` part.
+ */
+export function rebuiltStateRateLine(
+  rebuilt: Pick<Extract<FoundationRebuild, { kind: 'ran' }>, 'mode' | 'scenario' | 'loaded' | 'computed'>,
+  data: CombinerData,
+): StateRateLine | null {
+  const pick = linkedTownPick(rebuilt.mode, rebuilt.loaded, rebuilt.scenario['cla'] ?? '', data);
+  return stateRateLine(pick, rebuilt.computed.rate.billedRate.value, data);
 }

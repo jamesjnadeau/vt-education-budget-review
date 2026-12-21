@@ -58,32 +58,32 @@ describe.skipIf(!existsSync(GENERATED))('the published small/sparse table (real 
   const data = existsSync(GENERATED) ? JSON.parse(readFileSync(GENERATED, 'utf8')) : null;
   const rows = (data?.schools ?? []).filter((r: { municipality: string | null }) => r.municipality !== null);
 
-  it('the sparse test still runs on land only: 105 meet, 170 do not, none blank, each one density < 55 on land', () => {
+  it('the sparse test still runs on land only: 103 meet, 172 do not, none blank, each one density < 55 on land', () => {
     const met = rows.filter((r: { sparse_screen_met: boolean | null }) => r.sparse_screen_met === true).length;
     const notMet = rows.filter((r: { sparse_screen_met: boolean | null }) => r.sparse_screen_met === false).length;
-    expect([rows.length, met, notMet]).toEqual([275, 105, 170]);
+    expect([rows.length, met, notMet]).toEqual([275, 103, 172]);
     for (const r of rows) expect(r.sparse_screen_met).toBe(r.density < 55);
   });
 
-  it('with water, 5 towns with a school (5 schools) would fall under 55, all on the 2020 count', () => {
+  it("with water, 5 towns with a school (5 schools) would fall under 55, all on AOE's July 1, 2024 figure", () => {
     const w = data.water_comparison;
-    expect(w.population_series).toBe('decennial_2020');
+    expect(w.population_series).toBe('state_estimate');
     expect(w.cutoff).toBe(55);
     expect(w.towns.map((t: { town: string }) => t.town)).toEqual([
       'town/alburgh',
       'town/ferrisburgh',
-      'town/sheldon',
       'town/south-hero',
+      'town/west-windsor',
       'town/wilmington',
     ]);
     expect(w.schools).toBe(5);
     expect(w.towns_compared).toBe(180);
     const sh = w.towns.find((t: { town: string }) => t.town === 'town/south-hero');
-    expect(sh.density_land).toBeCloseTo(112.2, 1);
-    expect(sh.density_land_and_water).toBeCloseTo(36.0, 1);
+    expect(sh.density_land).toBeCloseTo(115.8, 1);
+    expect(sh.density_land_and_water).toBeCloseTo(37.2, 1);
   });
 
-  it('every row with a land density has a land + water density from the same 2020 count', () => {
+  it('every row with a land density has a land + water density from the same people (the screen\'s figure)', () => {
     for (const r of rows) {
       expect(typeof r.water_area_sq_mi).toBe('number');
       expect(r.density_land_and_water).toBeCloseTo(r.population / (r.land_area_sq_mi + r.water_area_sq_mi), 9);

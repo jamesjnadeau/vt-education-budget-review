@@ -150,9 +150,10 @@ export function reportMarkup(model: ReportModel): string {
           })()
         : byYear(headline);
 
-  // On the combiner, a town-section line with no town ("Rate today is left blank for …") is a sentence
-  // above the table, not a row. The foundation page's town section is by year, with no town on any line.
-  const isTownNote = (l: ReportLine): boolean => model.page === 'combiner' && l.town === '';
+  // A town-section line with no town (combiner: "Rate today is left blank for …") or no year (the
+  // foundation page: the shared-town note) is a sentence beside the table, not a row. The combiner
+  // puts it above its town table; the foundation page under its year table, after the billed rates.
+  const isTownNote = (l: ReportLine): boolean => (model.page === 'combiner' ? l.town === '' : l.year === null);
   const ticked = of('town').filter((l) => l.ticked && !isTownNote(l));
   const townNotes = of('town')
     .filter((l) => l.ticked && isTownNote(l))
@@ -163,7 +164,7 @@ export function reportMarkup(model: ReportModel): string {
       ? '<p>No figures to show.</p>'
       : model.page === 'combiner'
         ? `${model.shownTowns === null ? '' : `<p>${esc(model.shownTowns.split('. Change this')[0] ?? model.shownTowns)}.</p>`}${townNotes}${byTown(ticked)}`
-        : byYear(ticked);
+        : `${byYear(ticked)}${townNotes}`;
 
   const again =
     `<p><a href="${esc(model.link)}">${esc(model.link)}</a></p>` +

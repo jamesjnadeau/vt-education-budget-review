@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { STEP_KEYS, excessSpendingInputLabels, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
+import { ACT_169_FIRST_FISCAL_YEAR, STEP_KEYS, excessSpendingInputLabels, tagOf, walk, type CalcNode, type NodeHint, type StepKey } from '@vt-budget/model';
 
 import { treeMatrix, type MatrixScenario } from './tree-matrix.ts';
 
@@ -27,6 +27,8 @@ interface Expected {
   readonly hint?: NodeHint;
   /** An op whose node carries no hint although the key's other nodes do (the suspended `Excess spending`). */
   readonly noHintOnOp?: CalcNode['op'];
+  /** From this fiscal year on the key's node carries no hint (the threshold is rounded only before FY2028). */
+  readonly noHintFromYear?: number;
 }
 
 /** A pattern for exactly this label, with the town name or fiscal year left to the caller's wildcards. */
@@ -121,6 +123,21 @@ function expectedTags(): Map<string, Expected> {
   });
   add('weights.grade_total', { step: 'extra_weight', slot: null, label: exact('Extra pupils from grade weights') });
 
+  // extra_weight and sparse_small: AOE's own amounts for a loaded FY2026 district, taken as published
+  // (membership.ts, published_weights; the same table as model/src/combine-tags.test.ts). No box links them.
+  const AS_PUBLISHED = ', as the Agency of Education published it';
+  for (const b of ['prek', 'g68', 'g912'] as const) {
+    add(`weights.grade.${b}.published`, { step: 'extra_weight', slot: null, label: exact(`Additional weighting for ${BAND_WORDS[b]}${AS_PUBLISHED}`) });
+  }
+  add('weights.poverty.published', {
+    step: 'extra_weight',
+    slot: null,
+    label: exact(`Additional weighting for pupils at or below 185 percent of the federal poverty level${AS_PUBLISHED}`),
+  });
+  add('weights.english.published', { step: 'extra_weight', slot: null, label: exact(`Additional weighting for English learner pupils${AS_PUBLISHED}`) });
+  add('sparse.weight.published', { step: 'sparse_small', slot: null, label: exact(`Additional weighting for low population density${AS_PUBLISHED}`) });
+  add('sparse.small_school.published', { step: 'sparse_small', slot: null, label: exact(`Additional weighting for small schools${AS_PUBLISHED}`) });
+
   // sparse_small
   // The two weight totals include the sparsity and small-school weights, so they sit on the sparse step.
   add('weights.demographic_total', { step: 'sparse_small', slot: null, label: exact('Extra pupils from demographic weights') });
@@ -163,6 +180,7 @@ function expectedTags(): Map<string, Expected> {
   add('spend.cla_ratio', {
     step: 'spending_town',
     slot: null,
+    hint: 'state_rounded_4',
     label: /^.+ common level of appraisal over the statewide adjustment$/,
   });
 
@@ -179,7 +197,14 @@ function expectedTags(): Map<string, Expected> {
     slot: 'statewide_average',
     label: byYear('statewideAverage'),
   });
-  add('state.threshold', { step: 'state_figure', slot: null, label: exact('Excess spending threshold') });
+  // Rounded to a whole dollar only before FY2028 (owner decision 2026-12-20: no FY2028 threshold is published).
+  add('state.threshold', {
+    step: 'state_figure',
+    slot: null,
+    hint: 'state_rounded_dollar',
+    noHintFromYear: ACT_169_FIRST_FISCAL_YEAR,
+    label: exact('Excess spending threshold'),
+  });
   add('state.capital_reserve', {
     step: 'state_figure',
     slot: 'capital_reserve',
@@ -234,7 +259,7 @@ function expectedTags(): Map<string, Expected> {
     slot: null,
     label: exact('Education property tax spending adjustment'),
   });
-  add('state.equalized', { step: 'state_figure', slot: null, label: exact('Equalized homestead education tax rate') });
+  add('state.equalized', { step: 'state_figure', slot: null, hint: 'state_rounded_4', label: exact('Equalized homestead education tax rate') });
   add('state.act84_input', {
     step: 'state_figure',
     slot: 'act84_decrease',
@@ -365,10 +390,15 @@ describe('the tree matrix', () => {
   });
 
   it('tags the unreachable density input, in every scenario', () => {
-    for (const s of matrix) {
+    // The State's-figures scenario uses AOE's sparsity and small-school amounts, so the engine reads no
+    // density and builds no density input there.
+    for (const s of matrix.filter((m) => !m.name.includes("the State's figures"))) {
       const tags = [...s.ctx.tags.values()].filter((t) => t.key === 'sparse.density');
       expect(tags, s.name).toEqual([{ step: 'sparse_small', key: 'sparse.density', slot: 'density' }]);
     }
+    const state = matrix.filter((m) => m.name.includes("the State's figures"));
+    expect(state).toHaveLength(1);
+    for (const s of state) expect([...s.ctx.tags.values()].filter((t) => t.key === 'sparse.density'), s.name).toEqual([]);
   });
 });
 
@@ -414,7 +444,8 @@ describe.each(matrix.map((s) => [s.name, s] as const))('tags on the tree: %s', (
         continue;
       }
       const got = { step: t.step, slot: t.slot ?? null, hint: t.hint ?? null };
-      const wantHint = want.noHintOnOp === n.op ? null : (want.hint ?? null);
+      const wantHint =
+        want.noHintOnOp === n.op || (want.noHintFromYear !== undefined && laterYear >= want.noHintFromYear) ? null : (want.hint ?? null);
       expect(got, `${t.key} on "${n.label}"`).toEqual({ step: want.step, slot: want.slot, hint: wantHint });
       expect(n.label, `${t.key} is on a node labelled "${n.label}"`).toMatch(want.label);
     }

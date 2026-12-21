@@ -335,7 +335,7 @@ Our thresholds come out as $15,926.46 and $16,470.44, not AOE's $15,926 and $16,
 We use the 2020 Census. AOE's file uses the July 1, 2024 estimate. Two schools flip: Newport Town School and Albert Bridge School. Separately, `/model/` and the foundation page use Census land while the combiner uses AOE land plus water, so one pool can get different densities on different pages. *(FOUNDATION-6; COMBDATA-2.)*
 - [ ] Noted  Note:
 
-**Decided 2026-12-21** (`docs/audit-signoff-worksheet.md` D4): the screen switches to AOE's July 1, 2024 estimate, with the 2020 count shown beside it and the two schools marked; ask AOE which year it will use. Recorded in the `population_series` `structural_note`; the page and build change is its own PR (branch `site/sparse-screen-aoe-2024`). The land vs land + water point is still open.
+**Decided 2026-12-21** (`docs/audit-signoff-worksheet.md` D4): the screen switches to AOE's July 1, 2024 estimate, with the 2020 count shown beside it and the two schools marked; ask AOE which year it will use. Recorded in the `population_series` `structural_note`; the page and build change is #191. The land vs land + water point is still open.
 
 ### D5. Joining tax rates by town name
 - **Codes don't line up:** the Tax Department's school code isn't AOE's id; 244 of 260 rows differ.

@@ -5,7 +5,8 @@
  * square mile residing within the land area") runs on land, and nothing here
  * feeds it: the screen still reads `landAreaSqMi` alone (see the golden
  * model/goldens/small-sparse/land-versus-total-area.yaml). This shows what the
- * same 2020 count gives when lakes and ponds inside town lines are counted, the
+ * screen's own population (AOE's July 1, 2024 figure) gives when lakes and
+ * ponds inside town lines are counted, the
  * way the Agency of Education measures districts for the FY2026 sparsity
  * weights (/methodology/sparsity-weights/).
  */

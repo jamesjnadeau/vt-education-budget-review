@@ -23,6 +23,7 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { exampleParameters } from '../model-tool.ts';
 import { blankBoxesLine, blockerTarget, stepRows, type FormulaRow, type Term } from './formula.ts';
+import { mathMarkup } from './math-view.ts';
 import { FULL_STEP_SET, makeStepSet, stepSetFor, type StepSet } from './page-steps.ts';
 import {
   BOX_FOR_KEY,
@@ -300,13 +301,20 @@ describe.each(matrix.map((s) => [s.name, s] as const))('every row recombines: %s
           // Up to a whole dollar, ignoring float noise (12,000,000 x 1.1 is a hair over 13,200,000).
           expect(Math.abs(Math.ceil(raw - Math.max(1e-9, Math.abs(raw) * 1e-12)) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
           expect(row.resultValue, row.key).toBe(Math.floor(row.resultValue));
+        } else if (row.hint === 'state_rounded_4') {
+          expect(Math.abs(Math.round(raw * 1e4) / 1e4 - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
+        } else if (row.hint === 'state_rounded_dollar') {
+          expect(Math.abs(Math.round(raw) - row.resultValue), row.key).toBeLessThanOrEqual(1e-9);
         } else {
           expect(Math.abs(raw - row.resultValue), `${row.key}: ${raw} vs ${row.resultValue}`).toBeLessThanOrEqual(1e-9);
         }
       }
     }
     // The worked example draws 26 rows; a blank density box turns the sparsity row into a placeholder input (25).
-    expect(rowCount).toBeGreaterThanOrEqual(25);
+    // The State's-figures scenario draws 23 (FY2026 file: 30): AOE's published amounts for pre-K, grades
+    // 6-8 and 9-12, poverty, English learners and sparsity are inputs, not products, so they draw no rows,
+    // and with AOE's long-term counts there is no entered-headcount row.
+    expect(rowCount).toBeGreaterThanOrEqual(scenario.name.includes("State's figures") ? 23 : 25);
   });
 });
 
@@ -470,6 +478,108 @@ describe('the tree shapes the review asks about', () => {
     expect(decrease.operator).toBe('÷');
     expect(decrease.hint).toBe('rounded');
     expect(decrease.resultValue).toBe(0.055);
+  });
+
+  it('marks the three State-rounded rows with their hints', () => {
+    const s = scenarioNamed('FY2026 file');
+    expect(rowKeyed(s, 'spending_town', 'spend.cla_ratio').hint).toBe('state_rounded_4');
+    expect(rowKeyed(s, 'state_figure', 'state.equalized').hint).toBe('state_rounded_4');
+    expect(rowKeyed(s, 'state_figure', 'state.threshold').hint).toBe('state_rounded_dollar');
+  });
+
+  // Owner decision 2026-12-20: no FY2028 threshold is published, so FY2028 on is not rounded.
+  it('the FY2027 threshold row says it is rounded to a whole dollar; the FY2028 row does not', () => {
+    const fy2027 = scenarioNamed('FY2027 file');
+    const fy2028 = scenarioNamed('FY2028 file');
+    const hintLine = 'The State rounds this to a whole dollar.';
+    expect(rowKeyed(fy2027, 'state_figure', 'state.threshold').hint).toBe('state_rounded_dollar');
+    expect(mathMarkup(rows(fy2027, 'state_figure'), 'state_figure', null, NONE)).toContain(hintLine);
+    const row = rowKeyed(fy2028, 'state_figure', 'state.threshold');
+    expect(row.hint).toBeNull();
+    expect(row.explanation).not.toMatch(/whole dollar|unconfirmed|published yet/);
+    const markup = mathMarkup(rows(fy2028, 'state_figure'), 'state_figure', null, NONE);
+    expect(markup).not.toContain(hintLine);
+    expect(markup).not.toMatch(/unconfirmed|published yet/);
+    // The other two State roundings stay in FY2028.
+    expect(rowKeyed(fy2028, 'spending_town', 'spend.cla_ratio').hint).toBe('state_rounded_4');
+    expect(rowKeyed(fy2028, 'state_figure', 'state.equalized').hint).toBe('state_rounded_4');
+  });
+});
+
+describe('the State’s figures draw as data chips (MODEL_MAPS.stateFigureKeys)', () => {
+  const STATE = "FY2026 file, the State's figures for a district";
+  const SUFFIX = '(the State’s figure)';
+  const PUBLISHED_KEYS = [
+    'weights.grade.prek.published',
+    'weights.grade.g68.published',
+    'weights.grade.g912.published',
+    'weights.poverty.published',
+    'weights.english.published',
+    'sparse.weight.published',
+    'sparse.small_school.published',
+  ];
+  const BAND_MEAN_KEYS = ['prek', 'k5', 'g68', 'g912'].map((b) => `students.band_mean.${b}`);
+
+  /** The one node under the scenario's roots tagged `key`. */
+  function keyedNode(s: MatrixScenario, key: string): CalcNode {
+    const found = [...nodesById(s).values()].filter((n) => tagOf(s.ctx, n)?.key === key);
+    expect(found, `${s.name}: nodes keyed ${key}`).toHaveLength(1);
+    return found[0] as CalcNode;
+  }
+
+  it('lists the 7 published amounts and the four long-term band counts', () => {
+    expect([...(MODEL_MAPS.stateFigureKeys ?? [])].sort()).toEqual([...PUBLISHED_KEYS, ...BAND_MEAN_KEYS].sort());
+  });
+
+  it('AOE’s grade 6–8 amount on the grade-weights row is a data chip with the weighting file as its source', () => {
+    const s = scenarioNamed(STATE);
+    const g68 = keyedNode(s, 'weights.grade.g68.published');
+    const term = rowKeyed(s, 'extra_weight', 'weights.grade_total').terms.find((t) => t.nodeId === g68.id);
+    expect(term).toMatchObject({ kind: 'data', source: 'AOE FY2026 weighting file', name: 'change for grades 6–8 (the State’s figure)' });
+    expect(term?.name.endsWith(SUFFIX)).toBe(true);
+  });
+
+  it('AOE’s K–5 long-term count on its band row is a data chip too', () => {
+    const s = scenarioNamed(STATE);
+    const row = rowKeyed(s, 'students', 'students.band.k5');
+    expect(row.terms).toHaveLength(1);
+    expect(row.terms[0]).toMatchObject({ kind: 'data', nodeId: keyedNode(s, 'students.band_mean.k5').id, name: 'K–5 average (the State’s figure)' });
+  });
+
+  it('every State’s-figure term in that scenario is a data chip, named with the label once', () => {
+    const s = scenarioNamed(STATE);
+    const keys = MODEL_MAPS.stateFigureKeys ?? new Set<string>();
+    const seen = new Set<string>();
+    for (const step of STEP_KEYS) {
+      for (const row of rows(s, step)) {
+        for (const term of row.terms) {
+          const key = tagOf(s.ctx, nodesById(s).get(term.nodeId) as CalcNode)?.key;
+          if (key === undefined || !keys.has(key)) continue;
+          seen.add(key);
+          expect(term.kind, key).toBe('data');
+          expect(term.name.endsWith(SUFFIX), term.name).toBe(true);
+          expect(term.name.indexOf(SUFFIX), term.name).toBe(term.name.length - SUFFIX.length);
+        }
+      }
+    }
+    // All 11 are drawn somewhere: Milton's load uses every published part.
+    expect([...seen].sort()).toEqual([...keys].sort());
+  });
+
+  it('the FY2026 file scenario (no district loaded) has no data term', () => {
+    const s = scenarioNamed('FY2026 file');
+    for (const step of STEP_KEYS) {
+      for (const row of rows(s, step)) expect(row.terms.filter((t) => t.kind === 'data'), `${step} ${row.key}`).toEqual([]);
+    }
+  });
+
+  it('maps without stateFigureKeys (as /combiner/) keep the published amounts as plain input chips', () => {
+    const s = scenarioNamed(STATE);
+    const { stateFigureKeys, ...without } = MODEL_MAPS;
+    expect(stateFigureKeys).toBeDefined();
+    const g68 = keyedNode(s, 'weights.grade.g68.published');
+    const row = stepRows(s.ctx, s.roots, 'extra_weight', NONE, FULL_STEP_SET, without).find((r) => r.key === 'weights.grade_total');
+    expect(row?.terms.find((t) => t.nodeId === g68.id)).toMatchObject({ kind: 'input', name: 'change for grades 6–8 (the State’s figure)' });
   });
 });
 

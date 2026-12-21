@@ -252,8 +252,9 @@ describe('the boxes the foundation card reads', () => {
       return { membership: scenario.result.membership.total.value, today: model.todayText, newFormula: model.foundationText };
     };
 
-    expect(measure(20_000_000, (b) => b)).toEqual({ membership: 476.5, today: '$7.4932', newFormula: '$6.3820' });
-    expect(measure(20_000_000, withSchool)).toEqual({ membership: 492.5, today: '$7.1523', newFormula: '$6.1093' });
+    // "today" is the 4-place equalized rate the State uses ($7.4932 and $7.1523 before it was rounded).
+    expect(measure(20_000_000, (b) => b)).toEqual({ membership: 476.5, today: '$7.4931', newFormula: '$6.3820' });
+    expect(measure(20_000_000, withSchool)).toEqual({ membership: 492.5, today: '$7.1522', newFormula: '$6.1093' });
 
     // Under the threshold the school adds weight, but nothing on the card moves.
     const without = measure(4_000_000, (b) => b);

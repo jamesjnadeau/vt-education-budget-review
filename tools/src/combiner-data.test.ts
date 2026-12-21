@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import type { SparsityRecord, SparsityTown } from '@vt-budget/model';
 
 import type { Fy26Record } from './aoe/weighting/record.ts';
-import { admHiddenCounts, buildCombinerData, type AdmYear, type CombinerData, type CombinerInputs } from './combiner-data.ts';
+import { admHiddenCounts, buildCombinerData, stateDistrictsByTown, type AdmYear, type CombinerData, type CombinerInputs } from './combiner-data.ts';
 import { NOT_LISTED } from './combiner-not-listed.ts';
 import { REPO_ROOT } from './paths.ts';
 
@@ -648,5 +648,80 @@ describe('the published homestead rate on the real FY2026 build (owner decision 
     expect(data.towns['town/underhill-town']).toMatchObject({ published_homestead_rate: 1.313, cla: null, cla_source: null });
     // AOE's copy had no rate for North Bennington; the Tax table does.
     expect(data.towns['town/north-bennington']!.published_homestead_rate).toBe(1.4691);
+  });
+});
+
+describe('stateDistrictsByTown: the districts the State bills each town through (AOE weighting file)', () => {
+  const town = (entity: string, by: Array<[string, number]>) => ({
+    entity,
+    aoe_org_id: 'T000',
+    total_ltwadm: by.reduce((s, [, n]) => s + n, 0),
+    by_district: by.map(([e, ltwadm], i) => ({ entity: e, aoe_org_id: `X${i}`, ltwadm })),
+  });
+
+  it('lists each town’s districts with some of its weighted pupils, sorted, once each', () => {
+    const map = stateDistrictsByTown({
+      towns: [
+        town('town/solo', [['town/solo', 100]]),
+        town('town/pair', [['ud/z', 5], ['town/pair', 50]]),
+        town('town/twice', [['ud/a', 1], ['ud/a', 2]]),
+      ],
+    });
+    expect(map.get('town/solo')).toEqual(['town/solo']);
+    expect(map.get('town/pair')).toEqual(['town/pair', 'ud/z']);
+    expect(map.get('town/twice')).toEqual(['ud/a']);
+  });
+
+  it('leaves out a district with none of the town’s weighted pupils; a town with none has an empty list', () => {
+    const map = stateDistrictsByTown({ towns: [town('town/one', [['town/one', 10], ['ud/zero', 0]]), town('town/none', [['ud/zero', 0]])] });
+    expect(map.get('town/one')).toEqual(['town/one']);
+    expect(map.get('town/none')).toEqual([]);
+  });
+
+  it('has no entry for a town AOE does not list, and is empty with no record', () => {
+    expect(stateDistrictsByTown({ towns: [] }).has('town/x')).toBe(false);
+    expect(stateDistrictsByTown(undefined).size).toBe(0);
+  });
+
+  it('is written on each town by buildCombinerData, null for a town AOE does not list or with no weighting record', () => {
+    const record = { towns: [town('town/aa', [['ud/alpha', 10]]), town('town/bb', [['ud/alpha', 4], ['ud/beta', 6]])] } as unknown as Fy26Record;
+    const d = buildCombinerData({ ...fixture(), weightingFy26: { ...record, districts: [] } as unknown as Fy26Record });
+    expect(d.towns['town/aa']!.state_districts).toEqual(['ud/alpha']);
+    expect(d.towns['town/bb']!.state_districts).toEqual(['ud/alpha', 'ud/beta']);
+    expect(d.towns['town/cc']!.state_districts).toBeNull();
+    // The registry's membership is kept as it was.
+    expect(d.towns['town/bb']!.districts).toEqual(['ud/alpha', 'ud/beta']);
+    expect(buildCombinerData(fixture()).towns['town/aa']!.state_districts).toBeNull();
+  });
+});
+
+describe('the State’s districts per town on the real FY2026 build', () => {
+  const file = join(REPO_ROOT, 'site', 'src', 'generated', 'combiner.json');
+
+  it('differ from the registry’s membership for exactly Fairfield and Norwich of the 44 towns the registry has 2+ districts for', (ctx) => {
+    if (!existsSync(file)) ctx.skip('site/src/generated is missing: run `npm run build:data`');
+    const data = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+    const towns = Object.entries(data.towns);
+    const registryShared = towns.filter(([, t]) => t.districts.length > 1).map(([s]) => s);
+    const stateShared = towns.filter(([, t]) => (t.state_districts?.length ?? 0) > 1).map(([s]) => s);
+    expect(registryShared).toHaveLength(44);
+    expect(stateShared).toHaveLength(42);
+    expect(registryShared.filter((s) => !stateShared.includes(s))).toEqual(['town/fairfield', 'town/norwich']);
+    expect(stateShared.filter((s) => !registryShared.includes(s))).toEqual([]);
+    // Norwich: AOE puts all 816.35 weighted pupils in its own town district; Dresden has no row.
+    expect(data.towns['town/norwich']!.state_districts).toEqual(['town/norwich']);
+    expect(data.towns['town/fairfield']!.state_districts).toEqual(['ud/maple-run-57']);
+    // For the 42, the State's list is the registry's.
+    for (const s of stateShared) expect(data.towns[s]!.state_districts, s).toEqual(data.towns[s]!.districts);
+    // AOE lists no row for 7 towns: the 6 gores and grants without pupils, and Orford NH.
+    expect(towns.filter(([, t]) => t.state_districts === null).map(([s]) => s)).toEqual([
+      'town/averill',
+      'town/averys-gore',
+      'town/glastenbury',
+      'town/lewis',
+      'town/orford-nh',
+      'town/warners-grant',
+      'town/warrens-grant',
+    ]);
   });
 });
