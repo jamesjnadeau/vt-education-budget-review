@@ -210,6 +210,20 @@ describe('a pool of members with published weights', () => {
     expect(at40.fromPublishedWeights).toBeUndefined();
   });
 
+  it('the note on a pool above the ceiling gives the ceiling the parameter holds, not 55', () => {
+    const base = syntheticParameters();
+    const ceiling = base.parameters.get('weights.small_school.density_ceiling')!;
+    const parameters = new Map(base.parameters).set('weights.small_school.density_ceiling', { ...ceiling, value: 60 });
+    const ctx = createContext({ ...base, parameters });
+    const pool = combineMembership(ctx, parts(), { entity: 'pool', persons_per_square_mile: 65, small_schools: [] });
+    const node = keyed(ctx, pool.total, 'sparse.small_school.carried')[0]!;
+    expect(node.value).toBe(0);
+    const note = node.notes.join(' ');
+    expect(note).toContain('The combined district has more than 60 people per square mile, so its small schools get no extra weight.');
+    expect(note).toContain('only where a district has 60 or fewer.');
+    expect(note).not.toContain('55');
+  });
+
   it('a pool with density blank leaves small schools blank, as today', () => {
     const ctx = createContext(syntheticParameters());
     const pool = combineMembership(ctx, parts(), { entity: 'pool', persons_per_square_mile: null, small_schools: [] });
@@ -218,6 +232,16 @@ describe('a pool of members with published weights', () => {
     expect(blank).toHaveLength(1);
     expect(blank[0]!.value).toBeNull();
     expect(pool.total.value).toBeNull();
+  });
+
+  it('the note on a pool with density blank gives the ceiling the parameter holds', () => {
+    const base = syntheticParameters();
+    const ceiling = base.parameters.get('weights.small_school.density_ceiling')!;
+    const ctx = createContext({ ...base, parameters: new Map(base.parameters).set('weights.small_school.density_ceiling', { ...ceiling, value: 60 }) });
+    const pool = combineMembership(ctx, parts(), { entity: 'pool', persons_per_square_mile: null, small_schools: [] });
+    const note = keyed(ctx, pool.total, 'sparse.small_school.weight')[0]!.notes.join(' ');
+    expect(note).toContain('only where the district has 60 or fewer persons per square mile');
+    expect(note).not.toContain('55');
   });
 
   it('a pool where one member lacks published weights carries nothing', () => {

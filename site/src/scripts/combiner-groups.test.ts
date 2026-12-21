@@ -19,6 +19,7 @@ import {
   countsLeftOut,
   districtRows,
   groupRows,
+  hiddenBoxes,
   notListedLine,
   readyCountText,
   studentsNote,
@@ -518,5 +519,33 @@ describe('AOE’s published weighted amounts (plan 2026-12-19-combiner-rate-toda
     // An explicit null is no figure.
     const nulled: CombinerData = { ...data, districts: { ...data.districts, 'ud/b': { ...data.districts['ud/b']!, aoe_weights: null } } };
     expect(allPublishedWeights(['ud/a', 'ud/b'], nulled)).toBe(false);
+  });
+});
+
+describe('the boxes the page hides for the picks', () => {
+  const longTerm = {
+    bands: { prekindergarten: 0, kindergarten_through_5: 10, grades_6_through_8: 0, grades_9_through_12: 0 },
+    total: 10,
+    fiscal_year: 2026,
+    source: 'AOE FY2026 weighting file',
+    includes_state_placed: true,
+  };
+  const weights = {
+    grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+    poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+  };
+  const both = (d: CombinerDistrict): CombinerDistrict => ({ ...d, adm_long_term: longTerm, aoe_weights: weights });
+  const data: CombinerData = {
+    ...FIXTURE,
+    districts: { ...FIXTURE.districts, 'ud/a': both(FIXTURE.districts['ud/a']!), 'ud/b': both(FIXTURE.districts['ud/b']!) },
+  };
+  const other = Object.keys(FIXTURE.districts).find((s) => s !== 'ud/a' && s !== 'ud/b')!;
+
+  it('lists the State-placed box when every pick has long-term counts, and the weight boxes when every pick has weights', () => {
+    expect(hiddenBoxes(['ud/a', 'ud/b'], data)).toEqual([
+      'combiner-state-placed', 'combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in',
+    ]);
+    expect(hiddenBoxes(['ud/a', other], data)).toEqual([]);
+    expect(hiddenBoxes([], data)).toEqual([]);
   });
 });

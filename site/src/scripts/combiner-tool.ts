@@ -47,6 +47,7 @@ import {
 
 import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_CARD_LABELS, combinerFy2025, foundationForTowns, type CombinerFoundation } from './combiner-foundation.ts';
+import { createChangeGate, formSignature, type FormControl } from './combiner-form-gate.ts';
 import { COPY, effectiveMode, lowerLimitAvailable, lowerNotice } from './combiner-lower-limit.ts';
 import {
   MEANING_TEXT,
@@ -54,6 +55,7 @@ import {
   canLeaveDistricts,
   allLongTerm,
   allPublishedWeights,
+  hiddenBoxes,
   cantRunText,
   checkSummary,
   clampOpeningStep,
@@ -887,6 +889,8 @@ export function initCombinerTool(
   }
 
   const admScaleLine = byId<HTMLElement>('combiner-adm-scale');
+  /** What the form held at the last run: the `change` that follows a typed box's `input` has nothing new (createChangeGate). */
+  const changeGate = createChangeGate();
   function update(): void {
     renderSchoolIn();
     renderSchoolList();
@@ -897,6 +901,7 @@ export function initCombinerTool(
     if (admScaleLine) admScaleLine.textContent = admScaleText(admScale(readyNow(), data, mode), mode);
     renderResult();
     drawStrips();
+    if (form) changeGate.ran(formSignature(form.elements as unknown as Iterable<FormControl>));
   }
 
   // --- Formula strips, town tabs and the town picker (steps 3 to 9) ----------
@@ -909,12 +914,7 @@ export function initCombinerTool(
    */
   const stripMaps = () => {
     const slugs = readyNow();
-    const hidden = new Set<string>();
-    if (allLongTerm(slugs, data)) hidden.add('combiner-state-placed');
-    if (allPublishedWeights(slugs, data)) {
-      for (const box of ['combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in']) hidden.add(box);
-    }
-    return withoutHiddenBoxes(pageMaps, hidden);
+    return withoutHiddenBoxes(pageMaps, new Set(hiddenBoxes(slugs, data)));
   };
   const panels = [...root.querySelectorAll<HTMLElement>('[data-wizard-panel]')];
   // Step 9's math box is inside the foundation card, which draws it.
@@ -1636,7 +1636,9 @@ export function initCombinerTool(
   // The search boxes, the switch and the pickers sit outside the form, and the Check step holds
   // only buttons, so every input and change the form sees is one of its boxes.
   form.addEventListener('input', () => update());
-  form.addEventListener('change', () => update());
+  form.addEventListener('change', () => {
+    if (changeGate.changeNeedsRun(formSignature(form.elements as unknown as Iterable<FormControl>))) update();
+  });
   form.addEventListener('submit', (event) => event.preventDefault());
   // A box with focus lights its chips in the strips (as on /model/).
   form.addEventListener('focusin', (event) => {
