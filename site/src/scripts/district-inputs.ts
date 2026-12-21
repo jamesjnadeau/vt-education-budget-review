@@ -8,14 +8,13 @@
  */
 
 import {
-  combinedDensity,
-  combinedDensityText,
   combinedSubgroupEstimate,
   nameOf,
   subgroupEstimateText,
   type CombinerData,
 } from './combiner-view.ts';
 import { ADJUSTED_YEARS } from './adjusted-mode.ts';
+import { districtDensityPlan } from './district-density.ts';
 
 export type InputField = 'econ' | 'el' | 'density' | 'cla';
 
@@ -54,7 +53,12 @@ function planCla(entity: string, data: CombinerData): InputPlan {
   return { kind: 'choose', choices: held, note: CLA_CHOOSE_NOTE };
 }
 
-export function planDistrictInputs(entity: string, data: CombinerData): Record<InputField, InputPlan> {
+/**
+ * The four inputs' plans for `entity`. The density box starts from the State's figure for
+ * `fiscalYear` (district-density.ts; plan 2026-12-21-model-aoe-density, P2); with no year (the
+ * example, and callers that read only the CLA) it is refused and asks for a tax year.
+ */
+export function planDistrictInputs(entity: string, data: CombinerData, fiscalYear?: number | null): Record<InputField, InputPlan> {
   const slugs = [entity];
 
   const frl = combinedSubgroupEstimate(slugs, data, 'frl');
@@ -80,13 +84,7 @@ export function planDistrictInputs(entity: string, data: CombinerData): Record<I
           tickByDefault: ell.withheld.length === 0 && ell.missing.length === 0,
         };
 
-  const d = combinedDensity(slugs, data);
-  const density: InputPlan =
-    d === null
-      ? refuse('The population density for this district is not published.')
-      : d.density2020 === null
-        ? refuse(combinedDensityText(d))
-        : { kind: 'suggest', value: d.density2020, note: combinedDensityText(d), tickByDefault: true };
+  const density = districtDensityPlan(entity, data, fiscalYear ?? null);
 
   return { econ, el, density, cla: planCla(entity, data) };
 }

@@ -19,6 +19,7 @@ import type { Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
 import { encodeCombiner } from './combiner-share.ts';
 import { isListed, nameOf, type CombinerData } from './combiner-view.ts';
+import { districtDensityText, legacyCensusDensity, refreshLegacyDensity } from './district-density.ts';
 import { claSelectOptions, fieldAction, planDistrictInputs, type InputPlan, type SelectOption } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
@@ -112,6 +113,31 @@ export interface DistrictLoadData {
   readonly sets: readonly RawParameterSet[];
 }
 
+/**
+ * The district inputs' plans for `entity` loaded for `loadedYear`, in `mode` (what `applyDistrictInputs`
+ * in model-tool.ts writes, and `districtLoadValues` reads): the four inputs, the older-year counts
+ * (refused outside adjusted FY2026) and AOE's own counts where they apply. The density box uses the
+ * mode's year; in the example it keeps the loaded year's figure (owner's decision 2026-12-21, review
+ * 1a), so the example still has a density after a load.
+ */
+export function districtInputPlans(
+  entity: string,
+  mode: Mode,
+  loadedYear: number | null,
+  combiner: CombinerData,
+  aoeCounts: AoeCountsData | null,
+  nameOfSlug: (slug: string) => string = (slug) => slug,
+): Record<string, InputPlan> {
+  const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+  const densityYear = mode.kind === 'live' ? mode.year : loadedYear;
+  return {
+    ...planDistrictInputs(entity, combiner, densityYear),
+    'econ-prior': notAdjusted,
+    'el-prior': notAdjusted,
+    ...planAoeCounts(entity, mode, aoeCounts, { sus: combiner.sus, nameOf: nameOfSlug }),
+  };
+}
+
 /** The text a district input's box holds after a fresh load: a ticked suggestion, else blank. */
 function inputText(plan: InputPlan): string {
   const action = fieldAction(plan, false);
@@ -149,13 +175,7 @@ export function districtLoadValues(entity: string, mode: Mode, data: DistrictLoa
 
   // As applyDistrictInputs: AOE's own counts replace the lunch-count suggestion in FY2026 and
   // FY2026 (adjusted). `nameOf` only changes notes, never values.
-  const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
-  const plans: Record<string, InputPlan> = {
-    ...planDistrictInputs(entity, data.combiner),
-    'econ-prior': notAdjusted,
-    'el-prior': notAdjusted,
-    ...planAoeCounts(entity, mode, data.aoeCounts, { sus: data.combiner.sus, nameOf: (slug) => slug }),
-  };
+  const plans = districtInputPlans(entity, mode, fy, data.combiner, data.aoeCounts);
   for (const id of DISTRICT_INPUT_IDS) {
     const p = plans[id];
     if (p) out[id] = inputText(p);
@@ -373,6 +393,15 @@ export interface SharedDistrictOpen {
   readonly typed: ReadonlySet<string>;
   /** The CLA town picker for a choose-your-town district: the towns a load lists and the one the link's CLA picks (else ''); null otherwise. */
   readonly claTown: { readonly options: readonly SelectOption[]; readonly value: string } | null;
+  /**
+   * The text the island writes into the density box, or null to keep the link's: a link made before
+   * the box took the State's figure carries the old Census figure (or no density where that was
+   * blank), which opens as the State's figure a load fills now, not as typed (plan
+   * 2026-12-21-model-aoe-density, Task 2.4; decision Q4).
+   */
+  readonly densityRefresh: string | null;
+  /** The note the island writes under the density box with `densityRefresh` (as a load writes it); null when there is no refresh. */
+  readonly densityRefreshNote: string | null;
 }
 
 /** Every box a district load writes, and so every box the island tracks as typed (`userEditedAdm`). */
@@ -383,13 +412,15 @@ export const LOAD_TYPED_BOXES: readonly string[] = [...BAND_BOXES, 'spending', '
  * district that is a picker option (`options`) and has the State's parts in `mode` (the mode the
  * link opened in) is loaded, as a fresh FY2026 load with nothing typed, so the link's boxes count as
  * edited where they differ from what that load fills. Null otherwise: the link then opens as it did
- * before links carried the district (no district picked, no State figures).
+ * before links carried the district (no district picked, no State figures). `estimated` is the boxes
+ * the link marks as estimates (`decodeEstimated`): an old Census density is refreshed only when marked.
  */
 export function sharedDistrictOpen(
   scenario: Scenario,
   options: ReadonlySet<string>,
   mode: Mode,
   data: DistrictLoadData,
+  estimated: ReadonlySet<string> = new Set(),
 ): SharedDistrictOpen | null {
   const linked = scenario[SHARE_DISTRICT_ID];
   if (linked === undefined || !options.has(linked)) return null;
@@ -404,7 +435,11 @@ export function sharedDistrictOpen(
   );
   if (plan.kind !== 'fill') return null;
   const fresh = districtLoadValues(linked, mode, data) ?? {};
-  const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && scenario[id] === undefined);
+  // An old link's Census density opens as the State's figure (decision Q4); the rest is the link's.
+  const opened = refreshLegacyDensity(scenario, legacyCensusDensity(linked, data.combiner), fresh['density'] ?? '', estimated.has('density'));
+  const densityRefresh = opened['density'] === scenario['density'] ? null : (opened['density'] ?? '');
+  const densityRefreshNote = densityRefresh === null ? null : districtDensityText(linked, data.combiner, Number(plan.mode));
+  const blank = SHARE_FIELDS.map((f) => f.id).filter((id) => id !== 'parameter-mode' && id !== SHARE_DISTRICT_ID && opened[id] === undefined);
 
   const claPlan = planDistrictInputs(linked, data.combiner).cla;
   const townOptions = claSelectOptions(claPlan);
@@ -414,10 +449,10 @@ export function sharedDistrictOpen(
   const typed = new Set(
     LOAD_TYPED_BOXES.filter((id) => {
       if (id === 'cla' && picked !== undefined) return false;
-      return !sameBoxValue(scenario[id] ?? '', fresh[id] ?? '');
+      return !sameBoxValue(opened[id] ?? '', fresh[id] ?? '');
     }),
   );
-  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan, stateLoad.parts), blank, plan, typed, claTown };
+  return { entity: linked, loadYear: plan.mode, stateLoad, aoeWeightedAdm: aoeWeightedAdmOf(plan, stateLoad.parts), blank, plan, typed, claTown, densityRefresh, densityRefreshNote };
 }
 
 /** What a shared link counts as its fields (`shared_link_opened.field_count`): the district only when the link adopted it. */
@@ -443,7 +478,16 @@ export function linkScenario(scenario: Scenario, stateLoad: StateLoad | null, mo
  */
 export type StateDistrictTable = Record<
   string,
-  { parts: StateParts; loaded: { plain: Record<string, string>; adjusted: Record<string, string> } }
+  {
+    parts: StateParts;
+    loaded: { plain: Record<string, string>; adjusted: Record<string, string> };
+    /**
+     * The density a load filled before the box took the State's figure (`legacyCensusDensity`), so the
+     * report opens an old link as the island does (plan 2026-12-21-model-aoe-density, Task 2.4).
+     * Absent in a table built before then: no refresh.
+     */
+    legacy_density?: string;
+  }
 >;
 
 const PLAIN_STATE_YEAR: Mode = { kind: 'live', year: STATE_YEAR, adjusted: false };
@@ -456,7 +500,11 @@ export function stateDistrictTable(data: DistrictLoadData): StateDistrictTable {
     const plain = stateLoadFor(entity, PLAIN_STATE_YEAR, data, new Set());
     const adjusted = stateLoadFor(entity, ADJUSTED_STATE_YEAR, data, new Set());
     if (plain === null || adjusted === null) continue;
-    table[entity] = { parts: plain.parts, loaded: { plain: Object.fromEntries(plain.loaded), adjusted: Object.fromEntries(adjusted.loaded) } };
+    table[entity] = {
+      parts: plain.parts,
+      loaded: { plain: Object.fromEntries(plain.loaded), adjusted: Object.fromEntries(adjusted.loaded) },
+      legacy_density: legacyCensusDensity(entity, data.combiner),
+    };
   }
   return table;
 }

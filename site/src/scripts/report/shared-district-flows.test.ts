@@ -15,7 +15,7 @@ import type { AoeCountsData } from '../aoe-count-plans.ts';
 import type { CombinerData } from '../combiner-view.ts';
 import { computeModel, parametersFor, type ModelComputed } from '../model-compute.ts';
 import { foundationSetOf, liveSets, publishedStatewideAverage, type RawParameterSet, type ResolvedAdmData } from '../model-tool.ts';
-import { SHARE_FIELDS, decodeScenario, encodeScenario, type Scenario } from '../share-link.ts';
+import { SHARE_FIELDS, decodeEstimated, decodeScenario, encodeScenario, type Scenario } from '../share-link.ts';
 import {
   DISTRICT_INPUT_IDS,
   districtLoadValues,
@@ -87,20 +87,23 @@ describe.skipIf(!HAVE_DATA)('Milton: page, link, opened link and report agree', 
     if (computed === null) throw new Error('no run');
     return computed;
   };
-  /** What the share button copies: the page's non-blank shared boxes, through linkScenario. */
-  const shareQuery = (page: Scenario, stateLoad: StateLoad | null, mode: Mode): string => {
+  /** What the share button copies: the page's non-blank shared boxes, through linkScenario, with the boxes it marks as estimates. */
+  const shareQuery = (page: Scenario, stateLoad: StateLoad | null, mode: Mode, estimated?: ReadonlySet<string>): string => {
     const shared = Object.fromEntries(SHARE_FIELDS.filter((f) => (page[f.id] ?? '') !== '').map((f) => [f.id, page[f.id] as string]));
-    return encodeScenario(linkScenario(shared, stateLoad, mode));
+    return encodeScenario(linkScenario(shared, stateLoad, mode), estimated);
   };
   /** The receiver's page: the link's boxes, the left-out ones blank, and the State load sharedDistrictOpen decides. */
   const openLink = (query: string, mode: Mode): { page: Scenario; stateLoad: StateLoad | null; open: ReturnType<typeof sharedDistrictOpen> } => {
     const linked = decodeScenario(query);
-    const open = sharedDistrictOpen(linked, options, mode, data);
+    const open = sharedDistrictOpen(linked, options, mode, data, decodeEstimated(query));
     if (open === null) {
       const { 'load-entity': _dropped, ...page } = linked;
       return { page, stateLoad: null, open };
     }
-    return { page: { ...linked, ...Object.fromEntries(open.blank.map((id) => [id, ''])) }, stateLoad: open.stateLoad, open };
+    // The island also writes the density an old link's Census figure gives way to (plan 2026-12-21-model-aoe-density, Task 2.4).
+    const page: Scenario = { ...linked, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+    if (open.densityRefresh !== null) page['density'] = open.densityRefresh;
+    return { page, stateLoad: open.stateLoad, open };
   };
   const rebuild = (query: string): Extract<FoundationRebuild, { kind: 'ran' }> => {
     const rebuilt = rebuildFoundation(`?${query}`, { sets, foundation, stateDistricts: table });
@@ -148,6 +151,49 @@ describe.skipIf(!HAVE_DATA)('Milton: page, link, opened link and report agree', 
     expect(count(report.computed)).toBe(count(sharer));
     expect(billed(report.computed)).toBe(billed(sharer));
     expect(reportOf(query, report).lines.find((l) => l.item === SOURCE_ITEM)?.note).toBe('AOE FY2026 weighting file');
+  });
+
+  // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): a link made before the change, which
+  // marked the ticked density as an estimate (est=density; the owner's narrowing 2026-12-21, review 2a).
+  it('the report page rebuilds the same: Milton’s link with 207.9 marked as an estimate gives the State’s count and no "you changed" line', () => {
+    const page = { ...loadedPage(PLAIN), density: '207.9' };
+    const query = shareQuery(page, stateLoadFor(MILTON, PLAIN, data, new Set()), PLAIN, new Set(['density']));
+    expect(new URLSearchParams(query).get('density')).toBe('207.9');
+    expect(new URLSearchParams(query).get('est')).toBe('density');
+    const opened = openLink(query, PLAIN);
+    expect(opened.page['density']).toBe('176.7');
+    const receiver = runPage(opened.page, PLAIN, opened.stateLoad);
+    expect(Math.abs(count(receiver) - 2417.47)).toBeLessThanOrEqual(0.01);
+    expect(receiver.state?.fully).toBe(true);
+
+    const report = rebuild(query);
+    expect(report.scenario['density']).toBe('176.7');
+    expect(report.computed.state?.fully).toBe(true);
+    expect(report.computed.state?.edited).toEqual(new Set());
+    expect(count(report.computed)).toBe(count(receiver));
+    expect(billed(report.computed)).toBe(billed(receiver));
+    const lines = reportOf(query, report).lines;
+    expect(lines.find((l) => l.item === SOURCE_ITEM)?.note).toBe('AOE FY2026 weighting file');
+    expect(lines.some((l) => l.item === MIXED_ITEM || l.item === PARTS_ITEM)).toBe(false);
+    for (const l of lines) expect(`${l.note} ${l.shown}`).not.toMatch(/you changed|your numbers/i);
+    // A density the sharer typed (50) still counts as theirs on the report.
+    const typed = rebuild(shareQuery({ ...loadedPage(PLAIN), density: '50' }, stateLoadFor(MILTON, PLAIN, data, new Set()), PLAIN));
+    expect(typed.scenario['density']).toBe('50');
+    expect(typed.computed.state?.edited).toEqual(new Set(['density']));
+  });
+
+  it('a typed 207.9 (no estimate mark) is the sharer’s: the page and the report keep it and count it as edited', () => {
+    const query = shareQuery({ ...loadedPage(PLAIN), density: '207.9' }, stateLoadFor(MILTON, PLAIN, data, new Set()), PLAIN);
+    expect(new URLSearchParams(query).has('est')).toBe(false);
+    const opened = openLink(query, PLAIN);
+    expect(opened.page['density']).toBe('207.9');
+    expect(opened.open?.typed.has('density')).toBe(true);
+    const receiver = runPage(opened.page, PLAIN, opened.stateLoad);
+    const report = rebuild(query);
+    expect(report.scenario['density']).toBe('207.9');
+    expect(report.computed.state?.edited).toEqual(new Set(['density']));
+    expect(count(report.computed)).toBe(count(receiver));
+    expect(billed(report.computed)).toBe(billed(receiver));
   });
 
   it('FY2026 → FY2027 → FY2026: the page shows its own 2,397.13 / $1.2573; the link has no district, and the opened page and report agree', () => {

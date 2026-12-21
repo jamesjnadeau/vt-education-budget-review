@@ -25,8 +25,9 @@ import { planAdmPrefill, weightedAdmComparison } from './adm-prefill.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
-import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
-import { liveSets, type ResolvedAdmData } from './model-tool.ts';
+import { districtDensityText } from './district-density.ts';
+import { claSelectOptions, fieldAction, planDistrictInputs } from './district-inputs.ts';
+import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
 import {
@@ -41,6 +42,7 @@ import {
   aoeFigureApplies,
   bandBoxApplies,
   blockedBandsNote,
+  districtInputPlans,
   districtLoadValues,
   editedBoxes,
   linkScenario,
@@ -77,6 +79,8 @@ const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
 const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
 const FY2027: Mode = { kind: 'live', year: 2027, adjusted: false };
 const EXAMPLE: Mode = { kind: 'example' };
+/** Milton's weighted count in the example after an FY2026 load (review 1a); worked out by this test's run. */
+const EXAMPLE_MILTON_COUNT = 2353.54;
 
 const SOURCE = 'AOE FY2026 weighting file';
 
@@ -482,9 +486,76 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         el: '46',
         'econ-prior': '',
         'el-prior': '',
-        density: '207.9',
+        // Plan 2026-12-21-model-aoe-density, Task 2.2: the State's FY2026 figure (was the Census 2020 count over land, '207.9').
+        density: '176.7',
         cla: '0.8848',
       });
+    });
+    // Owner's decision 2026-12-21 (review 1a): after a load, the example keeps the loaded year's
+    // density (it was refused and blanked, so the weighted count went blank).
+    it('Milton loaded for FY2026 then switched to the example: density 176.7 (for FY2026) and a weighted count', () => {
+      const plans = districtInputPlans('town/milton', EXAMPLE, 2026, data.combiner, data.aoeCounts);
+      const density = plans.density!;
+      expect(density.kind).toBe('suggest');
+      if (density.kind !== 'suggest') return;
+      expect(density.value).toBe(176.7);
+      expect(density.note).toMatch(/^The State’s figure for this district: 176\.7 people per square mile, for FY2026\. /);
+      // The page after the switch: the FY2026 load's boxes, the district inputs redone for the example
+      // as applyDistrictInputs does (a box the reader typed is kept; else a ticked suggestion, else
+      // blank). The reader typed the poverty count (622.31): in the example its suggestion is the
+      // lunch count, which is never ticked, so an untyped poverty box is blank and blocks the count
+      // on main and here alike.
+      const switched = (typed: ReadonlySet<string>): Record<string, string> => {
+        const page: Record<string, string> = { ...(districtLoadValues('town/milton', PLAIN, data) ?? {}), 'state-placed': '0' };
+        for (const id of DISTRICT_INPUT_IDS) {
+          const plan = plans[id];
+          if (plan === undefined) continue;
+          const action = fieldAction(plan, typed.has(id));
+          if (action.kind === 'keep') continue;
+          page[id] = action.kind === 'suggest' && action.tick ? String(action.value) : '';
+        }
+        return page;
+      };
+      const page = switched(new Set(['econ']));
+      expect(page.econ).toBe('622.31');
+      expect(page.density).toBe('176.7');
+      const run = (boxes: Record<string, string>) =>
+        computeModel((id) => boxes[id] ?? '', {
+          mode: EXAMPLE,
+          parameters: parametersFor(EXAMPLE, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+        })?.membership.total ?? null;
+      const round = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 100) / 100);
+      expect(round(run(page)?.value)).toBe(EXAMPLE_MILTON_COUNT);
+      // The reviewer's two probes: blank density (as #198 left it) gives no count; main's 207.9 gives
+      // 2353.54 (Milton is over 100 either way, so no sparsity weight: the same count).
+      expect(run({ ...page, density: '' })?.value).toBeNull();
+      expect(round(run({ ...page, density: '207.9' })?.value)).toBe(2353.54);
+      // Nothing typed: density is 176.7 but the poverty box is blank, and only that blocks the count.
+      const untyped = switched(new Set());
+      expect(untyped.density).toBe('176.7');
+      expect(untyped.econ).toBe('');
+      const blocked = run(untyped);
+      expect(blocked?.value).toBeNull();
+      expect(blocked?.blockers.map((b) => b.ref)).toEqual(['Pupils whose family is at or below 185 percent of FPL']);
+    });
+    it('a load in a live year still plans the density for that year, whatever year was loaded', () => {
+      const at = (mode: Mode, loaded: number | null) => {
+        const p = districtInputPlans('town/milton', mode, loaded, data.combiner, data.aoeCounts).density!;
+        return p.kind === 'suggest' ? p.value : p.kind;
+      };
+      expect(at(FY2027, 2026)).toBe(177.2);
+      expect(at(PLAIN, 2027)).toBe(176.7);
+      expect(at(EXAMPLE, 2027)).toBe(177.2);
+      expect(at(EXAMPLE, null)).toBe('refuse');
+    });
+    it('town/milton fills 176.2, 176.7 and 177.2 for FY2025, FY2026 (both options) and FY2027', () => {
+      const density = (mode: Mode) => districtLoadValues('town/milton', mode, data)?.density;
+      expect(density({ kind: 'live', year: 2025, adjusted: false })).toBe('176.2');
+      expect(density(PLAIN)).toBe('176.7');
+      expect(density(ADJUSTED)).toBe('176.7');
+      expect(density(FY2027)).toBe('177.2');
     });
     it('town/milton FY2026 adjusted fills the older-year counts', () => {
       expect(districtLoadValues('town/milton', ADJUSTED, data)).toMatchObject({
@@ -527,7 +598,8 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         el: '46',
         'econ-prior': '',
         'el-prior': '',
-        density: '207.9',
+        // Plan 2026-12-21-model-aoe-density, Task 2.2: was '207.9' (the Census 2020 count over land).
+        density: '176.7',
       });
     });
     it('a kept box is left out of loaded, so it counts as edited', () => {
@@ -633,6 +705,12 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       expect(Object.keys(table).filter((e) => e.startsWith('su/'))).toEqual([]);
     });
 
+    it('Milton’s loaded density is 176.7 in both FY2026 options', () => {
+      const milton = table['town/milton']!;
+      expect(milton.loaded.plain.density).toBe('176.7');
+      expect(milton.loaded.adjusted.density).toBe('176.7');
+    });
+
     it("town/milton: the parts, and what a load fills in each FY2026 option", () => {
       const milton = table['town/milton']!;
       expect(milton.parts).toEqual(statePartsFor('town/milton', PLAIN, data.combiner));
@@ -730,6 +808,114 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       expect(sharedDistrictOpen(linkOf('town/nowhere'), OPTIONS, PLAIN, data)).toBeNull();
       expect(sharedDistrictOpen(linkOf('__proto__'), OPTIONS, PLAIN, data)).toBeNull();
       expect(sharedDistrictOpen(linkOf('<script>alert(1)</script>'), OPTIONS, PLAIN, data)).toBeNull();
+    });
+
+    // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): a link made before the density box
+    // took the State's figure carries the old Census figure (or no density where that was blank). It
+    // opens with the State's figure, not counted as typed, so it keeps the State's count. Narrowed by
+    // the owner's decision 2026-12-21 (review 2a): a density is refreshed only when the link marks it
+    // as an estimate (est=density, as the page wrote for the ticked suggestion); a typed one is kept.
+    describe('an old FY2026 link (decision Q4)', () => {
+      const EST = new Set(['density']);
+      /** The page a sharer had before the change: a fresh load's non-blank boxes, with `density` as the link held it. */
+      const oldLink = (entity: string, density: string | undefined): Record<string, string> => {
+        const values = Object.entries(districtLoadValues(entity, PLAIN, data) ?? {}).filter(([id, v]) => v !== '' && id !== 'density');
+        const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
+        return linkOf(entity, {
+          ...Object.fromEntries(values),
+          'state-placed': '0',
+          'statewide-avg': String(average),
+          ...(density === undefined ? {} : { density }),
+        });
+      };
+      /** The receiver's page as the island leaves it: the link's boxes, the left-out ones blank, the density the open writes. */
+      const opened = (link: Record<string, string>, estimated: ReadonlySet<string> = new Set()) => {
+        const open = sharedDistrictOpen(link, new Set(Object.keys(data.combiner.districts)), PLAIN, data, estimated);
+        if (open === null) throw new Error('no open');
+        const page: Record<string, string> = { ...link, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+        if (open.densityRefresh !== null) page.density = open.densityRefresh;
+        const computed = computeModel((id) => page[id] ?? '', {
+          mode: PLAIN,
+          parameters: parametersFor(PLAIN, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+          stateLoad: open.stateLoad,
+        });
+        return { open, page, count: Math.round((computed?.membership.total.value ?? Number.NaN) * 100) / 100, state: computed?.state ?? null };
+      };
+
+      it('a Milton link with density 207.9 marked as an estimate opens with 176.7, not typed, and the State’s count 2417.47', () => {
+        const got = opened(oldLink('town/milton', '207.9'), EST);
+        expect(got.open.densityRefresh).toBe('176.7');
+        // Review (g): the note under the box is written as a load writes it.
+        expect(got.open.densityRefreshNote).toBe(districtDensityText('town/milton', data.combiner, 2026));
+        expect(got.open.densityRefreshNote).toMatch(/^The State’s figure for this district: 176\.7 people per square mile, for FY2026\./);
+        expect(got.page.density).toBe('176.7');
+        expect(got.open.typed.has('density')).toBe(false);
+        expect(got.open.blank).not.toContain('density');
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(2417.47);
+      });
+
+      it('an Essex Westford link with no density opens with 311.4 and the State’s count 5441.46', () => {
+        const got = opened(oldLink('ud/essex-westford-educational-community-unified-union-sd-51', undefined));
+        expect(got.open.densityRefresh).toBe('311.4');
+        expect(got.open.densityRefreshNote).toBe(districtDensityText('ud/essex-westford-educational-community-unified-union-sd-51', data.combiner, 2026));
+        expect(got.open.blank).not.toContain('density');
+        expect(got.open.typed.has('density')).toBe(false);
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(5441.46);
+      });
+
+      it('a Milton link with a typed 207.9 (no estimate mark) keeps it, counted as typed', () => {
+        const got = opened(oldLink('town/milton', '207.9'));
+        expect(got.open.densityRefresh).toBeNull();
+        expect(got.open.densityRefreshNote).toBeNull();
+        expect(got.page.density).toBe('207.9');
+        expect(got.open.typed.has('density')).toBe(true);
+        expect(got.state?.computed).toEqual(new Set(['sparsity', 'small_school']));
+        // A lower-limit mark is not an estimate mark.
+        expect(sharedDistrictOpen(oldLink('town/milton', '207.9'), new Set(['town/milton']), PLAIN, data, new Set(['econ']))?.densityRefresh).toBeNull();
+      });
+
+      it('an Alburgh link with density 72.4 marked as an estimate opens with the State’s count 553.17, not 527.43', () => {
+        const got = opened(oldLink('town/alburgh', '72.4'), EST);
+        expect(got.page.density).toBe('45.7');
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(553.17);
+        // Without the mark (a typed 72.4), it counts as typed and the page works sparsity out at 0.07.
+        const typed = { ...oldLink('town/alburgh', '72.4') };
+        const open = sharedDistrictOpen(typed, new Set(['town/alburgh']), PLAIN, data)!;
+        expect(open.densityRefresh).toBeNull();
+        const page: Record<string, string> = { ...typed, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+        const computed = computeModel((id) => page[id] ?? '', {
+          mode: PLAIN,
+          parameters: parametersFor(PLAIN, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+          stateLoad: open.stateLoad,
+        });
+        expect(Math.round((computed?.membership.total.value ?? 0) * 100) / 100).toBe(527.43);
+      });
+
+      it('a Milton link with density 50 keeps 50 and counts it as typed, marked or not', () => {
+        expect(opened(oldLink('town/milton', '50'), EST).open.densityRefresh).toBeNull();
+        const got = opened(oldLink('town/milton', '50'));
+        expect(got.open.densityRefresh).toBeNull();
+        expect(got.page.density).toBe('50');
+        expect(got.open.typed.has('density')).toBe(true);
+        expect(got.state?.computed).toEqual(new Set(['sparsity', 'small_school']));
+      });
+
+      it('a new link with the State’s figure opens as it did; one the sharer blanked stays blank', () => {
+        const fresh = opened(oldLink('town/milton', '176.7'), EST);
+        expect(fresh.open.densityRefresh).toBeNull();
+        expect(fresh.open.typed.has('density')).toBe(false);
+        const blanked = opened(oldLink('town/milton', undefined));
+        expect(blanked.open.densityRefresh).toBeNull();
+        expect(blanked.open.blank).toContain('density');
+        expect(blanked.open.typed.has('density')).toBe(true);
+      });
     });
   });
 });

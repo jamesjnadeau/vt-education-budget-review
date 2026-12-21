@@ -319,6 +319,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 - Statute: 32 V.S.A. § 5402(a)(1)
 - Status: signed: James Nadeau (2026-08-01)
+- **Re-cited and re-signed: James Nadeau (2026-12-21)** to 2025 Acts and Resolves No. 24, Sec. 1 (audit item E7, `docs/audit-signoff-worksheet.md`). The quote below is the old one, kept in the entry's `structural_note`; the new quote is the act's sentence, snapshot `model/statute/2026-11-28/act-2025-024-secs-1-3.txt`.
 
 **Quote in file:**
 
@@ -399,6 +400,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 - Statute: 32 V.S.A. § 5401(15)
 - Status: signed: James Nadeau (2026-08-01)
+- **Re-cited and re-signed: James Nadeau (2026-12-21)** to 2025 Acts and Resolves No. 24, Sec. 1 (audit item E7, `docs/audit-signoff-worksheet.md`). The quote below is the old one, kept in the entry's `structural_note`; the new quote is the act's sentence, snapshot `model/statute/2026-11-28/act-2025-024-secs-1-3.txt`.
 
 **Quote in file:**
 
@@ -410,6 +412,7 @@ _Effective-date flags in this snapshot:_ L10, L63, L64, L70, L71, L74
 
 - Statute: 32 V.S.A. § 5401(16)
 - Status: signed: James Nadeau (2026-08-01)
+- **Re-cited and re-signed: James Nadeau (2026-12-21)** to 2025 Acts and Resolves No. 24, Sec. 1 (audit item E7, `docs/audit-signoff-worksheet.md`). The quote below is the old one, kept in the entry's `structural_note`; the new quote is the act's sentence, snapshot `model/statute/2026-11-28/act-2025-024-secs-1-3.txt`.
 
 **Quote in file:**
 

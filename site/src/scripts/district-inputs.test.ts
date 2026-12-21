@@ -4,9 +4,10 @@
  * Each is a suggestion with a source, a choice, or a plain refusal. Never a
  * demo number.
  *
- * These four inputs come from the SY25 AOE counts, the 2020 Census and the
- * August 2025 tax-rates file. None varies by year in the held data, so one
- * check per district covers every year the site shows.
+ * These four inputs come from the SY25 AOE counts, the State's density for the
+ * fiscal year (AOE's sparsity file or calculator, district-density.ts) and the
+ * August 2025 tax-rates file. Only the density varies by year, so these checks
+ * plan FY2026; district-density.test.ts covers the other years.
  */
 
 import { existsSync, readFileSync } from 'node:fs';
@@ -14,10 +15,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
-  combinedDensity,
   combinedSubgroupEstimate,
   type CombinerData,
 } from './combiner-view.ts';
+import { districtDensityText } from './district-density.ts';
 import { emptyBoxCopy, planDistrictInputs, type InputField, type InputPlan } from './district-inputs.ts';
 
 // combiner.json is generated (git-ignored). Without it the data-driven tests skip,
@@ -33,14 +34,16 @@ const DEMO: Record<InputField, number> = { econ: 40, el: 8, density: 30, cla: 0.
 const HINESBURG_CLA = 1.148;
 const SHELBURNE_CLA = 0.624;
 
+const YEAR = 2026;
+
 function plans() {
-  return Object.keys(data.districts).map((slug) => [slug, planDistrictInputs(slug, data)] as const);
+  return Object.keys(data.districts).map((slug) => [slug, planDistrictInputs(slug, data, YEAR)] as const);
 }
 
 function sourceValue(slug: string, field: InputField): number | null {
   if (field === 'econ') return combinedSubgroupEstimate([slug], data, 'frl')?.sum ?? null;
   if (field === 'el') return combinedSubgroupEstimate([slug], data, 'ell')?.sum ?? null;
-  if (field === 'density') return combinedDensity([slug], data)?.density2020 ?? null;
+  if (field === 'density') return data.districts[slug]?.state_density_by_year?.[String(YEAR)]?.density ?? null;
   const towns = data.districts[slug]?.towns ?? [];
   return towns.length === 1 ? (data.towns[towns[0] as string]?.cla ?? null) : null;
 }
@@ -166,11 +169,40 @@ describe.skipIf(!HAVE_DATA)('planDistrictInputs on the built data', () => {
     );
   });
 
-  it('density is suggested from the 2020 Census and ticked', () => {
-    const p = planDistrictInputs('town/milton', data).density;
+  // Re-pinned in plan 2026-12-21-model-aoe-density, Task 2.2: was the Census 2020 count over land
+  // (combinedDensity(...).density2020, 207.9); now the State's FY2026 figure, land plus water.
+  it('density is suggested from the State’s figure for the year and ticked', () => {
+    const p = planDistrictInputs('town/milton', data, 2026).density;
     expect(p.kind).toBe('suggest');
     if (p.kind !== 'suggest') return;
-    expect(p.value).toBe(combinedDensity(['town/milton'], data)?.density2020);
+    expect(p.value).toBe(176.7);
+    expect(p.note).toBe(districtDensityText('town/milton', data, 2026));
     expect(p.tickByDefault).toBe(true);
+    expect(p.reported).toBeUndefined();
+  });
+
+  it('density follows the year: 177.2 in FY2027, 174.6 in FY2028', () => {
+    const value = (year: number) => {
+      const p = planDistrictInputs('town/milton', data, year).density;
+      return p.kind === 'suggest' ? p.value : null;
+    };
+    expect(value(2027)).toBe(177.2);
+    expect(value(2028)).toBe(174.6);
+  });
+
+  it('density with no tax year (the example) asks for one; a supervisory union stays not published (Q7)', () => {
+    expect(planDistrictInputs('town/milton', data).density).toEqual({
+      kind: 'refuse',
+      reason: 'Pick a tax year and this box can start from the State’s figure.',
+    });
+    expect(planDistrictInputs('town/milton', data, null).density.kind).toBe('refuse');
+    expect(planDistrictInputs('su/milton', data, 2026).density).toEqual({
+      kind: 'refuse',
+      reason: 'The population density for this district is not published.',
+    });
+    expect(planDistrictInputs('su/milton', data).density).toEqual({
+      kind: 'refuse',
+      reason: 'The population density for this district is not published.',
+    });
   });
 });

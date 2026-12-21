@@ -63,20 +63,20 @@ import {
   weightedAdmComparison,
   type Suggestion,
 } from './adm-prefill.ts';
-import type { CombinerData } from './combiner-view.ts';
+import type { CombinerData, DistrictDensitySource } from './combiner-view.ts';
+import { densitySourceFor, runDensityBandNote } from './district-density.ts';
 import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
   emptyBoxCopy,
   fieldAction,
-  planDistrictInputs,
   type InputField,
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
 import { excessSpendingCopy, excessSpendingLabeller } from './excess-spending-copy.ts';
 import { liveModeOptions, modeAfterLoad, parseMode, type Mode } from './adjusted-mode.ts';
-import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
+import type { AoeCountsData } from './aoe-count-plans.ts';
 import {
   LOWER_LIMIT_PARAM,
   SHARE_FIELDS,
@@ -97,6 +97,7 @@ import {
   aoeWeightedAdmOf,
   blockedBandsNote,
   linkScenario,
+  districtInputPlans,
   sharedDistrictOpen,
   sharedLinkFields,
   showAdmComparison,
@@ -795,6 +796,8 @@ export interface FoundationExportState {
   mode: Mode;
   result: ModelResult;
   computed: ModelComputed;
+  /** Where the density box's State figure comes from in this mode's year (combiner.json); null in the example or with none. */
+  densitySource: DistrictDensitySource | null;
 }
 
 export function initModelTool(
@@ -973,6 +976,23 @@ export function initModelTool(
     card.hidden = rateLine === null && note === null;
   };
 
+  // The band note under the density box (decision Q5; runDensityBandNote decides). Made here, so the
+  // built page does not change; the box's field is a flex column, so it is a line of its own.
+  const densityBandBox = ((): HTMLElement | null => {
+    const note = document.querySelector<HTMLElement>('[data-input-note="density"]');
+    if (!note) return null;
+    const box = el('small', 'adm-source');
+    box.dataset.densityBandNote = '';
+    box.hidden = true;
+    note.after(box);
+    return box;
+  })();
+  const showDensityBandNote = (text: string | null): void => {
+    if (!densityBandBox) return;
+    densityBandBox.textContent = text ?? '';
+    densityBandBox.hidden = text === null;
+  };
+
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
@@ -1019,6 +1039,7 @@ export function initModelTool(
     const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
     // After the run: the note hides while AOE's long-term counts are in use.
     refreshBlockedNote(computed?.result.stateCounts ?? false);
+    showDensityBandNote(runDensityBandNote(computed, stateLoad, readBox('density') ?? ''));
     if (computed === null) {
       walkthrough.replaceChildren();
       if (studentSummary) studentSummary.replaceChildren();
@@ -1235,18 +1256,13 @@ export function initModelTool(
     recompute();
   });
   const applyDistrictInputs = (entity: string): void => {
-    // AOE's own counts replace the lunch-count suggestion in FY2026 and
-    // FY2026 (adjusted); the older-year boxes are used only when adjusted.
-    const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
-    const plans: Record<string, InputPlan> = {
-      ...planDistrictInputs(entity, combinerData),
-      'econ-prior': notAdjusted,
-      'el-prior': notAdjusted,
-      ...planAoeCounts(entity, parseMode(modeSelect?.value), aoeCounts, {
-        sus: combinerData.sus,
-        nameOf: (slug) => labels[slug]?.name ?? combinerData.towns[slug]?.label ?? slug,
-      }),
-    };
+    // AOE's own counts replace the lunch-count suggestion in FY2026 and FY2026 (adjusted); the
+    // older-year boxes are used only when adjusted; the density box uses the year in effect, or in
+    // the example the loaded year (state-parts.ts districtInputPlans).
+    const loadedYear = admPlan.kind === 'fill' ? Number(admPlan.mode) : null;
+    const plans = districtInputPlans(entity, parseMode(modeSelect?.value), Number.isFinite(loadedYear) ? loadedYear : null, combinerData, aoeCounts, (slug) =>
+      labels[slug]?.name ?? combinerData.towns[slug]?.label ?? slug,
+    );
     districtPlans = plans;
     for (const id of DISTRICT_INPUT_IDS) {
       const plan = plans[id];
@@ -1545,7 +1561,13 @@ export function initModelTool(
   const linkedScenario = decodeScenario(window.location.search);
   applyScenario(withoutDistrict(linkedScenario));
   const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
-  const sharedDistrict = sharedDistrictOpen(linkedScenario, pickerOptions, parseMode(modeSelect?.value), loadData);
+  const sharedDistrict = sharedDistrictOpen(
+    linkedScenario,
+    pickerOptions,
+    parseMode(modeSelect?.value),
+    loadData,
+    decodeEstimated(window.location.search),
+  );
   const sharedFields = sharedLinkFields(linkedScenario, sharedDistrict !== null);
   if (sharedDistrict !== null && loadEntity) {
     loadEntity.value = sharedDistrict.entity;
@@ -1554,6 +1576,23 @@ export function initModelTool(
     for (const id of sharedDistrict.blank) {
       const field = document.getElementById(id) as HTMLInputElement | null;
       if (field) field.value = '';
+    }
+    // A link made before the density box took the State's figure opens with that figure, as loaded
+    // (decision Q4; sharedDistrictOpen decides).
+    if (sharedDistrict.densityRefresh !== null) {
+      const density = document.getElementById('density') as HTMLInputElement | null;
+      if (density) density.value = sharedDistrict.densityRefresh;
+      // As a load writes it (review g): the note under the box and, for a figure, the ticked
+      // suggestion, so the box is an estimate with its source.
+      const note = document.querySelector<HTMLElement>('[data-input-note="density"]');
+      if (note) note.textContent = sharedDistrict.densityRefreshNote ?? '';
+      const value = Number(sharedDistrict.densityRefresh);
+      if (sharedDistrict.densityRefresh !== '' && Number.isFinite(value) && sharedDistrict.densityRefreshNote !== null) {
+        setSuggestion('density', { value, label: `Use this number (${value})`, estimate: sharedDistrict.densityRefreshNote });
+        estimates.set('density', { how: sharedDistrict.densityRefreshNote });
+        const check = suggestionBox('density')?.querySelector('input');
+        if (check) check.checked = true;
+      }
     }
     // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
     // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the
@@ -1612,6 +1651,7 @@ export function initModelTool(
       mode: lastResult.mode,
       result: lastResult.computed.result,
       computed: lastResult.computed,
+      densitySource: densitySourceFor(combinerData.district_density_sources, lastResult.mode.kind === 'live' ? lastResult.mode.year : null),
     };
   };
   return { resetDistrict, exportState };
