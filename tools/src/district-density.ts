@@ -118,6 +118,9 @@ export function districtDensities(input: {
         };
         continue;
       }
+      // A district with no calculator figure (FY2028: Ferdinand) falls back to the file only if the file
+      // holds July 1 of fiscal year − 3 (2025 for FY2028). Today's file stops at 2024, so it gets nothing;
+      // a re-import that adds 2025 would give such districts a file figure for FY2028 (plan rule, Q2).
       if (!sparsity || !fileHasYear) continue;
       const parts: MunicipalityPart[] = [];
       const villages: Array<{ village: string; town: string }> = [];

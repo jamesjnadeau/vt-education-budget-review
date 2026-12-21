@@ -99,6 +99,7 @@ export interface DistrictDensity {
   municipalities: number;
   /** `village` is the town slug; `town` the municipality name. */
   villages: Array<{ village: string; town: string }>;
+  /** Town slugs (`town/...`), unlike `StateDensity.missing`, which holds display names. */
   missing: string[];
 }
 

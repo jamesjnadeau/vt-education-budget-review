@@ -1,4 +1,5 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
@@ -6,7 +7,9 @@ import type { SparsityRecord, SparsityTown } from '@vt-budget/model';
 
 import { loadSparsityRecord, SPARSITY_RECORD_PATH } from './aoe/sparsity/record.ts';
 import { loadWeighting, weightingPath } from './aoe/weighting/record.ts';
+import type { CombinerData } from './combiner-data.ts';
 import { DENSITY_FISCAL_YEARS, districtDensities, type DensityCalculator } from './district-density.ts';
+import { REPO_ROOT } from './paths.ts';
 
 function town(entity: string, municipality: string, population: Record<string, number>, land: number, water: number, part_of?: string): SparsityTown {
   return {
@@ -178,6 +181,13 @@ describe('districtDensities', () => {
       if (!existsSync(SPARSITY_RECORD_PATH) || !existsSync(weightingPath(2028))) ctx.skip(SKIP);
       return districtDensities({ districts: DISTRICTS, sparsity: loadSparsityRecord(), calculators: [loadWeighting(2028)] });
     };
+    it('the member towns above are the built combiner.json’s, so the pins below cannot pass on a stale list', (ctx) => {
+      const file = join(REPO_ROOT, 'site', 'src', 'generated', 'combiner.json');
+      if (!existsSync(file)) ctx.skip('site/src/generated/combiner.json is missing: run `npm run build:data`');
+      const built = JSON.parse(readFileSync(file, 'utf8')) as CombinerData;
+      expect(DISTRICTS.map((d) => ({ entity: d.entity, towns: built.districts[d.entity]?.towns }))).toEqual(DISTRICTS);
+    });
+
     const byYear = (out: ReturnType<typeof districtDensities>, entity: string) =>
       DENSITY_FISCAL_YEARS.map((fy) => out.byDistrict[entity]?.[String(fy)]?.density ?? null);
 
