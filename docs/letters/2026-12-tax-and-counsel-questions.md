@@ -65,12 +65,12 @@ None of the steps below has a rounding rule in the statute. In each case one rou
 ### 2c. FY2025 spending adjustment, rounded to 5 places
 
 - **What the law says.** The spending adjustment is "the greater of one or a fraction" of per-pupil education spending (plus excess spending) over the property yield (32 V.S.A. § 5401(13)(A), `model/statute/2026-12-16/32-vsa-5401.txt`, lines 183–188). No rounding is stated.
-- **What the published rates fit** (`docs/law-and-aoe-audit/scripts/tax/detail2.out`). For FY2025, using the Agency's printed per-pupil figures, rounding the adjustment to 5 places reproduces 209 of 211 single-district towns. Without rounding, 197 do. The two left are Ferdinand and Somerset, which are unorganized towns with a rate of 1.0000. In FY2026, rounding to 5 places does not help (207 of 253, against 213 without it).
+- **What the published rates fit** (`docs/law-and-aoe-audit/scripts/tax/detail2.out`). For FY2025, using the Agency's printed per-pupil figures, rounding the adjustment to 5 places reproduces 209 of 211 single-district towns. Without rounding, 197 do. The two left are Ferdinand and Somerset, unorganized towns whose spending adjustment 16 V.S.A. § 4031(a) sets at one, so their rate is 1.0000 (`model/statute/2026-12-20/16-vsa-4031.txt`, lines 11–12). In FY2026, rounding to 5 places does not help (207 of 253, against 213 without it).
 - **Question.** Did the Department round the FY2025 spending adjustment to 5 places? What rounding, if any, does it apply in FY2026 and FY2027?
 
 ### 2d. The rest of the chain
 
-In FY2026, 19 towns still differ from the published rate by ±$0.0001 under our best combination of rules (`docs/law-and-aoe-audit/scripts/tax/detail.out`, FY2026 block). Many of them are towns split between districts (`docs/law-and-aoe-audit/tax-findings.md`, TAX-7). **Question:** could the Department tell us its rounding at each step: per-pupil spending, the spending adjustment, the district rate, and the blend weights?
+In FY2026, 19 towns still differ from the published rate by ±$0.0001 under the rules above (`docs/law-and-aoe-audit/scripts/tax/detail.out`, FY2026 block). Seventeen of them are towns split between districts; the other two are Burlington and South Burlington. Rounding each district rate to 4 places before the blend raises the match from 213 to 218 of 253, but no rule we tested matches them all (`detail2.out`; `docs/law-and-aoe-audit/tax-findings.md`, TAX-7). **Question:** could the Department tell us its rounding at each step: per-pupil spending, the spending adjustment, the district rate, and the blend weights?
 
 ## Closing
 
@@ -94,8 +94,8 @@ All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md
 | 1 | Blend for towns in two districts: weighted vs unweighted | A6; TAX-2 | `model/statute/2026-12-16/32-vsa-5402.txt` 141–147, 181; `model/statute/2026-12-16/16-vsa-4001.txt` 96–101, 110–111; 2022 Acts No. 127, Secs. 24 and 29 (not yet on file) | `scripts/tax/reproduce.out`, `detail.out`, `blend.out`; `warehouse/aoe-weighting/fy2026.yaml` |
 | 2a | CLA ÷ SA to 4 places | B3, D2; TAX-1 | `32-vsa-5402.txt` 49–51 | `scripts/tax/detail.out`; `warehouse/tax-rates/fy2026.yaml`, `fy2027.yaml` |
 | 2b | Act 84 decrease to 3 places; "under subsection (b)" | B3; TAX-7 | `model/statute/2026-10-22/act-2024-183-secs-16-17-25.txt` 31–51 | `scripts/tax/reproduce.out` |
-| 2c | FY2025 spending adjustment to 5 places | B3; TAX-6, TAX-7 | `model/statute/2026-12-16/32-vsa-5401.txt` 183–188 | `scripts/tax/detail2.out`, `reproduce.out` |
-| 2d | Rounding at each step (19 towns at ±0.0001) | TAX-7 | none | `scripts/tax/reproduce.out`, `detail.out` |
+| 2c | FY2025 spending adjustment to 5 places | B3; TAX-6, TAX-7 | `model/statute/2026-12-16/32-vsa-5401.txt` 183–188; `model/statute/2026-12-20/16-vsa-4031.txt` 11–12 | `scripts/tax/detail2.out`, `reproduce.out` |
+| 2d | Rounding at each step (19 towns at ±0.0001) | TAX-7 | none | `scripts/tax/reproduce.out`, `detail.out`, `detail2.out` |
 
 ---
 
@@ -106,4 +106,4 @@ All paths are in the repository. "Audit" means `docs/law-and-aoe-audit/README.md
 - The intro's split of the other 40 (19 rounding, Buels Gore, 10 modified-union towns, 10 in four districts over the threshold) is the residual table in `docs/act-127-transition.md` (§ "What is left, at town level"), which sums to 40. It no longer says "a likely cause for each": the four excess districts' amounts are not on file, and for Norwich the budgets on file do not support a bond exclusion of the size needed (`docs/follow-ups.md`, Norwich questions).
 - **Act 127 Sec. 29 was read for this letter (2026-12-21), and it changed point 1.** The enacted PDF (`https://legislature.vermont.gov/Documents/2022/Docs/ACTS/ACT127/ACT127%20As%20Enacted.pdf`, sha256 `79e5a889…986c629`, the same file `model/statute/2026-11-29/act-2022-127-secs-8-30.txt` was cut from) was fetched with `npm run vt:fetch` to scratch only. Page 40: the redline (read from the PDF's drawn lines with PyMuPDF; pdftotext shows struck and inserted words run together) has "equalized pupils" struck and "long-term membership, as defined in 16 V.S.A. § 4001(7)," underlined in (e)(2)(C). Sec. 24 repeals § 4001(3) "Equalized pupils". So the old "we suspect the cross-reference was simply not updated" was wrong and is gone. **Capture Secs. 24 and 29 as a statute snapshot before sending** (the letter cites them by act and page, not by a repository file).
 - **Point 2b(b)** (the "under subsection (b)" cross-reference) is from TAX-7. It was not in the request, but it is in the same text Counsel will read. Delete it if you want the letter to stay on the two named topics.
-- **Left out:** the per-pupil figures for Canaan and NEK Choice in FY2025 (B4), the excess-spending and threshold requests (in the AOE letter), and the unorganized towns' rate of 1.00 under 16 V.S.A. § 4031, which we have not snapshotted.
+- **Left out:** the per-pupil figures for Canaan and NEK Choice in FY2025 (B4) and the excess-spending and threshold requests (in the AOE letter). The unorganized towns' rate of 1.0000 is no longer a gap: 16 V.S.A. § 4031 is on `main` (#177) and is now cited in the intro and 2c.
