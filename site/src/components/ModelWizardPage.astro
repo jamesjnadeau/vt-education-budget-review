@@ -557,7 +557,10 @@ const compareStep = step('compare');
                foundation set. Its words come from cardModel (scripts/foundation-card.ts); this markup
                holds the containers, the labels and the three boxes' help. The boxes and the slider
                sit outside the form: the boxes tell the tool themselves; the slider only redraws. -->
-          <FoundationCard />{Astro.slots.has('results-actions') && <slot name="results-actions" />}
+          <FoundationCard>
+            {/* Filled by the model tool (state-parts.ts sharedTownNote) for a town another district also bills. */}
+            <div slot="towns" data-shared-town-note hidden></div>
+          </FoundationCard>{Astro.slots.has('results-actions') && <slot name="results-actions" />}
         </section>
         )}
     </div>

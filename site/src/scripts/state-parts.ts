@@ -17,7 +17,8 @@ import type { MembershipInput, ParameterSet, PublishedWeights } from '@vt-budget
 import { act84Fill, bandFill, planAdmPrefill, spendingFill, type PrefillPlan } from './adm-prefill.ts';
 import type { Mode } from './adjusted-mode.ts';
 import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
-import type { CombinerData } from './combiner-view.ts';
+import { encodeCombiner } from './combiner-share.ts';
+import { isListed, nameOf, type CombinerData } from './combiner-view.ts';
 import { claSelectOptions, fieldAction, planDistrictInputs, type InputPlan, type SelectOption } from './district-inputs.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
@@ -610,4 +611,77 @@ export function bandBoxApplies(id: string, stateCounts: boolean): boolean {
 /** The blocked-bands note (`blockedBandsText`), hidden while AOE's long-term counts are in use. */
 export function blockedBandsNote(text: string | null, stateCounts: boolean): string | null {
   return stateCounts ? null : text;
+}
+
+/**
+ * The note beside the billed rate (Result step and the new-formula card) when the town of the loaded
+ * FY2026 district is billed by more than one district (combiner.json `towns[town].districts`). The
+ * page's rate is this district's alone; the town's billed rate mixes in its other districts, so the
+ * note says that and links to Combine districts. It names no number as the town's rate.
+ * `link` is the link's words; `lead` the words before it; `path` is from the site root (the island
+ * adds the base), with the loaded district picked when Combine districts lists it.
+ */
+export interface SharedTownNote {
+  readonly text: string;
+  readonly lead: string;
+  readonly link: string;
+  readonly path: string;
+}
+
+/** What the page has loaded and picked, for `sharedTownNote`. */
+export interface SharedTownPick {
+  /** The mode in effect for this run. */
+  readonly mode: Mode;
+  /** The district a load filled the page from, and its budget year; null when none is loaded. */
+  readonly loaded: { readonly entity: string; readonly year: number } | null;
+  /**
+   * The CLA town picker's selected index (`claSelectOptions` order: 0 is "Pick your town"), or -1
+   * when the picker is hidden. A district with one town needs no pick.
+   */
+  readonly townPick: number;
+}
+
+/**
+ * The town a loaded district's rate is for: its only town, or the town picked in the CLA town
+ * picker (its options are `claSelectOptions(planDistrictInputs(entity, data).cla)`); null when the
+ * district is unknown or no town is picked.
+ */
+export function loadedTown(entity: string, townPick: number, data: CombinerData): string | null {
+  const towns = data.districts[entity]?.towns ?? [];
+  if (towns.length === 1) return towns[0] as string;
+  if (towns.length === 0 || townPick < 1) return null;
+  const plan = planDistrictInputs(entity, data).cla;
+  if (plan.kind !== 'choose') return null;
+  return plan.choices[townPick - 1]?.town ?? null;
+}
+
+/**
+ * The note for this run, or null: only in a live FY2026 mode (plain or adjusted), for a district
+ * loaded for FY2026 whose town (`loadedTown`) other districts also bill. FY2027, FY2025, the
+ * example, "Type my own", a district with no town picked and a town only one district bills get none.
+ */
+export function sharedTownNote(pick: SharedTownPick, data: CombinerData): SharedTownNote | null {
+  const { mode, loaded } = pick;
+  if (mode.kind !== 'live' || mode.year !== STATE_YEAR || data.fiscal_year !== STATE_YEAR) return null;
+  if (loaded === null || loaded.year !== STATE_YEAR) return null;
+  const town = loadedTown(loaded.entity, pick.townPick, data);
+  if (town === null) return null;
+  const districts = data.towns[town]?.districts ?? [];
+  if (!districts.includes(loaded.entity)) return null;
+  const others = districts.filter((d) => d !== loaded.entity).length;
+  if (others === 0) return null;
+  const name = nameOf(town, data);
+  const also = others === 1 ? 'another school district' : `${others} other school districts`;
+  const rest = others === 1 ? 'the other district' : 'the other districts';
+  const query = isListed(loaded.entity, data)
+    ? `?${encodeCombiner({ year: STATE_YEAR, districts: [loaded.entity], factor: '', act84: '', density: '' })}`
+    : '';
+  return {
+    text:
+      `${name} also pays school tax to ${also}. The rate shown here is for this district alone. ` +
+      `The rate ${name} pays mixes in ${rest} too.`,
+    lead: 'To work with more than one district at a time, use',
+    link: 'Combine districts',
+    path: `/combiner/${query}`,
+  };
 }

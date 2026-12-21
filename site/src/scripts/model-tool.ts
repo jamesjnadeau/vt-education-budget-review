@@ -101,10 +101,12 @@ import {
   sharedLinkFields,
   showAdmComparison,
   showLtwadmNote,
+  sharedTownNote,
   stateFiguresLine,
   stateLoadAfterModeSwitch,
   stateLoadFor,
   type DistrictLoadData,
+  type SharedTownNote,
   type StateLoad,
 } from './state-parts.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
@@ -936,10 +938,41 @@ export function initModelTool(
   /** The last run that worked something out, for exportState(); null before the first, or with no parameter file. */
   let lastResult: { computed: ModelComputed; mode: Mode } | null = null;
 
+  /** A note as a paragraph: its words, then the link words before a link, then a full stop. */
+  const townNoteParagraph = (note: SharedTownNote, cls: string): HTMLElement => {
+    const p = el('p', cls, `${note.text} ${note.lead} `);
+    const link = document.createElement('a');
+    link.textContent = note.link;
+    link.href = `${import.meta.env.BASE_URL.replace(/\/$/, '')}${note.path}`;
+    p.append(link, '.');
+    return p;
+  };
+  // The note for a town other districts also bill (state-parts.ts decides), and the copy of it on the
+  // new-formula card beside "Your rate as billed today". Null clears the card's copy.
+  const townNoteFor = (mode: Mode): SharedTownNote | null => {
+    const entity = (document.getElementById('load-entity') as HTMLSelectElement | null)?.value ?? '';
+    const picker = document.getElementById('cla-town') as HTMLSelectElement | null;
+    const note = sharedTownNote(
+      {
+        mode,
+        loaded: admPlan.kind === 'fill' && entity !== '' ? { entity, year: Number(admPlan.mode) } : null,
+        townPick: picker && !picker.hidden ? picker.selectedIndex : -1,
+      },
+      combinerData,
+    );
+    const card = document.querySelector<HTMLElement>('[data-shared-town-note]');
+    if (card) {
+      card.replaceChildren(...(note === null ? [] : [townNoteParagraph(note, 'foundation-small')]));
+      card.hidden = note === null;
+    }
+    return note;
+  };
+
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
     const adjusted = mode.kind === 'live' && mode.adjusted;
+    const townNote = townNoteFor(mode);
     if (exampleWarning) exampleWarning.hidden = !useExample;
     if (adjustedNotice) adjustedNotice.hidden = !adjusted;
     for (const part of document.querySelectorAll<HTMLElement>('[data-adjusted-only]')) part.hidden = !adjusted;
@@ -1024,6 +1057,8 @@ export function initModelTool(
       dl.append(dd);
     }
     summary.append(dl);
+    // Right under the billed rate: a town other districts also bill (townNoteFor).
+    if (townNote !== null) summary.append(townNoteParagraph(townNote, 'field-help shared-town-note'));
 
     // Which parts of the count are the State's own figures, said once under the result.
     const figuresLine = stateFiguresLine(computed.state, adjusted);
