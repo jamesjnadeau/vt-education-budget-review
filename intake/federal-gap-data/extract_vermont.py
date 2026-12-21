@@ -80,3 +80,18 @@ for out, name in IDEA:
         rows = [row for row in r if len(row) > 1 and row[1] == '50']
     # The file's own layout is kept: note lines, blank line, header, Vermont rows.
     write(out, notes[0], notes[1:] + rows)
+
+# IDEA Part B child count, state level (one row per environment and disability category).
+# Same layout as the LEA files, but it starts "Year, State Name, ..." and Vermont is
+# matched by name (the file has no FIPS column).
+with open(os.path.join(SRC, 'idea_state_2425.csv'), encoding='utf-8-sig', newline='') as fh:
+    r = csv.reader(fh)
+    notes = []
+    for row in r:
+        notes.append(row)
+        if row and row[0] == 'Year':
+            break
+    else:
+        raise SystemExit('idea_state_2425.csv: header row not found')
+    rows = [row for row in r if len(row) > 1 and row[1] == 'Vermont']
+write('idea-618-state/bchildcountandedenvironment2024-25_VT.csv', notes[0], notes[1:] + rows)

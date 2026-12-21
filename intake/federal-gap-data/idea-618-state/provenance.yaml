@@ -1,0 +1,20 @@
+schema_version: "1.0"
+entity: source/ed-osep-idea-618
+fiscal_year: 2025
+artifacts:
+  - file: bchildcountandedenvironment2024-25_VT.csv
+    source_url: https://data.ed.gov/dataset/71ca7d0c-a161-4abe-9e2b-4e68ffb1061a/resource/fdc6eb2c-4a4e-44ef-8b3d-01e68671e47c/download/bchildcountandedenvironment2024-25.csv
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 62b49e99095c047d6e25ea8495062f226e8322d3bff9588b8d3859e8940a5de6
+    bytes: 48631
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      IDEA Section 618 Part B child count and educational environments, state level, 2024-25 (OSEP; data extracted as of
+      2025-07-30; dataset page https://data.ed.gov/dataset/00ad437b-e6bd-4799-a9a8-031814a98bd5). Vermont only: 19 educational
+      environments by 14 disability categories, 266 rows, by age, sex, race and English learner status. The state file is not
+      suppressed the way the LEA files are. National file: idea_state_2425.csv, 2,982,656 bytes, sha256
+      d77789297b594b20dd93561338fd09cbe68d6c6a4c5fa01b4d4142eb6d151f52. This file is the national file with every row for another
+      state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.

@@ -18,6 +18,7 @@ the Findings section below. `extract_vermont.py` reads the download folder; `cro
 | `ccd-2024-25/` | NCES Common Core of Data, final 1a (as of 2025-07-30) | school, LEA | 2024-25 | school directory, school lunch, school teacher FTE, LEA directory, LEA staff FTE by category |
 | `crdc-2023-24/` | Office for Civil Rights, Civil Rights Data Collection, public-use (released Aug 2026) | school, LEA | 2023-24 | Enrollment (EL and IDEA counts), School Support (staff FTE), School Characteristics, LEA Characteristics |
 | `idea-618-lea/` | OSEP, IDEA Part B child count by disability category, LEA level | LEA | 2023-24, 2024-25 | one file per year |
+| `idea-618-state/` | OSEP, IDEA Part B child count and educational environments, state level | state | 2024-25 | one file; not suppressed |
 
 LEA = local education agency (a school district or supervisory union that reports on its own).
 IDEA = the federal special education law. Addresses, byte counts and hashes of both the cut
@@ -32,8 +33,8 @@ AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2
 | School enrollment and grade shares | Not needed: `intake/aoe-enrollment` already has AOE's school counts by grade. CCD only confirms them. | | |
 | English learner counts, by school | Partly | `crdc-2023-24/SCH_Enrollment_VT.csv` (`TOT_ELENR_*`) | 132 of 295 schools carry `-9` (not reported) in both the male and the female EL cell, so a school with no EL students and a school that hid its count look the same. The repo's `aoe-adm-subgroups` already has EL by town and supervisory union, for 2024 to 2026. |
 | Free or reduced-price lunch, by school | Partly | `ccd-2024-25/ccd_sch_033_*` | One total per school (free and reduced are not split). Direct certification is `Not reported` for all 288 schools. The repo already has the AOE count by town. |
-| Special education counts by AIR cost category (A; B and C) | **No** | | AOE's own counts. See below. |
-| Special education, by disability type | Yes, by LEA | `idea-618-lea/` | Types, not cost categories. 464 of 1,690 school-age category cells (27%) are hidden in 2024-25; 500 (30%) in 2023-24. |
+| Special education counts by AIR weight group (low, medium, high, very high) | **Yes, by LEA and for the state, with a limit** | `idea-618-state/` (exact statewide); `idea-618-lea/` (by district) | AIR's groups are sets of disability types (Vol. IV Exhibit 12, p. 37), and IDEA reports by those same types. At LEA level 464 of 1,690 school-age category cells (27%) are hidden in 2024-25, 500 (30%) in 2023-24, so district group counts are lower bounds. Not by school. Dec. 1 child count, not AOE's March 2026 file. |
+| Special education counts by Act 73 category (A, B, C) | Same limit | same | Act 73's A, B and C are also sets of disability types (Exhibit 12's last column). The report's Exhibit A-1 says "cost category" for the A and B-and-C counts; I did not check how AOE assigns a student to a category. |
 | Special education share of enrollment, by school | Cross-check only | `crdc-2023-24/SCH_Enrollment_VT.csv` (`TOT_IDEAENR_*`) | One total per school, no cost category. |
 | CTE counts by sending school, center and program | **No** | | No federal file at that grain that I found. None of the school-level files in the CRDC 2023-24 zip is about CTE (I read the zip's member list); Perkins data is state-level (from a search, not a file I opened). |
 | School latitude and longitude | Not needed | | Already in `registry/entities/school.json`. |
@@ -51,6 +52,14 @@ AIR's inputs are listed in the Technical Appendix, Exhibit A-1 of the December 2
 - **Enrollment totals agree.** CCD 2024-25 education-unit totals sum to 77,756; AOE's fall
   count (file year 2025, 287 schools) sums to 77,408, 0.4% lower. CRDC 2023-24 sums to 72,803
   (a different year and count date; not comparable to the other two).
+- **The IDEA state file reproduces AIR's special education groups.** Vermont, 2024-25, ages
+  5 to 21: 14,894 students. Grouping the 13 disability types the way Vol. IV Exhibit 12
+  (p. 37) does gives low 58.0%, medium 11.9%, high 28.9%, very high 1.2%. AIR's Exhibit 13
+  (p. 38) says 57.9, 12.0, 28.9 and 1.2. Two type names differ between the sources, and I
+  matched them by meaning: AIR "Developmental Disability" = IDEA "Developmental delay";
+  AIR "Deaf Hard of Hearing" = IDEA "Hearing impairment" (Deaf-blindness is its own type in
+  both). The LEA files cover the same students but hide small cells, so their visible
+  cells give 59.4, 11.8, 28.2 and 0.6 for 2024-25 (lower bounds, not estimates).
 - **Special education share matches AIR.** CRDC 2023-24: 13,278 IDEA students of 72,803, or
   18.2%. AIR's Exhibit A-3 (2025) has category A 9.77% plus categories B and C 8.50% =
   18.3%. IDEA LEA files: 16,146 children aged 3-21 in 2023-24 (four LEA totals hidden) and
@@ -94,11 +103,15 @@ schools) counts differently: teachers 8,637.9 (certified 8,293.7), counselors 47
 
 ## What these cannot do
 
-- **Cost categories.** IDEA by disability type is not the A / B / C cost split AIR used.
-  Autism or emotional disturbance does not map to a cost tier. Do not turn disability types
-  into AIR's four weighted groups (0.65, 0.89, 1.97, 4.92 in the explainer) by guesswork. Use
-  these counts for a rough sort or a check, labeled as such.
-- **CTE.** Nothing federal at school or district grain. Only AOE has it.
+- **Special education by school.** The IDEA files stop at the LEA. AIR's model ran at school
+  level, and the 2025 weights were fit on AOE's March 2026 counts. A district-level
+  calculator can use the LEA file with its limits; a school-level one cannot.
+- **Hidden cells in the LEA file.** About 27% of category cells are hidden, mostly in the
+  rarer types, so very-high-cost counts by district are mostly unknown. Each LEA row also
+  has a visible total, so a hidden group has a range (total minus the visible cells), which
+  nothing here computes yet.
+- **CTE student counts.** Nothing federal at school or district grain. Only AOE has it. (AOE's
+  staff file above does give CTE teacher FTE by school or center.)
 - **Hidden cells.** IDEA `-8` is a small cell; `-9` is flagged for quality. CRDC `-9` and
   other negatives are not reported. None of them is zero. The repo's rule is to keep a hidden
   value hidden (see `registry/compare-suppression.yaml`).

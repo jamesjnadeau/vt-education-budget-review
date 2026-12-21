@@ -125,3 +125,24 @@ else:
     for label in ('Teachers', 'Guidance Counselors'):
         v = sum(float(r['STAFF_COUNT']) for r in lea if r['TOTAL_INDICATOR'] == 'Derived - Major Staffing Category' and r['STAFF'] == label)
         print('CCD', label, round(v, 1))
+
+
+print('== AIR special education groups from the IDEA state file (Vol. IV Exhibit 12, p. 37, groups disability types)')
+TIER = {'Specific learning disability': 'Low', 'Speech or language impairment': 'Low', 'Other health impairment': 'Low',
+        'Developmental delay': 'Medium', 'Visual impairment': 'Medium', 'Traumatic brain injury': 'Medium',
+        'Autism': 'High', 'Hearing impairment': 'High', 'Orthopedic impairment': 'High',
+        'Emotional disturbance': 'High', 'Intellectual disability': 'High',
+        'Deaf-blindness': 'Very High', 'Multiple disabilities': 'Very High'}
+AIR13 = {'Low': 57.9, 'Medium': 12.0, 'High': 28.9, 'Very High': 1.2}  # Vol. IV Exhibit 13, p. 38
+lines = list(csv.reader(open(os.path.join(R, 'idea-618-state/bchildcountandedenvironment2024-25_VT.csv'), encoding='utf-8', newline='')))
+h = next(i for i, l in enumerate(lines) if l and l[0] == 'Year')
+st = [dict(zip(lines[h], l)) for l in lines[h + 1:] if len(l) > 3]
+col = 'Age 5 (School Age)-21'
+sa = {d['SEA Disability Category']: num(d[col]) for d in st if d['SEA Education Environment'] == 'Total, School Age'}
+total = sa.pop('All Disabilities')
+groups = collections.Counter()
+for k, v in sa.items():
+    groups[TIER[k]] += v
+print('school-age (5 to 21) total', int(total), 'sum of the 13 categories', int(sum(sa.values())))
+for g in ('Low', 'Medium', 'High', 'Very High'):
+    print(f'{g:9s} {int(groups[g]):6d} {groups[g] / total:6.1%}   AIR Exhibit 13: {AIR13[g]}%')
