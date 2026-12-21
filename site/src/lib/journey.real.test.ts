@@ -94,7 +94,9 @@ describe('built /my/ pages', () => {
       expect(groupings.length).toBe(Object.keys(j.groupings).length);
     });
 
-    it('renders no NaN, undefined or null as visible text under /my/', () => {
+    // Reads every built /my/ page (thousands of files) and strips tags: about 6 s on the shared
+    // machine, over vitest's 5 s default. The limit is a load allowance; the check is unchanged.
+    it('renders no NaN, undefined or null as visible text under /my/', { timeout: 60_000 }, () => {
       const bad = ['NaN', 'undefined', 'null'];
       const walk = (dir: string): string[] => {
         let html: string[] = [];
