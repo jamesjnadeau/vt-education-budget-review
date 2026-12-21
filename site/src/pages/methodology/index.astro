@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import parameters from '../../generated/parameters.json';
 import registry from '../../generated/registry.json';
-import { parameterSetLabel } from '../../lib/parameter-sets.ts';
+import { isRecommendationSet, parameterSetLabel } from '../../lib/parameter-sets.ts';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -36,7 +36,10 @@ interface ParameterSet {
   parameters: Parameter[];
 }
 
-const sets = parameters as ParameterSet[];
+const allSets = parameters as ParameterSet[];
+// Sets that are law (or a draft of it) first; a report's recommendation after them, under its own heading.
+const sets = [...allSets.filter((s) => !isRecommendationSet(s)), ...allSets.filter((s) => isRecommendationSet(s))];
+const firstRecommendation = sets.find((s) => isRecommendationSet(s));
 const counts = registry.counts as Record<string, number>;
 
 // The two grant amounts are in FY2025 dollars. 16 V.S.A. § 4019(d) adjusts them for inflation
@@ -187,6 +190,16 @@ const GRANT_AMOUNT_LABEL = 'in FY2025 dollars, before the inflation adjustment t
   {
     sets.map((set) => (
       <>
+        {set === firstRecommendation && (
+          <>
+            <h2>Recommended in a report, not law</h2>
+            <p>
+              A report to the Legislature recommends a different funding formula. The Legislature has not
+              voted on it. The numbers below are copied from the report and nobody has checked them yet, so
+              the site shows no figure from them.
+            </p>
+          </>
+        )}
         <h3>
           {parameterSetLabel(set)} <span class="tag">{set.status}</span>
         </h3>

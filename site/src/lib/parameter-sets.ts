@@ -15,9 +15,15 @@ interface SetLike {
 }
 
 const FOUNDATION_FILE = 'fy2030-foundation.yaml';
+const AIR_FILE = 'fy2030-air-recommended.yaml';
 
 export function isFoundationSet(set: Pick<SetLike, 'file'>): boolean {
   return set.file.endsWith(FOUNDATION_FILE);
+}
+
+/** The JFO/AIR recommended formula: a report's recommendation, not law. Unsigned until the owner signs it. */
+export function isRecommendationSet(set: Pick<SetLike, 'file'>): boolean {
+  return set.file.endsWith(AIR_FILE);
 }
 
 /**
@@ -36,7 +42,7 @@ export function isForecastSet(set: Pick<SetLike, 'parameters'>): boolean {
 
 /** Unchecked and total counts over the sets the homestead calculations draw on (not the foundation formula, not a forecast year). */
 export function countStatutoryParameters(sets: readonly SetLike[]): { unverified: number; total: number } {
-  const counted = sets.filter((s) => !isFoundationSet(s) && !isForecastSet(s));
+  const counted = sets.filter((s) => !isFoundationSet(s) && !isRecommendationSet(s) && !isForecastSet(s));
   return {
     unverified: counted.reduce((n, s) => n + s.unverified_count, 0),
     total: counted.reduce((n, s) => n + s.parameters.length, 0),
@@ -46,6 +52,7 @@ export function countStatutoryParameters(sets: readonly SetLike[]): { unverified
 const SUFFIX_LABEL: Readonly<Record<string, string>> = {
   foundation: 'the foundation formula if it starts (not law yet)',
   'small-sparse': 'small and sparse school grants (not law yet)',
+  'air-recommended': 'the AIR recommended formula (a report’s recommendation, not law)',
 };
 
 /** A set's heading text. A main year file reads "FY2027"; a suffixed file says what it is; a forecast year says its yields are not set. */
