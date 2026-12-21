@@ -26,7 +26,7 @@ import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
-import { liveSets, type ResolvedAdmData } from './model-tool.ts';
+import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
 import {
@@ -745,6 +745,94 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
       expect(sharedDistrictOpen(linkOf('town/nowhere'), OPTIONS, PLAIN, data)).toBeNull();
       expect(sharedDistrictOpen(linkOf('__proto__'), OPTIONS, PLAIN, data)).toBeNull();
       expect(sharedDistrictOpen(linkOf('<script>alert(1)</script>'), OPTIONS, PLAIN, data)).toBeNull();
+    });
+
+    // Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): a link made before the density box
+    // took the State's figure carries the old Census figure (or no density where that was blank). It
+    // opens with the State's figure, not counted as typed, so it keeps the State's count.
+    describe('an old FY2026 link (decision Q4)', () => {
+      /** The page a sharer had before the change: a fresh load's non-blank boxes, with `density` as the link held it. */
+      const oldLink = (entity: string, density: string | undefined): Record<string, string> => {
+        const values = Object.entries(districtLoadValues(entity, PLAIN, data) ?? {}).filter(([id, v]) => v !== '' && id !== 'density');
+        const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
+        return linkOf(entity, {
+          ...Object.fromEntries(values),
+          'state-placed': '0',
+          'statewide-avg': String(average),
+          ...(density === undefined ? {} : { density }),
+        });
+      };
+      /** The receiver's page as the island leaves it: the link's boxes, the left-out ones blank, the density the open writes. */
+      const opened = (link: Record<string, string>) => {
+        const open = sharedDistrictOpen(link, new Set(Object.keys(data.combiner.districts)), PLAIN, data);
+        if (open === null) throw new Error('no open');
+        const page: Record<string, string> = { ...link, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+        if (open.densityRefresh !== null) page.density = open.densityRefresh;
+        const computed = computeModel((id) => page[id] ?? '', {
+          mode: PLAIN,
+          parameters: parametersFor(PLAIN, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+          stateLoad: open.stateLoad,
+        });
+        return { open, page, count: Math.round((computed?.membership.total.value ?? Number.NaN) * 100) / 100, state: computed?.state ?? null };
+      };
+
+      it('a Milton link with density 207.9 opens with 176.7, not typed, and the State’s count 2417.47', () => {
+        const got = opened(oldLink('town/milton', '207.9'));
+        expect(got.open.densityRefresh).toBe('176.7');
+        expect(got.page.density).toBe('176.7');
+        expect(got.open.typed.has('density')).toBe(false);
+        expect(got.open.blank).not.toContain('density');
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(2417.47);
+      });
+
+      it('an Essex Westford link with no density opens with 311.4 and the State’s count 5441.46', () => {
+        const got = opened(oldLink('ud/essex-westford-educational-community-unified-union-sd-51', undefined));
+        expect(got.open.densityRefresh).toBe('311.4');
+        expect(got.open.blank).not.toContain('density');
+        expect(got.open.typed.has('density')).toBe(false);
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(5441.46);
+      });
+
+      it('an Alburgh link with density 72.4 opens with the State’s count 553.17, not 527.43', () => {
+        const got = opened(oldLink('town/alburgh', '72.4'));
+        expect(got.page.density).toBe('45.7');
+        expect(got.state?.fully).toBe(true);
+        expect(got.count).toBe(553.17);
+        // Without the rule, 72.4 counts as typed and the page works sparsity out at 0.07.
+        const typed = { ...oldLink('town/alburgh', '72.4') };
+        const open = sharedDistrictOpen(typed, new Set(['town/alburgh']), PLAIN, data)!;
+        const page: Record<string, string> = { ...typed, ...Object.fromEntries(open.blank.map((id) => [id, ''])) };
+        const computed = computeModel((id) => page[id] ?? '', {
+          mode: PLAIN,
+          parameters: parametersFor(PLAIN, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+          stateLoad: open.stateLoad,
+        });
+        expect(Math.round((computed?.membership.total.value ?? 0) * 100) / 100).toBe(527.43);
+      });
+
+      it('a Milton link with density 50 keeps 50 and counts it as typed', () => {
+        const got = opened(oldLink('town/milton', '50'));
+        expect(got.open.densityRefresh).toBeNull();
+        expect(got.page.density).toBe('50');
+        expect(got.open.typed.has('density')).toBe(true);
+        expect(got.state?.computed).toEqual(new Set(['sparsity', 'small_school']));
+      });
+
+      it('a new link with the State’s figure opens as it did; one the sharer blanked stays blank', () => {
+        const fresh = opened(oldLink('town/milton', '176.7'));
+        expect(fresh.open.densityRefresh).toBeNull();
+        expect(fresh.open.typed.has('density')).toBe(false);
+        const blanked = opened(oldLink('town/milton', undefined));
+        expect(blanked.open.densityRefresh).toBeNull();
+        expect(blanked.open.blank).toContain('density');
+        expect(blanked.open.typed.has('density')).toBe(true);
+      });
     });
   });
 });

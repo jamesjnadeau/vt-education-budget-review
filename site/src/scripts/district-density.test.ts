@@ -12,7 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { Mode } from './adjusted-mode.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import { combinedDensity, type CombinerData } from './combiner-view.ts';
-import { districtDensityPlan, districtDensityText, longDate } from './district-density.ts';
+import { districtDensityPlan, districtDensityText, legacyCensusDensity, longDate, refreshLegacyDensity } from './district-density.ts';
 import type { RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor } from './model-compute.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
@@ -247,5 +247,33 @@ describe.skipIf(!HAVE_ALL)('the page’s own sparsity with the State’s density
   it('FY2027 sparsity: Alburgh 33.62, South Hero 26.49, Oxbow 42.69 (were 19.61, 0, 73.19)', () => {
     expect(['town/alburgh', 'town/south-hero', 'ud/oxbow-91'].map((e) => two(run(e, 2027).sparsity))).toEqual([33.62, 26.49, 42.69]);
     expect(['town/alburgh', 'town/south-hero', 'ud/oxbow-91'].map((e) => two(run(e, 2027, true).sparsity))).toEqual([19.61, 0, 73.19]);
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4).
+describe('refreshLegacyDensity', () => {
+  it('replaces a density equal to the old Census figure (as numbers) with the fresh one', () => {
+    expect(refreshLegacyDensity({ density: '207.9', econ: '1' }, '207.9', '176.7')).toEqual({ density: '176.7', econ: '1' });
+    expect(refreshLegacyDensity({ density: '207.90' }, '207.9', '176.7')).toEqual({ density: '176.7' });
+  });
+  it('a blank density where the old figure was blank gets the fresh one; a fresh blank leaves the box out', () => {
+    expect(refreshLegacyDensity({ econ: '1' }, '', '311.4')).toEqual({ econ: '1', density: '311.4' });
+    expect(refreshLegacyDensity({ density: '207.9' }, '207.9', '')).toEqual({});
+  });
+  it('leaves any other density alone, the same object', () => {
+    const typed = { density: '50' };
+    expect(refreshLegacyDensity(typed, '207.9', '176.7')).toBe(typed);
+    const blanked = { econ: '1' };
+    expect(refreshLegacyDensity(blanked, '207.9', '176.7')).toBe(blanked);
+  });
+});
+
+describe.skipIf(!HAVE_DATA)('legacyCensusDensity', () => {
+  it('is the Census 2020 count over land the box held before: Milton 207.9, Alburgh 72.4, Essex Westford blank, su/milton blank', () => {
+    const data = JSON.parse(readFileSync(DATA_FILE, 'utf8')) as CombinerData;
+    expect(legacyCensusDensity('town/milton', data)).toBe('207.9');
+    expect(legacyCensusDensity('town/alburgh', data)).toBe('72.4');
+    expect(legacyCensusDensity('ud/essex-westford-educational-community-unified-union-sd-51', data)).toBe('');
+    expect(legacyCensusDensity('su/milton', data)).toBe('');
   });
 });

@@ -17,7 +17,7 @@ import type { InputEstimate } from '@vt-budget/model';
 
 import { liveModeOptions, parseMode, type Mode } from '../adjusted-mode.ts';
 import type { CombinerData, DistrictDensitySource } from '../combiner-view.ts';
-import { densitySourceFor } from '../district-density.ts';
+import { densitySourceFor, refreshLegacyDensity } from '../district-density.ts';
 import { computeModel, parametersFor, type ModelComputed } from '../model-compute.ts';
 import {
   defaultLiveYear,
@@ -141,6 +141,11 @@ export function rebuildFoundation(
   const parameters = parametersFor(opened.mode, inputs.sets);
   const district = opened.scenario[SHARE_DISTRICT_ID] ?? extras.district;
   const stateLoad = stateLoadFromTable(inputs.stateDistricts, district, opened.mode);
+  // An old link's Census density opens as the State's figure, as on the page (sharedDistrictOpen; decision Q4).
+  const row = stateLoad === null || district === undefined || district === null ? undefined : inputs.stateDistricts?.[district];
+  if (stateLoad !== null && row?.legacy_density !== undefined) {
+    opened.scenario = refreshLegacyDensity(opened.scenario, row.legacy_density, stateLoad.loaded.get('density') ?? '');
+  }
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,
     parameters,

@@ -1560,6 +1560,12 @@ export function initModelTool(
       const field = document.getElementById(id) as HTMLInputElement | null;
       if (field) field.value = '';
     }
+    // A link made before the density box took the State's figure opens with that figure, as loaded
+    // (decision Q4; sharedDistrictOpen decides).
+    if (sharedDistrict.densityRefresh !== null) {
+      const density = document.getElementById('density') as HTMLInputElement | null;
+      if (density) density.value = sharedDistrict.densityRefresh;
+    }
     // As after a load (fix round 1, I2): the load plan, so a mode switch refills the district inputs;
     // the link's boxes that differ from a fresh load count as typed, so that refill keeps them; and the
     // CLA town picker a choose-your-town district shows, on the link's town.

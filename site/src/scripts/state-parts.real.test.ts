@@ -25,6 +25,7 @@ import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './mod
 import {
   billedByOneStateDistrict,
   districtLoadValues,
+  sharedDistrictOpen,
   loadedTown,
   sharedTownNote,
   STATE_COUNT_LINE,
@@ -321,5 +322,71 @@ describe.skipIf(!HAVE_DATA)('the State’s density leaves every FY2026 State-loa
     // a different density than before (the plan's count), in each option.
     expect(runs).toBe(200);
     expect(differentBox).toBe(182);
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.4 (decision Q4): every FY2026 link made before the
+// change (a fresh load's boxes with the old Census density, left out where it was blank) opens with
+// the State's count. Without the rule, 64 such links would open with another count (5 of them
+// blank) and 27 more would lose "This uses the State’s own weighted pupil count".
+describe.skipIf(!HAVE_DATA)('old FY2026 links of all 100 loadable districts (decision Q4)', () => {
+  it('open with the State’s count and line: 0 move (64 would, and 27 would lose the line, without the rule)', () => {
+    const read = <T>(name: string): T => JSON.parse(readFileSync(join(GENERATED, name), 'utf8')) as T;
+    const combiner = read<CombinerData>('combiner.json');
+    const data: DistrictLoadData = {
+      combiner,
+      resolved: read<ResolvedAdmData>('resolved-adm.json'),
+      aoeCounts: read<AoeCountsData>('aoe-counts.json'),
+      sets: liveSets(read<RawParameterSet[]>('parameters.json')),
+    };
+    const parameters = parametersFor(PLAIN, data.sets);
+    const average = publishedStatewideAverage(data.sets.find((s) => s.fiscal_year === 2026));
+    const loadable = Object.keys(data.resolved.entities ?? {}).filter((e) => !e.startsWith('su/'));
+    const options = new Set(loadable);
+    const runOn = (page: Record<string, string>, stateLoad: ReturnType<typeof stateLoadFor>) => {
+      const computed = computeModel((id) => page[id] ?? '', {
+        mode: PLAIN,
+        parameters,
+        foundation: { set: null, series: null },
+        estimates: new Map(),
+        stateLoad,
+      });
+      return { count: computed?.membership.total.value ?? null, line: computed === null ? null : stateFiguresLine(computed.state, false) };
+    };
+    let links = 0;
+    const moved: string[] = [];
+    const lostLine: string[] = [];
+    let wouldMove = 0;
+    let wouldBlank = 0;
+    let wouldLoseLine = 0;
+    for (const entity of loadable) {
+      const values = districtLoadValues(entity, PLAIN, data);
+      if (values === null) continue;
+      const census = String(combinedDensity([entity], combiner)?.density2020 ?? '');
+      if (census === values.density) continue;
+      links += 1;
+      const link: Record<string, string> = { 'parameter-mode': '2026', 'load-entity': entity, 'state-placed': '0', 'statewide-avg': String(average) };
+      for (const [id, v] of Object.entries(values)) if (v !== '' && id !== 'density') link[id] = v;
+      if (census !== '') link.density = census;
+      const open = sharedDistrictOpen(link, options, PLAIN, data);
+      expect(open, entity).not.toBeNull();
+      const page: Record<string, string> = { ...link, ...Object.fromEntries(open!.blank.map((id) => [id, ''])) };
+      const asLoaded = runOn({ ...page, density: values.density ?? '' }, open!.stateLoad);
+      expect(asLoaded.line, entity).toBe(STATE_COUNT_LINE);
+      // With the rule (what the island writes).
+      const withRule = runOn(open!.densityRefresh === null ? page : { ...page, density: open!.densityRefresh }, open!.stateLoad);
+      if (withRule.count !== asLoaded.count) moved.push(entity);
+      if (withRule.line !== STATE_COUNT_LINE) lostLine.push(entity);
+      // Without it: the link's own density.
+      const without = runOn(page, open!.stateLoad);
+      if (without.count !== asLoaded.count) {
+        wouldMove += 1;
+        if (without.count === null) wouldBlank += 1;
+      } else if (without.line !== STATE_COUNT_LINE) wouldLoseLine += 1;
+    }
+    expect(links).toBe(91);
+    expect(moved).toEqual([]);
+    expect(lostLine).toEqual([]);
+    expect([wouldMove, wouldBlank, wouldLoseLine]).toEqual([64, 5, 27]);
   });
 });

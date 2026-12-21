@@ -11,8 +11,11 @@
  * This is pure: no DOM.
  */
 
-import { nameOf, type CombinerData, type DistrictDensitySource } from './combiner-view.ts';
+import { combinedDensity, nameOf, type CombinerData, type DistrictDensitySource } from './combiner-view.ts';
 import type { InputPlan } from './district-inputs.ts';
+import type { Scenario } from './share-link.ts';
+// A function used only when called, so the import cycle (state-parts -> district-inputs -> here) is harmless.
+import { sameBoxValue } from './state-parts.ts';
 
 const MONTHS = [
   'January',
@@ -135,4 +138,25 @@ export function densitySourceFor(sources: Readonly<Record<string, DistrictDensit
 export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number): string {
   const plan = districtDensityPlan(entity, data, fiscalYear);
   return plan.kind === 'suggest' ? plan.note : plan.kind === 'refuse' ? plan.reason : plan.note;
+}
+
+/**
+ * The density a district load put in the box before this change: the Census 2020 count over the
+ * towns' land area (`combinedDensity`), as text, blank where there was none. An FY2026 link made
+ * then carries it (plan 2026-12-21-model-aoe-density, Task 2.4; decision Q4).
+ */
+export function legacyCensusDensity(entity: string, data: CombinerData): string {
+  return String(combinedDensity([entity], data)?.density2020 ?? '');
+}
+
+/**
+ * An old link's scenario with its density brought up to date (decision Q4): when the link's density
+ * (blank if absent) is the old load's (`legacy`, by `sameBoxValue`), it becomes what a load fills
+ * now (`fresh`; left out when blank), so the box opens as loaded, not typed. Any other density is the
+ * sharer's own and the scenario is returned unchanged.
+ */
+export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: string): Scenario {
+  if (!sameBoxValue(scenario['density'] ?? '', legacy)) return scenario;
+  const { density: _old, ...rest } = scenario;
+  return fresh.trim() === '' ? rest : { ...rest, density: fresh };
 }
