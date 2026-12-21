@@ -188,3 +188,24 @@ describe("rebuildFoundation with the State's parts", () => {
     expect(reportOf(query, run(query, 'none')).lines.some((l) => l.item === SOURCE_ITEM)).toBe(false);
   });
 });
+
+// Plan 2026-12-21-model-aoe-density, Task 2.3: the report page embeds combiner.json's
+// `district_density_sources` (window.__VT_DENSITY_SOURCES__) and the rebuild hands the year's entry on.
+describe('the density source on the report page', () => {
+  const SOURCES = (generated('combiner.json') as CombinerData).district_density_sources ?? {};
+
+  it('the report page reads the density source from the embedded table', () => {
+    const at = (query: string, densitySources?: CombinerData['district_density_sources']) => {
+      const rebuilt = rebuildFoundation(query, { sets: SETS, foundation: FOUNDATION, densitySources });
+      if (rebuilt.kind !== 'ran') throw new Error(`${query} did not run`);
+      return rebuilt.densitySource;
+    };
+    expect(at('?mode=2026&density=176.7', SOURCES)).toEqual(SOURCES['2026']);
+    expect(at('?mode=2026&density=176.7', SOURCES)).toMatchObject({ kind: 'sparsity_file', population_year: 2023 });
+    expect(at('?mode=2028&density=174.6', SOURCES)).toMatchObject({ kind: 'weighting_calculator', data_as_of: '2026-12-18' });
+    expect(at('?mode=example&density=30', SOURCES)).toBeNull();
+    expect(at('?mode=2026&density=176.7')).toBeNull();
+    // A key only on Object's prototype is not a year.
+    expect(at('?mode=2026&density=1', { ...SOURCES, ['2026']: undefined } as unknown as CombinerData['district_density_sources'])).toBeNull();
+  });
+});

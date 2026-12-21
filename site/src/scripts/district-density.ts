@@ -103,6 +103,34 @@ export function districtDensityPlan(entity: string, data: CombinerData, fiscalYe
   return { kind: 'suggest', value: entry.density, note, tickByDefault: true };
 }
 
+/**
+ * Where the density box's State figure comes from in a sparsity-file year, for the reports and CSVs of
+ * /combiner/ (plan 2026-12-19-combiner-rate-today, P1) and /model/foundation/ (`densitySourceLine`).
+ */
+export function stateDensitySourceLine(year: number): string {
+  return (
+    `Agency of Education, Schools Sparsity and Population Density 2025: the Census estimate for July 1, ${year}, ` +
+    'over the towns’ area measured the way the Agency of Education does, including lake water (Census 2023 land and water area)'
+  );
+}
+
+/** The foundation report's source line for the density box, for the year's source (plan 2026-12-21-model-aoe-density, Task 2.3). */
+export function densitySourceLine(source: DistrictDensitySource): string {
+  if (source.kind === 'sparsity_file') return stateDensitySourceLine(source.population_year);
+  return (
+    `Agency of Education, FY${source.fiscal_year} LTWADM calculator, not final (data as of ${longDate(source.data_as_of)}): ` +
+    'its own population density for the district, with the area including lake water'
+  );
+}
+
+/** The year's density source in `data`, or null (a key only on Object's prototype is not a year). */
+export function densitySourceFor(sources: Readonly<Record<string, DistrictDensitySource | undefined>> | null | undefined, fiscalYear: number | null): DistrictDensitySource | null {
+  if (sources === null || sources === undefined || fiscalYear === null) return null;
+  const key = String(fiscalYear);
+  if (!Object.prototype.hasOwnProperty.call(sources, key)) return null;
+  return sources[key] ?? null;
+}
+
 /** The line under the density box for `entity` in `fiscalYear`: the plan's note, or its reason. */
 export function districtDensityText(entity: string, data: CombinerData, fiscalYear: number): string {
   const plan = districtDensityPlan(entity, data, fiscalYear);

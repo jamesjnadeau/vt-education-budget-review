@@ -44,6 +44,7 @@ import {
   readyPicks,
   type CombinerData,
 } from '../combiner-view.ts';
+import { stateDensitySourceLine } from '../district-density.ts';
 import { DIRECTION_WORDS, OMISSION_FACTS, cardModel } from '../foundation-card.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
@@ -97,13 +98,9 @@ const LEFT_BLANK = 'left blank';
 /** The status of a town's Rate today when every district that serves it is combined (Q30): not missing data, left blank. */
 export const SHARED_TODAY_STATUS = 'left blank: more than one district today';
 
-/** Where the density box's State figure comes from, for the report and CSV (plan 2026-12-19-combiner-rate-today, P1). */
-export function stateDensitySourceLine(year: number): string {
-  return (
-    `Agency of Education, Schools Sparsity and Population Density 2025: the Census estimate for July 1, ${year}, ` +
-    'over the towns’ area measured the way the Agency of Education does, including lake water (Census 2023 land and water area)'
-  );
-}
+// Where the density box's State figure comes from, for the report and CSV (plan 2026-12-19-combiner-rate-today,
+// P1). It lives in district-density.ts so /model/'s report shares the words without loading this file.
+export { stateDensitySourceLine };
 
 /**
  * Where the Act 84 box's start comes from, for the report and CSV: the members' largest FY2025 decrease, under

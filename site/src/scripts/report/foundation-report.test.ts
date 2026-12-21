@@ -12,7 +12,8 @@
  *   - common level of appraisal: "Vermont Department of Taxes, August 18, 2025"
  *   - lower-income and English learner counts: the State's own counts (aoe-count-plans.ts)
  *     or the AOE town counts estimate (combiner-view.ts subgroupEstimateText)
- *   - density: the Census 2020 count over land area (combinedDensityText)
+ *   - density: the State's figure for the year (district-density.ts: AOE's 2025 sparsity file at
+ *     July 1 of fiscal year − 3, or AOE's own calculator figure; plan 2026-12-21-model-aoe-density)
  * The report's `source` lines say those sources in the same words.
  */
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,9 @@ import { computeModel, type ModelComputed } from '../model-compute.ts';
 import { FOUNDATION_FILE, foundationSetOf, liveSets, type RawParameterSet } from '../model-tool.ts';
 import { readerFor } from '../wizard/matrix-reader.ts';
 import { treeMatrix, type MatrixScenario } from '../wizard/tree-matrix.ts';
+import type { DistrictDensitySource } from '../combiner-view.ts';
 import { cardNumbers, foundationReport, type FoundationReportInput } from './foundation-report.ts';
+import { stateDensitySourceLine } from './combiner-report.ts';
 import { rebuildFoundation } from './foundation-rebuild.ts';
 import { showsNumber, type ReportModel } from './report-model.ts';
 
@@ -208,5 +211,68 @@ describe('foundationReport', () => {
 
   it('uses the real foundation set when it is in the build', () => {
     expect(SETS.some((x) => x.file !== undefined && FOUNDATION_FILE.test(x.file))).toBe(true);
+  });
+});
+
+// Plan 2026-12-21-model-aoe-density, Task 2.3: the density box's source line names the State's file and year.
+describe('the density source line', () => {
+  const FILE_2026: DistrictDensitySource = {
+    kind: 'sparsity_file',
+    fiscal_year: 2026,
+    population_year: 2023,
+    census_vintage: 2024,
+    source: 'Agency of Education, Schools Sparsity and Population Density 2025',
+  };
+  const CALC_2028: DistrictDensitySource = {
+    kind: 'weighting_calculator',
+    fiscal_year: 2028,
+    population_basis: '2025 census',
+    data_as_of: '2026-12-18',
+    source: 'Agency of Education, FY2028 LTWADM calculator (preliminary)',
+  };
+  const s = (): MatrixScenario => CARD_SCENARIOS().find((x) => x.name === 'foundation card, filled') as MatrixScenario;
+  const densityLines = (densitySource: DistrictDensitySource | null | undefined, year: number, filled = new Set(['density'])) =>
+    foundationReport(
+      input({
+        computed: scenarioRun(s()),
+        mode: { kind: 'live', year, adjusted: false },
+        scenario: { density: '176.7' },
+        filled,
+        ...(densitySource === undefined ? {} : { densitySource }),
+      }),
+    ).lines.filter((l) => l.section === 'source' && l.item === 'People per square mile');
+
+  it('names the AOE sparsity file and July 1, 2023 for an FY2026 run with density filled', () => {
+    const lines = densityLines(FILE_2026, 2026);
+    expect(lines.map((l) => l.shown)).toEqual([stateDensitySourceLine(2023)]);
+    expect(lines[0]?.shown).toBe(
+      'Agency of Education, Schools Sparsity and Population Density 2025: the Census estimate for July 1, 2023, over the towns’ area measured the way the Agency of Education does, including lake water (Census 2023 land and water area)',
+    );
+  });
+
+  it('names the FY2028 calculator and its date for an FY2028 run', () => {
+    expect(densityLines(CALC_2028, 2028).map((l) => l.shown)).toEqual([
+      'Agency of Education, FY2028 LTWADM calculator, not final (data as of December 18, 2026): its own population density for the district, with the area including lake water',
+    ]);
+  });
+
+  it('prints only when the box was filled by the page, and not with no source for the year', () => {
+    expect(densityLines(FILE_2026, 2026, new Set())).toEqual([]);
+    expect(densityLines(null, 2026)).toEqual([]);
+    expect(densityLines(undefined, 2026)).toEqual([]);
+  });
+
+  it('has no Census line any more', () => {
+    for (const source of [FILE_2026, CALC_2028, null, undefined]) {
+      const model = foundationReport(
+        input({
+          computed: scenarioRun(s()),
+          mode: { kind: 'live', year: 2026, adjusted: false },
+          filled: new Set(['density']),
+          ...(source === undefined ? {} : { densitySource: source }),
+        }),
+      );
+      for (const l of model.lines) expect(`${l.note} ${l.shown}`).not.toMatch(/2020 count and land area/);
+    }
   });
 });

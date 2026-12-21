@@ -31,6 +31,8 @@ declare global {
     __VT_STATE_DISTRICTS__?: StateDistrictTable;
     // The part of combiner.json the shared-town note reads (the foundation report page; townNoteData).
     __VT_TOWN_NOTE_DATA__?: CombinerData;
+    // Where each year's density figure comes from (the foundation report page; combiner.json district_density_sources).
+    __VT_DENSITY_SOURCES__?: CombinerData['district_density_sources'];
     // PostHog's queueing stub or full client; absent in dev, previews and when the script is blocked.
     // Only lib/track.ts calls it.
     posthog?: {

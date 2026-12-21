@@ -77,6 +77,7 @@ export function attachFoundationActions(root: HTMLElement, tool: ModelTool): voi
       dataBuilt,
       linkToken: null,
       now,
+      densitySource: state.densitySource,
     });
     downloadCsv(reportCsv(model), reportFilename('foundation_best_guess', model.fiscalYear, localDate(now)), browserDownload());
     track('results_exported', { format: 'csv' }, { page: 'foundation_best_guess' });

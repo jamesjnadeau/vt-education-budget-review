@@ -63,7 +63,8 @@ import {
   weightedAdmComparison,
   type Suggestion,
 } from './adm-prefill.ts';
-import type { CombinerData } from './combiner-view.ts';
+import type { CombinerData, DistrictDensitySource } from './combiner-view.ts';
+import { densitySourceFor } from './district-density.ts';
 import { track, type EventMap } from '../lib/track.ts';
 import {
   claSelectOptions,
@@ -795,6 +796,8 @@ export interface FoundationExportState {
   mode: Mode;
   result: ModelResult;
   computed: ModelComputed;
+  /** Where the density box's State figure comes from in this mode's year (combiner.json); null in the example or with none. */
+  densitySource: DistrictDensitySource | null;
 }
 
 export function initModelTool(
@@ -1614,6 +1617,7 @@ export function initModelTool(
       mode: lastResult.mode,
       result: lastResult.computed.result,
       computed: lastResult.computed,
+      densitySource: densitySourceFor(combinerData.district_density_sources, lastResult.mode.kind === 'live' ? lastResult.mode.year : null),
     };
   };
   return { resetDistrict, exportState };

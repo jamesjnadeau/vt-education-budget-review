@@ -16,7 +16,8 @@
 import type { InputEstimate } from '@vt-budget/model';
 
 import { liveModeOptions, parseMode, type Mode } from '../adjusted-mode.ts';
-import type { CombinerData } from '../combiner-view.ts';
+import type { CombinerData, DistrictDensitySource } from '../combiner-view.ts';
+import { densitySourceFor } from '../district-density.ts';
 import { computeModel, parametersFor, type ModelComputed } from '../model-compute.ts';
 import {
   defaultLiveYear,
@@ -108,6 +109,8 @@ export type FoundationRebuild =
        * link's district when it gets the State's parts here (`stateLoadFromTable`); null otherwise.
        */
       loaded: string | null;
+      /** Where the density box's State figure comes from in the run's year (the page's embedded `district_density_sources`); null in the example or with none. */
+      densitySource: DistrictDensitySource | null;
     }
   | { kind: 'none'; message: string };
 
@@ -124,7 +127,13 @@ export const NO_FILE_MESSAGE = 'No law numbers are on file for this year.';
  */
 export function rebuildFoundation(
   query: string,
-  inputs: { sets: readonly RawParameterSet[]; foundation: FoundationData; stateDistricts?: StateDistrictTable },
+  inputs: {
+    sets: readonly RawParameterSet[];
+    foundation: FoundationData;
+    stateDistricts?: StateDistrictTable;
+    /** combiner.json's `district_density_sources` (the report page's `__VT_DENSITY_SOURCES__`). */
+    densitySources?: CombinerData['district_density_sources'];
+  },
 ): FoundationRebuild {
   if (Object.keys(withoutDistrict(decodeScenario(query))).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
   const opened = openedFoundation(query, inputs.sets, inputs.foundation);
@@ -140,7 +149,8 @@ export function rebuildFoundation(
     stateLoad,
   });
   if (computed === null) return { kind: 'none', message: NO_FILE_MESSAGE };
-  return { kind: 'ran', ...opened, computed, extras, loaded: stateLoad === null ? null : (district ?? null) };
+  const densitySource = densitySourceFor(inputs.densitySources, opened.mode.kind === 'live' ? opened.mode.year : null);
+  return { kind: 'ran', ...opened, computed, extras, loaded: stateLoad === null ? null : (district ?? null), densitySource };
 }
 
 /**
