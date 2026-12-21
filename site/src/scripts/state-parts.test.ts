@@ -25,7 +25,7 @@ import { planAdmPrefill, weightedAdmComparison } from './adm-prefill.ts';
 import type { AoeCountsData } from './aoe-count-plans.ts';
 import type { CombinerData } from './combiner-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
-import { claSelectOptions, planDistrictInputs } from './district-inputs.ts';
+import { claSelectOptions, fieldAction, planDistrictInputs } from './district-inputs.ts';
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
@@ -41,6 +41,7 @@ import {
   aoeFigureApplies,
   bandBoxApplies,
   blockedBandsNote,
+  districtInputPlans,
   districtLoadValues,
   editedBoxes,
   linkScenario,
@@ -77,6 +78,8 @@ const PLAIN: Mode = { kind: 'live', year: 2026, adjusted: false };
 const ADJUSTED: Mode = { kind: 'live', year: 2026, adjusted: true };
 const FY2027: Mode = { kind: 'live', year: 2027, adjusted: false };
 const EXAMPLE: Mode = { kind: 'example' };
+/** Milton's weighted count in the example after an FY2026 load (review 1a); worked out by this test's run. */
+const EXAMPLE_MILTON_COUNT = 2353.54;
 
 const SOURCE = 'AOE FY2026 weighting file';
 
@@ -486,6 +489,65 @@ describe.skipIf(!HAVE_DATA)('with the generated data', () => {
         density: '176.7',
         cla: '0.8848',
       });
+    });
+    // Owner's decision 2026-12-21 (review 1a): after a load, the example keeps the loaded year's
+    // density (it was refused and blanked, so the weighted count went blank).
+    it('Milton loaded for FY2026 then switched to the example: density 176.7 (for FY2026) and a weighted count', () => {
+      const plans = districtInputPlans('town/milton', EXAMPLE, 2026, data.combiner, data.aoeCounts);
+      const density = plans.density!;
+      expect(density.kind).toBe('suggest');
+      if (density.kind !== 'suggest') return;
+      expect(density.value).toBe(176.7);
+      expect(density.note).toMatch(/^The State’s figure for this district: 176\.7 people per square mile, for FY2026\. /);
+      // The page after the switch: the FY2026 load's boxes, the district inputs redone for the example
+      // as applyDistrictInputs does (a box the reader typed is kept; else a ticked suggestion, else
+      // blank). The reader typed the poverty count (622.31): in the example its suggestion is the
+      // lunch count, which is never ticked, so an untyped poverty box is blank and blocks the count
+      // on main and here alike.
+      const switched = (typed: ReadonlySet<string>): Record<string, string> => {
+        const page: Record<string, string> = { ...(districtLoadValues('town/milton', PLAIN, data) ?? {}), 'state-placed': '0' };
+        for (const id of DISTRICT_INPUT_IDS) {
+          const plan = plans[id];
+          if (plan === undefined) continue;
+          const action = fieldAction(plan, typed.has(id));
+          if (action.kind === 'keep') continue;
+          page[id] = action.kind === 'suggest' && action.tick ? String(action.value) : '';
+        }
+        return page;
+      };
+      const page = switched(new Set(['econ']));
+      expect(page.econ).toBe('622.31');
+      expect(page.density).toBe('176.7');
+      const run = (boxes: Record<string, string>) =>
+        computeModel((id) => boxes[id] ?? '', {
+          mode: EXAMPLE,
+          parameters: parametersFor(EXAMPLE, data.sets),
+          foundation: { set: null, series: null },
+          estimates: new Map(),
+        })?.membership.total ?? null;
+      const round = (n: number | null | undefined) => (n === null || n === undefined ? null : Math.round(n * 100) / 100);
+      expect(round(run(page)?.value)).toBe(EXAMPLE_MILTON_COUNT);
+      // The reviewer's two probes: blank density (as #198 left it) gives no count; main's 207.9 gives
+      // 2353.54 (Milton is over 100 either way, so no sparsity weight: the same count).
+      expect(run({ ...page, density: '' })?.value).toBeNull();
+      expect(round(run({ ...page, density: '207.9' })?.value)).toBe(2353.54);
+      // Nothing typed: density is 176.7 but the poverty box is blank, and only that blocks the count.
+      const untyped = switched(new Set());
+      expect(untyped.density).toBe('176.7');
+      expect(untyped.econ).toBe('');
+      const blocked = run(untyped);
+      expect(blocked?.value).toBeNull();
+      expect(blocked?.blockers.map((b) => b.ref)).toEqual(['Pupils whose family is at or below 185 percent of FPL']);
+    });
+    it('a load in a live year still plans the density for that year, whatever year was loaded', () => {
+      const at = (mode: Mode, loaded: number | null) => {
+        const p = districtInputPlans('town/milton', mode, loaded, data.combiner, data.aoeCounts).density!;
+        return p.kind === 'suggest' ? p.value : p.kind;
+      };
+      expect(at(FY2027, 2026)).toBe(177.2);
+      expect(at(PLAIN, 2027)).toBe(176.7);
+      expect(at(EXAMPLE, 2027)).toBe(177.2);
+      expect(at(EXAMPLE, null)).toBe('refuse');
     });
     it('town/milton fills 176.2, 176.7 and 177.2 for FY2025, FY2026 (both options) and FY2027', () => {
       const density = (mode: Mode) => districtLoadValues('town/milton', mode, data)?.density;

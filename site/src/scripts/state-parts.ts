@@ -113,6 +113,31 @@ export interface DistrictLoadData {
   readonly sets: readonly RawParameterSet[];
 }
 
+/**
+ * The district inputs' plans for `entity` loaded for `loadedYear`, in `mode` (what `applyDistrictInputs`
+ * in model-tool.ts writes, and `districtLoadValues` reads): the four inputs, the older-year counts
+ * (refused outside adjusted FY2026) and AOE's own counts where they apply. The density box uses the
+ * mode's year; in the example it keeps the loaded year's figure (owner's decision 2026-12-21, review
+ * 1a), so the example still has a density after a load.
+ */
+export function districtInputPlans(
+  entity: string,
+  mode: Mode,
+  loadedYear: number | null,
+  combiner: CombinerData,
+  aoeCounts: AoeCountsData | null,
+  nameOfSlug: (slug: string) => string = (slug) => slug,
+): Record<string, InputPlan> {
+  const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
+  const densityYear = mode.kind === 'live' ? mode.year : loadedYear;
+  return {
+    ...planDistrictInputs(entity, combiner, densityYear),
+    'econ-prior': notAdjusted,
+    'el-prior': notAdjusted,
+    ...planAoeCounts(entity, mode, aoeCounts, { sus: combiner.sus, nameOf: nameOfSlug }),
+  };
+}
+
 /** The text a district input's box holds after a fresh load: a ticked suggestion, else blank. */
 function inputText(plan: InputPlan): string {
   const action = fieldAction(plan, false);
@@ -150,13 +175,7 @@ export function districtLoadValues(entity: string, mode: Mode, data: DistrictLoa
 
   // As applyDistrictInputs: AOE's own counts replace the lunch-count suggestion in FY2026 and
   // FY2026 (adjusted). `nameOf` only changes notes, never values.
-  const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
-  const plans: Record<string, InputPlan> = {
-    ...planDistrictInputs(entity, data.combiner, fy),
-    'econ-prior': notAdjusted,
-    'el-prior': notAdjusted,
-    ...planAoeCounts(entity, mode, data.aoeCounts, { sus: data.combiner.sus, nameOf: (slug) => slug }),
-  };
+  const plans = districtInputPlans(entity, mode, fy, data.combiner, data.aoeCounts);
   for (const id of DISTRICT_INPUT_IDS) {
     const p = plans[id];
     if (p) out[id] = inputText(p);

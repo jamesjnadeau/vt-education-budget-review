@@ -70,14 +70,13 @@ import {
   claSelectOptions,
   emptyBoxCopy,
   fieldAction,
-  planDistrictInputs,
   type InputField,
   type InputPlan,
 } from './district-inputs.ts';
 import { enteredYearTotal } from './entered-total.ts';
 import { excessSpendingCopy, excessSpendingLabeller } from './excess-spending-copy.ts';
 import { liveModeOptions, modeAfterLoad, parseMode, type Mode } from './adjusted-mode.ts';
-import { planAoeCounts, type AoeCountsData } from './aoe-count-plans.ts';
+import type { AoeCountsData } from './aoe-count-plans.ts';
 import {
   LOWER_LIMIT_PARAM,
   SHARE_FIELDS,
@@ -98,6 +97,7 @@ import {
   aoeWeightedAdmOf,
   blockedBandsNote,
   linkScenario,
+  districtInputPlans,
   sharedDistrictOpen,
   sharedLinkFields,
   showAdmComparison,
@@ -1256,20 +1256,13 @@ export function initModelTool(
     recompute();
   });
   const applyDistrictInputs = (entity: string): void => {
-    // AOE's own counts replace the lunch-count suggestion in FY2026 and
-    // FY2026 (adjusted); the older-year boxes are used only when adjusted.
-    const notAdjusted: InputPlan = { kind: 'refuse', reason: 'This box is used only in the adjusted FY2026 option.' };
-    // The density box starts from the State's figure for the year in effect (none in the example).
-    const yearMode = parseMode(modeSelect?.value);
-    const plans: Record<string, InputPlan> = {
-      ...planDistrictInputs(entity, combinerData, yearMode.kind === 'live' ? yearMode.year : null),
-      'econ-prior': notAdjusted,
-      'el-prior': notAdjusted,
-      ...planAoeCounts(entity, parseMode(modeSelect?.value), aoeCounts, {
-        sus: combinerData.sus,
-        nameOf: (slug) => labels[slug]?.name ?? combinerData.towns[slug]?.label ?? slug,
-      }),
-    };
+    // AOE's own counts replace the lunch-count suggestion in FY2026 and FY2026 (adjusted); the
+    // older-year boxes are used only when adjusted; the density box uses the year in effect, or in
+    // the example the loaded year (state-parts.ts districtInputPlans).
+    const loadedYear = admPlan.kind === 'fill' ? Number(admPlan.mode) : null;
+    const plans = districtInputPlans(entity, parseMode(modeSelect?.value), Number.isFinite(loadedYear) ? loadedYear : null, combinerData, aoeCounts, (slug) =>
+      labels[slug]?.name ?? combinerData.towns[slug]?.label ?? slug,
+    );
     districtPlans = plans;
     for (const id of DISTRICT_INPUT_IDS) {
       const plan = plans[id];
