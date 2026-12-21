@@ -67,11 +67,13 @@ function sourceWords(source: DistrictDensitySource): string {
       'The area includes lake water.'
     );
   }
-  let text =
+  // The release the file's estimates come from (owner's decision 2026-12-21, review 3a): said in
+  // every sparsity-file year, as the Census publishes newer releases that differ a little.
+  return (
     `It uses the Census estimate of people on July 1, ${source.population_year}, from the Agency of Education’s 2025 sparsity file. ` +
-    'The area is measured the way the Agency of Education does, including lake water.';
-  if (source.population_year < source.census_vintage) text += ` The Census has since revised its ${source.population_year} estimates a little.`;
-  return text;
+    `That estimate is from the Census’s ${source.census_vintage} release (Vintage ${source.census_vintage}). Later releases differ a little. ` +
+    'The area is measured the way the Agency of Education does, including lake water.'
+  );
 }
 
 /**
@@ -166,7 +168,7 @@ export function refreshLegacyDensity(scenario: Scenario, legacy: string, fresh: 
 
 /** The note under the density box when the State counted the district in another density group (decision Q5). */
 export const DENSITY_BAND_NOTE =
-  'The State counted this district in a different density group than this number gives. The page uses the State’s count unless you change this box.';
+  'The State counted this district in a different density group than this number gives. The page uses the State’s weighted pupil count unless you change this box.';
 
 const SPARSITY_KEYS = ['weights.sparsity.density_under_36', 'weights.sparsity.density_36_to_55', 'weights.sparsity.density_55_to_100'] as const;
 
