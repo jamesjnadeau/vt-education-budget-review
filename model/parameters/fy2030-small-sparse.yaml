@@ -46,6 +46,24 @@ status: draft
 # The two framework.open_questions.* entries are still verified: false: he did not
 # tick them, and the engine still declines to compute from them.
 #
+# WHICH ENTRIES ARE MARKED CONTINGENT
+#
+# All of § 4019 is contingent: Act 170 Sec. 86(6) makes Sec. 29 take effect on
+# July 1, 2029 only if the Act 73 Sec. 70(f)(1) conditions are met. On
+# 2026-12-21 James Nadeau signed the four numbers (3157, 1954, 12 and 55) as
+# contingent: true, each with a one-point range because the loader requires a
+# range on any contingent value (audit item C4.1, docs/audit-signoff-worksheet.md).
+# The twelve TEXT entries from § 4019 (pupil_count_basis x2, inflation_index x2,
+# stacking_rule, both comparators, small_enrollment.basis, geography,
+# area_measure, population_series and determination.authority) are just as
+# contingent, but they still say contingent: false because the loader cannot
+# mark a text value contingent: parse.ts needs a numeric range on every
+# contingent value (audit item C4.2, owner's choice 2026-12-21; a loader change
+# would be its own PR). Nothing reads `contingent` on them.
+# statutory.determination.rules_due_date is rightly contingent: false: its
+# source, Act 170 Sec. 26, is not in any Sec. 86 exception and took effect
+# July 1, 2026 (audit item C4.3).
+#
 # THE CITATION OF RECORD IS THE ACT, NOT THE CODIFIED SECTION
 #
 # These provisions are contingently effective and Vermont Statutes Online may not
@@ -94,7 +112,18 @@ parameters:
     unit: usd_per_pupil
     description: small school support grant per pupil
     applies_to: public schools determined small by necessity
-    contingent: false
+    contingent: true
+    range:
+      low: 3157
+      high: 3157
+      central: 3157
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals high).
+        The parser requires a range on any contingent value; this value is
+        contingent because 16 V.S.A. § 4019 (2026 Acts and Resolves No. 170,
+        Sec. 29) takes effect on July 1, 2029 only if the conditions in 2025
+        Acts and Resolves No. 73, Sec. 70(f)(1), as amended by 2026 Acts and
+        Resolves No. 170, Sec. 18, are met (Act 170, Sec. 86(6)).
     citation:
       statute: "16 V.S.A. § 4019, as added by 2026 Acts and Resolves No. 170, Sec. 29, § 4019(b)"
       session_law: "Act 170 of 2026, Sec. 29"
@@ -105,8 +134,18 @@ parameters:
         amount determined by multiplying the two-year average enrollment in the
         small school by $3,157.00.
       verified: true
-      verified_date: "2026-11-22"
-      verified_by: "automated read of the enacted act, intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256 d3f70eb8…); countersigned by James Nadeau, 2026-11-22"
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
+    # Sign-off record (a comment, not a structural_note, so it does not print as a shape warning):
+    # Marked contingent 2026-12-21 (audit item C4.1,
+    # docs/audit-signoff-worksheet.md): 16 V.S.A. § 4019 takes effect only if
+    # the Act 73 Sec. 70(f)(1) conditions are met (Act 170, Sec. 86(6)), so
+    # the value carries a one-point range, which the loader requires on a
+    # contingent value. The value and quote are unchanged. The entry was
+    # signed before as "automated read of the enacted act,
+    # intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256
+    # d3f70eb8…); countersigned by James Nadeau, 2026-11-22"; James Nadeau
+    # re-signed it 2026-12-21.
 
   statutory.grants.small_school.pupil_count_basis:
     value: two_year_average
@@ -175,7 +214,18 @@ parameters:
     unit: usd_per_pupil
     description: sparse school support grant per pupil
     applies_to: public schools determined sparse by necessity
-    contingent: false
+    contingent: true
+    range:
+      low: 1954
+      high: 1954
+      central: 1954
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals high).
+        The parser requires a range on any contingent value; this value is
+        contingent because 16 V.S.A. § 4019 (2026 Acts and Resolves No. 170,
+        Sec. 29) takes effect on July 1, 2029 only if the conditions in 2025
+        Acts and Resolves No. 73, Sec. 70(f)(1), as amended by 2026 Acts and
+        Resolves No. 170, Sec. 18, are met (Act 170, Sec. 86(6)).
     citation:
       statute: "16 V.S.A. § 4019, as added by 2026 Acts and Resolves No. 170, Sec. 29, § 4019(c)"
       session_law: "Act 170 of 2026, Sec. 29"
@@ -186,8 +236,18 @@ parameters:
         amount determined by multiplying the two-year average enrollment in the
         sparse school by $1,954.00.
       verified: true
-      verified_date: "2026-11-22"
-      verified_by: "automated read of the enacted act, intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256 d3f70eb8…); countersigned by James Nadeau, 2026-11-22"
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
+    # Sign-off record (a comment, not a structural_note, so it does not print as a shape warning):
+    # Marked contingent 2026-12-21 (audit item C4.1,
+    # docs/audit-signoff-worksheet.md): 16 V.S.A. § 4019 takes effect only if
+    # the Act 73 Sec. 70(f)(1) conditions are met (Act 170, Sec. 86(6)), so
+    # the value carries a one-point range, which the loader requires on a
+    # contingent value. The value and quote are unchanged. The entry was
+    # signed before as "automated read of the enacted act,
+    # intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256
+    # d3f70eb8…); countersigned by James Nadeau, 2026-11-22"; James Nadeau
+    # re-signed it 2026-12-21.
 
   statutory.grants.sparse_school.pupil_count_basis:
     value: two_year_average
@@ -281,7 +341,18 @@ parameters:
     unit: students
     description: the average grade size below which a school is small
     applies_to: public schools
-    contingent: false
+    contingent: true
+    range:
+      low: 12
+      high: 12
+      central: 12
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals high).
+        The parser requires a range on any contingent value; this value is
+        contingent because 16 V.S.A. § 4019 (2026 Acts and Resolves No. 170,
+        Sec. 29) takes effect on July 1, 2029 only if the conditions in 2025
+        Acts and Resolves No. 73, Sec. 70(f)(1), as amended by 2026 Acts and
+        Resolves No. 170, Sec. 18, are met (Act 170, Sec. 86(6)).
     citation:
       statute: "16 V.S.A. § 4019, as added by 2026 Acts and Resolves No. 170, Sec. 29, § 4019(a)(3)(A)"
       session_law: "Act 170 of 2026, Sec. 29"
@@ -292,8 +363,18 @@ parameters:
         Education, on an annual basis, to be “small by necessity” under standards
         consistent with State Board of Education rule.
       verified: true
-      verified_date: "2026-11-22"
-      verified_by: "automated read of the enacted act, intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256 d3f70eb8…); countersigned by James Nadeau, 2026-11-22"
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
+    # Sign-off record (a comment, not a structural_note, so it does not print as a shape warning):
+    # Marked contingent 2026-12-21 (audit item C4.1,
+    # docs/audit-signoff-worksheet.md): 16 V.S.A. § 4019 takes effect only if
+    # the Act 73 Sec. 70(f)(1) conditions are met (Act 170, Sec. 86(6)), so
+    # the value carries a one-point range, which the loader requires on a
+    # contingent value. The value and quote are unchanged. The entry was
+    # signed before as "automated read of the enacted act,
+    # intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256
+    # d3f70eb8…); countersigned by James Nadeau, 2026-11-22"; James Nadeau
+    # re-signed it 2026-12-21.
 
   statutory.screens.small_enrollment.comparator:
     value: lt
@@ -350,7 +431,18 @@ parameters:
     unit: persons_per_square_mile
     description: the population density below which an area is sparsely populated
     applies_to: the municipality a public school building stands in
-    contingent: false
+    contingent: true
+    range:
+      low: 55
+      high: 55
+      central: 55
+      basis: >-
+        The law fixes this figure, so the range is one point (low equals high).
+        The parser requires a range on any contingent value; this value is
+        contingent because 16 V.S.A. § 4019 (2026 Acts and Resolves No. 170,
+        Sec. 29) takes effect on July 1, 2029 only if the conditions in 2025
+        Acts and Resolves No. 73, Sec. 70(f)(1), as amended by 2026 Acts and
+        Resolves No. 170, Sec. 18, are met (Act 170, Sec. 86(6)).
     citation:
       statute: "16 V.S.A. § 4019, as added by 2026 Acts and Resolves No. 170, Sec. 29, § 4019(a)(4)"
       session_law: "Act 170 of 2026, Sec. 29"
@@ -361,8 +453,18 @@ parameters:
         boundaries of the city, town, or incorporated village as of July 1 of the
         year of determination is fewer than 55 persons.
       verified: true
-      verified_date: "2026-11-22"
-      verified_by: "automated read of the enacted act, intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256 d3f70eb8…); countersigned by James Nadeau, 2026-11-22"
+      verified_date: "2026-12-21"
+      verified_by: James Nadeau
+    # Sign-off record (a comment, not a structural_note, so it does not print as a shape warning):
+    # Marked contingent 2026-12-21 (audit item C4.1,
+    # docs/audit-signoff-worksheet.md): 16 V.S.A. § 4019 takes effect only if
+    # the Act 73 Sec. 70(f)(1) conditions are met (Act 170, Sec. 86(6)), so
+    # the value carries a one-point range, which the loader requires on a
+    # contingent value. The value and quote are unchanged. The entry was
+    # signed before as "automated read of the enacted act,
+    # intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf (sha256
+    # d3f70eb8…); countersigned by James Nadeau, 2026-11-22"; James Nadeau
+    # re-signed it 2026-12-21.
 
   statutory.screens.sparse_density.comparator:
     value: lt
@@ -474,6 +576,19 @@ parameters:
       comparison and is never used for a determination. Seven towns with a school flip across the three
       series, and the page lists them. Newport town's estimate rises from 1,527 (2020)
       to 2,583 (2025) in the Census file, which is what moves it past the cutoff.
+
+      DECIDED 2026-12-21 (audit item D4, docs/audit-signoff-worksheet.md): James
+      Nadeau chose option (b): the screen switches to AOE's July 1, 2024 estimate
+      (Census Vintage 2024, the series the State Board's sparsity file uses,
+      warehouse/aoe-sparsity/sbe-2025.yaml), replacing his 2026-11-22 choice of the
+      2020 count above. With option (c), the page shows the 2020 count beside it
+      and marks the schools that flip between the two (Newport Town School and
+      Albert Bridge School, which stop being sparse candidates on the 2024
+      estimate). The value stays unspecified_in_statute: the statute names no
+      series, so this is a reading, and AOE is to be asked which year it will use
+      for "the year of determination". The page and build change comes in a
+      separate pull request; until it lands, the page and the build still use the
+      2020 count.
 
   # --- Who determines necessity, and when -----------------------------------
 
