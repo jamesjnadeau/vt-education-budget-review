@@ -18,6 +18,10 @@ interface SchoolRow {
   land_area_sq_mi: number | null;
   population: number | null;
   density: number | null;
+  population_decennial_2020: number | null;
+  density_decennial_2020: number | null;
+  sparse_on_2020_count: boolean | null;
+  flips_vs_2020: boolean;
   population_pep_2025: number | null;
   density_pep_2025: number | null;
   water_area_sq_mi: number | null;
@@ -42,7 +46,18 @@ const data = smallSparse as unknown as {
   counts: Record<string, number>;
   population_series_held: string[];
   enrollment_school_years: number[];
-  series_sensitive_towns: { town: string; decennial_density: number; acs_density: number; pep_density: number }[];
+  series_sensitive_towns: { town: string; screen_density: number; decennial_density: number; acs_density: number; pep_density: number }[];
+  screen_population: { series: string; year: number; source: string; document_date: string; census_vintage: number };
+  series_comparison: {
+    cutoff: number;
+    towns_compared: number;
+    sparse_towns_screen: number;
+    sparse_towns_2020: number;
+    flips: { town: string; density_screen: number; density_2020: number; schools: string[] }[];
+    schools_flipping: number;
+    towns_without_screen_figure: string[];
+    whole_town_figures: { town: string; part_of: string }[];
+  } | null;
   water_comparison: {
     cutoff: number;
     population_series: string;
@@ -84,6 +99,16 @@ const townName = (slug: string) => entityLabel(slug, registry.entities as Array<
 const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const listOf = (items: string[]) =>
   items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+// The sparse test reads the Agency's July 1, 2024 figure (owner ruling 2026-12-21,
+// worksheet D4 (b)); the 2020 count is shown beside it and the schools on opposite
+// sides of the line are named (D4 (c)).
+const screenYear = data.screen_population.year;
+const series = data.series_comparison;
+const flips = series?.flips ?? [];
+const flipsAllLost = flips.every((f) => f.density_2020 < (series?.cutoff ?? 55) && f.density_screen >= (series?.cutoff ?? 55));
+const whole = series?.whole_town_figures ?? [];
+const withoutFigure = series?.towns_without_screen_figure ?? [];
+const numberWord = (n: number) => ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n);
 // The 4019 citation names the act section; the page shows the plain section.
 const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/, '$1') ?? '16 V.S.A. § 4019';
 ---
@@ -152,8 +177,8 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
         change any result.
       </p>
       <p>
-        Both density columns use the same people: the 2020 Census count. Land and water areas both come
-        from the Census Bureau's 2023 map file of towns.
+        Both density columns use the same people: the Agency of Education's figure for July 1, {screenYear}.
+        Land and water areas both come from the Census Bureau's 2023 map file of towns.
       </p>
       {water.towns.length > 0 ? (
         <p>
@@ -227,7 +252,7 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
         <td>
           {data.population_series_held.length === 0
             ? 'None yet: the Census population feed needs a key for town-level numbers, and this build did not have one.'
-            : `Three Census figures held: ${data.population_series_held.join(', ')}. The tests use the 2020 count; the July 1, 2025 estimate is shown beside it.`}
+            : `The sparse test uses the Agency of Education's figure for July 1, ${screenYear}. We also hold three Census figures: ${data.population_series_held.join(', ')}. The table shows the 2020 count and the July 1, 2025 estimate beside the test's figure.`}
         </td>
       </tr>
       <tr>
@@ -261,19 +286,51 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
 
   <h2>The map facts we do have</h2>
   <p class="note">
-    The sparse test uses the Census 2020 count for the town. The law measures density as of July 1
-    of the year of determination but does not name a Census count, so we chose the 2020 count and
-    also show the July 1, 2025 estimate beside it. We hold a 2019 to 2023 estimate too and compare all
-    three below.
+    The sparse test uses the Agency of Education's population figure for each town as of July 1, {screenYear}.
+    It is a Census Bureau estimate, from{' '}
+    <a href={AOE_FILE} rel="noopener">the file the Agency gave the State Board of Education in 2025</a>.
+    Why this one? The law counts the people in a town "as of July 1 of the year of determination."
+    It does not say which year, or which count. The 2020 Census counted people on April 1, not July 1.
+    In 2025, the State Board used this same file to mark which towns are sparse, under the same
+    55-person line. We are asking the Agency of Education
+    which year it will use. Until it says, the table also shows the 2020 count and the July 1, 2025
+    estimate, so you can compare. We hold a 2019 to 2023 estimate too and compare all four below.
   </p>
+  {series && (
+    <p class="note">
+      Of the {series.towns_compared} towns with a school, {series.sparse_towns_screen} are sparse on the
+      July 1, {screenYear} figure and {series.sparse_towns_2020} on the 2020 count.
+      {flips.length === 0
+        ? ' No school comes out differently on the two figures.'
+        : <>
+            {' '}{count(series.schools_flipping, 'school comes', 'schools come')} out differently (people per square mile):
+            {flips.map((f, i) => (
+              <>{i > 0 ? '; ' : ' '}{listOf(f.schools)} in {townName(f.town)}, {f.density_screen.toFixed(1)} on the July 1, {screenYear} figure and {f.density_2020.toFixed(1)} on the 2020 count</>
+            ))}.
+            {flipsAllLost
+              ? ` Each one is sparse on the 2020 count but not on the July 1, ${screenYear} figure.`
+              : ' Each one is sparse on one figure and not on the other.'}
+            {' '}The table marks them.
+          </>}
+    </p>
+  )}
+  {series && (
+    <p class="note">
+      {withoutFigure.length === 0
+        ? "Every town with a school is in the Agency's file."
+        : `${count(withoutFigure.length, 'town with a school is', 'towns with a school are')} not in the Agency's file: ${listOf(withoutFigure.map(townName))}. We leave the sparse test blank there. We do not fill it in from a different count.`}
+      {whole.length > 0 &&
+        ` ${numberWord(whole.length)} of them ${whole.length === 1 ? 'is a village that runs its' : 'are villages that run their'} own school district, in ${listOf([...new Set(whole.map((w) => w.part_of))])}. The file lists whole towns only, so for these we use the whole town's people and the whole town's land.`}
+    </p>
+  )}
   {data.series_sensitive_towns.length > 0 && (
     <p class="note">
       {data.series_sensitive_towns.length} towns with a school flip between sparse and not sparse
-      depending on which count is used (people per square mile: 2020 count, 2019 to 2023 estimate, July 1, 2025 estimate; the tests use the first):
+      depending on which figure is used (people per square mile: July 1, {screenYear} figure, 2020 count, 2019 to 2023 estimate, July 1, 2025 estimate; the test uses the first):
       {data.series_sensitive_towns.map((t, i) => (
-        <>{i > 0 ? '; ' : ' '}{names.get(t.town) ?? t.town} {t.decennial_density}, {t.acs_density} and {t.pep_density}</>
+        <>{i > 0 ? '; ' : ' '}{townName(t.town)} {t.screen_density}, {t.decennial_density}, {t.acs_density} and {t.pep_density}</>
       ))}.
-      For these schools, the sparse test is a toss-up until the State picks a count.
+      For these schools, the sparse test is a toss-up until the State says which figure it uses.
     </p>
   )}
 
@@ -291,9 +348,11 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
         <th scope="col">Average grade size</th>
         <th scope="col">Land area (sq mi)</th>
         <th scope="col">Water area (sq mi)</th>
-        <th scope="col">Population (2020)</th>
-        <th scope="col">Density, land only (2020 count)</th>
-        <th scope="col">Density, land and water (2020 count, to compare only)</th>
+        <th scope="col">Population (July 1, {screenYear} figure)</th>
+        <th scope="col">Density, land only (July 1, {screenYear} figure; used by the test)</th>
+        <th scope="col">Density, land and water (July 1, {screenYear} figure; to compare only)</th>
+        <th scope="col">Population (2020 count)</th>
+        <th scope="col">Density, land only (2020 count; to compare only)</th>
         <th scope="col">Population (July 2025 est.)</th>
         <th scope="col">Density (July 2025 est.)</th>
         <th scope="col">Small test (average grade size under 12)</th>
@@ -313,6 +372,8 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
           <td>{row.population ?? '—'}</td>
           <td>{row.density?.toFixed(1) ?? '—'}</td>
           <td>{row.density_land_and_water?.toFixed(1) ?? '—'}{row.municipality && crossing.has(row.municipality) && <small class="blank-reason"> under {water?.cutoff} only with water</small>}</td>
+          <td>{row.population_decennial_2020 ?? '—'}</td>
+          <td>{row.density_decennial_2020?.toFixed(1) ?? '—'}{row.flips_vs_2020 && <small class="blank-reason"> {row.sparse_on_2020_count ? 'sparse' : 'not sparse'} on the 2020 count, {row.sparse_on_2020_count ? 'not' : 'but sparse'} on the {screenYear} figure</small>}</td>
           <td>{row.population_pep_2025 ?? '—'}</td>
           <td>{row.density_pep_2025?.toFixed(1) ?? '—'}</td>
           <td><span class={`tag ${verdict(row.small_screen_met).cls}`}>{verdict(row.small_screen_met).label}</span>{row.small_screen_blank_reason && <small class="blank-reason"> {row.small_screen_blank_reason}</small>}</td>
