@@ -1,0 +1,135 @@
+Extraction Date:,7/30/2025,,,-8 Data suppressed due to small cell size,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Updated:,,,,-9 Data flagged due to questionable data quality,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+Revised:,,,,"Source: U.S. Department of Education, Office of Special Education Programs, EDPass: “IDEA Part B Child Count and Educational Environments Collection,” 2024-25 Data extracted as of July 30, 2025 from file specifications 002 and 089.",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+School Year,State FIPS Code,State Name,LEA Name,State LEA ID,NCES LEA ID,Combined Early Childhood and School Age Total,Early Childhood All Disabilities,Early Childhood Autism,Early Childhood Deaf-blindness,Early Childhood Developmental delay,Early Childhood Emotional disturbance,Early Childhood Hearing impairment,Early Childhood Intellectual disability,Early Childhood Multiple disabilities,Early Childhood Orthopedic impairment,Early Childhood Other health impairment,Early Childhood Specific learning disability,Early Childhood Speech or language impairment,Early Childhood Traumatic brain injury,Early Childhood Visual impairment,School Age All Disabilities,School Age Autism,School Age Deaf-blindness,School Age Developmental delay,School Age Emotional disturbance,School Age Hearing impairment,School Age Intellectual disability,School Age Multiple disabilities,School Age Orthopedic impairment,School Age Other health impairment,School Age Specific learning disability,School Age Speech or language impairment,School Age Traumatic brain injury,School Age Visual impairment
+2024-2025,50,Vermont,Addison Central Unified Union School District #55,U055,5000402,324,21,0,0,21,0,0,0,0,0,0,0,0,0,0,303,23,0,29,54,0,7,-8,0,63,90,33,-8,0
+2024-2025,50,Vermont,Addison Northwest Unified Union School District #54,U054,5000398,180,21,0,0,21,0,0,0,0,0,0,0,0,0,0,159,9,0,15,8,-8,4,-8,0,61,50,7,0,0
+2024-2025,50,Vermont,Alburgh School District,T003,5001770,63,5,0,0,5,0,0,0,0,0,0,0,0,0,0,58,5,0,3,9,0,8,0,0,17,11,5,0,0
+2024-2025,50,Vermont,Arlington School District,T005,5001830,69,7,0,0,7,0,0,0,0,0,0,0,0,0,0,62,7,0,6,-8,0,-8,-8,0,16,27,-8,0,0
+2024-2025,50,Vermont,Athens Grafton School District,U095,5000446,16,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Averill School District,T256,5000015,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Averys Gore School District,T257,5000016,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Barre Unified Union School District #97,U097,5000445,618,42,0,0,-8,0,0,0,0,0,0,0,-8,0,0,576,46,0,77,118,6,25,-8,-8,115,143,41,-8,0
+2024-2025,50,Vermont,Barstow Unified Union School District #49,U049,5000390,32,6,0,0,6,0,0,0,0,0,0,0,0,0,0,26,4,0,5,5,0,0,-8,0,-8,5,4,0,0
+2024-2025,50,Vermont,Bellows Falls Union High School District #27,U027,5008246,79,0,0,0,0,0,0,0,0,0,0,0,0,0,0,79,9,0,0,16,-8,-8,0,0,19,24,0,0,-8
+2024-2025,50,Vermont,Blue Mountain Union School District #21,U021,5008224,117,5,-8,0,-8,0,0,0,0,0,0,0,0,0,0,112,7,0,11,17,0,-8,-8,0,16,46,8,0,0
+2024-2025,50,Vermont,Brighton School District,T030,5002610,32,6,0,0,6,0,0,0,0,0,0,0,0,0,0,26,0,0,8,3,-8,-8,0,0,5,4,-8,0,-8
+2024-2025,50,Vermont,Buels Gore School District,T255,5000011,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Burlington School District,T037,5002820,810,74,-8,0,-8,0,0,0,0,0,0,0,0,0,0,736,93,0,56,116,3,31,8,-8,133,209,83,-8,0
+2024-2025,50,Vermont,Cabot School District,T038,5002850,48,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Caledonia Cooperative Unified School District #78,U078,5000412,102,6,0,0,6,0,0,0,0,0,0,0,0,0,0,96,9,-8,12,7,-8,-8,0,0,27,34,-8,0,0
+2024-2025,50,Vermont,Cambridge School District,T040,5002910,55,9,0,0,9,0,0,0,0,0,0,0,0,0,0,46,3,0,10,-8,0,0,-8,0,7,16,6,0,0
+2024-2025,50,Vermont,Canaan School District,T041,5002940,31,0,0,0,0,0,0,0,0,0,0,0,0,0,0,31,6,0,-8,4,0,-8,0,0,7,8,3,0,0
+2024-2025,50,Vermont,Champlain Islands Unified Union School District #66,U066,5000435,72,10,0,0,10,0,0,0,0,0,0,0,0,0,0,62,3,0,5,14,-8,-8,0,0,8,23,4,-8,0
+2024-2025,50,Vermont,Champlain Valley Unified Union School District #56,U056,5000396,539,56,0,0,56,0,0,0,0,0,0,0,0,0,0,483,61,-8,46,48,-8,6,13,0,109,160,33,0,-8
+2024-2025,50,Vermont,Charleston School District,T044,5003060,22,3,0,0,3,0,0,0,0,0,0,0,0,0,0,19,-8,0,7,-8,0,0,0,0,-8,6,-8,0,0
+2024-2025,50,Vermont,Colchester School District,T050,5003240,418,35,0,0,31,0,0,0,0,0,0,0,4,0,0,383,57,0,46,81,-8,13,8,-8,94,59,20,-8,-8
+2024-2025,50,Vermont,Coventry School District,T054,5003360,35,3,0,0,3,0,0,0,0,0,0,0,0,0,0,32,0,0,5,5,0,3,0,0,5,10,4,0,0
+2024-2025,50,Vermont,Craftsbury Town School District,T055,5003390,23,3,0,0,3,0,0,0,0,0,0,0,0,0,0,20,-8,0,-8,0,0,-8,0,0,10,4,-8,0,0
+2024-2025,50,Vermont,Danville School District,T057,5003450,61,7,0,0,7,0,0,0,0,0,0,0,0,0,0,54,7,0,8,7,0,-8,-8,0,8,20,-8,0,0
+2024-2025,50,Vermont,Derby School District,T058,5003480,70,12,0,0,12,0,0,0,0,0,0,0,0,0,0,58,5,0,17,6,0,0,0,0,6,19,5,0,0
+2024-2025,50,Vermont,Echo Valley Community Union School District #67,U067,5000430,56,6,0,0,6,0,0,0,0,0,0,0,0,0,0,50,5,0,-8,5,0,4,0,0,13,19,-8,0,0
+2024-2025,50,Vermont,Elmore-Morristown Unified Union School District #90,U090,5000448,163,18,-8,0,-8,0,0,0,0,0,0,0,0,0,0,145,20,0,16,26,0,-8,-8,0,18,48,12,0,0
+2024-2025,50,Vermont,Enosburgh-Richford Unified Union School District #88,U088,5000444,187,14,0,0,-8,0,0,0,0,0,-8,-8,-8,0,0,173,16,0,14,14,0,12,0,0,24,74,19,0,0
+2024-2025,50,Vermont,Essex Westford Educational Community Unified Union SD #51,U051,5000395,626,51,0,0,51,0,0,0,0,0,0,0,0,0,0,575,83,0,56,94,-8,21,-8,0,137,147,29,0,-8
+2024-2025,50,Vermont,Fairfax School District,T071,5003930,171,17,0,0,17,0,0,0,0,0,0,0,0,0,0,154,13,0,25,26,-8,-8,-8,-8,38,35,9,0,0
+2024-2025,50,Vermont,Ferdinand School District,T258,5000012,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,-8,0,0,-8,0,0,0,0,-8,-8,0,0,0
+2024-2025,50,Vermont,First Branch Unified School District #82,U082,5000429,67,4,0,0,4,0,0,0,0,0,0,0,0,0,0,63,3,0,-8,13,0,-8,-8,0,14,27,-8,0,0
+2024-2025,50,Vermont,Fletcher School District,T077,5004080,30,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Georgia School District,T079,5004140,126,11,-8,0,-8,0,0,0,0,0,0,0,-8,0,0,115,9,0,15,11,0,-8,-8,0,25,33,18,0,0
+2024-2025,50,Vermont,Glastenbury School District,T259,5000013,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Granville Hancock Unified School District,U080,5000414,18,0,0,0,0,0,0,0,0,0,0,0,0,0,0,18,0,0,0,6,-8,-8,-8,0,-8,5,0,0,0
+2024-2025,50,Vermont,Green Mountain Unified School District #77,U077,5000427,162,18,-8,0,-8,0,0,0,0,0,0,0,-8,0,0,144,9,0,18,21,-8,9,-8,-8,31,41,9,0,0
+2024-2025,50,Vermont,Halifax School District,T090,5004500,19,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Hartford School District,T093,5004590,248,25,0,0,-8,0,-8,0,0,0,0,0,0,0,0,223,16,0,36,45,-8,13,-8,0,47,41,21,0,0
+2024-2025,50,Vermont,Hartland School District,T094,5004620,97,9,0,0,9,0,0,0,0,0,0,0,0,0,0,88,14,0,7,5,0,3,0,0,20,33,6,0,0
+2024-2025,50,Vermont,Harwood Unified Union School District #60,U060,5000403,332,27,-8,0,-8,0,0,0,0,0,0,0,0,0,0,305,24,0,27,55,-8,8,-8,0,71,108,7,0,-8
+2024-2025,50,Vermont,Hazen Union High School District #26,U026,5008243,63,0,0,0,0,0,0,0,0,0,0,0,0,0,0,63,-8,0,0,18,0,9,-8,0,11,17,-8,0,0
+2024-2025,50,Vermont,Holland School District,T097,5004710,12,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Ira School District,T101,5004830,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,-8,0,-8,0,0,0,0,0,0,-8,0,0,0
+2024-2025,50,Vermont,Jay School District,T105,5004950,7,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Jay/Westfield Joint Elementary School District,VT-J105,5004960,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+2024-2025,50,Vermont,Kingdom East Unified Union School District #64,U064,5000421,350,31,0,0,31,0,0,0,0,0,0,0,0,0,0,319,26,-8,34,48,0,13,-8,0,95,83,15,0,0
+2024-2025,50,Vermont,Lake Region Union Elementary Middle School District,U093,5000436,149,12,0,0,12,0,0,0,0,0,0,0,0,0,0,137,10,0,20,16,0,3,-8,-8,29,39,14,-8,-8
+2024-2025,50,Vermont,Lake Region Union High School District #24,U024,5005050,64,0,0,0,0,0,0,0,0,0,0,0,0,0,0,64,-8,0,0,14,3,-8,-8,0,18,22,-8,0,0
+2024-2025,50,Vermont,Lamoille North Modified Union School District #058A,U058A,5000401,131,29,-8,0,-8,0,0,0,0,0,0,0,0,0,0,102,7,0,28,11,-8,4,3,0,12,24,10,0,-8
+2024-2025,50,Vermont,Lamoille North Modified Union School District #058B,U058B,5000397,134,0,0,0,0,0,0,0,0,0,0,0,0,0,0,134,11,0,0,34,0,-8,-8,0,24,48,9,0,0
+2024-2025,50,Vermont,Lewis School District,T260,5000017,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Lincoln Town School District,T112,5005160,17,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Lowell School District,T114,5005220,27,4,0,0,4,0,0,0,0,0,0,0,0,0,0,23,-8,0,5,0,0,-8,0,0,3,10,0,-8,0
+2024-2025,50,Vermont,Ludlow Mt. Holly Unified Union School District #83,U083,5000422,100,7,0,0,7,0,0,0,0,0,0,0,0,0,0,93,12,0,14,9,-8,-8,0,0,14,38,-8,0,0
+2024-2025,50,Vermont,Maple Run Unified Union School District #57,U057,5000399,573,41,-8,0,-8,0,0,0,0,0,0,0,0,0,0,532,53,-8,75,59,-8,16,6,0,131,118,69,0,-8
+2024-2025,50,Vermont,Marlboro School District,T120,5005400,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21,-8,0,-8,-8,0,-8,0,0,7,5,3,0,0
+2024-2025,50,Vermont,Mettawee School District #84,U084,5000419,74,6,-8,0,-8,0,0,0,0,0,0,0,0,0,0,68,7,0,7,4,0,3,-8,0,19,24,-8,0,0
+2024-2025,50,Vermont,Mill River Unified Union School District #52,U052,5000393,113,10,0,0,10,0,0,0,0,0,0,0,0,0,0,103,-8,0,21,12,0,12,-8,0,21,16,16,0,0
+2024-2025,50,Vermont,Milton School District,T126,5005610,318,29,0,0,29,0,0,0,0,0,0,0,0,0,0,289,35,0,48,46,-8,11,7,0,62,59,15,0,-8
+2024-2025,50,Vermont,Missisquoi Valley School District #89,U089,5000433,394,31,0,0,31,0,0,0,0,0,0,0,0,0,0,363,27,0,59,63,-8,16,6,0,87,72,29,-8,0
+2024-2025,50,Vermont,Montpelier Roxbury Unified Union School District #71,U071,5000410,188,13,0,0,13,0,0,0,0,0,0,0,0,0,0,175,23,0,19,24,0,-8,-8,-8,45,50,9,0,0
+2024-2025,50,Vermont,Morgan School District,T131,5005760,7,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Mount Anthony Union High School District #14,U014,5005810,265,0,0,0,0,0,0,0,0,0,0,0,0,0,0,265,41,0,0,30,-8,16,4,0,72,84,15,0,-8
+2024-2025,50,Vermont,Mount Ascutney School District #86,U086,5000442,115,10,-8,0,-8,0,-8,0,0,0,0,0,0,0,0,105,13,0,8,10,-8,10,-8,0,26,28,-8,0,0
+2024-2025,50,Vermont,Mount Mansfield Unified Union School District #401,U401,5000443,409,43,-8,0,39,0,0,0,0,0,0,0,-8,0,0,366,55,0,47,60,-8,5,3,0,75,98,20,-8,0
+2024-2025,50,Vermont,Mountain View Union Elementary School District #94,U094,5000438,58,11,0,0,11,0,0,0,0,0,0,0,0,0,0,47,-8,0,5,3,0,0,-8,0,18,11,6,0,-8
+2024-2025,50,Vermont,Mountain Views Unified Union School District #76,U076,5000450,136,7,0,0,7,0,0,0,0,0,0,0,0,0,0,129,10,0,5,15,-8,9,-8,-8,23,46,16,-8,0
+2024-2025,50,Vermont,Mt. Abraham Unified School District #61,U061,5000425,165,17,3,0,14,0,0,0,0,0,0,0,0,0,0,148,7,0,16,10,-8,11,-8,0,36,37,26,0,0
+2024-2025,50,Vermont,Newport City School District,T139,5006000,94,16,0,0,16,0,0,0,0,0,0,0,0,0,0,78,9,0,14,6,0,3,-8,0,7,24,12,-8,0
+2024-2025,50,Vermont,Newport Town School District,T140,5006030,29,4,0,0,4,0,0,0,0,0,0,0,0,0,0,25,3,0,4,-8,-8,-8,0,0,3,7,3,0,0
+2024-2025,50,Vermont,North Bennington Incorporated School District,T141,5006060,22,4,0,0,4,0,0,0,0,0,0,0,0,0,0,18,-8,0,4,-8,-8,0,0,0,-8,5,-8,0,-8
+2024-2025,50,Vermont,North Country Union High School District,U022B,5009600,136,0,0,0,0,0,0,0,0,0,0,0,0,0,0,136,12,0,0,35,0,11,-8,0,20,49,-8,0,0
+2024-2025,50,Vermont,North Country Union Junior High School District,U022A,5009570,45,0,0,0,0,0,0,0,0,0,0,0,0,0,0,45,7,0,0,11,0,3,0,0,3,18,3,0,0
+2024-2025,50,Vermont,Northeast Kingdom Choice School District,U065,5000415,61,7,0,0,-8,0,0,0,0,0,0,0,-8,0,0,54,-8,0,-8,-8,0,4,0,0,7,34,3,0,0
+2024-2025,50,Vermont,Northern Mountain Valley Unified Union School District #85,U085,5000441,151,12,-8,0,-8,0,0,0,0,0,0,0,0,0,0,139,11,0,26,12,0,9,0,0,27,43,11,0,0
+2024-2025,50,Vermont,Norwich School District,T145,5006180,39,6,0,0,6,0,0,0,0,0,0,0,0,0,0,33,-8,0,7,3,0,-8,-8,0,4,7,8,0,0
+2024-2025,50,Vermont,Orange Southwest Unified Union School District #59,U059,5000400,154,14,0,0,14,0,0,0,0,0,0,0,0,0,0,140,19,0,13,19,0,-8,0,0,30,46,10,0,-8
+2024-2025,50,Vermont,Otter Valley Unified Union School District #53,U053,5000392,190,12,0,0,12,0,0,0,0,0,0,0,0,0,0,178,8,0,15,20,-8,-8,7,0,55,44,21,-8,0
+2024-2025,50,Vermont,Oxbow Unified Union School District #91,U091,5000437,147,12,0,0,12,0,0,0,0,0,0,0,0,0,0,135,11,-8,18,13,0,-8,-8,-8,28,47,8,0,0
+2024-2025,50,Vermont,Paine Mountain Union School District #68,U068,5000408,199,10,0,0,10,0,0,0,0,0,0,0,0,0,0,189,19,0,12,30,0,-8,-8,0,55,50,12,0,0
+2024-2025,50,Vermont,Peacham School District,T151,5006390,16,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Pittsfield School District,T153,5006450,3,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Quarry Valley Unified Union School District #70,U070,5000411,195,8,0,0,8,0,0,0,0,0,0,0,0,0,0,187,14,0,17,22,-8,4,3,0,40,68,16,0,-8
+2024-2025,50,Vermont,Readsboro School District,T164,5006780,17,3,0,0,3,0,0,0,0,0,0,0,0,0,0,14,-8,0,4,-8,0,0,0,0,4,-8,0,0,0
+2024-2025,50,Vermont,Rivendell Interstate School District,U146,5000024,94,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,River Valleys Unified School District #73,U073,5000447,40,4,0,0,4,0,0,0,0,0,0,0,0,0,0,36,-8,0,-8,3,0,-8,0,0,8,15,4,0,0
+2024-2025,50,Vermont,Rochester Stockbridge Unified School District #81,U081,5000423,25,3,0,0,3,0,0,0,0,0,0,0,0,0,0,22,-8,0,-8,5,0,0,0,0,3,9,-8,0,0
+2024-2025,50,Vermont,Rockingham School District,T169,5006930,154,17,-8,0,-8,0,0,0,0,0,0,0,0,0,0,137,11,0,19,12,-8,-8,0,0,24,44,15,0,0
+2024-2025,50,Vermont,Rutland City School District,T173,5007050,423,49,0,0,49,0,0,0,0,0,0,0,0,0,0,374,38,0,51,53,0,31,-8,-8,82,82,32,0,0
+2024-2025,50,Vermont,Rutland Town School District,T174,5007080,84,6,0,0,6,0,0,0,0,0,0,0,0,0,0,78,3,0,11,4,0,7,-8,0,22,28,-8,0,0
+2024-2025,50,Vermont,Saint Johnsbury School District,T179,5007650,251,21,0,0,21,0,0,0,0,0,0,0,0,0,0,230,17,0,33,40,0,12,-8,-8,46,61,14,-8,0
+2024-2025,50,Vermont,Sandgate School District,T181,5007170,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,9,-8,0,3,0,-8,0,0,0,-8,-8,-8,0,0
+2024-2025,50,Vermont,Searsburg School District,T182,5007200,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,-8,-8,0,-8,0,0,-8,-8,0,0,0
+2024-2025,50,Vermont,Sharon School District,T184,5007260,30,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Slate Valley Unified Union School District #62,U062,5000440,215,18,0,0,18,0,0,0,0,0,0,0,0,0,0,197,21,0,23,21,0,-8,-8,-8,53,41,28,-8,0
+2024-2025,50,Vermont,Somerset School District,T261,5000014,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,South Burlington School District,T191,5007470,455,46,3,0,43,0,0,0,0,0,0,0,0,0,0,409,63,-8,41,56,-8,6,-8,0,74,108,55,-8,-8
+2024-2025,50,Vermont,South Hero School District,T192,5007500,29,3,0,0,3,0,0,0,0,0,0,0,0,0,0,26,-8,0,4,-8,-8,-8,0,0,5,9,-8,0,0
+2024-2025,50,Vermont,Southwest Vermont Union Elementary School District #87,U087,5000434,413,97,0,0,97,0,0,0,0,0,0,0,0,0,0,316,27,0,98,28,-8,9,-8,0,38,68,43,-8,0
+2024-2025,50,Vermont,Springfield School District,T193,5007530,327,31,0,0,31,0,0,0,0,0,0,0,0,0,0,296,23,0,32,57,-8,11,5,0,75,71,18,-8,0
+2024-2025,50,Vermont,Stamford School District,T194,5007680,18,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Stannard School District,T195,5007710,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,-8,0,0,-8,0,0,0,0,0,-8,0,0,0
+2024-2025,50,Vermont,Stowe Town School District,T198,5007800,81,8,0,0,8,0,0,0,0,0,0,0,0,0,0,73,3,0,3,8,0,0,0,0,21,35,3,0,0
+2024-2025,50,Vermont,Strafford School District,T199,5007830,25,0,0,0,0,0,0,0,0,0,0,0,0,0,0,25,-8,0,3,3,0,0,0,0,-8,14,-8,0,0
+2024-2025,50,Vermont,Stratton School District,T200,5007860,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Taconic and Green Regional School District #63,U063,5000417,336,34,5,0,29,0,0,0,0,0,0,0,0,0,0,302,43,0,30,37,-8,4,-8,-8,71,96,15,0,0
+2024-2025,50,Vermont,Thetford School District,T205,5008010,92,8,0,0,8,0,0,0,0,0,0,0,0,0,0,84,-8,0,9,13,0,-8,0,0,15,39,0,0,0
+2024-2025,50,Vermont,Troy School District,T209,5008130,49,4,-8,0,-8,0,0,0,0,0,0,0,0,0,0,45,-8,0,14,5,-8,-8,0,-8,0,18,3,0,0
+2024-2025,50,Vermont,Twin Valley Unified School District #75,U075,5000418,90,12,0,0,12,0,0,0,0,0,0,0,0,0,0,78,8,0,11,12,0,-8,-8,0,25,13,-8,0,0
+2024-2025,50,Vermont,Twinfield Union School District #33,U033,5008225,61,5,0,0,-8,0,0,0,0,0,-8,0,0,0,0,56,4,0,10,8,0,6,0,0,10,14,4,0,0
+2024-2025,50,Vermont,Vernon School District,T214,5008310,58,6,0,0,6,0,0,0,0,0,0,0,0,0,0,52,-8,0,3,4,3,-8,-8,0,12,14,12,0,0
+2024-2025,50,Vermont,Waits River Union High District #36,U036,5008242,94,7,0,0,7,0,0,0,0,0,0,0,0,0,0,87,7,0,18,12,0,7,0,0,13,26,4,0,0
+2024-2025,50,Vermont,Warners Grant School District,T262,5000018,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Warrens Grant School District,T263,5000019,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+2024-2025,50,Vermont,Washington Central Unified Union School District #92,U092,5000439,254,12,0,0,12,0,0,0,0,0,0,0,0,0,0,242,29,0,14,36,0,8,-8,0,41,98,13,-8,0
+2024-2025,50,Vermont,Weathersfield School District,T227,5008700,69,5,0,0,5,0,0,0,0,0,0,0,0,0,0,64,6,0,10,4,0,3,0,0,21,16,4,0,0
+2024-2025,50,Vermont,Wells Spring Unified Union School District #69,U069,5000409,58,3,0,0,3,0,0,0,0,0,0,0,0,0,0,55,0,0,8,6,0,-8,-8,0,15,18,4,0,0
+2024-2025,50,Vermont,West River Valley Union Education District #72A,U072A,5000449,71,16,0,0,16,0,0,0,0,0,0,0,0,0,0,55,-8,0,7,6,0,-8,0,0,11,14,11,0,0
+2024-2025,50,Vermont,West River Valley Union Education District #72B,U072B,5000432,60,0,0,0,0,0,0,0,0,0,0,0,0,0,0,60,6,0,0,9,-8,-8,0,0,15,21,5,0,0
+2024-2025,50,Vermont,Westfield School District,T231,5008910,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,-8,0,0,-8,0,0,0,0,-8,-8,0,0,0
+2024-2025,50,Vermont,Westminster School District,T234,5008970,42,4,0,0,4,0,0,0,0,0,0,0,0,0,0,38,-8,0,12,0,0,0,0,0,7,14,-8,0,0
+2024-2025,50,Vermont,Westmore School District,T235,5009000,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,-8,-8,0,0,0
+2024-2025,50,Vermont,White River Unified School District #79,U079,5000426,89,10,0,0,10,0,0,0,0,0,0,0,0,0,0,79,8,0,8,21,0,6,0,0,16,17,-8,-8,0
+2024-2025,50,Vermont,Windham School District,T246,5009270,4,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Windham Southeast Unified Union School District #96,U096,5000431,462,42,0,0,42,0,0,0,0,0,0,0,0,0,0,420,53,0,44,46,-8,15,-8,0,81,122,51,0,0
+2024-2025,50,Vermont,Winhall School District,T248,5009330,19,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8,-8
+2024-2025,50,Vermont,Winooski Incorporated School District,T249,5009360,191,21,0,0,21,0,0,0,0,0,0,0,0,0,0,170,23,0,16,41,0,18,11,0,30,13,15,0,3
+2024-2025,50,Vermont,Wolcott School District,T250,5009390,47,4,0,0,4,0,0,0,0,0,0,0,0,0,0,43,4,0,-8,5,0,-8,0,0,14,10,6,-8,0

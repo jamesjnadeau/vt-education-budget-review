@@ -1,0 +1,26 @@
+schema_version: "1.0"
+entity: source/ed-osep-idea-618
+fiscal_year: 2025
+artifacts:
+  - file: bchildcountdisabilitycategorylea2023-24_VT.csv
+    source_url: https://data.ed.gov/dataset/16968dd3-87bd-4e4a-92ed-50f03e6c4941/resource/5a208d37-564a-40c8-a91d-dd2874fed48c/download/bchildcountdisabilitycategorylea2023-24.csv
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: b70f43512c379a11ab509ce8a6a5012a9edca6d0c20dba8dfe2c55cd734fe4b4
+    bytes: 19732
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      IDEA Section 618 Part B child count by disability category, local education agency level, 2023-24 (OSEP; extracted 2024-07-31). Children ages 3 to 21 by disability type; -8 means suppressed for a small cell and -9 means flagged for data quality. 130 Vermont LEAs. National file: idea_lea_2324.csv, 2,440,406 bytes, sha256 28d197a3c364364ce9bb6cc48c53e0e98647cc469d48ac228ad641cb4c3d09f0. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: bchildcountdisabilitycategorylea2024-25_VT.csv
+    source_url: https://data.ed.gov/dataset/16968dd3-87bd-4e4a-92ed-50f03e6c4941/resource/00a5a1b6-835b-4f4e-9de6-bfb43f877087/download/bchildcountdisabilitycategorylea2024-25.csv
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 910a088a60cbcf01ea5dc4c14d13189554b42ece1d19fee11d650dd792ee96e8
+    bytes: 19624
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      IDEA Section 618 Part B child count by disability category, local education agency level, 2024-25 (OSEP; extracted 2025-07-30). -8 means suppressed for a small cell and -9 means flagged for data quality. 130 Vermont LEAs. National file: idea_lea_2425.csv, 2,459,148 bytes, sha256 9fdd0115320e90bc0d386bdbf77022ac0eee4723a7205d7ff4cb69b0063cc4c6. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
