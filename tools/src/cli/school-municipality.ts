@@ -48,9 +48,13 @@ const ALGORITHM_VERSION = '1.0.0';
  * The geocoder's `Current_Current` vintage moves under you: the same coordinate
  * can resolve to a different boundary vintage next month, and a derived record
  * that cannot be reproduced is not provenance. These two strings are the pin.
+ *
+ * `ACS2025_Current` (not `Census2020_Census2020`) because the City of Essex Junction
+ * became its own municipality in 2022 and the 2020 boundaries have no such place:
+ * every school in it came out as Essex Town.
  */
-const BENCHMARK = 'Public_AR_Census2020';
-const VINTAGE = 'Census2020_Census2020';
+const BENCHMARK = 'Public_AR_Current';
+const VINTAGE = 'ACS2025_Current';
 const GEOCODER = 'https://geocoding.geo.census.gov/geocoder/geographies/coordinates';
 
 const OUTPUT_DIR = join(REPO_ROOT, 'derived', 'school-municipality');

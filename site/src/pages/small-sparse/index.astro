@@ -56,6 +56,7 @@ const data = smallSparse as unknown as {
     flips: { town: string; density_screen: number; density_2020: number; schools: string[] }[];
     schools_flipping: number;
     towns_without_screen_figure: string[];
+    towns_without_2020_count: string[];
     whole_town_figures: { town: string; part_of: string }[];
   } | null;
   water_comparison: {
@@ -108,6 +109,7 @@ const flips = series?.flips ?? [];
 const flipsAllLost = flips.every((f) => f.density_2020 < (series?.cutoff ?? 55) && f.density_screen >= (series?.cutoff ?? 55));
 const whole = series?.whole_town_figures ?? [];
 const withoutFigure = series?.towns_without_screen_figure ?? [];
+const withoutDecennial = series?.towns_without_2020_count ?? [];
 const numberWord = (n: number) => ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][n] ?? String(n);
 // The 4019 citation names the act section; the page shows the plain section.
 const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/, '$1') ?? '16 V.S.A. § 4019';
@@ -312,6 +314,13 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
               : ' Each one is sparse on one figure and not on the other.'}
             {' '}The table marks them.
           </>}
+    </p>
+  )}
+  {withoutDecennial.length > 0 && (
+    <p class="note">
+      {listOf(withoutDecennial.map(townName))} {withoutDecennial.length === 1 ? 'is' : 'are'} left out of that count. The 2020 Census
+      did not count {withoutDecennial.length === 1 ? 'it' : 'them'} as {withoutDecennial.length === 1 ? 'a town' : 'towns'} of {withoutDecennial.length === 1 ? 'its' : 'their'} own,
+      so there is no 2020 count to compare.
     </p>
   )}
   {series && (
