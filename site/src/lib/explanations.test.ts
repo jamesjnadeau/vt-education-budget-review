@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sortExplanations } from './explanations.ts';
+import { nextExplanation, sortExplanations } from './explanations.ts';
 
 type Entry = { id: string; data: { order: number; pubDate: Date } };
 
@@ -31,5 +31,27 @@ describe('sortExplanations', () => {
     const snapshot = input.map((e) => e.id);
     sortExplanations(input);
     expect(input.map((e) => e.id)).toEqual(snapshot);
+  });
+});
+
+describe('nextExplanation', () => {
+  const list = [entry('c', 3, '2026-07-30'), entry('a', 1, '2026-07-28'), entry('b', 2, '2026-07-29')];
+
+  it('returns the entry after this one in reading order', () => {
+    expect(nextExplanation(list, 'a')?.id).toBe('b');
+    expect(nextExplanation(list, 'b')?.id).toBe('c');
+  });
+
+  it('returns null after the last entry', () => {
+    expect(nextExplanation(list, 'c')).toBeNull();
+  });
+
+  it('returns null for an id that is not in the list', () => {
+    expect(nextExplanation(list, 'zzz')).toBeNull();
+  });
+
+  it('follows order, not pubDate', () => {
+    const odd = [entry('x', 2, '2026-01-01'), entry('y', 1, '2026-12-01')];
+    expect(nextExplanation(odd, 'y')?.id).toBe('x');
   });
 });
