@@ -22,6 +22,10 @@ interface Props {
   rate: Figure<number>;
   students: Students;
   people: Figure<number>;
+  /** The 2020 Census count, shown small under the 2025 estimate when it exists. */
+  people2020?: Figure<number>;
+  /** Why the 2020 count does not match the 2025 estimate (a town that split). */
+  peopleNote?: string | null;
   rateLabel: string;
   studentsLabel: string;
   peopleLabel: string;
@@ -38,7 +42,7 @@ interface Props {
 }
 
 const hasStudentsHelp = Astro.slots.has('students-help');
-const { rate, students, people, rateLabel, studentsLabel, peopleLabel, county, comparators, showRate = true, rateHelp, studentsHelp, peopleHelp } = Astro.props;
+const { rate, students, people, people2020, peopleNote, rateLabel, studentsLabel, peopleLabel, county, comparators, showRate = true, rateHelp, studentsHelp, peopleHelp } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
@@ -154,6 +158,12 @@ const peopleCompare = comparators ? comparatorLine(comparators.people, county ??
         </div>
       )
     }
+    {
+      people2020 && people2020.kind === 'value' && (
+        <p class="journey-stat-compare">2020 Census count: {count(people2020.value)}</p>
+      )
+    }
+    {peopleNote && <p class="journey-stat-help">{peopleNote}</p>}
     {
       peopleCompare && <p class="journey-stat-compare">{peopleCompare}</p>
     }

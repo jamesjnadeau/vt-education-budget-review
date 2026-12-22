@@ -92,19 +92,19 @@ function shareDonuts(
 
 const shareCards = [
   page.shares.district && {
-    title: 'Census share of the school district',
+    title: "Your town's share of the school district",
     what: 'your school district',
     help: undefined as 'union' | undefined,
     share: page.shares.district,
   },
   page.shares.union && {
-    title: 'Census share of the supervisory union',
+    title: "Your town's share of the supervisory union",
     what: 'your supervisory union',
     help: 'union' as const,
     share: page.shares.union,
   },
   page.shares.grouping && {
-    title: 'Census share of your group',
+    title: "Your town's share of your group",
     what: 'your group',
     help: undefined as 'union' | undefined,
     share: page.shares.grouping,
@@ -136,9 +136,11 @@ const shareCards = [
     rate={page.rate}
     students={page.students}
     people={page.people}
+    people2020={page.people2020}
+    peopleNote={page.peopleNote}
     rateLabel={`Homestead tax rate (FY${year})`}
     studentsLabel={studentsLabel(studentsSource)}
-    peopleLabel="People (2020 Census)"
+    peopleLabel="People (Census estimate, July 2025)"
     rateHelp="The school tax rate for the home you live in."
     county={page.county}
     comparators={page.comparators}
@@ -210,7 +212,7 @@ const shareCards = [
   }
 
   {/* --- People scale --- */}
-  <h3>Your town's census count</h3>
+  <h3>Your town's number of people</h3>
   {
     peoplePct ? (
       <ScaleBar
@@ -218,7 +220,7 @@ const shareCards = [
         caption={`${percentileWords(peoplePct, 'towns')}.`}
       />
     ) : (
-      <p class="blank-reason">{page.peopleScale.kind === 'blank' ? page.peopleScale.reason : 'The population is not published, so there is nothing to compare.'}</p>
+      <p class="blank-reason">{page.peopleScale.kind === 'blank' ? page.peopleScale.reason : 'There is no population estimate, so there is nothing to compare.'}</p>
     )
   }
 
