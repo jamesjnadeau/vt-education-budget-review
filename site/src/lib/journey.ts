@@ -66,9 +66,21 @@ export interface Comparators {
   rate: { state: Comparator | null; county: Comparator | null };
   /** Town-of-residence students (the year's count): the MEAN per town, over towns with an exact count. */
   students: { state: Comparator | null; county: Comparator | null };
-  /** People (2020 Census): the MEAN per town, over towns with a published population. */
+  /** People (Census estimate, July 2025): the MEAN per town, over towns with a published population. */
   people: { state: Comparator | null; county: Comparator | null };
 }
+
+/**
+ * Towns whose 2020 Census count is not comparable with the 2025 estimate
+ * because the town split. Essex Junction left Essex in 2022; the 2020 count
+ * for Essex Town still includes it.
+ */
+export const SPLIT_TOWN_NOTES: Record<string, string> = {
+  'town/essex-town':
+    'Essex Junction became its own city in 2022. The 2020 count for Essex Town includes the people who now live in the city, so the two numbers do not match.',
+  'town/essex-junction':
+    'Essex Junction became its own city in 2022. Before that it was part of Essex Town, so it has no 2020 count of its own.',
+};
 
 export interface TownPage {
   slug: string;
@@ -81,7 +93,12 @@ export interface TownPage {
   claScale: Figure<Percentile>;
   students: Students;
   studentsScale: Figure<Percentile>;
+  /** The Census July 1, 2025 estimate. */
   people: Figure<number>;
+  /** The 2020 Census count; blank where the town had none (Essex Junction). */
+  people2020: Figure<number>;
+  /** Why the 2020 count is not comparable with the 2025 estimate, for a town that split; else null. */
+  peopleNote: string | null;
   peopleScale: Figure<Percentile>;
   comparators: Comparators;
   shares: { district?: Share; union?: Share; grouping?: Share };
@@ -100,6 +117,8 @@ export interface GroupPage {
   rateRange: Figure<{ low: number; high: number; covers: number; of: number }>;
   students: Students;
   people: Figure<number>;
+  /** Combined 2020 count; blank unless every member has one and none is in SPLIT_TOWN_NOTES. */
+  people2020: Figure<number>;
   split?: { number: number; towns: string[] }[];
   /** Union only: member towns whose district sits on no committee. */
   unassignedTowns?: { town: string; name: string }[];
@@ -153,6 +172,7 @@ export interface CombinerJson {
     {
       published_homestead_rate: number | null;
       population_2020: number | null;
+      population_2025: number | null;
       county?: string | null;
     }
   >;
@@ -241,7 +261,9 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
   };
 
   const rateOf = (slug: string): number | null => record.towns[slug]?.homestead_rate ?? null;
-  const peopleOf = (slug: string): number | null => inputs.combiner.towns[slug]?.population_2020 ?? null;
+  const peopleOf = (slug: string): number | null => inputs.combiner.towns[slug]?.population_2025 ?? null;
+  const people2020Of = (slug: string): number | null => inputs.combiner.towns[slug]?.population_2020 ?? null;
+  const NO_2025 = 'The Census has no July 2025 estimate for this place.';
 
   const studentsOf = (towns: string[]): Students => {
     if (source === null) return { kind: 'blank', why: 'not_computable', reason: NO_STUDENT_SOURCE } as const;
@@ -258,7 +280,19 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       return {
         kind: 'blank',
         why: 'missing_input',
-        reason: 'people are not published for every town here, so the total is not shown.',
+        reason: 'The Census has no July 2025 estimate for every town here, so the total is not shown.',
+      };
+    }
+    return { kind: 'value', value: (values as number[]).reduce((a, b) => a + b, 0) };
+  };
+
+  const people2020Total = (towns: string[]): Figure<number> => {
+    const values = towns.map((s) => people2020Of(s));
+    if (values.some((v) => v === null) || towns.some((s) => s in SPLIT_TOWN_NOTES)) {
+      return {
+        kind: 'blank',
+        why: 'missing_input',
+        reason: 'The 2020 count is not shown for this group, because it is not comparable for every town in it.',
       };
     }
     return { kind: 'value', value: (values as number[]).reduce((a, b) => a + b, 0) };
@@ -420,7 +454,7 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
           : {
               kind: 'blank',
               why: 'missing_input',
-              reason: 'people are not published for every town here.',
+              reason: 'the Census has no July 2025 estimate for every town here.',
             };
       return { students: studentsShare, people: peopleShare };
     };
@@ -444,8 +478,13 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       studentsScale: scale(exactStudentValue(town.slug), studentPool),
       people:
         people === null
-          ? { kind: 'blank', why: 'missing_input', reason: 'people are not published for this town.' }
+          ? { kind: 'blank', why: 'missing_input', reason: NO_2025 }
           : { kind: 'value', value: people },
+      people2020:
+        people2020Of(town.slug) === null
+          ? { kind: 'blank', why: 'missing_input', reason: 'The Census did not count this place as its own town in 2020.' }
+          : { kind: 'value', value: people2020Of(town.slug) as number },
+      peopleNote: SPLIT_TOWN_NOTES[town.slug] ?? null,
       peopleScale: scale(people, peoplePool),
       comparators: comparatorsFor(town.slug),
       shares,
@@ -490,6 +529,8 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       rateRange: rateRange(members),
       students: studentsOf(members),
       people: peopleTotal(members),
+      people2020: people2020Total(members),
+      people2020: people2020Total(members),
       steps: [step],
       next: null,
     };
@@ -539,6 +580,8 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       rateRange: rateRange(members),
       students: studentsOf(members),
       people: peopleTotal(members),
+      people2020: people2020Total(members),
+      people2020: people2020Total(members),
       steps,
       next: single !== undefined ? groupingStep(single) : null,
     };
@@ -567,6 +610,8 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       rateRange: rateRange(members),
       students: studentsOf(members),
       people: peopleTotal(members),
+      people2020: people2020Total(members),
+      people2020: people2020Total(members),
       steps: [groupingStep(c.number)],
       next: null,
     };
