@@ -16,6 +16,7 @@ const NON_BUDGET_DIRS = [
   'aoe-adm-subgroups-su',
   'aoe-edspend',
   'aoe-sparsity',
+  'aoe-staff-fte',
   'aoe-weighting',
   'bea-deflator',
   'business',

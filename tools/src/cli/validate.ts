@@ -415,6 +415,12 @@ function main(): number {
       continue;
     }
 
+    if (relative.startsWith('warehouse/aoe-staff-fte/')) {
+      findings.push(...schemaFindings('staff-fte', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/aoe-weighting/')) {
       findings.push(...schemaFindings('weighting', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
