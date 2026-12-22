@@ -530,7 +530,6 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       students: studentsOf(members),
       people: peopleTotal(members),
       people2020: people2020Total(members),
-      people2020: people2020Total(members),
       steps: [step],
       next: null,
     };
@@ -581,7 +580,6 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       students: studentsOf(members),
       people: peopleTotal(members),
       people2020: people2020Total(members),
-      people2020: people2020Total(members),
       steps,
       next: single !== undefined ? groupingStep(single) : null,
     };
@@ -610,7 +608,6 @@ export function buildJourney(inputs: JourneyInputs, year: number = DEFAULT_YEAR)
       rateRange: rateRange(members),
       students: studentsOf(members),
       people: peopleTotal(members),
-      people2020: people2020Total(members),
       people2020: people2020Total(members),
       steps: [groupingStep(c.number)],
       next: null,
