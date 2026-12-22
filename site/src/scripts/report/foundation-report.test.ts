@@ -224,6 +224,7 @@ describe('foundationReport: the AIR card (a report’s recommended formula, not 
     intro: '',
     districtLabel: 'ALBURGH',
     counts: [],
+    spedFederal: null,
     paymentLine: 'At least $7,384,845 a year',
     payment: 7384845.4,
     missing: ['special education counts by cost tier', 'career and technical education counts'],
@@ -249,6 +250,17 @@ describe('foundationReport: the AIR card (a report’s recommended formula, not 
     expect(line.note).toMatch(/not law, and not a State figure/);
     expect(line.note).toMatch(/Left out because we do not have them: special education counts by cost tier; career and technical education counts\./);
     expect(model.lines.some((l) => l.section === 'leaves_out' && l.note === 'Prekindergarten uses the weight Act 73 sets.')).toBe(true);
+  });
+
+  it('labels a special education box still at the federal minimum, and one the reader changed', () => {
+    const federal = { fiscal_year: 2025, lower: [425, 57, 244, 8] as [number, number, number, number], upper: [425, 59, null, 8] as [number, number, number | null, number] };
+    const scenario = { 'parameter-mode': 'example', 'air-sped-low': '425', 'air-sped-medium': '57', 'air-sped-high': '300', 'air-sped-very-high': '8' };
+    const model = foundationReport({ ...base(), scenario, air: airModel({ spedFederal: federal }) });
+    const line = (item: string) => model.lines.find((l) => l.item === item)!;
+    expect(line('Students with disabilities, low-cost tier')).toMatchObject({ section: 'state', from: 'State figure' });
+    expect(line('Students with disabilities, medium-cost tier')).toMatchObject({ section: 'state', from: expect.stringMatching(/^at least, from the federal count/) });
+    expect(line('Students with disabilities, high-cost tier')).toMatchObject({ section: 'typed', from: 'typed in (by you, or in the link)' });
+    expect(line('Students with disabilities, very-high-cost tier')).toMatchObject({ section: 'state', from: 'State figure' });
   });
 
   it('prints no digit and says why when there is no figure', () => {

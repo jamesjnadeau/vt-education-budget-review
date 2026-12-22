@@ -6,7 +6,7 @@
  * `[data-air-detail]` (hidden until a district is loaded), `[data-air-district]`, `[data-air-counts]` (a tbody),
  * six `input[data-air-typed]` with ids air-sped-low, air-sped-medium, air-sped-high, air-sped-very-high,
  * air-cte-standard, air-cte-high, `[data-air-error-for=<id>]`, `[data-air-result]`, `[data-air-missing]`,
- * `[data-air-departures]`.
+ * `[data-air-departures]`, `[data-air-sped-note]`.
  */
 
 import type { AirTypedCounts, DeflatorRecord, ParameterSet } from '@vt-budget/model';
@@ -37,6 +37,18 @@ export function typedCountsFrom(texts: readonly string[]): AirTypedCounts {
   return { sped: [v(0), v(1), v(2), v(3)], cteStandard: v(4), cteHigh: v(5) };
 }
 
+/** The words under the special education boxes when the district has federal counts; empty when it has none. */
+export function spedNote(f: NonNullable<AirCardModel['spedFederal']>): string {
+  const names = ['low', 'medium', 'high', 'very-high'];
+  const gaps = f.lower
+    .map((lo, i) => ({ name: names[i], lo, hi: f.upper[i] }))
+    .filter((g) => g.hi !== g.lo)
+    .map((g) => (g.hi === null ? `${g.name}: at least ${g.lo}` : `${g.name}: ${g.lo} to ${g.hi}`));
+  const lead = `The four special education boxes start from the federal count of students with disabilities, ages 5 to 21, in the ${f.fiscal_year - 1}-${String(f.fiscal_year).slice(2)} school year.`;
+  if (gaps.length === 0) return `${lead} Every count for this district is shown, so these are exact.`;
+  return `${lead} The State hides small counts. A hidden count is entered as 1, so these are the least we can show. What could be true: ${gaps.join('; ')}.`;
+}
+
 export interface AirCardDeps {
   readonly data?: CombinerData;
   readonly table?: AirTable;
@@ -58,6 +70,8 @@ function fill(root: ParentNode, selector: string, text: string): void {
 export function mountAirCard(root: HTMLElement, deps: AirCardDeps): AirCardView {
   let entity: string | null = null;
   let last = buildAirCardModel({ entity, ...deps });
+  // What this card last put in each special education box, so a box the reader typed in is never overwritten.
+  const filled: Array<string | null> = [null, null, null, null];
   const boxes = AIR_TYPED_IDS.map((id) => root.querySelector<HTMLInputElement>(`#${id}`));
 
   const draw = (): void => {
@@ -97,6 +111,7 @@ export function mountAirCard(root: HTMLElement, deps: AirCardDeps): AirCardView 
         }),
       );
     }
+    fill(root, '[data-air-sped-note]', m.spedFederal === null ? '' : spedNote(m.spedFederal));
     fill(root, '[data-air-result]', m.paymentLine ?? '');
     fill(
       root,
@@ -120,6 +135,20 @@ export function mountAirCard(root: HTMLElement, deps: AirCardDeps): AirCardView 
   return {
     setEntity(next) {
       entity = next === '' ? null : next;
+      const f = entity === null ? null : buildAirCardModel({ entity, ...deps }).spedFederal;
+      for (let i = 0; i < 4; i++) {
+        const box = boxes[i];
+        if (!box) continue;
+        const untouched = box.value.trim() === '' || box.value === filled[i];
+        if (!untouched) continue;
+        const start = f === null ? '' : String(f.lower[i]);
+        filled[i] = f === null ? null : start;
+        if (box.value !== start) {
+          box.value = start;
+          // Anything that listens to the boxes (the share link, the report) hears it like a typed change.
+          box.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      }
       draw();
     },
     model: () => last,

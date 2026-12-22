@@ -264,7 +264,14 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   // --- Numbers you typed, and numbers from the State ---------------------------------
   for (const id of AIR_TYPED_IDS) {
     const value = scenario[id] ?? '';
-    if (air !== null && air.state !== 'no_district' && value.trim() !== '') add(boxLine(at('typed', AIR_BOX_LABEL[id]), value, 'pupils', 'typed', LEFT_BLANK));
+    if (air === null || air.state === 'no_district' || value.trim() === '') continue;
+    const slot = AIR_TYPED_IDS.indexOf(id);
+    const f = air.spedFederal;
+    // A special education box still at the federal minimum is that federal figure, not something the reader typed.
+    const fromFederal = slot < 4 && f !== null && value.trim() === String(f.lower[slot]);
+    const exact = fromFederal && f !== null && f.upper[slot] === f.lower[slot];
+    const origin: InputOrigin = !fromFederal ? 'typed' : exact ? 'state' : 'federal_lower';
+    add(boxLine(at(origin === 'typed' ? 'typed' : 'state', AIR_BOX_LABEL[id]), value, 'pupils', origin, LEFT_BLANK));
   }
   for (const id of boxes) {
     const value = scenario[id] ?? '';

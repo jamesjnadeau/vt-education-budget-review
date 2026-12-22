@@ -86,6 +86,31 @@ describe('buildAirCardModel', () => {
     expect(typed.paymentLine).toMatch(/^\$[\d,]+ a year$/);
   });
 
+  it('starts from the federal special education minimums, and says "at least" while a box sits on one that could be higher', () => {
+    const set = loadAirSetForTest(true);
+    const f = airCountsFor('town/burlington', DATA)!.spedFederal!;
+    expect(f.fiscal_year).toBe(2025);
+    f.lower.forEach((lo, i) => expect(f.upper[i] === null || f.upper[i]! >= lo).toBe(true));
+    const on = (typed: [number, number, number, number]) =>
+      buildAirCardModel({ entity: 'town/burlington', data: DATA, set, series, typed: { sped: typed, cteStandard: 0, cteHigh: 0 } });
+    const floor = on(f.lower);
+    expect(floor.missing).toEqual([]);
+    expect(floor.spedFederal).toEqual(f);
+    // Burlington hides some small counts, so the minimums are not the whole truth.
+    expect(f.lower.some((lo, i) => f.upper[i] !== lo)).toBe(true);
+    expect(floor.paymentLine).toMatch(/^At least /);
+    // The same boxes with every group's top end are not a floor.
+    const top = on(f.upper.map((u, i) => u ?? f.lower[i]!) as [number, number, number, number]);
+    expect(top.payment!).toBeGreaterThan(floor.payment!);
+    expect(top.paymentLine).toMatch(/^\$/);
+  });
+
+  it('has federal counts for 128 of the 131 combiner districts, and none for the three without an agency of their own', () => {
+    const keys = Object.keys(DATA.districts);
+    expect(keys.filter((k) => DATA.districts[k]!.sped_federal != null)).toHaveLength(128);
+    expect(keys.filter((k) => DATA.districts[k]!.sped_federal == null).sort()).toEqual(['town/fairfield', 'town/orford-nh', 'ud/dresden-interstate-union-school']);
+  });
+
   it('says why when a district lacks a count, instead of showing 0', () => {
     const data = structuredClone(DATA) as { districts: Record<string, { english_learners: number | null }> } & CombinerData;
     data.districts['town/alburgh']!.english_learners = null;

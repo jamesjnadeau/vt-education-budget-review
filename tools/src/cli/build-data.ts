@@ -76,6 +76,17 @@ interface BudgetRecord {
   [key: string]: unknown;
 }
 
+/** The latest IDEA child count record (warehouse/ed-idea-618), for the AIR card's special education starting counts. */
+function loadIdeaCounts(): CombinerInputs['ideaCounts'] {
+  const dir = join(PATHS.warehouse, 'ed-idea-618');
+  if (!existsSync(dir)) return undefined;
+  const files = readdirSync(dir).filter((f) => /^fy\d{4}\.yaml$/.test(f)).sort();
+  const latest = files[files.length - 1];
+  if (!latest) return undefined;
+  const rec = parseYaml(readFileSync(join(dir, latest), 'utf8')) as { fiscal_year: number; leas: NonNullable<CombinerInputs['ideaCounts']>['leas'] };
+  return { fiscal_year: rec.fiscal_year, leas: rec.leas };
+}
+
 /** Census land area and population by town, for the combiner's density prefill. */
 function censusTownsForCombiner(): NonNullable<CombinerInputs['censusTowns']> {
   const dir = join(PATHS.warehouse, 'census');
@@ -472,6 +483,7 @@ function main(): number {
         edspendTowns: edspend2026.towns ?? [],
         censusTowns: censusTownsForCombiner(),
         subgroupTowns: subgroupTownsForCombiner(subgroupPublication),
+        ideaCounts: loadIdeaCounts(),
         schools: smallSparseResult?.schools ?? [],
         weightingFy26: loadWeighting(2026),
         weightingFy28: loadWeighting(2028),
