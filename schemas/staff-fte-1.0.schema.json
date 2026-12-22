@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:staff-fte:1.0",
+  "title": "AOE Teacher and Staff FTE Report, one school year",
+  "description": "A transcription of one school year of the DATA1 tab of AOE's public Teacher and Staff FTE Report. Each organization (a school, a supervisory union's central office, a technical center) lists its lines: job function and staff category with FTE, salary and benefits for the whole line. Figures are transcribed as stated; a line that looks wrong is kept and named in `discrepancies`. Nothing is summed except the statewide totals, which check the file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "sheet",
+    "fiscal_year",
+    "school_year_as_published",
+    "statewide",
+    "orgs",
+    "discrepancies",
+    "unresolved_orgs",
+    "extracted_by"
+  ],
+  "$defs": {
+    "amount": { "type": "number", "minimum": 0 },
+    "row_list": { "type": "array", "minItems": 1, "items": { "type": "integer", "minimum": 2 } }
+  },
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "source": {
+      "type": "string",
+      "pattern": "^intake/[a-z0-9-]+/fy[0-9]{4}/[^/]+$",
+      "description": "The hashed artifact this was transcribed from. One workbook carries several school years, so several records cite the same source."
+    },
+    "sheet": { "const": "DATA1" },
+    "fiscal_year": { "type": "integer", "minimum": 2015, "maximum": 2100, "description": "The year the school year ends in: 2026 is 2025-2026." },
+    "school_year_as_published": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{4}$" },
+    "statewide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lines", "orgs", "total_fte", "staff_fte", "salary", "benefits"],
+      "properties": {
+        "lines": { "type": "integer", "minimum": 1 },
+        "orgs": { "type": "integer", "minimum": 1 },
+        "total_fte": { "$ref": "#/$defs/amount" },
+        "staff_fte": { "$ref": "#/$defs/amount", "description": "Leaves out categories 601, 602 and 605." },
+        "salary": { "$ref": "#/$defs/amount" },
+        "benefits": { "$ref": "#/$defs/amount" }
+      }
+    },
+    "orgs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["org_id", "name", "su_id", "su_name", "entity", "lines"],
+        "properties": {
+          "org_id": { "type": "string", "minLength": 1, "description": "AOE organization ID as printed (a school, an SU or SD central office, a technical center or an alternative program)." },
+          "name": { "type": "string", "minLength": 1 },
+          "su_id": { "type": "string", "pattern": "^(SU|TE)[0-9]{3}$" },
+          "su_name": { "type": "string", "minLength": 1 },
+          "entity": {
+            "description": "The registry slug the AOE ID resolves to, or null when it resolves to none (the organization is then also listed in unresolved_orgs).",
+            "oneOf": [
+              { "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref" },
+              { "type": "null" }
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["row", "subclass", "function", "category_no", "category", "total_fte", "staff_fte", "salary", "benefits"],
+              "properties": {
+                "row": { "type": "integer", "minimum": 2, "description": "Row in the DATA1 tab." },
+                "subclass": { "type": "string", "minLength": 1 },
+                "function": { "type": "string", "minLength": 1, "description": "As printed, for example 1200-Special Education; \"0-\" where AOE gives none." },
+                "category_no": { "type": "integer", "minimum": 101, "maximum": 999 },
+                "category": { "type": "string", "minLength": 1 },
+                "total_fte": { "$ref": "#/$defs/amount" },
+                "staff_fte": { "$ref": "#/$defs/amount" },
+                "salary": { "$ref": "#/$defs/amount" },
+                "benefits": { "$ref": "#/$defs/amount" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "discrepancies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "org_id", "rows", "note"],
+        "properties": {
+          "kind": { "enum": ["invalid_code_category", "repeated_line", "category_name_conflict", "org_id_lower_case"] },
+          "org_id": { "type": "string", "minLength": 1, "description": "\"*\" when the finding is about the whole year." },
+          "rows": { "$ref": "#/$defs/row_list" },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "unresolved_orgs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["org_id", "name", "note"],
+        "properties": {
+          "org_id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "note": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "extracted_by": { "type": "string", "minLength": 1 }
+  }
+}

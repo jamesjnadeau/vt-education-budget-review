@@ -34,6 +34,7 @@ export type SchemaName =
   | 'adm-subgroups'
   | 'adm-subgroups-su'
   | 'edspend'
+  | 'staff-fte'
   | 'weighting'
   | 'aoe-sparsity'
   | 'bea-deflator'
@@ -67,6 +68,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'adm-subgroups': 'urn:vt-budget:schema:adm-subgroups:1.0',
   'adm-subgroups-su': 'urn:vt-budget:schema:adm-subgroups-su:1.0',
   edspend: 'urn:vt-budget:schema:edspend:1.0',
+  'staff-fte': 'urn:vt-budget:schema:staff-fte:1.0',
   weighting: 'urn:vt-budget:schema:weighting:1.0',
   'aoe-sparsity': 'urn:vt-budget:schema:aoe-sparsity:1.0',
   'bea-deflator': 'urn:vt-budget:schema:bea-deflator:1.0',
