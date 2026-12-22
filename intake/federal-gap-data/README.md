@@ -134,3 +134,11 @@ schools) counts differently: teachers 8,637.9 (certified 8,293.7), counselors 47
 - I did not pull the EDFacts English learner file (FS141): its school-level release is not
   among the public files I found. The CCD LEA files I pulled (directory, membership, staff) carry no EL or IDEA counts.
 - I did not look for Perkins school-level files beyond a search.
+
+## Where the IDEA files went next
+
+The two IDEA LEA files and the 2024-25 state file are imported into `warehouse/ed-idea-618/`
+(`npm run idea618:import`), and `model/src/special-ed-groups.ts` sorts the 13 disability types
+into AIR's four cost groups and turns each agency's hidden cells into a range. The AOE staff
+file is in `warehouse/aoe-staff-fte/`, and `model/src/staff-pay.ts` averages its pay by
+category. Neither is read by the formula engine yet. These CSVs are unchanged.

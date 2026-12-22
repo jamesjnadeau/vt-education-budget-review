@@ -27,6 +27,7 @@
     "adm:subgroups-su": "tsx tools/src/cli/adm-subgroups-su-import.ts",
     "edspend:import": "tsx tools/src/cli/edspend-import.ts",
     "staff-fte:import": "tsx tools/src/cli/staff-fte-import.ts",
+    "idea618:import": "tsx tools/src/cli/idea618-import.ts",
     "weighting:import": "tsx tools/src/cli/weighting-import.ts",
     "sparsity:import": "tsx tools/src/cli/sparsity-import.ts",
     "deflator:import": "tsx tools/src/cli/deflator-import.ts",

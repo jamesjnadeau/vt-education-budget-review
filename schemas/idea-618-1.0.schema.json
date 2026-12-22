@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:idea-618:1.0",
+  "title": "IDEA Part B child count by disability type, Vermont, one school year",
+  "description": "A transcription of the Vermont rows of the U.S. Department of Education's IDEA Section 618 Part B child count files (data.ed.gov): students ages 5 to 21 with disabilities, by local education agency and disability type, plus the statewide count where the state file is on hand. A cell is a count, or the reason there is none: suppressed (hidden for a small cell; a count of 1 or more), flagged (hidden for data quality) or not_reported (empty). Nothing is corrected or summed; the sorting of types into AIR's cost groups is code (model/src/special-ed-groups.ts).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "school_year_as_published",
+    "fiscal_year",
+    "lea_extraction_date_as_published",
+    "statewide",
+    "leas",
+    "discrepancies",
+    "unresolved_leas",
+    "extracted_by"
+  ],
+  "$defs": {
+    "cell": {
+      "description": "A count, or why there is none.",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0
+        },
+        {
+          "enum": [
+            "suppressed",
+            "flagged",
+            "not_reported"
+          ]
+        }
+      ]
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "by_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "autism",
+        "deaf_blindness",
+        "developmental_delay",
+        "emotional_disturbance",
+        "hearing_impairment",
+        "intellectual_disability",
+        "multiple_disabilities",
+        "orthopedic_impairment",
+        "other_health_impairment",
+        "specific_learning_disability",
+        "speech_or_language_impairment",
+        "traumatic_brain_injury",
+        "visual_impairment"
+      ],
+      "properties": {
+        "autism": {
+          "$ref": "#/$defs/cell"
+        },
+        "deaf_blindness": {
+          "$ref": "#/$defs/cell"
+        },
+        "developmental_delay": {
+          "$ref": "#/$defs/cell"
+        },
+        "emotional_disturbance": {
+          "$ref": "#/$defs/cell"
+        },
+        "hearing_impairment": {
+          "$ref": "#/$defs/cell"
+        },
+        "intellectual_disability": {
+          "$ref": "#/$defs/cell"
+        },
+        "multiple_disabilities": {
+          "$ref": "#/$defs/cell"
+        },
+        "orthopedic_impairment": {
+          "$ref": "#/$defs/cell"
+        },
+        "other_health_impairment": {
+          "$ref": "#/$defs/cell"
+        },
+        "specific_learning_disability": {
+          "$ref": "#/$defs/cell"
+        },
+        "speech_or_language_impairment": {
+          "$ref": "#/$defs/cell"
+        },
+        "traumatic_brain_injury": {
+          "$ref": "#/$defs/cell"
+        },
+        "visual_impairment": {
+          "$ref": "#/$defs/cell"
+        }
+      }
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^intake/[a-z0-9-]+/[a-z0-9-]+/[^/]+\\.csv$"
+    }
+  },
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lea_file",
+        "state_file"
+      ],
+      "properties": {
+        "lea_file": {
+          "$ref": "#/$defs/path"
+        },
+        "state_file": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/path"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "school_year_as_published": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{4}$"
+    },
+    "fiscal_year": {
+      "type": "integer",
+      "minimum": 2015,
+      "maximum": 2100,
+      "description": "The year the school year ends in: 2025 is 2024-2025."
+    },
+    "lea_extraction_date_as_published": {
+      "type": "string",
+      "minLength": 1
+    },
+    "statewide": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "school_age_total",
+            "by_type"
+          ],
+          "properties": {
+            "school_age_total": {
+              "$ref": "#/$defs/count"
+            },
+            "by_type": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "autism",
+                "deaf_blindness",
+                "developmental_delay",
+                "emotional_disturbance",
+                "hearing_impairment",
+                "intellectual_disability",
+                "multiple_disabilities",
+                "orthopedic_impairment",
+                "other_health_impairment",
+                "specific_learning_disability",
+                "speech_or_language_impairment",
+                "traumatic_brain_injury",
+                "visual_impairment"
+              ],
+              "properties": {
+                "autism": {
+                  "$ref": "#/$defs/count"
+                },
+                "deaf_blindness": {
+                  "$ref": "#/$defs/count"
+                },
+                "developmental_delay": {
+                  "$ref": "#/$defs/count"
+                },
+                "emotional_disturbance": {
+                  "$ref": "#/$defs/count"
+                },
+                "hearing_impairment": {
+                  "$ref": "#/$defs/count"
+                },
+                "intellectual_disability": {
+                  "$ref": "#/$defs/count"
+                },
+                "multiple_disabilities": {
+                  "$ref": "#/$defs/count"
+                },
+                "orthopedic_impairment": {
+                  "$ref": "#/$defs/count"
+                },
+                "other_health_impairment": {
+                  "$ref": "#/$defs/count"
+                },
+                "specific_learning_disability": {
+                  "$ref": "#/$defs/count"
+                },
+                "speech_or_language_impairment": {
+                  "$ref": "#/$defs/count"
+                },
+                "traumatic_brain_injury": {
+                  "$ref": "#/$defs/count"
+                },
+                "visual_impairment": {
+                  "$ref": "#/$defs/count"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "leas": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state_lea_id",
+          "name",
+          "nces_lea_id",
+          "entity",
+          "school_age_total",
+          "by_type"
+        ],
+        "properties": {
+          "state_lea_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nces_lea_id": {
+            "type": "string",
+            "pattern": "^[0-9]{7}$"
+          },
+          "entity": {
+            "oneOf": [
+              {
+                "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "school_age_total": {
+            "$ref": "#/$defs/cell"
+          },
+          "by_type": {
+            "$ref": "#/$defs/by_type"
+          }
+        }
+      }
+    },
+    "discrepancies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "state_lea_id",
+          "row",
+          "note"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "lea_id_prefix",
+              "hidden_cells_exceed_total",
+              "visible_cells_not_total"
+            ]
+          },
+          "state_lea_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "unresolved_leas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "state_lea_id",
+          "name",
+          "note"
+        ],
+        "properties": {
+          "state_lea_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "extracted_by": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

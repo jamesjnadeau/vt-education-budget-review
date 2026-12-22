@@ -415,6 +415,12 @@ function main(): number {
       continue;
     }
 
+    if (relative.startsWith('warehouse/ed-idea-618/')) {
+      findings.push(...schemaFindings('idea-618', data, file));
+      findings.push(...checkRegistryRefs(data, file, registry));
+      continue;
+    }
+
     if (relative.startsWith('warehouse/aoe-staff-fte/')) {
       findings.push(...schemaFindings('staff-fte', data, file));
       findings.push(...checkRegistryRefs(data, file, registry));
