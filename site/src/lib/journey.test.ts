@@ -130,9 +130,12 @@ describe('people series (2025 estimate, 2020 count beside it)', () => {
   });
 
   it('a town with no 2025 estimate is blank with a plain reason', () => {
+    expect((j.towns['nopop']?.peopleScale as { reason: string }).reason).toBe(
+      'there is no population estimate for this place, so there is nothing to compare.',
+    );
     const p = j.towns['nopop']?.people;
     expect(p?.kind).toBe('blank');
-    expect((p as { reason: string }).reason).toBe('The Census has no July 2025 estimate for this place.');
+    expect((p as { reason: string }).reason).toBe('Our Census file has no separate figure for this place.');
   });
 
   it('a town with a 2025 estimate but no 2020 count keeps people and blanks people2020', () => {

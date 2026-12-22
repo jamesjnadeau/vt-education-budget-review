@@ -28,6 +28,10 @@ describe('people labels and the 2020 second line', () => {
     expect(pages.town).toContain('peopleNote={page.peopleNote}');
   });
 
+  it("JourneyStats tags a blank people figure 'no figure', not 'not published'", () => {
+    expect(stats).toContain("'no figure'");
+  });
+
   it('JourneyStats prints the 2020 count only when it has a value, and the note when given', () => {
     expect(stats).toMatch(/people2020\?: Figure<number>/);
     expect(stats).toContain('2020 Census count:');

@@ -20,10 +20,10 @@ derivation:
       note: Supplies the GEOID-to-registry-town join, so this run does not make a
         second one.
   parameters:
-    benchmark: Public_AR_Current
-    vintage: ACS2025_Current
+    benchmark: Public_AR_ACS2026
+    vintage: ACS2025_ACS2026
     layers: County Subdivisions
-  run_id: 2026-12-22T10:29:11.652Z/d48e95
+  run_id: 2026-12-22T10:48:02.272Z/d48e95
   run_by: npm run school:municipality
   output_file: vt-school-municipality.yaml
   output_sha256: d48e95d93feaad4f5a6a9560fb9f3700a59e7780ae57e8fff8954833a0974300

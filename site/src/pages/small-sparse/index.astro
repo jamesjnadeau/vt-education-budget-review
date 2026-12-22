@@ -318,9 +318,8 @@ const statuteShort = water?.statute.statute.replace(/^(16 V\.S\.A\. § 4019).*$/
   )}
   {withoutDecennial.length > 0 && (
     <p class="note">
-      {listOf(withoutDecennial.map(townName))} {withoutDecennial.length === 1 ? 'is' : 'are'} left out of that count. The 2020 Census
-      did not count {withoutDecennial.length === 1 ? 'it' : 'them'} as {withoutDecennial.length === 1 ? 'a town' : 'towns'} of {withoutDecennial.length === 1 ? 'its' : 'their'} own,
-      so there is no 2020 count to compare.
+      {listOf(withoutDecennial.map(townName))} also {withoutDecennial.length === 1 ? 'has a school but is' : 'have schools but are'} left out of the {series?.towns_compared} above. The 2020 Census counted
+      {withoutDecennial.length === 1 ? ' it' : ' them'} inside a larger town, so there is no 2020 count to compare.
     </p>
   )}
   {series && (

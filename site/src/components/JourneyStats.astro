@@ -153,7 +153,7 @@ const peopleCompare = comparators ? comparatorLine(comparators.people, county ??
         <p class="journey-stat-figure" data-type="number">{count(people.value)}</p>
       ) : (
         <div class="journey-stat-blank">
-          <span class={`tag ${people.why}`}>{blankTag[people.why]}</span>
+          <span class={`tag ${people.why}`}>{people.why === 'missing_input' ? 'no figure' : blankTag[people.why]}</span>
           <p class="muted">{people.reason}</p>
         </div>
       )
