@@ -29,6 +29,8 @@ A first-time, friendly, careful reader found four things that made the site feel
 - The "Census share of ..." cards show only the student donut when a people figure is missing, so the Essex Junction page shows "42% of the students" under a Census title.
 - The live page `/my/2026/town/essex-junction/` shows "not published" (checked 2026-12-22).
 
+- **Small-and-sparse cause confirmed (after approval, see plan):** `derived/school-municipality/` was geocoded against Census vintage `Census2020_Census2020`, which has no Essex Junction. All 8 schools in the two Essex towns resolve to `town/essex-town`. Fix is a re-run with a vintage that has the city.
+
 ## Approaches considered
 
 - **A. Switch to the 2025 estimate everywhere.** Simple; fixes both towns; matches the date the density rule names. Loses the 2020 count entirely.
