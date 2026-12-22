@@ -461,6 +461,12 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | The old-link counts in #198 (64 would move, 27 lose the line) compared exact counts. As the page shows them (count to 2 decimals, billed rate to 4) it is 49 (47 another count, 5 of them blank; Arlington and Sandgate only another rate, by $0.0001) and 42; the test pins both, labelled. | `site/src/scripts/state-parts.real.test.ts` | None needed. |
 | `stateDensitySourceLine` moved from `report/combiner-report.ts` to `district-density.ts` (re-exported), so `/model/`'s scripts do not load the combiner report. `/combiner/report/`'s script chunk changes name only. | `site/src/scripts/district-density.ts` | None needed. |
 
+## From the Essex feedback round (branch `feat/essex-feedback`)
+
+- **Newport Town's people count jumps without a known cause.** The 2020 Census count is 1,526 and the Census July 2025 estimate is 2,583 (`warehouse/census/vt-town-land-and-population.yaml`), up 69%. Only Essex Town (22,094 to 11,346) is explained, by the 2022 split. Check Newport Town against the Census files before putting any note on its page. It is also one of the two schools that flip on the small and sparse page.
+- **Other old-boundary geocoding.** The school-to-town join now uses vintage `ACS2025_Current`. If Census moves another boundary, re-run `npm run school:municipality` and check what moves (only the five Essex Junction schools moved this time).
+- **One more `Essex` question.** The reviewer quoted 20,094 for Essex Town; the file and Census say 22,094 for 2020.
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.

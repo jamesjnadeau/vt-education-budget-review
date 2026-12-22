@@ -39,6 +39,20 @@ describe('aoePopulation', () => {
   });
 });
 
+describe('seriesComparison, a town with no 2020 count', () => {
+  it('leaves it out of the comparison and names it', () => {
+    const got = seriesComparison(
+      [
+        { name: 'A', municipality: 'town/a', density: 10, density_decennial_2020: 10 },
+        { name: 'J', municipality: 'town/j', density: 2000, density_decennial_2020: null },
+      ],
+      55,
+    );
+    expect(got.towns_compared).toBe(1);
+    expect(got.towns_without_2020_count).toEqual(['town/j']);
+  });
+});
+
 describe('seriesComparison', () => {
   const row = (name: string, municipality: string | null, density: number | null, d2020: number | null) => ({
     name,
@@ -126,11 +140,25 @@ describe.skipIf(!existsSync(GENERATED))("the published table uses AOE's July 1, 
     expect(c.schools_flipping).toBe(2);
   });
 
+  it('names Essex Junction as the one school town left out for want of a 2020 count', () => {
+    expect(data.series_comparison.towns_without_2020_count).toEqual(['town/essex-junction']);
+  });
+
+  it('only the City of Essex Junction schools have no 2020 count, and they now sit under Essex Junction', () => {
+    const none = rows.filter((r: { population_decennial_2020: number | null }) => r.population_decennial_2020 === null);
+    expect(none.map((r: { municipality: string }) => r.municipality)).toEqual(Array(5).fill('town/essex-junction'));
+  });
+
   it('every row: the screen is AOE 2024 over Census land, the 2020 column is the 2020 count over the same land', () => {
     for (const r of rows) {
       expect(r.density).toBeCloseTo(r.population / r.land_area_sq_mi, 9);
-      expect(r.density_decennial_2020).toBeCloseTo(r.population_decennial_2020 / r.land_area_sq_mi, 9);
       expect(r.sparse_screen_met).toBe(r.density < 55);
+      if (r.population_decennial_2020 === null) {
+        // Essex Junction (city since 2022) has no 2020 count of its own: no 2020 column, no flip.
+        expect([r.density_decennial_2020, r.sparse_on_2020_count, r.flips_vs_2020]).toEqual([null, null, false]);
+        continue;
+      }
+      expect(r.density_decennial_2020).toBeCloseTo(r.population_decennial_2020 / r.land_area_sq_mi, 9);
       expect(r.sparse_on_2020_count).toBe(r.density_decennial_2020 < 55);
       expect(r.flips_vs_2020).toBe(r.sparse_screen_met !== r.sparse_on_2020_count);
     }

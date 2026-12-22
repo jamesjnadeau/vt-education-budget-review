@@ -31,6 +31,21 @@ describe('buildJourney against the real data', () => {
       expect(Object.keys(j.towns).length).toBe(active.length);
     });
 
+    it('shows the 2025 estimate for both Essex towns, and a note on each', () => {
+      expect(j.towns['essex-junction']?.people).toEqual({ kind: 'value', value: 10921 });
+      expect(j.towns['essex-town']?.people).toEqual({ kind: 'value', value: 11346 });
+      expect(j.towns['essex-junction']?.people2020.kind).toBe('blank');
+      expect(j.towns['essex-town']?.people2020).toEqual({ kind: 'value', value: 22094 });
+      expect(j.towns['essex-junction']?.peopleNote).toMatch(/2022/);
+      expect(j.towns['essex-town']?.peopleNote).toMatch(/2022/);
+    });
+
+    it('loses no town: every town blank on the 2025 estimate was already blank on the 2020 count', () => {
+      for (const t of Object.values(j.towns)) {
+        if (t.people.kind !== 'value') expect(inputs.combiner.towns[`town/${t.slug}`]?.population_2020 ?? null).toBeNull();
+      }
+    });
+
     it('gives every town a non-empty step chain', () => {
       for (const t of Object.values(j.towns)) {
         expect(t.steps.length).toBeGreaterThan(0);
