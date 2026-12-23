@@ -1,0 +1,344 @@
+2026 Final Cash Flow Report
+PAGES FOR:
+
+A. a union school district
+          1. Union district cash flow
+
+B. a town that is a member of a union school district
+          1. Municipal
+          2. Tax rate calculation
+          3. Municipal reconciliation
+
+C. a town that does not belong to a union school district
+          1. Municipal
+          2. School district cash flow
+          3. School district revenues
+          4. Tax rate calculation
+          5. Municipal reconciliation
+          6. School district reconciliation
+
+The figures on the reconciliation pages are only useful if the town has transferred the full
+amount shown on the preliminary cash flow sheets to the school district.
+
+          **Please also download the (1) FY26 Final Cash Flow memo.pdf for more
+          explanation of this report.
+
+
+          Contact us with any questions:
+
+          Julie Robinson
+          julie.robinson@vermont.gov
+
+
+
+          Or if she can not be reached
+
+          Nicole Lee
+          nicole.lee@vermont.gov
+               Municipality                                                                                                                                                                                                    Yellow
+                                                                                                                                                                                                                               Page 1
+
+                                                                   FY2026 Act 68 Cash Flow for Municipality, FINAL Data
+                                                                    Based on FINAL Education Grand Lists, 10-Apr-26
+ District:      Jay                                                                                                                                   LEA ID:           T105
+       S.U.:   North Country SU                                                                                                                         County:         Orleans
+
+
+                                                                                                                                                                                                North Country Sr        North Country Jr
+      FY2026 Education Spending Summary                                                                                                                                        Local                 UHSD                    UHSD
+
+
+ 2. Total Education Spending grant owed to the School Districts
+ 1.                                                                                                                                          Page 2,No.
+                                                                                                                                              2017, line85,
+                                                                                                                                                        11 +  lineH.6
+                                                                                                                                                            sec.   19              1,251,726           17,084,035                  6,246,800-    1.
+                                                                                                                                                                                                                                                 2.
+ 3.                                                                                                                                                                                                                                              3.
+ 4. Percent of LTW pupils from Jay at school district(s)                                                                                                                               100%                 2.31%                      3.61%     4.
+ 5. Education spending Jay is responsible for                                                                                                                                      1,251,726           394,641.21                 225,509.48     5.
+
+
+
+
+                                                                                                                                                                                                     School
+                                                                                                                                              Reference                     Municipal                District                    State
+    Homestead Education Tax                                                                                                                                                 Treasury                Treasury                   Treasury
+ 6. Homestead Education Grand List                                                                                                                  345,874.93                                                                                   6.
+ 7. Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                                      1.8294                                                                                   7.
+ 8. Homestead education liability                                                                   Homestead EGL x Homestead tax rate              632,744.00                                                                                   8.
+
+ 9.            Total credit for tax bills                                                                         32 V.S.A. § 6066a(a)              148,175.53                                                                                   9.
+10.            Municipal portion of credit                                                                                                            4,053.00                                                                                  10.
+11.            Education portion of credit                                                                                                          144,122.53                                                                                  11.
+12.                                                                                   Subtotal                               line 6-line 9          488,621.47                                                                                  12.
+13.                                                                                                                                                          -                                                                                  13.
+14.            Late Fee Retained: repealed - Act 144, 2024, Secs. 6 & 7.                                            32 V.S.A. § 5402(c)                                                    -                                                    14.
+15.            Amount raised on homestead properties                                                                     line 12 - line 14          488,621.47                                                                                  15.
+
+16.   0.225 of 1.0% of homestead liability retained by municipality                                      32 V.S.A. § 5402(c)                                                        1,099.40                                                  16.
+17.   Net homestead education taxes available for school districts & Education Fund                                                                 487,522.07                                                                                17.
+18.   Local amount of homestead tax liability for education spending plus categorical grants                                                            59.29%                                         289,051.84                             18.
+19.   North Country Sr UHSD amount of homestead tax liability for education spending plus categorical grants                                            27.06%                                         131,923.47                             19.
+20.   North Country Jr UHSD amount of homestead tax liability for education spending plus categorical grants                                            13.65%                                          66,546.76                             20.
+21.   Homestead education tax liability to the state treasury                                                                                                                                                                               - 21.
+22.   Subtotals                                                                                                                                     488,621.47                      1,099.40           487,522.07                           - 22.
+
+    Non-homestead Education Tax
+23. Non-homestead education grand list                                                                                                           2,773,363.68                                                                                23.
+24. Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                                  1.6587                                                                                24.
+25. Non-homestead education liability                                                Non-homestead EGL x Non-homestead tax rate                  4,600,178.00                                                                                25.
+26.                                                                                                                                                         -                                                                                26.
+27.         Amount Raised on Non-homestead properties                                                                                            4,600,178.00                                                                                27.
+28. 0.225 of 1.0% of Non-homestead liability retained by municipality                                       32 V.S.A. § 5402(c)                                                    10,350.40                                                 28.
+29. Net Non-homestead education taxes available for School districts & Education Fund                            line 27 - line 28               4,589,827.60                                                                                29.
+30. Local amount of Non-homestead tax liability for education spending plus categorical grants                                                         59.29%                                          962,674.16                            30.
+31. North Country Sr UHSD amount of Non-homestead tax liability for education spending plus categorical grants                                         27.06%                                          262,717.53                            31.
+32. North Country Jr UHSD amount of Non-homestead tax liability for education spending plus categorical grants                                         13.65%                                          158,962.24                            32.
+33. Non-homestead education liability to the State Treasury                                                                                                                                                                     3,205,473.67 33.
+34. Subtotals                                                                                                                                    4,600,178.00                      10,350.40         1,384,353.93               3,205,473.67 34.
+
+
+35. Totals                                                                                                              line 20 + line 32        5,088,799.47                      11,449.80         1,871,876.00               3,205,473.67 35.
+
+
+                                            FY2026 Municipality Payment Schedule TO the State Treasury
+                                    (Homestead payments are based on line 19, Non-homestead payments on line 31)
+                                       September 10, 2025              December 1, 2025                  December 10, 2025                                   April 30, 2026                                     June 1, 2026
+      Homestead taxes                                                        0.00                                                                                                                                   0.00
+      Non-homestead taxes                                                1,611,665.00                                                                                                                           1,593,808.67
+
+
+
+
+      A.                                               Payments to the School District by the Town Treasurer
+                                                                              16 V.S.A. § 426(a)(b); 32 V.S.A. § 6066a(a)                                                                      School District
+                                                                                                                                                                                                   Subtotals
+           36. Homestead taxes to the Local school district                                                                                                   line 24             289,051.84                                                .
+           37. Non-homestead taxes to the Local school district                                                                                               line 31             962,674.16                                                .
+                                                                                                                                                                                                     1,251,726.00
+           38. Homestead Taxes to North Country Sr UHSD                                                                                                                           131,923.47
+           39. Non-homestead Taxes to North Country Sr UHSD                                                                                                                       262,717.53
+                                                                                                                                                                                                       394,641.00
+           40. Homestead Taxes to North Country Jr UHSD                                                                                                                            66,546.76
+           41. Non-homestead Taxes to North Country Jr UHSD                                                                                                                       158,962.24
+                                                                                                                                                                                                       225,509.00
+           42. Act 144 local construction property tax sent to the school district by Jay                                                                                                  -                                                .
+
+           43. Total education tax dollars sent to the school district(s) by Jay                                                                              Total            1,871,876.00                                                 .
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov
+
+
+
+
+AOE/School Finance/sc 27-Apr-26                                                                       Page 1                                                                                                Report reflects data available as of:
+                                                                                                     Municipality                                                                                                                     10-Apr-26
+   School District                                                                                                                                              Yellow
+                                                                                                                                                                Page 4
+
+                                               FY2026 Education Funding Summary,
+                                           Based on Budget Submitted by School Districts
+
+                    District:     Jay                                                                                  LEA ID:      T105
+                          S.U.:   North Country SU                                                                       County:    Orleans
+
+
+
+
+            Calculation of Homestead Tax Rate
+            The FY2026 Homestead tax rate is based on the local school district budget and each union district budget of which it may be a member. A rate is
+            calculated for each budget and pro-rated, based on the number of LTW pupils that belong to each district (Local & Union) from the municipality. The pro-
+            rated tax rates are divided by the CLA and summed to determine the municipality's homestead education tax rate. (Line 10)
+
+                                                                                                            Local School             North Country Sr North Country Jr
+                                                                                                              District                    UHSD            UHSD
+        1   Education spending per LTW pupil                                                                    17,123.47                   12,772.58       13,382.75
+        2   Net offsets per LTW pupil for excess spending calculation                                                  -                          -               -
+        3   Amount per LTW pupil over excess spending threshold, if any                                           1,197.47                        -               -
+        4   Education spending per LTWd pupil plus any excess spendingExcess for
+                                                                             Spending
+                                                                                 tax rate Threshold Suspended FY2025
+                                                                                                                18,320.94                   12,772.58       13,382.75
+        5   District spending as a percent of education property yield (line 4 ÷ 9,893)                           213.133%                   148.587%         155.69%
+        6   District equalized tax rate (line 5 x base rate of $1.00)                                               2.1313                     1.4859          1.5569
+        7   Percent of LTW pupils from Jay at school district(s)                                                    59.29%                     27.06%          13.65%
+        8   Equalized tax rate from school district (line 6 x line 7)                                               1.2636                     0.4021          0.2125
+        9   Actual tax rate from the school district (line 8 / CLA)                                                 1.2307                     0.3916          0.2070
+       10   Actual tax rate attributable to municipality                               CLA        102.67%           1.8294
+
+            Calculation of Education Tax Dollars
+                                                                                                                  Homestead          Non-homestead
+      11    Education grand list                                                                                    345,874.93          2,773,363.68
+      12    Education tax rate                                                                                          1.8294                1.6587
+      13    Education tax liability                                                                                 632,744.00          4,600,178.00
+      14    Homestead education tax credit                                                                          144,122.53
+      15                                                                                                                   -                       -
+      16    Late Fee Retained by Municipality                                                                              -
+      17    Education property taxes raised                                                                         488,621.47           4,600,178.00
+      18    Education property taxes retained by town (0.225 of 1.0%)                                                 1,099.40              10,350.40
+      19    Education property taxes available for education spending & Education Fund                              487,522.07           4,589,827.60
+
+            Calculation of the Distribution of Education Fund Taxes
+            This section distributes the education taxes raised by the municipality to the municipality's school district(s). The education taxes are apportioned by the
+            LTW pupil ratios for the municipality (line 20). The municipality's LTW pupils at a union(s) as a percent of the union total is used for calculating the amount
+            the municipality owes to the union school district (lines 24 & 25).
+
+                                                                                                                  Local School       North Country Sr North Country Jr
+                                                                                                                     District             UHSD            UHSD
+      20    Municipal LTW pupil ratios                                                                                     59.29%              27.06%          13.65%
+      21    Homestead education taxes for education spending & Education Fund                  line 20 x line19       289,051.84           131,923.47       66,546.76
+      22    Non-homestead education taxes for education spending & Education Fund              line 20 x line19     2,721,308.78         1,242,007.35      626,511.47
+      23          Subtotal: Total education property taxes available for education spending & Education             3,010,360.62         1,373,930.82      693,058.23
+
+      24    Jay's LTW pupils at union(s) as a percent of union total                                                                            2.31%               3.61%
+      25    Total amounts owed local and union school districts from Education Fund                                 1,251,726.00        17,084,035.00        6,246,800.00
+
+      26    Jay's share of education spending                                                                       1,251,726.00           394,641.00          225,509.00
+
+      27    Municipal homestead tax transfers to school districts                                                     289,051.84           131,923.47           66,546.76
+      28    Municipal Non-homestead tax transfers to school districts                                                 962,674.16           262,717.53          158,962.24
+
+      29    Additional funds paid to the school district by the State from the Education Fund                                -                     -                   -
+      30    Amount of homestead education taxes municipality owes Education Fund                                             -
+      31    Amount of Non-homestead education taxes municipality owes Education Fund                                3,205,473.67
+
+      32    Net amount owed to Education Fund                                                                       3,205,473.67
+
+
+                                                                                                                                 Estimated payments to:
+                                                 Number of education property                                     Local School       North Country Sr     North Country Jr
+                                                                                      Education tax source
+                                                       tax due dates                                                District              UHSD                UHSD
+                                                                                  Homestead                           289,051.84           131,923.47           66,546.76
+                                                                              1
+                                                                                  Non-homestead                       962,674.16           262,717.53          158,962.24
+                                                                                  Homestead                           144,525.92            65,961.74           33,273.38
+                                                                              2
+                                                                                  Non-homestead                       481,337.08           131,358.77           79,481.12
+                                                                                  Homestead                            96,350.61            43,974.49           22,182.25
+                                                                              3
+                                                                                  Non-homestead                       320,891.39            87,572.51           52,987.41
+                                                                                  Homestead                            72,262.96            32,980.87           16,636.69
+                                                                              4
+                                                                                  Non-homestead                       240,668.54            65,679.38           39,740.56
+
+AOE/School Finance/sc 27-Apr-26                                            Page 4                                                      Report reflects data available as of:
+                                                                        School District                                                                          10-Apr-26
+                   Municipality                                                                                                                                                                                                    White
+                                                                                                                                                                                                                                  Page 1
+
+
+
+                                                                                                FY2026 Municipality RECONCILIATION, FINAL Data
+                                                                                                     Based on FINAL Education Grand Lists
+  District:      Jay                                                                                                                                                                      LEA ID:      T105
+        S.U.:    North Country SU                                                                                                                                                          County:     Orleans
+                 FY2026 Reconciliation Summary
+                                                                                                                                                                                       Final
+                                                                                                                        Preliminary                           Final                   minus
+                                                                                                                          Figures                            Figures                  Prelim
+      Homestead Education Tax
+ 1.   Homestead Education Grand List                                                                                                     345,874.93            345,874.93                         -                                                      1.
+ 2.   Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                         1.8294                1.8294                         -                                                      2.
+ 3.   Homestead education liability                                                                                                      632,744.00            632,744.00                         -          Overpayment                                 3.
+4a.                      Amount of Education tax credit                                                                                  132,265.76            144,122.53                 11,856.77          of homestead                               4a.
+4b.                      Late fees kept by town for revised Bills                                                                                 -                     -                         -        taxes and credits                            4b.
+4c.                                                                                                                                                                     -                         -
+ 5.            Amount raised on homestead properties                                                                                     500,478.24            488,621.47                (11,856.77)       by municipality to                            5.
+ 6.   0.225 of 1.0% of homestead liability retained by municipality                                                                        1,126.08              1,099.40                    (26.68)        School District                              6.
+
+ 7. Amount of homestead tax liability for education spending (including credit)                                                          499,352.16            487,522.07                (11,830.09)               11,830.09                        -    7.
+ 8. Homestead education liability to the State Treasury                                                                                           -                     -                         -                        -                        -    8.
+
+      Non-homestead Education Tax                                                                                                                                                                            Overpayment          Underpayment
+ 9.   Non-homestead Education Grand List                                                                                                2,777,005.68         2,773,363.68                 (3,642.00)        of non-resident       of non-resident        9.
+10.   Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                       1.6587               1.6587                         -             taxes by              taxes by          10.
+11.   Non-homestead education liability                                                                                                 4,606,219.00         4,600,178.00                 (6,041.00)        municipality to       municipality to       11.
+12.   0.225 of 1.0% of Non-homestead liability retained by municipality                                                                    10,363.99            10,350.40                    (13.59)        State Treasury        School District       12.
+
+13. Amount of Non-homestead tax liability for education spending plus categorical grants                                                1,372,523.84         1,384,353.93                 11,830.09                        -            11,830.09 13.
+14. Non-homestead education liability to the State Treasury                                                                             3,223,331.17         3,205,473.67                (17,857.50)               17,857.50                    - 14.
+
+                                                                                                                                                                                                              From State             To State
+                                                                                                                                                                               Overpayment total                  29,687.59                       15.
+                                                                                                                                                                              Underpayment total                                        11,830.09 16.
+                                                                                                                                                       Net tax adjustment to municipality FROM State               17,857.50                        - 17.
+
+
+
+
+                                                                                                                                                                    Net adjustment FROM State                    17,857.50                          - 18.
+                                                                                                                                                                                                                              -                     - 19.
+                                                                                                                                                                                                                              -                     - 20.
+                                                                                                                                                                                                                              -                     - 21.
+
+
+a1. Homestead taxes                                                                                                                                                                                                                                     a1.
+           Reconciliation with school district
+a2.              Amount school district was OVERPAID                                11,830.09                                                                                                                                                           a2.
+a3.                                                                                       -                                                                                                                Data on this page                            a3.
+
+                                                               Reconciliation with affected homestead taxpayers                                                                                            are presented as if
+a4.
+a5.
+                 Amount REFUNDED TO homestead taxpayers
+                          from school district 11,830.09                                                                                                                                          -        the school district                          a4.
+                                                                                                                                                                                                                                                        a5.
+
+a6.
+                Plus additional funds previously retained by
+                                               municipality.         26.68                                                                                                                        -        received the full                            a6.
+a7.                                                 Total        11,856.77                                                                                                                        -
+                                                                                                                                                                                                           amount as shown                              a7.
+
+
+b1. Non-homestead taxes
+                                                                                                                                                                                                           by the preliminary                           b1.
+
+b2.
+           Reconciliation with school district
+               Amount State Treasury was OVERPAID                   17,857.50
+                                                                                                                                                                                                           figures.                                     b2.
+b3.            Amount school district was UNDERPAID                 11,830.09                                                                                                                                                                           b3.
+                                 Net overpayment to SD               6,027.41
+                                             Reconciliation with affected Non-homestead taxpayers
+b4.              Amount REFUNDED TO Non-homestead taxpayers                                                                                                                                                                                             b4.
+b5.                   from reduction of tax bill 6,027.41                                                                                                                                         -                                                     b5.
+                Plus additional funds previously retained by
+                                                                     13.59                                                                                                                        -
+b6.                                             municipality                                                                                                                                                                                            b6.
+b7.                                                 Total         6,041.00                                                                                                                        -                                                     b7.
+
+
+
+
+                                                                FY2026 Municipality Payment Schedule TO the State Treasury
+                                                                                                                  December 1, 2025                                     June 1, 2026
+c1.                                           Homestead taxes                                                           0.00                                               0.00                                                                         c1.
+c2.                                           Non-homestead taxes                                                   1,611,665.00                                       1,593,808.67                                                                     c2.
+
+
+      Netted reconciliation amount and adjustment
+                                                                                                                                                   -
+                                                                                                                                                   -
+c3.                                                                                                                                                                                                                                                     c3.
+                                                                                                                                                  -
+c3.                           Final education tax bill to State Treasury will be decreased by:                                            17,857.50
+                                                                                                                                                  -
+                                                                                                                                                  -
+                                                                                                                                                  -
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at: julie.robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at: Kelly.Murphy@vermont.gov
+
+AOE/School Finance/sc 27-Apr-26                                                                                           Page 1                                                                                    Report reflects data available as of:
+                                                                                                                         Municipality                                                                                                         10-Apr-26
+

@@ -1,0 +1,190 @@
+schema_version: "1.0"
+entity: source/aoe-guidance
+# Excess-spending and threshold evidence gathered for the draft letters in docs/letters/
+# (PR #178). See README.md for what each file shows.
+fiscal_year: 2026
+artifacts:
+  - file: "Norwich  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Norwich%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 1cbaec6ccd7ebaf68cd097874d844d7e2400a7d18769e4dfec676e110ae8d360
+    bytes: 687933
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Norwich"
+    note: >-
+      AOE final FY2026 cash flow report for Norwich. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 5: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "Hartford  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Hartford%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 86daafbfb951284f7877676e08caba8d80bb4bb619dcdfd8ddd01a7aa0aab2bb
+    bytes: 688297
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Hartford"
+    note: >-
+      AOE final FY2026 cash flow report for Hartford. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 5: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "Canaan  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Canaan%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 9fc4a9edcc9eae980d5e61e6b1d87e0b18566a6888def134ed0d4cbe484d223a
+    bytes: 688981
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Canaan"
+    note: >-
+      AOE final FY2026 cash flow report for Canaan. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 5: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "Woodstock  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Woodstock%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 8d19de78e632fa2b1a164cea9bd1c6dbf974e1a1deefc95838cdb76810e4a384
+    bytes: 689816
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Woodstock"
+    note: >-
+      AOE final FY2026 cash flow report for Woodstock. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 5: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "Hartland  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Hartland%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: db49de44196311fd69f534c4eb7923fd609804cd65551646788a6f85dc045b00
+    bytes: 689116
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Hartland"
+    note: >-
+      AOE final FY2026 cash flow report for Hartland. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 5: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "Jay  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Jay%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: e689e53774e06fea1fdf483daddda84571001c30067f57c1591f7dcd129f5d09
+    bytes: 594849
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Jay"
+    note: >-
+      AOE final FY2026 cash flow report for Jay. "Calculation of Homestead Tax Rate",
+      lines 1-10, on PDF page 3: education spending per LTW pupil, net offsets per LTW
+      pupil for the excess spending calculation, amount over the threshold, and the figure
+      used for the rate. Some captions on the form still say "Suspended FY2025"; read the
+      data rows. The released name has two spaces before FY2026. Bytes as fetched; the .txt
+      beside it is pdftotext -layout output.
+  - file: "W~Ted Gates~Agency of Education Testimony on the Yield Bill~4-30-2026.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2026/Workgroups/House%20Ways%20and%20Means/Bills/H.949%20Yield%20Bill/W~Ted%20Gates~Agency%20of%20Education%20Testimony%20on%20the%20Yield%20Bill~4-30-2026.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 28339027e6405f7ebf8702f6df0e772499751b862db9ddc19a529f54cc9808c4
+    bytes: 484671
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "AOE Testimony on H.949 (Yield and Excess), April 30, 2026"
+    note: >-
+      Memo to House Ways and Means. Page 2: the only current exemption is P&I on bonds
+      approved before 7/1/24. Page 3, "Interstate Districts": the Agency defers to
+      Legislative Counsel for a legal interpretation but "historically the Agency has not
+      applied excess spending to the interstate districts". Saved under the released
+      name.
+  - file: "H.949-Excess-Spending-Threshold-Analysis-for-Committee-of-Conference-as-of-5.18.26.pdf"
+    source_url: "https://legislature.vermont.gov/assets/All-House-Documents/FLOOR-AMENDMENTS/H.949-Excess-Spending-Threshold-Analysis-for-Committee-of-Conference-as-of-5.18.26.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 3f4993fde25902b4a63a9ddd44ae4716b430dd6cf2d8109bdb2e4acffea5dac2
+    bytes: 75740
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Joint Fiscal Office"
+    title: "H.949 CoC: Draft Analysis of Adjusting the Excess Spending Threshold (budget data as of 5/18/26)"
+    note: >-
+      Draft JFO analysis, preliminary FY2027 estimates. PDF page 5: Norwich, estimated
+      FY27 education spending $15,935,268, $0 exclusions, 835 LTWADM, $19,086 per LTWADM,
+      excess spending "exempt". Rivendell Interstate is also marked exempt.
+  - file: "W~Julia Richter~Excess Spending Adjustment~5-13-2026.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2026/Workgroups/House%20Ways%20and%20Means/Bills/H.949%20Yield%20Bill/W~Julia%20Richter~Excess%20Spending%20Adjustment~5-13-2026.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 9a813a8f32d48d87dabc1f5232fd366b3ea6adb8618c8b9639c3a344eed716ff
+    bytes: 525708
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Joint Fiscal Office"
+    title: "Excess Spending Adjustment, House Ways and Means, May 13, 2026"
+    note: >-
+      JFO slides. Slide 6: FY2025 average per weighted pupil $13,168; FY2027 average
+      increased by inflation $13,958. Slide 12/14: FY2027 threshold $16,470. Slide 16: the
+      only current exemption is P&I on bonds approved before July 1, 2024.
+  - file: "edu-buisness-manager-training-2024.pdf"
+    source_url: "https://education.vermont.gov/sites/aoe/files/documents/edu-buisness-manager-training-2024.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: 99761a413b24b4fe1291f285320bf2305dcee49c071c9e345f9181b79801f923
+    bytes: 1242473
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education and Vermont Department of Taxes"
+    title: "Informational Webinar, December 12, 2024 (business manager training)"
+    note: >-
+      Slide 17: FY2026 excess spending threshold calculation. Statewide per-pupil average
+      FY25 13,168 x inflation factor 102.5% = 13,497 (rounded to 0 places) x 118% = 15,926.
+      The file name's "buisness" spelling is the Agency's.
+  - file: "edu-fy27-cohort-spending-by-school-type.xlsx"
+    source_url: "https://education.vermont.gov/sites/aoe/files/documents/edu-fy27-cohort-spending-by-school-type.xlsx"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: c6956ff461020562abb296bd03aa041819bddf9b370a5188f72bd47b6ff44a08
+    bytes: 46464
+    media_type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: spreadsheet
+    publisher: "Vermont Agency of Education"
+    title: "Classifying School Districts by Size and Type of Education Offered: FY2027"
+    note: >-
+      Sheet SpendData FY27rpt, row 59 (Norwich, T145): FY2027 LTW ADM 834.92, education
+      spending per LTW ADM 19,085.98, equalized homestead tax rate 1.8682.
