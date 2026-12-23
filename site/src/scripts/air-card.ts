@@ -20,7 +20,7 @@ import {
   type ParameterSet,
 } from '@vt-budget/model';
 
-import type { CombinerData } from './combiner-view.ts';
+import type { CombinerData, CombinerDistrict } from './combiner-view.ts';
 
 export const AIR_PARAMETER_FILE = /(?:^|\/)fy2030-air-recommended\.yaml$/;
 
@@ -61,6 +61,8 @@ export interface AirCardModel {
   readonly payment: number | null;
   /** Inputs left out of the payment; non-empty means the figure is "at least". */
   readonly missing: readonly string[];
+  /** Federal special education starting counts for the loaded district (the boxes begin at `lower`); null when none. */
+  readonly spedFederal: AirCounts['spedFederal'];
   /** Why there is no figure, when there is not one. */
   readonly why: string | null;
   readonly departures: readonly string[];
@@ -77,6 +79,8 @@ export interface AirCounts {
   readonly schoolScale: number | null;
   /** 150 x the district's count / its supervisory union's count, at most the district's count; null when a member of the union has no count. */
   readonly suScale: number | null;
+  /** Federal special education counts by AIR group; null when the district has none of its own. */
+  readonly spedFederal: NonNullable<CombinerDistrict['sped_federal']> | null;
 }
 
 /** AOE's counts for one district, from the combiner data. Null for a place the combiner does not hold. */
@@ -114,6 +118,7 @@ export function airCountsFor(entity: string, data: CombinerData): AirCounts | nu
     grades9to12: lt?.bands['grades_9_through_12'] ?? null,
     schoolScale,
     suScale,
+    spedFederal: d.sped_federal ?? null,
   };
 }
 
@@ -176,6 +181,7 @@ function base(over: Partial<AirCardModel>): AirCardModel {
     paymentLine: null,
     payment: null,
     missing: [],
+    spedFederal: null,
     why: null,
     departures: AIR_DEPARTURES,
     ...over,
@@ -217,9 +223,12 @@ export function buildAirCardModel(args: AirCardArgs): AirCardModel {
   });
 
   const payment = result.payment.value;
+  const spedFederal = counts.spedFederal;
+  // A box still at the federal minimum is a floor, not the count, unless that group had no hidden cell.
+  const onFloor = spedFederal !== null && spedFederal.lower.some((lo, i) => spedFederal.upper[i] !== lo && args.typed?.sped[i] === lo);
   if (payment !== null) {
-    const words = result.atLeast ? `At least ${dollars(payment)} a year` : `${dollars(payment)} a year`;
-    return base({ state: 'ready', districtLabel, counts: lines, payment, paymentLine: words, missing: result.missing });
+    const words = result.atLeast || onFloor ? `At least ${dollars(payment)} a year` : `${dollars(payment)} a year`;
+    return base({ state: 'ready', districtLabel, counts: lines, payment, paymentLine: words, missing: result.missing, spedFederal });
   }
 
   const kinds = new Set<string>();
@@ -230,6 +239,7 @@ export function buildAirCardModel(args: AirCardArgs): AirCardModel {
       districtLabel,
       counts: lines,
       missing: result.missing,
+      spedFederal,
       why: 'The numbers copied from the report have not been checked by a person yet, so this site shows no dollar figure from them.',
     });
   }
@@ -238,6 +248,7 @@ export function buildAirCardModel(args: AirCardArgs): AirCardModel {
     districtLabel,
     counts: lines,
     missing: result.missing,
+    spedFederal,
     why: 'Some counts for this district are not published, so there is no figure to show.',
   });
 }

@@ -817,3 +817,23 @@ describe('the State’s districts per town on the real FY2026 build', () => {
     ]);
   });
 });
+
+describe('buildCombinerData: federal special education counts', () => {
+  const by = (over: Record<string, number | string>) => ({
+    autism: 0, deaf_blindness: 0, developmental_delay: 0, emotional_disturbance: 0, hearing_impairment: 0, intellectual_disability: 0,
+    multiple_disabilities: 0, orthopedic_impairment: 0, other_health_impairment: 0, specific_learning_disability: 0,
+    speech_or_language_impairment: 0, traumatic_brain_injury: 0, visual_impairment: 0, ...over,
+  });
+  it('gives a district the minimum and maximum of each AIR group, and null when it has no agency', () => {
+    const data = buildCombinerData({
+      ...fixture(),
+      ideaCounts: {
+        fiscal_year: 2025,
+        leas: [{ entity: 'ud/alpha', school_age_total: 10, by_type: by({ specific_learning_disability: 6, autism: 'suppressed', multiple_disabilities: 'suppressed' }) } as never],
+      },
+    });
+    // low 6 (exact); high: autism hidden, 1 to 3; very high: multiple hidden, 1 to 3; 10 - 6 = 4 left for two hidden cells.
+    expect(data.districts['ud/alpha']?.sped_federal).toEqual({ fiscal_year: 2025, lower: [6, 0, 1, 1], upper: [6, 0, 3, 3] });
+    expect(data.districts['ud/beta']?.sped_federal).toBeNull();
+  });
+});
