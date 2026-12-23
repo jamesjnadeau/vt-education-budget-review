@@ -57,7 +57,7 @@ I re-ran every membership script on the **Dec 18** version. The scripts now read
 
   I also read the statute lines behind A3, A4, C1 and C3 and the press-release lines behind E2. Findings I did not re-check are marked *(agent only)*.
 - **For the update,** I re-ran every script: membership, tax and combiner-data.
-  - Membership was run on both the Dec 11 and Dec 18 calculators. The Dec 11 run reproduces the first version's output byte for byte.
+  - Membership was run on both the Dec 11 and Dec 18 calculators, and every output was regenerated from the current scripts. Every weight total is unchanged. What changed is the lines labelled superseded in `scripts/membership/README.md`, plus the corrected per-town and distinct-town checks.
   - Tax and combiner-data don't use the calculator. Their output is unchanged, apart from the order of one sample list in `joins.out`.
 - **Status words:**
   - **Confirmed** = reproduced with numbers.
@@ -113,9 +113,9 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 
 ### A2. Sparsity density counts water; the law says land
 - **Law:** "persons per square mile residing within the land area of the geographic boundaries of the district" (§ 4010, 4010.txt 30–32, 82–83, 89–91).
-- **AOE:** Divides population by "VCGI district Area", which includes lakes and ponds. In the FY2028 calculator, 278 of 291 town areas match land plus water.
+- **AOE:** Divides population by "VCGI district Area", which includes lakes and ponds. In the FY2028 calculator, 236 of 247 towns (each counted once) are nearer land plus water than land.
 - **Evidence:**
-  - **FY2026:** land plus water reproduces AOE's weight for 121 of 122 districts; land only for 116. The audit's own re-run (`membership/repro.dec21.out`) now gives the same counts. Its first run gave 119 and 114 because `repro.py` counted Barton twice for Lake Region; fixed.
+  - **FY2026:** land plus water reproduces AOE's weight for 121 of 122 districts; land only for 116. The audit's own re-run (`membership/repro.dec18.out`) now gives the same counts. Its first run gave 119 and 114 because `repro.py` counted Barton twice for Lake Region; fixed.
   - **FY2027:** 114 of 115 with water, 108 with land only (first run said 112 and 106, same cause).
   - **FY2028, land only:** 6 districts lose 281.5 weighted pupils in total. Quarry Valley −65.7, Addison NW −95.8, South Hero −36.0, Champlain Islands −30.6, Alburgh −26.3, North Country Jr −27.2.
 - **Our side:** We follow AOE, by your ruling Q43 (`population-density.ts:69–71`). The sparsity-weights page shows both measures.
@@ -182,7 +182,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 ### A9. What goes into the poverty count (open question for AOE)
 - **Law:** The count is the "highest number" of pupils from either the universal income declaration form or direct certification (§ 4010(b)(1)(E), 4010.txt 25–28).
 - **AOE:** Its guide lists a third source, the National School Lunch Program form, among 10 student-level categories. It is unclear whether "higher of" is applied per district, as the statute says, or per student.
-- **Evidence:** AOE's records-request FRL file matches its weighting count exactly for only 90 of 281 town rows.
+- **Evidence:** AOE's records-request FRL file matches its weighting count exactly for 113 of 235 comparable towns (each town's rows summed across its districts), and 70 more are within 2 pupils.
 - **Status:** Open. *(MEMBERSHIP-8.)*
 - [ ] Ask AOE  [ ] Leave  Note:
 
