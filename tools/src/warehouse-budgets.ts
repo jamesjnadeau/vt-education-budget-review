@@ -20,6 +20,7 @@ const NON_BUDGET_DIRS = [
   'aoe-weighting',
   'bea-deflator',
   'business',
+  'ed-idea-618',
   'census',
   'small-sparse',
   'tax-rates',
