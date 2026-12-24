@@ -1,0 +1,20 @@
+schema_version: "1.0"
+entity: source/vt-legislature
+# 2017 Act 49 as enacted; cited by the draft Tax/Counsel and AOE letters for modified unified union rates.
+fiscal_year: 2017
+artifacts:
+  - file: "ACT049 As Enacted.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2018/Docs/ACTS/ACT049/ACT049%20As%20Enacted.pdf"
+    retrieved_date: "2026-12-23"
+    retrieval_method: http-fetch
+    sha256: f69dbef3c65fd951b8dc0288a1864488f423aa8397ba728a80c68f7e61c55020
+    bytes: 235641
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Vermont General Assembly"
+    title: "2017 Acts and Resolves No. 49 (H.513), as enacted"
+    note: >-
+      Sec. 22 (MODIFIED UNIFIED UNION SCHOOL DISTRICTS; TAX RATE CALCULATIONS): the tax
+      rate provisions of 2010 Act 155 Sec. 13(a)(1) do not apply to a member of an MUUSD
+      formed under 2012 Act 156 Sec. 17 that is a member for fewer than all grades PK-12.

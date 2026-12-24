@@ -161,16 +161,17 @@ included) against `district_rate` in the tax table, from
 | Towns | Chain | Published | Why, as far as is known |
 |---|---:|---:|---|
 | Buels Gore (1) | 1.8362 | 1.0000 | Unorganized gore. 16 V.S.A. § 4031(a) sets its spending adjustment at one (`model/statute/2026-12-20/16-vsa-4031.txt`). The engine has no such rule yet (TAX-13). Not a transition case. |
-| Norwich (1) | 2.1939 | 1.9183 | The published rate equals the chain with no excess spending penalty at all. Consistent with a bond or other exclusion (16 V.S.A. § 4001(6)(B)); the district's amount is not on file. |
+| Norwich (1) | 2.1939 | 1.9183 | The published rate equals the chain with no excess spending penalty at all. AOE's FY2026 final cash flow report nets a $511.63 per-pupil offset, which still leaves $1,857.34 over the threshold, and charges nothing. AOE says it has historically not applied excess spending to interstate districts (memo of April 30, 2026, page 3). The legal basis is an open question (`docs/letters/`). |
 | Hartford (1) | 1.8122 | 1.7994 | Same: the published rate equals the chain with no excess. The overage is only $109 per pupil. |
 | Canaan (1) | 2.0938 | 2.0638 | Over the threshold. The gap fits an exclusion of about $258 per pupil (about $66,700). Amount not on file. |
 | Mountain Views (7: Barnard, Bridgewater, Killington, Plymouth, Pomfret, Reading, Woodstock) | 2.1735 | 2.0936 | Over the threshold. The gap fits an exclusion of about $687 per pupil (about $1.0 million). The worksheet lists the district as Windsor Central UUSD (AOE code U076, decrease 0.01); that accounts for about 0.011 of the 0.080 gap. |
 | Modified unions (10: Belvidere, Eden, Hyde Park, Johnson, Waterville; Brookline, Jamaica, Newfane, Townshend; Windham) | 1.5311 to 1.8793 | 1.5407 (Lamoille North) and 1.8647 (West River) | A modified unified union charges one rate to the towns in both of its parts. § 5402(e) names only unified and union districts, so the engine blends town by town. Blending as one district reproduces both exactly (TAX-5); West River also needs no excess (TAX-3). Windham's miss is 0.0014. |
 | Rounding, ±0.0001 (19: Athens, Grafton, Shaftsbury, Burlington, South Burlington, Cambridge, Charleston, Holland, Newport Town, Troy, Westfield, Albany, Brownington, Glover, Orleans ID, Hardwick, Stannard, Rockingham, Newport City) | within 0.0001 | | Not a legal difference. The statute does not say where to round (TAX-7). |
 
-That is 1 + 1 + 1 + 1 + 7 + 10 + 19 = 40. None has a fixture. Norwich, Hartford, Canaan and
-Mountain Views each need the district's bond or capital-reserve amount from AOE before they
-can be explained or tested (AOE data request).
+That is 1 + 1 + 1 + 1 + 7 + 10 + 19 = 40. None has a fixture. For Hartford, Canaan and
+Mountain Views, AOE's FY2026 final cash flow reports print the per-pupil offset that explains the
+rate (1,398.03, 258.09 and 686.57; `intake/aoe-guidance/pr178-finance-evidence/README.md`). What the
+offsets are made of, and why Norwich has no charge, are asked in the draft letters (`docs/letters/`).
 
 ## Golden fixtures
 

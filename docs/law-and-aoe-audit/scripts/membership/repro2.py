@@ -105,8 +105,11 @@ log(f'FY2028 small-school if preschool counted (approx, FY26 preschool added to 
 res['fy28_ss_prek'] = dict(differ=len(pd_), total=round(sum(t[3] for t in prek), 2), aoe=round(sum(t[2] for t in prek), 2))
 # dashboard vs DW
 mis = [(s['sid'], s['name'], s['a'], enr.get(s['sid'], {}).get(2026)) for s in schools if s['sid'] in enr and 2026 in enr[s['sid']] and enr[s['sid']][2026][0] != s['a']]
-log(f'FY2028 DW (FY26 Oct 1, K-12) vs dashboard 2026 FALL_ADM K-12: {len(schools) - len(mis)} equal of {len(schools)}; examples', mis[:8])
-res['fy28_dw_vs_dash'] = dict(equal=len(schools) - len(mis), n=len(schools), ex=mis[:10])
+# Equal only where the dashboard has a 2026 row AND the values match. (The old count also counted schools with no 2026 row as equal.)
+eq_n = sum(1 for s in schools if s['sid'] in enr and 2026 in enr[s['sid']] and enr[s['sid']][2026][0] == s['a'])
+nod = sum(1 for s in schools if not (s['sid'] in enr and 2026 in enr[s['sid']]))
+log(f'FY2028 DW (FY26 Oct 1, K-12) vs dashboard 2026 FALL_ADM K-12: {eq_n} equal of {len(schools)} ({nod} have no 2026 dashboard row, {len(mis)} differ); examples', mis[:8])
+res['fy28_dw_vs_dash'] = dict(equal=eq_n, n=len(schools), no_row=nod, differ=len(mis), ex=mis[:10])
 
 # 2. Area classification by nearest
 cls = collections.Counter(); far = []
@@ -119,8 +122,23 @@ for k, v in dens.items():
     cls[c] += 1
     if min(rel_lw, rel_land) > 0.01: far.append((k, v['area'], round(land, 3), round(lw, 3)))
     if c == 'land' and abs(lw - land) > 0.05: far.append(('LANDCLOSER', k, v['area'], round(land, 3), round(lw, 3)))
-log('FY2028 calculator town area nearer to land+water vs land (towns with water>0.05 sq mi matter):', dict(cls), 'outliers:', far[:12])
+log('FY2028 ENTRY-LEVEL area (a town repeats in each district row that holds it; use the distinct-town line below): nearer land+water vs land:', dict(cls), 'outliers:', far[:12])
 res['fy28_area_cls'] = dict(cls=dict(cls), outliers=far[:20])
+# Distinct towns: each town once (villages and ID districts flagged part_of are excluded), nearest of land+water vs land
+seen_t = {}
+for k, v in dens.items():
+    tid = str(k)[-4:]
+    t = TOWN.get(ID2ENT.get(tid))
+    if not v['area'] or t is None or t.get('part_of'): continue
+    seen_t.setdefault(tid, (v['area'], t))
+dc = collections.Counter(); dland = []
+for tid, (a, t) in sorted(seen_t.items()):
+    lw = t['land_sq_mi'] + t['water_sq_mi']; ld = t['land_sq_mi']
+    c = 'lw' if abs(a - lw) < abs(a - ld) else 'land'
+    dc[c] += 1
+    if c == 'land': dland.append((tid, t['municipality'], a, round(ld, 3), round(lw, 3)))
+log(f'FY2028 DISTINCT-TOWN area: {len(seen_t)} towns; nearer land+water {dc["lw"]}, nearer land only {dc["land"]}', dland)
+res['fy28_area_distinct'] = dict(n=len(seen_t), lw=dc['lw'], land=dc['land'], land_closer=dland)
 
 # 3. LT ADM drift vs (FY26+FY27)/2 + SPS(district)
 drift = []

@@ -1,0 +1,21 @@
+schema_version: "1.0"
+entity: source/vt-legislature
+# 2012 Act 156 as enacted; read to trace the cross-reference in 2017 Act 49, Sec. 22.
+fiscal_year: 2012
+artifacts:
+  - file: "ACT156 As Enacted.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2012/Docs/ACTS/ACT156/ACT156%20As%20Enacted.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: 03dc40d65ab92501e6f6dedc6f26762f029833440521ab12c1086fd712579e5c
+    bytes: 90974
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Vermont General Assembly"
+    title: "2012 Acts and Resolves No. 156 (S.113), as enacted"
+    note: >-
+      Sec. 13 amends Sec. 4 of 2010 Act 153 (merger incentives; subdivision (a)(1) is the
+      equalized homestead tax rate decreases). Sec. 17 creates the modified unified union
+      school district, and Sec. 17(c) makes it eligible for the Sec. 4 incentives. The .txt
+      beside it is pdftotext -layout output.
