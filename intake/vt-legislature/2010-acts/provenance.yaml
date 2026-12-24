@@ -1,0 +1,37 @@
+schema_version: "1.0"
+entity: source/vt-legislature
+# 2010 Acts 153 and 155 as enacted; read to trace the cross-reference in 2017 Act 49, Sec. 22.
+fiscal_year: 2010
+artifacts:
+  - file: "ACT153 As Enacted.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2010/Docs/ACTS/ACT153/ACT153%20As%20Enacted.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: 37355a1fc2b9bf820f685dbf5d0fa35b8ff3a1bda41d7065ca458247a0e5d94e
+    bytes: 103859
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Vermont General Assembly"
+    title: "2010 Acts and Resolves No. 153 (H.66), as enacted"
+    note: >-
+      Voluntary school district merger. Sec. 4 holds the merger incentives, including the
+      equalized homestead tax rate decreases of $0.08, $0.06, $0.04 and $0.02 in the four
+      years after a merger. Amended by 2012 Acts and Resolves No. 156, Sec. 13. The .txt
+      beside it is pdftotext -layout output.
+  - file: "ACT155 As Enacted.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2010/Docs/ACTS/ACT155/ACT155%20As%20Enacted.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: 7594a6f77b3d2c1b7945530d9bbd85889282eb19312ad351e181c6ff30890c94
+    bytes: 187729
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Vermont General Assembly"
+    title: "2010 Acts and Resolves No. 155 (H.689), as enacted"
+    note: >-
+      The act published under this number is "An act relating to the Uniform Common Interest
+      Ownership Act". Its Sec. 13 adds 27A V.S.A. § 1-210 and says nothing about tax rates.
+      2017 Act 49, Sec. 22 cites "2010 Acts and Resolves No. 155, Sec. 13(a)(1)"; that
+      citation does not match this text. The .txt beside it is pdftotext -layout output.

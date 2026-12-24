@@ -64,3 +64,19 @@ artifacts:
       § 5401 history note records as June 18, 2026. Sec. 45 amends § 5401(7), effective
       July 1, 2031. The .txt beside it is pdftotext -layout output, kept for grepping;
       the PDF is the record.
+  - file: "ACT169 As Enacted.pdf"
+    source_url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT169/ACT169%20As%20Enacted.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: 883ac714e3716259fe5857871f1972c2ed445a1e616ca7ac6180012b3536e3b6
+    bytes: 143023
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: other
+    publisher: "Vermont General Assembly"
+    title: "2026 Acts and Resolves No. 169 (H.949), as enacted"
+    note: >-
+      The whole act, 18 pages. Kept so a search of the full text can be repeated: the word
+      "interstate" does not appear in it. Secs. 1, 2, 6, 7 and 16 are excerpted in
+      model/statute/2026-11-28/act-2026-169-secs-1-2-6-7-16.txt (same PDF, same sha256). The
+      .txt beside it is pdftotext -layout output; the PDF is the record.
