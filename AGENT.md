@@ -27,6 +27,22 @@ How to hit it:
 The technical notes in this file, code comments, commit messages, and `docs/` are for
 contributors, not the public, and are exempt.
 
+### Run the humanizer pass on public copy
+
+Before you commit any new or edited public text, run the `humanizer` skill on it
+(vendored at `.claude/skills/humanizer/SKILL.md`; any agent can read that file and apply it).
+It removes the habits that make writing sound machine-made: "not X, but Y" contrasts,
+one-line closers, forced triples, stock words, and sales language.
+
+Two rules apply on top of the skill:
+
+- **Write for the visitor, not for us.** Copy never describes how the page was built or
+  why we chose its layout ("the explanation comes before the table"). If a sentence only
+  makes sense to the person who built the page, delete it.
+- **The skill must not add facts.** Humanizer 4.0 allows adding detail. Here it may not.
+  Every number, name, and claim in public text must trace to a source in this repo, and
+  precision outranks style when they conflict.
+
 ## legislature.vermont.gov serves an incomplete TLS certificate chain
 
 **Symptom.** Any attempt to fetch statute text fails with:

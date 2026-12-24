@@ -1,0 +1,2 @@
+Vendored from https://github.com/blader/humanizer at commit a32f244 (v4.0.0), MIT licensed.
+SKILL.md and LICENSE are unmodified. To update, re-copy both files and change this line.
