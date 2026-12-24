@@ -89,7 +89,7 @@ I re-ran every membership script on the **Dec 18** version. The scripts now read
 **FY2026 tax rates now fully accounted for.** Using AOE's own inputs, the chain reproduces 213 of 253 town rates exactly. Every one of the other 40 has a known cause:
 - 19 are off by ±0.0001 from rounding.
 - 10 are in modified unions (B7).
-- 10 are excess-spending bond exclusions we can't see: 7 Mountain Views towns plus Norwich, Hartford and Canaan (B6).
+- 10 are excess-spending cases (B6). For 7 Mountain Views towns, Hartford and Canaan, AOE's FY2026 worksheets print the offset that explains the rate. Norwich is open: its worksheet leaves an amount over the threshold and charges nothing.
 - 1 is Buels Gore, whose rate is fixed at 1.00 (C7).
 
 That includes the ten towns that `docs/act-127-transition.md` lists as unexplained.
@@ -235,6 +235,8 @@ Act 183's FY2025 Canaan and NEK sections haven't been read; they may explain it.
 - **Index:** The in-force § 5401(12)(B) now names the NIPA deflator (Act 164 of 2026, effective June 18, 2026). The FY2026 and FY2027 thresholds were set under the NEEP index. `docs/excess-spending-threshold.md` still describes NEEP as current.
 - **Branch:** The `params/fy2027-excess-threshold-16746` branch isn't in this clone or on origin, so $16,470 vs $16,746 is unresolved.
 
+- **Update 2026-12-24:** the arithmetic is now on file in published slides (`intake/aoe-guidance/pr178-finance-evidence/`). FY2026: 13,168 × 102.5% (NEEP 133.5 ÷ 130.2) = 13,497, × 118% = 15,926 (AOE and Tax webinar, slide 17). FY2027: 13,958 × 118% = 16,470 (JFO, May 13, 2026, slide 6). Still open: the budgets behind the 13,168, and which index gave FY2027's 106.0%.
+
 *(TAX-9.)*
 - [ ] Ask AOE for its threshold worksheet  Note:
 
@@ -246,12 +248,14 @@ Every large FY2026 residual is a district over the threshold whose published rat
 - **West River:** no penalty.
 
 Thetford, Marlboro, Hartland and Jay take the full penalty, which confirms the rule itself. This fits § 4001(6)(B), which excludes bonds approved before July 1, 2024. AOE's per-district amounts aren't on file. *(TAX-3; inference.)*
+
+**Update 2026-12-24.** AOE's FY2026 final cash flow reports print a per-pupil offset for each of these (`intake/aoe-guidance/pr178-finance-evidence/README.md`), and it explains Hartford, Canaan, Mountain Views and West River without inferring any amount. Norwich is different: its report nets $511.63, which still leaves $1,857.34 over the threshold, and charges nothing. AOE says it has historically not applied excess spending to interstate districts and defers to Legislative Counsel on the law (memo of April 30, 2026, page 3). We found no statute for that. The draft letters in `docs/letters/` ask.
 - [ ] Request AOE's excess-spending calculation by district  Note:
 
 ### B7. Modified unified unions get one uniform rate
 Lamoille North and West River member towns all pay one rate:
 - **Lamoille North:** 1.5407 reproduces exactly.
-- **West River:** 1.8647 reproduces only with no excess spending (B6).
+- **West River:** 1.8647 reproduces only with no excess spending on either part (B6). AOE's Jamaica report prints the offsets that take both parts under the threshold, and its Hyde Park report prints the method (50.99% × 1.4263 + 49.01% × 1.6597).
 
 § 5402(e) only names unified and union districts, so the law is silent here. *(TAX-5.)*
 - [ ] Model as the Department does  Note:

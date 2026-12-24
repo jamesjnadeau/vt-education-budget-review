@@ -124,7 +124,7 @@ artifacts:
     publisher: "Vermont Agency of Education"
     title: "AOE Testimony on H.949 (Yield and Excess), April 30, 2026"
     note: >-
-      Memo to House Ways and Means. Page 2: the only current exemption is P&I on bonds
+      Memo to House Ways and Means. Page 2: the current exemption is P&I on bonds
       approved before 7/1/24. Page 3, "Interstate Districts": the Agency defers to
       Legislative Counsel for a legal interpretation but "historically the Agency has not
       applied excess spending to the interstate districts". Saved under the released
@@ -141,7 +141,8 @@ artifacts:
     publisher: "Joint Fiscal Office"
     title: "H.949 CoC: Draft Analysis of Adjusting the Excess Spending Threshold (budget data as of 5/18/26)"
     note: >-
-      Draft JFO analysis, preliminary FY2027 estimates. PDF page 5: Norwich, estimated
+      Draft JFO analysis dated May 29, 2026, preliminary FY2027 estimates on budget data as
+      of May 18. PDF page 5: Norwich, estimated
       FY27 education spending $15,935,268, $0 exclusions, 835 LTWADM, $19,086 per LTWADM,
       excess spending "exempt". Rivendell Interstate is also marked exempt.
   - file: "W~Julia Richter~Excess Spending Adjustment~5-13-2026.pdf"
@@ -188,3 +189,38 @@ artifacts:
     note: >-
       Sheet SpendData FY27rpt, row 59 (Norwich, T145): FY2027 LTW ADM 834.92, education
       spending per LTW ADM 19,085.98, equalized homestead tax rate 1.8682.
+  - file: "Jamaica  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Jamaica%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: a05e87eb364189d1f4c6602acc66fea6d529c89f736f43c91770ac65e37da255
+    bytes: 594442
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Jamaica"
+    note: >-
+      AOE final FY2026 cash flow report for Jamaica, a full member of West River. "Calculation
+      of Homestead Tax Rate" on PDF page 3: West River UED 15,959.79 per LTW pupil with net
+      offsets 165.73; West River Modified Union Education District 16,098.86 with net offsets
+      172.89; line 3 (over the threshold) blank for both; rates 1.8567 and 1.8728; line 7
+      shares 50.01% and 49.99%. Bytes as fetched; the .txt beside it is pdftotext -layout
+      output.
+  - file: "Hyde Park  FY2026 Final Cash Flow Rpt.pdf"
+    source_url: "https://outside.vermont.gov/agency/aoe/School%20Finance/2026/FY2026%20Cash%20Flows/Final/Hyde%20Park%20%20FY2026%20Final%20Cash%20Flow%20Rpt.pdf"
+    retrieved_date: "2026-12-24"
+    retrieval_method: http-fetch
+    sha256: 20d1566225d545390f57f04a04c2cba7ba25f3ab4e5ed05f451e401b1f56d588
+    bytes: 595657
+    media_type: application/pdf
+    retrieved_by: "Claude Code session (npm run vt:fetch), for James Nadeau"
+    document_type: aoe_report
+    publisher: "Vermont Agency of Education"
+    title: "2026 Final Cash Flow Report: Hyde Park"
+    note: >-
+      AOE final FY2026 cash flow report for Hyde Park, a full member of Lamoille North.
+      "Calculation of Homestead Tax Rate" on PDF page 3: two Lamoille North MUSD columns,
+      12,260.76 and 14,267.10 per LTW pupil, net offsets 345.13 and 771.48, rates 1.4263 and
+      1.6597, line 7 shares 50.99% and 49.01%, line 8 products 0.7273 and 0.8134 (sum 1.5407).
+      Bytes as fetched; the .txt beside it is pdftotext -layout output.

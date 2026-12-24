@@ -36,7 +36,7 @@ They stay in the output only so old runs can be compared. Do not cite them.
 
 Two further changes in this revision, not labelled in the output:
 
-- `repro.py`: population years 2020 and 2021 were added to the FY2026 band check. The 2022–2024 lines are unchanged apart from the Barton fix.
+- `repro.py`: population years 2020 and 2021 were added to the FY2026 band check. The 2022–2024 lines are unchanged apart from the Barton fix (119, 119 and 118 of 122 became 121, 121 and 120 with land plus water). The same fix moved the FY2027 band lines: 111 and 112 of 115 became 113 and 114 with land plus water, and 106 became 108 on land only.
 - `repro2.py`: the dashboard check used to count schools with no 2026 dashboard row as "equal". The corrected count is 192 of 292 (10 have no 2026 row, 90 differ). `repro.py` already gave 192.
 
 ## Current headline checks (Dec 18 calculator)
