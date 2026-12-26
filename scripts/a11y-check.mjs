@@ -26,6 +26,7 @@ export const PAGES = [
   '/',
   '/model/',
   '/model/foundation/',
+  '/model/foundation/projections/',
   '/combiner/',
   '/methodology/',
   '/methodology/small-sparse/',
