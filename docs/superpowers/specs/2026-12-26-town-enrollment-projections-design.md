@@ -1,6 +1,6 @@
 # Town enrollment projections through FY2034 (design)
 
-Status: **draft, not approved.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
+Status: **draft; the four open questions are settled, the design itself is not yet approved.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
 
 Figures come from the throwaway scripts in `docs/town-projections/`: `probe.py` (the main backtest), `bands.py` (by grade band, and the SY2018 fix) and `twoyear.py` (two-year averages). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
 
@@ -83,13 +83,13 @@ The calculator files give published totals and prekindergarten for nearly every 
 2. **Age each town forward** from its own births and counts, with shared rates. Picks up local births. More work, and noisier in larger towns.
 3. **Each town's own rates by grade.** Closest to NESDEC. Needs a new AOE file by town and grade, mostly withheld in small towns; own-trend did worst in all three windows where it was tested.
 
-**Owner picked 2 (2026-12-26).** The test then showed that 2 alone roughly ties 1, so this design uses **2 averaged half and half with 1**. That change is mine and needs the owner's yes (question 1).
+**Owner picked 2 (2026-12-26).** The test then showed that 2 alone roughly ties 1, so this design uses **2 averaged half and half with 1**. The owner agreed the same day (decision 1).
 
 ## The method
 
 Units are towns as the Health Department reports births. Bennington ID with North Bennington, Barton ID with Orleans ID, Newbury with Wells River, and Essex Town with Essex Junction are each projected as one unit, then split by current share.
 
-1. **Start** from each town's counts in the AOE long-term calculator (question 2).
+1. **Start** from each town's counts in the preliminary FY2028 AOE long-term calculator (decision 2).
 2. **Spread the counts over grades.** Prekindergarten and K-5 follow the town's births. Grades 6-8 and 9-12 follow the statewide grade mix inside each band.
 3. **Move each grade up a year** with statewide grade-to-grade ratios over the last five years, leaving out the doubled SY2018 rows. Grade 8 to 9 is set to 1.0, because academy students leave the public school file but stay in ADM.
 4. **Bring in new children** from town births: two thirds from the birth year six years before the school year's label, one third from the year before that. Multiply by the statewide kindergarten-to-births ratio (three years) and a town factor for families moving in or out after a birth. That factor is pulled toward the county's, more strongly for small towns (weight of 30 expected children). Prekindergarten entry rates are fitted from the statewide counts, not the placeholder numbers in `probe.py`.
@@ -139,12 +139,14 @@ Student counts to use:  (o) Today's counts   ( ) Our projection
 - The projection is an engine input labelled "our estimate", never a parameter and never `verified`.
 - New AOE or Health Department files mean a rerun, not a redesign.
 
-## Questions for the owner
+## Owner decisions (2026-12-26)
 
-1. **Half-and-half mix instead of option 2 alone?** Recommended: yes.
-2. **Which starting counts?** Recommended: the preliminary FY2028 calculator, labelled preliminary and rerun when AOE certifies it. The alternative is the FY2026 file: older by two formula years, but already the counts the combiner uses.
-3. **Towns under 100 students?** Recommended: show only a range, with no single number.
-4. **What ships by 2027-01-15?** Recommended: phases 1 and 2, with phase 3 later.
+The owner accepted all four recommended defaults.
+
+1. **Method:** half and half of options 1 and 2, not option 2 alone.
+2. **Starting counts:** the preliminary FY2028 calculator, labelled preliminary, rerun when AOE certifies it.
+3. **Towns under 100 students:** show only a range, with no single number.
+4. **By 2027-01-15:** phases 1 and 2. Phase 3 (town pages) comes later.
 
 ## Left to the builder
 
