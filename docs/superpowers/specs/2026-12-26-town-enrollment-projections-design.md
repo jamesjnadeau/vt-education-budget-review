@@ -1,8 +1,8 @@
 # Town enrollment projections through FY2034 (design)
 
-Status: **approved by the owner 2026-12-26.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
+Status: **approved by the owner 2026-12-26.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Phase 1 is built.
 
-Figures come from the throwaway scripts in `docs/town-projections/`: `probe.py` (the main backtest), `bands.py` (by grade band, and the SY2018 fix), `twoyear.py` (two-year averages), `method.py` (the final method end to end) and `gate.py` (the approved gate). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
+The method as built, and its current figures, are in `docs/town-projections/README.md`; `npm run project:towns` reruns them. The early figures below came from throwaway Python scripts, deleted once the TypeScript matched them (last in the tree at `5f2d90f`). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
 
 ## Intent
 
