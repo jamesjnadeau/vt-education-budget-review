@@ -17,10 +17,9 @@ import type { Grade, GradeGroup, ProjectionInputs } from './inputs.ts';
 export type Method = 'share' | 'average';
 
 /**
- * Owner decision, 2026-12-26. The approved rule was that the average must do no
- * worse than the share in any test of four years or more. It fails one of four
- * (2019-20 to 2025-26, 5.89% against 5.67%). James Nadeau was shown that and
- * chose the average. `backtest.ts` still publishes the failure.
+ * Owner decision, 2026-12-26 (James Nadeau). It also passes the approved rule in
+ * `backtest.ts`: better than no change in every test, and no worse than the
+ * share in any test of four years or more.
  */
 export const SHIPPED_METHOD: Method = 'average';
 

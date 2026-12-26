@@ -69,14 +69,16 @@ The calculator files give published totals and prekindergarten for nearly every 
 
 | Window | No change | Option 1 | Option 2 | Half and half |
 |---|---|---|---|---|
-| SY21→23 | 6.04 | 4.62 | 5.11 | 5.07 |
-| SY23→26 | 6.22 | 4.01 | 3.83 | 3.93 |
-| SY19→23 | 7.00 | 6.26 | 6.46 | 6.19 |
-| SY21→26 | 9.03 | 5.70 | 5.89 | 5.38 |
-| SY20→26 | 9.58 | **5.67** | 6.63 | **5.89** |
-| SY19→26 | 10.89 | 7.08 | 7.40 | 5.66 |
+| SY21→23 | 6.04 | 5.11 | 4.62 | 5.07 |
+| SY23→26 | 6.22 | 3.83 | 4.01 | 3.93 |
+| SY19→23 | 7.00 | 6.46 | 6.26 | 6.19 |
+| SY21→26 | 9.03 | 5.89 | 5.70 | 5.38 |
+| SY20→26 | 9.58 | 6.63 | 5.67 | 5.89 |
+| SY19→26 | 10.89 | 7.40 | 7.08 | 5.66 |
 
-**Half and half fails the gate below** in one of the four longer windows (SY20→26, by 0.22 points). On two-year averages, over the six windows four to six years long, it beats option 1 in four and loses in two, by 0.1 and 0.2 points; the mean miss is 4.8 against 5.0. Under the approved rule that meant option 1. **The owner was shown this and chose the average (2026-12-26).**
+**Half and half passes the gate below in every window.** On two-year averages, over the six windows four to six years long, it beats option 1 in all six; the mean miss is 4.8 against 5.3.
+
+**Correction (2026-12-26, found while building).** An earlier version of this table had the option 1 and option 2 columns swapped, because `method.py` and `gate.py` printed them under each other's names. That made half and half look as if it failed SY20→26. The owner was told so and chose half and half anyway; the choice stands, and it needs no exception to the rule.
 
 Statewide, long-term ADM goes from 82,460 in FY2026 to 79,076 in FY2028 (AOE's preliminary count) and about 71,350 in FY2034, 13.5% below FY2026. Births after 2024 10% lower or higher give 69,590 or 73,110. Both methods give the same statewide total.
 

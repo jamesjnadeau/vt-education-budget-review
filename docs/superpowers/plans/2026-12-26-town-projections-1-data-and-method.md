@@ -14,7 +14,9 @@
 
 ## Owner decision on the method (2026-12-26)
 
-The approved rule said: if half and half fails the gate, ship option 1. With the corrected data it fails one of four windows (SY2020 to SY2026, 5.89 against 5.67). The owner was shown that and chose to **ship the average anyway**. `SHIPPED_METHOD` is `'average'`, with that decision in its comment. Both methods are always computed and tested, and the gate result, failure included, is published in the output.
+The owner chose the average. `SHIPPED_METHOD` is `'average'`. Both methods are always computed and tested.
+
+**Correction made during the build:** this plan first said the average failed the gate in one window. `gate.py` had printed option 1 and option 2 under each other's names. With the right names the average passes every window, so there is no accepted failure to carry. The tables below are corrected.
 
 ## Global Constraints
 
@@ -136,7 +138,7 @@ expect(inputs.notProjected.map((x) => x.town)).toContain('town/ferdinand');
 **Interfaces — Consumes:** Task 2. **Produces:**
 ```ts
 export type Method = 'share' | 'average';
-export const SHIPPED_METHOD: Method = 'average';   // owner decision 2026-12-26, overriding the gate's one failure
+export const SHIPPED_METHOD: Method = 'average';   // owner decision 2026-12-26
 export interface UnitProjection { aged: number; share: number; average: number }
 export function gradeRatios(inputs: ProjectionInputs, lastSchoolYear: number, window?: number): ReadonlyMap<number, number>;
 export function project(inputs: ProjectionInputs, o: {
@@ -182,16 +184,15 @@ export function rangeTable(inputs: ProjectionInputs, method: Method): number[][]
 
 | Window | None | Share | Aged | Average |
 |---|---|---|---|---|
-| SY21→23 | 6.04 | 4.62 | 5.11 | 5.07 |
-| SY23→26 | 6.22 | 4.01 | 3.83 | 3.93 |
-| SY19→23 | 7.00 | 6.26 | 6.46 | 6.19 |
-| SY21→26 | 9.03 | 5.70 | 5.89 | 5.38 |
-| SY20→26 | 9.58 | 5.67 | 6.63 | 5.89 |
-| SY19→26 | 10.89 | 7.08 | 7.40 | 5.66 |
+| SY21→23 | 6.04 | 5.11 | 4.62 | 5.07 |
+| SY23→26 | 6.22 | 3.83 | 4.01 | 3.93 |
+| SY19→23 | 7.00 | 6.46 | 6.26 | 6.19 |
+| SY21→26 | 9.03 | 5.89 | 5.70 | 5.38 |
+| SY20→26 | 9.58 | 6.63 | 5.67 | 5.89 |
+| SY19→26 | 10.89 | 7.40 | 7.08 | 5.66 |
 
 ```ts
-expect(gate(w, 'share')).toEqual({ pass: true, failures: [] });
-expect(gate(w, 'average').failures).toEqual(['SY2020 to SY2026: average 5.89 is above share 5.67']);
+expect(gate(w, 'average')).toEqual({ pass: true, failures: [] });
 expect(prekHeldShare(inputs)).toBeCloseTo(14.30, 2);  // SY24→26; "no change" is 16.15
 ```
 Range table in percent, horizons 1-6 (raw cells; thin cells are then filled by the rule under Refinements):
@@ -203,7 +204,7 @@ Range table in percent, horizons 1-6 (raw cells; thin cells are then filled by t
 | 300-999 | 2.7, 4.7, 5.9, 7.1, 7.8, 8.4 | 2.7, 4.6, 5.5, 6.4, 7.1, 7.2 |
 | 1,000+ | 1.9, 3.1, 4.0, 4.7, 5.7, 6.0 | 1.9, 3.0, 3.8, 4.7, 4.9, 5.3 |
 
-Filled cells, under 100, horizons 4-6: average 25.6, 31.5, 31.5; share 24.7, 27.3, 29.3. Each row must never shrink as the horizon grows.
+Filled cells, under 100, horizons 4-6: average 25.6, 31.5, 31.5; share 24.6, 27.3, 29.2. Each row must never shrink as the horizon grows.
 
 - [ ] **Step 2:** They fail.
 - [ ] **Step 3: Implement**, porting `gate.py` and the backtest half of `method.py`. The 80th percentile is `sorted[floor(0.8 * n)]`. Towns and supervisory-union sums share one pool per class.
@@ -226,7 +227,7 @@ Filled cells, under 100, horizons 4-6: average 25.6, 31.5, 31.5; share 24.7, 27.
 
 - [ ] **Step 1: Failing test:** 248 units; every town in the FY2026 calculator is in exactly one unit or in `not_projected`; `low_births <= mid <= high_births`; Burlington's 2034 `mid` is 0.8792 (share) or 0.8784 (average).
 - [ ] **Step 2:** It fails.
-- [ ] **Step 3: Implement the CLI.** Provenance is `kind: derived`, modelled on `school-municipality.ts`, with sha256 pins for every input file. The run exits 1 and writes nothing if the gate's failures are not exactly `ACCEPTED_GATE_FAILURES` (one entry, the SY2020 to SY2026 window the owner accepted), so a new failure stops it.
+- [ ] **Step 3: Implement the CLI.** Provenance is `kind: derived`, modelled on `school-municipality.ts`, with sha256 pins for every input file. The run exits 1 and writes nothing if `gate(windows, SHIPPED_METHOD)` fails.
 - [ ] **Step 4:** In `validate.ts`, pick the schema by directory: `derived/town-projections/` uses `town-projections`, everything else keeps `derived-municipality`.
 - [ ] **Step 5:** `npm run project:towns` twice gives an identical data file. `npm run validate` reports 0 errors.
 - [ ] **Step 6:** Commit `feat(projection): commit town projections through FY2034`.

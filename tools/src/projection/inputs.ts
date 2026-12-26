@@ -33,6 +33,8 @@ export interface ProjectionInputs {
   births(unit: string | null, year: number, birthCase: number): number;
   /** Unit to county, for every unit with a birth row. */
   readonly county: ReadonlyMap<string, string>;
+  /** Unit to supervisory union slug, as the registry has it today. */
+  readonly supervisoryUnion: ReadonlyMap<string, string>;
   /** School year to statewide public school counts, kindergarten to grade 12. */
   readonly stateGrades: ReadonlyMap<number, readonly number[]>;
   /** School years 2017 to 2019 again, without `doubledSchools`. */
@@ -50,6 +52,7 @@ export interface ProjectionInputs {
 export const INPUT_FILES = {
   births: join(PATHS.warehouse, 'births', 'vt-town-births.yaml'),
   enrollment: join(PATHS.intake, 'aoe-enrollment', '2026-dashboard', 'Vermont-Education-Dashboard-Enrollment-2004-2026.csv'),
+  towns: join(PATHS.registryEntities, 'town.json'),
   fy2026: join(PATHS.warehouse, 'aoe-weighting', 'fy2026.yaml'),
   fy2028: join(PATHS.warehouse, 'aoe-weighting', 'fy2028.yaml'),
   ...Object.fromEntries([20, 21, 22, 23, 24].map((y) => [`adm${y}`, join(PATHS.warehouse, 'aoe-adm', `adm${y}.yaml`)])),
@@ -289,9 +292,16 @@ export function loadProjectionInputs(): ProjectionInputs {
     if (!start.has(alias)) throw new Error(`UNIT_ALIASES names "${alias}", which the FY2028 file does not have`);
   }
 
+  const supervisoryUnion = new Map<string, string>();
+  for (const t of read<{ records: Array<{ slug: string; supervisory_union: string | null }> }>('towns').records) {
+    const unit = unitOf(t.slug);
+    if (t.supervisory_union !== null && !supervisoryUnion.has(unit)) supervisoryUnion.set(unit, t.supervisory_union);
+  }
+
   return {
     births,
     county,
+    supervisoryUnion,
     stateGrades: addUp(schools, new Set()),
     stateGradesClean: new Map([DOUBLED_YEAR - 1, DOUBLED_YEAR, DOUBLED_YEAR + 1].map((y) => [y, clean.get(y) as number[]])),
     doubledSchools,

@@ -28,9 +28,15 @@ describe('gradeRatios', () => {
   });
 
   it('leaves the doubled schools out of both sides of a pair that touches 2017-18', () => {
-    // Counted twice in 2018 only, they would push 2018 ratios up and 2019 ratios down.
-    const r = gradeRatios(inputs, 2018, 1);
-    for (const [grade, ratio] of r) if (grade !== 9) expect(ratio, `grade ${grade}`).toBeLessThan(1.05);
+    const cell = (year: number, grade: number): number => (inputs.stateGradesClean.get(year) as readonly number[])[grade] as number;
+    const raw = (year: number, grade: number): number => (inputs.stateGrades.get(year) as readonly number[])[grade] as number;
+    for (const year of [2018, 2019]) {
+      const r = gradeRatios(inputs, year, 1);
+      expect(r.get(8)).toBeCloseTo(cell(year, 8) / cell(year - 1, 7), 9);
+      expect(Math.abs((r.get(8) as number) - raw(year, 8) / raw(year - 1, 7))).toBeGreaterThan(0.01);
+    }
+    // The years around it use every school.
+    expect(gradeRatios(inputs, 2017, 1).get(8)).toBeCloseTo(raw(2017, 8) / raw(2016, 7), 9);
   });
 });
 

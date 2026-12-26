@@ -58,6 +58,11 @@ describe('town counts', () => {
     expect([2024, 2025, 2026].map(withYear)).toEqual([169, 171, 167]);
   });
 
+  it('knows each unit\u2019s supervisory union', () => {
+    expect(inputs.supervisoryUnion.get('burlington')).toBe('su/burlington');
+    expect(new Set(inputs.supervisoryUnion.values()).size).toBeGreaterThan(45);
+  });
+
   it('says why a place with students is not projected', () => {
     const towns = inputs.notProjected.map((x) => x.town);
     expect(towns).toContain('town/ferdinand');
