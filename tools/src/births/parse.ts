@@ -7,8 +7,10 @@
  * lives in the town, wherever they were born. (The third is births that took
  * place there, which is large in a hospital town.)
  *
- * The layout changes from year to year, so nothing is taken on trust: the
- * towns in every county must add up to the county's own row, or this throws.
+ * The layout changes from year to year, so nothing is taken on trust. The
+ * towns in every county must add up to the county's own row, and the counties
+ * to the State's. Adding up cannot catch a column that moved in every row, so
+ * the header must also name the columns in the order read here.
  */
 
 export interface TownBirths {
@@ -38,9 +40,23 @@ const FULL_ROW = 8;
 /** The report's row for births whose town is not known. */
 const UNKNOWN = 'UNKNOWN';
 
+const STATE = 'STATE TOTALS';
+/** Births the report places in no county. */
+const STATE_UNKNOWN = 'TOWN UNKNOWN';
+
+/** Population, then resident births, then births that happened there: how the headers have said it. */
+const HEADERS: readonly RegExp[] = [
+  /POPULATION\s+RESIDENTS\s+(IN TOWN|\(N\)|OCCURRENCES)/, // 2009 to 2023
+  /Resident\s+Occurrence\s+Resident\s+Occurrence[^]*Births\s+Births\s+Deaths/, // 2024
+];
+/** Births for each person in a year. Vermont's has been 0.008 to 0.010 since 2009. */
+const BIRTH_RATE = { least: 0.005, most: 0.015 };
+
 interface Row {
   readonly name: string;
   readonly births: number;
+  /** The first number in the row, whatever it is. */
+  readonly first: number;
 }
 
 function readRow(line: string): Row | null {
@@ -51,7 +67,26 @@ function readRow(line: string): Row | null {
   // a city), which moves births to the front of the row.
   // The "Unknown" row has none either: it is not a place.
   const noPopulation = numbers.length === FULL_ROW - 1 && (m[2] !== undefined || (m[1] as string).trim().toUpperCase() === UNKNOWN);
-  return { name: (m[1] as string).trim().toUpperCase(), births: numbers[noPopulation ? 0 : 1] as number };
+  return { name: (m[1] as string).trim().toUpperCase(), births: numbers[noPopulation ? 0 : 1] as number, first: numbers[0] as number };
+}
+
+/** Checks what adding up the towns cannot: that the numbers read are resident births at all. */
+function checkState(text: string, countyBirths: number): void {
+  const rows = text.split('\n').map(readRow);
+  const state = rows.find((r) => r?.name === STATE);
+  if (!state) throw new Error('the birth report has no State totals row');
+  const header = text.slice(0, text.search(/state totals/i));
+  if (!HEADERS.some((h) => h.test(header))) {
+    throw new Error('the birth report\u2019s columns are not named population, resident births, births in town. Check the new layout, then add its header to HEADERS.');
+  }
+  const rate = state.births / state.first;
+  if (!(rate >= BIRTH_RATE.least && rate <= BIRTH_RATE.most)) {
+    throw new Error(`the State row reads as ${state.births} births among ${state.first} people, which cannot be right`);
+  }
+  const unknown = rows.find((r) => r?.name === STATE_UNKNOWN)?.births ?? 0;
+  if (countyBirths + unknown !== state.births) {
+    throw new Error(`the report says ${state.births} births for the State but its counties add up to ${countyBirths + unknown}`);
+  }
 }
 
 /** Parses the town table. `counties` is how many the text must hold; only a test's cut has fewer than 14. */
@@ -92,6 +127,8 @@ export function parseBirthReport(text: string, options: { counties?: number } = 
     const sum = towns.filter((t) => t.county === name).reduce((n, t) => n + t.births, unplaced[name] ?? 0);
     if (sum !== stated) throw new Error(`${name}: the report says ${stated} births but its towns add up to ${sum}`);
   }
+  // A one-county cut has no header or State row to check.
+  if (options.counties === undefined) checkState(text, Object.values(counties).reduce((n, b) => n + b, 0));
   return { towns, counties, unplaced };
 }
 

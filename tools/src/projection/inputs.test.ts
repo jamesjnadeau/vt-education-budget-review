@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { findDoubledSchools, loadProjectionInputs, type GradeGroup } from './inputs.ts';
+import { findDoubledSchools, loadCalculator, loadProjectionInputs, matchCalculators, type GradeGroup } from './inputs.ts';
 
 const inputs = loadProjectionInputs();
 const sum = (xs: Iterable<number>): number => [...xs].reduce((a, b) => a + b, 0);
@@ -67,5 +67,35 @@ describe('town counts', () => {
     const towns = inputs.notProjected.map((x) => x.town);
     expect(towns).toContain('town/ferdinand');
     for (const x of inputs.notProjected) expect(x.reason.length).toBeGreaterThan(10);
+  });
+});
+
+describe('matchCalculators, when a new file has different town rows', () => {
+  const files = { 2026: loadCalculator('fy2026'), 2028: loadCalculator('fy2028') };
+  /** The FY2028 file with one town renamed, or removed. */
+  const changed = (from: string, to?: string) => {
+    const fy2028 = new Map(files[2028]);
+    const rows = fy2028.get(from) as GradeGroup[];
+    fy2028.delete(from);
+    if (to) fy2028.set(to, rows);
+    return { ...files, 2028: fy2028 };
+  };
+
+  it('stops when a unit loses one of its towns, instead of showing a drop', () => {
+    expect(() => matchCalculators(changed('town/north-bennington'), inputs.county)).toThrow(/town\/north-bennington.*FY2028/);
+  });
+
+  it('stops for a town of 30 or more students it cannot place, and names it', () => {
+    expect(() => matchCalculators(changed('town/stowe', 'town/stow-vt'), inputs.county)).toThrow(/town\/stow/);
+  });
+
+  it('lists a smaller one as not projected', () => {
+    const { notProjected } = matchCalculators(changed('town/granby', 'town/granby-vt'), inputs.county);
+    expect(notProjected.map((x) => x.town)).toEqual(expect.arrayContaining(['town/granby', 'town/granby-vt']));
+  });
+
+  it('stops when a merged unit is in neither file', () => {
+    const without = (m: ReadonlyMap<string, GradeGroup[]>) => new Map([...m].filter(([t]) => !['town/newbury', 'town/wells-river'].includes(t)));
+    expect(() => matchCalculators({ 2026: without(files[2026]), 2028: without(files[2028]) }, inputs.county)).toThrow(/UNIT_ALIASES names "newbury"/);
   });
 });

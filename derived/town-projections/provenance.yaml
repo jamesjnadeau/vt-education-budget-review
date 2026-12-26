@@ -51,9 +51,9 @@ derivation:
       low_births: 0.9
       mid: 1
       high_births: 1.1
-  run_id: 2026-12-26T01:16:40.614Z/4c3bc4
+  run_id: 2026-12-26T01:40:01.290Z/1cc7c9
   run_by: npm run project:towns
   output_file: vt-town-projections.yaml
-  output_sha256: 4c3bc427829fe522b7c9a55b7e07943816e0ae8c311f13b7d242a74be27aa8fe
+  output_sha256: 1cc7c9192c7ae1cbae6df1c2e1fcc0303b421655114566c72c104d8a52b3a77d
   note: Our estimate, not the State’s. The method, its limits and its record on
     past years are in docs/town-projections/README.md.

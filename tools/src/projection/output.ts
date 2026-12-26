@@ -1,6 +1,6 @@
 /** The published projection: one row per unit, with its growth since FY2026. */
 
-import { SIZE_CLASSES, gate, rangeTable, runBacktest, type GateResult, type Window } from './backtest.ts';
+import { PREK_FROM, PREK_TO, SIZE_CLASSES, gate, prekTest, rangeTable, runBacktest, type GateResult, type Window } from './backtest.ts';
 import type { GradeGroup, ProjectionInputs } from './inputs.ts';
 import { SHIPPED_METHOD, project, type Method, type UnitProjection } from './method.ts';
 
@@ -42,6 +42,7 @@ export interface TownProjections {
   }>;
   readonly ranges: ReadonlyArray<{ readonly label: string; readonly below: number | null; readonly by_years_ahead: readonly number[] }>;
   readonly backtest: readonly Window[];
+  readonly prekindergarten_test: { readonly from: number; readonly to: number; readonly units: number; readonly none: number; readonly held_share: number };
   readonly gate: GateResult;
   readonly not_projected: ProjectionInputs['notProjected'];
 }
@@ -80,6 +81,7 @@ export function buildTownProjections(inputs: ProjectionInputs): TownProjections 
   });
 
   const windows = runBacktest(inputs);
+  const prek = prekTest(inputs);
   const ranges = rangeTable(inputs, SHIPPED_METHOD);
   return {
     schema_version: '1.0',
@@ -96,7 +98,8 @@ export function buildTownProjections(inputs: ProjectionInputs): TownProjections 
       by_years_ahead: (ranges[i] as number[]).map((n) => round(n, 4)),
     })),
     backtest: windows.map((w) => ({ ...w, median: roundAll(w.median), total: roundAll(w.total) })),
-    gate: gate(windows, SHIPPED_METHOD),
+    prekindergarten_test: { from: PREK_FROM, to: PREK_TO, units: prek.units, none: round(prek.none, 2), held_share: round(prek.heldShare, 2) },
+    gate: gate(windows, SHIPPED_METHOD, prek),
     not_projected: inputs.notProjected,
   };
 }

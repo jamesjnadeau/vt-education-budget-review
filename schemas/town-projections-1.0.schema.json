@@ -16,6 +16,7 @@
     "units",
     "ranges",
     "backtest",
+    "prekindergarten_test",
     "gate",
     "not_projected"
   ],
@@ -260,6 +261,40 @@
               }
             }
           }
+        }
+      }
+    },
+    "prekindergarten_test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "units",
+        "none",
+        "held_share"
+      ],
+      "description": "Typical miss for prekindergarten, in percent: assuming no change, and if each town keeps its share of students in prekindergarten.",
+      "properties": {
+        "from": {
+          "type": "integer",
+          "minimum": 2019
+        },
+        "to": {
+          "type": "integer",
+          "minimum": 2019
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "none": {
+          "type": "number",
+          "minimum": 0
+        },
+        "held_share": {
+          "type": "number",
+          "minimum": 0
         }
       }
     },

@@ -8095,6 +8095,12 @@ backtest:
       share: -0.63
       aged: -0.6
       average: -0.61
+prekindergarten_test:
+  from: 2024
+  to: 2026
+  units: 157
+  none: 16.15
+  held_share: 14.3
 gate:
   pass: true
   failures: []

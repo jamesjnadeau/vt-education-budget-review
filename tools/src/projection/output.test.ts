@@ -30,6 +30,10 @@ describe('buildTownProjections', () => {
     expect(Math.abs(students - 71351)).toBeLessThan(5);
   });
 
+  it('publishes the prekindergarten test beside the others', () => {
+    expect(built.prekindergarten_test).toEqual({ from: 2024, to: 2026, units: 157, none: 16.15, held_share: 14.3 });
+  });
+
   it('orders the birth cases, low to high', () => {
     for (const u of built.units) {
       for (const g of Object.values(u.growth)) {

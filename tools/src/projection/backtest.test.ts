@@ -43,20 +43,29 @@ describe('runBacktest', () => {
   });
 });
 
+const PREK_OK = { units: 157, none: 16, heldShare: 14 };
+
 describe('gate', () => {
+  it('fails when the prekindergarten method does no better than no change', () => {
+    expect(gate([], 'average', { units: 157, none: 16, heldShare: 16 })).toEqual({
+      pass: false,
+      failures: ['prekindergarten, SY2024 to SY2026: 16.00 is not below no change 16.00'],
+    });
+  });
+
   it('passes the method that ships', () => {
-    expect(gate(windows, SHIPPED_METHOD)).toEqual({ pass: true, failures: [] });
+    expect(gate(windows, SHIPPED_METHOD, prekTest(inputs))).toEqual({ pass: true, failures: [] });
   });
 
   it('fails an average that does worse than the share in a test of four years, and lets a shorter one go', () => {
     const w = (to: number): Window => ({ ...(windows[0] as Window), from: 2020, to, median: { none: 9, share: 5.67, aged: 6, average: 5.89 } });
-    expect(gate([w(2026)], 'average')).toEqual({ pass: false, failures: ['SY2020 to SY2026: average 5.89 is above share 5.67'] });
-    expect(gate([w(2023)], 'average').pass).toBe(true);
+    expect(gate([w(2026)], 'average', PREK_OK)).toEqual({ pass: false, failures: ['SY2020 to SY2026: average 5.89 is above share 5.67'] });
+    expect(gate([w(2023)], 'average', PREK_OK).pass).toBe(true);
   });
 
   it('fails a method that does no better than assuming no change', () => {
     const w: Window = { ...(windows[0] as Window), median: { none: 3, share: 3, aged: 3, average: 2 } };
-    expect(gate([w], 'share').failures).toEqual(['SY2021 to SY2023: share 3.00 is not below no change 3.00']);
+    expect(gate([w], 'share', PREK_OK).failures).toEqual(['SY2021 to SY2023: share 3.00 is not below no change 3.00']);
   });
 });
 

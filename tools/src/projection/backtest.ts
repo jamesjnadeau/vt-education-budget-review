@@ -35,6 +35,18 @@ export interface GateResult {
   readonly failures: readonly string[];
 }
 
+/** Typical (median) miss for prekindergarten, in percent. */
+export interface PrekTest {
+  readonly units: number;
+  readonly none: number;
+  /** If each town keeps its share of students in prekindergarten. */
+  readonly heldShare: number;
+}
+
+/** The only two years AOE gives prekindergarten by town, two years apart. */
+export const PREK_FROM = 2024;
+export const PREK_TO = 2026;
+
 export const SIZE_CLASSES = [
   { label: 'under 100', below: 100 },
   { label: '100 to 299', below: 300 },
@@ -134,11 +146,11 @@ export function runBacktest(inputs: ProjectionInputs): Window[] {
 }
 
 /**
- * The rule approved with the design, on the school-year tests: beat "no change"
+ * The rule approved with the design. On the school-year tests: beat "no change"
  * in every one, and do no worse than the share method in every one of four
- * years or more.
+ * years or more. Prekindergarten must beat "no change" in its one test.
  */
-export function gate(windows: readonly Window[], method: Method): GateResult {
+export function gate(windows: readonly Window[], method: Method, prek: PrekTest): GateResult {
   const failures: string[] = [];
   for (const w of windows.filter((x) => x.basis === 'school')) {
     const name = `SY${w.from} to SY${w.to}`;
@@ -148,12 +160,15 @@ export function gate(windows: readonly Window[], method: Method): GateResult {
       failures.push(`${name}: ${method} ${mine.toFixed(2)} is above share ${w.median.share.toFixed(2)}`);
     }
   }
+  if (prek.heldShare >= prek.none) {
+    failures.push(`prekindergarten, SY${PREK_FROM} to SY${PREK_TO}: ${prek.heldShare.toFixed(2)} is not below no change ${prek.none.toFixed(2)}`);
+  }
   return { pass: failures.length === 0, failures };
 }
 
 /** The prekindergarten count two years on, if each town keeps its share of students in prekindergarten. */
-export function prekTest(inputs: ProjectionInputs): { units: number; none: number; heldShare: number } {
-  const [from, to] = [2024, 2026];
+export function prekTest(inputs: ProjectionInputs): PrekTest {
+  const [from, to] = [PREK_FROM, PREK_TO];
   const prek = (unit: string, year: number): number => (counts(inputs, unit, year, 'school') as readonly GradeGroup[])[0]?.count as number;
   const cases = (runWindows(inputs, from, [to], 'school').get(to) as Case[])
     .map((c) => ({ before: prek(c.unit, from), actual: prek(c.unit, to), held: (c.figures.average * prek(c.unit, from)) / c.figures.none }))

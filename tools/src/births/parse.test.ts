@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { PATHS } from '../paths.ts';
 import { parseBirthReport, townTablePages, type BirthReport } from './parse.ts';
 
 // Cuts of the Health Department's own tables (pdftotext -layout). The one-county cuts are parsed
@@ -56,6 +57,37 @@ describe('parseBirthReport', () => {
 
   it('throws when a county is missing', () => {
     expect(() => parseBirthReport(fixture('addison-2024'))).toThrow(/1 of 14 counties/);
+  });
+});
+
+describe('parseBirthReport, on a whole report', () => {
+  const held = (year: number): string => readFileSync(join(PATHS.intake, 'health-vital-statistics', String(year), 'town-table.txt'), 'utf8');
+  /** Rewrites the numbers of every row that has them. */
+  const rewrite = (text: string, f: (numbers: string[]) => string[]): string =>
+    text.replaceAll(/^(\s*[A-Za-z][^\d\n]*?\s{2,})((?:[\d,]+\s+){6,}[\d,]+)\s*$/gm, (_, name: string, numbers: string) => name + f(numbers.trim().split(/\s+/)).join('   '));
+
+  it('accepts all 16 held reports', () => {
+    for (let year = 2009; year <= 2024; year++) expect(() => parseBirthReport(held(year)), String(year)).not.toThrow();
+  });
+
+  it('refuses a report whose columns changed order, though every county still adds up', () => {
+    const swapped = rewrite(held(2024), ([pop, resident, occurrence, ...rest]) => [pop, occurrence, resident, ...rest] as string[]);
+    expect(() => parseBirthReport(swapped.replace('Resident Occurrence Resident', 'Occurrence Resident Resident'))).toThrow(/columns/);
+    expect(() => parseBirthReport(held(2015).replace(/POPULATION +RESIDENTS +IN TOWN/, 'POPULATION   IN TOWN   RESIDENTS'))).toThrow(/columns/);
+  });
+
+  it('refuses a report with a second population column', () => {
+    expect(() => parseBirthReport(rewrite(held(2024), ([pop, ...rest]) => [pop, pop, ...rest] as string[]))).toThrow(/648493 births.*648493 people/);
+  });
+
+  it('refuses a report whose counties do not add up to the State', () => {
+    expect(() => parseBirthReport(held(2024).replace('5,023', '5,024'))).toThrow(/5024.*5023/);
+  });
+
+  it('counts the births with no known town in the State total', () => {
+    // 2023: 5,063 in all, one with no town.
+    const { counties } = parseBirthReport(held(2023));
+    expect(Object.values(counties).reduce((a, b) => a + b, 0)).toBe(5062);
   });
 });
 

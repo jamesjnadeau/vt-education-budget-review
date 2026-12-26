@@ -185,7 +185,8 @@ function loadTownFiles(): Map<number, Map<string, GradeGroup[] | null>> {
   return out;
 }
 
-function loadCalculator(name: 'fy2026' | 'fy2028'): Map<string, GradeGroup[]> {
+/** One of AOE's calculator files: town slug to its counts. */
+export function loadCalculator(name: 'fy2026' | 'fy2028'): Map<string, GradeGroup[]> {
   const rows = new Map<string, GradeGroup[][]>();
   for (const district of read<CalculatorFile>(name).districts) {
     for (const r of district.rows) {
@@ -203,6 +204,64 @@ function loadCalculator(name: 'fy2026' | 'fy2028'): Map<string, GradeGroup[]> {
     }
   }
   return new Map([...rows].map(([town, list]) => [town, merge(list)]));
+}
+
+const FISCAL_YEARS = [2026, 2028] as const;
+
+/**
+ * Lines up AOE's two calculator files by unit. A new file with different town
+ * rows stops here, naming the town, unless the town is very small.
+ */
+export function matchCalculators(
+  byTown: Readonly<Record<2026 | 2028, ReadonlyMap<string, GradeGroup[]>>>,
+  county: ReadonlyMap<string, string>,
+): Pick<ProjectionInputs, 'calculators' | 'unitTowns' | 'notProjected'> {
+  const unitTowns = new Map<string, string[]>();
+  for (const town of new Set([...byTown[2026].keys(), ...byTown[2028].keys()])) {
+    unitTowns.set(unitOf(town), [...(unitTowns.get(unitOf(town)) ?? []), town].sort());
+  }
+  const calculators = new Map<2026 | 2028, Map<string, GradeGroup[]>>();
+  for (const fy of FISCAL_YEARS) {
+    const units = new Map<string, GradeGroup[]>();
+    for (const [unit, towns] of unitTowns) {
+      const parts = towns.map((t) => byTown[fy].get(t)).filter((p): p is GradeGroup[] => p !== undefined);
+      const groups = merge(parts);
+      if (sum(groups.map((g) => g.count)) > 0) units.set(unit, groups);
+    }
+    calculators.set(fy, units);
+  }
+
+  // What cannot be projected, and why.
+  const start = calculators.get(2028) as Map<string, GradeGroup[]>;
+  const notProjected: Array<{ town: string; reason: string }> = [];
+  for (const [unit, towns] of unitTowns) {
+    const reason = !county.has(unit)
+      ? 'The birth reports have no row for it.'
+      : !start.has(unit)
+        ? 'It has no students in the FY2028 file the projection starts from.'
+        : null;
+    if (reason === null) {
+      // Several towns, one figure: if one is in only one file, the unit's growth would show a drop or
+      // a jump that no student made.
+      for (const town of towns.length > 1 ? towns : []) {
+        const [had, has] = FISCAL_YEARS.map((fy) => sum((byTown[fy].get(town) ?? []).map((g) => g.count)) > 0);
+        if (had !== has) {
+          throw new Error(`${town} has students in the FY${had ? 2026 : 2028} file but none in the FY${had ? 2028 : 2026} file, so ${unit} cannot be compared`);
+        }
+      }
+      continue;
+    }
+    const students = Math.max(...FISCAL_YEARS.map((fy) => sum((calculators.get(fy)?.get(unit) ?? []).map((g) => g.count))));
+    if (students >= MUST_PROJECT) {
+      throw new Error(`${towns.join(', ')} has ${students} students and cannot be projected. ${reason} Add it to UNIT_ALIASES if it is a spelling.`);
+    }
+    for (const town of towns) notProjected.push({ town, reason });
+    start.delete(unit);
+  }
+  for (const alias of Object.values(UNIT_ALIASES)) {
+    if (!start.has(alias)) throw new Error(`UNIT_ALIASES names "${alias}", which the FY2028 file does not have`);
+  }
+  return { calculators, unitTowns, notProjected: notProjected.sort((a, b) => a.town.localeCompare(b.town)) };
 }
 
 export function loadProjectionInputs(): ProjectionInputs {
@@ -259,42 +318,7 @@ export function loadProjectionInputs(): ProjectionInputs {
   }
 
   // --- calculators ----------------------------------------------------------
-  const byTown = { 2026: loadCalculator('fy2026'), 2028: loadCalculator('fy2028') } as const;
-  const unitTowns = new Map<string, string[]>();
-  for (const town of new Set([...byTown[2026].keys(), ...byTown[2028].keys()])) {
-    unitTowns.set(unitOf(town), [...(unitTowns.get(unitOf(town)) ?? []), town].sort());
-  }
-  const calculators = new Map<2026 | 2028, Map<string, GradeGroup[]>>();
-  for (const fy of [2026, 2028] as const) {
-    const units = new Map<string, GradeGroup[]>();
-    for (const [unit, towns] of unitTowns) {
-      const parts = towns.map((t) => byTown[fy].get(t)).filter((p): p is GradeGroup[] => p !== undefined);
-      const groups = merge(parts);
-      if (sum(groups.map((g) => g.count)) > 0) units.set(unit, groups);
-    }
-    calculators.set(fy, units);
-  }
-
-  // --- what cannot be projected, and why --------------------------------------
-  const start = calculators.get(2028) as Map<string, GradeGroup[]>;
-  const notProjected: Array<{ town: string; reason: string }> = [];
-  for (const [unit, towns] of unitTowns) {
-    const reason = !county.has(unit)
-      ? 'The birth reports have no row for it.'
-      : !start.has(unit)
-        ? 'It has no students in the FY2028 file the projection starts from.'
-        : null;
-    if (reason === null) continue;
-    const students = Math.max(...([2026, 2028] as const).map((fy) => sum((calculators.get(fy)?.get(unit) ?? []).map((g) => g.count))));
-    if (students >= MUST_PROJECT) {
-      throw new Error(`${towns.join(', ')} has ${students} students and cannot be projected. ${reason} Add it to UNIT_ALIASES if it is a spelling.`);
-    }
-    for (const town of towns) notProjected.push({ town, reason });
-    start.delete(unit);
-  }
-  for (const alias of Object.values(UNIT_ALIASES)) {
-    if (!start.has(alias)) throw new Error(`UNIT_ALIASES names "${alias}", which the FY2028 file does not have`);
-  }
+  const matched = matchCalculators({ 2026: loadCalculator('fy2026'), 2028: loadCalculator('fy2028') }, county);
 
   const supervisoryUnion = new Map<string, string>();
   for (const t of read<{ records: Array<{ slug: string; supervisory_union: string | null }> }>('towns').records) {
@@ -313,9 +337,7 @@ export function loadProjectionInputs(): ProjectionInputs {
     stateGradesClean: new Map([DOUBLED_YEAR - 1, DOUBLED_YEAR, DOUBLED_YEAR + 1].map((y) => [y, clean.get(y) as number[]])),
     doubledSchools,
     townYears,
-    calculators,
-    unitTowns,
+    ...matched,
     startFile: { status, data_as_of },
-    notProjected: notProjected.sort((a, b) => a.town.localeCompare(b.town)),
   };
 }

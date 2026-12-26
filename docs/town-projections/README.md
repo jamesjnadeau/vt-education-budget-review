@@ -36,7 +36,7 @@ So this uses the State's data with the usual method for school projections: foll
 
 The FY2028 file is **preliminary**.
 
-Some places are counted together because the birth reports count them together: Essex with Essex Junction, Bennington with North Bennington, Barton with Orleans, and Newbury with Wells River. Each place in a pair gets the same growth.
+Some places are projected together because the birth reports count, or used to count, them together: Bennington with North Bennington, Barton with Orleans, Newbury with Wells River, and Essex with Essex Junction, which got its own row in 2022. Each place in a pair gets the same growth.
 
 ## The steps
 
@@ -91,7 +91,7 @@ We ran the method from old years and compared it with what AOE later counted. Ea
 
 The statewide total was within 1.5% in every test. "No change" was up to 9.3% too high. One year ahead, the method is no better than "no change": from FY2022 to FY2023 it missed by 1.7% against 1.6%. All 25 tests are in the result file.
 
-`npm run project:towns` runs these tests first. It writes nothing unless the method beats "no change" in every single-year test, and does no worse than the share figure in every one of four years or more.
+`npm run project:towns` runs these tests first. It writes nothing unless the method beats "no change" in every single-year test, does no worse than the share figure in every one of four years or more, and beats "no change" for prekindergarten.
 
 **Prekindergarten is weak.** Keep each town's share of students in prekindergarten the same and the typical miss over two years is 14.3%, against 16.2% for "no change".
 
@@ -119,13 +119,13 @@ The tests have limits too:
 - They overlap, so they are not separate proofs. All but one of the single-year tests include the first pandemic years.
 - The average was picked using the same years it is tested on, so expect real misses to be somewhat larger.
 - Tests that end in 2024 or later cover fewer places, because AOE withholds small counts. We never work out a withheld count. The places left out are mostly small.
-- The tests use births that were already known. By FY2034, prekindergarten and the early grades rest on births not yet published.
+- The tests know some things a real projection would not. They use the births that really happened after each start year, and a prekindergarten entry rate taken from FY2026 counts. By FY2034, prekindergarten and the early grades rest on births not yet published, so expect a larger miss.
 
 ## When to run it again
 
 **AOE certifies or re-posts the FY2028 counts.** Run `npm run weighting:import`, then `npm run project:towns`.
 
-**The Department of Health posts births for 2025.** Add the report's address to `REPORTS` in `tools/src/cli/births-import.ts`, run `npm run births:import`, then `npm run project:towns`. The import stops if any county's towns do not add up to the county's own total.
+**The Department of Health posts births for 2025.** Add the report's address to `REPORTS` in `tools/src/cli/births-import.ts`, run `npm run births:import`, then `npm run project:towns`. The import stops if the towns do not add up to their county, the counties do not add up to the State, or the columns have changed.
 
 **Either way:**
 
