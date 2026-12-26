@@ -1,0 +1,59 @@
+schema_version: "1.0"
+kind: derived
+entity: source/vt-budget-pipeline
+derivation:
+  algorithm: projection/town-students
+  algorithm_version: 1.0.0
+  engine: tools/src/projection
+  inputs:
+    - ref: warehouse/births/vt-town-births.yaml
+      pinned_by: sha256
+      pin: a9e2bafef6ac9019d4d851ce537d6742d6eac267849c5d0ecef33414b0b314cc
+    - ref: intake/aoe-enrollment/2026-dashboard/Vermont-Education-Dashboard-Enrollment-2004-2026.csv
+      pinned_by: sha256
+      pin: 1fbb59f8446783455d3c138e4aad6c855592051d17238dff075493a587323904
+    - ref: registry/entities/town.json
+      pinned_by: sha256
+      pin: 4d104d56e0342c097e24a5b67b1e2d09ce9f93b784cd54d66dbaa9bbf0ae43fd
+    - ref: warehouse/aoe-weighting/fy2026.yaml
+      pinned_by: sha256
+      pin: fbe4a8052caa2975e1ffafc57a83fac1161b79ec7877bbd0a9bc6394e9fb8084
+    - ref: warehouse/aoe-weighting/fy2028.yaml
+      pinned_by: sha256
+      pin: 560726d149a282a1fbdfc25e2d1af66d9f4f20dfc3271216af9bce433c78222a
+    - ref: warehouse/aoe-adm/adm20.yaml
+      pinned_by: sha256
+      pin: 74dfb46c9b4b96b50f2d0423007d4d267ea02f7791ff97bb1974580f2199754a
+    - ref: warehouse/aoe-adm/adm21.yaml
+      pinned_by: sha256
+      pin: ddb9dbe95e1baa8eb9a1ead01964ecf0c7ea3f2c44b0c2205674b9a6b0d4047e
+    - ref: warehouse/aoe-adm/adm22.yaml
+      pinned_by: sha256
+      pin: a261a0cb6db960baa51672be41e302438a67e7aa8981af5ffc64dc4109edf22e
+    - ref: warehouse/aoe-adm/adm23.yaml
+      pinned_by: sha256
+      pin: cedd1ae05aa266f302dcc4b0c4676dd74f19de380e98e5f46b00ef06eb8fc420
+    - ref: warehouse/aoe-adm/adm24.yaml
+      pinned_by: sha256
+      pin: 881552b751b257681a52f58e3ab3c19a559311589b1e783a176c2e7d410dba2f
+    - ref: warehouse/aoe-adm-subgroups/town-sy24.yaml
+      pinned_by: sha256
+      pin: e1a7b2bd9505177d2dd016975e00abbdd86f52993ac5239399459503a0fa8de8
+    - ref: warehouse/aoe-adm-subgroups/town-sy25.yaml
+      pinned_by: sha256
+      pin: fc83d106067ed2557bb29bc716282200e0681a8b01881e81c4aabf17b93d970a
+    - ref: warehouse/aoe-adm-subgroups/town-sy26.yaml
+      pinned_by: sha256
+      pin: 999f6d79e6fa894b1afc4062a51d84769c86b8499ae20c289f13b0a29d91cec7
+  parameters:
+    method: average
+    birth_cases:
+      low_births: 0.9
+      mid: 1
+      high_births: 1.1
+  run_id: 2026-12-26T01:16:40.614Z/4c3bc4
+  run_by: npm run project:towns
+  output_file: vt-town-projections.yaml
+  output_sha256: 4c3bc427829fe522b7c9a55b7e07943816e0ae8c311f13b7d242a74be27aa8fe
+  note: Our estimate, not the State’s. The method, its limits and its record on
+    past years are in docs/town-projections/README.md.

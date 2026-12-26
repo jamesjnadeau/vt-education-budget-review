@@ -38,6 +38,7 @@
     "census:import": "tsx tools/src/cli/census-import.ts",
     "econ:census": "tsx tools/src/cli/econ-census-import.ts",
     "econ:business": "tsx tools/src/cli/econ-business-import.ts",
+    "project:towns": "tsx tools/src/cli/town-projections.ts",
     "school:municipality": "tsx tools/src/cli/school-municipality.ts",
     "collect": "tsx tools/src/cli/collect.ts",
     "intake": "tsx tools/src/cli/intake.ts",

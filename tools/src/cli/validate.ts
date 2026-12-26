@@ -348,7 +348,8 @@ function main(): number {
       findings.push(...checkDerivedProvenance(data, file));
       continue;
     }
-    findings.push(...schemaFindings('derived-municipality', data, file));
+    const schema = rel(file).startsWith('derived/town-projections/') ? 'town-projections' : 'derived-municipality';
+    findings.push(...schemaFindings(schema, data, file));
     findings.push(...checkRegistryRefs(data, file, registry));
 
     const provenancePath = join(dirname(file), 'provenance.yaml');

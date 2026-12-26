@@ -46,6 +46,8 @@ export interface ProjectionInputs {
   readonly calculators: ReadonlyMap<2026 | 2028, ReadonlyMap<string, readonly GradeGroup[]>>;
   /** Calculator towns (full slugs) in each unit, from the FY2026 and FY2028 files. */
   readonly unitTowns: ReadonlyMap<string, readonly string[]>;
+  /** How firm the FY2028 file is, in its own words. */
+  readonly startFile: { readonly status: string; readonly data_as_of: string };
   readonly notProjected: ReadonlyArray<{ readonly town: string; readonly reason: string }>;
 }
 
@@ -149,6 +151,8 @@ interface SubgroupFile {
   readonly towns: ReadonlyArray<{ readonly entity: string; readonly bands?: Readonly<Record<string, unknown>> }>;
 }
 interface CalculatorFile {
+  readonly status?: string;
+  readonly data_as_of?: string;
   readonly districts: ReadonlyArray<{
     readonly rows: ReadonlyArray<{
       readonly town_entity: string | null;
@@ -298,6 +302,9 @@ export function loadProjectionInputs(): ProjectionInputs {
     if (t.supervisory_union !== null && !supervisoryUnion.has(unit)) supervisoryUnion.set(unit, t.supervisory_union);
   }
 
+  const { status, data_as_of } = read<CalculatorFile>('fy2028');
+  if (!status || !data_as_of) throw new Error('the FY2028 file does not give its status and date');
+
   return {
     births,
     county,
@@ -308,6 +315,7 @@ export function loadProjectionInputs(): ProjectionInputs {
     townYears,
     calculators,
     unitTowns,
+    startFile: { status, data_as_of },
     notProjected: notProjected.sort((a, b) => a.town.localeCompare(b.town)),
   };
 }

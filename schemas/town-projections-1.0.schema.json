@@ -1,0 +1,304 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:town-projections:1.0",
+  "title": "Projected students by Vermont town",
+  "description": "Our estimate of each town's long-term average daily membership, as growth since FY2026. Committed derived output, with a `kind: derived` provenance record beside it. Not the State's projection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "algorithm",
+    "algorithm_version",
+    "method",
+    "start",
+    "compared_with_fiscal_year",
+    "years",
+    "units",
+    "ranges",
+    "backtest",
+    "gate",
+    "not_projected"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "algorithm": {
+      "const": "projection/town-students"
+    },
+    "algorithm_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "method": {
+      "enum": [
+        "share",
+        "average"
+      ]
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fiscal_year",
+        "status",
+        "data_as_of"
+      ],
+      "properties": {
+        "fiscal_year": {
+          "type": "integer",
+          "minimum": 2019
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        },
+        "data_as_of": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "compared_with_fiscal_year": {
+      "type": "integer",
+      "minimum": 2019
+    },
+    "years": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 2019
+      }
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit",
+          "towns",
+          "county",
+          "fy2026",
+          "fy2028",
+          "growth"
+        ],
+        "properties": {
+          "unit": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "towns": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref"
+            },
+            "description": "More than one where the birth reports count the places together. Every town in a unit gets the same growth."
+          },
+          "county": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fy2026": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "fy2028": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "growth": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "description": "Projected students over FY2026 students, by fiscal year.",
+            "patternProperties": {
+              "^20[0-9]{2}$": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "mid",
+                  "low_births",
+                  "high_births"
+                ],
+                "properties": {
+                  "mid": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "low_births": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "high_births": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "ranges": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "below",
+          "by_years_ahead"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "below": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Students today. Null for the largest class."
+          },
+          "by_years_ahead": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        }
+      },
+      "description": "Four fifths of past misses were smaller than this fraction of the projection."
+    },
+    "backtest": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "basis",
+          "from",
+          "to",
+          "units",
+          "median",
+          "total"
+        ],
+        "properties": {
+          "basis": {
+            "enum": [
+              "school",
+              "fiscal"
+            ]
+          },
+          "from": {
+            "type": "integer",
+            "minimum": 2019
+          },
+          "to": {
+            "type": "integer",
+            "minimum": 2019
+          },
+          "units": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "median": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "none",
+              "share",
+              "aged",
+              "average"
+            ],
+            "properties": {
+              "none": {
+                "type": "number"
+              },
+              "share": {
+                "type": "number"
+              },
+              "aged": {
+                "type": "number"
+              },
+              "average": {
+                "type": "number"
+              }
+            }
+          },
+          "total": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "none",
+              "share",
+              "aged",
+              "average"
+            ],
+            "properties": {
+              "none": {
+                "type": "number"
+              },
+              "share": {
+                "type": "number"
+              },
+              "aged": {
+                "type": "number"
+              },
+              "average": {
+                "type": "number"
+              }
+            }
+          }
+        }
+      }
+    },
+    "gate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pass",
+        "failures"
+      ],
+      "properties": {
+        "pass": {
+          "const": true
+        },
+        "failures": {
+          "type": "array",
+          "maxItems": 0
+        }
+      }
+    },
+    "not_projected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "town",
+          "reason"
+        ],
+        "properties": {
+          "town": {
+            "$ref": "urn:vt-budget:schema:common:1.0#/$defs/entity_ref"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}
