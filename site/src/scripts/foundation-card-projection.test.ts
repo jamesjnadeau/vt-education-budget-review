@@ -42,6 +42,15 @@ const LINES = { main: 'Students in 2034: about 900 (1,000 today)', range: 'Likel
 const model = (year: FoundationYear, spending = 12_000_000, options: CardOptions = {}): CardModel =>
   cardModel(build(spending), year, new Set(), { projection: () => LINES, ...options });
 const line = (m: CardModel, id: string) => m.lines.find((l) => l.id === id);
+describe('the floor the card leaves out', () => {
+  it('could move 2031 to 2033 either way on projected students, and keeps its words on today’s counts', () => {
+    const floor = (m: CardModel) => m.omissions.find((o) => o.startsWith('the floor'));
+    expect(floor(model(2032))).toContain('higher or lower from 2031 to 2033');
+    expect(floor(cardModel(build(12_000_000), 2032, new Set(), {}))).toContain('the 2031 to 2033 payments lower');
+    expect(model(2032).omissions).toHaveLength(6);
+  });
+});
+
 const PROJECTION_NOTE = 'This uses the middle of our projection, so the real number could be higher or lower.';
 
 describe('the card on projected students', () => {

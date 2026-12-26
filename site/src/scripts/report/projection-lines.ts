@@ -4,10 +4,10 @@
  * projection is, and what it cannot see. A group too small for one number has
  * its middle left blank, with the reason.
  */
-import { FOUNDATION_YEARS, formatValue, type FoundationYear } from '@vt-budget/model';
+import { FOUNDATION_YEARS, type FoundationYear } from '@vt-budget/model';
 
 import { csvNumber } from '../../lib/csv.ts';
-import { projectedCounts, studentsLine, type ProjectionInUse } from '../student-projection.ts';
+import { projectedCounts, roundedStudents, studentsLine, type ProjectionInUse } from '../student-projection.ts';
 import { UNIT_WORDS, textLine, type ReportLine, type ReportSection } from './report-model.ts';
 
 const place = (section: ReportSection, item: string, year: number | null = null) => ({ section, item, district: '', town: '', year, source: '' });
@@ -18,11 +18,11 @@ export function projectedStudentLines(section: ReportSection, use: ProjectionInU
   const { mid, low, high } = projectedCounts(use.offer, year, use.today);
   const line = (item: string, n: number | null): ReportLine => ({
     ...textLine(place(section, item, year), ''),
-    value: n === null ? '' : csvNumber(Math.round(n), 'pupils'),
+    value: n === null ? '' : csvNumber(roundedStudents(n), 'pupils'),
     unit: UNIT_WORDS.pupils,
     status: 'our estimate',
     whyBlank: n === null ? studentsLine(use.offer, year, use.today).range : '',
-    shown: n === null ? '—' : formatValue(Math.round(n), 'pupils'),
+    shown: n === null ? '—' : roundedStudents(n).toLocaleString('en-US'),
     ticked: true,
   });
   return [line(ITEM, mid), line(`${ITEM}, low end of the likely range`, low), line(`${ITEM}, high end of the likely range`, high)];
@@ -40,6 +40,6 @@ export function projectionAboutLine(): ReportLine {
 export function projectionLimitLines(): ReportLine[] {
   return [
     textLine(place('leaves_out', 'Our projection leaves out'), 'new homes, a school closing, and families choosing another school'),
-    textLine(place('leaves_out', 'Our projection'), 'It starts from the State’s preliminary counts for FY2028. In past tests, about 4 out of 5 counts landed in a range this wide.'),
+    textLine(place('leaves_out', 'Our projection'), 'It starts from the State’s preliminary counts for FY2028. The page “How we projected student counts” says how it works and how far off it has been.'),
   ];
 }

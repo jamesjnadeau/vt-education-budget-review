@@ -45,7 +45,7 @@ import {
   type CombinerData,
 } from '../combiner-view.ts';
 import { stateDensitySourceLine } from '../district-density.ts';
-import { DIRECTION_WORDS, OMISSION_FACTS, cardModel } from '../foundation-card.ts';
+import { DIRECTION_WORDS, cardModel, omissionFacts } from '../foundation-card.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
 import { openedCombinerState, type CombinerStarts } from './combiner-rebuild.ts';
@@ -364,7 +364,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   else for (const b of blockers) add(textLine(at('leaves_out', 'What is missing'), b));
   for (const c of result.caveats) add(textLine(at('leaves_out', 'Also keep in mind'), plainText(c, data)));
   if (foundation !== null) {
-    for (const o of OMISSION_FACTS) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
+    for (const o of omissionFacts(foundation.projection !== undefined)) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
     if (foundation.projection !== undefined) for (const line of projectionLimitLines()) add(line);
     add(textLine(at('leaves_out', 'The new formula'), 'The new formula for 2030 to 2034 is in the CSV file. It is not law yet.'));
   }

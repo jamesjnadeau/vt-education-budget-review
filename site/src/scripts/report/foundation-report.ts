@@ -21,7 +21,7 @@ import { densitySourceLine } from '../district-density.ts';
 import { CLA_SOURCE } from '../district-inputs.ts';
 import type { AirCardModel } from '../air-card.ts';
 import { AIR_TYPED_IDS } from '../air-card-view.ts';
-import { DIRECTION_WORDS, NOT_LAW_NOTE, OMISSION_FACTS, cardModel, type CardModel } from '../foundation-card.ts';
+import { DIRECTION_WORDS, NOT_LAW_NOTE, cardModel, omissionFacts, type CardModel } from '../foundation-card.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
@@ -301,7 +301,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
     if (first.blocked !== 'none') add(textLine(at('leaves_out', 'What is missing'), first.topLine ?? ''));
     else if (needs.length === 0) add(textLine(at('leaves_out', 'What is missing'), 'Nothing is missing.'));
     else for (const n of needs) add(textLine(at('leaves_out', 'What is missing'), n));
-    for (const o of OMISSION_FACTS) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
+    for (const o of omissionFacts(projection !== null)) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
     if (projection !== null) for (const l of projectionLimitLines()) add(l);
     if (first.capNote !== '') add(textLine(at('leaves_out', 'After 2034'), first.capNote));
     add(textLine(at('leaves_out', 'Not law yet'), NOT_LAW_NOTE));

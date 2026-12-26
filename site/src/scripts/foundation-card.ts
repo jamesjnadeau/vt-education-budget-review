@@ -303,6 +303,19 @@ export const OMISSION_FACTS: ReadonlyArray<{ readonly text: string; readonly dir
   { text: 'tuition rules for the first four years: the payment could be higher or lower', direction: 'assumption' },
 ];
 
+/**
+ * What the card leaves out, for the counts in use. On today's counts the § 4010(e) floor can only apply in
+ * 2030. When counts fall from year to year it can also apply later, and raise that year's payment.
+ */
+export function omissionFacts(projected: boolean): typeof OMISSION_FACTS {
+  if (!projected) return OMISSION_FACTS;
+  return OMISSION_FACTS.map((o) =>
+    o.text.startsWith('the floor')
+      ? { ...o, text: 'the floor that protects a district whose students fall by a lot: the payment could be higher in 2030 and 2034, and higher or lower from 2031 to 2033' }
+      : o,
+  );
+}
+
 /** A node's value as text, with its band only when low and high differ (a point is not a band). */
 function show(node: CalcNode, unit: Unit): string {
   if (node.value === null) return DASH;
@@ -501,7 +514,7 @@ export function cardModel(
     })),
     dollarsNote: closed ? '' : dollarsNote(result, options.example === true, projected ? (words.budgetNoteProjected as string) : words.budgetNote),
     phaseInNote: phaseInNote(result, !closed, words),
-    omissions: OMISSION_FACTS.map((o) => o.text),
+    omissions: omissionFacts(options.projection !== undefined).map((o) => o.text),
     // A blocked card shows no figure: no unit line for rates it does not show, no cap percentages or years.
     rateUnitNote: closed ? '' : words.rateUnitNote,
     capNote: closed ? '' : words.capNote,

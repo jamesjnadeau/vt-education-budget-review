@@ -122,6 +122,10 @@ describe('the report and the CSV', () => {
     const students = on.lines.filter((l) => l.item.startsWith('Projected students'));
     expect(students).toHaveLength(15);
     expect(students.every((l) => l.section === 'town' && l.ticked && l.value !== '')).toBe(true);
+    const card = cardModel(run(live(2026), true).result.compare as never, 2034, new Set(), projectionOptions(run(live(2026), true).result.projection)).students;
+    expect(card?.main).toContain(`about ${students[12]?.shown} (`);
+    expect(card?.range).toContain(`between ${students[13]?.shown} and ${students[14]?.shown}.`);
+    expect(on.lines.find((l) => l.note.startsWith('the floor'))?.note).toContain('higher or lower from 2031 to 2033');
     expect(on.lines.map((l) => l.note).join('\n')).toContain('Our projection, not the State’s');
     expect(reportCsv(on)).toContain('Projected students, high end of the likely range');
     const off = report(2026, false);

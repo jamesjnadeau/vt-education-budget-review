@@ -16,7 +16,7 @@ import { rebuildCombiner, type CombinerSpending } from './report/combiner-rebuil
 import { combinerReport } from './report/combiner-report.ts';
 import { linkState } from './report/fixtures.ts';
 import { reportCsv } from './report/report-model.ts';
-import { offerProjection, projectedCounts, sourceState, type ProjectionOffer, type TownProjections } from './student-projection.ts';
+import { offerProjection, sourceState, studentsLine, type ProjectionOffer, type TownProjections } from './student-projection.ts';
 
 const generated = <T>(name: string): T => JSON.parse(readFileSync(fileURLToPath(new URL(`../generated/${name}`, import.meta.url)), 'utf8')) as T;
 const DATA = generated<CombinerData>('combiner.json');
@@ -138,8 +138,12 @@ describe('the report and the CSV', () => {
       [2030, 'Projected students, high end of the likely range'],
     ]);
     expect(on).toHaveLength(15);
+    // The page's own rounded counts, in the report and the CSV alike.
     const today = rebuild(POOL, true).result.pooled.membership.longTermMembership.value as number;
-    expect(Number(on[12]?.value)).toBeCloseTo(projectedCounts(offerFor(POOL), 2034, today).mid as number, 0);
+    const page = studentsLine(offerFor(POOL), 2034, today);
+    expect(`${page.main} ${page.range}`).toContain(`about ${on[12]?.shown} (`);
+    expect(page.range).toContain(`between ${on[13]?.shown} and ${on[14]?.shown}.`);
+    for (const l of on) expect(Number(l.value)).toBe(Number(l.shown.replace(',', '')));
     expect(reportCsv(report(POOL, true))).toContain('Projected students, low end of the likely range');
   });
 
@@ -158,6 +162,12 @@ describe('the report and the CSV', () => {
       expect(l.whyBlank).toBe('This is too few students for one number. Small groups are hard to project.');
     }
     expect(items(SMALL, true).filter((l) => l.value !== '')).toHaveLength(10);
+  });
+
+  it('do not say which way the floor moves a year it could move either way', () => {
+    const floor = (on: boolean) => report(POOL, on).lines.find((l) => l.section === 'leaves_out' && l.note.startsWith('the floor'))?.note;
+    expect(floor(true)).toContain('higher or lower from 2031 to 2033');
+    expect(floor(false)).toContain('the 2031 to 2033 payments lower');
   });
 
   it('use no “at least” on projected money', () => {

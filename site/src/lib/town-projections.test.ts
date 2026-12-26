@@ -66,6 +66,10 @@ describe('the page', () => {
       expect(gluedWords(main)).toEqual([]);
     });
 
+    it('says the small-town numbers further out were not tested the same way', () => {
+      expect(text).toContain('we had few past cases that far out');
+    });
+
     it('is linked from both switches', () => {
       for (const page of ['combiner', 'model/foundation']) {
         expect(readFileSync(join(SITE, 'dist', page, 'index.html'), 'utf8')).toContain('/model/foundation/projections/"');

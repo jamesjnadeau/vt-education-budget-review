@@ -102,10 +102,9 @@ export function projectedCounts(offer: Offer, year: FoundationYear, today: numbe
   return { mid: rangeOnly ? null : today * offer.factor[year], low: today * offer.low[year], high: today * offer.high[year] };
 }
 
-/** 100 or more to the nearest 10; fewer to the nearest one. */
-function words(n: number): string {
-  return (n >= 100 ? Math.round(n / 10) * 10 : Math.round(n)).toLocaleString('en-US');
-}
+/** A projected count as we show it everywhere: 100 or more to the nearest 10; fewer to the nearest one. */
+export const roundedStudents = (n: number): number => (n >= 100 ? Math.round(n / 10) * 10 : Math.round(n));
+const words = (n: number): string => roundedStudents(n).toLocaleString('en-US');
 
 export interface StudentsLine {
   /** True when the group is too small for one number of students. */
