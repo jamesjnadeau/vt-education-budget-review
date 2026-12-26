@@ -59,6 +59,7 @@ describe('studentsLine', () => {
   it('gives a rounded count, today’s count and the likely range', () => {
     const o = ok(offer(['ud/big', 'ud/mid']));
     expect(studentsLine(o, 2034, 1500)).toEqual({
+      rangeOnly: false,
       main: 'Students in 2034: about 1,380 (1,500 today)',
       range: 'Likely between 1,280 and 1,480. In past tests, about 4 out of 5 landed in a range this wide.',
     });
@@ -70,6 +71,7 @@ describe('studentsLine', () => {
 
   it('shows only a range for a group under 100 today, even one that grows past it', () => {
     expect(studentsLine(ok(offer(['ud/tiny'])), 2034, 75)).toEqual({
+      rangeOnly: true,
       main: 'Students in 2034: likely between 53 and 98 (75 today)',
       range: 'This is too few students for one number. Small groups are hard to project.',
     });

@@ -10,6 +10,7 @@ import combiner from '../../../generated/combiner.json';
 import parameters from '../../../generated/parameters.json';
 import resolvedAdm from '../../../generated/resolved-adm.json';
 import deflator from '../../../generated/deflator.json';
+import townProjections from '../../../generated/town-projections.json';
 import coverage from '../../../generated/coverage.json';
 import type { DeflatorRecord } from '@vt-budget/model';
 import { realOrigin } from '../../../lib/indexing.mjs';
@@ -29,6 +30,7 @@ const combinerData = JSON.stringify(combiner);
 const spending = (resolvedAdm as { spending?: Record<string, Record<string, PrefillSpending>> }).spending ?? {};
 const resolvedAdmData = JSON.stringify({ entities: {}, spending: fy2025Slice(spending, Object.keys(combiner.districts)) });
 const deflatorData = JSON.stringify(trimDeflator(deflator as DeflatorRecord, 2025));
+const projectionsData = JSON.stringify(townProjections);
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -42,11 +44,12 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, combinerData, resolvedAdmData, deflatorData }}>
+<script define:vars={{ liveParameters, combinerData, resolvedAdmData, deflatorData, projectionsData }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_COMBINER__ = JSON.parse(combinerData);
   window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+  window.__VT_TOWN_PROJECTIONS__ = JSON.parse(projectionsData);
 </script>
 
 <script>
@@ -65,6 +68,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     sets: window.__VT_PARAMETERS__ ?? [],
     spending: window.__VT_RESOLVED_ADM__?.spending ?? {},
     series: window.__VT_DEFLATOR__ ?? null,
+    projections: window.__VT_TOWN_PROJECTIONS__ ?? null,
   });
   const notes: string[] = [];
   const unknown = unknownDistrictNote(rebuilt.notes.unknown);

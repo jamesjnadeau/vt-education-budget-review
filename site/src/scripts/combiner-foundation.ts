@@ -30,6 +30,7 @@ import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_MAPS, COMBINER_STEPS, COMBINER_STEP_SET } from './combiner-steps.ts';
 import { cardModel, type CardLabels, type CardOptions } from './foundation-card.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
+import { studentsLine, type ProjectionInUse, type ProjectionOffer } from './student-projection.ts';
 
 /** The card's words on /combiner/: every rate is "if combined", and nothing is "your" rate. */
 export const COMBINER_CARD_LABELS: Readonly<CardLabels> = {
@@ -48,6 +49,7 @@ export const COMBINER_CARD_LABELS: Readonly<CardLabels> = {
   capNote:
     'The limit keeps falling: it is 9% of the base amount times the district’s students in 2035, and 5% from 2039 on.',
   budgetNote: 'We assume the combined district’s budget is in those dollars too.',
+  budgetNoteProjected: 'We assume the combined district’s budget stays the same in those dollars, even as the number of students changes.',
   rateUnitNote: 'Rates are in dollars for each $100 of a home’s value.',
 };
 
@@ -108,6 +110,15 @@ export interface CombinerFoundation {
    * none, unless every one of them is in the pool (Q30): then it has one, on its pooled tree.
    */
   towns: Array<{ town: string; foundation: FoundationResult }>;
+  /** Set when the builds run on projected students. */
+  projection?: ProjectionInUse;
+}
+
+/** The card's options for these builds: `COMBINER_CARD_OPTIONS`, with the student lines when they run on a projection. */
+export function combinerCardOptions(foundation: Pick<CombinerFoundation, 'projection'>): CardOptions {
+  const { projection } = foundation;
+  if (projection === undefined) return COMBINER_CARD_OPTIONS;
+  return { ...COMBINER_CARD_OPTIONS, projection: (year) => studentsLine(projection.offer, year, projection.today) };
 }
 
 /** True when the context holds every key of the foundation set. */
@@ -126,11 +137,14 @@ function hasFoundationSet(result: CombinerResult): boolean {
  */
 export function foundationForTowns(
   result: CombinerResult,
-  inputs: { boxes: FoundationBoxValues; series: DeflatorRecord | null },
+  inputs: { boxes: FoundationBoxValues; series: DeflatorRecord | null; projection?: Extract<ProjectionOffer, { ok: true }> | null },
 ): CombinerFoundation {
   if (!hasFoundationSet(result)) return { district: null, towns: [] };
   const { ctx } = result;
   const m = result.pooled.membership;
+  // With no count of students there is nothing to project, and every line is a dash.
+  const today = m.longTermMembership.value;
+  const use = inputs.projection && today !== null ? { projection: { offer: inputs.projection, today } } : {};
   const pooled = {
     longTermMembership: m.longTermMembership,
     prekindergartenMembership: m.prekindergartenMembership,
@@ -139,6 +153,7 @@ export function foundationForTowns(
     spending: result.pooled.spending,
     boxes: inputs.boxes,
     series: inputs.series,
+    ...(use.projection === undefined ? {} : { studentFactor: use.projection.offer.factor }),
   };
   const towns = result.townTrees.map((tree) => ({
     town: tree.town,
@@ -150,14 +165,14 @@ export function foundationForTowns(
     }),
   }));
   const first = towns[0];
-  if (first !== undefined) return { district: first.foundation, towns };
+  if (first !== undefined) return { district: first.foundation, towns, ...use };
   const district = buildFoundation(ctx, {
     ...pooled,
     claDivisor: input(ctx, 'Common level of appraisal over the statewide adjustment', null, 'ratio'),
     currentEqualizedRate: input(ctx, 'Equalized homestead education tax rate', null, 'rate_per_100'),
     currentBilledRate: input(ctx, 'Homestead education tax rate as billed', null, 'rate_per_100'),
   });
-  return { district, towns: [] };
+  return { district, towns: [], ...use };
 }
 
 export interface FoundationTownRow {
@@ -183,7 +198,7 @@ export function foundationTownRows(
   year: FoundationYear,
 ): FoundationTownRow[] {
   return foundation.towns.map(({ town, foundation: built }) => {
-    const card = cardModel(built, year, new Set(), COMBINER_CARD_OPTIONS);
+    const card = cardModel(built, year, new Set(), combinerCardOptions(foundation));
     const cla = result.towns.find((row) => row.town === town)?.cla ?? null;
     return {
       town,

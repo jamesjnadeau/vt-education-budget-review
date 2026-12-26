@@ -43,6 +43,12 @@ export type ProjectionOffer =
     }
   | { readonly ok: false; readonly reason: string };
 
+/** The projection a result was built on, and the page's own count it was applied to. */
+export interface ProjectionInUse {
+  readonly offer: Extract<ProjectionOffer, { ok: true }>;
+  readonly today: number;
+}
+
 export const NO_DISTRICT_REASON = 'Load a district first to use our projection.';
 export const YEAR_REASON = 'Our projection works with budget years 2025 to 2027.';
 export const noProjectionReason = (name: string): string => `We have no projection for ${name}.`;
@@ -100,6 +106,8 @@ function words(n: number): string {
 }
 
 export interface StudentsLine {
+  /** True when the group is too small for one number of students. */
+  readonly rangeOnly: boolean;
   readonly main: string;
   readonly range: string;
 }
@@ -110,12 +118,28 @@ export function studentsLine(offer: Offer, year: FoundationYear, today: number):
   const now = `(${Math.round(today).toLocaleString('en-US')} today)`;
   if (mid === null) {
     return {
+      rangeOnly: true,
       main: `Students in ${year}: likely between ${words(low)} and ${words(high)} ${now}`,
       range: 'This is too few students for one number. Small groups are hard to project.',
     };
   }
   return {
+    rangeOnly: false,
     main: `Students in ${year}: about ${words(mid)} ${now}`,
     range: `Likely between ${words(low)} and ${words(high)}. In past tests, about 4 out of 5 landed in a range this wide.`,
   };
+}
+
+export interface SourceState {
+  readonly projected: boolean;
+  readonly disabled: boolean;
+  /** Why the projection cannot be picked; empty when it can. */
+  readonly status: string;
+  readonly offer: Offer | null;
+}
+
+/** What the switch shows, from what the reader picked and whether there is a projection for what is loaded. */
+export function sourceState(wanted: boolean, offer: ProjectionOffer): SourceState {
+  if (!offer.ok) return { projected: false, disabled: true, status: offer.reason, offer: null };
+  return { projected: wanted, disabled: false, status: '', offer: wanted ? offer : null };
 }

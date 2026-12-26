@@ -18,7 +18,7 @@
 import { FOUNDATION_YEARS, formatValue, type CalcNode, type CombinerResult, type Unit } from '@vt-budget/model';
 
 import { hiddenBoxes } from '../combiner-groups.ts';
-import { COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation } from '../combiner-foundation.ts';
+import { combinerCardOptions, foundationTownRows, type CombinerFoundation } from '../combiner-foundation.ts';
 import { resultNotice } from '../combiner-lower-limit.ts';
 import { districtTodayText, leftOutLine, resultRows, sharedTodayLine, shownTownsText } from '../combiner-result.ts';
 import type { CombinerShareState } from '../combiner-share.ts';
@@ -49,6 +49,7 @@ import { DIRECTION_WORDS, OMISSION_FACTS, cardModel } from '../foundation-card.t
 import type { RawParameterSet } from '../foundation-params.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
 import { openedCombinerState, type CombinerStarts } from './combiner-rebuild.ts';
+import { projectedStudentLines, projectionAboutLine, projectionLimitLines } from './projection-lines.ts';
 import { backLink } from './report-links.ts';
 import {
   CARD_BLOCKED_WORDS,
@@ -242,6 +243,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   if (foundation !== null && input.foundationSet !== null) {
     add(textLine(at('about', 'New formula rules'), `2030 to 2034: ${yearStatusWords(input.foundationSet)}`));
   }
+  if (foundation?.projection !== undefined) add(projectionAboutLine());
   add(textLine(at('about', 'Districts combined'), picked.map(name).join('; ')));
   const leftOut = leftOutText(leftOutOf(state.districts, data, modeOf(state)));
   if (leftOut !== '') add(textLine(at('about', 'Left out'), leftOut));
@@ -301,13 +303,14 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   // --- The new formula (step 9), every year, every town ---------------------------
   if (foundation !== null && foundation.district !== null) {
     for (const fy of FOUNDATION_YEARS) {
-      const card = cardModel(foundation.district, fy, new Set(), COMBINER_CARD_OPTIONS);
+      const card = cardModel(foundation.district, fy, new Set(), combinerCardOptions(foundation));
       const blocked = card.blocked === 'none' ? null : card.blocked;
       const blockedWhy = card.topLine ?? '';
       const cardLine = (item: string, node: CalcNode, shownText: string, needs: string | null, place: Partial<ReportLine>, note = ''): ReportLine => {
         const line = nodeLine(at('new_formula', item, { year: fy, ...place }), node, blocked === null ? shownText : '—', blocked === null ? (needs ?? 'not worked out') : blockedWhy, note);
         return blocked === null ? line : { ...line, value: '', status: CARD_BLOCKED_WORDS[blocked], whyBlank: blockedWhy, note: '' };
       };
+      if (foundation.projection !== undefined && blocked === null) for (const line of projectedStudentLines('new_formula', foundation.projection, fy)) add(line);
       const nodes = cardNumbers(foundation.district, fy);
       for (const line of card.lines.filter((l) => l.id === 'payment' || l.id === 'extra_spending' || l.id === 'limit')) {
         add(cardLine(line.label, nodes[line.id], line.text, line.needs, {}, line.direction === null ? '' : DIRECTION_WORDS[line.direction]));
@@ -316,7 +319,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
       for (const row of rows) {
         const build = foundation.towns.find((t) => t.town === row.town)?.foundation;
         if (build === undefined) continue;
-        const townCard = cardModel(build, fy, new Set(), COMBINER_CARD_OPTIONS);
+        const townCard = cardModel(build, fy, new Set(), combinerCardOptions(foundation));
         const townNodes = cardNumbers(build, fy);
         const today = todayNode(build, fy);
         const r = result.towns.find((t) => t.town === row.town);
@@ -362,6 +365,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   for (const c of result.caveats) add(textLine(at('leaves_out', 'Also keep in mind'), plainText(c, data)));
   if (foundation !== null) {
     for (const o of OMISSION_FACTS) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
+    if (foundation.projection !== undefined) for (const line of projectionLimitLines()) add(line);
     add(textLine(at('leaves_out', 'The new formula'), 'The new formula for 2030 to 2034 is in the CSV file. It is not law yet.'));
   }
 
@@ -382,7 +386,7 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
     add(textLine(at('source', 'Estimates'), 'Agency of Education counts of students in each town (school year 2024-25)'));
   }
   if (foundation !== null && foundation.district !== null) {
-    const note = cardModel(foundation.district, 2030, new Set(), COMBINER_CARD_OPTIONS).dollarsNote;
+    const note = cardModel(foundation.district, 2030, new Set(), combinerCardOptions(foundation)).dollarsNote;
     const credit = /\(Source: ([^)]*)\)/.exec(note)?.[1];
     if (credit !== undefined) add(textLine(at('source', 'Prices'), credit));
   }
