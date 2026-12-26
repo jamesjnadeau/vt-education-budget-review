@@ -12,9 +12,9 @@
 
 **Branch:** `feat/town-projections-data`, a fresh worktree cut from `docs/town-enrollment-projections`.
 
-## Owner choice this plan waits on
+## Owner decision on the method (2026-12-26)
 
-The approved rule says: if half and half fails the gate, ship option 1. With the corrected data it fails one of four windows. `SHIPPED_METHOD` (Task 3) is therefore `'share'` unless the owner answers otherwise at plan review. Both methods are always computed and tested, so the choice is one constant. Pins are given for both.
+The approved rule said: if half and half fails the gate, ship option 1. With the corrected data it fails one of four windows (SY2020 to SY2026, 5.89 against 5.67). The owner was shown that and chose to **ship the average anyway**. `SHIPPED_METHOD` is `'average'`, with that decision in its comment. Both methods are always computed and tested, and the gate result, failure included, is published in the output.
 
 ## Global Constraints
 
@@ -136,7 +136,7 @@ expect(inputs.notProjected.map((x) => x.town)).toContain('town/ferdinand');
 **Interfaces — Consumes:** Task 2. **Produces:**
 ```ts
 export type Method = 'share' | 'average';
-export const SHIPPED_METHOD: Method = 'share';   // the approved rule; see "Owner choice" above
+export const SHIPPED_METHOD: Method = 'average';   // owner decision 2026-12-26, overriding the gate's one failure
 export interface UnitProjection { aged: number; share: number; average: number }
 export function gradeRatios(inputs: ProjectionInputs, lastSchoolYear: number, window?: number): ReadonlyMap<number, number>;
 export function project(inputs: ProjectionInputs, o: {
@@ -226,7 +226,7 @@ Filled cells, under 100, horizons 4-6: average 25.6, 31.5, 31.5; share 24.7, 27.
 
 - [ ] **Step 1: Failing test:** 248 units; every town in the FY2026 calculator is in exactly one unit or in `not_projected`; `low_births <= mid <= high_births`; Burlington's 2034 `mid` is 0.8792 (share) or 0.8784 (average).
 - [ ] **Step 2:** It fails.
-- [ ] **Step 3: Implement the CLI.** Provenance is `kind: derived`, modelled on `school-municipality.ts`, with sha256 pins for every input file. The run exits 1 and writes nothing if `gate(windows, SHIPPED_METHOD)` fails, unless the method was set by an owner decision named in the constant's comment.
+- [ ] **Step 3: Implement the CLI.** Provenance is `kind: derived`, modelled on `school-municipality.ts`, with sha256 pins for every input file. The run exits 1 and writes nothing if the gate's failures are not exactly `ACCEPTED_GATE_FAILURES` (one entry, the SY2020 to SY2026 window the owner accepted), so a new failure stops it.
 - [ ] **Step 4:** In `validate.ts`, pick the schema by directory: `derived/town-projections/` uses `town-projections`, everything else keeps `derived-municipality`.
 - [ ] **Step 5:** `npm run project:towns` twice gives an identical data file. `npm run validate` reports 0 errors.
 - [ ] **Step 6:** Commit `feat(projection): commit town projections through FY2034`.

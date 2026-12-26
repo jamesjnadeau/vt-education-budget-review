@@ -76,7 +76,7 @@ The calculator files give published totals and prekindergarten for nearly every 
 | SY20→26 | 9.58 | **5.67** | 6.63 | **5.89** |
 | SY19→26 | 10.89 | 7.08 | 7.40 | 5.66 |
 
-**Half and half fails the gate below** in one of the four longer windows (SY20→26, by 0.22 points). On two-year averages, over the six windows four to six years long, it beats option 1 in four and loses in two, by 0.1 and 0.2 points; the mean miss is 4.8 against 5.0. Under the approved rule that means option 1 ships unless the owner decides otherwise.
+**Half and half fails the gate below** in one of the four longer windows (SY20→26, by 0.22 points). On two-year averages, over the six windows four to six years long, it beats option 1 in four and loses in two, by 0.1 and 0.2 points; the mean miss is 4.8 against 5.0. Under the approved rule that meant option 1. **The owner was shown this and chose the average (2026-12-26).**
 
 Statewide, long-term ADM goes from 82,460 in FY2026 to 79,076 in FY2028 (AOE's preliminary count) and about 71,350 in FY2034, 13.5% below FY2026. Births after 2024 10% lower or higher give 69,590 or 73,110. Both methods give the same statewide total.
 
