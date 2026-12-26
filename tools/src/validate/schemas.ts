@@ -43,7 +43,9 @@ export type SchemaName =
   | 'aoe-source'
   | 'small-sparse'
   | 'census-town'
+  | 'births'
   | 'derived-municipality'
+  | 'town-projections'
   | 'corrections'
   | 'group-sources'
   | 'econ-acs'
@@ -78,7 +80,9 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'aoe-source': 'urn:vt-budget:schema:aoe-source:1.0',
   'small-sparse': 'urn:vt-budget:schema:small-sparse:1.0',
   'census-town': 'urn:vt-budget:schema:census-town:1.0',
+  births: 'urn:vt-budget:schema:births:1.0',
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
+  'town-projections': 'urn:vt-budget:schema:town-projections:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
   'group-sources': 'urn:vt-budget:schema:group-sources:1.0',
   'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',

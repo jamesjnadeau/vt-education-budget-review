@@ -1,0 +1,8109 @@
+schema_version: "1.0"
+algorithm: projection/town-students
+algorithm_version: 1.0.0
+method: average
+start:
+  fiscal_year: 2028
+  status: preliminary
+  data_as_of: 2026-12-18
+compared_with_fiscal_year: 2026
+years:
+  - 2029
+  - 2030
+  - 2031
+  - 2032
+  - 2033
+  - 2034
+units:
+  - unit: addison
+    towns:
+      - town/addison
+    county: ADDISON
+    fy2026: 144.58
+    fy2028: 149.42
+    growth:
+      "2029":
+        mid: 1.0205
+        low_births: 1.0205
+        high_births: 1.0205
+      "2030":
+        mid: 1.0054
+        low_births: 1.0037
+        high_births: 1.0071
+      "2031":
+        mid: 0.9937
+        low_births: 0.9878
+        high_births: 0.9996
+      "2032":
+        mid: 0.9835
+        low_births: 0.972
+        high_births: 0.995
+      "2033":
+        mid: 0.9803
+        low_births: 0.9625
+        high_births: 0.998
+      "2034":
+        mid: 0.9786
+        low_births: 0.9543
+        high_births: 1.0029
+  - unit: albany
+    towns:
+      - town/albany
+    county: ORLEANS
+    fy2026: 128.77
+    fy2028: 125.49
+    growth:
+      "2029":
+        mid: 0.9171
+        low_births: 0.9171
+        high_births: 0.9171
+      "2030":
+        mid: 0.8829
+        low_births: 0.8818
+        high_births: 0.8841
+      "2031":
+        mid: 0.8507
+        low_births: 0.8467
+        high_births: 0.8548
+      "2032":
+        mid: 0.8203
+        low_births: 0.8124
+        high_births: 0.8282
+      "2033":
+        mid: 0.8031
+        low_births: 0.7909
+        high_births: 0.8153
+      "2034":
+        mid: 0.7866
+        low_births: 0.77
+        high_births: 0.8033
+  - unit: alburgh
+    towns:
+      - town/alburgh
+    county: GRAND ISLE
+    fy2026: 280.89
+    fy2028: 273.09
+    growth:
+      "2029":
+        mid: 0.9827
+        low_births: 0.9827
+        high_births: 0.9827
+      "2030":
+        mid: 0.9771
+        low_births: 0.9753
+        high_births: 0.9789
+      "2031":
+        mid: 0.9722
+        low_births: 0.966
+        high_births: 0.9785
+      "2032":
+        mid: 0.9677
+        low_births: 0.9555
+        high_births: 0.9799
+      "2033":
+        mid: 0.9662
+        low_births: 0.9474
+        high_births: 0.9849
+      "2034":
+        mid: 0.9661
+        low_births: 0.9404
+        high_births: 0.9917
+  - unit: andover
+    towns:
+      - town/andover
+    county: WINDSOR
+    fy2026: 45.5
+    fy2028: 48.44
+    growth:
+      "2029":
+        mid: 1.0439
+        low_births: 1.0439
+        high_births: 1.0439
+      "2030":
+        mid: 1.0177
+        low_births: 1.0162
+        high_births: 1.0193
+      "2031":
+        mid: 0.9959
+        low_births: 0.9904
+        high_births: 1.0013
+      "2032":
+        mid: 0.9761
+        low_births: 0.9654
+        high_births: 0.9867
+      "2033":
+        mid: 0.9618
+        low_births: 0.9454
+        high_births: 0.9783
+      "2034":
+        mid: 0.9498
+        low_births: 0.9273
+        high_births: 0.9722
+  - unit: arlington
+    towns:
+      - town/arlington
+    county: BENNINGTON
+    fy2026: 354.67
+    fy2028: 329.43
+    growth:
+      "2029":
+        mid: 0.8928
+        low_births: 0.8928
+        high_births: 0.8928
+      "2030":
+        mid: 0.8697
+        low_births: 0.8684
+        high_births: 0.871
+      "2031":
+        mid: 0.8482
+        low_births: 0.8436
+        high_births: 0.8528
+      "2032":
+        mid: 0.8271
+        low_births: 0.8183
+        high_births: 0.836
+      "2033":
+        mid: 0.8048
+        low_births: 0.7911
+        high_births: 0.8184
+      "2034":
+        mid: 0.7844
+        low_births: 0.7657
+        high_births: 0.8031
+  - unit: athens
+    towns:
+      - town/athens
+    county: WINDHAM
+    fy2026: 41.19
+    fy2028: 35.09
+    growth:
+      "2029":
+        mid: 0.8558
+        low_births: 0.8558
+        high_births: 0.8558
+      "2030":
+        mid: 0.8269
+        low_births: 0.8254
+        high_births: 0.8285
+      "2031":
+        mid: 0.8026
+        low_births: 0.7973
+        high_births: 0.808
+      "2032":
+        mid: 0.7813
+        low_births: 0.7709
+        high_births: 0.7917
+      "2033":
+        mid: 0.7847
+        low_births: 0.7687
+        high_births: 0.8008
+      "2034":
+        mid: 0.7909
+        low_births: 0.769
+        high_births: 0.8129
+  - unit: bakersfield
+    towns:
+      - town/bakersfield
+    county: FRANKLIN
+    fy2026: 194.66
+    fy2028: 198.46
+    growth:
+      "2029":
+        mid: 1.0209
+        low_births: 1.0209
+        high_births: 1.0209
+      "2030":
+        mid: 1.0145
+        low_births: 1.0126
+        high_births: 1.0164
+      "2031":
+        mid: 1.0112
+        low_births: 1.0044
+        high_births: 1.0179
+      "2032":
+        mid: 1.0089
+        low_births: 0.9958
+        high_births: 1.022
+      "2033":
+        mid: 1.0058
+        low_births: 0.9855
+        high_births: 1.0261
+      "2034":
+        mid: 1.0052
+        low_births: 0.9775
+        high_births: 1.033
+  - unit: baltimore
+    towns:
+      - town/baltimore
+    county: WINDSOR
+    fy2026: 16.5
+    fy2028: 14.75
+    growth:
+      "2029":
+        mid: 0.8894
+        low_births: 0.8894
+        high_births: 0.8894
+      "2030":
+        mid: 0.888
+        low_births: 0.8861
+        high_births: 0.8899
+      "2031":
+        mid: 0.8846
+        low_births: 0.878
+        high_births: 0.8913
+      "2032":
+        mid: 0.8803
+        low_births: 0.8675
+        high_births: 0.8931
+      "2033":
+        mid: 0.8726
+        low_births: 0.8528
+        high_births: 0.8924
+      "2034":
+        mid: 0.8666
+        low_births: 0.8395
+        high_births: 0.8937
+  - unit: barnard
+    towns:
+      - town/barnard
+    county: WINDSOR
+    fy2026: 135
+    fy2028: 133
+    growth:
+      "2029":
+        mid: 0.9514
+        low_births: 0.9514
+        high_births: 0.9514
+      "2030":
+        mid: 0.9274
+        low_births: 0.9259
+        high_births: 0.9289
+      "2031":
+        mid: 0.9065
+        low_births: 0.9012
+        high_births: 0.9118
+      "2032":
+        mid: 0.8865
+        low_births: 0.8763
+        high_births: 0.8968
+      "2033":
+        mid: 0.8691
+        low_births: 0.8533
+        high_births: 0.8849
+      "2034":
+        mid: 0.8545
+        low_births: 0.8328
+        high_births: 0.8761
+  - unit: barnet
+    towns:
+      - town/barnet
+    county: CALEDONIA
+    fy2026: 233.66
+    fy2028: 211.01
+    growth:
+      "2029":
+        mid: 0.8513
+        low_births: 0.8513
+        high_births: 0.8513
+      "2030":
+        mid: 0.8078
+        low_births: 0.8067
+        high_births: 0.809
+      "2031":
+        mid: 0.7658
+        low_births: 0.7619
+        high_births: 0.7698
+      "2032":
+        mid: 0.7257
+        low_births: 0.718
+        high_births: 0.7334
+      "2033":
+        mid: 0.7066
+        low_births: 0.6947
+        high_births: 0.7185
+      "2034":
+        mid: 0.6889
+        low_births: 0.6727
+        high_births: 0.7052
+  - unit: barre-city
+    towns:
+      - town/barre-city
+    county: WASHINGTON
+    fy2026: 1035.32
+    fy2028: 926.27
+    growth:
+      "2029":
+        mid: 0.8835
+        low_births: 0.8835
+        high_births: 0.8835
+      "2030":
+        mid: 0.868
+        low_births: 0.8665
+        high_births: 0.8694
+      "2031":
+        mid: 0.8537
+        low_births: 0.8487
+        high_births: 0.8587
+      "2032":
+        mid: 0.8402
+        low_births: 0.8305
+        high_births: 0.8499
+      "2033":
+        mid: 0.8312
+        low_births: 0.8163
+        high_births: 0.8462
+      "2034":
+        mid: 0.8236
+        low_births: 0.8032
+        high_births: 0.844
+  - unit: barre-town
+    towns:
+      - town/barre-town
+    county: WASHINGTON
+    fy2026: 1171.91
+    fy2028: 1097.39
+    growth:
+      "2029":
+        mid: 0.916
+        low_births: 0.916
+        high_births: 0.916
+      "2030":
+        mid: 0.909
+        low_births: 0.9075
+        high_births: 0.9106
+      "2031":
+        mid: 0.9018
+        low_births: 0.8962
+        high_births: 0.9073
+      "2032":
+        mid: 0.8944
+        low_births: 0.8837
+        high_births: 0.9052
+      "2033":
+        mid: 0.8917
+        low_births: 0.8751
+        high_births: 0.9083
+      "2034":
+        mid: 0.8898
+        low_births: 0.8671
+        high_births: 0.9125
+  - unit: barton
+    towns:
+      - town/barton-id
+      - town/orleans-id
+    county: ORLEANS
+    fy2026: 369.91
+    fy2028: 381.95
+    growth:
+      "2029":
+        mid: 1.0379
+        low_births: 1.0379
+        high_births: 1.0379
+      "2030":
+        mid: 1.0322
+        low_births: 1.0302
+        high_births: 1.0342
+      "2031":
+        mid: 1.0298
+        low_births: 1.0228
+        high_births: 1.0368
+      "2032":
+        mid: 1.0285
+        low_births: 1.0149
+        high_births: 1.0421
+      "2033":
+        mid: 1.0344
+        low_births: 1.0133
+        high_births: 1.0554
+      "2034":
+        mid: 1.0418
+        low_births: 1.013
+        high_births: 1.0706
+  - unit: belvidere
+    towns:
+      - town/belvidere
+    county: LAMOILLE
+    fy2026: 45.59
+    fy2028: 43.11
+    growth:
+      "2029":
+        mid: 0.9619
+        low_births: 0.9619
+        high_births: 0.9619
+      "2030":
+        mid: 0.9315
+        low_births: 0.9302
+        high_births: 0.9329
+      "2031":
+        mid: 0.903
+        low_births: 0.8982
+        high_births: 0.9078
+      "2032":
+        mid: 0.8763
+        low_births: 0.867
+        high_births: 0.8856
+      "2033":
+        mid: 0.8599
+        low_births: 0.8455
+        high_births: 0.8742
+      "2034":
+        mid: 0.8448
+        low_births: 0.8252
+        high_births: 0.8645
+  - unit: bennington
+    towns:
+      - town/bennington-id
+      - town/north-bennington
+    county: BENNINGTON
+    fy2026: 1993.09
+    fy2028: 1893.03
+    growth:
+      "2029":
+        mid: 0.9136
+        low_births: 0.9136
+        high_births: 0.9136
+      "2030":
+        mid: 0.8859
+        low_births: 0.8846
+        high_births: 0.8873
+      "2031":
+        mid: 0.8598
+        low_births: 0.8552
+        high_births: 0.8644
+      "2032":
+        mid: 0.8346
+        low_births: 0.8257
+        high_births: 0.8436
+      "2033":
+        mid: 0.8175
+        low_births: 0.8036
+        high_births: 0.8314
+      "2034":
+        mid: 0.8019
+        low_births: 0.7829
+        high_births: 0.8208
+  - unit: benson
+    towns:
+      - town/benson
+    county: RUTLAND
+    fy2026: 135.19
+    fy2028: 134.62
+    growth:
+      "2029":
+        mid: 1.0436
+        low_births: 1.0436
+        high_births: 1.0436
+      "2030":
+        mid: 1.0467
+        low_births: 1.0448
+        high_births: 1.0486
+      "2031":
+        mid: 1.0523
+        low_births: 1.0457
+        high_births: 1.0588
+      "2032":
+        mid: 1.0585
+        low_births: 1.0458
+        high_births: 1.0712
+      "2033":
+        mid: 1.0594
+        low_births: 1.0398
+        high_births: 1.0789
+      "2034":
+        mid: 1.0621
+        low_births: 1.0353
+        high_births: 1.0888
+  - unit: berkshire
+    towns:
+      - town/berkshire
+    county: FRANKLIN
+    fy2026: 270.28
+    fy2028: 281.71
+    growth:
+      "2029":
+        mid: 1.0401
+        low_births: 1.0401
+        high_births: 1.0401
+      "2030":
+        mid: 1.0153
+        low_births: 1.0137
+        high_births: 1.0169
+      "2031":
+        mid: 0.9934
+        low_births: 0.9879
+        high_births: 0.9988
+      "2032":
+        mid: 0.9734
+        low_births: 0.9628
+        high_births: 0.9839
+      "2033":
+        mid: 0.9639
+        low_births: 0.9476
+        high_births: 0.9803
+      "2034":
+        mid: 0.9563
+        low_births: 0.9339
+        high_births: 0.9786
+  - unit: berlin
+    towns:
+      - town/berlin
+    county: WASHINGTON
+    fy2026: 351.63
+    fy2028: 351.87
+    growth:
+      "2029":
+        mid: 0.9766
+        low_births: 0.9766
+        high_births: 0.9766
+      "2030":
+        mid: 0.9584
+        low_births: 0.9567
+        high_births: 0.96
+      "2031":
+        mid: 0.9415
+        low_births: 0.9357
+        high_births: 0.9473
+      "2032":
+        mid: 0.926
+        low_births: 0.9148
+        high_births: 0.9373
+      "2033":
+        mid: 0.9227
+        low_births: 0.9054
+        high_births: 0.9401
+      "2034":
+        mid: 0.9206
+        low_births: 0.8969
+        high_births: 0.9444
+  - unit: bethel
+    towns:
+      - town/bethel
+    county: WINDSOR
+    fy2026: 260.1
+    fy2028: 257.91
+    growth:
+      "2029":
+        mid: 0.9613
+        low_births: 0.9613
+        high_births: 0.9613
+      "2030":
+        mid: 0.9335
+        low_births: 0.9321
+        high_births: 0.9349
+      "2031":
+        mid: 0.9082
+        low_births: 0.9034
+        high_births: 0.913
+      "2032":
+        mid: 0.8835
+        low_births: 0.8742
+        high_births: 0.8928
+      "2033":
+        mid: 0.8567
+        low_births: 0.8423
+        high_births: 0.871
+      "2034":
+        mid: 0.8324
+        low_births: 0.8128
+        high_births: 0.8521
+  - unit: bloomfield
+    towns:
+      - town/bloomfield
+    county: ESSEX
+    fy2026: 25.98
+    fy2028: 29
+    growth:
+      "2029":
+        mid: 1.1074
+        low_births: 1.1074
+        high_births: 1.1074
+      "2030":
+        mid: 1.0819
+        low_births: 1.0808
+        high_births: 1.083
+      "2031":
+        mid: 1.0548
+        low_births: 1.051
+        high_births: 1.0587
+      "2032":
+        mid: 1.0263
+        low_births: 1.0189
+        high_births: 1.0338
+      "2033":
+        mid: 0.9887
+        low_births: 0.9772
+        high_births: 1.0002
+      "2034":
+        mid: 0.9529
+        low_births: 0.9372
+        high_births: 0.9686
+  - unit: bolton
+    towns:
+      - town/bolton
+    county: CHITTENDEN
+    fy2026: 143.58
+    fy2028: 145.48
+    growth:
+      "2029":
+        mid: 0.9755
+        low_births: 0.9755
+        high_births: 0.9755
+      "2030":
+        mid: 0.9459
+        low_births: 0.9445
+        high_births: 0.9473
+      "2031":
+        mid: 0.9182
+        low_births: 0.9133
+        high_births: 0.9232
+      "2032":
+        mid: 0.8915
+        low_births: 0.8819
+        high_births: 0.9011
+      "2033":
+        mid: 0.8734
+        low_births: 0.8586
+        high_births: 0.8882
+      "2034":
+        mid: 0.8572
+        low_births: 0.837
+        high_births: 0.8774
+  - unit: bradford
+    towns:
+      - town/bradford-id
+    county: ORANGE
+    fy2026: 407.61
+    fy2028: 388.46
+    growth:
+      "2029":
+        mid: 0.9475
+        low_births: 0.9475
+        high_births: 0.9475
+      "2030":
+        mid: 0.9275
+        low_births: 0.9259
+        high_births: 0.929
+      "2031":
+        mid: 0.9094
+        low_births: 0.904
+        high_births: 0.9147
+      "2032":
+        mid: 0.8922
+        low_births: 0.8819
+        high_births: 0.9026
+      "2033":
+        mid: 0.8812
+        low_births: 0.8652
+        high_births: 0.8972
+      "2034":
+        mid: 0.8718
+        low_births: 0.8499
+        high_births: 0.8938
+  - unit: braintree
+    towns:
+      - town/braintree
+    county: ORANGE
+    fy2026: 136
+    fy2028: 137.64
+    growth:
+      "2029":
+        mid: 1.0039
+        low_births: 1.0039
+        high_births: 1.0039
+      "2030":
+        mid: 0.9811
+        low_births: 0.9796
+        high_births: 0.9826
+      "2031":
+        mid: 0.9605
+        low_births: 0.9553
+        high_births: 0.9657
+      "2032":
+        mid: 0.9399
+        low_births: 0.9297
+        high_births: 0.95
+      "2033":
+        mid: 0.9138
+        low_births: 0.8981
+        high_births: 0.9294
+      "2034":
+        mid: 0.8905
+        low_births: 0.8691
+        high_births: 0.9119
+  - unit: brandon
+    towns:
+      - town/brandon
+    county: RUTLAND
+    fy2026: 642.67
+    fy2028: 599.09
+    growth:
+      "2029":
+        mid: 0.9176
+        low_births: 0.9176
+        high_births: 0.9176
+      "2030":
+        mid: 0.8985
+        low_births: 0.8971
+        high_births: 0.8999
+      "2031":
+        mid: 0.8807
+        low_births: 0.8758
+        high_births: 0.8856
+      "2032":
+        mid: 0.8636
+        low_births: 0.8542
+        high_births: 0.8731
+      "2033":
+        mid: 0.8485
+        low_births: 0.8339
+        high_births: 0.863
+      "2034":
+        mid: 0.8348
+        low_births: 0.8148
+        high_births: 0.8547
+  - unit: brattleboro
+    towns:
+      - town/brattleboro
+    county: WINDHAM
+    fy2026: 1442.23
+    fy2028: 1365.91
+    growth:
+      "2029":
+        mid: 0.9108
+        low_births: 0.9108
+        high_births: 0.9108
+      "2030":
+        mid: 0.8847
+        low_births: 0.8834
+        high_births: 0.886
+      "2031":
+        mid: 0.8608
+        low_births: 0.8562
+        high_births: 0.8655
+      "2032":
+        mid: 0.8381
+        low_births: 0.8291
+        high_births: 0.8471
+      "2033":
+        mid: 0.8203
+        low_births: 0.8063
+        high_births: 0.8342
+      "2034":
+        mid: 0.8044
+        low_births: 0.7853
+        high_births: 0.8234
+  - unit: bridgewater
+    towns:
+      - town/bridgewater
+    county: WINDSOR
+    fy2026: 88.54
+    fy2028: 97.67
+    growth:
+      "2029":
+        mid: 1.0889
+        low_births: 1.0889
+        high_births: 1.0889
+      "2030":
+        mid: 1.0687
+        low_births: 1.067
+        high_births: 1.0703
+      "2031":
+        mid: 1.0495
+        low_births: 1.0437
+        high_births: 1.0554
+      "2032":
+        mid: 1.0301
+        low_births: 1.0188
+        high_births: 1.0414
+      "2033":
+        mid: 1.0017
+        low_births: 0.9843
+        high_births: 1.0192
+      "2034":
+        mid: 0.9765
+        low_births: 0.9526
+        high_births: 1.0004
+  - unit: bridport
+    towns:
+      - town/bridport
+    county: ADDISON
+    fy2026: 122.32
+    fy2028: 119.99
+    growth:
+      "2029":
+        mid: 0.9634
+        low_births: 0.9634
+        high_births: 0.9634
+      "2030":
+        mid: 0.947
+        low_births: 0.9455
+        high_births: 0.9486
+      "2031":
+        mid: 0.9333
+        low_births: 0.9279
+        high_births: 0.9387
+      "2032":
+        mid: 0.9209
+        low_births: 0.9104
+        high_births: 0.9315
+      "2033":
+        mid: 0.9098
+        low_births: 0.8936
+        high_births: 0.9261
+      "2034":
+        mid: 0.9006
+        low_births: 0.8784
+        high_births: 0.9228
+  - unit: brighton
+    towns:
+      - town/brighton
+    county: ESSEX
+    fy2026: 169.44
+    fy2028: 159.26
+    growth:
+      "2029":
+        mid: 0.9143
+        low_births: 0.9143
+        high_births: 0.9143
+      "2030":
+        mid: 0.8779
+        low_births: 0.8768
+        high_births: 0.8791
+      "2031":
+        mid: 0.8428
+        low_births: 0.8387
+        high_births: 0.8468
+      "2032":
+        mid: 0.8087
+        low_births: 0.8009
+        high_births: 0.8165
+      "2033":
+        mid: 0.7867
+        low_births: 0.7747
+        high_births: 0.7988
+      "2034":
+        mid: 0.7661
+        low_births: 0.7496
+        high_births: 0.7826
+  - unit: bristol
+    towns:
+      - town/bristol
+    county: ADDISON
+    fy2026: 532.41
+    fy2028: 519.92
+    growth:
+      "2029":
+        mid: 0.966
+        low_births: 0.966
+        high_births: 0.966
+      "2030":
+        mid: 0.9557
+        low_births: 0.9541
+        high_births: 0.9573
+      "2031":
+        mid: 0.9467
+        low_births: 0.9411
+        high_births: 0.9524
+      "2032":
+        mid: 0.9385
+        low_births: 0.9276
+        high_births: 0.9494
+      "2033":
+        mid: 0.9335
+        low_births: 0.9167
+        high_births: 0.9503
+      "2034":
+        mid: 0.9302
+        low_births: 0.9072
+        high_births: 0.9531
+  - unit: brookfield
+    towns:
+      - town/brookfield
+    county: ORANGE
+    fy2026: 125.6
+    fy2028: 144.84
+    growth:
+      "2029":
+        mid: 1.168
+        low_births: 1.168
+        high_births: 1.168
+      "2030":
+        mid: 1.1707
+        low_births: 1.1686
+        high_births: 1.1728
+      "2031":
+        mid: 1.1724
+        low_births: 1.165
+        high_births: 1.1798
+      "2032":
+        mid: 1.173
+        low_births: 1.1587
+        high_births: 1.1873
+      "2033":
+        mid: 1.1679
+        low_births: 1.1458
+        high_births: 1.1899
+      "2034":
+        mid: 1.1637
+        low_births: 1.1336
+        high_births: 1.1939
+  - unit: brookline
+    towns:
+      - town/brookline
+    county: WINDHAM
+    fy2026: 62.13
+    fy2028: 56.22
+    growth:
+      "2029":
+        mid: 0.8835
+        low_births: 0.8835
+        high_births: 0.8835
+      "2030":
+        mid: 0.8549
+        low_births: 0.8537
+        high_births: 0.8561
+      "2031":
+        mid: 0.8272
+        low_births: 0.823
+        high_births: 0.8314
+      "2032":
+        mid: 0.8005
+        low_births: 0.7923
+        high_births: 0.8087
+      "2033":
+        mid: 0.7818
+        low_births: 0.7692
+        high_births: 0.7944
+      "2034":
+        mid: 0.7642
+        low_births: 0.7469
+        high_births: 0.7814
+  - unit: brownington
+    towns:
+      - town/brownington
+    county: ORLEANS
+    fy2026: 162.84
+    fy2028: 152.34
+    growth:
+      "2029":
+        mid: 0.9277
+        low_births: 0.9277
+        high_births: 0.9277
+      "2030":
+        mid: 0.9091
+        low_births: 0.9076
+        high_births: 0.9107
+      "2031":
+        mid: 0.8926
+        low_births: 0.8871
+        high_births: 0.898
+      "2032":
+        mid: 0.8771
+        low_births: 0.8666
+        high_births: 0.8876
+      "2033":
+        mid: 0.8726
+        low_births: 0.8563
+        high_births: 0.8888
+      "2034":
+        mid: 0.8696
+        low_births: 0.8473
+        high_births: 0.8918
+  - unit: brunswick
+    towns:
+      - town/brunswick
+    county: ESSEX
+    fy2026: 7.5
+    fy2028: 7.5
+    growth:
+      "2029":
+        mid: 0.9586
+        low_births: 0.9586
+        high_births: 0.9586
+      "2030":
+        mid: 0.9057
+        low_births: 0.905
+        high_births: 0.9064
+      "2031":
+        mid: 0.8534
+        low_births: 0.851
+        high_births: 0.8557
+      "2032":
+        mid: 0.8007
+        low_births: 0.7962
+        high_births: 0.8052
+      "2033":
+        mid: 0.7365
+        low_births: 0.7296
+        high_births: 0.7435
+      "2034":
+        mid: 0.6743
+        low_births: 0.6647
+        high_births: 0.6838
+  - unit: buels-gore
+    towns:
+      - town/buels-gore
+    county: CHITTENDEN
+    fy2026: 3
+    fy2028: 5
+    growth:
+      "2029":
+        mid: 1.478
+        low_births: 1.478
+        high_births: 1.478
+      "2030":
+        mid: 1.4155
+        low_births: 1.4128
+        high_births: 1.4181
+      "2031":
+        mid: 1.3443
+        low_births: 1.3349
+        high_births: 1.3537
+      "2032":
+        mid: 1.2759
+        low_births: 1.2577
+        high_births: 1.294
+      "2033":
+        mid: 1.2706
+        low_births: 1.2425
+        high_births: 1.2986
+      "2034":
+        mid: 1.2663
+        low_births: 1.2279
+        high_births: 1.3047
+  - unit: burke
+    towns:
+      - town/burke
+    county: CALEDONIA
+    fy2026: 274.45
+    fy2028: 276.98
+    growth:
+      "2029":
+        mid: 0.9687
+        low_births: 0.9687
+        high_births: 0.9687
+      "2030":
+        mid: 0.9162
+        low_births: 0.9149
+        high_births: 0.9174
+      "2031":
+        mid: 0.8665
+        low_births: 0.8622
+        high_births: 0.8707
+      "2032":
+        mid: 0.8197
+        low_births: 0.8114
+        high_births: 0.8279
+      "2033":
+        mid: 0.8008
+        low_births: 0.788
+        high_births: 0.8135
+      "2034":
+        mid: 0.7831
+        low_births: 0.7657
+        high_births: 0.8005
+  - unit: burlington
+    towns:
+      - town/burlington
+    county: CHITTENDEN
+    fy2026: 3448.82
+    fy2028: 3311.25
+    growth:
+      "2029":
+        mid: 0.9356
+        low_births: 0.9356
+        high_births: 0.9356
+      "2030":
+        mid: 0.9217
+        low_births: 0.9202
+        high_births: 0.9232
+      "2031":
+        mid: 0.9091
+        low_births: 0.9039
+        high_births: 0.9143
+      "2032":
+        mid: 0.8972
+        low_births: 0.8871
+        high_births: 0.9073
+      "2033":
+        mid: 0.8871
+        low_births: 0.8715
+        high_births: 0.9027
+      "2034":
+        mid: 0.8784
+        low_births: 0.857
+        high_births: 0.8997
+  - unit: cabot
+    towns:
+      - town/cabot
+    county: WASHINGTON
+    fy2026: 162.55
+    fy2028: 158.22
+    growth:
+      "2029":
+        mid: 0.952
+        low_births: 0.952
+        high_births: 0.952
+      "2030":
+        mid: 0.9342
+        low_births: 0.9327
+        high_births: 0.9357
+      "2031":
+        mid: 0.9169
+        low_births: 0.9116
+        high_births: 0.9221
+      "2032":
+        mid: 0.8993
+        low_births: 0.8892
+        high_births: 0.9094
+      "2033":
+        mid: 0.8795
+        low_births: 0.8639
+        high_births: 0.8951
+      "2034":
+        mid: 0.862
+        low_births: 0.8407
+        high_births: 0.8833
+  - unit: calais
+    towns:
+      - town/calais
+    county: WASHINGTON
+    fy2026: 208.55
+    fy2028: 208.07
+    growth:
+      "2029":
+        mid: 0.9508
+        low_births: 0.9508
+        high_births: 0.9508
+      "2030":
+        mid: 0.9165
+        low_births: 0.915
+        high_births: 0.9179
+      "2031":
+        mid: 0.8839
+        low_births: 0.879
+        high_births: 0.8889
+      "2032":
+        mid: 0.8527
+        low_births: 0.8432
+        high_births: 0.8623
+      "2033":
+        mid: 0.8361
+        low_births: 0.8213
+        high_births: 0.8509
+      "2034":
+        mid: 0.8213
+        low_births: 0.8011
+        high_births: 0.8415
+  - unit: cambridge
+    towns:
+      - town/cambridge
+    county: LAMOILLE
+    fy2026: 541.75
+    fy2028: 491.87
+    growth:
+      "2029":
+        mid: 0.8992
+        low_births: 0.8992
+        high_births: 0.8992
+      "2030":
+        mid: 0.8897
+        low_births: 0.8882
+        high_births: 0.8912
+      "2031":
+        mid: 0.8809
+        low_births: 0.8756
+        high_births: 0.8863
+      "2032":
+        mid: 0.8724
+        low_births: 0.8621
+        high_births: 0.8828
+      "2033":
+        mid: 0.8635
+        low_births: 0.8475
+        high_births: 0.8795
+      "2034":
+        mid: 0.8558
+        low_births: 0.834
+        high_births: 0.8777
+  - unit: canaan
+    towns:
+      - town/canaan
+    county: ESSEX
+    fy2026: 137.73
+    fy2028: 135.61
+    growth:
+      "2029":
+        mid: 0.9908
+        low_births: 0.9908
+        high_births: 0.9908
+      "2030":
+        mid: 0.9635
+        low_births: 0.9622
+        high_births: 0.9647
+      "2031":
+        mid: 0.9379
+        low_births: 0.9336
+        high_births: 0.9423
+      "2032":
+        mid: 0.9137
+        low_births: 0.9053
+        high_births: 0.9221
+      "2033":
+        mid: 0.8982
+        low_births: 0.8851
+        high_births: 0.9112
+      "2034":
+        mid: 0.8839
+        low_births: 0.8661
+        high_births: 0.9017
+  - unit: castleton
+    towns:
+      - town/castleton
+    county: RUTLAND
+    fy2026: 354.21
+    fy2028: 331.69
+    growth:
+      "2029":
+        mid: 0.9113
+        low_births: 0.9113
+        high_births: 0.9113
+      "2030":
+        mid: 0.8932
+        low_births: 0.8917
+        high_births: 0.8947
+      "2031":
+        mid: 0.8766
+        low_births: 0.8713
+        high_births: 0.8819
+      "2032":
+        mid: 0.8609
+        low_births: 0.8507
+        high_births: 0.8711
+      "2033":
+        mid: 0.8538
+        low_births: 0.838
+        high_births: 0.8696
+      "2034":
+        mid: 0.8479
+        low_births: 0.8264
+        high_births: 0.8695
+  - unit: cavendish
+    towns:
+      - town/cavendish
+    county: WINDSOR
+    fy2026: 152.26
+    fy2028: 140.36
+    growth:
+      "2029":
+        mid: 0.893
+        low_births: 0.893
+        high_births: 0.893
+      "2030":
+        mid: 0.8577
+        low_births: 0.8566
+        high_births: 0.8589
+      "2031":
+        mid: 0.8247
+        low_births: 0.8206
+        high_births: 0.8288
+      "2032":
+        mid: 0.7928
+        low_births: 0.7848
+        high_births: 0.8008
+      "2033":
+        mid: 0.772
+        low_births: 0.7597
+        high_births: 0.7843
+      "2034":
+        mid: 0.753
+        low_births: 0.7362
+        high_births: 0.7698
+  - unit: charleston
+    towns:
+      - town/charleston
+    county: ORLEANS
+    fy2026: 154.48
+    fy2028: 138.55
+    growth:
+      "2029":
+        mid: 0.8978
+        low_births: 0.8978
+        high_births: 0.8978
+      "2030":
+        mid: 0.898
+        low_births: 0.8965
+        high_births: 0.8996
+      "2031":
+        mid: 0.8983
+        low_births: 0.8928
+        high_births: 0.9038
+      "2032":
+        mid: 0.8982
+        low_births: 0.8876
+        high_births: 0.9088
+      "2033":
+        mid: 0.8928
+        low_births: 0.8764
+        high_births: 0.9092
+      "2034":
+        mid: 0.8881
+        low_births: 0.8657
+        high_births: 0.9105
+  - unit: charlotte
+    towns:
+      - town/charlotte
+    county: CHITTENDEN
+    fy2026: 589.29
+    fy2028: 574.95
+    growth:
+      "2029":
+        mid: 0.9438
+        low_births: 0.9438
+        high_births: 0.9438
+      "2030":
+        mid: 0.9236
+        low_births: 0.9221
+        high_births: 0.9251
+      "2031":
+        mid: 0.9048
+        low_births: 0.8996
+        high_births: 0.91
+      "2032":
+        mid: 0.8871
+        low_births: 0.877
+        high_births: 0.8972
+      "2033":
+        mid: 0.8785
+        low_births: 0.8629
+        high_births: 0.8941
+      "2034":
+        mid: 0.8713
+        low_births: 0.85
+        high_births: 0.8925
+  - unit: chelsea
+    towns:
+      - town/chelsea
+    county: ORANGE
+    fy2026: 181.29
+    fy2028: 160.85
+    growth:
+      "2029":
+        mid: 0.8751
+        low_births: 0.8751
+        high_births: 0.8751
+      "2030":
+        mid: 0.8462
+        low_births: 0.8448
+        high_births: 0.8475
+      "2031":
+        mid: 0.8199
+        low_births: 0.8151
+        high_births: 0.8247
+      "2032":
+        mid: 0.7957
+        low_births: 0.7863
+        high_births: 0.805
+      "2033":
+        mid: 0.7869
+        low_births: 0.7725
+        high_births: 0.8013
+      "2034":
+        mid: 0.7796
+        low_births: 0.76
+        high_births: 0.7993
+  - unit: chester
+    towns:
+      - town/chester
+    county: WINDSOR
+    fy2026: 398.69
+    fy2028: 378.63
+    growth:
+      "2029":
+        mid: 0.9369
+        low_births: 0.9369
+        high_births: 0.9369
+      "2030":
+        mid: 0.9204
+        low_births: 0.919
+        high_births: 0.9218
+      "2031":
+        mid: 0.9045
+        low_births: 0.8996
+        high_births: 0.9095
+      "2032":
+        mid: 0.8884
+        low_births: 0.8789
+        high_births: 0.898
+      "2033":
+        mid: 0.8637
+        low_births: 0.849
+        high_births: 0.8784
+      "2034":
+        mid: 0.841
+        low_births: 0.8209
+        high_births: 0.8611
+  - unit: chittenden
+    towns:
+      - town/chittenden
+    county: RUTLAND
+    fy2026: 145.77
+    fy2028: 146.36
+    growth:
+      "2029":
+        mid: 0.9849
+        low_births: 0.9849
+        high_births: 0.9849
+      "2030":
+        mid: 0.9588
+        low_births: 0.9574
+        high_births: 0.9601
+      "2031":
+        mid: 0.9349
+        low_births: 0.9301
+        high_births: 0.9397
+      "2032":
+        mid: 0.9119
+        low_births: 0.9025
+        high_births: 0.9212
+      "2033":
+        mid: 0.89
+        low_births: 0.8755
+        high_births: 0.9045
+      "2034":
+        mid: 0.8704
+        low_births: 0.8506
+        high_births: 0.8902
+  - unit: clarendon
+    towns:
+      - town/clarendon
+    county: RUTLAND
+    fy2026: 249.33
+    fy2028: 234.31
+    growth:
+      "2029":
+        mid: 0.9131
+        low_births: 0.9131
+        high_births: 0.9131
+      "2030":
+        mid: 0.8922
+        low_births: 0.8907
+        high_births: 0.8937
+      "2031":
+        mid: 0.8732
+        low_births: 0.868
+        high_births: 0.8783
+      "2032":
+        mid: 0.8552
+        low_births: 0.8452
+        high_births: 0.8652
+      "2033":
+        mid: 0.8482
+        low_births: 0.8328
+        high_births: 0.8637
+      "2034":
+        mid: 0.8429
+        low_births: 0.8217
+        high_births: 0.864
+  - unit: colchester
+    towns:
+      - town/colchester
+    county: CHITTENDEN
+    fy2026: 2348.37
+    fy2028: 2236.09
+    growth:
+      "2029":
+        mid: 0.935
+        low_births: 0.935
+        high_births: 0.935
+      "2030":
+        mid: 0.922
+        low_births: 0.9205
+        high_births: 0.9236
+      "2031":
+        mid: 0.9104
+        low_births: 0.905
+        high_births: 0.9158
+      "2032":
+        mid: 0.8994
+        low_births: 0.889
+        high_births: 0.9098
+      "2033":
+        mid: 0.8895
+        low_births: 0.8735
+        high_births: 0.9056
+      "2034":
+        mid: 0.8813
+        low_births: 0.8593
+        high_births: 0.9033
+  - unit: concord
+    towns:
+      - town/concord
+    county: ESSEX
+    fy2026: 168.09
+    fy2028: 153.1
+    growth:
+      "2029":
+        mid: 0.9159
+        low_births: 0.9159
+        high_births: 0.9159
+      "2030":
+        mid: 0.9003
+        low_births: 0.8987
+        high_births: 0.9018
+      "2031":
+        mid: 0.8857
+        low_births: 0.8803
+        high_births: 0.8911
+      "2032":
+        mid: 0.8722
+        low_births: 0.8618
+        high_births: 0.8827
+      "2033":
+        mid: 0.8716
+        low_births: 0.8555
+        high_births: 0.8876
+      "2034":
+        mid: 0.8718
+        low_births: 0.8498
+        high_births: 0.8938
+  - unit: corinth
+    towns:
+      - town/corinth
+    county: ORANGE
+    fy2026: 210.86
+    fy2028: 196.95
+    growth:
+      "2029":
+        mid: 0.9109
+        low_births: 0.9109
+        high_births: 0.9109
+      "2030":
+        mid: 0.8841
+        low_births: 0.8828
+        high_births: 0.8854
+      "2031":
+        mid: 0.8577
+        low_births: 0.8532
+        high_births: 0.8622
+      "2032":
+        mid: 0.8325
+        low_births: 0.8238
+        high_births: 0.8413
+      "2033":
+        mid: 0.8233
+        low_births: 0.8097
+        high_births: 0.8368
+      "2034":
+        mid: 0.8148
+        low_births: 0.7963
+        high_births: 0.8333
+  - unit: cornwall
+    towns:
+      - town/cornwall
+    county: ADDISON
+    fy2026: 204.65
+    fy2028: 197.93
+    growth:
+      "2029":
+        mid: 0.9442
+        low_births: 0.9442
+        high_births: 0.9442
+      "2030":
+        mid: 0.9169
+        low_births: 0.9156
+        high_births: 0.9182
+      "2031":
+        mid: 0.8912
+        low_births: 0.8867
+        high_births: 0.8958
+      "2032":
+        mid: 0.8664
+        low_births: 0.8576
+        high_births: 0.8752
+      "2033":
+        mid: 0.8475
+        low_births: 0.8338
+        high_births: 0.8611
+      "2034":
+        mid: 0.8299
+        low_births: 0.8113
+        high_births: 0.8485
+  - unit: coventry
+    towns:
+      - town/coventry
+    county: ORLEANS
+    fy2026: 172.36
+    fy2028: 163.12
+    growth:
+      "2029":
+        mid: 0.8921
+        low_births: 0.8921
+        high_births: 0.8921
+      "2030":
+        mid: 0.8653
+        low_births: 0.8641
+        high_births: 0.8664
+      "2031":
+        mid: 0.8396
+        low_births: 0.8356
+        high_births: 0.8437
+      "2032":
+        mid: 0.8137
+        low_births: 0.8058
+        high_births: 0.8216
+      "2033":
+        mid: 0.7828
+        low_births: 0.7705
+        high_births: 0.795
+      "2034":
+        mid: 0.7539
+        low_births: 0.7372
+        high_births: 0.7706
+  - unit: craftsbury
+    towns:
+      - town/craftsbury
+    county: ORLEANS
+    fy2026: 175.17
+    fy2028: 179.34
+    growth:
+      "2029":
+        mid: 1.0321
+        low_births: 1.0321
+        high_births: 1.0321
+      "2030":
+        mid: 1.0243
+        low_births: 1.0225
+        high_births: 1.0261
+      "2031":
+        mid: 1.0193
+        low_births: 1.013
+        high_births: 1.0257
+      "2032":
+        mid: 1.0142
+        low_births: 1.0019
+        high_births: 1.0266
+      "2033":
+        mid: 0.997
+        low_births: 0.9779
+        high_births: 1.0161
+      "2034":
+        mid: 0.9826
+        low_births: 0.9565
+        high_births: 1.0087
+  - unit: danby
+    towns:
+      - town/danby
+    county: RUTLAND
+    fy2026: 140.42
+    fy2028: 147.15
+    growth:
+      "2029":
+        mid: 1.0495
+        low_births: 1.0495
+        high_births: 1.0495
+      "2030":
+        mid: 1.0181
+        low_births: 1.0166
+        high_births: 1.0196
+      "2031":
+        mid: 0.9879
+        low_births: 0.9828
+        high_births: 0.9931
+      "2032":
+        mid: 0.9598
+        low_births: 0.9498
+        high_births: 0.9698
+      "2033":
+        mid: 0.9474
+        low_births: 0.9319
+        high_births: 0.9629
+      "2034":
+        mid: 0.9365
+        low_births: 0.9153
+        high_births: 0.9576
+  - unit: danville
+    towns:
+      - town/danville
+    county: CALEDONIA
+    fy2026: 299.52
+    fy2028: 281.01
+    growth:
+      "2029":
+        mid: 0.9341
+        low_births: 0.9341
+        high_births: 0.9341
+      "2030":
+        mid: 0.9151
+        low_births: 0.9137
+        high_births: 0.9166
+      "2031":
+        mid: 0.8984
+        low_births: 0.8933
+        high_births: 0.9035
+      "2032":
+        mid: 0.882
+        low_births: 0.8722
+        high_births: 0.8919
+      "2033":
+        mid: 0.8631
+        low_births: 0.8478
+        high_births: 0.8783
+      "2034":
+        mid: 0.8465
+        low_births: 0.8257
+        high_births: 0.8673
+  - unit: derby
+    towns:
+      - town/derby
+    county: ORLEANS
+    fy2026: 684.48
+    fy2028: 640.61
+    growth:
+      "2029":
+        mid: 0.9048
+        low_births: 0.9048
+        high_births: 0.9048
+      "2030":
+        mid: 0.8835
+        low_births: 0.8821
+        high_births: 0.8849
+      "2031":
+        mid: 0.8638
+        low_births: 0.859
+        high_births: 0.8687
+      "2032":
+        mid: 0.8449
+        low_births: 0.8355
+        high_births: 0.8544
+      "2033":
+        mid: 0.8304
+        low_births: 0.8159
+        high_births: 0.845
+      "2034":
+        mid: 0.8176
+        low_births: 0.7977
+        high_births: 0.8375
+  - unit: dorset
+    towns:
+      - town/dorset
+    county: BENNINGTON
+    fy2026: 254.5
+    fy2028: 236.69
+    growth:
+      "2029":
+        mid: 0.8826
+        low_births: 0.8826
+        high_births: 0.8826
+      "2030":
+        mid: 0.8423
+        low_births: 0.8409
+        high_births: 0.8436
+      "2031":
+        mid: 0.8055
+        low_births: 0.8008
+        high_births: 0.8102
+      "2032":
+        mid: 0.7719
+        low_births: 0.7627
+        high_births: 0.781
+      "2033":
+        mid: 0.766
+        low_births: 0.7519
+        high_births: 0.78
+      "2034":
+        mid: 0.7612
+        low_births: 0.7419
+        high_births: 0.7804
+  - unit: dover
+    towns:
+      - town/dover
+    county: WINDHAM
+    fy2026: 146.1
+    fy2028: 129.14
+    growth:
+      "2029":
+        mid: 0.8758
+        low_births: 0.8758
+        high_births: 0.8758
+      "2030":
+        mid: 0.8648
+        low_births: 0.8633
+        high_births: 0.8663
+      "2031":
+        mid: 0.8562
+        low_births: 0.8509
+        high_births: 0.8616
+      "2032":
+        mid: 0.8487
+        low_births: 0.8384
+        high_births: 0.8591
+      "2033":
+        mid: 0.8492
+        low_births: 0.8332
+        high_births: 0.8652
+      "2034":
+        mid: 0.8512
+        low_births: 0.8293
+        high_births: 0.8731
+  - unit: dummerston
+    towns:
+      - town/dummerston
+    county: WINDHAM
+    fy2026: 224.1
+    fy2028: 218.11
+    growth:
+      "2029":
+        mid: 0.9608
+        low_births: 0.9608
+        high_births: 0.9608
+      "2030":
+        mid: 0.9592
+        low_births: 0.9576
+        high_births: 0.9608
+      "2031":
+        mid: 0.9574
+        low_births: 0.9518
+        high_births: 0.963
+      "2032":
+        mid: 0.9548
+        low_births: 0.944
+        high_births: 0.9657
+      "2033":
+        mid: 0.9463
+        low_births: 0.9296
+        high_births: 0.9631
+      "2034":
+        mid: 0.9395
+        low_births: 0.9166
+        high_births: 0.9624
+  - unit: duxbury
+    towns:
+      - town/duxbury
+    county: WASHINGTON
+    fy2026: 192.22
+    fy2028: 179.03
+    growth:
+      "2029":
+        mid: 0.899
+        low_births: 0.899
+        high_births: 0.899
+      "2030":
+        mid: 0.88
+        low_births: 0.8784
+        high_births: 0.8815
+      "2031":
+        mid: 0.8622
+        low_births: 0.8568
+        high_births: 0.8675
+      "2032":
+        mid: 0.8448
+        low_births: 0.8344
+        high_births: 0.8551
+      "2033":
+        mid: 0.8339
+        low_births: 0.8179
+        high_births: 0.8498
+      "2034":
+        mid: 0.8246
+        low_births: 0.8028
+        high_births: 0.8465
+  - unit: east-haven
+    towns:
+      - town/east-haven
+    county: ESSEX
+    fy2026: 43.25
+    fy2028: 43.38
+    growth:
+      "2029":
+        mid: 0.9582
+        low_births: 0.9582
+        high_births: 0.9582
+      "2030":
+        mid: 0.9094
+        low_births: 0.9082
+        high_births: 0.9105
+      "2031":
+        mid: 0.8624
+        low_births: 0.8584
+        high_births: 0.8665
+      "2032":
+        mid: 0.8164
+        low_births: 0.8086
+        high_births: 0.8242
+      "2033":
+        mid: 0.7788
+        low_births: 0.7668
+        high_births: 0.7908
+      "2034":
+        mid: 0.7432
+        low_births: 0.7268
+        high_births: 0.7597
+  - unit: east-montpelier
+    towns:
+      - town/east-montpelier
+    county: WASHINGTON
+    fy2026: 398.13
+    fy2028: 374.35
+    growth:
+      "2029":
+        mid: 0.9054
+        low_births: 0.9054
+        high_births: 0.9054
+      "2030":
+        mid: 0.8864
+        low_births: 0.8851
+        high_births: 0.8878
+      "2031":
+        mid: 0.8676
+        low_births: 0.8628
+        high_births: 0.8724
+      "2032":
+        mid: 0.8487
+        low_births: 0.8394
+        high_births: 0.8579
+      "2033":
+        mid: 0.8333
+        low_births: 0.819
+        high_births: 0.8476
+      "2034":
+        mid: 0.8189
+        low_births: 0.7994
+        high_births: 0.8385
+  - unit: eden
+    towns:
+      - town/eden
+    county: LAMOILLE
+    fy2026: 230.01
+    fy2028: 217.9
+    growth:
+      "2029":
+        mid: 0.9248
+        low_births: 0.9248
+        high_births: 0.9248
+      "2030":
+        mid: 0.904
+        low_births: 0.9027
+        high_births: 0.9054
+      "2031":
+        mid: 0.8841
+        low_births: 0.8793
+        high_births: 0.8889
+      "2032":
+        mid: 0.8642
+        low_births: 0.8549
+        high_births: 0.8735
+      "2033":
+        mid: 0.8438
+        low_births: 0.8293
+        high_births: 0.8582
+      "2034":
+        mid: 0.8253
+        low_births: 0.8056
+        high_births: 0.845
+  - unit: elmore
+    towns:
+      - town/elmore
+    county: LAMOILLE
+    fy2026: 91.39
+    fy2028: 87.09
+    growth:
+      "2029":
+        mid: 0.9126
+        low_births: 0.9126
+        high_births: 0.9126
+      "2030":
+        mid: 0.8889
+        low_births: 0.8874
+        high_births: 0.8903
+      "2031":
+        mid: 0.8671
+        low_births: 0.862
+        high_births: 0.8721
+      "2032":
+        mid: 0.8463
+        low_births: 0.8365
+        high_births: 0.8562
+      "2033":
+        mid: 0.8311
+        low_births: 0.816
+        high_births: 0.8463
+      "2034":
+        mid: 0.8176
+        low_births: 0.7969
+        high_births: 0.8384
+  - unit: enosburgh
+    towns:
+      - town/enosburgh
+    county: FRANKLIN
+    fy2026: 484.86
+    fy2028: 493.24
+    growth:
+      "2029":
+        mid: 1.02
+        low_births: 1.02
+        high_births: 1.02
+      "2030":
+        mid: 1.012
+        low_births: 1.0103
+        high_births: 1.0137
+      "2031":
+        mid: 1.0049
+        low_births: 0.9988
+        high_births: 1.011
+      "2032":
+        mid: 0.9977
+        low_births: 0.9858
+        high_births: 1.0095
+      "2033":
+        mid: 0.9857
+        low_births: 0.9675
+        high_births: 1.004
+      "2034":
+        mid: 0.9758
+        low_births: 0.9508
+        high_births: 1.0008
+  - unit: essex
+    towns:
+      - town/essex-junction
+      - town/essex-town
+    county: CHITTENDEN
+    fy2026: 3274.67
+    fy2028: 3179.91
+    growth:
+      "2029":
+        mid: 0.9472
+        low_births: 0.9472
+        high_births: 0.9472
+      "2030":
+        mid: 0.9299
+        low_births: 0.9283
+        high_births: 0.9314
+      "2031":
+        mid: 0.9142
+        low_births: 0.9087
+        high_births: 0.9196
+      "2032":
+        mid: 0.8994
+        low_births: 0.8889
+        high_births: 0.91
+      "2033":
+        mid: 0.8903
+        low_births: 0.874
+        high_births: 0.9066
+      "2034":
+        mid: 0.8828
+        low_births: 0.8605
+        high_births: 0.9051
+  - unit: fair-haven
+    towns:
+      - town/fair-haven
+    county: RUTLAND
+    fy2026: 442.62
+    fy2028: 411.66
+    growth:
+      "2029":
+        mid: 0.9125
+        low_births: 0.9125
+        high_births: 0.9125
+      "2030":
+        mid: 0.8856
+        low_births: 0.8843
+        high_births: 0.8869
+      "2031":
+        mid: 0.8607
+        low_births: 0.8562
+        high_births: 0.8653
+      "2032":
+        mid: 0.8368
+        low_births: 0.828
+        high_births: 0.8457
+      "2033":
+        mid: 0.8161
+        low_births: 0.8025
+        high_births: 0.8297
+      "2034":
+        mid: 0.7974
+        low_births: 0.7788
+        high_births: 0.8161
+  - unit: fairfax
+    towns:
+      - town/fairfax
+    county: FRANKLIN
+    fy2026: 912.9
+    fy2028: 920.65
+    growth:
+      "2029":
+        mid: 1.0033
+        low_births: 1.0033
+        high_births: 1.0033
+      "2030":
+        mid: 0.9953
+        low_births: 0.9936
+        high_births: 0.997
+      "2031":
+        mid: 0.9888
+        low_births: 0.9829
+        high_births: 0.9947
+      "2032":
+        mid: 0.9825
+        low_births: 0.9711
+        high_births: 0.994
+      "2033":
+        mid: 0.9729
+        low_births: 0.9553
+        high_births: 0.9906
+      "2034":
+        mid: 0.9653
+        low_births: 0.9412
+        high_births: 0.9895
+  - unit: fairfield
+    towns:
+      - town/fairfield
+    county: FRANKLIN
+    fy2026: 332.6
+    fy2028: 335.37
+    growth:
+      "2029":
+        mid: 1.0147
+        low_births: 1.0147
+        high_births: 1.0147
+      "2030":
+        mid: 1.01
+        low_births: 1.0081
+        high_births: 1.0119
+      "2031":
+        mid: 1.0078
+        low_births: 1.0012
+        high_births: 1.0144
+      "2032":
+        mid: 1.0063
+        low_births: 0.9934
+        high_births: 1.0191
+      "2033":
+        mid: 1.0045
+        low_births: 0.9847
+        high_births: 1.0243
+      "2034":
+        mid: 1.0047
+        low_births: 0.9776
+        high_births: 1.0317
+  - unit: fairlee
+    towns:
+      - town/fairlee
+    county: ORANGE
+    fy2026: 119.28
+    fy2028: 112.36
+    growth:
+      "2029":
+        mid: 0.9254
+        low_births: 0.9254
+        high_births: 0.9254
+      "2030":
+        mid: 0.9146
+        low_births: 0.913
+        high_births: 0.9162
+      "2031":
+        mid: 0.9047
+        low_births: 0.8991
+        high_births: 0.9104
+      "2032":
+        mid: 0.8959
+        low_births: 0.885
+        high_births: 0.9068
+      "2033":
+        mid: 0.8962
+        low_births: 0.8793
+        high_births: 0.913
+      "2034":
+        mid: 0.8976
+        low_births: 0.8746
+        high_births: 0.9206
+  - unit: fayston
+    towns:
+      - town/fayston
+    county: WASHINGTON
+    fy2026: 150
+    fy2028: 139.51
+    growth:
+      "2029":
+        mid: 0.9268
+        low_births: 0.9268
+        high_births: 0.9268
+      "2030":
+        mid: 0.9159
+        low_births: 0.9145
+        high_births: 0.9174
+      "2031":
+        mid: 0.9068
+        low_births: 0.9016
+        high_births: 0.912
+      "2032":
+        mid: 0.8974
+        low_births: 0.8874
+        high_births: 0.9074
+      "2033":
+        mid: 0.883
+        low_births: 0.8675
+        high_births: 0.8985
+      "2034":
+        mid: 0.8708
+        low_births: 0.8497
+        high_births: 0.892
+  - unit: ferrisburgh
+    towns:
+      - town/ferrisburgh
+    county: ADDISON
+    fy2026: 292.55
+    fy2028: 287.81
+    growth:
+      "2029":
+        mid: 0.9852
+        low_births: 0.9852
+        high_births: 0.9852
+      "2030":
+        mid: 0.9887
+        low_births: 0.9868
+        high_births: 0.9906
+      "2031":
+        mid: 0.9924
+        low_births: 0.9859
+        high_births: 0.9989
+      "2032":
+        mid: 0.9965
+        low_births: 0.9839
+        high_births: 1.0091
+      "2033":
+        mid: 1.0044
+        low_births: 0.9849
+        high_births: 1.0238
+      "2034":
+        mid: 1.0128
+        low_births: 0.9862
+        high_births: 1.0394
+  - unit: fletcher
+    towns:
+      - town/fletcher
+    county: FRANKLIN
+    fy2026: 199.76
+    fy2028: 192.13
+    growth:
+      "2029":
+        mid: 0.9404
+        low_births: 0.9404
+        high_births: 0.9404
+      "2030":
+        mid: 0.9238
+        low_births: 0.9223
+        high_births: 0.9253
+      "2031":
+        mid: 0.9089
+        low_births: 0.9037
+        high_births: 0.9141
+      "2032":
+        mid: 0.8942
+        low_births: 0.8841
+        high_births: 0.9043
+      "2033":
+        mid: 0.8773
+        low_births: 0.8617
+        high_births: 0.893
+      "2034":
+        mid: 0.8628
+        low_births: 0.8415
+        high_births: 0.8842
+  - unit: franklin
+    towns:
+      - town/franklin
+    county: FRANKLIN
+    fy2026: 227.44
+    fy2028: 221.01
+    growth:
+      "2029":
+        mid: 0.9749
+        low_births: 0.9749
+        high_births: 0.9749
+      "2030":
+        mid: 0.9685
+        low_births: 0.9668
+        high_births: 0.9701
+      "2031":
+        mid: 0.9635
+        low_births: 0.9577
+        high_births: 0.9694
+      "2032":
+        mid: 0.959
+        low_births: 0.9477
+        high_births: 0.9703
+      "2033":
+        mid: 0.9536
+        low_births: 0.9361
+        high_births: 0.971
+      "2034":
+        mid: 0.9495
+        low_births: 0.9256
+        high_births: 0.9733
+  - unit: georgia
+    towns:
+      - town/georgia
+    county: FRANKLIN
+    fy2026: 853.67
+    fy2028: 814.51
+    growth:
+      "2029":
+        mid: 0.9367
+        low_births: 0.9367
+        high_births: 0.9367
+      "2030":
+        mid: 0.9223
+        low_births: 0.9208
+        high_births: 0.9237
+      "2031":
+        mid: 0.9095
+        low_births: 0.9044
+        high_births: 0.9147
+      "2032":
+        mid: 0.8973
+        low_births: 0.8874
+        high_births: 0.9072
+      "2033":
+        mid: 0.8856
+        low_births: 0.8702
+        high_births: 0.901
+      "2034":
+        mid: 0.8756
+        low_births: 0.8546
+        high_births: 0.8966
+  - unit: glover
+    towns:
+      - town/glover
+    county: ORLEANS
+    fy2026: 120
+    fy2028: 110.18
+    growth:
+      "2029":
+        mid: 0.8912
+        low_births: 0.8912
+        high_births: 0.8912
+      "2030":
+        mid: 0.864
+        low_births: 0.8625
+        high_births: 0.8656
+      "2031":
+        mid: 0.8399
+        low_births: 0.8346
+        high_births: 0.8451
+      "2032":
+        mid: 0.8168
+        low_births: 0.8066
+        high_births: 0.827
+      "2033":
+        mid: 0.8022
+        low_births: 0.7864
+        high_births: 0.818
+      "2034":
+        mid: 0.7899
+        low_births: 0.7683
+        high_births: 0.8115
+  - unit: goshen
+    towns:
+      - town/goshen
+    county: ADDISON
+    fy2026: 14
+    fy2028: 11.59
+    growth:
+      "2029":
+        mid: 0.8263
+        low_births: 0.8263
+        high_births: 0.8263
+      "2030":
+        mid: 0.8536
+        low_births: 0.8518
+        high_births: 0.8555
+      "2031":
+        mid: 0.8804
+        low_births: 0.8739
+        high_births: 0.8868
+      "2032":
+        mid: 0.9051
+        low_births: 0.8927
+        high_births: 0.9176
+      "2033":
+        mid: 0.9115
+        low_births: 0.8922
+        high_births: 0.9308
+      "2034":
+        mid: 0.9184
+        low_births: 0.8921
+        high_births: 0.9448
+  - unit: grafton
+    towns:
+      - town/grafton
+    county: WINDHAM
+    fy2026: 42.94
+    fy2028: 31.27
+    growth:
+      "2029":
+        mid: 0.7489
+        low_births: 0.7489
+        high_births: 0.7489
+      "2030":
+        mid: 0.7505
+        low_births: 0.7491
+        high_births: 0.7519
+      "2031":
+        mid: 0.7529
+        low_births: 0.7479
+        high_births: 0.758
+      "2032":
+        mid: 0.7545
+        low_births: 0.7448
+        high_births: 0.7641
+      "2033":
+        mid: 0.7434
+        low_births: 0.7285
+        high_births: 0.7584
+      "2034":
+        mid: 0.7352
+        low_births: 0.7147
+        high_births: 0.7557
+  - unit: granby
+    towns:
+      - town/granby
+    county: ESSEX
+    fy2026: 4
+    fy2028: 1.5
+    growth:
+      "2029":
+        mid: 0.3201
+        low_births: 0.3201
+        high_births: 0.3201
+      "2030":
+        mid: 0.2657
+        low_births: 0.2655
+        high_births: 0.266
+      "2031":
+        mid: 0.2144
+        low_births: 0.2135
+        high_births: 0.2153
+      "2032":
+        mid: 0.1669
+        low_births: 0.1653
+        high_births: 0.1686
+      "2033":
+        mid: 0.1636
+        low_births: 0.161
+        high_births: 0.1662
+      "2034":
+        mid: 0.1605
+        low_births: 0.1569
+        high_births: 0.1641
+  - unit: grand-isle
+    towns:
+      - town/grand-isle
+    county: GRAND ISLE
+    fy2026: 265.15
+    fy2028: 250.46
+    growth:
+      "2029":
+        mid: 0.9437
+        low_births: 0.9437
+        high_births: 0.9437
+      "2030":
+        mid: 0.9343
+        low_births: 0.9326
+        high_births: 0.936
+      "2031":
+        mid: 0.9253
+        low_births: 0.9193
+        high_births: 0.9312
+      "2032":
+        mid: 0.917
+        low_births: 0.9054
+        high_births: 0.9285
+      "2033":
+        mid: 0.9196
+        low_births: 0.9018
+        high_births: 0.9374
+      "2034":
+        mid: 0.9235
+        low_births: 0.8991
+        high_births: 0.9479
+  - unit: granville
+    towns:
+      - town/granville
+    county: ADDISON
+    fy2026: 44.46
+    fy2028: 36.16
+    growth:
+      "2029":
+        mid: 0.7898
+        low_births: 0.7898
+        high_births: 0.7898
+      "2030":
+        mid: 0.7438
+        low_births: 0.743
+        high_births: 0.7446
+      "2031":
+        mid: 0.6985
+        low_births: 0.6957
+        high_births: 0.7013
+      "2032":
+        mid: 0.6558
+        low_births: 0.6504
+        high_births: 0.6612
+      "2033":
+        mid: 0.6383
+        low_births: 0.6299
+        high_births: 0.6467
+      "2034":
+        mid: 0.6214
+        low_births: 0.6099
+        high_births: 0.6329
+  - unit: greensboro
+    towns:
+      - town/greensboro
+    county: ORLEANS
+    fy2026: 62.92
+    fy2028: 54.76
+    growth:
+      "2029":
+        mid: 0.8215
+        low_births: 0.8215
+        high_births: 0.8215
+      "2030":
+        mid: 0.7894
+        low_births: 0.7878
+        high_births: 0.7909
+      "2031":
+        mid: 0.762
+        low_births: 0.7567
+        high_births: 0.7673
+      "2032":
+        mid: 0.7377
+        low_births: 0.7274
+        high_births: 0.748
+      "2033":
+        mid: 0.7388
+        low_births: 0.7229
+        high_births: 0.7546
+      "2034":
+        mid: 0.7415
+        low_births: 0.7199
+        high_births: 0.7632
+  - unit: groton
+    towns:
+      - town/groton
+    county: CALEDONIA
+    fy2026: 156.5
+    fy2028: 137.92
+    growth:
+      "2029":
+        mid: 0.8653
+        low_births: 0.8653
+        high_births: 0.8653
+      "2030":
+        mid: 0.8484
+        low_births: 0.847
+        high_births: 0.8497
+      "2031":
+        mid: 0.8317
+        low_births: 0.827
+        high_births: 0.8364
+      "2032":
+        mid: 0.8154
+        low_births: 0.8063
+        high_births: 0.8245
+      "2033":
+        mid: 0.8038
+        low_births: 0.7897
+        high_births: 0.8179
+      "2034":
+        mid: 0.7933
+        low_births: 0.7741
+        high_births: 0.8126
+  - unit: guildhall
+    towns:
+      - town/guildhall
+    county: ESSEX
+    fy2026: 40.25
+    fy2028: 46.16
+    growth:
+      "2029":
+        mid: 1.1759
+        low_births: 1.1759
+        high_births: 1.1759
+      "2030":
+        mid: 1.1551
+        low_births: 1.1532
+        high_births: 1.157
+      "2031":
+        mid: 1.137
+        low_births: 1.1304
+        high_births: 1.1437
+      "2032":
+        mid: 1.121
+        low_births: 1.1082
+        high_births: 1.1338
+      "2033":
+        mid: 1.12
+        low_births: 1.1002
+        high_births: 1.1399
+      "2034":
+        mid: 1.1192
+        low_births: 1.0921
+        high_births: 1.1464
+  - unit: guilford
+    towns:
+      - town/guilford
+    county: WINDHAM
+    fy2026: 249.76
+    fy2028: 234.44
+    growth:
+      "2029":
+        mid: 0.924
+        low_births: 0.924
+        high_births: 0.924
+      "2030":
+        mid: 0.9126
+        low_births: 0.9112
+        high_births: 0.9141
+      "2031":
+        mid: 0.9011
+        low_births: 0.8959
+        high_births: 0.9063
+      "2032":
+        mid: 0.8893
+        low_births: 0.8792
+        high_births: 0.8993
+      "2033":
+        mid: 0.8743
+        low_births: 0.8588
+        high_births: 0.8898
+      "2034":
+        mid: 0.8607
+        low_births: 0.8395
+        high_births: 0.8819
+  - unit: halifax
+    towns:
+      - town/halifax
+    county: WINDHAM
+    fy2026: 89.67
+    fy2028: 98.27
+    growth:
+      "2029":
+        mid: 1.0646
+        low_births: 1.0646
+        high_births: 1.0646
+      "2030":
+        mid: 1.0366
+        low_births: 1.0352
+        high_births: 1.0381
+      "2031":
+        mid: 1.0103
+        low_births: 1.0053
+        high_births: 1.0152
+      "2032":
+        mid: 0.9837
+        low_births: 0.9741
+        high_births: 0.9934
+      "2033":
+        mid: 0.9455
+        low_births: 0.9306
+        high_births: 0.9603
+      "2034":
+        mid: 0.9101
+        low_births: 0.8898
+        high_births: 0.9304
+  - unit: hancock
+    towns:
+      - town/hancock
+    county: ADDISON
+    fy2026: 52.5
+    fy2028: 50.23
+    growth:
+      "2029":
+        mid: 0.9241
+        low_births: 0.9241
+        high_births: 0.9241
+      "2030":
+        mid: 0.8947
+        low_births: 0.8934
+        high_births: 0.8961
+      "2031":
+        mid: 0.867
+        low_births: 0.8623
+        high_births: 0.8717
+      "2032":
+        mid: 0.8409
+        low_births: 0.8317
+        high_births: 0.85
+      "2033":
+        mid: 0.828
+        low_births: 0.8139
+        high_births: 0.842
+      "2034":
+        mid: 0.8169
+        low_births: 0.7976
+        high_births: 0.8361
+  - unit: hardwick
+    towns:
+      - town/hardwick
+    county: CALEDONIA
+    fy2026: 414.61
+    fy2028: 380.14
+    growth:
+      "2029":
+        mid: 0.8951
+        low_births: 0.8951
+        high_births: 0.8951
+      "2030":
+        mid: 0.8671
+        low_births: 0.8658
+        high_births: 0.8685
+      "2031":
+        mid: 0.8413
+        low_births: 0.8365
+        high_births: 0.846
+      "2032":
+        mid: 0.817
+        low_births: 0.8078
+        high_births: 0.8261
+      "2033":
+        mid: 0.8047
+        low_births: 0.7906
+        high_births: 0.8188
+      "2034":
+        mid: 0.794
+        low_births: 0.7746
+        high_births: 0.8133
+  - unit: hartford
+    towns:
+      - town/hartford
+    county: WINDSOR
+    fy2026: 1309.33
+    fy2028: 1209.56
+    growth:
+      "2029":
+        mid: 0.9071
+        low_births: 0.9071
+        high_births: 0.9071
+      "2030":
+        mid: 0.8828
+        low_births: 0.8815
+        high_births: 0.8842
+      "2031":
+        mid: 0.8602
+        low_births: 0.8556
+        high_births: 0.8649
+      "2032":
+        mid: 0.8387
+        low_births: 0.8297
+        high_births: 0.8477
+      "2033":
+        mid: 0.823
+        low_births: 0.8091
+        high_births: 0.8368
+      "2034":
+        mid: 0.8088
+        low_births: 0.7898
+        high_births: 0.8277
+  - unit: hartland
+    towns:
+      - town/hartland
+    county: WINDSOR
+    fy2026: 392.84
+    fy2028: 405.78
+    growth:
+      "2029":
+        mid: 1.0116
+        low_births: 1.0116
+        high_births: 1.0116
+      "2030":
+        mid: 0.984
+        low_births: 0.9824
+        high_births: 0.9855
+      "2031":
+        mid: 0.9584
+        low_births: 0.9529
+        high_births: 0.9639
+      "2032":
+        mid: 0.9347
+        low_births: 0.924
+        high_births: 0.9454
+      "2033":
+        mid: 0.9266
+        low_births: 0.91
+        high_births: 0.9431
+      "2034":
+        mid: 0.9198
+        low_births: 0.8973
+        high_births: 0.9424
+  - unit: highgate
+    towns:
+      - town/highgate
+    county: FRANKLIN
+    fy2026: 508.26
+    fy2028: 518.72
+    growth:
+      "2029":
+        mid: 0.9919
+        low_births: 0.9919
+        high_births: 0.9919
+      "2030":
+        mid: 0.9721
+        low_births: 0.9705
+        high_births: 0.9736
+      "2031":
+        mid: 0.9537
+        low_births: 0.9483
+        high_births: 0.9592
+      "2032":
+        mid: 0.9365
+        low_births: 0.9259
+        high_births: 0.947
+      "2033":
+        mid: 0.9271
+        low_births: 0.9108
+        high_births: 0.9434
+      "2034":
+        mid: 0.919
+        low_births: 0.8967
+        high_births: 0.9413
+  - unit: hinesburg
+    towns:
+      - town/hinesburg
+    county: CHITTENDEN
+    fy2026: 798.32
+    fy2028: 758.72
+    growth:
+      "2029":
+        mid: 0.918
+        low_births: 0.918
+        high_births: 0.918
+      "2030":
+        mid: 0.8943
+        low_births: 0.8929
+        high_births: 0.8956
+      "2031":
+        mid: 0.8721
+        low_births: 0.8673
+        high_births: 0.8769
+      "2032":
+        mid: 0.8511
+        low_births: 0.8418
+        high_births: 0.8603
+      "2033":
+        mid: 0.8381
+        low_births: 0.8238
+        high_births: 0.8524
+      "2034":
+        mid: 0.8265
+        low_births: 0.807
+        high_births: 0.8461
+  - unit: holland
+    towns:
+      - town/holland
+    county: ORLEANS
+    fy2026: 88.78
+    fy2028: 92.3
+    growth:
+      "2029":
+        mid: 1.0614
+        low_births: 1.0614
+        high_births: 1.0614
+      "2030":
+        mid: 1.0798
+        low_births: 1.0776
+        high_births: 1.0819
+      "2031":
+        mid: 1.0967
+        low_births: 1.0893
+        high_births: 1.1041
+      "2032":
+        mid: 1.1123
+        low_births: 1.0979
+        high_births: 1.1267
+      "2033":
+        mid: 1.1152
+        low_births: 1.093
+        high_births: 1.1374
+      "2034":
+        mid: 1.1191
+        low_births: 1.0888
+        high_births: 1.1495
+  - unit: hubbardton
+    towns:
+      - town/hubbardton
+    county: RUTLAND
+    fy2026: 65
+    fy2028: 64.54
+    growth:
+      "2029":
+        mid: 0.9449
+        low_births: 0.9449
+        high_births: 0.9449
+      "2030":
+        mid: 0.906
+        low_births: 0.9049
+        high_births: 0.907
+      "2031":
+        mid: 0.8679
+        low_births: 0.8642
+        high_births: 0.8716
+      "2032":
+        mid: 0.8307
+        low_births: 0.8235
+        high_births: 0.8378
+      "2033":
+        mid: 0.7994
+        low_births: 0.7883
+        high_births: 0.8105
+      "2034":
+        mid: 0.7693
+        low_births: 0.7541
+        high_births: 0.7844
+  - unit: huntington
+    towns:
+      - town/huntington
+    county: CHITTENDEN
+    fy2026: 284.59
+    fy2028: 299.54
+    growth:
+      "2029":
+        mid: 1.0353
+        low_births: 1.0353
+        high_births: 1.0353
+      "2030":
+        mid: 1.0321
+        low_births: 1.0303
+        high_births: 1.034
+      "2031":
+        mid: 1.0307
+        low_births: 1.0241
+        high_births: 1.0372
+      "2032":
+        mid: 1.03
+        low_births: 1.0173
+        high_births: 1.0427
+      "2033":
+        mid: 1.0273
+        low_births: 1.0077
+        high_births: 1.0469
+      "2034":
+        mid: 1.0263
+        low_births: 0.9996
+        high_births: 1.0531
+  - unit: hyde-park
+    towns:
+      - town/hyde-park
+    county: LAMOILLE
+    fy2026: 366.41
+    fy2028: 348.57
+    growth:
+      "2029":
+        mid: 0.9216
+        low_births: 0.9216
+        high_births: 0.9216
+      "2030":
+        mid: 0.8957
+        low_births: 0.8943
+        high_births: 0.897
+      "2031":
+        mid: 0.8714
+        low_births: 0.8665
+        high_births: 0.8762
+      "2032":
+        mid: 0.848
+        low_births: 0.8387
+        high_births: 0.8573
+      "2033":
+        mid: 0.833
+        low_births: 0.8186
+        high_births: 0.8475
+      "2034":
+        mid: 0.8195
+        low_births: 0.7998
+        high_births: 0.8392
+  - unit: ira
+    towns:
+      - town/ira
+    county: RUTLAND
+    fy2026: 40.75
+    fy2028: 40.35
+    growth:
+      "2029":
+        mid: 0.9518
+        low_births: 0.9518
+        high_births: 0.9518
+      "2030":
+        mid: 0.9321
+        low_births: 0.9305
+        high_births: 0.9338
+      "2031":
+        mid: 0.9145
+        low_births: 0.9088
+        high_births: 0.9203
+      "2032":
+        mid: 0.8976
+        low_births: 0.8864
+        high_births: 0.9087
+      "2033":
+        mid: 0.8963
+        low_births: 0.8791
+        high_births: 0.9135
+      "2034":
+        mid: 0.8965
+        low_births: 0.873
+        high_births: 0.9201
+  - unit: irasburg
+    towns:
+      - town/irasburg
+    county: ORLEANS
+    fy2026: 175.65
+    fy2028: 173.49
+    growth:
+      "2029":
+        mid: 0.9485
+        low_births: 0.9485
+        high_births: 0.9485
+      "2030":
+        mid: 0.9239
+        low_births: 0.9224
+        high_births: 0.9254
+      "2031":
+        mid: 0.9006
+        low_births: 0.8953
+        high_births: 0.9058
+      "2032":
+        mid: 0.8782
+        low_births: 0.868
+        high_births: 0.8884
+      "2033":
+        mid: 0.8632
+        low_births: 0.8475
+        high_births: 0.8789
+      "2034":
+        mid: 0.8497
+        low_births: 0.8283
+        high_births: 0.8712
+  - unit: isle-la-motte
+    towns:
+      - town/isle-lamotte
+    county: GRAND ISLE
+    fy2026: 55.28
+    fy2028: 50.85
+    growth:
+      "2029":
+        mid: 0.8794
+        low_births: 0.8794
+        high_births: 0.8794
+      "2030":
+        mid: 0.8523
+        low_births: 0.8509
+        high_births: 0.8538
+      "2031":
+        mid: 0.8265
+        low_births: 0.8214
+        high_births: 0.8316
+      "2032":
+        mid: 0.8025
+        low_births: 0.7927
+        high_births: 0.8123
+      "2033":
+        mid: 0.7999
+        low_births: 0.7847
+        high_births: 0.815
+      "2034":
+        mid: 0.7976
+        low_births: 0.7769
+        high_births: 0.8183
+  - unit: jamaica
+    towns:
+      - town/jamaica
+    county: WINDHAM
+    fy2026: 80.17
+    fy2028: 68.52
+    growth:
+      "2029":
+        mid: 0.8037
+        low_births: 0.8037
+        high_births: 0.8037
+      "2030":
+        mid: 0.7634
+        low_births: 0.7624
+        high_births: 0.7645
+      "2031":
+        mid: 0.7245
+        low_births: 0.7207
+        high_births: 0.7283
+      "2032":
+        mid: 0.6881
+        low_births: 0.6807
+        high_births: 0.6954
+      "2033":
+        mid: 0.6757
+        low_births: 0.6643
+        high_births: 0.6871
+      "2034":
+        mid: 0.6643
+        low_births: 0.6488
+        high_births: 0.6799
+  - unit: jay
+    towns:
+      - town/jay
+    county: ORLEANS
+    fy2026: 70.5
+    fy2028: 69.04
+    growth:
+      "2029":
+        mid: 0.9773
+        low_births: 0.9773
+        high_births: 0.9773
+      "2030":
+        mid: 0.9967
+        low_births: 0.9945
+        high_births: 0.9988
+      "2031":
+        mid: 1.0134
+        low_births: 1.006
+        high_births: 1.0209
+      "2032":
+        mid: 1.0286
+        low_births: 1.0142
+        high_births: 1.0431
+      "2033":
+        mid: 1.0385
+        low_births: 1.0162
+        high_births: 1.0608
+      "2034":
+        mid: 1.0491
+        low_births: 1.0186
+        high_births: 1.0797
+  - unit: jericho
+    towns:
+      - town/jericho
+    county: CHITTENDEN
+    fy2026: 912.22
+    fy2028: 903.63
+    growth:
+      "2029":
+        mid: 0.9687
+        low_births: 0.9687
+        high_births: 0.9687
+      "2030":
+        mid: 0.9588
+        low_births: 0.9571
+        high_births: 0.9605
+      "2031":
+        mid: 0.9505
+        low_births: 0.9446
+        high_births: 0.9564
+      "2032":
+        mid: 0.9427
+        low_births: 0.9314
+        high_births: 0.9541
+      "2033":
+        mid: 0.9353
+        low_births: 0.9177
+        high_births: 0.9529
+      "2034":
+        mid: 0.9298
+        low_births: 0.9058
+        high_births: 0.9539
+  - unit: johnson
+    towns:
+      - town/johnson
+    county: LAMOILLE
+    fy2026: 417.11
+    fy2028: 380.82
+    growth:
+      "2029":
+        mid: 0.903
+        low_births: 0.903
+        high_births: 0.903
+      "2030":
+        mid: 0.8863
+        low_births: 0.8848
+        high_births: 0.8878
+      "2031":
+        mid: 0.8714
+        low_births: 0.8661
+        high_births: 0.8767
+      "2032":
+        mid: 0.8579
+        low_births: 0.8476
+        high_births: 0.8682
+      "2033":
+        mid: 0.8528
+        low_births: 0.8369
+        high_births: 0.8687
+      "2034":
+        mid: 0.8489
+        low_births: 0.8272
+        high_births: 0.8706
+  - unit: killington
+    towns:
+      - town/killington
+    county: RUTLAND
+    fy2026: 105.5
+    fy2028: 93.03
+    growth:
+      "2029":
+        mid: 0.8742
+        low_births: 0.8742
+        high_births: 0.8742
+      "2030":
+        mid: 0.8521
+        low_births: 0.8508
+        high_births: 0.8533
+      "2031":
+        mid: 0.8319
+        low_births: 0.8276
+        high_births: 0.8362
+      "2032":
+        mid: 0.8127
+        low_births: 0.8044
+        high_births: 0.821
+      "2033":
+        mid: 0.7948
+        low_births: 0.7819
+        high_births: 0.8077
+      "2034":
+        mid: 0.7783
+        low_births: 0.7607
+        high_births: 0.7959
+  - unit: kirby
+    towns:
+      - town/kirby
+    county: CALEDONIA
+    fy2026: 142.24
+    fy2028: 143.69
+    growth:
+      "2029":
+        mid: 0.97
+        low_births: 0.97
+        high_births: 0.97
+      "2030":
+        mid: 0.9271
+        low_births: 0.926
+        high_births: 0.9281
+      "2031":
+        mid: 0.8841
+        low_births: 0.8803
+        high_births: 0.8878
+      "2032":
+        mid: 0.8417
+        low_births: 0.8344
+        high_births: 0.849
+      "2033":
+        mid: 0.8084
+        low_births: 0.7971
+        high_births: 0.8197
+      "2034":
+        mid: 0.7765
+        low_births: 0.761
+        high_births: 0.7919
+  - unit: landgrove
+    towns:
+      - town/landgrove
+    county: BENNINGTON
+    fy2026: 17.38
+    fy2028: 19.9
+    growth:
+      "2029":
+        mid: 1.0503
+        low_births: 1.0503
+        high_births: 1.0503
+      "2030":
+        mid: 0.9899
+        low_births: 0.9884
+        high_births: 0.9913
+      "2031":
+        mid: 0.9338
+        low_births: 0.9287
+        high_births: 0.939
+      "2032":
+        mid: 0.8821
+        low_births: 0.8721
+        high_births: 0.892
+      "2033":
+        mid: 0.8688
+        low_births: 0.8534
+        high_births: 0.8842
+      "2034":
+        mid: 0.8575
+        low_births: 0.8365
+        high_births: 0.8785
+  - unit: leicester
+    towns:
+      - town/leicester
+    county: ADDISON
+    fy2026: 90.04
+    fy2028: 87.38
+    growth:
+      "2029":
+        mid: 0.9871
+        low_births: 0.9871
+        high_births: 0.9871
+      "2030":
+        mid: 0.984
+        low_births: 0.9822
+        high_births: 0.9857
+      "2031":
+        mid: 0.9835
+        low_births: 0.9773
+        high_births: 0.9896
+      "2032":
+        mid: 0.9836
+        low_births: 0.9718
+        high_births: 0.9955
+      "2033":
+        mid: 0.9853
+        low_births: 0.967
+        high_births: 1.0037
+      "2034":
+        mid: 0.9891
+        low_births: 0.964
+        high_births: 1.0141
+  - unit: lemington
+    towns:
+      - town/lemington
+    county: ESSEX
+    fy2026: 11.25
+    fy2028: 8.5
+    growth:
+      "2029":
+        mid: 0.6815
+        low_births: 0.6815
+        high_births: 0.6815
+      "2030":
+        mid: 0.6052
+        low_births: 0.6047
+        high_births: 0.6057
+      "2031":
+        mid: 0.532
+        low_births: 0.5302
+        high_births: 0.5338
+      "2032":
+        mid: 0.4624
+        low_births: 0.459
+        high_births: 0.4658
+      "2033":
+        mid: 0.43
+        low_births: 0.4248
+        high_births: 0.4353
+      "2034":
+        mid: 0.3991
+        low_births: 0.3918
+        high_births: 0.4063
+  - unit: lincoln
+    towns:
+      - town/lincoln
+    county: ADDISON
+    fy2026: 186.92
+    fy2028: 189.22
+    growth:
+      "2029":
+        mid: 0.9761
+        low_births: 0.9761
+        high_births: 0.9761
+      "2030":
+        mid: 0.9645
+        low_births: 0.9628
+        high_births: 0.9662
+      "2031":
+        mid: 0.9529
+        low_births: 0.947
+        high_births: 0.9588
+      "2032":
+        mid: 0.9422
+        low_births: 0.9308
+        high_births: 0.9536
+      "2033":
+        mid: 0.9464
+        low_births: 0.9288
+        high_births: 0.964
+      "2034":
+        mid: 0.9511
+        low_births: 0.927
+        high_births: 0.9752
+  - unit: londonderry
+    towns:
+      - town/londonderry
+    county: WINDHAM
+    fy2026: 297.38
+    fy2028: 278.51
+    growth:
+      "2029":
+        mid: 0.8999
+        low_births: 0.8999
+        high_births: 0.8999
+      "2030":
+        mid: 0.8606
+        low_births: 0.8594
+        high_births: 0.8619
+      "2031":
+        mid: 0.8237
+        low_births: 0.8194
+        high_births: 0.828
+      "2032":
+        mid: 0.789
+        low_births: 0.7807
+        high_births: 0.7973
+      "2033":
+        mid: 0.7701
+        low_births: 0.7573
+        high_births: 0.783
+      "2034":
+        mid: 0.7533
+        low_births: 0.7357
+        high_births: 0.7709
+  - unit: lowell
+    towns:
+      - town/lowell
+    county: ORLEANS
+    fy2026: 114.66
+    fy2028: 118.34
+    growth:
+      "2029":
+        mid: 1.023
+        low_births: 1.023
+        high_births: 1.023
+      "2030":
+        mid: 1.0194
+        low_births: 1.0176
+        high_births: 1.0212
+      "2031":
+        mid: 1.0167
+        low_births: 1.0102
+        high_births: 1.0231
+      "2032":
+        mid: 1.0133
+        low_births: 1.0008
+        high_births: 1.0257
+      "2033":
+        mid: 0.9968
+        low_births: 0.9775
+        high_births: 1.0161
+      "2034":
+        mid: 0.9832
+        low_births: 0.9568
+        high_births: 1.0095
+  - unit: ludlow
+    towns:
+      - town/ludlow
+    county: WINDSOR
+    fy2026: 154.03
+    fy2028: 146.52
+    growth:
+      "2029":
+        mid: 0.9424
+        low_births: 0.9424
+        high_births: 0.9424
+      "2030":
+        mid: 0.9208
+        low_births: 0.9193
+        high_births: 0.9224
+      "2031":
+        mid: 0.9031
+        low_births: 0.8977
+        high_births: 0.9085
+      "2032":
+        mid: 0.8874
+        low_births: 0.877
+        high_births: 0.8978
+      "2033":
+        mid: 0.8813
+        low_births: 0.8651
+        high_births: 0.8974
+      "2034":
+        mid: 0.8772
+        low_births: 0.8551
+        high_births: 0.8992
+  - unit: lunenburg
+    towns:
+      - town/lunenburg
+    county: ESSEX
+    fy2026: 142.71
+    fy2028: 138.03
+    growth:
+      "2029":
+        mid: 0.9349
+        low_births: 0.9349
+        high_births: 0.9349
+      "2030":
+        mid: 0.8978
+        low_births: 0.8965
+        high_births: 0.899
+      "2031":
+        mid: 0.8614
+        low_births: 0.8571
+        high_births: 0.8657
+      "2032":
+        mid: 0.826
+        low_births: 0.8176
+        high_births: 0.8344
+      "2033":
+        mid: 0.8031
+        low_births: 0.7902
+        high_births: 0.816
+      "2034":
+        mid: 0.7817
+        low_births: 0.764
+        high_births: 0.7993
+  - unit: lyndon
+    towns:
+      - town/lyndon
+    county: CALEDONIA
+    fy2026: 711.3
+    fy2028: 634.92
+    growth:
+      "2029":
+        mid: 0.8662
+        low_births: 0.8662
+        high_births: 0.8662
+      "2030":
+        mid: 0.8369
+        low_births: 0.8356
+        high_births: 0.8381
+      "2031":
+        mid: 0.8087
+        low_births: 0.8042
+        high_births: 0.8131
+      "2032":
+        mid: 0.7816
+        low_births: 0.7731
+        high_births: 0.7901
+      "2033":
+        mid: 0.7661
+        low_births: 0.7529
+        high_births: 0.7793
+      "2034":
+        mid: 0.7518
+        low_births: 0.7338
+        high_births: 0.7698
+  - unit: maidstone
+    towns:
+      - town/maidstone
+    county: ESSEX
+    fy2026: 16
+    fy2028: 16.51
+    growth:
+      "2029":
+        mid: 0.9887
+        low_births: 0.9887
+        high_births: 0.9887
+      "2030":
+        mid: 0.9359
+        low_births: 0.9349
+        high_births: 0.9368
+      "2031":
+        mid: 0.8829
+        low_births: 0.8796
+        high_births: 0.8862
+      "2032":
+        mid: 0.8301
+        low_births: 0.8237
+        high_births: 0.8365
+      "2033":
+        mid: 0.7801
+        low_births: 0.7702
+        high_births: 0.79
+      "2034":
+        mid: 0.7316
+        low_births: 0.7181
+        high_births: 0.7451
+  - unit: manchester
+    towns:
+      - town/manchester
+    county: BENNINGTON
+    fy2026: 623.96
+    fy2028: 563.27
+    growth:
+      "2029":
+        mid: 0.8552
+        low_births: 0.8552
+        high_births: 0.8552
+      "2030":
+        mid: 0.8101
+        low_births: 0.8089
+        high_births: 0.8112
+      "2031":
+        mid: 0.7673
+        low_births: 0.7631
+        high_births: 0.7714
+      "2032":
+        mid: 0.7269
+        low_births: 0.7189
+        high_births: 0.735
+      "2033":
+        mid: 0.7115
+        low_births: 0.6991
+        high_births: 0.7239
+      "2034":
+        mid: 0.6974
+        low_births: 0.6804
+        high_births: 0.7145
+  - unit: marlboro
+    towns:
+      - town/marlboro
+    county: WINDHAM
+    fy2026: 117.83
+    fy2028: 88
+    growth:
+      "2029":
+        mid: 0.689
+        low_births: 0.689
+        high_births: 0.689
+      "2030":
+        mid: 0.6467
+        low_births: 0.646
+        high_births: 0.6475
+      "2031":
+        mid: 0.606
+        low_births: 0.6035
+        high_births: 0.6086
+      "2032":
+        mid: 0.5666
+        low_births: 0.5617
+        high_births: 0.5716
+      "2033":
+        mid: 0.5405
+        low_births: 0.5329
+        high_births: 0.5481
+      "2034":
+        mid: 0.5158
+        low_births: 0.5053
+        high_births: 0.5262
+  - unit: marshfield
+    towns:
+      - town/marshfield
+    county: WASHINGTON
+    fy2026: 164.56
+    fy2028: 149.43
+    growth:
+      "2029":
+        mid: 0.8953
+        low_births: 0.8953
+        high_births: 0.8953
+      "2030":
+        mid: 0.8806
+        low_births: 0.8792
+        high_births: 0.882
+      "2031":
+        mid: 0.8661
+        low_births: 0.8612
+        high_births: 0.8711
+      "2032":
+        mid: 0.8504
+        low_births: 0.8409
+        high_births: 0.86
+      "2033":
+        mid: 0.8245
+        low_births: 0.8097
+        high_births: 0.8393
+      "2034":
+        mid: 0.8012
+        low_births: 0.781
+        high_births: 0.8215
+  - unit: mendon
+    towns:
+      - town/mendon
+    county: RUTLAND
+    fy2026: 116.48
+    fy2028: 120.34
+    growth:
+      "2029":
+        mid: 1.0168
+        low_births: 1.0168
+        high_births: 1.0168
+      "2030":
+        mid: 0.9878
+        low_births: 0.9863
+        high_births: 0.9894
+      "2031":
+        mid: 0.9611
+        low_births: 0.9556
+        high_births: 0.9665
+      "2032":
+        mid: 0.9357
+        low_births: 0.9251
+        high_births: 0.9463
+      "2033":
+        mid: 0.9165
+        low_births: 0.9002
+        high_births: 0.9329
+      "2034":
+        mid: 0.8997
+        low_births: 0.8773
+        high_births: 0.922
+  - unit: middlebury
+    towns:
+      - town/middlebury
+    county: ADDISON
+    fy2026: 868.77
+    fy2028: 818.74
+    growth:
+      "2029":
+        mid: 0.92
+        low_births: 0.92
+        high_births: 0.92
+      "2030":
+        mid: 0.9014
+        low_births: 0.9
+        high_births: 0.9029
+      "2031":
+        mid: 0.8844
+        low_births: 0.8794
+        high_births: 0.8895
+      "2032":
+        mid: 0.8683
+        low_births: 0.8585
+        high_births: 0.878
+      "2033":
+        mid: 0.8578
+        low_births: 0.8427
+        high_births: 0.8729
+      "2034":
+        mid: 0.8488
+        low_births: 0.8282
+        high_births: 0.8694
+  - unit: middlesex
+    towns:
+      - town/middlesex
+    county: WASHINGTON
+    fy2026: 237.02
+    fy2028: 232.07
+    growth:
+      "2029":
+        mid: 0.9501
+        low_births: 0.9501
+        high_births: 0.9501
+      "2030":
+        mid: 0.922
+        low_births: 0.9204
+        high_births: 0.9235
+      "2031":
+        mid: 0.8971
+        low_births: 0.8917
+        high_births: 0.9024
+      "2032":
+        mid: 0.8742
+        low_births: 0.8638
+        high_births: 0.8846
+      "2033":
+        mid: 0.8683
+        low_births: 0.8522
+        high_births: 0.8844
+      "2034":
+        mid: 0.8638
+        low_births: 0.8418
+        high_births: 0.8858
+  - unit: middletown-springs
+    towns:
+      - town/middletown-springs
+    county: RUTLAND
+    fy2026: 106.83
+    fy2028: 101.93
+    growth:
+      "2029":
+        mid: 0.935
+        low_births: 0.935
+        high_births: 0.935
+      "2030":
+        mid: 0.9056
+        low_births: 0.9042
+        high_births: 0.9071
+      "2031":
+        mid: 0.8797
+        low_births: 0.8746
+        high_births: 0.8848
+      "2032":
+        mid: 0.856
+        low_births: 0.8462
+        high_births: 0.8659
+      "2033":
+        mid: 0.8511
+        low_births: 0.8359
+        high_births: 0.8663
+      "2034":
+        mid: 0.8477
+        low_births: 0.8269
+        high_births: 0.8684
+  - unit: milton
+    towns:
+      - town/milton
+    county: CHITTENDEN
+    fy2026: 1475.46
+    fy2028: 1457.18
+    growth:
+      "2029":
+        mid: 0.9587
+        low_births: 0.9587
+        high_births: 0.9587
+      "2030":
+        mid: 0.9429
+        low_births: 0.9414
+        high_births: 0.9445
+      "2031":
+        mid: 0.9287
+        low_births: 0.9233
+        high_births: 0.9341
+      "2032":
+        mid: 0.9151
+        low_births: 0.9046
+        high_births: 0.9255
+      "2033":
+        mid: 0.9032
+        low_births: 0.887
+        high_births: 0.9193
+      "2034":
+        mid: 0.893
+        low_births: 0.8709
+        high_births: 0.9151
+  - unit: monkton
+    towns:
+      - town/monkton
+    county: ADDISON
+    fy2026: 254.92
+    fy2028: 239.01
+    growth:
+      "2029":
+        mid: 0.9394
+        low_births: 0.9394
+        high_births: 0.9394
+      "2030":
+        mid: 0.9362
+        low_births: 0.9346
+        high_births: 0.9379
+      "2031":
+        mid: 0.935
+        low_births: 0.9293
+        high_births: 0.9407
+      "2032":
+        mid: 0.9345
+        low_births: 0.9234
+        high_births: 0.9456
+      "2033":
+        mid: 0.935
+        low_births: 0.9179
+        high_births: 0.9521
+      "2034":
+        mid: 0.9368
+        low_births: 0.9134
+        high_births: 0.9602
+  - unit: montgomery
+    towns:
+      - town/montgomery
+    county: FRANKLIN
+    fy2026: 199.04
+    fy2028: 209.81
+    growth:
+      "2029":
+        mid: 1.0412
+        low_births: 1.0412
+        high_births: 1.0412
+      "2030":
+        mid: 1.0185
+        low_births: 1.0169
+        high_births: 1.0201
+      "2031":
+        mid: 0.9982
+        low_births: 0.9926
+        high_births: 1.0039
+      "2032":
+        mid: 0.9791
+        low_births: 0.9682
+        high_births: 0.9899
+      "2033":
+        mid: 0.9636
+        low_births: 0.9468
+        high_births: 0.9804
+      "2034":
+        mid: 0.9506
+        low_births: 0.9276
+        high_births: 0.9736
+  - unit: montpelier
+    towns:
+      - town/montpelier
+    county: WASHINGTON
+    fy2026: 1098.05
+    fy2028: 1085.55
+    growth:
+      "2029":
+        mid: 0.9682
+        low_births: 0.9682
+        high_births: 0.9682
+      "2030":
+        mid: 0.9442
+        low_births: 0.9427
+        high_births: 0.9457
+      "2031":
+        mid: 0.9218
+        low_births: 0.9165
+        high_births: 0.927
+      "2032":
+        mid: 0.9003
+        low_births: 0.8902
+        high_births: 0.9105
+      "2033":
+        mid: 0.8842
+        low_births: 0.8685
+        high_births: 0.8999
+      "2034":
+        mid: 0.8698
+        low_births: 0.8483
+        high_births: 0.8912
+  - unit: moretown
+    towns:
+      - town/moretown
+    county: WASHINGTON
+    fy2026: 261.26
+    fy2028: 270
+    growth:
+      "2029":
+        mid: 1.0372
+        low_births: 1.0372
+        high_births: 1.0372
+      "2030":
+        mid: 1.042
+        low_births: 1.04
+        high_births: 1.044
+      "2031":
+        mid: 1.0476
+        low_births: 1.0406
+        high_births: 1.0546
+      "2032":
+        mid: 1.0529
+        low_births: 1.0394
+        high_births: 1.0665
+      "2033":
+        mid: 1.0539
+        low_births: 1.033
+        high_births: 1.0748
+      "2034":
+        mid: 1.0565
+        low_births: 1.0279
+        high_births: 1.0852
+  - unit: morgan
+    towns:
+      - town/morgan
+    county: ORLEANS
+    fy2026: 64.07
+    fy2028: 73.53
+    growth:
+      "2029":
+        mid: 1.1499
+        low_births: 1.1499
+        high_births: 1.1499
+      "2030":
+        mid: 1.1485
+        low_births: 1.1464
+        high_births: 1.1507
+      "2031":
+        mid: 1.1501
+        low_births: 1.1426
+        high_births: 1.1577
+      "2032":
+        mid: 1.1518
+        low_births: 1.1372
+        high_births: 1.1664
+      "2033":
+        mid: 1.1431
+        low_births: 1.1206
+        high_births: 1.1657
+      "2034":
+        mid: 1.1371
+        low_births: 1.1062
+        high_births: 1.1679
+  - unit: morristown
+    towns:
+      - town/morristown
+    county: LAMOILLE
+    fy2026: 675.97
+    fy2028: 642.39
+    growth:
+      "2029":
+        mid: 0.9276
+        low_births: 0.9276
+        high_births: 0.9276
+      "2030":
+        mid: 0.9187
+        low_births: 0.917
+        high_births: 0.9205
+      "2031":
+        mid: 0.9106
+        low_births: 0.9046
+        high_births: 0.9166
+      "2032":
+        mid: 0.9034
+        low_births: 0.8918
+        high_births: 0.9149
+      "2033":
+        mid: 0.9026
+        low_births: 0.8848
+        high_births: 0.9205
+      "2034":
+        mid: 0.9029
+        low_births: 0.8785
+        high_births: 0.9273
+  - unit: mount-holly
+    towns:
+      - town/mt-holly
+    county: RUTLAND
+    fy2026: 170.27
+    fy2028: 174.02
+    growth:
+      "2029":
+        mid: 1.0063
+        low_births: 1.0063
+        high_births: 1.0063
+      "2030":
+        mid: 0.9847
+        low_births: 0.9833
+        high_births: 0.9861
+      "2031":
+        mid: 0.964
+        low_births: 0.959
+        high_births: 0.969
+      "2032":
+        mid: 0.943
+        low_births: 0.9334
+        high_births: 0.9526
+      "2033":
+        mid: 0.9127
+        low_births: 0.8978
+        high_births: 0.9275
+      "2034":
+        mid: 0.8847
+        low_births: 0.8644
+        high_births: 0.905
+  - unit: mount-tabor
+    towns:
+      - town/mt-tabor
+    county: RUTLAND
+    fy2026: 19.5
+    fy2028: 15
+    growth:
+      "2029":
+        mid: 0.7284
+        low_births: 0.7284
+        high_births: 0.7284
+      "2030":
+        mid: 0.6993
+        low_births: 0.6978
+        high_births: 0.7008
+      "2031":
+        mid: 0.676
+        low_births: 0.6708
+        high_births: 0.6811
+      "2032":
+        mid: 0.6573
+        low_births: 0.6474
+        high_births: 0.6673
+      "2033":
+        mid: 0.668
+        low_births: 0.6526
+        high_births: 0.6833
+      "2034":
+        mid: 0.6803
+        low_births: 0.6593
+        high_births: 0.7013
+  - unit: new-haven
+    towns:
+      - town/new-haven
+    county: ADDISON
+    fy2026: 181.25
+    fy2028: 167.03
+    growth:
+      "2029":
+        mid: 0.8998
+        low_births: 0.8998
+        high_births: 0.8998
+      "2030":
+        mid: 0.8806
+        low_births: 0.8793
+        high_births: 0.882
+      "2031":
+        mid: 0.8627
+        low_births: 0.8579
+        high_births: 0.8676
+      "2032":
+        mid: 0.8457
+        low_births: 0.8363
+        high_births: 0.855
+      "2033":
+        mid: 0.8366
+        low_births: 0.8222
+        high_births: 0.8511
+      "2034":
+        mid: 0.8289
+        low_births: 0.8091
+        high_births: 0.8486
+  - unit: newark
+    towns:
+      - town/newark
+    county: CALEDONIA
+    fy2026: 67.65
+    fy2028: 59.49
+    growth:
+      "2029":
+        mid: 0.8862
+        low_births: 0.8862
+        high_births: 0.8862
+      "2030":
+        mid: 0.8517
+        low_births: 0.8505
+        high_births: 0.8528
+      "2031":
+        mid: 0.8195
+        low_births: 0.8153
+        high_births: 0.8237
+      "2032":
+        mid: 0.7887
+        low_births: 0.7806
+        high_births: 0.7967
+      "2033":
+        mid: 0.7638
+        low_births: 0.7513
+        high_births: 0.7762
+      "2034":
+        mid: 0.7412
+        low_births: 0.7242
+        high_births: 0.7582
+  - unit: newbury
+    towns:
+      - town/newbury
+      - town/wells-river
+    county: ORANGE
+    fy2026: 280.27
+    fy2028: 261.44
+    growth:
+      "2029":
+        mid: 0.9253
+        low_births: 0.9253
+        high_births: 0.9253
+      "2030":
+        mid: 0.9056
+        low_births: 0.9041
+        high_births: 0.9071
+      "2031":
+        mid: 0.8883
+        low_births: 0.883
+        high_births: 0.8935
+      "2032":
+        mid: 0.8722
+        low_births: 0.8621
+        high_births: 0.8823
+      "2033":
+        mid: 0.8643
+        low_births: 0.8486
+        high_births: 0.8799
+      "2034":
+        mid: 0.8582
+        low_births: 0.8368
+        high_births: 0.8796
+  - unit: newfane
+    towns:
+      - town/newfane
+    county: WINDHAM
+    fy2026: 142.38
+    fy2028: 146.75
+    growth:
+      "2029":
+        mid: 1.0117
+        low_births: 1.0117
+        high_births: 1.0117
+      "2030":
+        mid: 1.0012
+        low_births: 0.9995
+        high_births: 1.0029
+      "2031":
+        mid: 0.9925
+        low_births: 0.9866
+        high_births: 0.9984
+      "2032":
+        mid: 0.9844
+        low_births: 0.9729
+        high_births: 0.9958
+      "2033":
+        mid: 0.9754
+        low_births: 0.9577
+        high_births: 0.9931
+      "2034":
+        mid: 0.9676
+        low_births: 0.9433
+        high_births: 0.9918
+  - unit: newport-city
+    towns:
+      - town/newport-city
+    county: ORLEANS
+    fy2026: 576.52
+    fy2028: 525.1
+    growth:
+      "2029":
+        mid: 0.8958
+        low_births: 0.8958
+        high_births: 0.8958
+      "2030":
+        mid: 0.8777
+        low_births: 0.8763
+        high_births: 0.8792
+      "2031":
+        mid: 0.8616
+        low_births: 0.8565
+        high_births: 0.8667
+      "2032":
+        mid: 0.8463
+        low_births: 0.8364
+        high_births: 0.8561
+      "2033":
+        mid: 0.8343
+        low_births: 0.8191
+        high_births: 0.8494
+      "2034":
+        mid: 0.8241
+        low_births: 0.8033
+        high_births: 0.8448
+  - unit: newport-town
+    towns:
+      - town/newport-town
+    county: ORLEANS
+    fy2026: 208.44
+    fy2028: 200.65
+    growth:
+      "2029":
+        mid: 0.951
+        low_births: 0.951
+        high_births: 0.951
+      "2030":
+        mid: 0.943
+        low_births: 0.9413
+        high_births: 0.9448
+      "2031":
+        mid: 0.9366
+        low_births: 0.9305
+        high_births: 0.9428
+      "2032":
+        mid: 0.9312
+        low_births: 0.9193
+        high_births: 0.943
+      "2033":
+        mid: 0.9327
+        low_births: 0.9143
+        high_births: 0.951
+      "2034":
+        mid: 0.9353
+        low_births: 0.9103
+        high_births: 0.9604
+  - unit: north-hero
+    towns:
+      - town/north-hero
+    county: GRAND ISLE
+    fy2026: 91.68
+    fy2028: 82.64
+    growth:
+      "2029":
+        mid: 0.8844
+        low_births: 0.8844
+        high_births: 0.8844
+      "2030":
+        mid: 0.8517
+        low_births: 0.8504
+        high_births: 0.853
+      "2031":
+        mid: 0.8202
+        low_births: 0.8155
+        high_births: 0.8248
+      "2032":
+        mid: 0.79
+        low_births: 0.781
+        high_births: 0.7989
+      "2033":
+        mid: 0.7766
+        low_births: 0.7629
+        high_births: 0.7904
+      "2034":
+        mid: 0.765
+        low_births: 0.7462
+        high_births: 0.7839
+  - unit: northfield
+    towns:
+      - town/northfield
+    county: WASHINGTON
+    fy2026: 544.19
+    fy2028: 536.48
+    growth:
+      "2029":
+        mid: 0.9726
+        low_births: 0.9726
+        high_births: 0.9726
+      "2030":
+        mid: 0.9634
+        low_births: 0.9618
+        high_births: 0.9651
+      "2031":
+        mid: 0.9544
+        low_births: 0.9486
+        high_births: 0.9602
+      "2032":
+        mid: 0.9453
+        low_births: 0.9342
+        high_births: 0.9565
+      "2033":
+        mid: 0.9366
+        low_births: 0.9193
+        high_births: 0.9539
+      "2034":
+        mid: 0.9293
+        low_births: 0.9056
+        high_births: 0.9529
+  - unit: norton
+    towns:
+      - town/norton
+    county: ESSEX
+    fy2026: 11.44
+    fy2028: 10.1
+    growth:
+      "2029":
+        mid: 0.7253
+        low_births: 0.7253
+        high_births: 0.7253
+      "2030":
+        mid: 0.6866
+        low_births: 0.6856
+        high_births: 0.6876
+      "2031":
+        mid: 0.6475
+        low_births: 0.644
+        high_births: 0.6509
+      "2032":
+        mid: 0.6092
+        low_births: 0.6026
+        high_births: 0.6159
+      "2033":
+        mid: 0.5922
+        low_births: 0.582
+        high_births: 0.6025
+      "2034":
+        mid: 0.5759
+        low_births: 0.5618
+        high_births: 0.5899
+  - unit: norwich
+    towns:
+      - town/norwich
+    county: WINDSOR
+    fy2026: 616.01
+    fy2028: 591.53
+    growth:
+      "2029":
+        mid: 0.9549
+        low_births: 0.9549
+        high_births: 0.9549
+      "2030":
+        mid: 0.935
+        low_births: 0.9335
+        high_births: 0.9365
+      "2031":
+        mid: 0.9169
+        low_births: 0.9117
+        high_births: 0.9221
+      "2032":
+        mid: 0.8994
+        low_births: 0.8894
+        high_births: 0.9095
+      "2033":
+        mid: 0.8847
+        low_births: 0.8692
+        high_births: 0.9002
+      "2034":
+        mid: 0.8719
+        low_births: 0.8507
+        high_births: 0.8931
+  - unit: orange
+    towns:
+      - town/orange
+    county: ORANGE
+    fy2026: 151.32
+    fy2028: 122.25
+    growth:
+      "2029":
+        mid: 0.7912
+        low_births: 0.7912
+        high_births: 0.7912
+      "2030":
+        mid: 0.7705
+        low_births: 0.7693
+        high_births: 0.7717
+      "2031":
+        mid: 0.7488
+        low_births: 0.7447
+        high_births: 0.753
+      "2032":
+        mid: 0.7271
+        low_births: 0.7191
+        high_births: 0.735
+      "2033":
+        mid: 0.7087
+        low_births: 0.6964
+        high_births: 0.721
+      "2034":
+        mid: 0.6914
+        low_births: 0.6746
+        high_births: 0.7083
+  - unit: orwell
+    towns:
+      - town/orwell
+    county: ADDISON
+    fy2026: 203.21
+    fy2028: 193.22
+    growth:
+      "2029":
+        mid: 0.9319
+        low_births: 0.9319
+        high_births: 0.9319
+      "2030":
+        mid: 0.9157
+        low_births: 0.9143
+        high_births: 0.9171
+      "2031":
+        mid: 0.9013
+        low_births: 0.8963
+        high_births: 0.9063
+      "2032":
+        mid: 0.8875
+        low_births: 0.8778
+        high_births: 0.8972
+      "2033":
+        mid: 0.8752
+        low_births: 0.8602
+        high_births: 0.8902
+      "2034":
+        mid: 0.8641
+        low_births: 0.8436
+        high_births: 0.8846
+  - unit: panton
+    towns:
+      - town/panton
+    county: ADDISON
+    fy2026: 75.22
+    fy2028: 61.72
+    growth:
+      "2029":
+        mid: 0.8189
+        low_births: 0.8189
+        high_births: 0.8189
+      "2030":
+        mid: 0.8035
+        low_births: 0.8021
+        high_births: 0.8048
+      "2031":
+        mid: 0.7895
+        low_births: 0.7849
+        high_births: 0.7941
+      "2032":
+        mid: 0.7768
+        low_births: 0.7678
+        high_births: 0.7858
+      "2033":
+        mid: 0.7728
+        low_births: 0.7589
+        high_births: 0.7866
+      "2034":
+        mid: 0.7701
+        low_births: 0.7511
+        high_births: 0.789
+  - unit: pawlet
+    towns:
+      - town/pawlet
+    county: RUTLAND
+    fy2026: 198.03
+    fy2028: 182.55
+    growth:
+      "2029":
+        mid: 0.8814
+        low_births: 0.8814
+        high_births: 0.8814
+      "2030":
+        mid: 0.8438
+        low_births: 0.8427
+        high_births: 0.8449
+      "2031":
+        mid: 0.8078
+        low_births: 0.8039
+        high_births: 0.8116
+      "2032":
+        mid: 0.7728
+        low_births: 0.7653
+        high_births: 0.7803
+      "2033":
+        mid: 0.7474
+        low_births: 0.7359
+        high_births: 0.759
+      "2034":
+        mid: 0.724
+        low_births: 0.7082
+        high_births: 0.7398
+  - unit: peacham
+    towns:
+      - town/peacham
+    county: CALEDONIA
+    fy2026: 101.65
+    fy2028: 107.28
+    growth:
+      "2029":
+        mid: 1.0203
+        low_births: 1.0203
+        high_births: 1.0203
+      "2030":
+        mid: 0.9877
+        low_births: 0.9862
+        high_births: 0.9892
+      "2031":
+        mid: 0.9555
+        low_births: 0.9502
+        high_births: 0.9607
+      "2032":
+        mid: 0.9254
+        low_births: 0.9152
+        high_births: 0.9355
+      "2033":
+        mid: 0.9182
+        low_births: 0.9025
+        high_births: 0.9338
+      "2034":
+        mid: 0.9116
+        low_births: 0.8902
+        high_births: 0.9331
+  - unit: peru
+    towns:
+      - town/peru
+    county: BENNINGTON
+    fy2026: 61
+    fy2028: 62.5
+    growth:
+      "2029":
+        mid: 0.9792
+        low_births: 0.9792
+        high_births: 0.9792
+      "2030":
+        mid: 0.9308
+        low_births: 0.9294
+        high_births: 0.9321
+      "2031":
+        mid: 0.8846
+        low_births: 0.8798
+        high_births: 0.8893
+      "2032":
+        mid: 0.8409
+        low_births: 0.8317
+        high_births: 0.8502
+      "2033":
+        mid: 0.8231
+        low_births: 0.8088
+        high_births: 0.8374
+      "2034":
+        mid: 0.8066
+        low_births: 0.7871
+        high_births: 0.8262
+  - unit: pittsfield
+    towns:
+      - town/pittsfield
+    county: RUTLAND
+    fy2026: 47.93
+    fy2028: 42.33
+    growth:
+      "2029":
+        mid: 0.8627
+        low_births: 0.8627
+        high_births: 0.8627
+      "2030":
+        mid: 0.8383
+        low_births: 0.8371
+        high_births: 0.8395
+      "2031":
+        mid: 0.816
+        low_births: 0.8117
+        high_births: 0.8203
+      "2032":
+        mid: 0.7956
+        low_births: 0.7872
+        high_births: 0.8039
+      "2033":
+        mid: 0.7823
+        low_births: 0.7695
+        high_births: 0.7951
+      "2034":
+        mid: 0.7707
+        low_births: 0.7531
+        high_births: 0.7882
+  - unit: pittsford
+    towns:
+      - town/pittsford
+    county: RUTLAND
+    fy2026: 334.04
+    fy2028: 322.23
+    growth:
+      "2029":
+        mid: 0.9479
+        low_births: 0.9479
+        high_births: 0.9479
+      "2030":
+        mid: 0.9277
+        low_births: 0.9262
+        high_births: 0.9291
+      "2031":
+        mid: 0.9095
+        low_births: 0.9044
+        high_births: 0.9145
+      "2032":
+        mid: 0.8917
+        low_births: 0.8818
+        high_births: 0.9015
+      "2033":
+        mid: 0.8732
+        low_births: 0.858
+        high_births: 0.8883
+      "2034":
+        mid: 0.8568
+        low_births: 0.836
+        high_births: 0.8775
+  - unit: plainfield
+    towns:
+      - town/plainfield
+    county: WASHINGTON
+    fy2026: 154.42
+    fy2028: 136.12
+    growth:
+      "2029":
+        mid: 0.8668
+        low_births: 0.8668
+        high_births: 0.8668
+      "2030":
+        mid: 0.8695
+        low_births: 0.8677
+        high_births: 0.8713
+      "2031":
+        mid: 0.8742
+        low_births: 0.8679
+        high_births: 0.8805
+      "2032":
+        mid: 0.8796
+        low_births: 0.8673
+        high_births: 0.8919
+      "2033":
+        mid: 0.8927
+        low_births: 0.8737
+        high_births: 0.9116
+      "2034":
+        mid: 0.9069
+        low_births: 0.881
+        high_births: 0.9328
+  - unit: plymouth
+    towns:
+      - town/plymouth
+    county: WINDSOR
+    fy2026: 50.33
+    fy2028: 52
+    growth:
+      "2029":
+        mid: 1.0331
+        low_births: 1.0331
+        high_births: 1.0331
+      "2030":
+        mid: 1.0462
+        low_births: 1.0441
+        high_births: 1.0482
+      "2031":
+        mid: 1.0617
+        low_births: 1.0544
+        high_births: 1.0689
+      "2032":
+        mid: 1.0772
+        low_births: 1.0632
+        high_births: 1.0912
+      "2033":
+        mid: 1.0819
+        low_births: 1.0602
+        high_births: 1.1035
+      "2034":
+        mid: 1.0878
+        low_births: 1.0582
+        high_births: 1.1173
+  - unit: pomfret
+    towns:
+      - town/pomfret
+    county: WINDSOR
+    fy2026: 105.81
+    fy2028: 107
+    growth:
+      "2029":
+        mid: 0.9752
+        low_births: 0.9752
+        high_births: 0.9752
+      "2030":
+        mid: 0.9575
+        low_births: 0.9559
+        high_births: 0.9591
+      "2031":
+        mid: 0.9418
+        low_births: 0.9362
+        high_births: 0.9474
+      "2032":
+        mid: 0.9274
+        low_births: 0.9166
+        high_births: 0.9383
+      "2033":
+        mid: 0.9217
+        low_births: 0.905
+        high_births: 0.9384
+      "2034":
+        mid: 0.9174
+        low_births: 0.8945
+        high_births: 0.9403
+  - unit: poultney
+    towns:
+      - town/poultney
+    county: RUTLAND
+    fy2026: 461.02
+    fy2028: 413.7
+    growth:
+      "2029":
+        mid: 0.8822
+        low_births: 0.8822
+        high_births: 0.8822
+      "2030":
+        mid: 0.8704
+        low_births: 0.8689
+        high_births: 0.872
+      "2031":
+        mid: 0.861
+        low_births: 0.8556
+        high_births: 0.8663
+      "2032":
+        mid: 0.8523
+        low_births: 0.8421
+        high_births: 0.8626
+      "2033":
+        mid: 0.8456
+        low_births: 0.8298
+        high_births: 0.8615
+      "2034":
+        mid: 0.8407
+        low_births: 0.819
+        high_births: 0.8624
+  - unit: pownal
+    towns:
+      - town/pownal
+    county: BENNINGTON
+    fy2026: 419.03
+    fy2028: 386.42
+    growth:
+      "2029":
+        mid: 0.8913
+        low_births: 0.8913
+        high_births: 0.8913
+      "2030":
+        mid: 0.8594
+        low_births: 0.8583
+        high_births: 0.8606
+      "2031":
+        mid: 0.8284
+        low_births: 0.8245
+        high_births: 0.8323
+      "2032":
+        mid: 0.7979
+        low_births: 0.7904
+        high_births: 0.8054
+      "2033":
+        mid: 0.7709
+        low_births: 0.7593
+        high_births: 0.7826
+      "2034":
+        mid: 0.7456
+        low_births: 0.7297
+        high_births: 0.7615
+  - unit: proctor
+    towns:
+      - town/proctor
+    county: RUTLAND
+    fy2026: 254.09
+    fy2028: 216.43
+    growth:
+      "2029":
+        mid: 0.8453
+        low_births: 0.8453
+        high_births: 0.8453
+      "2030":
+        mid: 0.8261
+        low_births: 0.8248
+        high_births: 0.8274
+      "2031":
+        mid: 0.8085
+        low_births: 0.804
+        high_births: 0.813
+      "2032":
+        mid: 0.7916
+        low_births: 0.7829
+        high_births: 0.8004
+      "2033":
+        mid: 0.7762
+        low_births: 0.7627
+        high_births: 0.7898
+      "2034":
+        mid: 0.7623
+        low_births: 0.7438
+        high_births: 0.7808
+  - unit: putney
+    towns:
+      - town/putney
+    county: WINDHAM
+    fy2026: 245.58
+    fy2028: 235.33
+    growth:
+      "2029":
+        mid: 0.9467
+        low_births: 0.9467
+        high_births: 0.9467
+      "2030":
+        mid: 0.9326
+        low_births: 0.9311
+        high_births: 0.9341
+      "2031":
+        mid: 0.9201
+        low_births: 0.9149
+        high_births: 0.9253
+      "2032":
+        mid: 0.9081
+        low_births: 0.8981
+        high_births: 0.9182
+      "2033":
+        mid: 0.8936
+        low_births: 0.8781
+        high_births: 0.9091
+      "2034":
+        mid: 0.8811
+        low_births: 0.8599
+        high_births: 0.9023
+  - unit: randolph
+    towns:
+      - town/randolph
+    county: ORANGE
+    fy2026: 543.61
+    fy2028: 515.15
+    growth:
+      "2029":
+        mid: 0.9515
+        low_births: 0.9515
+        high_births: 0.9515
+      "2030":
+        mid: 0.9412
+        low_births: 0.9396
+        high_births: 0.9428
+      "2031":
+        mid: 0.9315
+        low_births: 0.9259
+        high_births: 0.9371
+      "2032":
+        mid: 0.9217
+        low_births: 0.9109
+        high_births: 0.9325
+      "2033":
+        mid: 0.9085
+        low_births: 0.8919
+        high_births: 0.9252
+      "2034":
+        mid: 0.8971
+        low_births: 0.8743
+        high_births: 0.9199
+  - unit: reading
+    towns:
+      - town/reading
+    county: WINDSOR
+    fy2026: 94.5
+    fy2028: 92.76
+    growth:
+      "2029":
+        mid: 0.9474
+        low_births: 0.9474
+        high_births: 0.9474
+      "2030":
+        mid: 0.9255
+        low_births: 0.9241
+        high_births: 0.9269
+      "2031":
+        mid: 0.9051
+        low_births: 0.9002
+        high_births: 0.9101
+      "2032":
+        mid: 0.8848
+        low_births: 0.8753
+        high_births: 0.8944
+      "2033":
+        mid: 0.8641
+        low_births: 0.8494
+        high_births: 0.8788
+      "2034":
+        mid: 0.8454
+        low_births: 0.8253
+        high_births: 0.8656
+  - unit: readsboro
+    towns:
+      - town/readsboro
+    county: BENNINGTON
+    fy2026: 64.03
+    fy2028: 75.86
+    growth:
+      "2029":
+        mid: 1.1768
+        low_births: 1.1768
+        high_births: 1.1768
+      "2030":
+        mid: 1.1441
+        low_births: 1.1423
+        high_births: 1.1459
+      "2031":
+        mid: 1.1151
+        low_births: 1.1087
+        high_births: 1.1216
+      "2032":
+        mid: 1.0882
+        low_births: 1.0758
+        high_births: 1.1006
+      "2033":
+        mid: 1.0752
+        low_births: 1.056
+        high_births: 1.0943
+      "2034":
+        mid: 1.0641
+        low_births: 1.0379
+        high_births: 1.0903
+  - unit: richford
+    towns:
+      - town/richford
+    county: FRANKLIN
+    fy2026: 378.69
+    fy2028: 361.6
+    growth:
+      "2029":
+        mid: 0.9559
+        low_births: 0.9559
+        high_births: 0.9559
+      "2030":
+        mid: 0.9467
+        low_births: 0.9451
+        high_births: 0.9482
+      "2031":
+        mid: 0.9387
+        low_births: 0.9331
+        high_births: 0.9443
+      "2032":
+        mid: 0.931
+        low_births: 0.9202
+        high_births: 0.9418
+      "2033":
+        mid: 0.9221
+        low_births: 0.9055
+        high_births: 0.9388
+      "2034":
+        mid: 0.9151
+        low_births: 0.8923
+        high_births: 0.9379
+  - unit: richmond
+    towns:
+      - town/richmond
+    county: CHITTENDEN
+    fy2026: 728.55
+    fy2028: 697.81
+    growth:
+      "2029":
+        mid: 0.9314
+        low_births: 0.9314
+        high_births: 0.9314
+      "2030":
+        mid: 0.9179
+        low_births: 0.9164
+        high_births: 0.9193
+      "2031":
+        mid: 0.9056
+        low_births: 0.9004
+        high_births: 0.9107
+      "2032":
+        mid: 0.8939
+        low_births: 0.8839
+        high_births: 0.9038
+      "2033":
+        mid: 0.8805
+        low_births: 0.8652
+        high_births: 0.8959
+      "2034":
+        mid: 0.8687
+        low_births: 0.8477
+        high_births: 0.8897
+  - unit: ripton
+    towns:
+      - town/ripton
+    county: ADDISON
+    fy2026: 76.26
+    fy2028: 80.05
+    growth:
+      "2029":
+        mid: 1.0005
+        low_births: 1.0005
+        high_births: 1.0005
+      "2030":
+        mid: 0.9686
+        low_births: 0.9671
+        high_births: 0.9701
+      "2031":
+        mid: 0.9393
+        low_births: 0.9339
+        high_births: 0.9446
+      "2032":
+        mid: 0.9123
+        low_births: 0.9019
+        high_births: 0.9226
+      "2033":
+        mid: 0.8989
+        low_births: 0.8829
+        high_births: 0.9149
+      "2034":
+        mid: 0.8872
+        low_births: 0.8653
+        high_births: 0.9091
+  - unit: rochester
+    towns:
+      - town/rochester
+    county: WINDSOR
+    fy2026: 104.18
+    fy2028: 94.83
+    growth:
+      "2029":
+        mid: 0.89
+        low_births: 0.89
+        high_births: 0.89
+      "2030":
+        mid: 0.8677
+        low_births: 0.8664
+        high_births: 0.869
+      "2031":
+        mid: 0.8462
+        low_births: 0.8417
+        high_births: 0.8507
+      "2032":
+        mid: 0.8251
+        low_births: 0.8165
+        high_births: 0.8338
+      "2033":
+        mid: 0.8058
+        low_births: 0.7924
+        high_births: 0.8192
+      "2034":
+        mid: 0.788
+        low_births: 0.7697
+        high_births: 0.8063
+  - unit: rockingham
+    towns:
+      - town/rockingham
+    county: WINDHAM
+    fy2026: 645.86
+    fy2028: 624.79
+    growth:
+      "2029":
+        mid: 0.9444
+        low_births: 0.9444
+        high_births: 0.9444
+      "2030":
+        mid: 0.917
+        low_births: 0.9156
+        high_births: 0.9183
+      "2031":
+        mid: 0.8913
+        low_births: 0.8864
+        high_births: 0.8961
+      "2032":
+        mid: 0.8666
+        low_births: 0.8573
+        high_births: 0.876
+      "2033":
+        mid: 0.8484
+        low_births: 0.8339
+        high_births: 0.8628
+      "2034":
+        mid: 0.8319
+        low_births: 0.8121
+        high_births: 0.8516
+  - unit: roxbury
+    towns:
+      - town/roxbury
+    county: WASHINGTON
+    fy2026: 85.59
+    fy2028: 83.57
+    growth:
+      "2029":
+        mid: 0.9556
+        low_births: 0.9556
+        high_births: 0.9556
+      "2030":
+        mid: 0.9342
+        low_births: 0.9328
+        high_births: 0.9356
+      "2031":
+        mid: 0.9136
+        low_births: 0.9087
+        high_births: 0.9185
+      "2032":
+        mid: 0.8924
+        low_births: 0.8829
+        high_births: 0.902
+      "2033":
+        mid: 0.8647
+        low_births: 0.85
+        high_births: 0.8795
+      "2034":
+        mid: 0.8394
+        low_births: 0.8192
+        high_births: 0.8596
+  - unit: royalton
+    towns:
+      - town/royalton
+    county: WINDSOR
+    fy2026: 310.19
+    fy2028: 291.56
+    growth:
+      "2029":
+        mid: 0.9284
+        low_births: 0.9284
+        high_births: 0.9284
+      "2030":
+        mid: 0.908
+        low_births: 0.9066
+        high_births: 0.9094
+      "2031":
+        mid: 0.889
+        low_births: 0.8841
+        high_births: 0.894
+      "2032":
+        mid: 0.8711
+        low_births: 0.8615
+        high_births: 0.8806
+      "2033":
+        mid: 0.8611
+        low_births: 0.8463
+        high_births: 0.8759
+      "2034":
+        mid: 0.8523
+        low_births: 0.832
+        high_births: 0.8725
+  - unit: rupert
+    towns:
+      - town/rupert
+    county: BENNINGTON
+    fy2026: 79
+    fy2028: 67.08
+    growth:
+      "2029":
+        mid: 0.7915
+        low_births: 0.7915
+        high_births: 0.7915
+      "2030":
+        mid: 0.7334
+        low_births: 0.7325
+        high_births: 0.7343
+      "2031":
+        mid: 0.6775
+        low_births: 0.6744
+        high_births: 0.6807
+      "2032":
+        mid: 0.6251
+        low_births: 0.6189
+        high_births: 0.6312
+      "2033":
+        mid: 0.6069
+        low_births: 0.5974
+        high_births: 0.6163
+      "2034":
+        mid: 0.5895
+        low_births: 0.5766
+        high_births: 0.6025
+  - unit: rutland-city
+    towns:
+      - town/rutland-city
+    county: RUTLAND
+    fy2026: 1737.55
+    fy2028: 1673.73
+    growth:
+      "2029":
+        mid: 0.9561
+        low_births: 0.9561
+        high_births: 0.9561
+      "2030":
+        mid: 0.9336
+        low_births: 0.9321
+        high_births: 0.935
+      "2031":
+        mid: 0.9123
+        low_births: 0.9073
+        high_births: 0.9174
+      "2032":
+        mid: 0.8921
+        low_births: 0.8823
+        high_births: 0.9019
+      "2033":
+        mid: 0.8767
+        low_births: 0.8616
+        high_births: 0.8919
+      "2034":
+        mid: 0.8629
+        low_births: 0.8422
+        high_births: 0.8836
+  - unit: rutland-town
+    towns:
+      - town/rutland-town
+    county: RUTLAND
+    fy2026: 550.74
+    fy2028: 511.78
+    growth:
+      "2029":
+        mid: 0.9211
+        low_births: 0.9211
+        high_births: 0.9211
+      "2030":
+        mid: 0.9004
+        low_births: 0.8989
+        high_births: 0.902
+      "2031":
+        mid: 0.8827
+        low_births: 0.8774
+        high_births: 0.888
+      "2032":
+        mid: 0.8662
+        low_births: 0.8558
+        high_births: 0.8765
+      "2033":
+        mid: 0.855
+        low_births: 0.8391
+        high_births: 0.871
+      "2034":
+        mid: 0.8463
+        low_births: 0.8245
+        high_births: 0.8681
+  - unit: ryegate
+    towns:
+      - town/ryegate
+    county: CALEDONIA
+    fy2026: 180.16
+    fy2028: 167.86
+    growth:
+      "2029":
+        mid: 0.9077
+        low_births: 0.9077
+        high_births: 0.9077
+      "2030":
+        mid: 0.8846
+        low_births: 0.8832
+        high_births: 0.8861
+      "2031":
+        mid: 0.8641
+        low_births: 0.8589
+        high_births: 0.8693
+      "2032":
+        mid: 0.8453
+        low_births: 0.8353
+        high_births: 0.8554
+      "2033":
+        mid: 0.8389
+        low_births: 0.8233
+        high_births: 0.8544
+      "2034":
+        mid: 0.8338
+        low_births: 0.8125
+        high_births: 0.8551
+  - unit: salisbury
+    towns:
+      - town/salisbury
+    county: ADDISON
+    fy2026: 165.43
+    fy2028: 160.07
+    growth:
+      "2029":
+        mid: 0.9304
+        low_births: 0.9304
+        high_births: 0.9304
+      "2030":
+        mid: 0.8986
+        low_births: 0.8973
+        high_births: 0.8999
+      "2031":
+        mid: 0.8699
+        low_births: 0.8652
+        high_births: 0.8745
+      "2032":
+        mid: 0.8432
+        low_births: 0.8342
+        high_births: 0.8521
+      "2033":
+        mid: 0.8296
+        low_births: 0.8158
+        high_births: 0.8434
+      "2034":
+        mid: 0.8176
+        low_births: 0.7987
+        high_births: 0.8364
+  - unit: sandgate
+    towns:
+      - town/sandgate
+    county: BENNINGTON
+    fy2026: 65.18
+    fy2028: 68.18
+    growth:
+      "2029":
+        mid: 1.0157
+        low_births: 1.0157
+        high_births: 1.0157
+      "2030":
+        mid: 0.9739
+        low_births: 0.9726
+        high_births: 0.9753
+      "2031":
+        mid: 0.9343
+        low_births: 0.9295
+        high_births: 0.939
+      "2032":
+        mid: 0.8964
+        low_births: 0.8872
+        high_births: 0.9057
+      "2033":
+        mid: 0.8754
+        low_births: 0.8611
+        high_births: 0.8896
+      "2034":
+        mid: 0.8561
+        low_births: 0.8366
+        high_births: 0.8756
+  - unit: searsburg
+    towns:
+      - town/searsburg
+    county: BENNINGTON
+    fy2026: 23
+    fy2028: 21.33
+    growth:
+      "2029":
+        mid: 0.8804
+        low_births: 0.8804
+        high_births: 0.8804
+      "2030":
+        mid: 0.8304
+        low_births: 0.8296
+        high_births: 0.8312
+      "2031":
+        mid: 0.7798
+        low_births: 0.777
+        high_births: 0.7826
+      "2032":
+        mid: 0.7308
+        low_births: 0.7254
+        high_births: 0.7362
+      "2033":
+        mid: 0.7065
+        low_births: 0.6982
+        high_births: 0.7149
+      "2034":
+        mid: 0.6827
+        low_births: 0.6713
+        high_births: 0.6941
+  - unit: shaftsbury
+    towns:
+      - town/shaftsbury
+    county: BENNINGTON
+    fy2026: 386.71
+    fy2028: 361.04
+    growth:
+      "2029":
+        mid: 0.8764
+        low_births: 0.8764
+        high_births: 0.8764
+      "2030":
+        mid: 0.8383
+        low_births: 0.8371
+        high_births: 0.8394
+      "2031":
+        mid: 0.802
+        low_births: 0.798
+        high_births: 0.806
+      "2032":
+        mid: 0.7671
+        low_births: 0.7593
+        high_births: 0.7749
+      "2033":
+        mid: 0.7443
+        low_births: 0.7323
+        high_births: 0.7564
+      "2034":
+        mid: 0.7232
+        low_births: 0.7067
+        high_births: 0.7396
+  - unit: sharon
+    towns:
+      - town/sharon
+    county: WINDSOR
+    fy2026: 285.43
+    fy2028: 269.57
+    growth:
+      "2029":
+        mid: 0.9164
+        low_births: 0.9164
+        high_births: 0.9164
+      "2030":
+        mid: 0.8886
+        low_births: 0.8872
+        high_births: 0.8899
+      "2031":
+        mid: 0.8633
+        low_births: 0.8587
+        high_births: 0.8679
+      "2032":
+        mid: 0.8392
+        low_births: 0.8303
+        high_births: 0.8481
+      "2033":
+        mid: 0.8188
+        low_births: 0.805
+        high_births: 0.8325
+      "2034":
+        mid: 0.8002
+        low_births: 0.7814
+        high_births: 0.819
+  - unit: sheffield
+    towns:
+      - town/sheffield
+    county: CALEDONIA
+    fy2026: 89.08
+    fy2028: 104.09
+    growth:
+      "2029":
+        mid: 1.1649
+        low_births: 1.1649
+        high_births: 1.1649
+      "2030":
+        mid: 1.1302
+        low_births: 1.1286
+        high_births: 1.1318
+      "2031":
+        mid: 1.0964
+        low_births: 1.091
+        high_births: 1.1019
+      "2032":
+        mid: 1.0636
+        low_births: 1.053
+        high_births: 1.0741
+      "2033":
+        mid: 1.0389
+        low_births: 1.0226
+        high_births: 1.0552
+      "2034":
+        mid: 1.0158
+        low_births: 0.9935
+        high_births: 1.038
+  - unit: shelburne
+    towns:
+      - town/shelburne
+    county: CHITTENDEN
+    fy2026: 1142.85
+    fy2028: 1122.69
+    growth:
+      "2029":
+        mid: 0.9578
+        low_births: 0.9578
+        high_births: 0.9578
+      "2030":
+        mid: 0.9428
+        low_births: 0.9412
+        high_births: 0.9444
+      "2031":
+        mid: 0.9292
+        low_births: 0.9236
+        high_births: 0.9348
+      "2032":
+        mid: 0.9165
+        low_births: 0.9057
+        high_births: 0.9274
+      "2033":
+        mid: 0.9065
+        low_births: 0.8898
+        high_births: 0.9232
+      "2034":
+        mid: 0.898
+        low_births: 0.8752
+        high_births: 0.9208
+  - unit: sheldon
+    towns:
+      - town/sheldon
+    county: FRANKLIN
+    fy2026: 457.33
+    fy2028: 440.23
+    growth:
+      "2029":
+        mid: 0.9487
+        low_births: 0.9487
+        high_births: 0.9487
+      "2030":
+        mid: 0.932
+        low_births: 0.9306
+        high_births: 0.9335
+      "2031":
+        mid: 0.9175
+        low_births: 0.9123
+        high_births: 0.9226
+      "2032":
+        mid: 0.9038
+        low_births: 0.8939
+        high_births: 0.9138
+      "2033":
+        mid: 0.8927
+        low_births: 0.8773
+        high_births: 0.9081
+      "2034":
+        mid: 0.8831
+        low_births: 0.8621
+        high_births: 0.9042
+  - unit: shoreham
+    towns:
+      - town/shoreham
+    county: ADDISON
+    fy2026: 165.02
+    fy2028: 168.08
+    growth:
+      "2029":
+        mid: 0.9843
+        low_births: 0.9843
+        high_births: 0.9843
+      "2030":
+        mid: 0.9637
+        low_births: 0.9622
+        high_births: 0.9652
+      "2031":
+        mid: 0.9443
+        low_births: 0.9391
+        high_births: 0.9495
+      "2032":
+        mid: 0.9248
+        low_births: 0.9147
+        high_births: 0.9349
+      "2033":
+        mid: 0.8954
+        low_births: 0.8799
+        high_births: 0.911
+      "2034":
+        mid: 0.8688
+        low_births: 0.8476
+        high_births: 0.8901
+  - unit: shrewsbury
+    towns:
+      - town/shrewsbury
+    county: RUTLAND
+    fy2026: 126.25
+    fy2028: 122.25
+    growth:
+      "2029":
+        mid: 0.9545
+        low_births: 0.9545
+        high_births: 0.9545
+      "2030":
+        mid: 0.9371
+        low_births: 0.9355
+        high_births: 0.9387
+      "2031":
+        mid: 0.9215
+        low_births: 0.9159
+        high_births: 0.927
+      "2032":
+        mid: 0.9062
+        low_births: 0.8954
+        high_births: 0.9169
+      "2033":
+        mid: 0.8917
+        low_births: 0.8751
+        high_births: 0.9083
+      "2034":
+        mid: 0.8795
+        low_births: 0.8567
+        high_births: 0.9022
+  - unit: somerset
+    towns:
+      - town/somerset
+    county: WINDHAM
+    fy2026: 1
+    fy2028: 1
+    growth:
+      "2029":
+        mid: 0.9885
+        low_births: 0.9885
+        high_births: 0.9885
+      "2030":
+        mid: 0.9762
+        low_births: 0.9755
+        high_births: 0.9769
+      "2031":
+        mid: 0.9646
+        low_births: 0.962
+        high_births: 0.9672
+      "2032":
+        mid: 0.9532
+        low_births: 0.9482
+        high_births: 0.9581
+      "2033":
+        mid: 0.941
+        low_births: 0.9333
+        high_births: 0.9486
+      "2034":
+        mid: 0.9259
+        low_births: 0.9155
+        high_births: 0.9364
+  - unit: south-burlington
+    towns:
+      - town/south-burlington
+    county: CHITTENDEN
+    fy2026: 2550.12
+    fy2028: 2488.18
+    growth:
+      "2029":
+        mid: 0.9493
+        low_births: 0.9493
+        high_births: 0.9493
+      "2030":
+        mid: 0.9341
+        low_births: 0.9325
+        high_births: 0.9357
+      "2031":
+        mid: 0.9205
+        low_births: 0.9151
+        high_births: 0.9259
+      "2032":
+        mid: 0.9076
+        low_births: 0.897
+        high_births: 0.9181
+      "2033":
+        mid: 0.8966
+        low_births: 0.8803
+        high_births: 0.9129
+      "2034":
+        mid: 0.8874
+        low_births: 0.8652
+        high_births: 0.9097
+  - unit: south-hero
+    towns:
+      - town/south-hero
+    county: GRAND ISLE
+    fy2026: 220.98
+    fy2028: 219.13
+    growth:
+      "2029":
+        mid: 0.9834
+        low_births: 0.9834
+        high_births: 0.9834
+      "2030":
+        mid: 0.964
+        low_births: 0.9625
+        high_births: 0.9656
+      "2031":
+        mid: 0.9452
+        low_births: 0.9399
+        high_births: 0.9506
+      "2032":
+        mid: 0.927
+        low_births: 0.9166
+        high_births: 0.9374
+      "2033":
+        mid: 0.9202
+        low_births: 0.9041
+        high_births: 0.9363
+      "2034":
+        mid: 0.915
+        low_births: 0.8931
+        high_births: 0.937
+  - unit: springfield
+    towns:
+      - town/springfield
+    county: WINDSOR
+    fy2026: 1212.75
+    fy2028: 1149.8
+    growth:
+      "2029":
+        mid: 0.9367
+        low_births: 0.9367
+        high_births: 0.9367
+      "2030":
+        mid: 0.9176
+        low_births: 0.9162
+        high_births: 0.919
+      "2031":
+        mid: 0.9004
+        low_births: 0.8954
+        high_births: 0.9054
+      "2032":
+        mid: 0.8839
+        low_births: 0.8743
+        high_births: 0.8936
+      "2033":
+        mid: 0.8684
+        low_births: 0.8535
+        high_births: 0.8833
+      "2034":
+        mid: 0.8547
+        low_births: 0.8343
+        high_births: 0.8751
+  - unit: st-albans-city
+    towns:
+      - town/st-albans-city
+    county: FRANKLIN
+    fy2026: 1036.68
+    fy2028: 939.79
+    growth:
+      "2029":
+        mid: 0.9051
+        low_births: 0.9051
+        high_births: 0.9051
+      "2030":
+        mid: 0.8938
+        low_births: 0.8923
+        high_births: 0.8954
+      "2031":
+        mid: 0.8843
+        low_births: 0.8788
+        high_births: 0.8898
+      "2032":
+        mid: 0.8757
+        low_births: 0.865
+        high_births: 0.8863
+      "2033":
+        mid: 0.8721
+        low_births: 0.8556
+        high_births: 0.8886
+      "2034":
+        mid: 0.87
+        low_births: 0.8475
+        high_births: 0.8925
+  - unit: st-albans-town
+    towns:
+      - town/st-albans-town
+    county: FRANKLIN
+    fy2026: 1021.28
+    fy2028: 1027.76
+    growth:
+      "2029":
+        mid: 0.9895
+        low_births: 0.9895
+        high_births: 0.9895
+      "2030":
+        mid: 0.9695
+        low_births: 0.968
+        high_births: 0.971
+      "2031":
+        mid: 0.9504
+        low_births: 0.9452
+        high_births: 0.9557
+      "2032":
+        mid: 0.9319
+        low_births: 0.9218
+        high_births: 0.942
+      "2033":
+        mid: 0.9165
+        low_births: 0.9009
+        high_births: 0.9321
+      "2034":
+        mid: 0.903
+        low_births: 0.8817
+        high_births: 0.9243
+  - unit: st-george
+    towns:
+      - town/st-george
+    county: CHITTENDEN
+    fy2026: 111.03
+    fy2028: 108.99
+    growth:
+      "2029":
+        mid: 0.9863
+        low_births: 0.9863
+        high_births: 0.9863
+      "2030":
+        mid: 0.9771
+        low_births: 0.9754
+        high_births: 0.9788
+      "2031":
+        mid: 0.9698
+        low_births: 0.9639
+        high_births: 0.9756
+      "2032":
+        mid: 0.9625
+        low_births: 0.9512
+        high_births: 0.9738
+      "2033":
+        mid: 0.9482
+        low_births: 0.9308
+        high_births: 0.9657
+      "2034":
+        mid: 0.9368
+        low_births: 0.913
+        high_births: 0.9607
+  - unit: st-johnsbury
+    towns:
+      - town/st-johnsbury
+    county: CALEDONIA
+    fy2026: 1047.5
+    fy2028: 982.08
+    growth:
+      "2029":
+        mid: 0.9004
+        low_births: 0.9004
+        high_births: 0.9004
+      "2030":
+        mid: 0.8612
+        low_births: 0.8599
+        high_births: 0.8625
+      "2031":
+        mid: 0.8246
+        low_births: 0.8201
+        high_births: 0.8291
+      "2032":
+        mid: 0.7903
+        low_births: 0.7816
+        high_births: 0.799
+      "2033":
+        mid: 0.7785
+        low_births: 0.765
+        high_births: 0.792
+      "2034":
+        mid: 0.7679
+        low_births: 0.7495
+        high_births: 0.7863
+  - unit: stamford
+    towns:
+      - town/stamford
+    county: BENNINGTON
+    fy2026: 108.5
+    fy2028: 98.1
+    growth:
+      "2029":
+        mid: 0.8794
+        low_births: 0.8794
+        high_births: 0.8794
+      "2030":
+        mid: 0.8527
+        low_births: 0.8516
+        high_births: 0.8539
+      "2031":
+        mid: 0.8256
+        low_births: 0.8216
+        high_births: 0.8297
+      "2032":
+        mid: 0.7994
+        low_births: 0.7915
+        high_births: 0.8072
+      "2033":
+        mid: 0.7832
+        low_births: 0.771
+        high_births: 0.7954
+      "2034":
+        mid: 0.7678
+        low_births: 0.7511
+        high_births: 0.7844
+  - unit: stannard
+    towns:
+      - town/stannard
+    county: CALEDONIA
+    fy2026: 21.23
+    fy2028: 20.4
+    growth:
+      "2029":
+        mid: 0.9557
+        low_births: 0.9557
+        high_births: 0.9557
+      "2030":
+        mid: 0.928
+        low_births: 0.9269
+        high_births: 0.929
+      "2031":
+        mid: 0.9006
+        low_births: 0.8968
+        high_births: 0.9043
+      "2032":
+        mid: 0.8735
+        low_births: 0.8663
+        high_births: 0.8807
+      "2033":
+        mid: 0.8464
+        low_births: 0.8353
+        high_births: 0.8575
+      "2034":
+        mid: 0.8201
+        low_births: 0.8049
+        high_births: 0.8354
+  - unit: starksboro
+    towns:
+      - town/starksboro
+    county: ADDISON
+    fy2026: 225.04
+    fy2028: 229.48
+    growth:
+      "2029":
+        mid: 0.983
+        low_births: 0.983
+        high_births: 0.983
+      "2030":
+        mid: 0.9595
+        low_births: 0.9579
+        high_births: 0.961
+      "2031":
+        mid: 0.9387
+        low_births: 0.9331
+        high_births: 0.9442
+      "2032":
+        mid: 0.9199
+        low_births: 0.9092
+        high_births: 0.9307
+      "2033":
+        mid: 0.9147
+        low_births: 0.8981
+        high_births: 0.9314
+      "2034":
+        mid: 0.9112
+        low_births: 0.8885
+        high_births: 0.934
+  - unit: stockbridge
+    towns:
+      - town/stockbridge
+    county: WINDSOR
+    fy2026: 74.57
+    fy2028: 68.88
+    growth:
+      "2029":
+        mid: 0.9311
+        low_births: 0.9311
+        high_births: 0.9311
+      "2030":
+        mid: 0.9322
+        low_births: 0.9304
+        high_births: 0.934
+      "2031":
+        mid: 0.9341
+        low_births: 0.9277
+        high_births: 0.9404
+      "2032":
+        mid: 0.9367
+        low_births: 0.9245
+        high_births: 0.9489
+      "2033":
+        mid: 0.9469
+        low_births: 0.928
+        high_births: 0.9658
+      "2034":
+        mid: 0.9583
+        low_births: 0.9325
+        high_births: 0.9842
+  - unit: stowe
+    towns:
+      - town/stowe
+    county: LAMOILLE
+    fy2026: 726.04
+    fy2028: 707.38
+    growth:
+      "2029":
+        mid: 0.9415
+        low_births: 0.9415
+        high_births: 0.9415
+      "2030":
+        mid: 0.9226
+        low_births: 0.9211
+        high_births: 0.9241
+      "2031":
+        mid: 0.9049
+        low_births: 0.8997
+        high_births: 0.9102
+      "2032":
+        mid: 0.8878
+        low_births: 0.8776
+        high_births: 0.8979
+      "2033":
+        mid: 0.8717
+        low_births: 0.856
+        high_births: 0.8874
+      "2034":
+        mid: 0.8573
+        low_births: 0.8358
+        high_births: 0.8787
+  - unit: strafford
+    towns:
+      - town/strafford
+    county: ORANGE
+    fy2026: 175.05
+    fy2028: 163.4
+    growth:
+      "2029":
+        mid: 0.9031
+        low_births: 0.9031
+        high_births: 0.9031
+      "2030":
+        mid: 0.8739
+        low_births: 0.8727
+        high_births: 0.8752
+      "2031":
+        mid: 0.8468
+        low_births: 0.8424
+        high_births: 0.8511
+      "2032":
+        mid: 0.8207
+        low_births: 0.8123
+        high_births: 0.8291
+      "2033":
+        mid: 0.8018
+        low_births: 0.7888
+        high_births: 0.8148
+      "2034":
+        mid: 0.785
+        low_births: 0.7672
+        high_births: 0.8028
+  - unit: stratton
+    towns:
+      - town/stratton
+    county: WINDHAM
+    fy2026: 44
+    fy2028: 37.71
+    growth:
+      "2029":
+        mid: 0.8066
+        low_births: 0.8066
+        high_births: 0.8066
+      "2030":
+        mid: 0.7585
+        low_births: 0.7576
+        high_births: 0.7594
+      "2031":
+        mid: 0.7107
+        low_births: 0.7076
+        high_births: 0.7138
+      "2032":
+        mid: 0.6645
+        low_births: 0.6584
+        high_births: 0.6705
+      "2033":
+        mid: 0.6387
+        low_births: 0.6293
+        high_births: 0.648
+      "2034":
+        mid: 0.6142
+        low_births: 0.6014
+        high_births: 0.627
+  - unit: sudbury
+    towns:
+      - town/sudbury
+    county: RUTLAND
+    fy2026: 36.58
+    fy2028: 39.44
+    growth:
+      "2029":
+        mid: 1.0805
+        low_births: 1.0805
+        high_births: 1.0805
+      "2030":
+        mid: 1.0739
+        low_births: 1.0719
+        high_births: 1.0759
+      "2031":
+        mid: 1.0687
+        low_births: 1.0616
+        high_births: 1.0757
+      "2032":
+        mid: 1.063
+        low_births: 1.0494
+        high_births: 1.0765
+      "2033":
+        mid: 1.0506
+        low_births: 1.0297
+        high_births: 1.0716
+      "2034":
+        mid: 1.0407
+        low_births: 1.0121
+        high_births: 1.0693
+  - unit: sunderland
+    towns:
+      - town/sunderland
+    county: BENNINGTON
+    fy2026: 145.3
+    fy2028: 159.35
+    growth:
+      "2029":
+        mid: 1.0349
+        low_births: 1.0349
+        high_births: 1.0349
+      "2030":
+        mid: 0.9894
+        low_births: 0.9878
+        high_births: 0.9911
+      "2031":
+        mid: 0.9478
+        low_births: 0.942
+        high_births: 0.9536
+      "2032":
+        mid: 0.9101
+        low_births: 0.8989
+        high_births: 0.9213
+      "2033":
+        mid: 0.9121
+        low_births: 0.8948
+        high_births: 0.9294
+      "2034":
+        mid: 0.9151
+        low_births: 0.8915
+        high_births: 0.9387
+  - unit: sutton
+    towns:
+      - town/sutton
+    county: CALEDONIA
+    fy2026: 171.03
+    fy2028: 142.15
+    growth:
+      "2029":
+        mid: 0.8262
+        low_births: 0.8262
+        high_births: 0.8262
+      "2030":
+        mid: 0.8061
+        low_births: 0.8049
+        high_births: 0.8073
+      "2031":
+        mid: 0.7881
+        low_births: 0.7838
+        high_births: 0.7923
+      "2032":
+        mid: 0.7712
+        low_births: 0.763
+        high_births: 0.7794
+      "2033":
+        mid: 0.7596
+        low_births: 0.7469
+        high_births: 0.7723
+      "2034":
+        mid: 0.749
+        low_births: 0.7317
+        high_births: 0.7664
+  - unit: swanton
+    towns:
+      - town/swanton
+    county: FRANKLIN
+    fy2026: 1098.68
+    fy2028: 1078.13
+    growth:
+      "2029":
+        mid: 0.9853
+        low_births: 0.9853
+        high_births: 0.9853
+      "2030":
+        mid: 0.9757
+        low_births: 0.974
+        high_births: 0.9774
+      "2031":
+        mid: 0.9681
+        low_births: 0.9622
+        high_births: 0.974
+      "2032":
+        mid: 0.9609
+        low_births: 0.9495
+        high_births: 0.9724
+      "2033":
+        mid: 0.9533
+        low_births: 0.9355
+        high_births: 0.971
+      "2034":
+        mid: 0.9474
+        low_births: 0.9232
+        high_births: 0.9717
+  - unit: thetford
+    towns:
+      - town/thetford
+    county: ORANGE
+    fy2026: 360.21
+    fy2028: 360.76
+    growth:
+      "2029":
+        mid: 0.995
+        low_births: 0.995
+        high_births: 0.995
+      "2030":
+        mid: 0.9787
+        low_births: 0.977
+        high_births: 0.9803
+      "2031":
+        mid: 0.9633
+        low_births: 0.9574
+        high_births: 0.9691
+      "2032":
+        mid: 0.9485
+        low_births: 0.9372
+        high_births: 0.9598
+      "2033":
+        mid: 0.9387
+        low_births: 0.9213
+        high_births: 0.9562
+      "2034":
+        mid: 0.9305
+        low_births: 0.9066
+        high_births: 0.9544
+  - unit: tinmouth
+    towns:
+      - town/tinmouth
+    county: RUTLAND
+    fy2026: 87.66
+    fy2028: 87.44
+    growth:
+      "2029":
+        mid: 0.9725
+        low_births: 0.9725
+        high_births: 0.9725
+      "2030":
+        mid: 0.9563
+        low_births: 0.9551
+        high_births: 0.9575
+      "2031":
+        mid: 0.9363
+        low_births: 0.9321
+        high_births: 0.9405
+      "2032":
+        mid: 0.9151
+        low_births: 0.9069
+        high_births: 0.9232
+      "2033":
+        mid: 0.8879
+        low_births: 0.8753
+        high_births: 0.9005
+      "2034":
+        mid: 0.8606
+        low_births: 0.8434
+        high_births: 0.8779
+  - unit: topsham
+    towns:
+      - town/topsham
+    county: ORANGE
+    fy2026: 183.9
+    fy2028: 184.26
+    growth:
+      "2029":
+        mid: 1.0002
+        low_births: 1.0002
+        high_births: 1.0002
+      "2030":
+        mid: 0.984
+        low_births: 0.9823
+        high_births: 0.9856
+      "2031":
+        mid: 0.9689
+        low_births: 0.9632
+        high_births: 0.9747
+      "2032":
+        mid: 0.9541
+        low_births: 0.943
+        high_births: 0.9652
+      "2033":
+        mid: 0.9376
+        low_births: 0.9205
+        high_births: 0.9548
+      "2034":
+        mid: 0.9233
+        low_births: 0.8998
+        high_births: 0.9467
+  - unit: townshend
+    towns:
+      - town/townshend
+    county: WINDHAM
+    fy2026: 141.67
+    fy2028: 149.07
+    growth:
+      "2029":
+        mid: 1.038
+        low_births: 1.038
+        high_births: 1.038
+      "2030":
+        mid: 1.0272
+        low_births: 1.0253
+        high_births: 1.0291
+      "2031":
+        mid: 1.0186
+        low_births: 1.0118
+        high_births: 1.0254
+      "2032":
+        mid: 1.0117
+        low_births: 0.9986
+        high_births: 1.0248
+      "2033":
+        mid: 1.0142
+        low_births: 0.994
+        high_births: 1.0344
+      "2034":
+        mid: 1.0185
+        low_births: 0.9908
+        high_births: 1.0461
+  - unit: troy
+    towns:
+      - town/troy
+    county: ORLEANS
+    fy2026: 262.66
+    fy2028: 259.45
+    growth:
+      "2029":
+        mid: 0.9821
+        low_births: 0.9821
+        high_births: 0.9821
+      "2030":
+        mid: 0.9708
+        low_births: 0.9691
+        high_births: 0.9724
+      "2031":
+        mid: 0.9603
+        low_births: 0.9545
+        high_births: 0.966
+      "2032":
+        mid: 0.9502
+        low_births: 0.9391
+        high_births: 0.9612
+      "2033":
+        mid: 0.9419
+        low_births: 0.9248
+        high_births: 0.9589
+      "2034":
+        mid: 0.935
+        low_births: 0.9117
+        high_births: 0.9584
+  - unit: tunbridge
+    towns:
+      - town/tunbridge
+    county: ORANGE
+    fy2026: 182.2
+    fy2028: 161.82
+    growth:
+      "2029":
+        mid: 0.8978
+        low_births: 0.8978
+        high_births: 0.8978
+      "2030":
+        mid: 0.8875
+        low_births: 0.8859
+        high_births: 0.8891
+      "2031":
+        mid: 0.8795
+        low_births: 0.8738
+        high_births: 0.8851
+      "2032":
+        mid: 0.8727
+        low_births: 0.8618
+        high_births: 0.8837
+      "2033":
+        mid: 0.8752
+        low_births: 0.8583
+        high_births: 0.8921
+      "2034":
+        mid: 0.8784
+        low_births: 0.8552
+        high_births: 0.9015
+  - unit: underhill
+    towns:
+      - town/underhill-town
+    county: CHITTENDEN
+    fy2026: 502.56
+    fy2028: 517.73
+    growth:
+      "2029":
+        mid: 1.0138
+        low_births: 1.0138
+        high_births: 1.0138
+      "2030":
+        mid: 1.008
+        low_births: 1.0062
+        high_births: 1.0097
+      "2031":
+        mid: 1.0039
+        low_births: 0.9977
+        high_births: 1.0101
+      "2032":
+        mid: 1.0005
+        low_births: 0.9886
+        high_births: 1.0125
+      "2033":
+        mid: 0.994
+        low_births: 0.9755
+        high_births: 1.0125
+      "2034":
+        mid: 0.9892
+        low_births: 0.9639
+        high_births: 1.0144
+  - unit: vergennes
+    towns:
+      - town/vergennes
+    county: ADDISON
+    fy2026: 348.17
+    fy2028: 323.6
+    growth:
+      "2029":
+        mid: 0.9047
+        low_births: 0.9047
+        high_births: 0.9047
+      "2030":
+        mid: 0.8853
+        low_births: 0.8838
+        high_births: 0.8867
+      "2031":
+        mid: 0.868
+        low_births: 0.863
+        high_births: 0.8729
+      "2032":
+        mid: 0.8519
+        low_births: 0.8423
+        high_births: 0.8615
+      "2033":
+        mid: 0.8417
+        low_births: 0.8269
+        high_births: 0.8565
+      "2034":
+        mid: 0.8333
+        low_births: 0.8131
+        high_births: 0.8535
+  - unit: vernon
+    towns:
+      - town/vernon
+    county: WINDHAM
+    fy2026: 309.51
+    fy2028: 288.15
+    growth:
+      "2029":
+        mid: 0.9129
+        low_births: 0.9129
+        high_births: 0.9129
+      "2030":
+        mid: 0.8954
+        low_births: 0.894
+        high_births: 0.8968
+      "2031":
+        mid: 0.8784
+        low_births: 0.8733
+        high_births: 0.8834
+      "2032":
+        mid: 0.8616
+        low_births: 0.8519
+        high_births: 0.8713
+      "2033":
+        mid: 0.8467
+        low_births: 0.8317
+        high_births: 0.8616
+      "2034":
+        mid: 0.8334
+        low_births: 0.8129
+        high_births: 0.8539
+  - unit: vershire
+    towns:
+      - town/vershire
+    county: ORANGE
+    fy2026: 81.06
+    fy2028: 71.76
+    growth:
+      "2029":
+        mid: 0.8822
+        low_births: 0.8822
+        high_births: 0.8822
+      "2030":
+        mid: 0.8803
+        low_births: 0.8787
+        high_births: 0.8819
+      "2031":
+        mid: 0.8787
+        low_births: 0.873
+        high_births: 0.8844
+      "2032":
+        mid: 0.8774
+        low_births: 0.8664
+        high_births: 0.8884
+      "2033":
+        mid: 0.8752
+        low_births: 0.8582
+        high_births: 0.8922
+      "2034":
+        mid: 0.8747
+        low_births: 0.8514
+        high_births: 0.8979
+  - unit: victory
+    towns:
+      - town/victory
+    county: ESSEX
+    fy2026: 10.25
+    fy2028: 6.51
+    growth:
+      "2029":
+        mid: 0.6415
+        low_births: 0.6415
+        high_births: 0.6415
+      "2030":
+        mid: 0.611
+        low_births: 0.6098
+        high_births: 0.6123
+      "2031":
+        mid: 0.5871
+        low_births: 0.5827
+        high_births: 0.5915
+      "2032":
+        mid: 0.5664
+        low_births: 0.5579
+        high_births: 0.5749
+      "2033":
+        mid: 0.5876
+        low_births: 0.5745
+        high_births: 0.6008
+      "2034":
+        mid: 0.6103
+        low_births: 0.5923
+        high_births: 0.6283
+  - unit: waitsfield
+    towns:
+      - town/waitsfield
+    county: WASHINGTON
+    fy2026: 264
+    fy2028: 243.09
+    growth:
+      "2029":
+        mid: 0.9006
+        low_births: 0.9006
+        high_births: 0.9006
+      "2030":
+        mid: 0.8924
+        low_births: 0.8909
+        high_births: 0.8939
+      "2031":
+        mid: 0.8852
+        low_births: 0.8799
+        high_births: 0.8905
+      "2032":
+        mid: 0.8779
+        low_births: 0.8677
+        high_births: 0.8881
+      "2033":
+        mid: 0.8674
+        low_births: 0.8517
+        high_births: 0.8832
+      "2034":
+        mid: 0.8583
+        low_births: 0.8368
+        high_births: 0.8798
+  - unit: walden
+    towns:
+      - town/walden
+    county: CALEDONIA
+    fy2026: 118.61
+    fy2028: 103.68
+    growth:
+      "2029":
+        mid: 0.8519
+        low_births: 0.8519
+        high_births: 0.8519
+      "2030":
+        mid: 0.8208
+        low_births: 0.8195
+        high_births: 0.8221
+      "2031":
+        mid: 0.7921
+        low_births: 0.7875
+        high_births: 0.7966
+      "2032":
+        mid: 0.7655
+        low_births: 0.7567
+        high_births: 0.7742
+      "2033":
+        mid: 0.756
+        low_births: 0.7425
+        high_births: 0.7695
+      "2034":
+        mid: 0.7483
+        low_births: 0.7299
+        high_births: 0.7668
+  - unit: wallingford
+    towns:
+      - town/wallingford
+    county: RUTLAND
+    fy2026: 250.6
+    fy2028: 233.49
+    growth:
+      "2029":
+        mid: 0.9177
+        low_births: 0.9177
+        high_births: 0.9177
+      "2030":
+        mid: 0.8975
+        low_births: 0.8962
+        high_births: 0.8988
+      "2031":
+        mid: 0.8786
+        low_births: 0.8741
+        high_births: 0.8832
+      "2032":
+        mid: 0.8604
+        low_births: 0.8517
+        high_births: 0.8692
+      "2033":
+        mid: 0.8418
+        low_births: 0.8283
+        high_births: 0.8554
+      "2034":
+        mid: 0.8249
+        low_births: 0.8064
+        high_births: 0.8435
+  - unit: waltham
+    towns:
+      - town/waltham
+    county: ADDISON
+    fy2026: 48.1
+    fy2028: 41.48
+    growth:
+      "2029":
+        mid: 0.8261
+        low_births: 0.8261
+        high_births: 0.8261
+      "2030":
+        mid: 0.8107
+        low_births: 0.8096
+        high_births: 0.8119
+      "2031":
+        mid: 0.796
+        low_births: 0.7919
+        high_births: 0.8001
+      "2032":
+        mid: 0.7825
+        low_births: 0.7745
+        high_births: 0.7904
+      "2033":
+        mid: 0.7734
+        low_births: 0.7611
+        high_births: 0.7857
+      "2034":
+        mid: 0.7641
+        low_births: 0.7473
+        high_births: 0.7809
+  - unit: wardsboro
+    towns:
+      - town/wardsboro
+    county: WINDHAM
+    fy2026: 91.5
+    fy2028: 72.71
+    growth:
+      "2029":
+        mid: 0.7742
+        low_births: 0.7742
+        high_births: 0.7742
+      "2030":
+        mid: 0.7463
+        low_births: 0.7453
+        high_births: 0.7474
+      "2031":
+        mid: 0.7203
+        low_births: 0.7167
+        high_births: 0.7238
+      "2032":
+        mid: 0.6947
+        low_births: 0.6877
+        high_births: 0.7016
+      "2033":
+        mid: 0.6706
+        low_births: 0.6599
+        high_births: 0.6813
+      "2034":
+        mid: 0.6483
+        low_births: 0.6337
+        high_births: 0.6629
+  - unit: warren
+    towns:
+      - town/warren
+    county: WASHINGTON
+    fy2026: 200.25
+    fy2028: 188.9
+    growth:
+      "2029":
+        mid: 0.9125
+        low_births: 0.9125
+        high_births: 0.9125
+      "2030":
+        mid: 0.8798
+        low_births: 0.8786
+        high_births: 0.881
+      "2031":
+        mid: 0.8491
+        low_births: 0.8449
+        high_births: 0.8534
+      "2032":
+        mid: 0.8193
+        low_births: 0.811
+        high_births: 0.8275
+      "2033":
+        mid: 0.7924
+        low_births: 0.7796
+        high_births: 0.8051
+      "2034":
+        mid: 0.7681
+        low_births: 0.7506
+        high_births: 0.7855
+  - unit: washington
+    towns:
+      - town/washington
+    county: ORANGE
+    fy2026: 147.5
+    fy2028: 134.07
+    growth:
+      "2029":
+        mid: 0.9166
+        low_births: 0.9166
+        high_births: 0.9166
+      "2030":
+        mid: 0.9001
+        low_births: 0.8987
+        high_births: 0.9015
+      "2031":
+        mid: 0.8849
+        low_births: 0.8801
+        high_births: 0.8897
+      "2032":
+        mid: 0.8711
+        low_births: 0.8619
+        high_births: 0.8804
+      "2033":
+        mid: 0.8661
+        low_births: 0.8517
+        high_births: 0.8804
+      "2034":
+        mid: 0.8619
+        low_births: 0.8423
+        high_births: 0.8815
+  - unit: waterbury
+    towns:
+      - town/waterbury
+    county: WASHINGTON
+    fy2026: 712.87
+    fy2028: 698.04
+    growth:
+      "2029":
+        mid: 0.9538
+        low_births: 0.9538
+        high_births: 0.9538
+      "2030":
+        mid: 0.9448
+        low_births: 0.9432
+        high_births: 0.9464
+      "2031":
+        mid: 0.9364
+        low_births: 0.9307
+        high_births: 0.942
+      "2032":
+        mid: 0.9281
+        low_births: 0.9172
+        high_births: 0.939
+      "2033":
+        mid: 0.9208
+        low_births: 0.904
+        high_births: 0.9377
+      "2034":
+        mid: 0.9147
+        low_births: 0.8916
+        high_births: 0.9377
+  - unit: waterford
+    towns:
+      - town/waterford
+    county: CALEDONIA
+    fy2026: 206.27
+    fy2028: 206.45
+    growth:
+      "2029":
+        mid: 0.9669
+        low_births: 0.9669
+        high_births: 0.9669
+      "2030":
+        mid: 0.9285
+        low_births: 0.9271
+        high_births: 0.9299
+      "2031":
+        mid: 0.8921
+        low_births: 0.8871
+        high_births: 0.8972
+      "2032":
+        mid: 0.8582
+        low_births: 0.8485
+        high_births: 0.868
+      "2033":
+        mid: 0.8475
+        low_births: 0.8324
+        high_births: 0.8626
+      "2034":
+        mid: 0.8384
+        low_births: 0.8178
+        high_births: 0.8591
+  - unit: waterville
+    towns:
+      - town/waterville
+    county: LAMOILLE
+    fy2026: 102.56
+    fy2028: 86.8
+    growth:
+      "2029":
+        mid: 0.8304
+        low_births: 0.8304
+        high_births: 0.8304
+      "2030":
+        mid: 0.8139
+        low_births: 0.8125
+        high_births: 0.8153
+      "2031":
+        mid: 0.7999
+        low_births: 0.795
+        high_births: 0.8048
+      "2032":
+        mid: 0.7869
+        low_births: 0.7774
+        high_births: 0.7964
+      "2033":
+        mid: 0.7778
+        low_births: 0.7632
+        high_births: 0.7925
+      "2034":
+        mid: 0.7705
+        low_births: 0.7505
+        high_births: 0.7906
+  - unit: weathersfield
+    towns:
+      - town/weathersfield
+    county: WINDSOR
+    fy2026: 364.07
+    fy2028: 357.34
+    growth:
+      "2029":
+        mid: 0.9648
+        low_births: 0.9648
+        high_births: 0.9648
+      "2030":
+        mid: 0.9382
+        low_births: 0.9368
+        high_births: 0.9395
+      "2031":
+        mid: 0.9139
+        low_births: 0.9092
+        high_births: 0.9187
+      "2032":
+        mid: 0.8906
+        low_births: 0.8815
+        high_births: 0.8997
+      "2033":
+        mid: 0.8678
+        low_births: 0.8537
+        high_births: 0.8818
+      "2034":
+        mid: 0.8468
+        low_births: 0.8276
+        high_births: 0.8661
+  - unit: wells
+    towns:
+      - town/wells
+    county: RUTLAND
+    fy2026: 156.15
+    fy2028: 139.73
+    growth:
+      "2029":
+        mid: 0.8842
+        low_births: 0.8842
+        high_births: 0.8842
+      "2030":
+        mid: 0.8629
+        low_births: 0.8615
+        high_births: 0.8643
+      "2031":
+        mid: 0.8443
+        low_births: 0.8393
+        high_births: 0.8492
+      "2032":
+        mid: 0.8266
+        low_births: 0.817
+        high_births: 0.8362
+      "2033":
+        mid: 0.8139
+        low_births: 0.7991
+        high_births: 0.8288
+      "2034":
+        mid: 0.8031
+        low_births: 0.7828
+        high_births: 0.8235
+  - unit: west-fairlee
+    towns:
+      - town/west-fairlee
+    county: ORANGE
+    fy2026: 66.86
+    fy2028: 81.18
+    growth:
+      "2029":
+        mid: 1.189
+        low_births: 1.189
+        high_births: 1.189
+      "2030":
+        mid: 1.171
+        low_births: 1.1691
+        high_births: 1.1728
+      "2031":
+        mid: 1.1548
+        low_births: 1.1484
+        high_births: 1.1613
+      "2032":
+        mid: 1.1395
+        low_births: 1.127
+        high_births: 1.152
+      "2033":
+        mid: 1.124
+        low_births: 1.1047
+        high_births: 1.1433
+      "2034":
+        mid: 1.1092
+        low_births: 1.0828
+        high_births: 1.1356
+  - unit: west-haven
+    towns:
+      - town/west-haven
+    county: RUTLAND
+    fy2026: 27.86
+    fy2028: 27.85
+    growth:
+      "2029":
+        mid: 0.9674
+        low_births: 0.9674
+        high_births: 0.9674
+      "2030":
+        mid: 0.9432
+        low_births: 0.9417
+        high_births: 0.9447
+      "2031":
+        mid: 0.9219
+        low_births: 0.9167
+        high_births: 0.9271
+      "2032":
+        mid: 0.9024
+        low_births: 0.8924
+        high_births: 0.9125
+      "2033":
+        mid: 0.8899
+        low_births: 0.8743
+        high_births: 0.9055
+      "2034":
+        mid: 0.8794
+        low_births: 0.8581
+        high_births: 0.9007
+  - unit: west-rutland
+    towns:
+      - town/west-rutland
+    county: RUTLAND
+    fy2026: 314.07
+    fy2028: 307.96
+    growth:
+      "2029":
+        mid: 0.9772
+        low_births: 0.9772
+        high_births: 0.9772
+      "2030":
+        mid: 0.9621
+        low_births: 0.9605
+        high_births: 0.9636
+      "2031":
+        mid: 0.9481
+        low_births: 0.9426
+        high_births: 0.9536
+      "2032":
+        mid: 0.9343
+        low_births: 0.9237
+        high_births: 0.9449
+      "2033":
+        mid: 0.9196
+        low_births: 0.9032
+        high_births: 0.936
+      "2034":
+        mid: 0.9067
+        low_births: 0.8842
+        high_births: 0.9291
+  - unit: west-windsor
+    towns:
+      - town/west-windsor
+    county: WINDSOR
+    fy2026: 118.43
+    fy2028: 110.22
+    growth:
+      "2029":
+        mid: 0.9364
+        low_births: 0.9364
+        high_births: 0.9364
+      "2030":
+        mid: 0.9296
+        low_births: 0.9279
+        high_births: 0.9313
+      "2031":
+        mid: 0.9258
+        low_births: 0.9199
+        high_births: 0.9318
+      "2032":
+        mid: 0.9236
+        low_births: 0.912
+        high_births: 0.9351
+      "2033":
+        mid: 0.9253
+        low_births: 0.9074
+        high_births: 0.9431
+      "2034":
+        mid: 0.9291
+        low_births: 0.9047
+        high_births: 0.9535
+  - unit: westfield
+    towns:
+      - town/westfield
+    county: ORLEANS
+    fy2026: 62.72
+    fy2028: 57.11
+    growth:
+      "2029":
+        mid: 0.8868
+        low_births: 0.8868
+        high_births: 0.8868
+      "2030":
+        mid: 0.8678
+        low_births: 0.8667
+        high_births: 0.8689
+      "2031":
+        mid: 0.85
+        low_births: 0.846
+        high_births: 0.8539
+      "2032":
+        mid: 0.8321
+        low_births: 0.8244
+        high_births: 0.8397
+      "2033":
+        mid: 0.8086
+        low_births: 0.7968
+        high_births: 0.8204
+      "2034":
+        mid: 0.7872
+        low_births: 0.771
+        high_births: 0.8033
+  - unit: westford
+    towns:
+      - town/westford
+    county: CHITTENDEN
+    fy2026: 296.88
+    fy2028: 288.07
+    growth:
+      "2029":
+        mid: 0.9581
+        low_births: 0.9581
+        high_births: 0.9581
+      "2030":
+        mid: 0.9548
+        low_births: 0.953
+        high_births: 0.9567
+      "2031":
+        mid: 0.9531
+        low_births: 0.9467
+        high_births: 0.9596
+      "2032":
+        mid: 0.9521
+        low_births: 0.9396
+        high_births: 0.9646
+      "2033":
+        mid: 0.9555
+        low_births: 0.9361
+        high_births: 0.9748
+      "2034":
+        mid: 0.9604
+        low_births: 0.934
+        high_births: 0.9868
+  - unit: westminster
+    towns:
+      - town/westminster
+    county: WINDHAM
+    fy2026: 315.38
+    fy2028: 258.5
+    growth:
+      "2029":
+        mid: 0.7955
+        low_births: 0.7955
+        high_births: 0.7955
+      "2030":
+        mid: 0.773
+        low_births: 0.7719
+        high_births: 0.7742
+      "2031":
+        mid: 0.7523
+        low_births: 0.7483
+        high_births: 0.7563
+      "2032":
+        mid: 0.733
+        low_births: 0.7252
+        high_births: 0.7408
+      "2033":
+        mid: 0.7232
+        low_births: 0.7112
+        high_births: 0.7352
+      "2034":
+        mid: 0.7141
+        low_births: 0.6977
+        high_births: 0.7306
+  - unit: westmore
+    towns:
+      - town/westmore
+    county: ORLEANS
+    fy2026: 31.5
+    fy2028: 26.21
+    growth:
+      "2029":
+        mid: 0.8
+        low_births: 0.8
+        high_births: 0.8
+      "2030":
+        mid: 0.7727
+        low_births: 0.7718
+        high_births: 0.7735
+      "2031":
+        mid: 0.7457
+        low_births: 0.7428
+        high_births: 0.7486
+      "2032":
+        mid: 0.7174
+        low_births: 0.7118
+        high_births: 0.723
+      "2033":
+        mid: 0.6735
+        low_births: 0.6649
+        high_births: 0.6821
+      "2034":
+        mid: 0.6323
+        low_births: 0.6206
+        high_births: 0.6441
+  - unit: weston
+    towns:
+      - town/weston
+    county: WINDSOR
+    fy2026: 70.75
+    fy2028: 71
+    growth:
+      "2029":
+        mid: 0.9708
+        low_births: 0.9708
+        high_births: 0.9708
+      "2030":
+        mid: 0.9266
+        low_births: 0.9254
+        high_births: 0.9277
+      "2031":
+        mid: 0.8856
+        low_births: 0.8815
+        high_births: 0.8896
+      "2032":
+        mid: 0.8465
+        low_births: 0.8386
+        high_births: 0.8543
+      "2033":
+        mid: 0.8169
+        low_births: 0.8048
+        high_births: 0.829
+      "2034":
+        mid: 0.7896
+        low_births: 0.7731
+        high_births: 0.8061
+  - unit: weybridge
+    towns:
+      - town/weybridge
+    county: ADDISON
+    fy2026: 93.05
+    fy2028: 96.06
+    growth:
+      "2029":
+        mid: 1.0116
+        low_births: 1.0116
+        high_births: 1.0116
+      "2030":
+        mid: 0.9973
+        low_births: 0.9959
+        high_births: 0.9987
+      "2031":
+        mid: 0.9826
+        low_births: 0.9776
+        high_births: 0.9876
+      "2032":
+        mid: 0.9676
+        low_births: 0.9579
+        high_births: 0.9773
+      "2033":
+        mid: 0.9482
+        low_births: 0.9332
+        high_births: 0.9632
+      "2034":
+        mid: 0.9298
+        low_births: 0.9093
+        high_births: 0.9503
+  - unit: wheelock
+    towns:
+      - town/wheelock
+    county: CALEDONIA
+    fy2026: 108.7
+    fy2028: 91
+    growth:
+      "2029":
+        mid: 0.8101
+        low_births: 0.8101
+        high_births: 0.8101
+      "2030":
+        mid: 0.774
+        low_births: 0.7731
+        high_births: 0.775
+      "2031":
+        mid: 0.7397
+        low_births: 0.7363
+        high_births: 0.7432
+      "2032":
+        mid: 0.7068
+        low_births: 0.7001
+        high_births: 0.7135
+      "2033":
+        mid: 0.6844
+        low_births: 0.6741
+        high_births: 0.6948
+      "2034":
+        mid: 0.6634
+        low_births: 0.6492
+        high_births: 0.6775
+  - unit: whiting
+    towns:
+      - town/whiting
+    county: ADDISON
+    fy2026: 74.5
+    fy2028: 70.46
+    growth:
+      "2029":
+        mid: 0.9129
+        low_births: 0.9129
+        high_births: 0.9129
+      "2030":
+        mid: 0.8945
+        low_births: 0.893
+        high_births: 0.8959
+      "2031":
+        mid: 0.8787
+        low_births: 0.8736
+        high_births: 0.8837
+      "2032":
+        mid: 0.8629
+        low_births: 0.8532
+        high_births: 0.8726
+      "2033":
+        mid: 0.842
+        low_births: 0.827
+        high_births: 0.857
+      "2034":
+        mid: 0.8235
+        low_births: 0.8031
+        high_births: 0.844
+  - unit: whitingham
+    towns:
+      - town/whitingham
+    county: WINDHAM
+    fy2026: 175.63
+    fy2028: 178.39
+    growth:
+      "2029":
+        mid: 1.0171
+        low_births: 1.0171
+        high_births: 1.0171
+      "2030":
+        mid: 1.0035
+        low_births: 1.0019
+        high_births: 1.0051
+      "2031":
+        mid: 0.9907
+        low_births: 0.9851
+        high_births: 0.9963
+      "2032":
+        mid: 0.9785
+        low_births: 0.9676
+        high_births: 0.9894
+      "2033":
+        mid: 0.9656
+        low_births: 0.9488
+        high_births: 0.9825
+      "2034":
+        mid: 0.9543
+        low_births: 0.9313
+        high_births: 0.9773
+  - unit: williamstown
+    towns:
+      - town/williamstown
+    county: ORANGE
+    fy2026: 484.49
+    fy2028: 448.11
+    growth:
+      "2029":
+        mid: 0.925
+        low_births: 0.925
+        high_births: 0.925
+      "2030":
+        mid: 0.912
+        low_births: 0.9104
+        high_births: 0.9136
+      "2031":
+        mid: 0.9005
+        low_births: 0.8948
+        high_births: 0.9061
+      "2032":
+        mid: 0.89
+        low_births: 0.879
+        high_births: 0.9009
+      "2033":
+        mid: 0.8852
+        low_births: 0.8682
+        high_births: 0.9022
+      "2034":
+        mid: 0.8822
+        low_births: 0.859
+        high_births: 0.9054
+  - unit: williston
+    towns:
+      - town/williston
+    county: CHITTENDEN
+    fy2026: 1389.26
+    fy2028: 1321.78
+    growth:
+      "2029":
+        mid: 0.9299
+        low_births: 0.9299
+        high_births: 0.9299
+      "2030":
+        mid: 0.9138
+        low_births: 0.9123
+        high_births: 0.9153
+      "2031":
+        mid: 0.8993
+        low_births: 0.8941
+        high_births: 0.9045
+      "2032":
+        mid: 0.8855
+        low_births: 0.8754
+        high_births: 0.8955
+      "2033":
+        mid: 0.8733
+        low_births: 0.8577
+        high_births: 0.8889
+      "2034":
+        mid: 0.8628
+        low_births: 0.8415
+        high_births: 0.8841
+  - unit: wilmington
+    towns:
+      - town/wilmington
+    county: WINDHAM
+    fy2026: 192.95
+    fy2028: 193.39
+    growth:
+      "2029":
+        mid: 0.9743
+        low_births: 0.9743
+        high_births: 0.9743
+      "2030":
+        mid: 0.9551
+        low_births: 0.9537
+        high_births: 0.9565
+      "2031":
+        mid: 0.936
+        low_births: 0.9311
+        high_births: 0.9409
+      "2032":
+        mid: 0.9171
+        low_births: 0.9077
+        high_births: 0.9266
+      "2033":
+        mid: 0.8971
+        low_births: 0.8825
+        high_births: 0.9117
+      "2034":
+        mid: 0.8783
+        low_births: 0.8583
+        high_births: 0.8982
+  - unit: windham
+    towns:
+      - town/windham
+    county: WINDHAM
+    fy2026: 30.26
+    fy2028: 35.76
+    growth:
+      "2029":
+        mid: 1.1261
+        low_births: 1.1261
+        high_births: 1.1261
+      "2030":
+        mid: 1.1072
+        low_births: 1.1058
+        high_births: 1.1087
+      "2031":
+        mid: 1.0889
+        low_births: 1.0839
+        high_births: 1.0938
+      "2032":
+        mid: 1.0698
+        low_births: 1.0602
+        high_births: 1.0794
+      "2033":
+        mid: 1.0287
+        low_births: 1.0139
+        high_births: 1.0435
+      "2034":
+        mid: 0.9898
+        low_births: 0.9695
+        high_births: 1.01
+  - unit: windsor
+    towns:
+      - town/windsor
+    county: WINDSOR
+    fy2026: 457.78
+    fy2028: 438.47
+    growth:
+      "2029":
+        mid: 0.9395
+        low_births: 0.9395
+        high_births: 0.9395
+      "2030":
+        mid: 0.9179
+        low_births: 0.9164
+        high_births: 0.9194
+      "2031":
+        mid: 0.8986
+        low_births: 0.8935
+        high_births: 0.9037
+      "2032":
+        mid: 0.8804
+        low_births: 0.8705
+        high_births: 0.8902
+      "2033":
+        mid: 0.8642
+        low_births: 0.849
+        high_births: 0.8795
+      "2034":
+        mid: 0.85
+        low_births: 0.8292
+        high_births: 0.8708
+  - unit: winhall
+    towns:
+      - town/winhall
+    county: BENNINGTON
+    fy2026: 204.4
+    fy2028: 187
+    growth:
+      "2029":
+        mid: 0.8533
+        low_births: 0.8533
+        high_births: 0.8533
+      "2030":
+        mid: 0.7954
+        low_births: 0.7945
+        high_births: 0.7964
+      "2031":
+        mid: 0.7394
+        low_births: 0.7361
+        high_births: 0.7427
+      "2032":
+        mid: 0.6852
+        low_births: 0.6788
+        high_births: 0.6916
+      "2033":
+        mid: 0.6469
+        low_births: 0.637
+        high_births: 0.6567
+      "2034":
+        mid: 0.611
+        low_births: 0.5975
+        high_births: 0.6245
+  - unit: winooski
+    towns:
+      - town/winooski
+    county: CHITTENDEN
+    fy2026: 770.9
+    fy2028: 800.19
+    growth:
+      "2029":
+        mid: 1.011
+        low_births: 1.011
+        high_births: 1.011
+      "2030":
+        mid: 1.0023
+        low_births: 1.0005
+        high_births: 1.0041
+      "2031":
+        mid: 0.9953
+        low_births: 0.9891
+        high_births: 1.0015
+      "2032":
+        mid: 0.9893
+        low_births: 0.9774
+        high_births: 1.0013
+      "2033":
+        mid: 0.9855
+        low_births: 0.967
+        high_births: 1.004
+      "2034":
+        mid: 0.9832
+        low_births: 0.9579
+        high_births: 1.0084
+  - unit: wolcott
+    towns:
+      - town/wolcott
+    county: LAMOILLE
+    fy2026: 234.49
+    fy2028: 217.87
+    growth:
+      "2029":
+        mid: 0.9006
+        low_births: 0.9006
+        high_births: 0.9006
+      "2030":
+        mid: 0.8804
+        low_births: 0.8788
+        high_births: 0.8819
+      "2031":
+        mid: 0.8622
+        low_births: 0.8566
+        high_births: 0.8677
+      "2032":
+        mid: 0.8453
+        low_births: 0.8346
+        high_births: 0.856
+      "2033":
+        mid: 0.8381
+        low_births: 0.8216
+        high_births: 0.8546
+      "2034":
+        mid: 0.8322
+        low_births: 0.8096
+        high_births: 0.8548
+  - unit: woodbury
+    towns:
+      - town/woodbury
+    county: WASHINGTON
+    fy2026: 86.58
+    fy2028: 77.66
+    growth:
+      "2029":
+        mid: 0.9005
+        low_births: 0.9005
+        high_births: 0.9005
+      "2030":
+        mid: 0.8898
+        low_births: 0.8883
+        high_births: 0.8913
+      "2031":
+        mid: 0.8804
+        low_births: 0.8752
+        high_births: 0.8857
+      "2032":
+        mid: 0.871
+        low_births: 0.8608
+        high_births: 0.8812
+      "2033":
+        mid: 0.8586
+        low_births: 0.8429
+        high_births: 0.8744
+      "2034":
+        mid: 0.8479
+        low_births: 0.8264
+        high_births: 0.8695
+  - unit: woodford
+    towns:
+      - town/woodford
+    county: BENNINGTON
+    fy2026: 38.8
+    fy2028: 31.25
+    growth:
+      "2029":
+        mid: 0.7859
+        low_births: 0.7859
+        high_births: 0.7859
+      "2030":
+        mid: 0.7723
+        low_births: 0.771
+        high_births: 0.7735
+      "2031":
+        mid: 0.7596
+        low_births: 0.7552
+        high_births: 0.764
+      "2032":
+        mid: 0.7467
+        low_births: 0.7382
+        high_births: 0.7552
+      "2033":
+        mid: 0.726
+        low_births: 0.7128
+        high_births: 0.7391
+      "2034":
+        mid: 0.7075
+        low_births: 0.6895
+        high_births: 0.7254
+  - unit: woodstock
+    towns:
+      - town/woodstock
+    county: WINDSOR
+    fy2026: 337.91
+    fy2028: 334.52
+    growth:
+      "2029":
+        mid: 0.9831
+        low_births: 0.9831
+        high_births: 0.9831
+      "2030":
+        mid: 0.9774
+        low_births: 0.9757
+        high_births: 0.9792
+      "2031":
+        mid: 0.974
+        low_births: 0.9679
+        high_births: 0.9801
+      "2032":
+        mid: 0.9712
+        low_births: 0.9595
+        high_births: 0.983
+      "2033":
+        mid: 0.9659
+        low_births: 0.9478
+        high_births: 0.984
+      "2034":
+        mid: 0.9625
+        low_births: 0.9377
+        high_births: 0.9872
+  - unit: worcester
+    towns:
+      - town/worcester
+    county: WASHINGTON
+    fy2026: 128.92
+    fy2028: 117.09
+    growth:
+      "2029":
+        mid: 0.8803
+        low_births: 0.8803
+        high_births: 0.8803
+      "2030":
+        mid: 0.8504
+        low_births: 0.8491
+        high_births: 0.8517
+      "2031":
+        mid: 0.8222
+        low_births: 0.8177
+        high_births: 0.8267
+      "2032":
+        mid: 0.795
+        low_births: 0.7863
+        high_births: 0.8038
+      "2033":
+        mid: 0.7808
+        low_births: 0.7673
+        high_births: 0.7942
+      "2034":
+        mid: 0.768
+        low_births: 0.7496
+        high_births: 0.7864
+ranges:
+  - label: under 100
+    below: 100
+    by_years_ahead:
+      - 0.087
+      - 0.1365
+      - 0.1967
+      - 0.2562
+      - 0.3151
+      - 0.3151
+  - label: 100 to 299
+    below: 300
+    by_years_ahead:
+      - 0.0483
+      - 0.0825
+      - 0.1039
+      - 0.1221
+      - 0.1417
+      - 0.1492
+  - label: 300 to 999
+    below: 1000
+    by_years_ahead:
+      - 0.0274
+      - 0.0463
+      - 0.0551
+      - 0.0638
+      - 0.0706
+      - 0.0724
+  - label: 1,000 or more
+    below: null
+    by_years_ahead:
+      - 0.0186
+      - 0.03
+      - 0.0382
+      - 0.0466
+      - 0.0489
+      - 0.0534
+backtest:
+  - basis: school
+    from: 2021
+    to: 2023
+    units: 247
+    median:
+      none: 6.04
+      share: 5.11
+      aged: 4.62
+      average: 5.07
+    total:
+      none: 3.45
+      share: -0.03
+      aged: -0.03
+      average: -0.03
+  - basis: school
+    from: 2023
+    to: 2026
+    units: 167
+    median:
+      none: 6.22
+      share: 3.83
+      aged: 4.01
+      average: 3.93
+    total:
+      none: 4.98
+      share: -0.79
+      aged: -0.64
+      average: -0.72
+  - basis: school
+    from: 2019
+    to: 2023
+    units: 248
+    median:
+      none: 7
+      share: 6.46
+      aged: 6.26
+      average: 6.19
+    total:
+      none: 4.17
+      share: -0.51
+      aged: -0.51
+      average: -0.51
+  - basis: school
+    from: 2021
+    to: 2026
+    units: 167
+    median:
+      none: 9.03
+      share: 5.89
+      aged: 5.7
+      average: 5.38
+    total:
+      none: 8.57
+      share: -0.93
+      aged: -0.71
+      average: -0.82
+  - basis: school
+    from: 2020
+    to: 2026
+    units: 167
+    median:
+      none: 9.58
+      share: 6.63
+      aged: 5.67
+      average: 5.89
+    total:
+      none: 8.8
+      share: -0.74
+      aged: -0.55
+      average: -0.64
+  - basis: school
+    from: 2019
+    to: 2026
+    units: 167
+    median:
+      none: 10.89
+      share: 7.4
+      aged: 7.08
+      average: 5.66
+    total:
+      none: 9.28
+      share: 0.1
+      aged: 0.25
+      average: 0.18
+  - basis: fiscal
+    from: 2021
+    to: 2022
+    units: 247
+    median:
+      none: 2.14
+      share: 2.03
+      aged: 2.34
+      average: 2.1
+    total:
+      none: 0.35
+      share: -0.72
+      aged: -0.72
+      average: -0.72
+  - basis: fiscal
+    from: 2021
+    to: 2023
+    units: 248
+    median:
+      none: 3.29
+      share: 3.2
+      aged: 3.41
+      average: 3.21
+    total:
+      none: 1.24
+      share: -1.07
+      aged: -1.07
+      average: -1.07
+  - basis: fiscal
+    from: 2021
+    to: 2024
+    units: 248
+    median:
+      none: 5.12
+      share: 4.65
+      aged: 4.64
+      average: 4.53
+    total:
+      none: 2.97
+      share: -0.69
+      aged: -0.69
+      average: -0.69
+  - basis: fiscal
+    from: 2021
+    to: 2025
+    units: 169
+    median:
+      none: 6.18
+      share: 5.23
+      aged: 4.76
+      average: 4.67
+    total:
+      none: 4.8
+      share: -0.44
+      aged: -0.39
+      average: -0.42
+  - basis: fiscal
+    from: 2021
+    to: 2026
+    units: 161
+    median:
+      none: 7.61
+      share: 5.53
+      aged: 4.85
+      average: 5
+    total:
+      none: 6.28
+      share: -0.69
+      aged: -0.67
+      average: -0.68
+  - basis: fiscal
+    from: 2021
+    to: 2027
+    units: 157
+    median:
+      none: 9.15
+      share: 5.84
+      aged: 5.91
+      average: 5.13
+    total:
+      none: 8.02
+      share: -0.92
+      aged: -0.83
+      average: -0.88
+  - basis: fiscal
+    from: 2022
+    to: 2023
+    units: 247
+    median:
+      none: 1.62
+      share: 1.7
+      aged: 1.75
+      average: 1.72
+    total:
+      none: 0.89
+      share: -0.78
+      aged: -0.78
+      average: -0.78
+  - basis: fiscal
+    from: 2022
+    to: 2024
+    units: 247
+    median:
+      none: 4.39
+      share: 3.94
+      aged: 3.88
+      average: 3.98
+    total:
+      none: 2.61
+      share: -0.67
+      aged: -0.67
+      average: -0.67
+  - basis: fiscal
+    from: 2022
+    to: 2025
+    units: 169
+    median:
+      none: 5.87
+      share: 4.79
+      aged: 4.1
+      average: 4.49
+    total:
+      none: 4.44
+      share: -0.74
+      aged: -0.69
+      average: -0.72
+  - basis: fiscal
+    from: 2022
+    to: 2026
+    units: 161
+    median:
+      none: 7.34
+      share: 5.15
+      aged: 5.12
+      average: 4.65
+    total:
+      none: 5.96
+      share: -0.97
+      aged: -0.94
+      average: -0.96
+  - basis: fiscal
+    from: 2022
+    to: 2027
+    units: 157
+    median:
+      none: 8.95
+      share: 5.65
+      aged: 4.99
+      average: 5.14
+    total:
+      none: 7.67
+      share: -1.47
+      aged: -1.37
+      average: -1.42
+  - basis: fiscal
+    from: 2023
+    to: 2024
+    units: 248
+    median:
+      none: 3.03
+      share: 2.61
+      aged: 2.27
+      average: 2.48
+    total:
+      none: 1.71
+      share: 0.03
+      aged: 0.03
+      average: 0.03
+  - basis: fiscal
+    from: 2023
+    to: 2025
+    units: 169
+    median:
+      none: 4.84
+      share: 3.55
+      aged: 2.96
+      average: 3.24
+    total:
+      none: 3.49
+      share: -0.06
+      aged: 0
+      average: -0.03
+  - basis: fiscal
+    from: 2023
+    to: 2026
+    units: 161
+    median:
+      none: 6.44
+      share: 4.02
+      aged: 3.9
+      average: 3.92
+    total:
+      none: 5.01
+      share: -0.21
+      aged: -0.15
+      average: -0.18
+  - basis: fiscal
+    from: 2023
+    to: 2027
+    units: 157
+    median:
+      none: 8.09
+      share: 4.58
+      aged: 4.36
+      average: 4.32
+    total:
+      none: 6.69
+      share: -0.54
+      aged: -0.43
+      average: -0.49
+  - basis: fiscal
+    from: 2024
+    to: 2025
+    units: 169
+    median:
+      none: 2.61
+      share: 1.77
+      aged: 1.72
+      average: 1.85
+    total:
+      none: 1.77
+      share: -0.25
+      aged: -0.2
+      average: -0.23
+  - basis: fiscal
+    from: 2024
+    to: 2026
+    units: 161
+    median:
+      none: 4.18
+      share: 3.04
+      aged: 3.01
+      average: 3.04
+    total:
+      none: 3.26
+      share: -0.48
+      aged: -0.42
+      average: -0.45
+  - basis: fiscal
+    from: 2024
+    to: 2027
+    units: 157
+    median:
+      none: 6.18
+      share: 3.52
+      aged: 3.55
+      average: 3.52
+    total:
+      none: 4.89
+      share: -0.82
+      aged: -0.72
+      average: -0.77
+  - basis: fiscal
+    from: 2026
+    to: 2027
+    units: 152
+    median:
+      none: 2.21
+      share: 1.63
+      aged: 2.1
+      average: 1.79
+    total:
+      none: 1.61
+      share: -0.63
+      aged: -0.6
+      average: -0.61
+prekindergarten_test:
+  from: 2024
+  to: 2026
+  units: 157
+  none: 16.15
+  held_share: 14.3
+gate:
+  pass: true
+  failures: []
+not_projected:
+  - town: town/ferdinand
+    reason: It has no students in the FY2028 file the projection starts from.

@@ -467,6 +467,15 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 - **Other old-boundary geocoding.** The school-to-town join now uses vintage `ACS2025_Current`. If Census moves another boundary, re-run `npm run school:municipality` and check what moves (only the five Essex Junction schools moved this time).
 - **One more `Essex` question.** The reviewer quoted 20,094 for Essex Town; the file and Census say 22,094 for 2020.
 
+## From the town student projections (branch `feat/town-projections-data`, phase 1)
+
+| Item | Where | Options |
+|---|---|---|
+| Orford, NH and the other out-of-state rows in AOE's resident counts are left out of the projection, but are not listed under `not_projected`. | `tools/src/projection/inputs.ts` (`loadProjectionInputs`) | List them with a reason; or leave. |
+| A calculator row with no town name is skipped without a message. Neither file has one today. | `tools/src/projection/inputs.ts` (`loadCalculator`) | Stop the run if such a row has students. |
+| A births import that fails on a new report can leave that year's raw text and provenance in `intake/`. It never reaches the warehouse record. | `tools/src/cli/births-import.ts` (`fetchYear`) | Read every report first, then write. |
+| The FY2028 counts the projection starts from are preliminary. | `warehouse/aoe-weighting/fy2028.yaml` | Rerun when AOE certifies them: `docs/town-projections/README.md`, "When to run it again". |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.

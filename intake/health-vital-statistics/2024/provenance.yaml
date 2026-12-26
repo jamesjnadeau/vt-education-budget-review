@@ -1,0 +1,35 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/vt-department-of-health
+fiscal_year: 2024
+artifacts:
+  - file: town-table.txt
+    source_url: https://www.healthvermont.gov/sites/default/files/document/vermont-vital-statistics-2024-annual-report_1.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2024
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: a1e5bc02454a063ec43f94a590272d6e3ea906c7918bf5438f3ff1014be97083
+    bytes: 36888
+    media_type: text/plain
+    note: "Pages 26 to 37 of the PDF below, as `pdftotext -layout` text: the table
+      of births, deaths, marriages and divorces by town for calendar year 2024.
+      fiscal_year here is that calendar year."
+  - file: vermont-vital-statistics-2024-annual-report_1.pdf
+    source_url: https://www.healthvermont.gov/sites/default/files/document/vermont-vital-statistics-2024-annual-report_1.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2024
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: 68fd3567adcc1202b6ce97a3795a1de81a664fb2f3b960071f6f0496954e2b53
+    bytes: 4001650
+    media_type: application/pdf
+    held_in_repo: false
+    note: The full report. Not kept here because of its size. Download it again from
+      source_url and check it against this hash.

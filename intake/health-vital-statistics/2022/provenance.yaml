@@ -1,0 +1,35 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/vt-department-of-health
+fiscal_year: 2022
+artifacts:
+  - file: town-table.txt
+    source_url: https://www.healthvermont.gov/sites/default/files/document/hsi-vital-records-2022-annual-report%20%282%29.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2022
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: 53fd9101e78216052fc9888c7196c54c2a33b82d271185abe41271a4e717ac96
+    bytes: 45710
+    media_type: text/plain
+    note: "Pages 21 to 27 of the PDF below, as `pdftotext -layout` text: the table
+      of births, deaths, marriages and divorces by town for calendar year 2022.
+      fiscal_year here is that calendar year."
+  - file: hsi-vital-records-2022-annual-report (2).pdf
+    source_url: https://www.healthvermont.gov/sites/default/files/document/hsi-vital-records-2022-annual-report%20%282%29.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2022
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: 9d49a3f98ecf252008fd215e6895aae8dbea6533440a5b78e248fb4abece0b7d
+    bytes: 38755530
+    media_type: application/pdf
+    held_in_repo: false
+    note: The full report. Not kept here because of its size. Download it again from
+      source_url and check it against this hash.

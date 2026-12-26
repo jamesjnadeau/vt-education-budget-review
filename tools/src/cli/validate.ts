@@ -348,7 +348,8 @@ function main(): number {
       findings.push(...checkDerivedProvenance(data, file));
       continue;
     }
-    findings.push(...schemaFindings('derived-municipality', data, file));
+    const schema = rel(file).startsWith('derived/town-projections/') ? 'town-projections' : 'derived-municipality';
+    findings.push(...schemaFindings(schema, data, file));
     findings.push(...checkRegistryRefs(data, file, registry));
 
     const provenancePath = join(dirname(file), 'provenance.yaml');
@@ -443,6 +444,12 @@ function main(): number {
     if (relative.startsWith('warehouse/bea-deflator/')) {
       // A price series, not a budget record: it names no entity, so there are no registry refs.
       findings.push(...schemaFindings('bea-deflator', data, file));
+      continue;
+    }
+
+    if (relative.startsWith('warehouse/births/')) {
+      // Towns are keyed by the report's own names, not registry slugs, so there are no refs to check.
+      findings.push(...schemaFindings('births', data, file));
       continue;
     }
 

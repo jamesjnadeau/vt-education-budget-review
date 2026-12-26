@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:births:1.0",
+  "title": "Resident births by Vermont town and calendar year",
+  "description": "Births to people living in the town, wherever the birth took place, from the Department of Health annual vital statistics reports. The importer checks every county against its towns before writing this.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "measure",
+    "years",
+    "towns",
+    "extracted_by",
+    "extracted_date"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "const": "intake/health-vital-statistics"
+    },
+    "measure": {
+      "const": "resident_births"
+    },
+    "years": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "integer",
+        "minimum": 2000
+      }
+    },
+    "towns": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key",
+          "name",
+          "county",
+          "births"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z]+(-[a-z]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "county": {
+            "type": "string",
+            "minLength": 1
+          },
+          "births": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Null when that year's report does not list the place; never 0 for that.",
+            "patternProperties": {
+              "^[0-9]{4}$": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "extracted_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extracted_date": {
+      "type": "string",
+      "format": "date"
+    }
+  }
+}
