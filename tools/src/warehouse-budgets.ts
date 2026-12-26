@@ -19,6 +19,7 @@ const NON_BUDGET_DIRS = [
   'aoe-staff-fte',
   'aoe-weighting',
   'bea-deflator',
+  'births',
   'business',
   'ed-idea-618',
   'census',
