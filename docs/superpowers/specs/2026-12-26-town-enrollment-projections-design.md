@@ -2,7 +2,7 @@
 
 Status: **approved by the owner 2026-12-26.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
 
-Figures come from the throwaway scripts in `docs/town-projections/`: `probe.py` (the main backtest), `bands.py` (by grade band, and the SY2018 fix) and `twoyear.py` (two-year averages). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
+Figures come from the throwaway scripts in `docs/town-projections/`: `probe.py` (the main backtest), `bands.py` (by grade band, and the SY2018 fix), `twoyear.py` (two-year averages), `method.py` (the final method end to end) and `gate.py` (the approved gate). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
 
 ## Intent
 
@@ -65,6 +65,21 @@ The calculator files give published totals and prekindergarten for nearly every 
 
 **Backtest, prekindergarten (SY24→26, 157 town units).** No method is good. No change missed by 16.1, option 2 by 16.6, option 1 and half and half by 17.4, and the cohort methods came out 12.7% too low statewide. **Holding each town's prekindergarten share of its total did best, at 14.5.** The design uses that.
 
+**Final method, run end to end (after approval, while planning).** This adds the SY2018 fix and the fitted prekindergarten rate, which the tables above lack.
+
+| Window | No change | Option 1 | Option 2 | Half and half |
+|---|---|---|---|---|
+| SY21→23 | 6.04 | 4.62 | 5.11 | 5.07 |
+| SY23→26 | 6.22 | 4.01 | 3.83 | 3.93 |
+| SY19→23 | 7.00 | 6.26 | 6.46 | 6.19 |
+| SY21→26 | 9.03 | 5.70 | 5.89 | 5.38 |
+| SY20→26 | 9.58 | **5.67** | 6.63 | **5.89** |
+| SY19→26 | 10.89 | 7.08 | 7.40 | 5.66 |
+
+**Half and half fails the gate below** in one of the four longer windows (SY20→26, by 0.22 points). On two-year averages, over the six windows four to six years long, it beats option 1 in four and loses in two, by 0.1 and 0.2 points; the mean miss is 4.8 against 5.0. Under the approved rule that means option 1 ships unless the owner decides otherwise.
+
+Statewide, long-term ADM goes from 82,460 in FY2026 to 79,076 in FY2028 (AOE's preliminary count) and about 71,350 in FY2034, 13.5% below FY2026. Births after 2024 10% lower or higher give 69,590 or 73,110. Both methods give the same statewide total.
+
 **Limits of the test.** The windows overlap, so they are not independent trials, and all but SY23→26 span the first pandemic years. Half and half was chosen on the same windows it is scored on. Windows ending in SY2026 score against preliminary counts, for the 167 town units with no withheld band. Every window used births already known; by SY2033, prekindergarten to grade 2 rest on births not yet published.
 
 **Statewide direction.** The same ratios take public K-12 from 68,199 in SY2026 to about 63,100 in SY2033, down 7.4%. With births after 2024 10% lower or higher, the drop is 9.3% or 5.5%.
@@ -100,7 +115,7 @@ Units are towns as the Health Department reports births. Bennington ID with Nort
 9. **Formula years.** The start is a two-year average, so births and ratios are averaged over the same two years and each step is one formula year. FY2034 (SY2032 and SY2033) is six steps from FY2028 (SY2026 and SY2027).
 10. **Range.** The 80th-percentile past miss for the town's size and the years ahead, scored on two-year averages where the data allow, and widened to cover the low and high birth cases. Size classes with too few towns are pooled. Groups use the misses of groups of similar size, not the sum of town ranges.
 
-**From towns to districts.** The published output is each town's **growth factor**: its projected total divided by its FY2026 total. The combiner multiplies the FY2026 district rows it already uses by that factor. So the district list stays as it is, a town in two districts gets one factor, and "today" on the page means the same counts as now.
+**From towns to districts.** The published output is each town's **growth factor**: its projected total divided by its FY2026 total. The combiner multiplies the FY2026 district rows it already uses by that factor. The same factor scales prekindergarten, poverty and English-learner counts, since each holds its share. So the district list stays as it is, a town in two districts gets one factor, and "today" on the page means the same counts as now.
 
 ## What changes in the engine and pages
 
