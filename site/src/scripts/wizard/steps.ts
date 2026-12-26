@@ -300,6 +300,13 @@ export const SHORT_NAME: Record<string, string> = {
   'compare.english_weighted': 'English learners, weighted',
   'compare.weighted_membership': 'weighted students, new formula',
   'compare.formula_payment': 'formula payment',
+  // On projected student counts only ("Our projection"). The 2030 ones are the start of the gap in 2031 to 2033.
+  'compare.student_factor': "projected students, as a share of today's",
+  'compare.projected_students': 'projected students',
+  'compare.projected_weighted': 'projected weighted students',
+  'compare.student_factor_2030': "projected students in 2030, as a share of today's",
+  'compare.projected_weighted_2030': 'projected weighted students in 2030',
+  'compare.formula_payment_2030': 'formula payment in 2030',
   'compare.fy2025_spending': 'your FY2025 spending',
   'compare.fy2025_spending_today': "FY2025 spending in today's dollars",
   'compare.gap': 'gap between FY2025 spending and the formula payment',

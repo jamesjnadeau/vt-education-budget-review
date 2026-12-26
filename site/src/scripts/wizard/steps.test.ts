@@ -4,7 +4,17 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { STEP_KEYS, walk, type CalcNode } from '@vt-budget/model';
+import {
+  STEP_KEYS,
+  buildFoundation,
+  createContext,
+  exampleDeflator,
+  exampleFoundationParameters,
+  input,
+  tagOf,
+  walk,
+  type CalcNode,
+} from '@vt-budget/model';
 
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, PICKED_BY_ROW, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 import { modelPageText } from './model-page-text.ts';
@@ -44,6 +54,32 @@ const PAGE_IDS_BEFORE_WIZARD = [
 
 /** The compare card's slider and three boxes: on the page once each, outside the form. */
 const CARD_CONTROLS = ['fy2025-spending', 'foundation-rate', 'foundation-yield', 'foundation-year'];
+
+/**
+ * The compare keys that turn up only on projected student counts. The scenario matrix has no such run (its markup is
+ * pinned by hash), so they come from a build of their own.
+ */
+function projectedOnlyKeys(): string[] {
+  const ctx = createContext(exampleFoundationParameters());
+  const n = (label: string, value: number) => input(ctx, label, value, 'pupils');
+  const built = buildFoundation(ctx, {
+    longTermMembership: n('a', 1000),
+    prekindergartenMembership: n('b', 50),
+    povertyCount: n('c', 200),
+    englishLearnerCount: n('d', 20),
+    spending: n('e', 14_000_000),
+    claDivisor: n('f', 1),
+    currentEqualizedRate: n('g', 1),
+    currentBilledRate: n('h', 1),
+    boxes: { fy2025Spending: 12_000_000, statewideRate: 1, supplementalYield: 10_000 },
+    series: exampleDeflator(),
+    studentFactor: { 2030: 0.95, 2031: 0.94, 2032: 0.93, 2033: 0.92, 2034: 0.9 },
+  });
+  const keys = new Set<string>();
+  for (const year of [2031, 2034] as const) for (const root of built.rootsFor(year)) walk(root, (x) => void keys.add(tagOf(ctx, x)?.key ?? ''));
+  const matrixKeys = new Set(everyTag.map((t) => t.key));
+  return [...keys].filter((k) => k !== '' && !matrixKeys.has(k)).sort();
+}
 
 /** Every `id="…"` attribute in a page's text, in order, repeats kept. */
 function pageIds(page: string): string[] {
@@ -230,10 +266,24 @@ describe('the wizard steps', () => {
 
   it('has a short name for every tag key the engine records, and for no other key', () => {
     const keys = new Set(everyTag.map((t) => t.key));
-    expect(Object.keys(SHORT_NAME).sort()).toEqual([...keys].sort());
+    expect(Object.keys(SHORT_NAME).sort()).toEqual([...keys, ...projectedOnlyKeys()].sort());
     expect(SHORT_NAME['students.total']).toBe('students counted');
     expect(SHORT_NAME['students.adm_average.k5.later']).toBe(SHORT_NAME['students.adm.k5.later']);
     expect(SHORT_NAME['result.billed']).toBe('your tax rate as billed');
+  });
+
+  it('names the keys of projected student counts, each its own way', () => {
+    const keys = projectedOnlyKeys();
+    expect(keys).toEqual([
+      'compare.formula_payment_2030',
+      'compare.projected_students',
+      'compare.projected_weighted',
+      'compare.projected_weighted_2030',
+      'compare.student_factor',
+      'compare.student_factor_2030',
+    ]);
+    const compareNames = Object.entries(SHORT_NAME).filter(([k]) => k.startsWith('compare.')).map(([, name]) => name);
+    expect(new Set(compareNames).size).toBe(compareNames.length);
   });
 
   // Real year files give pre-K a weight below 0 (it counts as less than one), so no grade name may say "extra".
