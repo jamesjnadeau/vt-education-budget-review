@@ -1,6 +1,6 @@
 # Town enrollment projections through FY2034 (design)
 
-Status: **draft; the four open questions are settled, the design itself is not yet approved.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
+Status: **approved by the owner 2026-12-26.** Written 2026-12-26 against `origin/main` at `48f7870`, revised the same day after a builder check. Nothing here is built.
 
 Figures come from the throwaway scripts in `docs/town-projections/`: `probe.py` (the main backtest), `bands.py` (by grade band, and the SY2018 fix) and `twoyear.py` (two-year averages). SY2026 means the school year ending in 2026. Fiscal year N's long-term count averages school years N-2 and N-1.
 
