@@ -1,0 +1,121 @@
+/**
+ * "Our projection": the change in students the new-formula card can use in
+ * place of today's counts. Pure, no DOM; the numbers come from
+ * `site/src/generated/town-projections.json` (tools/src/projection/site-data.ts).
+ *
+ * The page's own student boxes stay as they are. What this gives is a change:
+ * projected students over AOE's count for the budget year loaded, for the
+ * picked districts added together. If the reader edits a box, the same change
+ * applies to the edited count.
+ */
+
+import { FOUNDATION_YEARS, type FoundationYear } from '@vt-budget/model';
+
+type BaseYear = '2025' | '2026' | '2027';
+
+/** `town-projections.json`. */
+export interface TownProjections {
+  readonly start: { readonly fiscal_year: number; readonly status: string };
+  readonly years: readonly number[];
+  readonly districts: Readonly<
+    Record<
+      string,
+      {
+        readonly base: Readonly<Record<BaseYear, number | null>>;
+        readonly students: Readonly<Record<string, { readonly mid: number; readonly low: number; readonly high: number }>>;
+      }
+    >
+  >;
+  readonly ranges: ReadonlyArray<{ readonly below: number | null; readonly by_years_ahead: readonly number[] }>;
+}
+
+type ByYear = Readonly<Record<FoundationYear, number>>;
+
+export type ProjectionOffer =
+  | {
+      readonly ok: true;
+      /** AOE's count for the districts in the budget year loaded. */
+      readonly base: number;
+      /** Projected students over `base`. */
+      readonly factor: ByYear;
+      readonly low: ByYear;
+      readonly high: ByYear;
+    }
+  | { readonly ok: false; readonly reason: string };
+
+export const NO_DISTRICT_REASON = 'Load a district first to use our projection.';
+export const YEAR_REASON = 'Our projection works with budget years 2025 to 2027.';
+export const noProjectionReason = (name: string): string => `We have no projection for ${name}.`;
+
+/** Below this many students today, one number would say more than we know. */
+const RANGE_ONLY_BELOW = 100;
+
+const isBaseYear = (year: number | null): year is 2025 | 2026 | 2027 => year === 2025 || year === 2026 || year === 2027;
+const byYear = (f: (year: FoundationYear) => number): ByYear =>
+  Object.fromEntries(FOUNDATION_YEARS.map((y) => [y, f(y)])) as Record<FoundationYear, number>;
+
+/** The change in students for these districts together, or why there is none. */
+export function offerProjection(
+  data: TownProjections | null,
+  districts: readonly string[],
+  budgetYear: number | null,
+  labelOf: (slug: string) => string,
+): ProjectionOffer {
+  if (districts.length === 0) return { ok: false, reason: NO_DISTRICT_REASON };
+  if (!isBaseYear(budgetYear)) return { ok: false, reason: YEAR_REASON };
+  let base = 0;
+  const rows: Array<TownProjections['districts'][string]> = [];
+  for (const slug of districts) {
+    const row = data?.districts[slug];
+    const count = row?.base[String(budgetYear) as BaseYear] ?? null;
+    if (row === undefined || count === null || count <= 0) return { ok: false, reason: noProjectionReason(labelOf(slug)) };
+    rows.push(row);
+    base += count;
+  }
+  const { ranges, start } = data as TownProjections;
+  const misses = (ranges.find((r) => r.below === null || base < r.below) as TownProjections['ranges'][number]).by_years_ahead;
+  const total = (year: FoundationYear, which: 'mid' | 'low' | 'high'): number =>
+    rows.reduce((n, r) => n + (r.students[String(year)] as { mid: number; low: number; high: number })[which], 0) / base;
+  const miss = (year: FoundationYear): number => misses[year - start.fiscal_year - 1] as number;
+  return {
+    ok: true,
+    base,
+    factor: byYear((y) => total(y, 'mid')),
+    low: byYear((y) => total(y, 'low') * (1 - miss(y))),
+    high: byYear((y) => total(y, 'high') * (1 + miss(y))),
+  };
+}
+
+type Offer = Extract<ProjectionOffer, { ok: true }>;
+
+/** Projected students for a count of `today`. `mid` is null for a group too small for one number. */
+export function projectedCounts(offer: Offer, year: FoundationYear, today: number): { mid: number | null; low: number; high: number } {
+  const rangeOnly = Math.min(offer.base, today) < RANGE_ONLY_BELOW;
+  return { mid: rangeOnly ? null : today * offer.factor[year], low: today * offer.low[year], high: today * offer.high[year] };
+}
+
+/** 100 or more to the nearest 10; fewer to the nearest one. */
+function words(n: number): string {
+  return (n >= 100 ? Math.round(n / 10) * 10 : Math.round(n)).toLocaleString('en-US');
+}
+
+export interface StudentsLine {
+  readonly main: string;
+  readonly range: string;
+}
+
+/** The card's two lines on students. `today` is the page's own count, edits included. */
+export function studentsLine(offer: Offer, year: FoundationYear, today: number): StudentsLine {
+  const { mid, low, high } = projectedCounts(offer, year, today);
+  const now = `(${Math.round(today).toLocaleString('en-US')} today)`;
+  if (mid === null) {
+    return {
+      main: `Students in ${year}: likely between ${words(low)} and ${words(high)} ${now}`,
+      range: 'This is too few students for one number. Small groups are hard to project.',
+    };
+  }
+  return {
+    main: `Students in ${year}: about ${words(mid)} ${now}`,
+    range: `Likely between ${words(low)} and ${words(high)}. In past tests, about 4 out of 5 landed in a range this wide.`,
+  };
+}
