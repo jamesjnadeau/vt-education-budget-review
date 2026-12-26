@@ -16,8 +16,8 @@ export interface StudentSource {
   isProjected(): boolean;
 }
 
-/** Null when the page has no switch (`/model/`). */
-export function studentSource(root: ParentNode, offerNow: () => ProjectionOffer): StudentSource | null {
+/** Null when the page has no switch (`/model/`). `noteNow`: a line to show while the projection is on. */
+export function studentSource(root: ParentNode, offerNow: () => ProjectionOffer, noteNow: () => string = () => ''): StudentSource | null {
   const box = root.querySelector<HTMLElement>('[data-student-source]');
   const today = box?.querySelector<HTMLInputElement>('input[value="today"]');
   const projected = box?.querySelector<HTMLInputElement>('input[value="projected"]');
@@ -33,7 +33,8 @@ export function studentSource(root: ParentNode, offerNow: () => ProjectionOffer)
       if (projected.checked !== next.projected) select(next.projected);
       projected.disabled = next.disabled;
       // A live region: write only a change, so it is read once.
-      if (status.textContent !== next.status) status.textContent = next.status;
+      const words = next.projected ? noteNow() : next.status;
+      if (status.textContent !== words) status.textContent = words;
       return next.offer;
     },
     select,

@@ -30,7 +30,7 @@ import type { PrefillSpending } from './adm-prefill.ts';
 import { COMBINER_MAPS, COMBINER_STEPS, COMBINER_STEP_SET } from './combiner-steps.ts';
 import { cardModel, type CardLabels, type CardOptions } from './foundation-card.ts';
 import { sumPredecessorSpending } from './foundation-prefill.ts';
-import { studentsLine, type ProjectionInUse, type ProjectionOffer } from './student-projection.ts';
+import { projectionOptions, type ProjectionInUse, type ProjectionOffer } from './student-projection.ts';
 
 /** The card's words on /combiner/: every rate is "if combined", and nothing is "your" rate. */
 export const COMBINER_CARD_LABELS: Readonly<CardLabels> = {
@@ -116,9 +116,7 @@ export interface CombinerFoundation {
 
 /** The card's options for these builds: `COMBINER_CARD_OPTIONS`, with the student lines when they run on a projection. */
 export function combinerCardOptions(foundation: Pick<CombinerFoundation, 'projection'>): CardOptions {
-  const { projection } = foundation;
-  if (projection === undefined) return COMBINER_CARD_OPTIONS;
-  return { ...COMBINER_CARD_OPTIONS, projection: (year) => studentsLine(projection.offer, year, projection.today) };
+  return foundation.projection === undefined ? COMBINER_CARD_OPTIONS : { ...COMBINER_CARD_OPTIONS, ...projectionOptions(foundation.projection) };
 }
 
 /** True when the context holds every key of the foundation set. */

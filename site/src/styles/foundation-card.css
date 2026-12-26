@@ -170,6 +170,40 @@
   font-size: 0.9rem;
 }
 
+/* The student-counts switch (StudentSource.astro). */
+.student-source {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  min-width: 0;
+}
+.student-source legend {
+  padding: 0 0.4rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.student-source label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 44px;
+}
+.student-source input {
+  flex: none;
+  accent-color: var(--accent);
+}
+.student-source label:has(input:disabled) {
+  color: var(--text-muted);
+}
+.student-source-status {
+  margin: 0;
+  font-size: 0.9rem;
+}
+.student-source-main {
+  margin: 0.4rem 0 0;
+  font-weight: 700;
+}
+
 @media (max-width: 760px) {
   .foundation-card {
     padding: 0.85rem 0.75rem;

@@ -11,6 +11,8 @@
 
 import { FOUNDATION_YEARS, type FoundationYear } from '@vt-budget/model';
 
+import type { Mode } from './adjusted-mode.ts';
+
 type BaseYear = '2025' | '2026' | '2027';
 
 /** `town-projections.json`. */
@@ -142,4 +144,27 @@ export interface SourceState {
 export function sourceState(wanted: boolean, offer: ProjectionOffer): SourceState {
   if (!offer.ok) return { projected: false, disabled: true, status: offer.reason, offer: null };
   return { projected: wanted, disabled: false, status: '', offer: wanted ? offer : null };
+}
+
+/**
+ * The foundation page's offer: one district, whose counts must be for the budget year on screen. After
+ * a year change with no new load, the boxes still hold the old year's students.
+ */
+export function districtOffer(
+  data: TownProjections | null,
+  counts: { readonly district: string; readonly year: number } | null,
+  mode: Mode,
+  labelOf: (slug: string) => string,
+): ProjectionOffer {
+  if (counts === null) return { ok: false, reason: NO_DISTRICT_REASON };
+  const year = mode.kind === 'live' ? mode.year : null;
+  if (isBaseYear(year) && counts.year !== year) {
+    return { ok: false, reason: `The student counts here are for FY${counts.year}. Load the district for FY${year} to use our projection.` };
+  }
+  return offerProjection(data, [counts.district], year, labelOf);
+}
+
+/** The card's option for a result: its student lines when it runs on a projection, nothing otherwise. */
+export function projectionOptions(use: ProjectionInUse | null): { projection?: (year: FoundationYear) => StudentsLine } {
+  return use === null ? {} : { projection: (year) => studentsLine(use.offer, year, use.today) };
 }

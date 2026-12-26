@@ -17,6 +17,7 @@ import parameters from '../../../../generated/parameters.json';
 import resolvedAdm from '../../../../generated/resolved-adm.json';
 import combiner from '../../../../generated/combiner.json';
 import aoeCounts from '../../../../generated/aoe-counts.json';
+import townProjections from '../../../../generated/town-projections.json';
 import deflator from '../../../../generated/deflator.json';
 import coverage from '../../../../generated/coverage.json';
 import { realOrigin } from '../../../../lib/indexing.mjs';
@@ -52,6 +53,7 @@ const townNoteJson = JSON.stringify(townNoteData(combiner as unknown as Combiner
 const airTableJson = JSON.stringify(airTableFrom(combiner as unknown as CombinerData));
 // Where each year's density figure comes from, for the report's source line (plan 2026-12-21-model-aoe-density, Task 2.3).
 const densitySourcesJson = JSON.stringify((combiner as unknown as CombinerData).district_density_sources ?? {});
+const projectionsData = JSON.stringify(townProjections);
 const dataBuilt = (coverage as { generated?: string }).generated ?? '';
 ---
 
@@ -65,7 +67,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson, densitySourcesJson, airTableJson }}>
+<script define:vars={{ liveParameters, labelsData, deflatorData, stateDistrictsData, townNoteJson, densitySourcesJson, airTableJson, projectionsData }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(labelsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
@@ -73,6 +75,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
   window.__VT_TOWN_NOTE_DATA__ = JSON.parse(townNoteJson);
   window.__VT_AIR_TABLE__ = JSON.parse(airTableJson);
   window.__VT_DENSITY_SOURCES__ = JSON.parse(densitySourcesJson);
+  window.__VT_TOWN_PROJECTIONS__ = JSON.parse(projectionsData);
 </script>
 
 <script>
@@ -98,6 +101,7 @@ const dataBuilt = (coverage as { generated?: string }).generated ?? '';
     foundation: { set: foundationSet, series: window.__VT_DEFLATOR__ ?? null },
     stateDistricts: window.__VT_STATE_DISTRICTS__ ?? {},
     densitySources: window.__VT_DENSITY_SOURCES__ ?? {},
+    projections: window.__VT_TOWN_PROJECTIONS__ ?? null,
   });
   let outcome: ReportOutcome;
   if (rebuilt.kind === 'ran') {

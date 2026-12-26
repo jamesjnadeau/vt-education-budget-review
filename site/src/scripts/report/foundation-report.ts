@@ -29,6 +29,8 @@ import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote,
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
+import { projectionOptions } from '../student-projection.ts';
+import { projectedStudentLines, projectionAboutLine, projectionLimitLines } from './projection-lines.ts';
 import { backLink } from './report-links.ts';
 import {
   CARD_BLOCKED_WORDS,
@@ -175,7 +177,7 @@ function originOf(id: string, value: string, estimates: ReadonlyMap<string, Inpu
 
 export function foundationReport(input: FoundationReportInput): ReportModel {
   const { computed, mode, set, scenario, now } = input;
-  const compare = computed.result.compare;
+  const { compare, projection } = computed.result;
   const example = mode.kind === 'example';
   const fiscalYear = example ? null : mode.year;
   const link = backLink(input.link);
@@ -194,7 +196,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   };
   const boxes = listedBoxes(computed);
   const blank = new Set(boxes.filter((id) => (scenario[id] ?? '').trim() === ''));
-  const card = (year: (typeof FOUNDATION_YEARS)[number]): CardModel | null => (compare === null ? null : cardModel(compare, year, blank, { example }));
+  const card = (year: (typeof FOUNDATION_YEARS)[number]): CardModel | null => (compare === null ? null : cardModel(compare, year, blank, { example, ...projectionOptions(projection) }));
 
   // --- What this is ---------------------------------------------------------
   const statusNote = set === null ? null : statusChange(input.linkToken, set);
@@ -205,6 +207,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   add(textLine(at('about', 'Data built on'), dayWords(input.dataBuilt)));
   const foundationStatus = compare === null ? null : input.foundationSet !== null && !example ? yearStatusWords(input.foundationSet) : 'example numbers, not law';
   if (foundationStatus !== null) add(textLine(at('about', 'New formula rules'), `2030 to 2034: ${foundationStatus}. They follow Act 73 as Act 170 changed it.`));
+  if (projection !== null) add(projectionAboutLine());
   add(textLine(at('about', 'District loaded'), input.districtName ?? 'No district loaded'));
   add(textLine(at('about', 'Link to this what-if'), link));
   if (statusNote !== null) add(textLine(at('about', 'The numbers changed status'), statusNote));
@@ -223,8 +226,9 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
       const strip = model.strip.find((s) => s.year === year);
       const y = compare.years[year];
       const rateNeeds = model.lines.find((l) => l.id === 'compare')?.needs ?? null;
-      add(line('headline', 'The State would pay at least', y.payment, strip?.paymentText ?? '—', model.lines.find((l) => l.id === 'payment')?.needs ?? null));
+      add(line('headline', projection === null ? 'The State would pay at least' : 'The State would pay', y.payment, strip?.paymentText ?? '—', model.lines.find((l) => l.id === 'payment')?.needs ?? null));
       add(line('headline', 'Your rate as billed under the new formula, an assumption', y.billedRate, strip?.rateText ?? '—', rateNeeds));
+      if (projection !== null && blocked === null) for (const l of projectedStudentLines('town', projection, year)) add(l);
       const nodes = cardNumbers(compare, year);
       for (const cardLine of model.lines) {
         add(line('town', cardLine.label, nodes[cardLine.id], cardLine.text, cardLine.needs, cardLine.direction === null ? '' : DIRECTION_WORDS[cardLine.direction]));
@@ -298,6 +302,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
     else if (needs.length === 0) add(textLine(at('leaves_out', 'What is missing'), 'Nothing is missing.'));
     else for (const n of needs) add(textLine(at('leaves_out', 'What is missing'), n));
     for (const o of OMISSION_FACTS) add(textLine(at('leaves_out', 'The new formula leaves out'), `${o.text} (${DIRECTION_WORDS[o.direction]})`));
+    if (projection !== null) for (const l of projectionLimitLines()) add(l);
     if (first.capNote !== '') add(textLine(at('leaves_out', 'After 2034'), first.capNote));
     add(textLine(at('leaves_out', 'Not law yet'), NOT_LAW_NOTE));
   }

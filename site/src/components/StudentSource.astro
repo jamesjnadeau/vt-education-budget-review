@@ -8,13 +8,16 @@
 interface Props {
   /** Starts the element ids, so two pages can differ. */
   idPrefix: string;
+  /** Adds the hidden box the foundation page's links read (share-link.ts, SHARE_PROJECTION_ID). */
+  linked?: boolean;
 }
 
-const { idPrefix } = Astro.props;
+const { idPrefix, linked = false } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <fieldset class="student-source" data-student-source aria-describedby={`${idPrefix}-students-help`}>
+  {linked && <input type="hidden" id="student-projection" value="" autocomplete="off" />}
   <legend>Which student counts should this use?</legend>
   <label><input type="radio" id={`${idPrefix}-students-today`} name="student-source" value="today" checked autocomplete="off" /> Today's counts, for every year</label>
   <label><input type="radio" id={`${idPrefix}-students-projected`} name="student-source" value="projected" autocomplete="off" /> Our projection of each year's counts</label>
@@ -27,38 +30,3 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     school. <a href={`${base}/model/foundation/projections/`}>How we worked this out</a>
   </p>
 </fieldset>
-
-<style>
-  .student-source {
-    margin: 1rem 0;
-    padding: 0.75rem 1rem;
-    border: 1px solid var(--border);
-    min-width: 0;
-  }
-  .student-source legend {
-    padding: 0 0.4rem;
-    font-size: 0.9rem;
-    font-weight: 600;
-  }
-  .student-source label {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: 44px;
-  }
-  .student-source input {
-    flex: none;
-    accent-color: var(--accent);
-  }
-  .student-source label:has(input:disabled) {
-    color: var(--text-muted);
-  }
-  .student-source-status {
-    margin: 0;
-    font-size: 0.9rem;
-  }
-  .student-source-main {
-    margin: 0.4rem 0 0;
-    font-weight: 700;
-  }
-</style>
