@@ -476,6 +476,22 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | A births import that fails on a new report can leave that year's raw text and provenance in `intake/`. It never reaches the warehouse record. | `tools/src/cli/births-import.ts` (`fetchYear`) | Read every report first, then write. |
 | The FY2028 counts the projection starts from are preliminary. | `warehouse/aoe-weighting/fy2028.yaml` | Rerun when AOE certifies them: `docs/town-projections/README.md`, "When to run it again". |
 
+## From the student projections on the two tools (branch `feat/town-projections-pages`, phase 2)
+
+**Owner decision, 2026-12-27:** a group under 100 students keeps its single dollar figures while "Our projection" is on, though the projected count can be worked out from them (the limit on extra spending scales exactly with students). The student count itself is still shown only as a range.
+
+| Item | Where | Options |
+|---|---|---|
+| In 2031 to 2033 the math box shows "Formula payment" for that year beside a gap that is measured from the 2030 payment. The gap's label does not say so. | `site/src/scripts/wizard/steps.ts` (`SHORT_NAME['compare.gap']`), `model/src/foundation-payment.ts` | Name 2030 in the label. |
+| Buels Gore and Somerset in FY2027 say "We have no projection for ...". We have one; the State withheld the count it is measured against. | `site/src/scripts/student-projection.ts` (`offerProjection`) | Give the real reason. |
+| A supervisory district (such as Burlington's) on the foundation page is refused without a pointer to the district we can project. Example mode is refused with "works with budget years 2025 to 2027". | `site/src/scripts/student-projection.ts` (`offerProjection`, `districtOffer`) | Name the district to load; give example mode its own words. |
+| The range's width comes from the State's count only. Editing 1,050 students down to 900 keeps the narrower range for 1,000 or more. The under-100 rule does use the edited count. | `site/src/scripts/student-projection.ts` | Use the smaller of the two counts for both. |
+| The "About this tool" list on the foundation page describes the 96.5% floor for today's counts only. The card and the reports change their words when projections are on. | `site/src/components/ModelWizardPage.astro` (`OMISSION_FACTS`) | Word the static list for both cases. |
+| No automated test covers the switch's page wiring: the reset when a district is loaded or cleared, a link's district, and the redraw when nothing can run. It was walked in a browser only. | `site/src/scripts/model-tool.ts` (`linkedCounts`), `site/src/scripts/combiner-tool.ts` (`setNoRun`), `site/src/scripts/student-source.ts` | Add DOM tests. |
+| Combine districts refusing a projection was never seen in a browser. The rule behind it is unit tested. | `site/src/scripts/combiner-tool.ts` | Walk it with a pick that has no projection. |
+| The gap analysis for the RFP does not mention the projections. | `docs/aoe-rfp-gap-analysis.md` (PR #148) | Update it there, or after #148 merges. |
+| Town pages do not show projections. | Phase 3 of `docs/superpowers/specs/2026-12-26-town-enrollment-projections-design.md` | Its own plan and PR. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
