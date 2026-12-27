@@ -11,6 +11,7 @@ import { about, projectionPageNumbers, projectionResult } from './town-projectio
 const SITE = fileURLToPath(new URL('../../', import.meta.url));
 const PAGE = join(SITE, 'dist/model/foundation/projections/index.html');
 const built = existsSync(join(SITE, 'dist/model/index.html'));
+const stateStudents = JSON.parse(readFileSync(join(SITE, 'src/generated/state-students.json'), 'utf8')) as Array<{ year: number; students: number }>;
 const r = projectionResult();
 const n = projectionPageNumbers(r);
 
@@ -21,6 +22,15 @@ describe('the numbers', () => {
     expect(doc).toContain(`Of ${n.places} places, ${n.fewer} are projected to have fewer students in FY2034 than in FY2026 and ${n.places - n.fewer} to have more`);
     expect(doc).toContain(`${n.drop.toFixed(1)}% below FY2026`);
     expect(doc).toContain(`All ${n.tests} tests`);
+  });
+
+  it('carry on from the State’s last count, and back “losing students for years”', () => {
+    const counts = stateStudents.map((c) => c.students);
+    for (let i = 1; i < counts.length; i++) expect(counts[i]).toBeLessThan(counts[i - 1] as number);
+    expect(n.state.map((p) => p.year)).toEqual([2029, 2030, 2031, 2032, 2033, 2034]);
+    expect(stateStudents.at(-1)?.year).toBe(2028);
+    expect(n.state.at(-1)).toMatchObject(n.last);
+    expect(Math.round(n.today / 10)).toBe(Math.round((stateStudents.find((c) => c.year === 2026)?.students as number) / 10));
   });
 
   it('back what the page says about its own record', () => {
@@ -64,10 +74,30 @@ describe('the page', () => {
         expect(text).toContain(words);
       }
       expect(gluedWords(main)).toEqual([]);
+      // A number put in by the page, stuck to the word before it: "about87,280".
+      expect(text.match(/\b(?!FY)[A-Za-z]{2,}\d[\d,.]*/g) ?? []).toEqual([]);
     });
 
     it('says the small-town numbers further out were not tested the same way', () => {
       expect(text).toContain('we had few past cases that far out');
+    });
+
+    it('shows the whole state just above what it leaves out, with the same numbers in the graph and its table', () => {
+      const heads = [...main.matchAll(/<h2[^>]*>([^<]*)<\/h2>/g)].map((m) => m[1]);
+      expect(heads.indexOf('The whole state')).toBe(heads.indexOf('What it leaves out') - 1);
+      const want = [...stateStudents.map((c) => about(c.students)), ...n.state.map((p) => about(p.mid))];
+      expect(want).toHaveLength(14);
+      const svg = /<svg[^>]*aria-label="Public school students[\s\S]*?<\/svg>/.exec(main)?.[0] ?? '';
+      expect([...svg.matchAll(/class="value"[^>]*>([^<]*)</g)].map((m) => m[1])).toEqual(want);
+      const rows = cells('state');
+      expect(rows.filter((_, i) => i % 4 === 0)).toEqual(want);
+      expect(rows.slice(-4)).toEqual([about(n.last.mid), 'Our projection', about(n.last.low), about(n.last.high)]);
+      expect(svg.match(/<circle/g)).toHaveLength(14);
+      expect(text).toContain('The FY2027 count leaves out 3 districts');
+    });
+
+    it('is in the menu on every page', () => {
+      expect(html).toMatch(/Foundation Formula Best Guess<\/a>\s*<a href="\/model\/foundation\/projections\/">Student Population Best Guess<\/a>/);
     });
 
     it('is linked from both switches', () => {

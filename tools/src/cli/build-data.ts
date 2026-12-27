@@ -54,6 +54,7 @@ import { readCompareRows } from '../compare/rows.ts';
 import { committeesForCompare, readJointDistricts } from '../compare/rollup.ts';
 import { readStudentInfo } from '../compare/student-info-read.ts';
 import type { CompareCoverage, CompareInputs } from '../compare/types.ts';
+import { buildStateStudentsFromFiles } from '../projection/state-data.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { buildLtwadmCorrectionFromWarehouse } from '../ltwadm-correction.ts';
 import { buildAoeCountsFromWarehouse } from '../aoe-counts-data.ts';
@@ -560,6 +561,8 @@ function main(): number {
 
   // --- LTWADM two-method correction: FY2026 rates as administered and with the two-year average
   writeJson(join(PATHS.siteGenerated, 'ltwadm-correction.json'), buildLtwadmCorrectionFromWarehouse(today.toISOString()));
+  // Vermont's students by fiscal year, for the statewide graph on /model/foundation/projections/.
+  writeJson(join(PATHS.siteGenerated, 'state-students.json'), buildStateStudentsFromFiles());
   // AOE's own FY2025/FY2026 poverty and English-learner counts, for the /model tool's prefill.
   writeJson(join(PATHS.siteGenerated, 'aoe-counts.json'), buildAoeCountsFromWarehouse());
   // Our projection of each district's students, for the new-formula card's "Our projection" switch.

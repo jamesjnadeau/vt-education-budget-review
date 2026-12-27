@@ -5,6 +5,8 @@
  * (lib/town-projections.ts); the full method is docs/town-projections/README.md.
  */
 import Base from '../../../layouts/Base.astro';
+import StateStudents from '../../../components/StateStudents.astro';
+import stateStudents from '../../../generated/state-students.json';
 import { githubFileUrl } from '../../../lib/repo-files.ts';
 import { about, percent, projectionPageNumbers, projectionResult, wholePercent } from '../../../lib/town-projections.ts';
 
@@ -16,6 +18,12 @@ const CALC_FOLDER =
   'https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM';
 const README = githubFileUrl('docs/town-projections/README.md');
 const RESULT = githubFileUrl('derived/town-projections/vt-town-projections.yaml');
+// What the graph's caption says about the State's counts, from the counts themselves.
+const averaged = stateStudents.filter((c) => c.averaged_here).map((c) => c.year);
+const early = stateStudents.filter((c) => c.preliminary).map((c) => `FY${c.year}`);
+const hidden = stateStudents.filter((c) => c.hidden_districts > 0);
+const firstCount = stateStudents[0]!;
+const lastCount = stateStudents.at(-1)!;
 const ahead = n.run.map((x) => x.ahead);
 ---
 
@@ -132,6 +140,23 @@ const ahead = n.run.map((x) => x.ahead);
   <p>
     The range you see with a district can be a little wider than this, because it also allows for more or fewer births. For fewer than 100
     students, we show only the range and no single number.
+  </p>
+
+  <h2>The whole state</h2>
+  <p>
+    Vermont has been losing students for years, and we project that will go on. The State counted
+    about {about(firstCount.students)} in FY{firstCount.year} and {about(lastCount.students)} in FY{lastCount.year}. We project
+    about {about(n.last.mid)} in FY{n.lastYear}.
+  </p>
+  <StateStudents counts={stateStudents} projected={n.state} />
+  <p>
+    Each number is the average of two school years, because that is how the State counts students for school funding. For
+    FY{averaged[0]} to FY{averaged.at(-1)}, we averaged the State's yearly counts ourselves. The {early.join(' and ')} count is
+    preliminary, so it may still change.
+    {hidden.map((c) => ` The FY${c.year} count leaves out ${c.hidden_districts} districts whose counts the State hides.`)}
+  </p>
+  <p>
+    The shaded band shows only what more or fewer births would do. The real count could land outside it.
   </p>
 
   <h2>What it leaves out</h2>
