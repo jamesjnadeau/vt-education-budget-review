@@ -59,6 +59,7 @@ import { buildLtwadmCorrectionFromWarehouse } from '../ltwadm-correction.ts';
 import { buildAoeCountsFromWarehouse } from '../aoe-counts-data.ts';
 import { walkFiles } from '../fs-walk.ts';
 import { buildTownProjectionsFromFiles } from '../projection/site-data.ts';
+import { buildTownOutlookFromFiles } from '../projection/town-data.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { readGroupSources } from '../group-sources.ts';
@@ -563,6 +564,8 @@ function main(): number {
   writeJson(join(PATHS.siteGenerated, 'aoe-counts.json'), buildAoeCountsFromWarehouse());
   // Our projection of each district's students, for the new-formula card's "Our projection" switch.
   writeJson(join(PATHS.siteGenerated, 'town-projections.json'), buildTownProjectionsFromFiles());
+  // The same projection by town, for the /my/ town pages.
+  writeJson(join(PATHS.siteGenerated, 'town-outlook.json'), buildTownOutlookFromFiles());
 
   // The SU's own budget records, then AOE's EdSpend figures over them (AOE wins on a shared year).
   const suSpending = mergeSuSpending(
