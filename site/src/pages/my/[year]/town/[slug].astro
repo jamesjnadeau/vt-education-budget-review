@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { claFor, journeyFor, rateResidualsFor, townOutlookData } from '../../../../lib/journey-data.ts';
+import { claFor, gradeBandsFor, journeyFor, rateResidualsFor, townOutlookData } from '../../../../lib/journey-data.ts';
 import { describe } from '../../../../lib/seo.ts';
 import { ratePerHundredText } from '../../../../lib/rate-format.ts';
 import { YEARS } from '../../../../lib/years.ts';
@@ -21,6 +21,7 @@ import Donut from '../../../../components/Donut.astro';
 import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import RateHistory from '../../../../components/RateHistory.astro';
 import TownOutlook from '../../../../components/TownOutlook.astro';
+import GradeBands from '../../../../components/GradeBands.astro';
 import { COUNT_YEARS, OUTLOOK_YEARS, TODAY_RESTS_ON, countStatus, townOutlook } from '../../../../lib/town-outlook.ts';
 
 export function getStaticPaths() {
@@ -56,6 +57,9 @@ const studentsIn = (years: readonly number[]) => years.map((y) => journeyFor(y).
 const count = countStatus(studentsIn(COUNT_YEARS)) === 'mostly_hidden' ? 'mostly_hidden' : countStatus(studentsIn([...TODAY_RESTS_ON, year]));
 const nameOf = (slug: string): string => journeyFor(year).towns[slug.replace('town/', '')]?.name ?? slug;
 const outlook = OUTLOOK_YEARS.includes(year) ? townOutlook(townOutlookData(), `town/${page.slug}`, page.name, count, nameOf) : null;
+
+// Nothing to split when the State counted no students here; the section says so already.
+const bands = page.students.kind === 'sum' ? gradeBandsFor(year, `town/${page.slug}`, page.name) : null;
 
 const ratePct = page.rateScale.kind === 'value' ? page.rateScale.value : null;
 const studentsPct = page.studentsScale.kind === 'value' ? page.studentsScale.value : null;
@@ -218,6 +222,8 @@ const shareCards = [
       <p class="blank-reason">{page.studentsScale.kind === 'blank' ? page.studentsScale.reason : 'The student count is not an exact number, so there is nothing to compare.'}</p>
     )
   }
+
+  {bands && <GradeBands bands={bands} />}
 
   {outlook && <TownOutlook outlook={outlook} />}
 

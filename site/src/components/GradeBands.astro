@@ -1,0 +1,43 @@
+---
+/** One town's students by grade. The words and rows come from lib/grade-bands.ts. */
+import type { GradeBands } from '../lib/grade-bands.ts';
+
+interface Props {
+  bands: GradeBands;
+}
+
+const { bands } = Astro.props;
+const shares = bands.kind === 'table' && bands.rows.some((r) => r.share !== null);
+---
+
+<div class="grade-bands">
+  {
+    bands.kind === 'sentence' ? (
+      <p class="journey-caption">{bands.text}</p>
+    ) : (
+      <>
+        <table style="max-width: 32rem">
+          <thead>
+            <tr>
+              <th scope="col">Grades</th>
+              <th scope="col" class="numeric">Students</th>
+              {shares && <th scope="col" class="numeric">Share</th>}
+            </tr>
+          </thead>
+          <tbody>
+            {bands.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.label}</th>
+                <td class="numeric">
+                  {r.hidden ? <>hidden {r.students && <span class="muted">({r.students})</span>}</> : r.students}
+                </td>
+                {shares && <td class="numeric">{r.share}</td>}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {bands.notes.length > 0 && <p class="journey-caption">{bands.notes.join(' ')}</p>}
+      </>
+    )
+  }
+</div>
