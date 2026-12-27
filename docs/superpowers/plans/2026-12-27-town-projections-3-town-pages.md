@@ -21,6 +21,7 @@
 
 - **On the FY2026 and FY2027 pages only.** A projection from FY2026 makes no sense on a FY2020 page.
 - **Hidden counts.** 78 FY2026 pages (81 for FY2027) show a range such as "3 to 30" because AOE withheld part of the count. AOE's calculator prints a two-year average for the same towns. The projection rests on that published figure, but those pages do not print it as "today". **Corrected after review:** today's number is FY2026's, the average of the counts on the FY2025 and FY2026 pages. It is printed only when both of those and the page's own count are exact. Checking the page's own year alone let 10 FY2027 pages print a figure the FY2026 page hides.
+- **Counts shown only as a range with two ends: no projection** (owner decision, 2026-12-27). The FY2029 range would narrow the State's (Norton's "4 to 40" became "8 to 9"). It applies when any of a town's FY2025 to FY2027 pages shows such a range, because the starting figure bears on all three: 24 towns, the same on both pages. That leaves 229 pages a year with a projection.
 - **Under 11 students: no projection** (Brunswick, Buels Gore, Ferdinand, Granby, Somerset, Victory). Eleven is the State's own line for hiding a count.
 - **Places projected together** (Essex Town and Essex Junction; Barton and Orleans; Bennington and North Bennington; Newbury and Wells River) say so, since they share one rate of change.
 - **The size class is the town's own FY2026 count**, so a one-town district reads the same here as on the Foundation page.

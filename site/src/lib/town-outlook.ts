@@ -3,6 +3,7 @@
  * words and rows. Read when the page is built, from
  * `site/src/generated/town-outlook.json` (tools/src/projection/town-data.ts).
  */
+import type { TownPage } from './journey.ts';
 import { RANGE_ONLY_BELOW, roundedStudents } from '../scripts/student-projection.ts';
 
 /** `town-outlook.json`. */
@@ -31,6 +32,21 @@ export const OUTLOOK_YEARS: readonly number[] = [2026, 2027];
  */
 export const TODAY_RESTS_ON: readonly number[] = [2025, 2026];
 
+/** The pages whose State count our starting number bears on: a range printed there must not be narrowed here. */
+export const COUNT_YEARS: readonly number[] = [...new Set([...TODAY_RESTS_ON, ...OUTLOOK_YEARS])];
+
+/**
+ * How much of a town's count the State shows. `partly_hidden`: "at least 30". `mostly_hidden`: "4 to 40",
+ * so few students that our own range would narrow the State's to a handful (owner decision, 2026-12-27).
+ */
+export type CountStatus = 'exact' | 'partly_hidden' | 'mostly_hidden';
+
+export function countStatus(counts: ReadonlyArray<TownPage['students'] | undefined>): CountStatus {
+  const sums = counts.map((c) => (c?.kind === 'sum' ? c.sum : null));
+  if (sums.some((s) => s?.kind === 'range' && s.high !== null)) return 'mostly_hidden';
+  return sums.every((s) => s?.kind === 'exact') ? 'exact' : 'partly_hidden';
+}
+
 export type TownOutlook =
   | { readonly kind: 'none'; readonly reason: string }
   | {
@@ -44,10 +60,12 @@ export type TownOutlook =
 const words = (n: number): string => roundedStudents(n).toLocaleString('en-US');
 
 /**
- * `countShown`: whether today's number may be printed (`TODAY_RESTS_ON`). When the State hid part of a count
- * it rests on, it is left out, though AOE's calculator prints one.
+ * `count`: today's number is printed only when it is `exact`, and there is no projection when it is
+ * `mostly_hidden`, though AOE's calculator prints a figure for these towns.
  */
-export function townOutlook(data: TownOutlookData, slug: string, name: string, countShown: boolean, nameOf: (slug: string) => string): TownOutlook {
+export function townOutlook(data: TownOutlookData, slug: string, name: string, count: CountStatus, nameOf: (slug: string) => string): TownOutlook {
+  if (count === 'mostly_hidden') return { kind: 'none', reason: `The State hides most of ${name}’s count to protect students’ privacy, so we do not project it.` };
+  const countShown = count === 'exact';
   const town = data.towns[slug];
   if (town === undefined) {
     return {

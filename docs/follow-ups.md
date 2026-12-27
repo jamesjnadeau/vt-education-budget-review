@@ -493,12 +493,14 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 
 ## From the student projections on the town pages (branch `feat/town-projections-town-pages`, phase 3)
 
+**Owner decision, 2026-12-27:** a town gets no projection when any of its FY2025 to FY2027 pages shows the State's count as a range with two ends ("4 to 40"), because our range would narrow it. That is 24 towns. Towns shown as "at least N" keep theirs.
+
 | Item | Where | Options |
 |---|---|---|
-| OWNER: the ranges narrow a count the State hid. The projection rests on the two-year average in AOE's public calculator, so where a page says "4 to 40" (Norton), the FY2029 range reads "8 to 9". It is sharpest on the pages with a two-sided range: 13 for FY2026, 14 for FY2027. | `site/src/lib/town-outlook.ts` | Give no projection where any of those pages shows a two-sided range; or give none wherever a count is hidden; or keep, since AOE publishes the figure. |
-| Today's number is left out on 82 FY2026 pages and 91 FY2027 pages, because a count it rests on is hidden. AOE's calculator prints it, and `/combiner/` uses it. | `site/src/lib/town-outlook.ts` (`TODAY_RESTS_ON`) | Keep; or print it with its source. |
+| Our ranges also narrow an "at least N" count, though less. The projection rests on the two-year average in AOE's public calculator. | `site/src/lib/town-outlook.ts` (`countStatus`) | Keep; or give no projection wherever a count is hidden, about a third of towns. |
+| Today's number is left out on 64 FY2026 pages and 73 FY2027 pages that have a projection, because a count it rests on is hidden. AOE's calculator prints it, and `/combiner/` uses it. | `site/src/lib/town-outlook.ts` (`TODAY_RESTS_ON`) | Keep; or print it with its source. |
 | The year links in the tax-rate chart have labels that do not contain their visible text, on every town page. The accessibility check lists it as known. | `site/src/components/RateHistory.astro`, `scripts/a11y-known.json` | Fix the labels, then remove both entries. |
-| Towns under 11 students (Brunswick, Buels Gore, Granby, Somerset, Victory, and Ferdinand) get no projection. The two tools still project the first five. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`) | Use the same line in the tools; or leave. |
+| The two tools still use a projection for the 24 towns left out here, except Ferdinand. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`), `site/src/lib/town-outlook.ts` | Use the same rules in the tools; or leave. |
 | District, union and group pages under `/my/` do not show projections. Their towns can be added up, but the range needs the group's own size. | `site/src/pages/my/[year]/` | A later phase, if wanted. |
 
 ## Could not verify
