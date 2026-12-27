@@ -522,5 +522,5 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 
 | Item | Where | Options |
 | --- | --- | --- |
-| Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site. That covers every such test, not only this table's. They run locally once `site/dist` exists. | `.github/workflows/validate.yml` | Build the site before the tests in CI; or run the built-page tests again after the build. |
+| ~~Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site.~~ Done: `validate.yml` runs the `site/` tests again after "Build site" and fails on any skip (`.github/scripts/assert-no-skips.mjs`). The first run still skips them; that is expected. | `.github/workflows/validate.yml` | Done. |
 | A hidden count's bound ("at least 1 student") counts children, but the column is ADM, where one preschool child can count as less than one. The `/town/` pages do the same. | `site/src/lib/residents.ts` (`bound`) | Keep; or reword both pages. |

@@ -97,3 +97,12 @@ jobs:
 
       - name: Build site
         run: npm run build:site
+
+      - name: Site tests against the built site
+        # The Unit and golden tests step runs before the site exists, so every
+        # test that reads site/dist skips itself there. Run the site tests again
+        # now that site/dist is built, and fail on any skip so a missing or
+        # renamed page cannot pass quietly.
+        run: |
+          npx vitest run site/ --reporter=default --reporter=json --outputFile=built-site-tests.json
+          node .github/scripts/assert-no-skips.mjs built-site-tests.json site/

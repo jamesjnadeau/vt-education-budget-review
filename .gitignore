@@ -42,3 +42,4 @@ derived/corrections/*.csv
 # Their provenance.yaml (sha256, bytes, source URL, "held_in_repo: false") is committed; the files are
 # re-downloadable from https://bizfilings.vermont.gov/bulk-download while signed in.
 intake/business/sos/**/*.xlsx
+built-site-tests.json
