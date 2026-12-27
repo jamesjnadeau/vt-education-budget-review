@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
+import { describe, expect, it } from 'vitest';
+import { parse } from 'yaml';
+
+import { PATHS } from '../paths.ts';
 import { buildTownProjectionsFromFiles } from './site-data.ts';
 import { buildTownOutlook, buildTownOutlookFromFiles, TOO_FEW_BELOW } from './town-data.ts';
 
@@ -14,6 +19,7 @@ const small = (rows: Array<{ town_entity: string | null; lt_adm: number }>) =>
       compared_with_fiscal_year: 2026,
       years: YEARS.map(Number),
       units: [{ towns: ['town/a', 'town/b'], growth: growth(0.8) }],
+      not_projected: [{ town: 'town/c' }],
       ranges: [
         { below: 100, by_years_ahead: [0.1, 0.1, 0.1, 0.1, 0.1, 0.5] },
         { below: null, by_years_ahead: [0, 0, 0, 0, 0, 0.2] },
@@ -31,9 +37,9 @@ describe('projected students by town', () => {
   });
 
   it('leaves out a town with too few students, but keeps the line it used', () => {
-    const d = small([{ town_entity: 'town/a', lt_adm: 10.9 }, { town_entity: 'town/b', lt_adm: 11 }]);
+    const d = small([{ town_entity: 'town/a', lt_adm: 10.9 }, { town_entity: 'town/b', lt_adm: 11 }, { town_entity: 'town/c', lt_adm: 1 }]);
     expect(Object.keys(d.towns)).toEqual(['town/b']);
-    expect(d.too_few).toEqual(['town/a']);
+    expect(d.too_few).toEqual(['town/a', 'town/c']);
     expect(d.too_few_below).toBe(TOO_FEW_BELOW);
   });
 });
@@ -41,7 +47,7 @@ describe('projected students by town', () => {
 describe('the real file', () => {
   it('has every projected town of 11 students or more', () => {
     expect(Object.keys(data.towns)).toHaveLength(247);
-    expect(data.too_few).toEqual(['town/brunswick', 'town/buels-gore', 'town/granby', 'town/somerset', 'town/victory']);
+    expect(data.too_few).toEqual(['town/brunswick', 'town/buels-gore', 'town/ferdinand', 'town/granby', 'town/somerset', 'town/victory']);
     expect(data.from_year).toBe(2026);
     for (const [slug, t] of Object.entries(data.towns)) {
       expect(Object.keys(t.by_year), slug).toEqual(YEARS);
@@ -64,6 +70,13 @@ describe('the real file', () => {
       'town/orleans-id town/barton-id',
       'town/wells-river town/newbury',
     ]);
+  });
+
+  it('adds up to each unit’s own FY2026 count', () => {
+    const file = parse(readFileSync(join(PATHS.derived, 'town-projections', 'vt-town-projections.yaml'), 'utf8')) as { units: Array<{ unit: string; towns: string[]; fy2026: number }> };
+    for (const u of file.units.filter((x) => x.towns.every((t) => data.towns[t]))) {
+      expect(u.towns.reduce((n, t) => n + (data.towns[t]?.students as number), 0), u.unit).toBeCloseTo(u.fy2026, 1);
+    }
   });
 
   it('gives a one-town district the same middle number as the tools', () => {

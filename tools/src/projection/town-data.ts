@@ -29,7 +29,7 @@ export interface TownOutlookData {
   readonly from_year: number;
   readonly years: readonly number[];
   readonly too_few_below: number;
-  /** Projected towns left out because they have fewer students than that. */
+  /** Towns with students, but fewer than that. */
   readonly too_few: readonly string[];
   readonly towns: Readonly<Record<string, TownOutlookEntry>>;
 }
@@ -44,6 +44,7 @@ export interface TownOutlookInputs {
       readonly towns: readonly string[];
       readonly growth: Readonly<Record<string, { readonly mid: number; readonly low_births: number; readonly high_births: number }>>;
     }>;
+    readonly not_projected: ReadonlyArray<{ readonly town: string }>;
     readonly ranges: ReadonlyArray<{ readonly below: number | null; readonly by_years_ahead: readonly number[] }>;
   };
   readonly fy2026: { readonly districts: ReadonlyArray<{ readonly rows: ReadonlyArray<{ readonly town_entity: string | null; readonly lt_adm: number }> }> };
@@ -79,6 +80,10 @@ export function buildTownOutlook({ projections, fy2026 }: TownOutlookInputs): To
         ),
       };
     }
+  }
+  for (const { town } of projections.not_projected) {
+    const students = counts.get(town) ?? 0;
+    if (students > 0 && students < TOO_FEW_BELOW) tooFew.push(town);
   }
   return {
     from_year: projections.compared_with_fiscal_year,

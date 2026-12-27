@@ -22,7 +22,7 @@ const oneNumber = outlook.kind === 'projected' && outlook.rows.some((r) => r.abo
     ) : (
       <>
         <p>{outlook.lead}</p>
-        <table>
+        <table style="max-width: 32rem">
           <thead>
             <tr>
               <th scope="col">Fiscal year</th>

@@ -25,6 +25,12 @@ export interface TownOutlookData {
 /** The pages that carry it: the year growth is measured from, and the one after. An older page looks back, not ahead. */
 export const OUTLOOK_YEARS: readonly number[] = [2026, 2027];
 
+/**
+ * Today's number (FY2026) averages the counts shown on the FY2025 and FY2026 pages. If the State hid either
+ * one, printing the average beside the other would give it away, so both must be exact on their own pages.
+ */
+export const TODAY_RESTS_ON: readonly number[] = [2025, 2026];
+
 export type TownOutlook =
   | { readonly kind: 'none'; readonly reason: string }
   | {
@@ -38,8 +44,8 @@ export type TownOutlook =
 const words = (n: number): string => roundedStudents(n).toLocaleString('en-US');
 
 /**
- * `countShown`: whether the page prints the State's exact count for this town. When the State hid part of
- * it, today's number is left out here too, though AOE's calculator prints one.
+ * `countShown`: whether today's number may be printed (`TODAY_RESTS_ON`). When the State hid part of a count
+ * it rests on, it is left out, though AOE's calculator prints one.
  */
 export function townOutlook(data: TownOutlookData, slug: string, name: string, countShown: boolean, nameOf: (slug: string) => string): TownOutlook {
   const town = data.towns[slug];
@@ -75,13 +81,13 @@ export function townOutlook(data: TownOutlookData, slug: string, name: string, c
   notes.push(
     rangeOnly
       ? 'This is too few students for one number, so we show only a range. Small towns are hard to project.'
-      : 'In past tests, about 4 out of 5 landed in a range this wide.',
+      : 'In past tests, about 4 out of 5 towns landed in a range this wide.',
   );
   notes.push(
     countShown
       ? `The ${from} number is the State’s average of two school years, so it can differ from the count at the top of this page.`
-      : 'The State hides part of this town’s count to protect students’ privacy, so we do not show a number for today here.',
+      : 'The State hides part of this town’s count in some years to protect students’ privacy, so we do not show a number for today here.',
   );
-  if (town.with.length > 0) notes.push(`We project ${name} together with ${town.with.map(nameOf).join(' and ')}, so they change at the same rate.`);
+  if (town.with.length > 0) notes.push(`We project ${name} together with ${town.with.map(nameOf).join(' and ')}, so we use the same rate of change for both.`);
   return { kind: 'projected', lead, notes, rows };
 }

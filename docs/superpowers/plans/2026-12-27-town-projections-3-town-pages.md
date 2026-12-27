@@ -20,8 +20,8 @@
 ## Refinements of the spec
 
 - **On the FY2026 and FY2027 pages only.** A projection from FY2026 makes no sense on a FY2020 page.
-- **Hidden counts.** 78 FY2026 pages (81 for FY2027) show a range such as "3 to 30" because AOE withheld part of the count. AOE's calculator prints a two-year average for the same towns. The projection rests on that published figure, but those pages do not print it as "today".
-- **Under 11 students: no projection** (Brunswick, Buels Gore, Granby, Somerset, Victory). Eleven is the State's own line for hiding a count.
+- **Hidden counts.** 78 FY2026 pages (81 for FY2027) show a range such as "3 to 30" because AOE withheld part of the count. AOE's calculator prints a two-year average for the same towns. The projection rests on that published figure, but those pages do not print it as "today". **Corrected after review:** today's number is FY2026's, the average of the counts on the FY2025 and FY2026 pages. It is printed only when both of those and the page's own count are exact. Checking the page's own year alone let 10 FY2027 pages print a figure the FY2026 page hides.
+- **Under 11 students: no projection** (Brunswick, Buels Gore, Ferdinand, Granby, Somerset, Victory). Eleven is the State's own line for hiding a count.
 - **Places projected together** (Essex Town and Essex Junction; Barton and Orleans; Bennington and North Bennington; Newbury and Wells River) say so, since they share one rate of change.
 - **The size class is the town's own FY2026 count**, so a one-town district reads the same here as on the Foundation page.
 - `/town/<slug>/` pages are left alone; they link to the `/my/` page.
@@ -40,7 +40,7 @@
 
 **Produces:** `site/src/generated/town-outlook.json`: `{ from_year, years, too_few_below, towns: { 'town/x': { students, with, by_year: { '2029': { mid, low, high } } } } }`. `low` and `high` are the births case times the past miss for the town's size.
 
-- [ ] Failing tests: every projected town with 11 or more students and no other; town figures in a unit add up to the unit's; low < mid < high; Stowe FY2034 equals the district file's figure. Implement. Commit.
+- [x] Failing tests: every projected town with 11 or more students and no other; town figures in a unit add up to the unit's; low < mid < high; Stowe FY2034 equals the district file's figure. Implement. Commit.
 
 ### Task 2: The words and the block
 
@@ -48,8 +48,8 @@
 
 **Produces:** `townOutlook(data, slug, name, countShown): TownOutlook`, either `{ kind: 'none', reason }` or `{ kind: 'projected', lead, notes, rows }`.
 
-- [ ] Failing tests for each Review Focus line, on real data, and on every built page. Implement. Commit.
+- [x] Failing tests for each Review Focus line, on real data, and on every built page. Implement. Commit.
 
 ### Task 3: Checks
 
-- [ ] Full checks; pages compared with `main` (only `/my/2026/town/*`, `/my/2027/town/*` and the explainer may differ); browser walk at 1280 and 390 px; independent review; follow-ups.
+- [x] Full checks; pages compared with `main` (only `/my/2026/town/*`, `/my/2027/town/*` and the explainer may differ); browser walk at 1280 and 390 px; independent review; follow-ups.

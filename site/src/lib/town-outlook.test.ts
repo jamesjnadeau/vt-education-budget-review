@@ -33,7 +33,7 @@ describe('the words', () => {
     const o = projected('town/stowe');
     expect(o.lead).toBe('We project about 620 students in FY2034, down from 726 in FY2026. It will likely be between 560 and 680.');
     expect(o.rows).toHaveLength(6);
-    expect(o.notes.join(' ')).toContain('about 4 out of 5 landed in a range this wide');
+    expect(o.notes.join(' ')).toContain('about 4 out of 5 towns landed in a range this wide');
     expect(o.rows.at(-1)).toEqual({ year: 2034, about: '620', range: '560 to 680' });
   });
 
@@ -59,7 +59,7 @@ describe('the words', () => {
   it('never put today’s number on a page that shows a hidden count', () => {
     for (const slug of ['town/winhall', 'town/ira']) {
       const o = projected(slug, false);
-      expect(o.lead).not.toContain('FY2026');
+      expect(o.lead).toMatch(/^We project (about [\d,]+|between [\d,]+ and [\d,]+) students in FY2034\.( It will likely be between [\d,]+ and [\d,]+\.)?$/);
       expect(o.notes.join(' ')).toContain('The State hides part of this town’s count');
       expect(o.notes.join(' ')).not.toContain('average of two school years');
     }
@@ -72,6 +72,7 @@ describe('the words', () => {
 
   it('give a reason when there is no projection', () => {
     expect(townOutlook(DATA, 'town/victory', 'Victory', false, nameOf)).toEqual({ kind: 'none', reason: 'Victory has too few students for us to project.' });
+    expect(townOutlook(DATA, 'town/ferdinand', 'Ferdinand', false, nameOf)).toEqual({ kind: 'none', reason: 'Ferdinand has too few students for us to project.' });
     expect(townOutlook(DATA, 'town/averill', 'Averill', false, nameOf)).toEqual({ kind: 'none', reason: 'We do not have enough student counts for Averill to make a projection.' });
   });
 });
@@ -108,7 +109,11 @@ describe.skipIf(!existsSync(join(DIST, '2026')))('the built town pages', () => {
     }
   });
 
-  it('print no count for today where the page shows a hidden one, and link the method', { timeout: 60_000 }, () => {
+  it('print no count for today where any year it rests on is hidden, and link the method', { timeout: 60_000 }, () => {
+    const exact = (year: number, slug: string): boolean => {
+      const page = readFileSync(join(DIST, String(year), 'town', slug, 'index.html'), 'utf8');
+      return /data-type="number"/.test(/Students counted by the state[\s\S]*?<\/article>/.exec(page)?.[0] ?? '');
+    };
     let hidden = 0;
     for (const year of OUTLOOK_YEARS) {
       for (const slug of readdirSync(join(DIST, String(year), 'town'))) {
@@ -116,11 +121,11 @@ describe.skipIf(!existsSync(join(DIST, '2026')))('the built town pages', () => {
         const b = block(html) as string;
         const at = `${year} ${slug}`;
         const text = b.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-        const counted = /Students counted by the state[\s\S]*?<\/article>/.exec(html)?.[0] ?? '';
-        if (!/data-type="number"/.test(counted)) {
+        // FY2026's figure averages the counts on the FY2025 and FY2026 pages: with one hidden, it gives the other away.
+        if (![2025, 2026, year].every((y) => exact(y, slug))) {
           hidden++;
-          expect(text, at).not.toContain('FY2026');
-        }
+          expect(text, at).not.toMatch(/FY2026|down from|up from|about the same|there were/);
+        } else expect(text, at).toContain('FY2026');
         expect(gluedWords(b), at).toEqual([]);
         if (DATA.towns[`town/${slug}`]) {
           expect(b, at).toContain('/model/foundation/projections/"');
