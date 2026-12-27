@@ -37,6 +37,8 @@ export const PAGES = [
   '/groupings/1/compare/',
   '/su/',
   '/town/alburgh/',
+  '/my/2026/town/stowe/',
+  '/my/2026/town/ira/',
   '/who-made-this/',
 ];
 

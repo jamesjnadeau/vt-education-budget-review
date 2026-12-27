@@ -12,6 +12,7 @@ import type { CombinerData } from '../scripts/combiner-view.ts';
 import type { RawParameterSet } from '../scripts/model-tool.ts';
 import type { RateResidual } from './rate-residuals.ts';
 import { rateResidualsForYear } from './rate-residuals-year.ts';
+import type { TownOutlookData } from './town-outlook.ts';
 
 const files = import.meta.glob<{ default: unknown }>('../generated/*.json', { eager: true });
 
@@ -50,6 +51,9 @@ export function claFor(year: number, slug: string): number | null {
   const years = generated<{ years: { fiscal_year: number; towns: Record<string, { cla?: number | null }> }[] }>('journey-years').years;
   return years.find((y) => y.fiscal_year === year)?.towns[slug]?.cla ?? null;
 }
+
+/** Our projection of each town's students (`town-outlook.json`). */
+export const townOutlookData = (): TownOutlookData => generated<TownOutlookData>('town-outlook');
 
 const residualsBuilt = new Map<number, ReadonlyMap<string, RateResidual>>();
 

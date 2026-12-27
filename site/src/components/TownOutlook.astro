@@ -1,0 +1,51 @@
+---
+/**
+ * Our projection of one town's students, on the town page. The words and rows come from
+ * lib/town-outlook.ts; the method is on /model/foundation/projections/.
+ */
+import type { TownOutlook } from '../lib/town-outlook.ts';
+
+interface Props {
+  outlook: TownOutlook;
+}
+
+const { outlook } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const oneNumber = outlook.kind === 'projected' && outlook.rows.some((r) => r.about !== null);
+---
+
+<section class="town-outlook" aria-labelledby="town-outlook-heading">
+  <h3 id="town-outlook-heading">Students in the years ahead</h3>
+  {
+    outlook.kind === 'none' ? (
+      <p class="blank-reason">{outlook.reason}</p>
+    ) : (
+      <>
+        <p>{outlook.lead}</p>
+        <table style="max-width: 32rem">
+          <thead>
+            <tr>
+              <th scope="col">Fiscal year</th>
+              {oneNumber && <th scope="col" class="numeric">Our projection</th>}
+              <th scope="col" class="numeric">Likely range</th>
+            </tr>
+          </thead>
+          <tbody>
+            {outlook.rows.map((r) => (
+              <tr>
+                <th scope="row">{r.year}</th>
+                {oneNumber && <td class="numeric">about {r.about}</td>}
+                <td class="numeric">{r.range}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="journey-caption">{outlook.notes.join(' ')}</p>
+        <p class="journey-caption">
+          This is our own estimate, not the State’s. It cannot see new homes, a school closing, or families choosing
+          another school. It starts from State counts that may still change. <a href={`${base}/model/foundation/projections/`}>How we projected student counts</a>
+        </p>
+      </>
+    )
+  }
+</section>

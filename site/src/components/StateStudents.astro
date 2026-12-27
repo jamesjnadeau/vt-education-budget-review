@@ -1,0 +1,170 @@
+---
+/**
+ * Vermont's public school students by fiscal year: the State's counts, then our projection, on one
+ * line. Hand-rolled inline SVG like SpendingHistory, with the axis starting at zero so the fall is not
+ * drawn steeper than it is. State counts are filled dots on a solid line; ours are hollow dots on a
+ * dashed line, with a band for more or fewer births. Every number is also in the table under it.
+ */
+import { about } from '../lib/town-projections.ts';
+
+interface Props {
+  counts: ReadonlyArray<{ year: number; students: number }>;
+  projected: ReadonlyArray<{ year: number; mid: number; low: number; high: number }>;
+}
+
+const { counts, projected } = Astro.props;
+
+const W = 900;
+const H = 320;
+const M = { top: 30, right: 16, left: 58, bottom: 34 };
+const PAD = 26;
+const points = [
+  ...counts.map((c) => ({ year: c.year, n: c.students, ours: false, low: c.students, high: c.students })),
+  ...projected.map((p) => ({ year: p.year, n: p.mid, ours: true, low: p.low, high: p.high })),
+];
+const step = Math.ceil(Math.max(...points.map((p) => p.high)) / 3 / 10_000) * 10_000;
+const ticks = [0, step, step * 2, step * 3];
+const x = (i: number) => M.left + PAD + ((W - M.left - M.right - PAD * 2) * i) / (points.length - 1);
+const y = (v: number) => M.top + (H - M.top - M.bottom) * (1 - v / (step * 3));
+const at = points.map((p, i) => ({ ...p, cx: x(i), cy: y(p.n) }));
+const line = (ps: ReadonlyArray<{ cx: number; cy: number }>) => ps.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.cx.toFixed(1)},${p.cy.toFixed(1)}`).join(' ');
+// Our line and band start from the State's last count, so there is no gap between the two.
+const ours = at.slice(counts.length - 1);
+const band = `${line(ours.map((p) => ({ cx: p.cx, cy: y(p.high) })))} ${line([...ours].reverse().map((p) => ({ cx: p.cx, cy: y(p.low) }))).replace('M', 'L')} Z`;
+const first = points[0]!;
+const lastCount = counts.at(-1)!;
+const last = projected.at(-1)!;
+const summary =
+  `Public school students in Vermont: ${about(first.n)} in FY${first.year}, ${about(lastCount.students)} in FY${lastCount.year}, ` +
+  `and about ${about(last.mid)} projected in FY${last.year}.`;
+---
+
+<figure class="state-students">
+  <figcaption class="state-students-title">Public school students in Vermont, by fiscal year</figcaption>
+  <p class="state-students-key">
+    <span><i class="dot"></i> State count</span>
+    <span><i class="dot ours"></i> Our projection</span>
+    <span><i class="swatch"></i> If there are 10% fewer or more births</span>
+  </p>
+  <div class="state-students-scroll" tabindex="0" role="region" aria-label="Student chart (scroll sideways on narrow screens)">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={summary}>
+      {ticks.map((t) => (
+        <g>
+          <line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} class="grid" />
+          <text x={M.left - 8} y={y(t)} text-anchor="end" dominant-baseline="middle">{t.toLocaleString('en-US')}</text>
+        </g>
+      ))}
+      <path d={band} class="band" />
+      <path d={line(at.slice(0, counts.length))} class="line" />
+      <path d={line(ours)} class="line ours" />
+      {at.map((p) => (
+        <g>
+          <circle cx={p.cx} cy={p.cy} r="5" class:list={['point', p.ours && 'ours']} />
+          <text x={p.cx} y={p.cy - 14} text-anchor="middle" class="value">{about(p.n)}</text>
+          <text x={p.cx} y={H - 12} text-anchor="middle">{p.year}</text>
+        </g>
+      ))}
+    </svg>
+  </div>
+  <details>
+    <summary>See these numbers in a table</summary>
+    <div class="state-students-scroll" role="region" aria-label="Students by fiscal year" tabindex="0">
+      <table data-table="state">
+        <thead>
+          <tr><th scope="col">Fiscal year</th><th scope="col">Students</th><th scope="col">Where it comes from</th><th scope="col">10% fewer births</th><th scope="col">10% more births</th></tr>
+        </thead>
+        <tbody>
+          {points.map((p) => (
+            <tr>
+              <th scope="row">{p.year}</th>
+              <td>{about(p.n)}</td>
+              <td>{p.ours ? 'Our projection' : 'State count'}</td>
+              <td>{p.ours ? about(p.low) : '—'}</td>
+              <td>{p.ours ? about(p.high) : '—'}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </details>
+</figure>
+
+<style>
+  .state-students {
+    margin: 0 0 1rem;
+  }
+  .state-students-title {
+    font-weight: 600;
+  }
+  .state-students-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.25rem 0;
+    font-size: 0.9rem;
+  }
+  .state-students-key i {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.3rem;
+    background: var(--accent);
+  }
+  .state-students-key .dot {
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+  }
+  .state-students-key .ours {
+    background: var(--surface, #fff);
+  }
+  .state-students-key .swatch {
+    width: 1.4rem;
+    opacity: 0.25;
+  }
+  /* Narrow screens keep a readable size and scroll sideways instead of shrinking the text. */
+  .state-students-scroll {
+    overflow-x: auto;
+  }
+  svg {
+    display: block;
+    width: 100%;
+    min-width: 46rem;
+    height: auto;
+  }
+  text {
+    font-size: 11px;
+    fill: var(--text-muted);
+  }
+  .value {
+    fill: var(--text, currentColor);
+    /* A halo, so the gridline does not run through the digits. */
+    paint-order: stroke;
+    stroke: var(--surface, #fff);
+    stroke-width: 4px;
+  }
+  .grid {
+    stroke: var(--border, #ccc);
+  }
+  .band {
+    fill: var(--accent);
+    opacity: 0.25;
+  }
+  .line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .line.ours {
+    stroke-dasharray: 6 4;
+  }
+  .point {
+    fill: var(--accent);
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+  .point.ours {
+    fill: var(--surface, #fff);
+  }
+</style>

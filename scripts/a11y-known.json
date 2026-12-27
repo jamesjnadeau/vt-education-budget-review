@@ -1,1 +1,14 @@
-{ "known": [] }
+{
+  "known": [
+    {
+      "page": "/my/2026/town/stowe/",
+      "rule": "label-content-name-mismatch",
+      "why": "The tax-rate chart's year links (RateHistory.astro) have a label that does not contain their visible text. On every town page since before this check covered one; see docs/follow-ups.md."
+    },
+    {
+      "page": "/my/2026/town/ira/",
+      "rule": "label-content-name-mismatch",
+      "why": "The tax-rate chart's year links (RateHistory.astro) have a label that does not contain their visible text. On every town page since before this check covered one; see docs/follow-ups.md."
+    }
+  ]
+}

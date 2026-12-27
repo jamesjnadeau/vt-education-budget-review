@@ -490,7 +490,18 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | No automated test covers the switch's page wiring: the reset when a district is loaded or cleared, a link's district, and the redraw when nothing can run. It was walked in a browser only. | `site/src/scripts/model-tool.ts` (`linkedCounts`), `site/src/scripts/combiner-tool.ts` (`setNoRun`), `site/src/scripts/student-source.ts` | Add DOM tests. |
 | Combine districts refusing a projection was never seen in a browser. The rule behind it is unit tested. | `site/src/scripts/combiner-tool.ts` | Walk it with a pick that has no projection. |
 | The gap analysis for the RFP does not mention the projections. | `docs/aoe-rfp-gap-analysis.md` (PR #148) | Update it there, or after #148 merges. |
-| Town pages do not show projections. | Phase 3 of `docs/superpowers/specs/2026-12-26-town-enrollment-projections-design.md` | Its own plan and PR. |
+
+## From the student projections on the town pages (branch `feat/town-projections-town-pages`, phase 3)
+
+**Owner decision, 2026-12-27:** a town gets no projection when any of its FY2025 to FY2027 pages shows the State's count as a range with two ends ("4 to 40"), because our range would narrow it. That is 24 towns. Towns shown as "at least N" keep theirs.
+
+| Item | Where | Options |
+|---|---|---|
+| Our ranges also narrow an "at least N" count, though less. The projection rests on the two-year average in AOE's public calculator. | `site/src/lib/town-outlook.ts` (`countStatus`) | Keep; or give no projection wherever a count is hidden, about a third of towns. |
+| Today's number is left out on 64 FY2026 pages and 73 FY2027 pages that have a projection, because a count it rests on is hidden. AOE's calculator prints it, and `/combiner/` uses it. | `site/src/lib/town-outlook.ts` (`TODAY_RESTS_ON`) | Keep; or print it with its source. |
+| The year links in the tax-rate chart have labels that do not contain their visible text, on every town page. The accessibility check lists it as known. | `site/src/components/RateHistory.astro`, `scripts/a11y-known.json` | Fix the labels, then remove both entries. |
+| The two tools still use a projection for the 24 towns left out here, except Ferdinand. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`), `site/src/lib/town-outlook.ts` | Use the same rules in the tools; or leave. |
+| District, union and group pages under `/my/` do not show projections. Their towns can be added up, but the range needs the group's own size. | `site/src/pages/my/[year]/` | A later phase, if wanted. |
 
 ## Could not verify
 

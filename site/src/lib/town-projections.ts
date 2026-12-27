@@ -36,6 +36,8 @@ export interface ProjectionPageNumbers {
   readonly today: number;
   readonly lastYear: number;
   readonly last: { readonly mid: number; readonly low: number; readonly high: number };
+  /** Statewide, by year. `low` and `high` are births running 10% lower or higher. */
+  readonly state: ReadonlyArray<{ readonly year: number; readonly mid: number; readonly low: number; readonly high: number }>;
   /** Percent fewer students in the last year than in FY2026. */
   readonly drop: number;
   readonly places: number;
@@ -51,8 +53,8 @@ export interface ProjectionPageNumbers {
 export function projectionPageNumbers(r: ProjectionResult): ProjectionPageNumbers {
   if (r.method !== 'average') throw new Error(`The projections page explains the average method, not "${r.method}". Rewrite its steps.`);
   const lastYear = Math.max(...r.years);
-  const total = (which: 'mid' | 'low_births' | 'high_births'): number =>
-    r.units.reduce((n, u) => n + u.fy2026 * (u.growth[lastYear] as { mid: number; low_births: number; high_births: number })[which], 0);
+  const total = (which: 'mid' | 'low_births' | 'high_births', year = lastYear): number =>
+    r.units.reduce((n, u) => n + u.fy2026 * (u.growth[year] as { mid: number; low_births: number; high_births: number })[which], 0);
   const today = r.units.reduce((n, u) => n + u.fy2026, 0);
   const fiscal = r.backtest.filter((t) => t.basis === 'fiscal');
   const from = Math.min(...fiscal.map((t) => t.from));
@@ -60,6 +62,7 @@ export function projectionPageNumbers(r: ProjectionResult): ProjectionPageNumber
     today,
     lastYear,
     last: { mid: total('mid'), low: total('low_births'), high: total('high_births') },
+    state: r.years.map((year) => ({ year, mid: total('mid', year), low: total('low_births', year), high: total('high_births', year) })),
     drop: (1 - total('mid') / today) * 100,
     places: r.units.length,
     fewer: r.units.filter((u) => (u.growth[lastYear]?.mid ?? 1) < 1).length,
