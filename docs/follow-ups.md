@@ -490,7 +490,14 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | No automated test covers the switch's page wiring: the reset when a district is loaded or cleared, a link's district, and the redraw when nothing can run. It was walked in a browser only. | `site/src/scripts/model-tool.ts` (`linkedCounts`), `site/src/scripts/combiner-tool.ts` (`setNoRun`), `site/src/scripts/student-source.ts` | Add DOM tests. |
 | Combine districts refusing a projection was never seen in a browser. The rule behind it is unit tested. | `site/src/scripts/combiner-tool.ts` | Walk it with a pick that has no projection. |
 | The gap analysis for the RFP does not mention the projections. | `docs/aoe-rfp-gap-analysis.md` (PR #148) | Update it there, or after #148 merges. |
-| Town pages do not show projections. | Phase 3 of `docs/superpowers/specs/2026-12-26-town-enrollment-projections-design.md` | Its own plan and PR. |
+
+## From the student projections on the town pages (branch `feat/town-projections-town-pages`, phase 3)
+
+| Item | Where | Options |
+|---|---|---|
+| OWNER: on the 78 FY2026 pages (81 for FY2027) where the State hid part of the count, the block shows our projection but no number for today, and says why. AOE's own calculator prints a two-year average for those towns, and `/combiner/` uses it. | `site/src/lib/town-outlook.ts` (`countShown`) | Keep; or print the calculator's figure with its source. |
+| Five towns under 11 students (Brunswick, Buels Gore, Granby, Somerset, Victory) get no projection. The two tools still project them. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`) | Use the same line in the tools; or leave. |
+| District, union and group pages under `/my/` do not show projections. Their towns can be added up, but the range needs the group's own size. | `site/src/pages/my/[year]/` | A later phase, if wanted. |
 
 ## Could not verify
 

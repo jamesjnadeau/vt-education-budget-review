@@ -56,7 +56,7 @@ export const YEAR_REASON = 'Our projection works with budget years 2025 to 2027.
 export const noProjectionReason = (name: string): string => `We have no projection for ${name}.`;
 
 /** Below this many students today, one number would say more than we know. */
-const RANGE_ONLY_BELOW = 100;
+export const RANGE_ONLY_BELOW = 100;
 
 const isBaseYear = (year: number | null): year is 2025 | 2026 | 2027 => year === 2025 || year === 2026 || year === 2027;
 const byYear = (f: (year: FoundationYear) => number): ByYear =>

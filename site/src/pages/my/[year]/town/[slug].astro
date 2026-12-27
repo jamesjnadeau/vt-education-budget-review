@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { claFor, journeyFor, rateResidualsFor } from '../../../../lib/journey-data.ts';
+import { claFor, journeyFor, rateResidualsFor, townOutlookData } from '../../../../lib/journey-data.ts';
 import { describe } from '../../../../lib/seo.ts';
 import { ratePerHundredText } from '../../../../lib/rate-format.ts';
 import { YEARS } from '../../../../lib/years.ts';
@@ -20,6 +20,8 @@ import ScaleBar from '../../../../components/ScaleBar.astro';
 import Donut from '../../../../components/Donut.astro';
 import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import RateHistory from '../../../../components/RateHistory.astro';
+import TownOutlook from '../../../../components/TownOutlook.astro';
+import { OUTLOOK_YEARS, townOutlook } from '../../../../lib/town-outlook.ts';
 
 export function getStaticPaths() {
   // Which student count each year uses, so a page can say when its neighbour differs.
@@ -48,6 +50,11 @@ const rateSeries = YEARS.map((y) => {
 // Worked out at build time; only the combiner's year has notes (owner decisions Q3, Q11).
 const residual = rateResidualsFor(year).get(`town/${page.slug}`);
 const note = residual ? residualNoteText(residual) : null;
+
+// Our projection, on the pages near today only. Where the page shows a hidden count, it gives no number for today either.
+const countShown = page.students.kind === 'sum' && page.students.sum.kind === 'exact';
+const nameOf = (slug: string): string => journeyFor(year).towns[slug.replace('town/', '')]?.name ?? slug;
+const outlook = OUTLOOK_YEARS.includes(year) ? townOutlook(townOutlookData(), `town/${page.slug}`, page.name, countShown, nameOf) : null;
 
 const ratePct = page.rateScale.kind === 'value' ? page.rateScale.value : null;
 const studentsPct = page.studentsScale.kind === 'value' ? page.studentsScale.value : null;
@@ -210,6 +217,8 @@ const shareCards = [
       <p class="blank-reason">{page.studentsScale.kind === 'blank' ? page.studentsScale.reason : 'The student count is not an exact number, so there is nothing to compare.'}</p>
     )
   }
+
+  {outlook && <TownOutlook outlook={outlook} />}
 
   {/* --- People scale --- */}
   <h3>Your town's number of people</h3>
