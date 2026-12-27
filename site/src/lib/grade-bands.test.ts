@@ -34,7 +34,7 @@ describe('the grade table', () => {
       { label: 'Grades 6 to 8', students: '173.6', hidden: false, share: '24%' },
       { label: 'Grades 9 to 12', students: '207.1', hidden: false, share: '29%' },
     ]);
-    expect(b.notes).toEqual(['A student who was enrolled for part of the year counts as part of one, which is why some numbers have decimals.']);
+    expect(b.notes).toEqual(['A student who goes part time, or for part of the year, counts as part of one. So a number can have decimals, and can be lower than the number of children.']);
   });
 
   it('gives no share at all when any count is hidden, and says what hidden means', () => {
@@ -42,9 +42,20 @@ describe('the grade table', () => {
     expect(b.rows.map((r) => [r.students, r.hidden])).toEqual([['1 to 10 students', true], ['40', false], ['at least 1 student', true], ['31', false]]);
     expect(b.rows.every((r) => r.share === null)).toBe(true);
     expect(b.notes.join(' ')).toContain('Hidden means the State did not give us that number');
-    // The rule goes by children, not ADM: a group of 11 can print as 10.8.
-    expect(b.notes.join(' ')).toContain('It hides any group of fewer than 11 students');
+    expect(b.notes.join(' ')).toContain('It hides a group of 1 to 10 students');
     expect(b.notes.join(' ')).not.toContain('decimals');
+  });
+
+  it('explains a shown number under 11, which the State counts as 11 or more children', () => {
+    expect(table(town(small, v(40), v(10), v(31))).notes.join(' ')).toContain('can be lower than the number of children');
+    expect(table(town(small, v(40), v(0), v(31))).notes.join(' ')).not.toContain('lower than');
+  });
+
+  it('copes with a town of zeros and a hidden count with no bound', () => {
+    const zeros = table(town(v(0), v(0), v(0), v(0)));
+    expect(zeros.notes).toEqual([]);
+    expect(zeros.rows.every((r) => r.share === null)).toBe(true);
+    expect(table(town({ status: 'suppressed' }, v(40), v(20), v(31))).rows[0]?.students).toBe('');
   });
 
   it('says when rounded shares do not add up to 100%, and never calls a real count 0%', () => {
@@ -61,7 +72,7 @@ describe('the grade table', () => {
     expect(gradeBands('town_file', town(v(12), small, small, small), 'Our Town')).toEqual(hidden);
     expect(gradeBands('resident_district_report', undefined, 'Our Town')).toEqual({
       kind: 'sentence',
-      text: 'The State’s report for this year does not count kindergarten to grade 5, grades 6 to 8, and grades 9 to 12 separately.',
+      text: 'The State’s report for this year splits students into only two groups, up to grade 6 and grades 7 to 12, so we cannot show more detail.',
     });
   });
 
@@ -86,7 +97,7 @@ describe.skipIf(!existsSync(join(DIST, '2026')))('the built town pages', () => {
   for (const year of [2025, 2026, 2027]) {
     it(`match the State's file in FY${year}`, { timeout: 60_000 }, () => {
       const file = parseYaml(readFileSync(join(ROOT, 'warehouse/aoe-adm-subgroups', `${FILES[year]}.yaml`), 'utf8')) as {
-        towns: Array<{ entity: string; bands: Record<(typeof BANDS)[number], number | { suppressed: object }> }>;
+        towns: Array<{ entity: string; bands: Record<(typeof BANDS)[number], number | { suppressed: { high: number | null } }> }>;
       };
       const bySlug = new Map(file.towns.map((t) => [t.entity.replace('town/', ''), t.bands]));
       const seen = { table: 0, shares: 0, sentence: 0, none: 0 };
@@ -114,11 +125,18 @@ describe.skipIf(!existsSync(join(DIST, '2026')))('the built town pages', () => {
         expect(rows, at).toHaveLength(4);
         cells.forEach((c, i) => {
           if (typeof c === 'number') expect(rows[i]?.[0], at).toBe(shown(c));
-          else expect(rows[i]?.[0], at).toMatch(/^hidden \((1 to 10 students|at least 1 student)\)$/);
+          else expect(rows[i]?.[0], at).toBe(c.suppressed.high === null ? 'hidden (at least 1 student)' : 'hidden (1 to 10 students)');
         });
-        expect(b.includes('%'), at).toBe(known.length === 4);
+        const text = words(b);
+        expect(text.includes('Hidden means the State'), at).toBe(known.length < 4);
+        expect(text.includes('can be lower than the number of children'), at).toBe(known.some((n) => shown(n).includes('.') || (n > 0 && n < 11)));
+        if (known.length < 4) expect(b, at).not.toContain('%');
         if (known.length === 4) {
           seen.shares++;
+          const whole = known.reduce((x, y) => x + y, 0);
+          const pct = known.map((n) => Math.round((n / whole) * 100));
+          expect(rows.map((r) => r[1]), at).toEqual(pct.map((p, i) => (p === 0 && (known[i] as number) > 0 ? 'under 1%' : `${p}%`)));
+          expect(text.includes('shares are rounded'), at).toBe(pct.reduce((x, y) => x + y, 0) !== 100);
           // The rows add up to the total at the top of the same page.
           const top = /data-type="number"[^>]*>([\d.,]+)</.exec(/Students counted by the state[\s\S]*?<\/article>/.exec(html)?.[0] ?? '')?.[1] ?? '';
           expect(Number(top.replace(/,/g, '')), at).toBeCloseTo(known.reduce((x, y) => x + y, 0), 1);
@@ -130,11 +148,16 @@ describe.skipIf(!existsSync(join(DIST, '2026')))('the built town pages', () => {
     });
   }
 
-  it('say why there is no split in the years before', () => {
+  it('say why there is no split in the years before, wherever students are counted', { timeout: 60_000 }, () => {
     for (const year of [2020, 2021, 2022, 2023, 2024]) {
-      const b = block(read(year, 'stowe'));
-      expect(b).not.toContain('<table');
-      expect(words(b)).toContain('does not count kindergarten to grade 5');
+      let said = 0;
+      for (const slug of readdirSync(join(DIST, String(year), 'town'))) {
+        const html = read(year, slug);
+        const counted = /data-type="number"/.test(/Students counted by the state[\s\S]*?<\/article>/.exec(html)?.[0] ?? '');
+        if (counted) said++;
+        expect(words(block(html)), `${year} ${slug}`).toBe(counted ? 'The State’s report for this year splits students into only two groups, up to grade 6 and grades 7 to 12, so we cannot show more detail.' : '');
+      }
+      expect(said).toBeGreaterThan(250);
     }
   });
 

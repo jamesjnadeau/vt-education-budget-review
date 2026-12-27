@@ -26,7 +26,7 @@ const GRADE_ROWS = ROWS.slice(0, 4);
  */
 export function gradeBands(source: 'town_file' | 'resident_district_report' | null, town: TownYear | undefined, name: string): GradeBands | null {
   if (source === 'resident_district_report') {
-    return { kind: 'sentence', text: 'The State’s report for this year does not count kindergarten to grade 5, grades 6 to 8, and grades 9 to 12 separately.' };
+    return { kind: 'sentence', text: 'The State’s report for this year splits students into only two groups, up to grade 6 and grades 7 to 12, so we cannot show more detail.' };
   }
   if (source === null || town === undefined || town.row === 'not_applicable') return null;
   const cells = GRADE_ROWS.map((r) => ({ label: r.label, cell: r.pick(town) }));
@@ -45,12 +45,13 @@ export function gradeBands(source: 'town_file' | 'resident_district_report' | nu
 
   const notes: string[] = [];
   if (whole === null) {
-    notes.push('Hidden means the State did not give us that number, to protect students’ privacy. It hides any group of fewer than 11 students, and some bigger ones so nobody can work out a hidden count by subtracting.');
-  } else if (values.reduce((a, n) => a + percent(n), 0) !== 100) {
+    notes.push('Hidden means the State did not give us that number, to protect students’ privacy. It hides a group of 1 to 10 students, and some bigger ones so nobody can work out a hidden count by subtracting.');
+  } else if (whole > 0 && values.reduce((a, n) => a + percent(n), 0) !== 100) {
     notes.push('The shares are rounded, so they do not add up to exactly 100%.');
   }
-  if (values.some((n) => count(n).includes('.'))) {
-    notes.push('A student who was enrolled for part of the year counts as part of one, which is why some numbers have decimals.');
+  // The State's rule goes by children, so a group of 11 or more can print as 10, or 10.8.
+  if (values.some((n) => count(n).includes('.') || (n > 0 && n < 11))) {
+    notes.push('A student who goes part time, or for part of the year, counts as part of one. So a number can have decimals, and can be lower than the number of children.');
   }
   return { kind: 'table', rows, notes };
 }

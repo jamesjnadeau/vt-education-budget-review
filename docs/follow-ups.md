@@ -517,3 +517,10 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 - ~~The statute text for Act 84 Sec. 3 (nothing was fetched; the parameter files' citations stand).~~ Now snapshotted: `model/statute/2026-10-22/act-2024-084-secs-3-5.txt` and, for Sec. 3(g), `act-2024-183-secs-16-17-25.txt`.
 - Performance on a low-end phone.
 - `/combiner/` on a real phone or printer, and with a real screen reader: print was checked in Chromium's print emulation only, and the tab keyboard and live regions by reading the code and the DOM (T15 walk; T14a review).
+
+## From the grade table on the town pages (branch `feat/town-grade-bands`)
+
+| Item | Where | Options |
+| --- | --- | --- |
+| Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site. That covers every such test, not only this table's. They run locally once `site/dist` exists. | `.github/workflows/validate.yml` | Build the site before the tests in CI; or run the built-page tests again after the build. |
+| A hidden count's bound ("at least 1 student") counts children, but the column is ADM, where one preschool child can count as less than one. The `/town/` pages do the same. | `site/src/lib/residents.ts` (`bound`) | Keep; or reword both pages. |

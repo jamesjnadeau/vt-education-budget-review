@@ -22,7 +22,7 @@ Approved by the owner in chat, 2026-12-27. A small change: this note is the desi
 
 ## Tasks
 
-- [ ] `site/src/lib/grade-bands.ts`: `gradeBands(kind, town, name)` returns the table, a sentence, or null. Tests first.
-- [ ] `site/src/components/GradeBands.astro`, placed on the town page after the scale bar.
-- [ ] A test over every built FY2020 to FY2027 town page, against the warehouse files.
-- [ ] Full checks; compare every page with `main`; independent review; PR.
+- [x] `site/src/lib/grade-bands.ts`: `gradeBands(kind, town, name)` returns the table, a sentence, or null. Tests first.
+- [x] `site/src/components/GradeBands.astro`, placed on the town page after the scale bar.
+- [x] A test over every built FY2020 to FY2027 town page, against the warehouse files.
+- [x] Full checks; compare every page with `main`; independent review; PR.

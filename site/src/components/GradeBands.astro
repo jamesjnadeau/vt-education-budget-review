@@ -29,7 +29,7 @@ const shares = bands.kind === 'table' && bands.rows.some((r) => r.share !== null
               <tr>
                 <th scope="row">{r.label}</th>
                 <td class="numeric">
-                  {r.hidden ? <>hidden <span class="muted">({r.students})</span></> : r.students}
+                  {r.hidden ? <>hidden {r.students && <span class="muted">({r.students})</span>}</> : r.students}
                 </td>
                 {shares && <td class="numeric">{r.share}</td>}
               </tr>
