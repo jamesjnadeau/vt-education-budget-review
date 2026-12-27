@@ -63,9 +63,9 @@ schools:
   - school: school/albert-d-lawton-school
     latitude: 44.48671245
     longitude: -73.09819147
-    geoid: "5000724175"
-    census_name: Essex town
-    municipality: town/essex-town
+    geoid: "5000724400"
+    census_name: Essex Junction city
+    municipality: town/essex-junction
     note: null
   - school: school/alburgh-community-education-center
     latitude: 44.97894287
@@ -581,9 +581,9 @@ schools:
   - school: school/essex-high-school
     latitude: 44.49748478
     longitude: -73.10859083
-    geoid: "5000724175"
-    census_name: Essex town
-    municipality: town/essex-town
+    geoid: "5000724400"
+    census_name: Essex Junction city
+    municipality: town/essex-junction
     note: null
   - school: school/essex-middle-school
     latitude: 44.49901773
@@ -791,9 +791,9 @@ schools:
   - school: school/hiawatha-elementary-school
     latitude: 44.48897574
     longitude: -73.12791048
-    geoid: "5000724175"
-    census_name: Essex town
-    municipality: town/essex-town
+    geoid: "5000724400"
+    census_name: Essex Junction city
+    municipality: town/essex-junction
     note: null
   - school: school/highgate-elementary-school
     latitude: 44.94133174
@@ -1620,9 +1620,9 @@ schools:
   - school: school/summit-street-school
     latitude: 44.49340779
     longitude: -73.11366011
-    geoid: "5000724175"
-    census_name: Essex town
-    municipality: town/essex-town
+    geoid: "5000724400"
+    census_name: Essex Junction city
+    municipality: town/essex-junction
     note: null
   - school: school/sustainability-academy-at-lawrence-barnes
     latitude: 44.4842885
@@ -1662,9 +1662,9 @@ schools:
   - school: school/thomas-fleming-school
     latitude: 44.49477959
     longitude: -73.1135043
-    geoid: "5000724175"
-    census_name: Essex town
-    municipality: town/essex-town
+    geoid: "5000724400"
+    census_name: Essex Junction city
+    municipality: town/essex-junction
     note: null
   - school: school/tinmouth-elementary-school
     latitude: 43.44960359

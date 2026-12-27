@@ -184,7 +184,7 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
       'If water were counted, 5 towns with a school would drop under 55 people per square mile: ' +
         'Alburgh (74.5 on land, 45.7 with water), Ferrisburgh (56.7 on land, 44.0 with water), ' +
         'South Hero (115.8 on land, 37.2 with water), West Windsor (55.1 on land, 54.9 with water) and ' +
-        'Wilmington (56.7 on land, 54.0 with water). That is 5 schools. The other 175 towns with a school stay on the same side of 55 either way.',
+        'Wilmington (56.7 on land, 54.0 with water). That is 5 schools. The other 176 towns with a school stay on the same side of 55 either way.',
     );
   });
 
@@ -260,7 +260,8 @@ describe.skipIf(!built)('built /small-sparse/ with land and water side by side',
     expect(h).toContain('Population (July 2025 est.)');
     expect(h).toContain('Density (July 2025 est.)');
     const rows = tableRows(html, marker);
-    for (const r of rows) expect(r[d2020]).toMatch(/^\d+\.\d/);
+    // The City of Essex Junction has no 2020 count of its own: a dash, not a number.
+    for (const r of rows) expect(r[d2020]).toMatch(r[1] === 'ESSEX JUNCTION' ? /^—$/ : /^\d+\.\d/);
     const marked = rows.filter((r) => r[d2020]!.includes('sparse on the 2020 count, not on the 2024 figure'));
     expect(marked.map((r) => [r[0], r[d2020]])).toEqual([
       ['Albert Bridge School (West Windsor)', '54.4 sparse on the 2020 count, not on the 2024 figure'],

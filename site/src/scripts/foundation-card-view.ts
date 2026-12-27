@@ -15,7 +15,9 @@
  *   reads the year words and the change line, and only when they change;
  * - `[data-card-lines]`: the box the lines are drawn into (not a live region);
  * - `[data-card-strip]`: the strip table's `<tbody>` (caption and heads are markup);
- * - `[data-card-omissions]`: a `<ul>`.
+ * - `[data-card-omissions]`: a `<ul>`;
+ * - `[data-card-students]`, `[data-card-students-range]`: projected students, on a page with the
+ *   student-counts switch (StudentSource.astro).
  * The `data-math="compare"` box inside the card is drawn by the wizard's math view.
  */
 
@@ -49,10 +51,11 @@ export function showsPhaseInNote(year: FoundationYear): boolean {
 /**
  * Whether the compare math box shows. While the card is blocked it would show
  * foundation figures the card itself hides (a statewide part, the price change),
- * so the box is hidden and the model's `mathNote` stands in its place.
+ * so the box is hidden and the model's `mathNote` stands in its place. The same goes for projected
+ * students in a group too small for one number.
  */
-export function showsCompareMath(model: Pick<CardModel, 'blocked'>): boolean {
-  return model.blocked === 'none';
+export function showsCompareMath(model: Pick<CardModel, 'blocked'> & Partial<Pick<CardModel, 'mathNote'>>): boolean {
+  return model.blocked === 'none' && (model.mathNote ?? null) === null;
 }
 
 /**
@@ -137,6 +140,9 @@ export function renderFoundationCard(
   say(root, 'year-words', model.yearWords);
   say(root, 'phase-in', showsPhaseInNote(model.year) ? model.phaseInNote : null);
 
+  say(root, 'students', model.students?.main ?? null);
+  say(root, 'students-range', model.students?.range ?? null);
+
   // The live region reads only when its sentence changes.
   const announce = part(root, 'announce');
   const sentence = announceText(model);
@@ -166,6 +172,9 @@ export function renderFoundationCard(
   say(root, 'math-note', model.mathNote);
 
   part(root, 'strip')?.replaceChildren(...model.strip.map((row) => stripRow(model, row)));
+  // The markup's sentence right under the strip says two payments are "at least this much", which a projection cannot.
+  const atLeast = root.querySelector<HTMLElement>('.foundation-strip-box + .foundation-small');
+  if (atLeast) atLeast.hidden = model.students !== null;
   say(root, 'dollars', model.dollarsNote);
 
   part(root, 'omissions')?.replaceChildren(...model.omissions.map((text) => el('li', undefined, text)));
@@ -176,7 +185,7 @@ export function renderFoundationCard(
 export function clearFoundationCard(root: HTMLElement): void {
   root.hidden = true;
   delete root.dataset.blocked;
-  for (const name of ['top', 'year-words', 'phase-in', 'today', 'foundation', 'rate-unit', 'math-note', 'dollars', 'cap']) {
+  for (const name of ['top', 'students', 'students-range', 'year-words', 'phase-in', 'today', 'foundation', 'rate-unit', 'math-note', 'dollars', 'cap']) {
     say(root, name, null);
   }
   // The live region stays in place (never hidden), so it is there to read the next change.

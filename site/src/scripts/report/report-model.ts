@@ -28,7 +28,7 @@ export const REPORT_SECTIONS = ['about', 'headline', 'town', 'new_formula', 'typ
 export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
 /** Where a box's number came from. */
-export type InputOrigin = 'typed' | 'state' | 'estimate' | 'lower_limit' | 'start';
+export type InputOrigin = 'typed' | 'state' | 'estimate' | 'lower_limit' | 'start' | 'federal_lower';
 
 export interface ReportLine {
   section: ReportSection;
@@ -118,6 +118,7 @@ export const FROM_WORDS: Record<InputOrigin, string> = {
   estimate: "estimate from the State's counts",
   lower_limit: "lower limit estimate from the State's counts",
   start: 'where the page starts',
+  federal_lower: 'at least, from the federal count of students with disabilities (hidden small counts taken as 1)',
 };
 
 /** A node's status in the exports' words: "lower limit estimate" when it rests on a lower limit. */

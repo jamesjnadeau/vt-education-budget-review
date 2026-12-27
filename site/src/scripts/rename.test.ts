@@ -37,12 +37,13 @@ describe('the What-if tool is now Funding & Taxes', () => {
     expect(hits).toEqual([]);
   });
 
-  it("the Modeling menu starts with Funding & Taxes, then Foundation Formula Best Guess", () => {
+  it("the Modeling menu starts with Funding & Taxes, then the two Best Guess pages", () => {
     const list = base.match(/modelingNav[^=]*=\s*\[([\s\S]*?)\n\];/)?.[1] ?? '';
     const rows = [...list.matchAll(/\[\s*'([^']+)',\s*'([^']+)'\s*\]/g)].map((m) => [m[1], m[2]]);
-    expect(rows.slice(0, 2)).toEqual([
+    expect(rows.slice(0, 3)).toEqual([
       ['/model/', 'Funding & Taxes'],
       ['/model/foundation/', 'Foundation Formula Best Guess'],
+      ['/model/foundation/projections/', 'Student Population Best Guess'],
     ]);
   });
 

@@ -54,10 +54,13 @@ import { readCompareRows } from '../compare/rows.ts';
 import { committeesForCompare, readJointDistricts } from '../compare/rollup.ts';
 import { readStudentInfo } from '../compare/student-info-read.ts';
 import type { CompareCoverage, CompareInputs } from '../compare/types.ts';
+import { buildStateStudentsFromFiles } from '../projection/state-data.ts';
 import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { buildLtwadmCorrectionFromWarehouse } from '../ltwadm-correction.ts';
 import { buildAoeCountsFromWarehouse } from '../aoe-counts-data.ts';
 import { walkFiles } from '../fs-walk.ts';
+import { buildTownProjectionsFromFiles } from '../projection/site-data.ts';
+import { buildTownOutlookFromFiles } from '../projection/town-data.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { readGroupSources } from '../group-sources.ts';
@@ -74,6 +77,17 @@ interface BudgetRecord {
   fiscal_year: number;
   status: string;
   [key: string]: unknown;
+}
+
+/** The latest IDEA child count record (warehouse/ed-idea-618), for the AIR card's special education starting counts. */
+function loadIdeaCounts(): CombinerInputs['ideaCounts'] {
+  const dir = join(PATHS.warehouse, 'ed-idea-618');
+  if (!existsSync(dir)) return undefined;
+  const files = readdirSync(dir).filter((f) => /^fy\d{4}\.yaml$/.test(f)).sort();
+  const latest = files[files.length - 1];
+  if (!latest) return undefined;
+  const rec = parseYaml(readFileSync(join(dir, latest), 'utf8')) as { fiscal_year: number; leas: NonNullable<CombinerInputs['ideaCounts']>['leas'] };
+  return { fiscal_year: rec.fiscal_year, leas: rec.leas };
 }
 
 /** Census land area and population by town, for the combiner's density prefill. */
@@ -472,6 +486,7 @@ function main(): number {
         edspendTowns: edspend2026.towns ?? [],
         censusTowns: censusTownsForCombiner(),
         subgroupTowns: subgroupTownsForCombiner(subgroupPublication),
+        ideaCounts: loadIdeaCounts(),
         schools: smallSparseResult?.schools ?? [],
         weightingFy26: loadWeighting(2026),
         weightingFy28: loadWeighting(2028),
@@ -546,8 +561,14 @@ function main(): number {
 
   // --- LTWADM two-method correction: FY2026 rates as administered and with the two-year average
   writeJson(join(PATHS.siteGenerated, 'ltwadm-correction.json'), buildLtwadmCorrectionFromWarehouse(today.toISOString()));
+  // Vermont's students by fiscal year, for the statewide graph on /model/foundation/projections/.
+  writeJson(join(PATHS.siteGenerated, 'state-students.json'), buildStateStudentsFromFiles());
   // AOE's own FY2025/FY2026 poverty and English-learner counts, for the /model tool's prefill.
   writeJson(join(PATHS.siteGenerated, 'aoe-counts.json'), buildAoeCountsFromWarehouse());
+  // Our projection of each district's students, for the new-formula card's "Our projection" switch.
+  writeJson(join(PATHS.siteGenerated, 'town-projections.json'), buildTownProjectionsFromFiles());
+  // The same projection by town, for the /my/ town pages.
+  writeJson(join(PATHS.siteGenerated, 'town-outlook.json'), buildTownOutlookFromFiles());
 
   // The SU's own budget records, then AOE's EdSpend figures over them (AOE wins on a shared year).
   const suSpending = mergeSuSpending(

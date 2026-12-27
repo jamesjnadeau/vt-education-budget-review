@@ -1,0 +1,59 @@
+schema_version: "1.0"
+entity: source/nces-ccd
+fiscal_year: 2025
+artifacts:
+  - file: ccd_sch_029_2425_w_1a_073025_VT.csv
+    source_url: https://nces.ed.gov/ccd/Data/zip/ccd_sch_029_2425_w_1a_073025.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 1e20518b4d85d3793f6cf4eca5fad08b9c0b5a797a657a4b73831f9340f47a6f
+    bytes: 135054
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      NCES Common Core of Data, 2024-25 Universe files, version 1a (as of 2025-07-30). School directory (Public School Universe, final version 1a). 306 Vermont rows, 304 open. National file: ccd_sch_029_2425_w_1a_073025.zip, 13,352,819 bytes, sha256 39326da788aa322353d20ceaf8ad4baed26272502cd05b066cf6c594988b21ab. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: ccd_sch_033_2425_l_1a_073025_VT.csv
+    source_url: https://nces.ed.gov/ccd/Data/zip/ccd_sch_033_2425_l_1a_073025.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 89ec07e097887654f60c8bb1ebc65aaaf3ab9f8468114d14ca31403b9ba35473
+    bytes: 271296
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      NCES Common Core of Data, 2024-25 Universe files, version 1a (as of 2025-07-30). School free and reduced-price lunch and direct certification (final 1a). 1,440 Vermont rows; the direct-certification rows are all flagged Not reported. National file: ccd_sch_033_2425_l_1a_073025.zip, 14,954,450 bytes, sha256 697e3d6a2995aa185997ff30d64d29ff8ec94d5ed5785d868f0fbebf5c449a7d. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: ccd_sch_059_2425_l_1a_073025_VT.csv
+    source_url: https://nces.ed.gov/ccd/Data/zip/ccd_sch_059_2425_l_1a_073025.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: a3def2ea2b6515e4f94a5eeed8c2ba9dca02389673db8eb58adf6361bb6d0d17
+    bytes: 43918
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      NCES Common Core of Data, 2024-25 Universe files, version 1a (as of 2025-07-30). School teacher FTE (final 1a). 304 Vermont rows. National file: ccd_sch_059_2425_l_1a_073025.zip, 5,944,543 bytes, sha256 a52dce73acb312ec5ceaddc2d6f5cc952dc329d16948cba65044f48904f6f381. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: ccd_lea_029_2425_w_1a_073025_VT.csv
+    source_url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_029_2425_w_1a_073025.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 7c6c1b9dc5cc23de2476a17f79ae2f66ba8f65acb8b0f66a6272b12e5b752a45
+    bytes: 75218
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      NCES Common Core of Data, 2024-25 Universe files, version 1a (as of 2025-07-30). LEA directory (final 1a). 188 Vermont rows. National file: ccd_lea_029_2425_w_1a_073025.zip, 2,830,266 bytes, sha256 2745169e4bc7cd53adff179830c3d4b9bb035ac79580ecea01ef389a161936a9. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: ccd_lea_059_2425_l_1a_073025_VT.csv
+    source_url: https://nces.ed.gov/ccd/Data/zip/ccd_lea_059_2425_l_1a_073025.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 76f4b31cd6f7037308ae7e6c93879dae1d99a7b026d6b210619ff8c37c8f4448
+    bytes: 623483
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      NCES Common Core of Data, 2024-25 Universe files, version 1a (as of 2025-07-30). LEA staff FTE by staff category (final 1a). 4,438 Vermont rows. National file: ccd_lea_059_2425_l_1a_073025.zip, 10,741,735 bytes, sha256 9016f9c871643bdd8046be72c9f8e94e5edbac79194b2cad3bcf952a9d3b09f9. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.

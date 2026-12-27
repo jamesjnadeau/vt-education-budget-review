@@ -1,0 +1,32 @@
+---
+/**
+ * The new-formula card's student-counts switch: today's counts, or our projection. It sits in the
+ * card's `student-source` slot, on Combine districts and the foundation page only. The two radios
+ * are read by scripts/student-source.ts; the student lines are drawn with the card
+ * (scripts/foundation-card-view.ts), so they follow the year slider.
+ */
+interface Props {
+  /** Starts the element ids, so two pages can differ. */
+  idPrefix: string;
+  /** Adds the hidden box the foundation page's links read (share-link.ts, SHARE_PROJECTION_ID). */
+  linked?: boolean;
+}
+
+const { idPrefix, linked = false } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<fieldset class="student-source" data-student-source aria-describedby={`${idPrefix}-students-help`}>
+  {linked && <input type="hidden" id="student-projection" value="" autocomplete="off" />}
+  <legend>Which student counts should this use?</legend>
+  <label><input type="radio" id={`${idPrefix}-students-today`} name="student-source" value="today" checked autocomplete="off" /> Today's counts, for every year</label>
+  <label><input type="radio" id={`${idPrefix}-students-projected`} name="student-source" value="projected" autocomplete="off" /> Our projection of each year's counts</label>
+  <p class="student-source-status" data-student-source-status role="status"></p>
+  <p class="student-source-main" data-card-students hidden></p>
+  <p class="foundation-small" data-card-students-range hidden></p>
+  <p class="foundation-small" id={`${idPrefix}-students-help`}>
+    The projection is our own estimate, not the State's. It follows births and how children move up
+    through the grades. It cannot see new homes, a school closing, or families choosing another
+    school. <a href={`${base}/model/foundation/projections/`}>How we worked this out</a>
+  </p>
+</fieldset>

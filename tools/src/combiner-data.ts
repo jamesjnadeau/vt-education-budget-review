@@ -9,7 +9,7 @@
  * is never turned into a value.
  */
 
-import { densityYearFor, type PublishedWeights, type SparsityRecord } from '@vt-budget/model';
+import { airLowerBounds, densityYearFor, groupRanges, type IdeaCounts, type PublishedWeights, type SparsityRecord } from '@vt-budget/model';
 
 import type { PublishedCell } from './aoe/adm-subgroups/publish.ts';
 import type { Fy26Record } from './aoe/weighting/record.ts';
@@ -47,6 +47,11 @@ export interface AdmBandInput {
 export interface CombinerInputs {
   /** SY25 English-learner and free-or-reduced-lunch cells by town of residence. */
   readonly subgroupTowns?: ReadonlyArray<CombinerSubgroupTown>;
+  /** IDEA child count rows (warehouse/ed-idea-618), latest year; the agency is joined by registry entity. */
+  readonly ideaCounts?: undefined | {
+    readonly fiscal_year: number;
+    readonly leas: ReadonlyArray<{ readonly entity: string | null } & IdeaCounts>;
+  };
   readonly registry: ReadonlyArray<RegistryEntity>;
   readonly resolved: {
     readonly entities: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, AdmBandInput>>>>>>;
@@ -124,6 +129,12 @@ export interface AdmYear {
   readonly bands: Readonly<Record<string, AdmBandInput>>;
 }
 
+export interface SpedFederal {
+  readonly fiscal_year: number;
+  readonly lower: [number, number, number, number];
+  readonly upper: [number | null, number | null, number | null, number | null];
+}
+
 export interface CombinerDistrict {
   readonly entity: string;
   readonly label: string;
@@ -135,6 +146,12 @@ export interface CombinerDistrict {
   readonly poverty_185_fpl: number | null;
   readonly english_learners: number | null;
   readonly act84_decrease: number | null;
+  /**
+   * Federal (IDEA) December child count, ages 5 to 21, sorted into AIR's four special education cost groups
+   * (low, medium, high, very high). `lower` is certain; `upper` is null where the agency's own total is hidden.
+   * Null when the district has no agency of its own in the file.
+   */
+  readonly sped_federal?: SpedFederal | null;
   readonly schools: CombinerSchool[];
   readonly blockers: string[];
   /**
@@ -372,6 +389,18 @@ function admBlockers(years: AdmYear[] | null): string[] {
   );
 }
 
+function spedFederalFor(slug: string, idea: CombinerInputs['ideaCounts']): SpedFederal | null {
+  const lea = idea?.leas.find((l) => l.entity === slug);
+  if (!idea || !lea) return null;
+  const g = groupRanges(lea).groups;
+  const four = [g.low, g.medium, g.high, g.very_high];
+  return {
+    fiscal_year: idea.fiscal_year,
+    lower: airLowerBounds(lea),
+    upper: four.map((x) => x.max) as SpedFederal['upper'],
+  };
+}
+
 export function buildCombinerData(inputs: CombinerInputs): CombinerData {
   const bySlug = new Map(inputs.registry.map((e) => [e.slug, e] as const));
   const { resolved } = inputs;
@@ -469,6 +498,7 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
       poverty_185_fpl: weightingRow ? weightingRow.poverty_count : null,
       english_learners: weightingRow ? weightingRow.el_count : null,
       act84_decrease: resolved.act84[slug]?.value ?? null,
+      sped_federal: spedFederalFor(slug, inputs.ideaCounts),
       schools: schoolsByDistrict.get(slug) ?? [],
       blockers,
       lower_limit_ok,

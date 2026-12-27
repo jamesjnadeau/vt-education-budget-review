@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildJourney, type JourneyInputs } from './journey.ts';
+import { buildJourney, SPLIT_TOWN_NOTES, type JourneyInputs } from './journey.ts';
 import type { Cell, TownYear } from './residents.ts';
 import type { Reassignment } from './groupings.ts';
 
@@ -23,6 +23,7 @@ const sy25 = (bands_: Record<string, Cell>, row: TownYear['row'] = 'published'):
 type TownRec = {
   published_homestead_rate: number | null;
   population_2020: number | null;
+  population_2025: number | null;
   county?: string | null;
 };
 
@@ -55,13 +56,13 @@ function mkRegistry(): JourneyInputs['registry'] {
 function mkInputs(): JourneyInputs {
   const registry = mkRegistry();
   const towns: Record<string, TownRec> = {
-    'town/shared-a': { published_homestead_rate: 1.0, population_2020: 100, county: 'Addison' },
-    'town/shared-b': { published_homestead_rate: 2.0, population_2020: 200, county: 'Addison' },
-    'town/shared-c': { published_homestead_rate: 3.0, population_2020: 300, county: 'Addison' },
-    'town/alone': { published_homestead_rate: 4.0, population_2020: 400, county: 'Rutland' },
-    'town/norate': { published_homestead_rate: null, population_2020: 500, county: 'Addison' },
-    'town/nopop': { published_homestead_rate: 5.0, population_2020: null, county: 'Addison' },
-    'town/hiddendm': { published_homestead_rate: 6.0, population_2020: 600, county: 'Addison' },
+    'town/shared-a': { published_homestead_rate: 1.0, population_2020: 100, population_2025: 110, county: 'Addison' },
+    'town/shared-b': { published_homestead_rate: 2.0, population_2020: 200, population_2025: 210, county: 'Addison' },
+    'town/shared-c': { published_homestead_rate: 3.0, population_2020: 300, population_2025: 310, county: 'Addison' },
+    'town/alone': { published_homestead_rate: 4.0, population_2020: 400, population_2025: 410, county: 'Rutland' },
+    'town/norate': { published_homestead_rate: null, population_2020: 500, population_2025: 510, county: 'Addison' },
+    'town/nopop': { published_homestead_rate: 5.0, population_2020: null, population_2025: null, county: 'Addison' },
+    'town/hiddendm': { published_homestead_rate: 6.0, population_2020: 600, population_2025: 610, county: 'Addison' },
   };
   const subgroupsTowns: Record<string, Record<string, TownYear>> = {
     'town/shared-a': { SY25: sy25({ ...bands(40), grades_9_through_12: { value: 20 } }) },
@@ -117,6 +118,75 @@ function mkInputs(): JourneyInputs {
     },
   };
 }
+
+
+describe('people series (2025 estimate, 2020 count beside it)', () => {
+  const j = buildJourney(mkInputs());
+
+  it('people is the 2025 estimate and people2020 is the 2020 count', () => {
+    expect(j.towns['shared-a']?.people).toEqual({ kind: 'value', value: 110 });
+    expect(j.towns['shared-a']?.people2020).toEqual({ kind: 'value', value: 100 });
+    expect(j.towns['shared-a']?.peopleNote).toBeNull();
+  });
+
+  it('a town with no 2025 estimate is blank with a plain reason', () => {
+    expect((j.towns['nopop']?.peopleScale as { reason: string }).reason).toBe(
+      'there is no population estimate for this place, so there is nothing to compare.',
+    );
+    const p = j.towns['nopop']?.people;
+    expect(p?.kind).toBe('blank');
+    expect((p as { reason: string }).reason).toBe('Our Census file has no separate figure for this place.');
+  });
+
+  it('a town with a 2025 estimate but no 2020 count keeps people and blanks people2020', () => {
+    const inputs = mkInputs();
+    inputs.combiner.towns['town/nopop'] = { published_homestead_rate: 5.0, population_2020: null, population_2025: 77, county: 'Addison' };
+    const t = buildJourney(inputs).towns['nopop'];
+    expect(t?.people).toEqual({ kind: 'value', value: 77 });
+    expect(t?.people2020.kind).toBe('blank');
+  });
+
+  it('SPLIT_TOWN_NOTES covers Essex Town and Essex Junction', () => {
+    expect(Object.keys(SPLIT_TOWN_NOTES).sort()).toEqual(['town/essex-junction', 'town/essex-town']);
+    for (const note of Object.values(SPLIT_TOWN_NOTES)) expect(note).toMatch(/2022/);
+  });
+
+  const pair = (slugA: string, slugB: string) => {
+    const E = (slug: string, name: string, type: string, extra: Record<string, unknown> = {}) => ({
+      slug, name, type, effective_to: null, reporting_only: false, supervisory_union: null, operated_by: null, ...extra,
+    });
+    return {
+      registry: [
+        E(`town/${slugA}`, 'Town A', 'town', { operated_by: 'ud/d', supervisory_union: 'su/s' }),
+        E(`town/${slugB}`, 'Town B', 'town', { operated_by: 'ud/d', supervisory_union: 'su/s' }),
+        E('ud/d', 'District D', 'ud'),
+        E('su/s', 'Union S', 'su'),
+      ],
+      combiner: {
+        towns: {
+          [`town/${slugA}`]: { published_homestead_rate: 1, population_2020: 100, population_2025: 60 },
+          [`town/${slugB}`]: { published_homestead_rate: 2, population_2020: 200, population_2025: 210 },
+        },
+      },
+      subgroups: { towns: { [`town/${slugA}`]: { SY25: sy25(bands(5)) }, [`town/${slugB}`]: { SY25: sy25(bands(5)) } } },
+      groupings: { reassignment: { roster_published: true, committees: [] } as unknown as Reassignment, groupings: [] },
+    } as JourneyInputs;
+  };
+
+  it('a group of plain towns totals both series', () => {
+    const d = buildJourney(pair('aa', 'bb')).districts['d'];
+    expect(d?.people).toEqual({ kind: 'value', value: 270 });
+    expect(d?.people2020).toEqual({ kind: 'value', value: 300 });
+  });
+
+  it('a town in the notes map carries its note, and its group hides the 2020 total', () => {
+    const jj = buildJourney(pair('essex-town', 'bb'));
+    expect(jj.towns['essex-town']?.peopleNote).toBe(SPLIT_TOWN_NOTES['town/essex-town']);
+    expect(jj.towns['bb']?.peopleNote).toBeNull();
+    expect(jj.districts['d']?.people).toEqual({ kind: 'value', value: 270 });
+    expect(jj.districts['d']?.people2020.kind).toBe('blank');
+  });
+});
 
 describe('buildJourney', () => {
   const j = buildJourney(mkInputs());
@@ -230,9 +300,9 @@ describe('buildJourney', () => {
     expect(j.towns['shared-a']?.comparators.students.state?.over).toBe(6);
     // County Addison students mean: 60
     expect(j.towns['shared-a']?.comparators.students.county?.value).toBeCloseTo(60, 2);
-    // State people mean 350; county Addison people mean 340
-    expect(j.towns['shared-a']?.comparators.people.state).toMatchObject({ value: 350, over: 6 });
-    expect(j.towns['shared-a']?.comparators.people.county).toMatchObject({ value: 340, over: 5 });
+    // 2025 series. State people mean 360; county Addison people mean 350
+    expect(j.towns['shared-a']?.comparators.people.state).toMatchObject({ value: 360, over: 6 });
+    expect(j.towns['shared-a']?.comparators.people.county).toMatchObject({ value: 350, over: 5 });
     // a town with no county gets state-only comparators
     expect(j.towns.alone?.county).toBe('Rutland');
     expect(j.towns.alone?.comparators.rate.county).not.toBeNull();
@@ -251,8 +321,8 @@ describe('buildJourney', () => {
       ],
       combiner: {
         towns: {
-          'town/x': { published_homestead_rate: 1, population_2020: 10 },
-          'town/y': { published_homestead_rate: 2, population_2020: 20 },
+          'town/x': { published_homestead_rate: 1, population_2020: 10, population_2025: 20 },
+          'town/y': { published_homestead_rate: 2, population_2020: 20, population_2025: 30 },
         },
       },
       subgroups: {
@@ -298,8 +368,8 @@ describe('buildJourney', () => {
       ],
       combiner: {
         towns: {
-          'town/p': { published_homestead_rate: 1, population_2020: 10 },
-          'town/q': { published_homestead_rate: 2, population_2020: 20 },
+          'town/p': { published_homestead_rate: 1, population_2020: 10, population_2025: 20 },
+          'town/q': { published_homestead_rate: 2, population_2020: 20, population_2025: 30 },
         },
       },
       subgroups: {

@@ -68,6 +68,8 @@ export interface CombinerDistrict {
   poverty_185_fpl: number | null;
   english_learners: number | null;
   act84_decrease: number | null;
+  /** Federal special education counts in AIR's four groups; mirrors `SpedFederal` in tools/src/combiner-data.ts. Absent in older builds. */
+  sped_federal?: { fiscal_year: number; lower: [number, number, number, number]; upper: [number | null, number | null, number | null, number | null] } | null;
   /** Public schools the district runs, with the numbers § 4019(a)'s small test uses. Informational. */
   schools?: CombinerSchool[];
   /** Why this district cannot be combined yet. Empty when it can. */

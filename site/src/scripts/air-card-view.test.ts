@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { readTyped, typedCountsFrom } from './air-card-view.ts';
+import { readTyped, spedNote, typedCountsFrom } from './air-card-view.ts';
 
 describe('readTyped', () => {
   it('treats an empty box as blank, not as 0', () => {
@@ -24,5 +24,17 @@ describe('typedCountsFrom', () => {
   });
   it('leaves a bad or missing box out', () => {
     expect(typedCountsFrom(['x', '', '3'])).toEqual({ sped: [null, null, 3, null], cteStandard: null, cteHigh: null });
+  });
+});
+
+describe('spedNote', () => {
+  it('says what could be true where a count was hidden, and when the top is unknown', () => {
+    const n = spedNote({ fiscal_year: 2025, lower: [10, 2, 5, 0], upper: [10, 4, null, 0] });
+    expect(n).toMatch(/2024-25 school year/);
+    expect(n).toMatch(/medium: 2 to 4; high: at least 5\./);
+    expect(n).not.toMatch(/low:/);
+  });
+  it('says the counts are exact when nothing was hidden', () => {
+    expect(spedNote({ fiscal_year: 2025, lower: [1, 2, 3, 4], upper: [1, 2, 3, 4] })).toMatch(/Every count for this district is shown, so these are exact\.$/);
   });
 });

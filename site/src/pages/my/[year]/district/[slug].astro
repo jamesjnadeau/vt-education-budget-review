@@ -68,9 +68,10 @@ const pointer = districtPointerText(page.members.filter((m) => rateResidualsFor(
     showRate={showsGroupRateCard(page.rateRange)}
     students={page.students}
     people={page.people}
+    people2020={page.people2020}
     rateLabel={`Homestead tax rate (FY${year})`}
     studentsLabel={studentsLabel(studentsSource, true)}
-    peopleLabel="People, combined (2020 Census)"
+    peopleLabel="People, combined (Census estimate, July 2025)"
   />
   <p class="muted">
     Read more about the <a href={`${base}${EXPLAIN.cla}`}>common level of appraisal</a>.

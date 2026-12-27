@@ -77,7 +77,7 @@ describe.skipIf(!existsSync(GENERATED))('the published small/sparse table (real 
       'town/wilmington',
     ]);
     expect(w.schools).toBe(5);
-    expect(w.towns_compared).toBe(180);
+    expect(w.towns_compared).toBe(181); // 180 plus the City of Essex Junction, now its own school town
     const sh = w.towns.find((t: { town: string }) => t.town === 'town/south-hero');
     expect(sh.density_land).toBeCloseTo(115.8, 1);
     expect(sh.density_land_and_water).toBeCloseTo(37.2, 1);

@@ -10,8 +10,9 @@
  * - `fy2025-label`: the FY2025 spending box's label.
  * - `fy2025-help`: the help under that box.
  * - `yield-help`: the help under the yield box.
- * One slot adds content and its fallback is empty: `towns`, after the two rates (Combine districts puts
- * its per-town table there). Left empty it writes nothing.
+ * Two slots add content and their fallback is empty, so left empty they write nothing: `towns`, after
+ * the two rates (Combine districts puts its per-town table there), and `student-source`, before the
+ * year slider (the student-counts switch, StudentSource.astro).
  */
 
 interface Props {
@@ -72,7 +73,7 @@ const {
                   each year. Type one to see your district's extra part of the rate.</slot>
                 </p>
               </div>
-            </div>
+            </div><slot name="student-source"></slot>
 
             <div class="foundation-year">
               <label for={yearId}>Pick a year, 2030 to 2034</label>

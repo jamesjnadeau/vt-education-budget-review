@@ -33,7 +33,7 @@ import {
   type FoundationYear,
 } from '@vt-budget/model';
 
-import { COMBINER_CARD_LABELS, COMBINER_CARD_OPTIONS, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
+import { COMBINER_CARD_LABELS, combinerCardOptions, foundationTownRows, type CombinerFoundation, type FoundationTownRow } from './combiner-foundation.ts';
 import { COMBINER_MAPS } from './combiner-steps.ts';
 import { noTownText, planLines, type CombinerPickerTown, type StripSource } from './combiner-strips.ts';
 import { isListed, nameOf, readyPicks, type CombinerData, type CountMode } from './combiner-view.ts';
@@ -200,6 +200,7 @@ export function planCardModel(year: FoundationYear, words: CardLabels = COMBINER
     capNote: '',
     mathNote: null,
     notLawNote: NOT_LAW_NOTE,
+    students: null,
     todayLabel: words.todayRate,
     foundationLabel: words.foundationRate,
   };
@@ -230,7 +231,7 @@ export function step9View(
   if (source.kind === 'plan') return { kind: 'plan', model: planCardModel(year), lines: planLines(source.plan, 'compare', maps) };
   const build = found === null ? null : cardBuild(found, openTown);
   if (build === null) return { kind: 'hidden' };
-  const model = cardModel(build, year, blank, COMBINER_CARD_OPTIONS);
+  const model = cardModel(build, year, blank, combinerCardOptions(found as CombinerFoundation));
   return { kind: 'card', model: noTownCard(model, source.noTown === '' ? null : source.noTown), build };
 }
 

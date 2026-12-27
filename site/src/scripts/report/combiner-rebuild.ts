@@ -32,6 +32,7 @@ import {
 } from '../combiner-view.ts';
 import { foundationOrNull, foundationSetOf, toParameterSet, type RawParameterSet } from '../foundation-params.ts';
 import { homesteadBaseRate, liveSets, publishedStatewideAverage } from '../model-tool.ts';
+import { offerProjection, type TownProjections } from '../student-projection.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 
 /** FY2025 spending by district and year, as the combiner page hands it in. */
@@ -103,7 +104,7 @@ export const NO_YEAR_MESSAGE = 'No law numbers are on file for this year.';
 /** The combiner what-if a link describes, worked out as the page works it out; or why it cannot run. */
 export function rebuildCombiner(
   query: string,
-  inputs: { data: CombinerData; sets: RawParameterSet[]; spending: CombinerSpending; series: DeflatorRecord | null },
+  inputs: { data: CombinerData; sets: RawParameterSet[]; spending: CombinerSpending; series: DeflatorRecord | null; projections?: TownProjections | null },
 ): CombinerRebuild {
   const { data, sets, spending, series } = inputs;
   const decoded = decodeCombiner(query, new Set(Object.keys(data.districts)));
@@ -122,7 +123,9 @@ export function rebuildCombiner(
   const towns = pickerTowns(result, data);
   const ticks = linkTicks(decoded.state.towns, towns);
   const box: Record<string, string | undefined> = { 'combiner-fy2025': state.fy2025, 'combiner-frate': state.frate, 'combiner-fyield': state.fyield };
-  const built = foundationForTowns(result, { boxes: combinerBoxValues((id) => box[id] ?? '', starts.baseRate), series });
+  // As on the page: with no projection for these picks, the link runs on today's counts.
+  const offer = state.projected === true ? offerProjection(inputs.projections ?? null, readyPicks(state.districts, data, modeOf(state)), data.fiscal_year, (s) => s) : null;
+  const built = foundationForTowns(result, { boxes: combinerBoxValues((id) => box[id] ?? '', starts.baseRate), series, projection: offer?.ok ? offer : null });
   const foundation = built.district === null ? null : built;
   return { kind: 'ran', linked: decoded.state, state, plan, result, towns, ticks, foundation, set, foundationSet, starts, notes };
 }

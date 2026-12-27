@@ -39,6 +39,7 @@ import {
   type FoundationData,
   type ModelResult,
 } from './model-tool.ts';
+import type { ProjectionOffer } from './student-projection.ts';
 import { editedBoxes, membershipParts, stateLoadInEffect, type StateLoad, type StatePart } from './state-parts.ts';
 
 /** A box's text by its DOM id, or null when the box is not on the page. */
@@ -119,6 +120,8 @@ export function computeModel(
     estimates: ReadonlyMap<string, InputEstimate>;
     /** A loaded FY2026 district's published parts; used only in its own year (`stateLoadInEffect`). */
     stateLoad?: StateLoad | null;
+    /** The projection the compare card runs on; null or absent for today's counts. Nothing else reads it. */
+    projection?: Extract<ProjectionOffer, { ok: true }> | null;
   },
 ): ModelComputed | null {
   const { mode, parameters, foundation, estimates } = options;
@@ -231,6 +234,8 @@ export function computeModel(
 
   // The compare card: the foundation formula on the page's own nodes and the card's three boxes.
   // Nothing above reads it, so no current-law number changes with it.
+  const today = membership.longTermMembership.value;
+  const projection = options.projection && today !== null && withFoundation !== null ? { offer: options.projection, today } : null;
   const compare =
     withFoundation === null
       ? null
@@ -245,6 +250,7 @@ export function computeModel(
           currentBilledRate: rate.billedRate,
           boxes: foundationBoxValues((id) => boxText(read(id)), homesteadBaseRate(parameters)),
           series: withFoundation.series,
+          ...(projection === null ? {} : { studentFactor: projection.offer.factor }),
         });
 
   return {
@@ -271,6 +277,7 @@ export function computeModel(
       ],
       billed: rate.billedRate,
       compare,
+      projection,
       stateCounts: choice !== null && choice.long_term !== null,
     },
   };

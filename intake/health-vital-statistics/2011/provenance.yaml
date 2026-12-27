@@ -1,0 +1,35 @@
+schema_version: "1.0"
+kind: sourced
+entity: source/vt-department-of-health
+fiscal_year: 2011
+artifacts:
+  - file: town-table.txt
+    source_url: https://www.healthvermont.gov/sites/default/files/documents/pdf/HS_CHS_VR_Vital%20Statistics%20Bulletin%202011%20online.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2011
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: 08202fee7b37152b85b179c27542ab8c6c56f112063b508aabbe57762c0508b0
+    bytes: 39345
+    media_type: text/plain
+    note: "Pages 23 to 29 of the PDF below, as `pdftotext -layout` text: the table
+      of births, deaths, marriages and divorces by town for calendar year 2011.
+      fiscal_year here is that calendar year."
+  - file: HS_CHS_VR_Vital Statistics Bulletin 2011 online.pdf
+    source_url: https://www.healthvermont.gov/sites/default/files/documents/pdf/HS_CHS_VR_Vital%20Statistics%20Bulletin%202011%20online.pdf
+    retrieved_date: 2026-12-26
+    retrieval_method: http-fetch
+    retrieved_by: npm run births:import
+    document_type: annual_report
+    publisher: Vermont Department of Health
+    title: Vermont vital statistics annual report, 2011
+    document_page: https://www.healthvermont.gov/stats/vital-records/annual-vital-statistics-reports
+    sha256: 85b9a27e5f27afc046140a0aee5165a38e56f35930007294018db4431144ed47
+    bytes: 4492443
+    media_type: application/pdf
+    held_in_repo: false
+    note: The full report. Not kept here because of its size. Download it again from
+      source_url and check it against this hash.

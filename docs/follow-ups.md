@@ -461,6 +461,48 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | The old-link counts in #198 (64 would move, 27 lose the line) compared exact counts. As the page shows them (count to 2 decimals, billed rate to 4) it is 49 (47 another count, 5 of them blank; Arlington and Sandgate only another rate, by $0.0001) and 42; the test pins both, labelled. | `site/src/scripts/state-parts.real.test.ts` | None needed. |
 | `stateDensitySourceLine` moved from `report/combiner-report.ts` to `district-density.ts` (re-exported), so `/model/`'s scripts do not load the combiner report. `/combiner/report/`'s script chunk changes name only. | `site/src/scripts/district-density.ts` | None needed. |
 
+## From the Essex feedback round (branch `feat/essex-feedback`)
+
+- **Newport Town's people count jumps without a known cause.** The 2020 Census count is 1,526 and the Census July 2025 estimate is 2,583 (`warehouse/census/vt-town-land-and-population.yaml`), up 69%. Only Essex Town (22,094 to 11,346) is explained, by the 2022 split. Check Newport Town against the Census files before putting any note on its page. It is also one of the two schools that flip on the small and sparse page.
+- **Other old-boundary geocoding.** The school-to-town join now uses vintage `ACS2025_Current`. If Census moves another boundary, re-run `npm run school:municipality` and check what moves (only the five Essex Junction schools moved this time).
+- **One more `Essex` question.** The reviewer quoted 20,094 for Essex Town; the file and Census say 22,094 for 2020.
+
+## From the town student projections (branch `feat/town-projections-data`, phase 1)
+
+| Item | Where | Options |
+|---|---|---|
+| Orford, NH and the other out-of-state rows in AOE's resident counts are left out of the projection, but are not listed under `not_projected`. | `tools/src/projection/inputs.ts` (`loadProjectionInputs`) | List them with a reason; or leave. |
+| A calculator row with no town name is skipped without a message. Neither file has one today. | `tools/src/projection/inputs.ts` (`loadCalculator`) | Stop the run if such a row has students. |
+| A births import that fails on a new report can leave that year's raw text and provenance in `intake/`. It never reaches the warehouse record. | `tools/src/cli/births-import.ts` (`fetchYear`) | Read every report first, then write. |
+| The FY2028 counts the projection starts from are preliminary. | `warehouse/aoe-weighting/fy2028.yaml` | Rerun when AOE certifies them: `docs/town-projections/README.md`, "When to run it again". |
+
+## From the student projections on the two tools (branch `feat/town-projections-pages`, phase 2)
+
+**Owner decision, 2026-12-27:** a group under 100 students keeps its single dollar figures while "Our projection" is on, though the projected count can be worked out from them (the limit on extra spending scales exactly with students). The student count itself is still shown only as a range.
+
+| Item | Where | Options |
+|---|---|---|
+| In 2031 to 2033 the math box shows "Formula payment" for that year beside a gap that is measured from the 2030 payment. The gap's label does not say so. | `site/src/scripts/wizard/steps.ts` (`SHORT_NAME['compare.gap']`), `model/src/foundation-payment.ts` | Name 2030 in the label. |
+| Buels Gore and Somerset in FY2027 say "We have no projection for ...". We have one; the State withheld the count it is measured against. | `site/src/scripts/student-projection.ts` (`offerProjection`) | Give the real reason. |
+| A supervisory district (such as Burlington's) on the foundation page is refused without a pointer to the district we can project. Example mode is refused with "works with budget years 2025 to 2027". | `site/src/scripts/student-projection.ts` (`offerProjection`, `districtOffer`) | Name the district to load; give example mode its own words. |
+| The range's width comes from the State's count only. Editing 1,050 students down to 900 keeps the narrower range for 1,000 or more. The under-100 rule does use the edited count. | `site/src/scripts/student-projection.ts` | Use the smaller of the two counts for both. |
+| The "About this tool" list on the foundation page describes the 96.5% floor for today's counts only. The card and the reports change their words when projections are on. | `site/src/components/ModelWizardPage.astro` (`OMISSION_FACTS`) | Word the static list for both cases. |
+| No automated test covers the switch's page wiring: the reset when a district is loaded or cleared, a link's district, and the redraw when nothing can run. It was walked in a browser only. | `site/src/scripts/model-tool.ts` (`linkedCounts`), `site/src/scripts/combiner-tool.ts` (`setNoRun`), `site/src/scripts/student-source.ts` | Add DOM tests. |
+| Combine districts refusing a projection was never seen in a browser. The rule behind it is unit tested. | `site/src/scripts/combiner-tool.ts` | Walk it with a pick that has no projection. |
+| The gap analysis for the RFP does not mention the projections. | `docs/aoe-rfp-gap-analysis.md` (PR #148) | Update it there, or after #148 merges. |
+
+## From the student projections on the town pages (branch `feat/town-projections-town-pages`, phase 3)
+
+**Owner decision, 2026-12-27:** a town gets no projection when any of its FY2025 to FY2027 pages shows the State's count as a range with two ends ("4 to 40"), because our range would narrow it. That is 24 towns. Towns shown as "at least N" keep theirs.
+
+| Item | Where | Options |
+|---|---|---|
+| Our ranges also narrow an "at least N" count, though less. The projection rests on the two-year average in AOE's public calculator. | `site/src/lib/town-outlook.ts` (`countStatus`) | Keep; or give no projection wherever a count is hidden, about a third of towns. |
+| Today's number is left out on 64 FY2026 pages and 73 FY2027 pages that have a projection, because a count it rests on is hidden. AOE's calculator prints it, and `/combiner/` uses it. | `site/src/lib/town-outlook.ts` (`TODAY_RESTS_ON`) | Keep; or print it with its source. |
+| The year links in the tax-rate chart have labels that do not contain their visible text, on every town page. The accessibility check lists it as known. | `site/src/components/RateHistory.astro`, `scripts/a11y-known.json` | Fix the labels, then remove both entries. |
+| The two tools still use a projection for the 24 towns left out here, except Ferdinand. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`), `site/src/lib/town-outlook.ts` | Use the same rules in the tools; or leave. |
+| District, union and group pages under `/my/` do not show projections. Their towns can be added up, but the range needs the group's own size. | `site/src/pages/my/[year]/` | A later phase, if wanted. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.
@@ -475,3 +517,10 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 - ~~The statute text for Act 84 Sec. 3 (nothing was fetched; the parameter files' citations stand).~~ Now snapshotted: `model/statute/2026-10-22/act-2024-084-secs-3-5.txt` and, for Sec. 3(g), `act-2024-183-secs-16-17-25.txt`.
 - Performance on a low-end phone.
 - `/combiner/` on a real phone or printer, and with a real screen reader: print was checked in Chromium's print emulation only, and the tab keyboard and live regions by reading the code and the DOM (T15 walk; T14a review).
+
+## From the grade table on the town pages (branch `feat/town-grade-bands`)
+
+| Item | Where | Options |
+| --- | --- | --- |
+| ~~Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site.~~ Done: `validate.yml` runs the `site/` tests again after "Build site" and fails on any skip (`.github/scripts/assert-no-skips.mjs`). The first run still skips them; that is expected. | `.github/workflows/validate.yml` | Done. |
+| A hidden count's bound ("at least 1 student") counts children, but the column is ADM, where one preschool child can count as less than one. The `/town/` pages do the same. | `site/src/lib/residents.ts` (`bound`) | Keep; or reword both pages. |

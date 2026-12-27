@@ -176,6 +176,8 @@ import { attachCombinerActions } from './report/combiner-actions.ts';
 import { userPickEntities } from './combiner-user-picks.ts';
 import { attachTrackerListeners } from './wizard/wizard-tracker-dom.ts';
 import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracker } from './wizard/wizard-tracker.ts';
+import { offerProjection, type TownProjections } from './student-projection.ts';
+import { studentSource } from './student-source.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { blankBoxes } from './wizard/boxes.ts';
 import { stepRows } from './wizard/formula.ts';
@@ -357,6 +359,8 @@ function fillList<T>(parts: ListParts | null, all: readonly T[], noun: 'district
 export interface CombinerFoundationData {
   spending: Readonly<Record<string, Readonly<Record<string, PrefillSpending>>>>;
   series: DeflatorRecord | null;
+  /** Projected students by district; null or absent when the build has none. */
+  projections?: TownProjections | null;
 }
 
 export function initCombinerTool(
@@ -824,6 +828,7 @@ export function initCombinerTool(
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
     // The link carries the switch only when it is on (an off switch leaves the field out).
     if (mode === 'lower_limits') state.lowerLimits = true;
+    if (students?.isProjected()) state.projected = true;
     // The card's three boxes, by compareLinkFields: the FY2025 box and the statewide rate only when they
     // differ from what the page fills in (the members' sum, the base rate).
     const box = (id: string): string => byId<HTMLInputElement>(id)?.value ?? '';
@@ -839,6 +844,7 @@ export function initCombinerTool(
     // The switch first, before any list is drawn: the link's `lower=1` turns it on, any other link leaves it off.
     setMode(state.lowerLimits === true ? 'lower_limits' : 'published');
     if (lowerSwitch) lowerSwitch.checked = mode === 'lower_limits';
+    students?.select(state.projected === true);
     for (const [key, id] of TEXT_INPUTS) {
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
@@ -881,6 +887,13 @@ export function initCombinerTool(
   const fy2025Box = byId<HTMLInputElement>('combiner-fy2025');
   const fy2025Note = card?.querySelector<HTMLElement>('[data-fy2025-source]') ?? null;
   let fy2025Touched = false;
+  // The student-counts switch: our projection is for the picks as they are now, so each build asks again.
+  const students = studentSource(card ?? root, () => {
+    const picks = readyNow();
+    return picks.length < 2
+      ? { ok: false, reason: 'Pick at least two districts first to use our projection.' }
+      : offerProjection(foundationData.projections ?? null, picks, data.fiscal_year, (slug) => nameOf(slug, data));
+  });
   const fy2025Sum = (): { value: number; note: string } | null => combinerFy2025(readyNow(), foundationData.spending);
   function renderFy2025(): void {
     const fill = fy2025Fill(fy2025Touched, fy2025Sum(), readyNow().length);
@@ -972,6 +985,7 @@ export function initCombinerTool(
     source = next;
     towns = [];
     found = null;
+    students?.sync();
   }
 
   /** The plan ran: list its towns, carrying the ticks over, and build step 9 on it. */
@@ -1098,7 +1112,11 @@ export function initCombinerTool(
   const readCardBox = (id: string): string | null => byId<HTMLInputElement>(id)?.value ?? null;
 
   function buildStep9(): void {
-    found = source.kind === 'ran' ? foundationForTowns(source.result, { boxes: combinerBoxValues(readCardBox, baseRate), series: foundationData.series }) : null;
+    const projection = students?.sync() ?? null;
+    found =
+      source.kind === 'ran'
+        ? foundationForTowns(source.result, { boxes: combinerBoxValues(readCardBox, baseRate), series: foundationData.series, projection })
+        : null;
   }
 
   function drawStep9(): void {

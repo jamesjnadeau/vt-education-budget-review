@@ -1,6 +1,6 @@
 ---
 import Base from '../../../../layouts/Base.astro';
-import { claFor, journeyFor, rateResidualsFor } from '../../../../lib/journey-data.ts';
+import { claFor, gradeBandsFor, journeyFor, rateResidualsFor, townOutlookData } from '../../../../lib/journey-data.ts';
 import { describe } from '../../../../lib/seo.ts';
 import { ratePerHundredText } from '../../../../lib/rate-format.ts';
 import { YEARS } from '../../../../lib/years.ts';
@@ -20,6 +20,9 @@ import ScaleBar from '../../../../components/ScaleBar.astro';
 import Donut from '../../../../components/Donut.astro';
 import GlossaryLink from '../../../../components/GlossaryLink.astro';
 import RateHistory from '../../../../components/RateHistory.astro';
+import TownOutlook from '../../../../components/TownOutlook.astro';
+import GradeBands from '../../../../components/GradeBands.astro';
+import { COUNT_YEARS, OUTLOOK_YEARS, TODAY_RESTS_ON, countStatus, townOutlook } from '../../../../lib/town-outlook.ts';
 
 export function getStaticPaths() {
   // Which student count each year uses, so a page can say when its neighbour differs.
@@ -48,6 +51,15 @@ const rateSeries = YEARS.map((y) => {
 // Worked out at build time; only the combiner's year has notes (owner decisions Q3, Q11).
 const residual = rateResidualsFor(year).get(`town/${page.slug}`);
 const note = residual ? residualNoteText(residual) : null;
+
+// Our projection, on the pages near today only. How much it says depends on what the State hides about this town.
+const studentsIn = (years: readonly number[]) => years.map((y) => journeyFor(y).towns[page.slug]?.students);
+const count = countStatus(studentsIn(COUNT_YEARS)) === 'mostly_hidden' ? 'mostly_hidden' : countStatus(studentsIn([...TODAY_RESTS_ON, year]));
+const nameOf = (slug: string): string => journeyFor(year).towns[slug.replace('town/', '')]?.name ?? slug;
+const outlook = OUTLOOK_YEARS.includes(year) ? townOutlook(townOutlookData(), `town/${page.slug}`, page.name, count, nameOf) : null;
+
+// Nothing to split when the State counted no students here; the section says so already.
+const bands = page.students.kind === 'sum' ? gradeBandsFor(year, `town/${page.slug}`, page.name) : null;
 
 const ratePct = page.rateScale.kind === 'value' ? page.rateScale.value : null;
 const studentsPct = page.studentsScale.kind === 'value' ? page.studentsScale.value : null;
@@ -92,19 +104,19 @@ function shareDonuts(
 
 const shareCards = [
   page.shares.district && {
-    title: 'Census share of the school district',
+    title: "Your town's share of the school district",
     what: 'your school district',
     help: undefined as 'union' | undefined,
     share: page.shares.district,
   },
   page.shares.union && {
-    title: 'Census share of the supervisory union',
+    title: "Your town's share of the supervisory union",
     what: 'your supervisory union',
     help: 'union' as const,
     share: page.shares.union,
   },
   page.shares.grouping && {
-    title: 'Census share of your group',
+    title: "Your town's share of your group",
     what: 'your group',
     help: undefined as 'union' | undefined,
     share: page.shares.grouping,
@@ -136,9 +148,11 @@ const shareCards = [
     rate={page.rate}
     students={page.students}
     people={page.people}
+    people2020={page.people2020}
+    peopleNote={page.peopleNote}
     rateLabel={`Homestead tax rate (FY${year})`}
     studentsLabel={studentsLabel(studentsSource)}
-    peopleLabel="People (2020 Census)"
+    peopleLabel="People (Census estimate, July 2025)"
     rateHelp="The school tax rate for the home you live in."
     county={page.county}
     comparators={page.comparators}
@@ -209,8 +223,12 @@ const shareCards = [
     )
   }
 
+  {bands && <GradeBands bands={bands} />}
+
+  {outlook && <TownOutlook outlook={outlook} />}
+
   {/* --- People scale --- */}
-  <h3>Your town's census count</h3>
+  <h3>Your town's number of people</h3>
   {
     peoplePct ? (
       <ScaleBar
@@ -218,7 +236,7 @@ const shareCards = [
         caption={`${percentileWords(peoplePct, 'towns')}.`}
       />
     ) : (
-      <p class="blank-reason">{page.peopleScale.kind === 'blank' ? page.peopleScale.reason : 'The population is not published, so there is nothing to compare.'}</p>
+      <p class="blank-reason">{page.peopleScale.kind === 'blank' ? page.peopleScale.reason : 'There is no population estimate, so there is nothing to compare.'}</p>
     )
   }
 

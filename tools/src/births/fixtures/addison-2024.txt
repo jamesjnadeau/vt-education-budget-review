@@ -1,0 +1,33 @@
+ Addison County            38,047      244       337       361         278          260          66         67
+  Addison                   1,351       6         0         9           8            17          2          1
+  Bridport                  1,247       6         0         10          10           7           2          2
+  Bristol                   3,779       35        1         36          20           29          10         11
+  Cornwall                  1,294       6         0         11          3            9           2          1
+  Ferrisburgh               2,690       35        1         30          18           26          7          5
+  Goshen                     185        2         0         7           3            9           0          0
+  Granville                  304        1         0         3           1            2           0          0
+  Hancock                    358        2         0         5           2            0           0          1
+  Leicester                 1,018       4         0         12          8            3           2          1
+  Lincoln                   1,379       16        1         8           1            9           3          4
+  Middlebury                9,214       42       330        89         134           43          11         11
+  Monkton                   2,196       12        0         5           2            3           2          0
+  New Haven                 1,744       12        0         10          4            20          4          2
+  Orwell                    1,255       9         0         14          4            6           3          2
+  Panton                     666        4         0         5           2            5           0          0
+  Ripton                     744        3         0         5           2            5           0          0
+
+
+
+Page 26 | Vermont Vital Statistics Annual Report, 2024
+                            2024                                                               Party A    Party B
+ Town/City –                         Resident Occurrence Resident   Occurrence   Occurrence
+                          Estimated                                                           Resident   Resident
+ Page 2 of 12                         Births    Births    Deaths      Deaths     Marriages
+                          Population                                                          Divorces   Divorces
+  Salisbury                 1,246       4         0         22          16           10          4          5
+  Shoreham                  1,287       9         0         17          5            5           3          4
+  Starksboro                1,812       12        2         19          16           15          1          2
+  Vergennes                 2,582       13        2         22          10           27          5          10
+  Waltham                    451        2         0         8           4            3           1          1
+  Weybridge                  837        6         0         8           3            6           2          1
+  Whiting                    408        3         0         6           2            1           2          3

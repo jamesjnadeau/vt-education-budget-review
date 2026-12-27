@@ -32,10 +32,11 @@ const typedBoxes = [
     </div>
 
     <fieldset class="controls">
-      <legend>Counts we do not have for any district</legend>
+      <legend>Counts the State does not publish by district</legend>
       <p class="field-help">
         The State does not publish these by district. Type them if you know them. Leave a box empty to leave it out.
       </p>
+      <p class="field-help" data-air-sped-note></p>
       {typedBoxes.map((b) => (
         <div class="field">
           <label for={b.id}>{b.label}</label>

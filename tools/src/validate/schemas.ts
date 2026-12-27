@@ -34,6 +34,8 @@ export type SchemaName =
   | 'adm-subgroups'
   | 'adm-subgroups-su'
   | 'edspend'
+  | 'staff-fte'
+  | 'idea-618'
   | 'weighting'
   | 'aoe-sparsity'
   | 'bea-deflator'
@@ -41,7 +43,9 @@ export type SchemaName =
   | 'aoe-source'
   | 'small-sparse'
   | 'census-town'
+  | 'births'
   | 'derived-municipality'
+  | 'town-projections'
   | 'corrections'
   | 'group-sources'
   | 'econ-acs'
@@ -67,6 +71,8 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'adm-subgroups': 'urn:vt-budget:schema:adm-subgroups:1.0',
   'adm-subgroups-su': 'urn:vt-budget:schema:adm-subgroups-su:1.0',
   edspend: 'urn:vt-budget:schema:edspend:1.0',
+  'staff-fte': 'urn:vt-budget:schema:staff-fte:1.0',
+  'idea-618': 'urn:vt-budget:schema:idea-618:1.0',
   weighting: 'urn:vt-budget:schema:weighting:1.0',
   'aoe-sparsity': 'urn:vt-budget:schema:aoe-sparsity:1.0',
   'bea-deflator': 'urn:vt-budget:schema:bea-deflator:1.0',
@@ -74,7 +80,9 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'aoe-source': 'urn:vt-budget:schema:aoe-source:1.0',
   'small-sparse': 'urn:vt-budget:schema:small-sparse:1.0',
   'census-town': 'urn:vt-budget:schema:census-town:1.0',
+  births: 'urn:vt-budget:schema:births:1.0',
   'derived-municipality': 'urn:vt-budget:schema:derived-municipality:1.0',
+  'town-projections': 'urn:vt-budget:schema:town-projections:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
   'group-sources': 'urn:vt-budget:schema:group-sources:1.0',
   'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',

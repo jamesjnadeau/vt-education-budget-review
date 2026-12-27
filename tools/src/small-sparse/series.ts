@@ -57,6 +57,8 @@ export interface SeriesComparison {
   readonly schools_flipping: number;
   /** Towns with a school and no screen figure (not in the AOE file), by slug. Their sparse test is blank. */
   readonly towns_without_screen_figure: readonly string[];
+  /** Towns with a school and a screen figure but no 2020 count (a place that became its own town after 2020), by slug. Left out of the comparison. */
+  readonly towns_without_2020_count: readonly string[];
 }
 
 /** Screen figure vs the 2020 count, per town with a school. "Fewer than" the cutoff is sparse. */
@@ -66,13 +68,17 @@ export function seriesComparison(
 ): SeriesComparison {
   const byTown = new Map<string, { screen: number; d2020: number; schools: string[] }>();
   const without = new Set<string>();
+  const withoutDecennial = new Set<string>();
   for (const r of rows) {
     if (r.municipality === null) continue;
     if (r.density === null) {
       without.add(r.municipality);
       continue;
     }
-    if (r.density_decennial_2020 === null) continue;
+    if (r.density_decennial_2020 === null) {
+      withoutDecennial.add(r.municipality);
+      continue;
+    }
     const t = byTown.get(r.municipality) ?? { screen: r.density, d2020: r.density_decennial_2020, schools: [] };
     t.schools.push(r.name);
     byTown.set(r.municipality, t);
@@ -95,5 +101,6 @@ export function seriesComparison(
     flips,
     schools_flipping: flips.reduce((a, f) => a + f.schools.length, 0),
     towns_without_screen_figure: [...without].sort(),
+    towns_without_2020_count: [...withoutDecennial].sort(),
   };
 }

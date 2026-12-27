@@ -22,6 +22,9 @@
  *      the union of the five years' roots is what counts.
  *   3. A missing price series gives dashes and says so.
  *
+ * On projected student counts (`CardOptions.projection`) rule 1's directions come off the
+ * dollar lines: a projection can miss either way, so "at least" would not hold.
+ *
  * Dollars and rates go through `formatValue`; nothing is hand-formatted.
  */
 
@@ -36,6 +39,7 @@ import {
   type Unit,
 } from '@vt-budget/model';
 
+import type { StudentsLine } from './student-projection.ts';
 import { blankBoxesLine } from './wizard/formula.ts';
 import type { FormulaMaps } from './wizard/steps.ts';
 
@@ -78,6 +82,8 @@ export interface CardModel {
    */
   mathNote: string | null;
   notLawNote: string;
+  /** Projected students for the year; null on today's counts. */
+  students: StudentsLine | null;
   /** The words beside `todayText` (on /model/ the markup holds the same words). */
   todayLabel: string;
   /** The words beside `foundationText` (on /model/ the markup holds the same words). */
@@ -117,10 +123,14 @@ export interface CardLabels {
   capNote: string;
   /** The dollars note's last sentence. */
   budgetNote: string;
+  /** `budgetNote` on projected student counts; left out, /model/'s. */
+  budgetNoteProjected?: string;
   rateUnitNote: string;
 }
 
 export interface CardOptions {
+  /** Set when the result was built on projected students: the student lines for a year. */
+  projection?: (year: FoundationYear) => StudentsLine;
   /** True in example mode: the dollars note says the figures are made-up examples. */
   example?: boolean;
   /** The page's own words; a label left out keeps /model/'s (`MODEL_CARD_LABELS`). */
@@ -184,6 +194,7 @@ export const MODEL_CARD_LABELS: Readonly<CardLabels> = {
   phaseInKeeps: 'In 2030 your rate keeps',
   capNote: 'The limit keeps falling: it is 9% of the base amount times your students in 2035, and 5% from 2039 on.',
   budgetNote: 'We assume your budget is in those dollars too.',
+  budgetNoteProjected: 'We assume your budget stays the same in those dollars, even as the number of students changes.',
   rateUnitNote: RATE_UNIT_NOTE,
 };
 
@@ -225,6 +236,11 @@ export function extraSpendingWords(year: FoundationYear, overCap: boolean): {
     ? { label: 'Spending above that', direction: null, note: FLOOR_EXTRA_NOTE }
     : { label: 'Spending above that, at most', direction: 'at_most', note: null };
 }
+
+/** On projected students: under the payment, which every other new-formula dollar figure rests on. */
+export const PROJECTION_NOTE = 'This uses the middle of our projection, so the real number could be higher or lower.';
+const MATH_NOTE_FEW_STUDENTS =
+  'We do not show the math here. It would need one number of students, and this group is too small for that.';
 
 const ONE_STUDENT_NEEDS = 'This needs at least one student.';
 /** The card's need line for a node with no number and no blank box under it (exported so a page can tell it apart). */
@@ -286,6 +302,19 @@ export const OMISSION_FACTS: ReadonlyArray<{ readonly text: string; readonly dir
   { text: 'the income-based homestead exemption: some households’ bills would be lower', direction: 'at_most' },
   { text: 'tuition rules for the first four years: the payment could be higher or lower', direction: 'assumption' },
 ];
+
+/**
+ * What the card leaves out, for the counts in use. On today's counts the § 4010(e) floor can only apply in
+ * 2030. When counts fall from year to year it can also apply later, and raise that year's payment.
+ */
+export function omissionFacts(projected: boolean): typeof OMISSION_FACTS {
+  if (!projected) return OMISSION_FACTS;
+  return OMISSION_FACTS.map((o) =>
+    o.text.startsWith('the floor')
+      ? { ...o, text: 'the floor that protects a district whose students fall by a lot: the payment could be higher in 2030 and 2034, and higher or lower from 2031 to 2033' }
+      : o,
+  );
+}
 
 /** A node's value as text, with its band only when low and high differ (a point is not a band). */
 function show(node: CalcNode, unit: Unit): string {
@@ -417,8 +446,17 @@ export function cardModel(
 
   const yieldNeeds = y.extraPartBilled.blockers.some((b) => /yield above 0/i.test(b.detail)) ? YIELD_NEEDS : null;
   const compareNeeds = needsFor(y.billedRate, [...paymentBoxes, 'spending', 'foundation-rate', 'cla']);
-  const pay = paymentWords(year, words);
-  const extra = extraSpendingWords(year, overCap);
+  const projection = options.projection?.(year) ?? null;
+  const projected = projection !== null;
+  const pay = projected ? { label: words.paymentFloorYears, direction: null, note: PROJECTION_NOTE } : paymentWords(year, words);
+  const extra = !projected
+    ? extraSpendingWords(year, overCap)
+    : overCap
+      ? { label: 'Spending above that, capped at the new formula’s limit', direction: null, note: OVER_CAP_NOTE }
+      : { label: 'Spending above that', direction: null, note: null };
+  const limit: { label: string; direction: Direction | null } = projected
+    ? { label: 'The new formula’s limit on that spending', direction: null }
+    : { label: 'The new formula’s limit on that spending, at least', direction: 'at_least' };
 
   const lines: CardLine[] = [
     line('payment', pay.label, y.payment, 'usd', pay.direction, needsFor(y.payment, paymentBoxes), undefined, pay.note),
@@ -432,7 +470,7 @@ export function cardModel(
       undefined,
       extra.note,
     ),
-    line('limit', 'The new formula’s limit on that spending, at least', y.cap, 'usd', 'at_least', needsFor(y.cap, membershipBoxes)),
+    line('limit', limit.label, y.cap, 'usd', limit.direction, needsFor(y.cap, membershipBoxes)),
     line(
       'statewide_part',
       words.statewidePart,
@@ -474,14 +512,15 @@ export function cardModel(
       paymentText: closed ? DASH : show(result.years[fy].payment, 'usd'),
       rateText: closed ? DASH : rate(result.years[fy].billedRate),
     })),
-    dollarsNote: closed ? '' : dollarsNote(result, options.example === true, words.budgetNote),
+    dollarsNote: closed ? '' : dollarsNote(result, options.example === true, projected ? (words.budgetNoteProjected as string) : words.budgetNote),
     phaseInNote: phaseInNote(result, !closed, words),
-    omissions: OMISSION_FACTS.map((o) => o.text),
+    omissions: omissionFacts(options.projection !== undefined).map((o) => o.text),
     // A blocked card shows no figure: no unit line for rates it does not show, no cap percentages or years.
     rateUnitNote: closed ? '' : words.rateUnitNote,
     capNote: closed ? '' : words.capNote,
-    mathNote: blocked === 'unverified' ? MATH_NOTE_UNVERIFIED : blocked === 'no_series' ? MATH_NOTE_NO_SERIES : null,
+    mathNote: blocked === 'unverified' ? MATH_NOTE_UNVERIFIED : blocked === 'no_series' ? MATH_NOTE_NO_SERIES : projection?.rangeOnly === true ? MATH_NOTE_FEW_STUDENTS : null,
     notLawNote: NOT_LAW_NOTE,
+    students: projection,
     todayLabel: words.todayRate,
     foundationLabel: words.foundationRate,
   };

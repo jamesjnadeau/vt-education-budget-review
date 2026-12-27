@@ -21,6 +21,8 @@ export * from './deflator.ts';
 export * from './foundation-example.ts';
 export * from './foundation-payment.ts';
 export * from './air-formula.ts';
+export * from './special-ed-groups.ts';
+export * from './staff-pay.ts';
 export type { FoundationResult } from './foundation-payment.ts';
 export * from './scenario.ts';
 export * from './adm-resolution.ts';

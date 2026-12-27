@@ -1,0 +1,21 @@
+              CHITTENDEN COUNTY          169,481        1,321          2,236        1,327           1,838           897       332        279
+               BOLTON                      1,288           11              1            4               1            25         1          0
+               BUEL'S GORE                    28            0              0            0               0             0         0          0
+               BURLINGTON                 44,528          257          2,212          277             927           300        61         46
+               CHARLOTTE                   3,887           32              1           24              11            56         5          5
+               COLCHESTER                 17,588          145              2          125             441            70        38         40
+               ESSEX                      11,462          109              1           90              66            51        16          7
+               ESSEX JUNCTION             10,817          101              2          116              36            39        41         32
+               HINESBURG                   4,692           38              1           32              16            14        12          9
+               HUNTINGTON                  1,924           24              1            7               6            35         5          8
+               JERICHO                     5,089           54              1           41              13            30        10          9
+               MILTON                     10,735          100              2           97              35            61        28         24
+               RICHMOND                    4,127           25              0           36              15            19        12         12
+               SHELBURNE                   7,922           48              3          127             111            44        13          9
+               SOUTH BURLINGTON           21,043          178              2          169              88            56        51         37
+               ST. GEORGE                    808           11              1            6               2             1         1          2
+               UNDERHILL                   3,113           26              0           17               4            17         4          3
+               WESTFORD                    2,087           23              2           13               7            10         5          4
+               WILLISTON                  10,092           72              2           79              27            36        18         19    14
+               WINOOSKI                    8,251           67              2           67              32            33        11         13
+TABLE A-3 - PAGE 3                                 Table A-3. 2023 Vermont Vital Statistics

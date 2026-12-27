@@ -1,0 +1,376 @@
+TABLE A-3 - PAGE 1                                          2019 VERMONT VITAL STATISTICS
+                                               SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                            2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                         ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                        POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    STATE TOTALS           623989       5361        5193        5956        5657         4821             1710        1521
+    TOWN UNKNOWN                0          0           0           8           1            0                4          12
+    ADDISON COUNTY          36777        294         331         315         242          228               92          85
+      ADDISON                1322          8           1          13           5           10                3           6
+      BRIDPORT               1178          6           0           8           3           20                3           3
+      BRISTOL                3842         44           0          35          20           12                1           5
+      CORNWALL               1192          5           0           7           2            3                1           1
+      FERRISBURGH            2690         27           1          27          15           24                8           9
+      GOSHEN                  163          1           0           4           2            6                2           3
+      GRANVILLE               306          4           0           2           0            6                4           4
+      HANCOCK                 333          7           0           6           4            2                1           1
+      LEICESTER              1086          5           0          14           7            3                4           4
+      LINCOLN                1241         13           1           5           3            2                4           4
+      MIDDLEBURY             8780         38         323          86         123           43               25          13
+      MONKTON                2090         15           1           6           1            3                3           2
+      NEW HAVEN              1705          7           0           9           6           20                5           5
+      ORWELL                 1215         15           0          12           8            2                2           3
+      PANTON                  707          8           0           9           7            5                1           2
+      RIPTON                  569          3           0           2           0            4                3           2
+      SALISBURY              1107         17           0          12          10            5                2           3
+      SHOREHAM               1229         11           0          11           5            6                7           6
+      STARKSBORO             1744         18           2           8           4           17                4           2
+      VERGENNES              2583         31           2          28          13           29                7           4
+      WALTHAM                 463          2           0           1           0            3                1           0
+      WEYBRIDGE               821          3           0           9           3            2                0           2
+      WHITING                 411          6           0           1           1            1                1           1
+
+
+
+    BENNINGTON COUNTY       35470        288         415         453         470          426              124         104
+      ARLINGTON              2213         23           0          28           9           46                9           5
+      BENNINGTON            14964        136         407         226         357          113               68          56
+      DORSET                 1943         13           0          20           6           31                9           4
+      GLASTENBURY               7          0           0           0           0            0                0           0
+      LANDGROVE               157          1           0           1           0            5                0           0
+      MANCHESTER             4224         25           1          66          48          153               17          13
+      PERU                    355          1           1           4           4            5                1           2
+      POWNAL                 3400         31           3          33          11            6                3           4
+      READSBORO               722          6           1          15           4            5                2           1
+      RUPERT                  682          2           0           5           1           16                1           0
+      SANDGATE                381          4           1           4           3            2                1           2
+      SEARSBURG               108          1           0           0           1            0                0           0
+      SHAFTSBURY             3423         17           0          25          12           19                4           6
+      STAMFORD                809         10           1          11           4            4                3           2
+      SUNDERLAND              952          9           0          10           5           15                4           5
+      WINHALL                 730          5           0           4           3            6                1           4
+      WOODFORD                400          4           0           1           2            0                1           0
+
+
+
+
+                                                                       14
+TABLE A-3 - PAGE 2                                           2019 VERMONT VITAL STATISTICS
+                                                SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                             2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                          ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                         POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    CALEDONIA COUNTY         29993        270         221         336         275          190               75          74
+      BARNET                  1632         17           0          17          10           14                1           1
+      BURKE                   1693         18           0           9           4           35               11           7
+      DANVILLE                2138         22           0          17          11           12                4           4
+      GROTON                   968         10           0          12           3           14                5           5
+      HARDWICK                2861         26           1          32          17            7               11          13
+      KIRBY                    494          6           1           4           1            1                2           1
+      LYNDON                  5674         49           1          55          42           32               12          13
+      NEWARK                   593          5           1           4           2            3                2           1
+      PEACHAM                  716          4           0           7           1            8                1           2
+      RYEGATE                 1101          6           0           9           7            2                2           2
+      SHEFFIELD                718         11           0           7           4            6                1           1
+      ST. JOHNSBURY           7157         66         216         117         146           40               19          16
+      STANNARD                 218          2           0           3           1            2                0           0
+      SUTTON                  1005          5           0          16           7            4                0           3
+      WALDEN                   953          6           1           8           6            2                0           2
+      WATERFORD               1246         10           0          13           9            7                3           2
+      WHEELOCK                 826          7           0           6           4            1                1           1
+
+
+
+    CHITTENDEN COUNTY       163774       1398        2253        1167        1645          929              350         292
+      BOLTON                  1180          9           0           5           3           21                0           0
+      BUEL'S GORE               31          0           0           0           0            0                0           0
+      BURLINGTON             42819        299        2229         299         908          321               68          62
+      CHARLOTTE               3785         38           2          20           7           55                5           8
+      COLCHESTER             17127        166           1         100         356           44               39          26
+      ESSEX                  21890        209           3         160          77           98               57          45
+      HINESBURG               4525         47           2          24          12            6               23          16
+      HUNTINGTON              1972         20           1          10           2           29                6           8
+      JERICHO                 4994         37           1          25           7           28               11           9
+      MILTON                 10829        109           0          82          24           40               26          27
+      RICHMOND                4119         45           1          32          15           22               15           7
+      SHELBURNE               7647         53           2         101         109           82               13           6
+      SOUTH BURLINGTON       19509        169           5         162          69           56               38          33
+      ST. GEORGE               731          5           0           4           0            2                0           0
+      UNDERHILL               3086         26           2          11           7           15                6           5
+      WESTFORD                2116         15           2           8           3            9                4           4
+      WILLISTON              10081         81           2          67          24           59               20          22
+      WINOOSKI                7333         70           0          57          22           42               19          14
+
+
+
+
+                                                                        15
+TABLE A-3 - PAGE 3                                          2019 VERMONT VITAL STATISTICS
+                                               SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                            2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                         ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                        POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    ESSEX COUNTY             6163         38           0          78          43           35               15          12
+      AVERILL                  25          0           0           1           1            3                0           0
+      BLOOMFIELD              235          1           0           5           2            1                0           1
+      BRIGHTON               1167          9           0          17           9            7                3           1
+      BRUNSWICK               102          0           0           1           0            0                0           0
+      CANAAN                  921          6           0           8           3            6                1           2
+      CONCORD                1211          6           0          20          14            8                3           4
+      EAST HAVEN              296          2           0           4           1            0                0           0
+      FERDINAND                33          0           0           0           0            0                0           0
+      GRANBY                   83          0           0           1           1            0                1           1
+      GUILDHALL               248          0           0           2           3            1                0           0
+      LEMINGTON                96          0           0           1           0            1                0           0
+      LUNENBURG              1326         12           0          13           7            4                5           2
+      MAIDSTONE               195          2           0           2           0            4                1           0
+      NORTON                  158          0           0           1           1            0                0           0
+      VICTORY                  63          0           0           2           1            0                1           1
+      WARREN'S GORE             4          0           0           0           0            0                0           0
+
+
+
+    FRANKLIN COUNTY         49402        529         360         450         357          275              164         157
+      BAKERSFIELD            1328         12           0          13           5            2                4           6
+      BERKSHIRE              1753         16           0          15           3           13                3           1
+      ENOSBURGH              2782         27           0          37          20           23               14          12
+      FAIRFAX                4803         67           1          22          10           37               15          13
+      FAIRFIELD              1953         21           0          14           6            5                7           6
+      FLETCHER               1341          9           1           7           5            7                1           0
+      FRANKLIN               1425          9           0          11           2            9                4           4
+      GEORGIA                4780         48           1          16           6           15                7           5
+      HIGHGATE               3662         37           0          25           9           20                9          11
+      MONTGOMERY             1201          9           0           7           6           24                2           2
+      RICHFORD               2296         29           1          50          33            7               15          11
+      SHELDON                2222         28           0          10           3           12               12           6
+      ST. ALBANS CITY        6801         93         356          70         108           30               44          55
+      ST. ALBANS TOWN        6501         62           0          92         112           36                0           1
+      SWANTON                6554         62           0          61          29           35               27          24
+
+
+
+
+                                                                       16
+TABLE A-3 - PAGE 4                                          2019 VERMONT VITAL STATISTICS
+                                               SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                            2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                         ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                        POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    GRAND ISLE COUNTY        7235         57           0          54          24           80               23          28
+      ALBURGH                2132         22           0          23           7           14                8           9
+      GRAND ISLE             2136         12           0           6           3           33                6           8
+      ISLE LA MOTTE           498          2           0           3           1            8                2           1
+      NORTH HERO              814         10           0          10           7            9                1           3
+      SOUTH HERO             1655         11           0          12           6           16                6           7
+
+
+
+    LAMOILLE COUNTY         25362        255         193         213         173          361               64          60
+      BELVIDERE               365          3           0           5           3            3                0           0
+      CAMBRIDGE              3844         54           3          23          13           80                8           4
+      EDEN                   1370         16           0           8           4            5                4           3
+      ELMORE                  863          7           0           1           1            5                3           1
+      HYDE PARK              2961         31           2          35          15           20                4          11
+      JOHNSON                3633         32           1          21          11           13                9           9
+      MORRISTOWN             5501         51         184          68         104           18               21          17
+      STOWE                  4431         40           0          34          14          201               10          10
+      WATERVILLE              706          3           0           4           1            3                2           1
+      WOLCOTT                1688         18           3          14           7           13                3           4
+
+
+
+    ORANGE COUNTY           28892        240         221         291         197          181               83          86
+      BRADFORD               2701         25           0          33          16           11               11          10
+      BRAINTREE              1195         13           0           8           1            4                4           6
+      BROOKFIELD             1341          4           0          12           9            9                3           4
+      CHELSEA                1291          6           3          20           7            6                5           3
+      CORINTH                1425         14           0          17           6            5                4           4
+      FAIRLEE                 980         10           0          18          10           32                6           6
+      NEWBURY                2151         25           1          22          14            7                6           8
+      ORANGE                 1113          3           0           8           7            7                1           3
+      RANDOLPH               4584         44         213          46          70           14                7           9
+      STRAFFORD              1066          7           1           9           5            6                3           3
+      THETFORD               2531         21           0          12           8           18                6           7
+      TOPSHAM                1214         12           1          12           8           11                5           2
+      TUNBRIDGE              1334         14           1          10           2           19                4           6
+      VERSHIRE                746          3           0           6           4            4                2           0
+      WASHINGTON             1010          9           0           9           5            7                3           2
+      WEST FAIRLEE            680          1           0           9           6            4                1           1
+      WILLIAMSTOWN           3530         29           1          40          19           17               12          12
+
+
+
+
+                                                                       17
+TABLE A-3 - PAGE 5                                             2019 VERMONT VITAL STATISTICS
+                                                  SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                               2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                            ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                           POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    ORLEANS COUNTY             27037        263         205         328         272          218               69          64
+      ALBANY                     914          8           0           8           4            2                1           1
+      BARTON                    2498         36           1          40          21           13               12           8
+      BROWNINGTON                965         12           2           7           1            9                0           3
+      CHARLESTON                 996          8           0          16           8            5                5           4
+      COVENTRY                  1054         11           1           6           2            2                1           1
+      CRAFTSBURY                1176         10           0          14           5           10                2           3
+      DERBY                     4246         37           0          56          28           32                7           5
+      GLOVER                    1099         12           1          18          14            3                3           0
+      GREENSBORO                 699          4           0          15          16           12                1           0
+      HOLLAND                    614          2           0           7           3            2                1           2
+      IRASBURG                  1139         15           0          12           3            9                4           5
+      JAY                        567          7           0           5           3           40                0           2
+      LOWELL                     797          8           1           8           4            7                1           2
+      MORGAN                     704          2           0           3           3            5                1           1
+      NEWPORT CITY              4257         47         198          72         142           30               25          19
+      NEWPORT TOWN              2957         18           0          23           9            2                2           4
+      TROY                      1541         18           0           8           4           10                3           4
+      WESTFIELD                  497          6           0           5           2            1                0           0
+      WESTMORE                   317          2           1           5           0           24                0           0
+
+
+
+    RUTLAND COUNTY             58191        459         337         697         654          622              187         156
+      BENSON                    1002         14           1          11           6            9                3           3
+      BRANDON                   3735         31           0          44          25           37               20          13
+      CASTLETON                 4512         32           0          44          19           66               11           8
+      CHITTENDEN                1181          5           0           6           2          145                5           4
+      CLARENDON                 2413         13           0          24          12            8                3           5
+      DANBY                     1312          5           1          17           6            4                7           6
+      FAIR HAVEN                2555         25           0          18          12           15               10           5
+      HUBBARDTON                 665          1           0           3           3            3                1           1
+      IRA                        433          1           0           2           0            2                1           0
+      KILLINGTON                 756          8           0          11           3           76                1           1
+      MENDON                    1011          5           0          11           5           14                4           3
+      MIDDLETOWN SPRINGS         748          5           0          11           6            2                3           5
+      MOUNT HOLLY               1244          5           1          17           9            4                3           1
+      MOUNT TABOR                258          0           0           2           1            0                0           0
+      PAWLET                    1371         15           0           9           6           10                3           1
+      PITTSFIELD                 553          3           0           1           0           17                2           1
+      PITTSFORD                 2787         23           0          27          10            7               11           5
+      POULTNEY                  3253         32           0          47          21           28                4           4
+      PROCTOR                   1595         14           0          16           4           10                5           6
+      RUTLAND CITY             15074        141         333         232         427           71               57          59
+      RUTLAND TOWN              4114         27           0          59          51           14                6           5
+      SHREWSBURY                 983          6           0          12           4           11                5           1
+      SUDBURY                    540          1           0           7           3            4                3           2
+      TINMOUTH                   594          2           0           4           2            2                3           3
+      WALLINGFORD               1951         17           1          24           7           43                4           4
+      WELLS                     1154          5           0           8           1           10                3           4
+      WEST HAVEN                 247          2           0           3           1            0                0           0
+      WEST RUTLAND              2150         21           0          27           8           10                9           6
+                                                                          18
+TABLE A-3 - PAGE 6                                          2019 VERMONT VITAL STATISTICS
+                                               SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                            2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                         ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                        POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    WASHINGTON COUNTY       58409        480         279         546         508          419              206         170
+     BARRE CITY              8528         94           3         106          60           48               43          36
+     BARRE TOWN              7720         70           0          66          29           25               35          25
+     BERLIN                  2781         26         267          55         247           12                7          13
+     CABOT                   1433         16           2          14           8            6                2           1
+     CALAIS                  1604          7           0          13           7            9                6           7
+     DUXBURY                 1305         15           0           5           3            9                3           4
+     EAST MONTPELIER         2551         17           0          19           9            5               10           4
+     FAYSTON                 1330          5           0           3           2           12                1           1
+     MARSHFIELD              1473         12           0           9           4            5                2           3
+     MIDDLESEX               1724         10           0           7           0            7                6           2
+     MONTPELIER              7372         49           0          76          34           38               26          24
+     MORETOWN                1665         17           1          17          10           18                0           0
+     NORTHFIELD              6522         47           0          70          53           20               18          20
+     PLAINFIELD              1262         10           2           9           5            6                6           4
+     ROXBURY                  709          2           0           4           2            4                4           1
+     WAITSFIELD              1693         17           1          13           7          108                3           4
+     WARREN                  1671          5           0          13           9           44                2           1
+     WATERBURY               5155         46           1          28          10           38               23          15
+     WOODBURY                 883          9           1          11           6            4                4           1
+     WORCESTER               1028          6           1           8           3            1                5           4
+
+
+
+    WINDHAM COUNTY          42222        355         339         447         337          359              112          88
+      ATHENS                  437          0           0           2           1            2                2           1
+      BRATTLEBORO           11332        106         328         143         147           73               29          23
+      BROOKLINE               530          2           0           3           1            4                2           1
+      DOVER                  1059         12           1          15           5           27                5           5
+      DUMMERSTON             1744         17           0          20           6            8                7           3
+      GRAFTON                 675          3           0          11           3           31                1           0
+      GUILFORD               2109         20           1          10           6           10                6           6
+      HALIFAX                 681          8           0           6           4            4                1           0
+      JAMAICA                1028          5           0           8           4            5                1           2
+      LONDONDERRY            1656          7           0          16          11            6                4           3
+      MARLBORO               1039          3           0           5           1           14                2           3
+      NEWFANE                1586         15           1          13           5           25                3           5
+      PUTNEY                 2456         22           3          18           9           18               13           7
+      ROCKINGHAM             4981         40           0          52          31           32                8           7
+      SOMERSET                  3          0           0           0           0            0                0           0
+      STRATTON                198          2           0           2           2           41                0           1
+      TOWNSHEND              1239         11           0          23          35           11                4           5
+      VERNON                 2196         19           1          33          34            7                6           2
+      WARDSBORO               834          0           0           8           5            3                4           3
+      WESTMINSTER            2970         19           4          27          12            8                7           5
+      WHITINGHAM             1277         18           0           9           3            7                2           1
+      WILMINGTON             1796         23           0          18          11           22                5           5
+      WINDHAM                 396          3           0           5           1            1                0           0
+
+
+
+
+                                                                       19
+TABLE A-3 - PAGE 7                                        2019 VERMONT VITAL STATISTICS
+                                             SELECTED STATISTICS BY TOWN OF RESIDENCE & OCCURRENCE
+
+                          2019      NUMBER OF BIRTHS        NUMBER OF DEATHS     NUMBER OF MARRIAGES   NUMBER OF DIVORCES
+                       ESTIMATED    TO TOWN OCCURRING       TO TOWN   OCCURRING      OCCURRING             TO RESIDENT
+                      POPULATION   RESIDENTS     IN TOWN   RESIDENTS     IN TOWN      IN TOWN          PARTY A     PARTY B
+
+
+    WINDSOR COUNTY        55062        435          39         573         459          498              142         133
+      ANDOVER               471          2           0           8           3            1                1           0
+      BALTIMORE             245          1           0           2           1            0                1           0
+      BARNARD               927          6           0          11           2           19                0           1
+      BETHEL               1951         17           1          12           4            7                5           4
+      BRIDGEWATER           963          5           0           5           2            7                1           0
+      CAVENDISH            1410          7           0          13           5           25                1           1
+      CHESTER              3024         28           0          32          16           16               10           9
+      HARTFORD             9556         81           1         115         106           63               26          18
+      HARTLAND             3507         20           0          18           8           18               12          14
+      LUDLOW               1864         14           0          31          30           35                3           5
+      NORWICH              3409         18           0          18          10           12                8           7
+      PLYMOUTH              600          5           0           1           0           19                0           0
+      POMFRET               853          7           0           5           3            9                2           1
+      READING               637          2           0           2           1            6                0           2
+      ROCHESTER            1088          6           0           5           2           14                2           2
+      ROYALTON             2871         32           2          28          13           13                4           9
+      SHARON               1530         15           1           9           7           17                4           2
+      SPRINGFIELD          8908         80          34         110         121           38               31          32
+      STOCKBRIDGE           707          7           0           7           4            3                1           1
+      WEATHERSFIELD        2736         12           0          26          12           33                7           4
+      WEST WINDSOR         1043          7           0          13           5           20                3           3
+      WESTON                544          4           0           4           1            9                0           1
+      WINDSOR              3298         34           0          58          75           21               16          12
+      WOODSTOCK            2920         25           0          40          28           93                4           5
+
+
+
+
+                                                                     20

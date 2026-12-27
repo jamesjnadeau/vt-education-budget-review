@@ -1,0 +1,48 @@
+schema_version: "1.0"
+entity: source/ed-crdc
+fiscal_year: 2024
+artifacts:
+  - file: SCH_Enrollment_VT.csv
+    source_url: https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 261bef42ada95daa0112182b21682ea50e27d837ea1af79ac79174a648f5c27c
+    bytes: 153551
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      Office for Civil Rights, Civil Rights Data Collection 2023-24 public-use file (released August 2026), member SCH/Enrollment.csv. School enrollment by sex and race, with English learner and IDEA (special education) counts. 295 Vermont schools. Negative codes (-9 and similar) mean the cell is not reported; they are not zeros. National file: crdc_2023-24.zip, 99,570,187 bytes, sha256 7471ce010c73804cfeddb50db28d0cf29d6d5a4fb903d4989cbb7a308f45475e. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: SCH_School_Support_VT.csv
+    source_url: https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 141e021a5ace113d7c3c4ee9384ad23c7c17740cfb2d6fd94016590ce2ea1188
+    bytes: 55109
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      Office for Civil Rights, Civil Rights Data Collection 2023-24 public-use file (released August 2026), member SCH/School Support.csv. School staff FTE: teachers (all, certified, not certified, by subject), counselors, nurses, psychologists, social workers, security. 295 Vermont schools. National file: crdc_2023-24.zip, 99,570,187 bytes, sha256 7471ce010c73804cfeddb50db28d0cf29d6d5a4fb903d4989cbb7a308f45475e. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: SCH_School_Characteristics_VT.csv
+    source_url: https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: 9f83e55adcf8811310be31133f867917fa36e3a630013e581f0abd1c3ef172f1
+    bytes: 57721
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      Office for Civil Rights, Civil Rights Data Collection 2023-24 public-use file (released August 2026), member SCH/School Characteristics.csv. School grades offered and status flags. 295 Vermont schools. National file: crdc_2023-24.zip, 99,570,187 bytes, sha256 7471ce010c73804cfeddb50db28d0cf29d6d5a4fb903d4989cbb7a308f45475e. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
+  - file: LEA_LEA_Characteristics_VT.csv
+    source_url: https://civilrightsdata.ed.gov/assets/ocr/docs/2023-24-crdc-data.zip
+    retrieved_date: "2026-12-21"
+    retrieval_method: http-fetch
+    sha256: e5d569fcb418e5154ea4a63f18f832921eb851108b56ca752fdd99a403e26672
+    bytes: 53288
+    media_type: text/csv
+    retrieved_by: "Claude Code session (curl, not vt:fetch: host is not vermont.gov), for James Nadeau"
+    document_type: spreadsheet
+    note: >-
+      Office for Civil Rights, Civil Rights Data Collection 2023-24 public-use file (released August 2026), member LEA/LEA Characteristics.csv. District-level characteristics. 106 Vermont rows. National file: crdc_2023-24.zip, 99,570,187 bytes, sha256 7471ce010c73804cfeddb50db28d0cf29d6d5a4fb903d4989cbb7a308f45475e. This file is the national file with every row for another state removed (intake/federal-gap-data/extract_vermont.py); no value in a kept row was changed.
