@@ -29,7 +29,7 @@ import {
   type FoundationData,
   type RawParameterSet,
 } from '../model-tool.ts';
-import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
+import { LOWER_LIMIT_PARAM, SHARE_DISTRICT_ID, SHARE_PROJECTION_ID, decodeEstimated, decodeScenario, withoutDistrict, type Scenario } from '../share-link.ts';
 import {
   linkedTownPick,
   sharedTownNote,
@@ -39,6 +39,7 @@ import {
   type StateDistrictTable,
   type StateRateLine,
 } from '../state-parts.ts';
+import { districtOffer, type TownProjections } from '../student-projection.ts';
 import { nextStatewideAverage } from '../statewide-average.ts';
 import { decodeReportExtras } from './report-links.ts';
 
@@ -136,6 +137,8 @@ export function rebuildFoundation(
     stateDistricts?: StateDistrictTable;
     /** combiner.json's `district_density_sources` (the report page's `__VT_DENSITY_SOURCES__`). */
     densitySources?: CombinerData['district_density_sources'];
+    /** town-projections.json, for a link on our projection (`SHARE_PROJECTION_ID`). */
+    projections?: TownProjections | null;
   },
 ): FoundationRebuild {
   if (Object.keys(withoutDistrict(decodeScenario(query))).length === 0) return { kind: 'none', message: NO_CHOICES_MESSAGE };
@@ -151,12 +154,19 @@ export function rebuildFoundation(
     const marked = opened.estimates.has('density') && opened.estimates.get('density')?.lowerLimit !== true;
     opened.scenario = refreshLegacyDensity(opened.scenario, row.legacy_density, stateLoad.loaded.get('density') ?? '', marked);
   }
+  // As on the page: the district the link names, with counts for the year it opens in; today's counts if we cannot project it.
+  const projected = opened.scenario[SHARE_PROJECTION_ID];
+  const offer =
+    projected === undefined || opened.mode.kind !== 'live'
+      ? null
+      : districtOffer(inputs.projections ?? null, { district: projected, year: opened.mode.year }, opened.mode, (slug) => slug);
   const computed = computeModel((id) => opened.scenario[id] ?? '', {
     mode: opened.mode,
     parameters,
     foundation: inputs.foundation,
     estimates: opened.estimates,
     stateLoad,
+    projection: offer?.ok ? offer : null,
   });
   if (computed === null) return { kind: 'none', message: NO_FILE_MESSAGE };
   const densitySource = densitySourceFor(inputs.densitySources, opened.mode.kind === 'live' ? opened.mode.year : null);

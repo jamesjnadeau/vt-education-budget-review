@@ -17,6 +17,11 @@
  *                        + share x (today's equalized rate - statewide rate)
  *   billed rate        = equalized rate / (CLA / statewide adjustment)
  *
+ * With `studentFactor`, each year's students and weighted pupils are today's
+ * times that year's factor, and the gap in every year is measured from FY2030's
+ * formula payment (Act 170 Sec. 80). Without it, all five years share today's
+ * counts and the tree is the one it always was.
+ *
  * Everything is in TODAY'S dollars (the latest full fiscal year of the price
  * series), so the base and the cap need no forecast. The reader's budget is
  * taken to be in today's dollars already. Nothing here touches foundation.ts.
@@ -67,10 +72,20 @@ export interface FoundationInputs {
   currentBilledRate: CalcNode;
   boxes: FoundationBoxValues;
   series: DeflatorRecord | null;
+  /**
+   * Projected students over today's, by year. One factor scales every student
+   * count, so each group keeps its share of students. Left out: today's counts
+   * in every year, and the same nodes as before.
+   */
+  studentFactor?: Readonly<Record<FoundationYear, number>>;
 }
 
 export interface FoundationYearResult {
   year: FoundationYear;
+  /** This year's students, weighted pupils and formula payment; every year's are the same nodes unless they are projected. */
+  longTermMembership: CalcNode;
+  weightedMembership: CalcNode;
+  formulaPayment: CalcNode;
   /** The phase-in share for the year; null in 2034. */
   share: CalcNode | null;
   payment: CalcNode;
@@ -96,6 +111,7 @@ export interface FoundationYearResult {
 export interface FoundationResult {
   baseToday: CalcNode;
   priceRatio: CalcNode;
+  /** FY2034's, as `cap` is; each year's own is on `years[y]`. */
   formulaPayment: CalcNode;
   weightedMembership: CalcNode;
   /** The FY2034 cap (the year the formula stands alone); each year's own is `years[y].cap`. */
@@ -195,6 +211,51 @@ function yieldBox(ctx: EngineContext, typed: number | null): CalcNode {
   return tag(ctx, node, t);
 }
 
+/** How the projected counts are labelled wherever the math shows them. */
+const PROJECTED = { source: 'this site’s projection of town students', estimate: 'our projection, not the State’s' };
+
+interface YearStudents {
+  longTermMembership: CalcNode;
+  weightedMembership: CalcNode;
+  formulaPayment: CalcNode;
+  gap: CalcNode;
+}
+
+/** Each year's students, weighted pupils, formula payment and gap, on projected counts. */
+function projectedStudents(
+  ctx: EngineContext,
+  factor: Readonly<Record<FoundationYear, number>>,
+  today: { students: CalcNode; weighted: CalcNode; base: CalcNode; fy2025: CalcNode },
+): Record<FoundationYear, YearStudents> {
+  const weightedAndPayment = (year: FoundationYear, named: '' | '_2030'): { ratio: CalcNode; weighted: CalcNode; payment: CalcNode } => {
+    const when = named === '' ? '' : ' in 2030';
+    const ratio = tag(
+      ctx,
+      input(ctx, `Projected students${when}, as a share of today’s`, factor[year], 'ratio', PROJECTED),
+      { ...compare(`student_factor${named}`), hint: 'data' },
+    );
+    const weighted = tag(ctx, product(ctx, `Projected weighted pupils${when}`, today.weighted, ratio, 'pupils'), compare(`projected_weighted${named}`));
+    const payment = tag(ctx, product(ctx, `Formula payment${when}`, today.base, weighted, 'usd'), compare(`formula_payment${named}`));
+    return { ratio, weighted, payment };
+  };
+  const gapFrom = (payment: CalcNode): CalcNode =>
+    tag(ctx, difference(ctx, 'Gap between FY2025 spending and the formula payment', today.fy2025, payment, 'usd'), compare('gap'));
+
+  // FY2030's payment has its own names here, so a later year's math never shows two "formula payments".
+  const laterGap = gapFrom(weightedAndPayment(2030, '_2030').payment);
+  const out = {} as Record<FoundationYear, YearStudents>;
+  for (const year of FOUNDATION_YEARS) {
+    const { ratio, weighted, payment } = weightedAndPayment(year, '');
+    out[year] = {
+      longTermMembership: tag(ctx, product(ctx, 'Projected students', today.students, ratio, 'pupils'), compare('projected_students')),
+      weightedMembership: weighted,
+      formulaPayment: payment,
+      gap: year === 2030 ? gapFrom(payment) : laterGap,
+    };
+  }
+  return out;
+}
+
 export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): FoundationResult {
   const ltm = inputs.longTermMembership;
   const divisor = inputs.claDivisor;
@@ -230,16 +291,16 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
     ),
     compare('english_weighted'),
   );
-  const weightedMembership = tag(
+  const weightedToday = tag(
     ctx,
     sum(ctx, 'Weighted pupils under the new formula', [ltm, prekWeighted, povertyWeighted, englishWeighted], 'pupils'),
     compare('weighted_membership'),
   );
-  const formulaPayment = tag(
-    ctx,
-    product(ctx, 'Formula payment', baseToday, weightedMembership, 'usd'),
-    compare('formula_payment'),
-  );
+  const { studentFactor } = inputs;
+  const paymentToday =
+    studentFactor === undefined
+      ? tag(ctx, product(ctx, 'Formula payment', baseToday, weightedToday, 'usd'), compare('formula_payment'))
+      : null;
 
   // --- The phase-in gap (FY2030-33 only) ------------------------------------
   const fy2025Box = tag(
@@ -252,11 +313,27 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
     restatedUp(ctx, 'FY2025 education spending, in today’s dollars', fy2025Box, priceRatio, 'usd'),
     { ...compare('fy2025_spending_today'), hint: 'rounded_up' },
   );
-  const gap = tag(
-    ctx,
-    difference(ctx, 'Gap between FY2025 spending and the formula payment', fy2025SpendingToday, formulaPayment, 'usd'),
-    compare('gap'),
-  );
+  const students = ((): Record<FoundationYear, YearStudents> => {
+    if (paymentToday === null) {
+      return projectedStudents(ctx, studentFactor as Readonly<Record<FoundationYear, number>>, {
+        students: ltm,
+        weighted: weightedToday,
+        base: baseToday,
+        fy2025: fy2025SpendingToday,
+      });
+    }
+    const shared: YearStudents = {
+      longTermMembership: ltm,
+      weightedMembership: weightedToday,
+      formulaPayment: paymentToday,
+      gap: tag(
+        ctx,
+        difference(ctx, 'Gap between FY2025 spending and the formula payment', fy2025SpendingToday, paymentToday, 'usd'),
+        compare('gap'),
+      ),
+    };
+    return { 2030: shared, 2031: shared, 2032: shared, 2033: shared, 2034: shared };
+  })();
 
   // --- The parts of the rate every year shares -------------------------------
   const statewideRate = tag(
@@ -281,6 +358,7 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
   // --- Year by year -----------------------------------------------------------
   const years = {} as Record<FoundationYear, FoundationYearResult>;
   for (const year of FOUNDATION_YEARS) {
+    const { longTermMembership, weightedMembership, formulaPayment, gap } = students[year];
     const share = year === 2034 ? null : parameterNode(ctx, `${KEY}.phase_in.share.fy${year}`, 'ratio');
 
     const phaseInAmount =
@@ -301,7 +379,7 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
       product(ctx, 'Limit on extra spending per pupil', capShare, baseToday, 'usd_per_pupil'),
       compare('cap_per_pupil'),
     );
-    const cap = tag(ctx, product(ctx, 'Limit on extra spending', capPerPupil, ltm, 'usd'), compare('cap'));
+    const cap = tag(ctx, product(ctx, 'Limit on extra spending', capPerPupil, longTermMembership, 'usd'), compare('cap'));
 
     const abovePayment = 'Spending above the payment';
     const excess = tag(
@@ -328,7 +406,7 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
 
     const perPupilExtra = tag(
       ctx,
-      quotient(ctx, 'Extra spending per pupil', supplemental, ltm, 'usd_per_pupil'),
+      quotient(ctx, 'Extra spending per pupil', supplemental, longTermMembership, 'usd_per_pupil'),
       compare('supplemental_per_pupil'),
     );
     const extraPartEqualized = tag(
@@ -384,6 +462,9 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
 
     years[year] = {
       year,
+      longTermMembership,
+      weightedMembership,
+      formulaPayment,
       share,
       payment,
       cap,
@@ -401,11 +482,11 @@ export function buildFoundation(ctx: EngineContext, inputs: FoundationInputs): F
   return {
     baseToday,
     priceRatio,
-    formulaPayment,
-    weightedMembership,
+    formulaPayment: years[2034].formulaPayment,
+    weightedMembership: years[2034].weightedMembership,
     cap: years[2034].cap,
     fy2025SpendingToday,
-    gap,
+    gap: students[2030].gap,
     asOf,
     years,
     rootsFor: (year) => years[year].roots,

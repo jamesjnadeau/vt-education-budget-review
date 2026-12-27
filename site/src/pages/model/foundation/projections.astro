@@ -1,0 +1,161 @@
+---
+/**
+ * How "Our projection" of student counts is made, for the readers of the switch on /combiner/ and
+ * /model/foundation/ (components/StudentSource.astro). Every number comes from the result file
+ * (lib/town-projections.ts); the full method is docs/town-projections/README.md.
+ */
+import Base from '../../../layouts/Base.astro';
+import { githubFileUrl } from '../../../lib/repo-files.ts';
+import { about, percent, projectionPageNumbers, projectionResult, wholePercent } from '../../../lib/town-projections.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const r = projectionResult();
+const n = projectionPageNumbers(r);
+const BIRTHS = 'https://www.healthvermont.gov/sites/default/files/document/vermont-vital-statistics-2024-annual-report_1.pdf';
+const CALC_FOLDER =
+  'https://outside.vermont.gov/agency/aoe/School%20Finance/Forms/AllItems.aspx?id=%2Fagency%2Faoe%2FSchool%20Finance%2FSchool%20Finance%20Reports%2FLTWADM';
+const README = githubFileUrl('docs/town-projections/README.md');
+const RESULT = githubFileUrl('derived/town-projections/vt-town-projections.yaml');
+const ahead = n.run.map((x) => x.ahead);
+---
+
+<Base
+  title="How we projected student counts | Vermont School Budgets"
+  description="How we estimate the number of public school students in each Vermont town through 2034, how far off the method has been, and what it leaves out."
+>
+  <h1>How we projected student counts</h1>
+  <p class="lede">
+    This is our own estimate, not the State's. It says how many public school students may live in each
+    Vermont town in the years ahead. You can turn it on in the last steps of <a href={`${base}/combiner/`}>Combine districts</a> and
+    the <a href={`${base}/model/foundation/`}>Foundation Formula Best Guess</a>.
+  </p>
+
+  <h2>What it says</h2>
+  <p>
+    Across the state, we project about {about(n.last.mid)} students in FY{n.lastYear}. In FY{r.compared_with_fiscal_year} there
+    were about {about(n.today)}. That is {percent(n.drop)} fewer.
+  </p>
+  <p>
+    Of the {n.places} places we looked at, {n.fewer} are projected to have fewer students and {n.places - n.fewer} to have more.
+  </p>
+  <p>
+    No one knows how many babies will be born. If births run 10% lower than we guessed, the FY{n.lastYear} number
+    is about {about(n.last.low)}. If they run 10% higher, it is about {about(n.last.high)}.
+  </p>
+
+  <h2>Where the counts come from</h2>
+  <ul>
+    <li>
+      <strong>Births.</strong> The Vermont Department of Health counts births by the town the mother lives in. We
+      use 2009 to 2024. <a href={BIRTHS} rel="noopener">See the 2024 report</a>.
+    </li>
+    <li>
+      <strong>Students in each town.</strong> The Agency of Education (AOE) counts these. We start from its
+      FY{r.start.fiscal_year} counts. Those are <strong>preliminary</strong>, which means AOE may still change them. We will run
+      this again when they are final. <a href={CALC_FOLDER} rel="noopener">See AOE's files</a>.
+    </li>
+    <li>
+      <strong>Students in each grade.</strong> AOE also counts these for the whole state. They show how many
+      children move up from one grade to the next.
+    </li>
+  </ul>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>We start with the students in each town now, and split them into grades.</li>
+    <li>Each year, we move every grade up by one. We use how grades across the state changed over the last five years.</li>
+    <li>
+      New children come in from each town's births. Some towns get more families than their births suggest, and
+      some get fewer. We adjust for that.
+    </li>
+    <li>For children not born yet, or born after 2024, we use the average of births from 2022 to 2024.</li>
+    <li>
+      Then we do it a second way. We work out the change for the whole county, and use that same change for
+      every town in it.
+    </li>
+    <li>Our projection is the average of the two ways.</li>
+  </ol>
+  <p>
+    Why use both? The first way follows each town, but one odd year can throw off a small town. The second way
+    is steadier, but it misses what is special about a town. In our longest test, over
+    seven school years, the average came closest. In some shorter tests, one of the two ways did a little better by itself.
+  </p>
+
+  <h2>How far off has it been?</h2>
+  <p>
+    We ran the same steps from old years, then checked them against what AOE later counted. This table starts
+    from FY{n.run[0]?.test.from}. It shows the middle miss: half of the places were off by less than this, and half by more. The last
+    column is what you get if you guess that no town's count will change.
+  </p>
+  <div class="table-scroll" role="region" aria-label="How far off the projection was" tabindex="0">
+    <table data-table="misses">
+      <thead><tr><th scope="col">Years ahead</th><th scope="col">Our projection</th><th scope="col">Guessing no change</th></tr></thead>
+      <tbody>
+        {n.run.map(({ ahead: y, test }) => (
+          <tr><th scope="row">{y}</th><td>{percent(test.median.average)}</td><td>{percent(test.median.none)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    One or two years ahead, our projection does about as well as guessing no change. It helps more the further out you
+    go. For the whole state, it was never off by more than {percent(n.worstTotal)} in our {n.tests} tests. Guessing no change
+    was off by as much as {percent(n.worstNoChangeTotal)}.
+  </p>
+  <p>
+    We picked this method by looking at these same years, and we knew the real births. So expect the real
+    misses to be bigger. <a href={RESULT}>See all {n.tests} tests</a>.
+  </p>
+
+  <h2>The likely range</h2>
+  <p>
+    Small towns are harder to project. One family moving can change the count a lot. In past tests, about 4 out
+    of 5 places landed within this much of our projection:
+  </p>
+  <div class="table-scroll" role="region" aria-label="The likely range by number of students" tabindex="0">
+    <table data-table="ranges">
+      <thead>
+        <tr><th scope="col">Students today</th>{ahead.map((y) => <th scope="col">{y === 1 ? '1 year ahead' : `${y} years`}</th>)}</tr>
+      </thead>
+      <tbody>
+        {r.ranges.map((x) => (
+          <tr><th scope="row">{x.label.charAt(0).toUpperCase() + x.label.slice(1)}</th>{x.by_years_ahead.map((m) => <td>{wholePercent(m)}</td>)}</tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    For places with fewer than 100 students, we had few past cases that far out. So their numbers for four or more
+    years ahead are partly filled in from steadier ones. Trust them less.
+  </p>
+  <p>
+    The range you see with a district can be a little wider than this, because it also allows for more or fewer births. For fewer than 100
+    students, we show only the range and no single number.
+  </p>
+
+  <h2>What it leaves out</h2>
+  <ul>
+    <li><strong>New homes.</strong> If a town builds a lot of housing, more children may come. We do not see that.</li>
+    <li><strong>School closings.</strong> Families may move when a school closes.</li>
+    <li><strong>School choice.</strong> We do not guess who will pick another school.</li>
+    <li><strong>Single schools.</strong> We count where students live, not which school they go to.</li>
+    <li>
+      <strong>Who the students are.</strong> We assume the share of students from low-income families, and the share learning
+      English, stay the same.
+    </li>
+    <li><strong>School spending.</strong> The pages keep each district's budget the same, even when its count of students changes.</li>
+  </ul>
+
+  <h2>Will the State make its own?</h2>
+  <p>
+    A 2025 law, Act 73, tells AOE to make or choose a way to project student counts (16 V.S.A. § 3442). We looked and did
+    not find one ready to use. If the State picks one, use that instead of ours.
+  </p>
+  <p><a href={README}>Read the full method</a>, with every step and number we chose.</p>
+</Base>
+
+<style>
+  .table-scroll {
+    overflow-x: auto;
+  }
+</style>

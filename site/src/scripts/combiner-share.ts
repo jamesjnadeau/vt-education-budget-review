@@ -55,6 +55,11 @@ export interface CombinerShareState {
    */
   lowerLimits?: boolean;
   /**
+   * The new formula step runs on our projection of students, not today's counts. Optional and set only
+   * when on, for the same reason.
+   */
+  projected?: true;
+  /**
    * The ticked towns on the Result step (full slugs, `town/…`), in result order. Optional and set
    * only when the link carries `t`, so a link from before it decodes to exactly the object it always
    * did, and shows every town.
@@ -79,7 +84,7 @@ type CompareField = 'frate' | 'fyield' | 'fy2025';
 
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'towns' | CompareField
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'projected' | 'towns' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -111,6 +116,8 @@ export const TOWNS_PARAM = 't';
 const TOWN_PREFIX = 'town/';
 /** The lower-limit switch: `lower=1` when on, absent otherwise. After the estimate flags, before the compare fields. */
 const LOWER_PARAM = 'lower';
+/** Our projection of students: `proj=1` when on, absent otherwise. Before the compare fields, whose step it is on. */
+export const PROJECTED_PARAM = 'proj';
 
 /** Every param a combiner link can carry, in URL order. Any other param is not the combiner's. */
 const COMBINER_PARAMS: readonly string[] = [
@@ -120,6 +127,7 @@ const COMBINER_PARAMS: readonly string[] = [
   ...TEXT_FIELDS.map((f) => f.param),
   ...ESTIMATE_PARAMS.map((e) => e.param),
   LOWER_PARAM,
+  PROJECTED_PARAM,
   ...COMPARE_FIELDS,
 ];
 
@@ -144,6 +152,7 @@ export function encodeCombiner(s: CombinerShareInput): string {
     if (s[key] === true) params.set(param, '1');
   }
   if (s.lowerLimits === true) params.set(LOWER_PARAM, '1');
+  if (s.projected === true) params.set(PROJECTED_PARAM, '1');
   for (const key of COMPARE_FIELDS) {
     const value = (s[key] ?? '').trim();
     if (value !== '') params.set(key, value);
@@ -203,6 +212,7 @@ export function decodeCombiner(
   }
   // Set only when the link says lower=1: any other link decodes to the same state as before.
   if (params.get(LOWER_PARAM)?.trim() === '1') state.lowerLimits = true;
+  if (params.get(PROJECTED_PARAM)?.trim() === '1') state.projected = true;
   for (const key of COMPARE_FIELDS) {
     const value = (params.get(key) ?? '').trim();
     if (value !== '') state[key] = value;
@@ -365,6 +375,6 @@ export function combinerOpeningStep(search: string, hash: string, stepIds: reado
     modeField: YEAR_PARAM,
     resultId: 'result',
     compareId: 'compare',
-    compareBoxes: COMPARE_FIELDS,
+    compareBoxes: [PROJECTED_PARAM, ...COMPARE_FIELDS],
   });
 }

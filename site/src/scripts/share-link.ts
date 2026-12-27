@@ -38,6 +38,13 @@ export interface ShareField {
 // the loaded district follows it (plan 2026-12-20-model-matches-state, Task 9:
 // owner's decision Q3, so a link can show the State's figures the sharer saw).
 // Every id below is an existing element id in site/src/components/ModelWizardPage.astro.
+/**
+ * The student-counts switch on the foundation page (a hidden box in StudentSource.astro): the district
+ * whose projection the new formula runs on, blank on today's counts. It names the district because a
+ * link carries `district` only while the State's FY2026 parts are in use (`linkScenario`).
+ */
+export const SHARE_PROJECTION_ID = 'student-projection';
+
 export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'parameter-mode', param: 'mode' },
   { id: 'load-entity', param: 'district' },
@@ -63,6 +70,7 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'bond-exclusion', param: 'bond_exclusion' },
   { id: 'act84-decrease', param: 'act84_decrease' },
   { id: 'statewide-avg', param: 'statewide_avg' },
+  { id: SHARE_PROJECTION_ID, param: 'proj' },
   // The foundation compare card's three boxes (outside the form; see EXTRA_BOXES in wizard/boxes.ts).
   { id: 'fy2025-spending', param: 'fy2025_spending' },
   { id: 'foundation-rate', param: 'foundation_rate' },

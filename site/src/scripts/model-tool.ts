@@ -81,6 +81,7 @@ import type { AoeCountsData } from './aoe-count-plans.ts';
 import {
   LOWER_LIMIT_PARAM,
   SHARE_FIELDS,
+  SHARE_PROJECTION_ID,
   decodeEstimated,
   decodeScenario,
   shareUrl,
@@ -114,6 +115,8 @@ import {
   type StateLoad,
   type StateRateLine,
 } from './state-parts.ts';
+import { districtOffer, type ProjectionInUse, type TownProjections } from './student-projection.ts';
+import { studentSource } from './student-source.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
 import { studentSummarySections } from './student-summary.ts';
 import { EXTRA_BOXES } from './wizard/boxes.ts';
@@ -786,6 +789,8 @@ export interface ModelResult {
    * are not in `roots`: five years of same-keyed nodes would repeat rows.
    */
   compare: FoundationResult | null;
+  /** The projection `compare` was built on; null on today's counts. */
+  projection: ProjectionInUse | null;
   /** True while AOE's long-term counts are in use (a loaded FY2026 district with no band or State-placed box edited). */
   stateCounts: boolean;
 }
@@ -794,6 +799,8 @@ export interface ModelResult {
 export interface FoundationData {
   set: RawParameterSet | null;
   series: DeflatorRecord | null;
+  /** Projected students by district, on the page with the student-counts switch. */
+  projections?: TownProjections | null;
 }
 
 /** What the page can ask of the tool after it starts. */
@@ -1018,6 +1025,28 @@ export function initModelTool(
     densityBandBox.hidden = text === null;
   };
 
+  // The student-counts switch (the foundation page only). The projection is for the district the counts
+  // came from: the one loaded, or the one a link named, until another load, a Start card or a clear.
+  const projectionBox = document.getElementById(SHARE_PROJECTION_ID) as HTMLInputElement | null;
+  let linkedCounts: { district: string; year: number } | null = null;
+  const loadedCounts = (): { district: string; year: number } | null => {
+    const picker = document.getElementById('load-entity') as HTMLSelectElement | null;
+    const district = picker?.value ?? '';
+    return admPlan.kind === 'fill' && district !== '' ? { district, year: Number(admPlan.mode) } : linkedCounts;
+  };
+  const districtName = (slug: string): string => {
+    const picker = document.getElementById('load-entity') as HTMLSelectElement | null;
+    return [...(picker?.options ?? [])].find((o) => o.value === slug)?.text ?? 'this district';
+  };
+  const students = studentSource(
+    document,
+    () => districtOffer(foundation.projections ?? null, loadedCounts(), parseMode(modeSelect?.value), districtName),
+    () => {
+      const counts = loadedCounts();
+      return counts !== null && counts === linkedCounts ? `This link uses our projection for ${districtName(counts.district)}.` : '';
+    },
+  );
+
   const recompute = (): void => {
     const mode = parseMode(modeSelect?.value);
     const useExample = mode.kind === 'example';
@@ -1060,8 +1089,11 @@ export function initModelTool(
       parameters.parameters.get('membership.hold_harmless_applies')?.value === true;
     if (priorYearGroup) priorYearGroup.hidden = !floorApplies;
 
+    const projection = students?.sync() ?? null;
+    if (projectionBox) projectionBox.value = projection === null ? '' : (loadedCounts()?.district ?? '');
+
     // The math itself lives in model-compute.ts (the foundation report page runs the same function).
-    const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad });
+    const computed = computeModel(readBox, { mode, parameters, foundation, estimates, stateLoad, projection });
     // After the run: the note hides while AOE's long-term counts are in use.
     refreshBlockedNote(computed?.result.stateCounts ?? false);
     showDensityBandNote(runDensityBandNote(computed, stateLoad, readBox('density') ?? ''));
@@ -1449,6 +1481,7 @@ export function initModelTool(
   // picked budget year first moves the selector to that year's parameter set.
   // With no parameter set for the year, nothing is filled (see planAdmPrefill).
   const applyAdmPrefill = (): void => {
+    linkedCounts = null;
     const entity = loadEntity?.value ?? '';
     let pickedYear = loadYear?.value ?? '';
     // A later year whose grade counts are hidden or missing for this district loads FY2026 instead, where AOE's own
@@ -1542,6 +1575,7 @@ export function initModelTool(
       if (note) note.textContent = '';
     }
     userEditedAdm.clear();
+    linkedCounts = null;
     admPlan = { kind: 'none' };
     districtPlans = null;
     aoeWeightedAdm = { year: null, published: null };
@@ -1556,6 +1590,7 @@ export function initModelTool(
   for (const id of EXTRA_BOXES) {
     document.getElementById(id)?.addEventListener('input', recompute);
   }
+  document.querySelector('[data-student-source]')?.addEventListener('change', recompute);
   modeSelect?.addEventListener('change', () => {
     // The compare card clears first; recompute() draws it again for the new mode, or leaves it clear.
     hooks.onClear?.();
@@ -1673,6 +1708,11 @@ export function initModelTool(
     aoeWeightedAdm = sharedDistrict.aoeWeightedAdm;
     stateLoad = sharedDistrict.stateLoad;
   }
+  // A link on our projection: turn the switch on, for the district it names and the year it opened in.
+  const linkedProjection = linkedScenario[SHARE_PROJECTION_ID] ?? '';
+  const openedMode = parseMode(modeSelect?.value);
+  students?.select(linkedProjection !== '');
+  if (linkedProjection !== '' && openedMode.kind === 'live') linkedCounts = { district: linkedProjection, year: openedMode.year };
   if (Object.keys(sharedFields).length > 0) {
     scenarioSource = 'shared_link';
     // Counts only, from the link; never the values.

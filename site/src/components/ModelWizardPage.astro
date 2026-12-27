@@ -16,11 +16,13 @@ import resolvedAdm from '../generated/resolved-adm.json';
 import combiner from '../generated/combiner.json';
 import aoeCounts from '../generated/aoe-counts.json';
 import deflator from '../generated/deflator.json';
+import townProjections from '../generated/town-projections.json';
 import type { StepKey } from '@vt-budget/model';
 import type { StepDef } from '../scripts/wizard/steps.ts';
 import { pageIdOf, stepSetFor, type PageId, type StepSet } from '../scripts/wizard/page-steps.ts';
 import { OMISSION_FACTS } from '../scripts/foundation-card.ts';
 import FoundationCard from './FoundationCard.astro';
+import StudentSource from './StudentSource.astro';
 import AirCard from './AirCard.astro';
 import '../styles/wizard.css';
 import '../styles/foundation-card.css';
@@ -45,6 +47,8 @@ const resolvedAdmData = JSON.stringify(resolvedAdm);
 const combinerData = JSON.stringify(combiner);
 const aoeCountsData = JSON.stringify(aoeCounts);
 const deflatorData = JSON.stringify(deflator);
+/** Only the page with the student-counts switch carries the projections. */
+const projectionsData = page === 'foundation_best_guess' ? JSON.stringify(townProjections) : null;
 
 /** A wizard step's words (title, question, bar name), by step id, from this page's step list. */
 function step(id: StepKey | 'start'): StepDef {
@@ -559,6 +563,7 @@ const compareStep = step('compare');
                holds the containers, the labels and the three boxes' help. The boxes and the slider
                sit outside the form: the boxes tell the tool themselves; the slider only redraws. -->
           <FoundationCard>
+            {page === 'foundation_best_guess' && <StudentSource slot="student-source" idPrefix="foundation" linked />}
             {/* Filled by the model tool beside "Your rate as billed today": the Tax Department's published rate for a town
                 the State bills through this district alone (state-parts.ts stateRateLine), or the note for a town it also
                 bills through other districts (sharedTownNote). */}
@@ -658,6 +663,11 @@ const compareStep = step('compare');
   window.__VT_AOE_COUNTS__ = JSON.parse(aoeCountsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
 </script>
+{projectionsData !== null && (
+  <script is:inline define:vars={{ projectionsData }}>
+    window.__VT_TOWN_PROJECTIONS__ = JSON.parse(projectionsData);
+  </script>
+)}
 
 <script is:inline>
   // Folded text prints closed, so open every fold for print and put each one back after.
@@ -700,7 +710,7 @@ const compareStep = step('compare');
     page
       ? { onResult: page.onResult, onClear: page.onClear, onFieldSet: page.onFieldSet, onDistrictPicked: page.onDistrictPicked }
       : {},
-    { set: foundationSetOf(parameterSets), series: window.__VT_DEFLATOR__ ?? null },
+    { set: foundationSetOf(parameterSets), series: window.__VT_DEFLATOR__ ?? null, projections: window.__VT_TOWN_PROJECTIONS__ ?? null },
   );
   page?.mount(tool);
   // The AIR card follows the district picker. A district that comes in on a shared link is handled with the share link.

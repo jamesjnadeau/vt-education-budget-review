@@ -58,6 +58,7 @@ import { buildHomesteadComparison } from '../homestead-comparison.ts';
 import { buildLtwadmCorrectionFromWarehouse } from '../ltwadm-correction.ts';
 import { buildAoeCountsFromWarehouse } from '../aoe-counts-data.ts';
 import { walkFiles } from '../fs-walk.ts';
+import { buildTownProjectionsFromFiles } from '../projection/site-data.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { readGroupSources } from '../group-sources.ts';
@@ -560,6 +561,8 @@ function main(): number {
   writeJson(join(PATHS.siteGenerated, 'ltwadm-correction.json'), buildLtwadmCorrectionFromWarehouse(today.toISOString()));
   // AOE's own FY2025/FY2026 poverty and English-learner counts, for the /model tool's prefill.
   writeJson(join(PATHS.siteGenerated, 'aoe-counts.json'), buildAoeCountsFromWarehouse());
+  // Our projection of each district's students, for the new-formula card's "Our projection" switch.
+  writeJson(join(PATHS.siteGenerated, 'town-projections.json'), buildTownProjectionsFromFiles());
 
   // The SU's own budget records, then AOE's EdSpend figures over them (AOE wins on a shared year).
   const suSpending = mergeSuSpending(

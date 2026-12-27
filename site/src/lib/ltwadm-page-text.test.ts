@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
+import { gluedWords } from './glued-words.ts';
+
 /**
  * Build-text checks on the built LTWADM page and the lines on SU and town pages.
  * Skipped when the site has not been built. Astro drops the whitespace between a
@@ -14,17 +16,6 @@ const built = existsSync(page);
 function mainOf(html: string): string {
   const m = /<main[\s\S]*?<\/main>/.exec(html);
   return (m ? m[0] : html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
-}
-
-/** Every place a letter or digit touches an inline tag with no space between them, outside tag text. */
-export function gluedWords(html: string): string[] {
-  const out: string[] = [];
-  const open = /([A-Za-z0-9])<(a|strong|em)\b/g;
-  const close = /<\/(a|strong|em)>([A-Za-z0-9])/g;
-  for (const re of [open, close]) {
-    for (const m of html.matchAll(re)) out.push(html.slice(Math.max(0, m.index! - 20), m.index! + 60));
-  }
-  return out;
 }
 
 describe('gluedWords', () => {

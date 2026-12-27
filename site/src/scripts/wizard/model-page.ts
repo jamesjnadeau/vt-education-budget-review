@@ -11,6 +11,7 @@ import type { ParameterSet, StepKey } from '@vt-budget/model';
 
 import { parseMode } from '../adjusted-mode.ts';
 import { cardModel } from '../foundation-card.ts';
+import { projectionOptions } from '../student-projection.ts';
 import { clearFoundationCard, renderFoundationCard, yearFromSlider } from '../foundation-card-view.ts';
 import type { ModelResult, ModelTool } from '../model-tool.ts';
 import { bandBoxApplies } from '../state-parts.ts';
@@ -207,7 +208,7 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     // The view draws the math box only while the card is not blocked (showsCompareMath).
     renderFoundationCard(
       card,
-      cardModel(compare, year, blank, { example }),
+      cardModel(compare, year, blank, { example, ...projectionOptions(last.projection) }),
       () => drawCard(),
       (box) => renderMath(box, stepRows(ctx, compare.rootsFor(year), 'compare', blank, set), goToStep, focusBox, set),
     );
