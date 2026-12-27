@@ -13,6 +13,8 @@ import type { RawParameterSet } from '../scripts/model-tool.ts';
 import type { RateResidual } from './rate-residuals.ts';
 import { rateResidualsForYear } from './rate-residuals-year.ts';
 import type { TownOutlookData } from './town-outlook.ts';
+import { gradeBands, type GradeBands } from './grade-bands.ts';
+import type { TownYear, Year } from './residents.ts';
 
 const files = import.meta.glob<{ default: unknown }>('../generated/*.json', { eager: true });
 
@@ -50,6 +52,14 @@ export function journeyFor(year: number): Journey {
 export function claFor(year: number, slug: string): number | null {
   const years = generated<{ years: { fiscal_year: number; towns: Record<string, { cla?: number | null }> }[] }>('journey-years').years;
   return years.find((y) => y.fiscal_year === year)?.towns[slug]?.cla ?? null;
+}
+
+/** A town's students by grade in one fiscal year, from the same State count as the page's total. */
+export function gradeBandsFor(year: number, slug: string, name: string): GradeBands | null {
+  const file = generated<{ years: Year[]; towns: Record<string, Record<string, TownYear>> }>('adm-subgroups');
+  const schoolYear = file.years.find((y) => y.fiscal_year === year)?.school_year;
+  const town = schoolYear === undefined ? undefined : file.towns[slug]?.[schoolYear];
+  return gradeBands(journeyFor(year).studentsSource?.kind ?? null, town, name);
 }
 
 /** Our projection of each town's students (`town-outlook.json`). */
