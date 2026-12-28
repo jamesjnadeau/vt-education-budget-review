@@ -189,6 +189,14 @@ describe('real Act 170 timeline', () => {
     expect(met.evidence.some((cite) => cite.source === 'facilitator-dec-11')).toBe(true);
   });
 
+  it('links the Kingdom East updates without a local copy (their saved pages carry a site token)', () => {
+    for (const id of ['facilitator-dec-4', 'facilitator-dec-11']) {
+      const src = doc.sources.find((s) => s.id === id);
+      expect(src?.file, id).toBeUndefined();
+      expect(src?.url, id).toMatch(/^https:\/\/www\.kingdomeast\.org\/weekly-act-170-facilitation-update-december-/);
+    }
+  });
+
   it('uses the verified framework page locators', () => {
     const quality = promise('quality-framework');
     expect(quality.promised.where).toBe('Pages 8 and 10');

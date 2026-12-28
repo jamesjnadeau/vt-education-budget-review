@@ -130,34 +130,6 @@ artifacts:
       "Act 170 Merger Committees: Guidance for Meeting Notices & Posting
       Responsibilities," November 9, 2026. Four pages. Direct document address
       linked from https://vtlc.org/resources.
-  - file: weekly-act-170-facilitation-update-december-4-2026.html
-    source_url: https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026
-    retrieved_date: "2026-12-28"
-    retrieval_method: http-fetch
-    sha256: 22bd1609daf6e9fa3f610080fae755a12db513142ccb04a6184b8c903cd4a431
-    bytes: 218035
-    media_type: text/html
-    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
-    document_type: other  # recorded as: original-web-post
-    note: >-
-      Original Kingdom East post, "Weekly Act 170 Facilitation Update: December
-      4, 2026," published 2026-12-04T18:26:28Z. Reports that all 18 committees
-      had convened or scheduled first meetings, sets the goal of two meetings by
-      year-end, and links the previously distributed Statewide Work Plan.
-  - file: weekly-act-170-facilitation-update-december-11-2026.html
-    source_url: https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-11-2026
-    retrieved_date: "2026-12-28"
-    retrieval_method: http-fetch
-    sha256: 5d8aa2b5980dfea0e3d8341e4276f21735ec5b77e704e968805c61fb925c686c
-    bytes: 217220
-    media_type: text/html
-    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
-    document_type: other  # recorded as: original-web-post
-    note: >-
-      Original Kingdom East post, "Weekly Act 170 Facilitation Update: December
-      11, 2026," published 2026-12-11T16:07:24Z and modified December 14.
-      Projects 17 of 18 committees meeting twice by year-end and says the final
-      merger committee report framework will be ready in January.
   - file: vermont-school-consolidation-progress-update-12-21-2026.html
     source_url: https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026/
     retrieved_date: "2026-12-28"

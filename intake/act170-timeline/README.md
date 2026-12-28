@@ -15,9 +15,14 @@ Local copies of the state, facilitators' and Vermont Learning Collaborative sour
 | `Act 170 Statewide Work Plan.pdf` | Six-page statewide work plan linked from the December 4 facilitator update; descriptive local filename assigned to the Google Drive PDF |
 | `Act 170 Good Faith Standard.pdf` | Vermont Learning Collaborative good-faith participation standard, issued September 25, 2026 |
 | `Act 170 Merger Committee Posting Guidance 11.9.pdf` | Meeting notices and posting guidance, November 9, 2026 |
-| `weekly-act-170-facilitation-update-december-4-2026.html` | Kingdom East's original facilitator update post, December 4, 2026 |
-| `weekly-act-170-facilitation-update-december-11-2026.html` | Kingdom East's original facilitator update post, December 11, 2026 |
 | `vermont-school-consolidation-progress-update-12-21-2026.html` | Downs Rachlin Martin's December 21 report about the December 18 facilitator update; secondary source, not the update itself |
+
+Kingdom East's original facilitator update posts of December 4 and December 11, 2026 are cited by link only:
+<https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026> and
+<https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-11-2026>. Both were opened and read on
+2026-12-28. The saved pages were not filed because each embeds the district website's Mapbox browser token, and
+GitHub push protection refuses files that contain it. The owner chose to cite the links rather than edit or keep the
+captures.
 
 ## Search for the December 18 facilitator update
 

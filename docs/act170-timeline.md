@@ -37,6 +37,10 @@ references, and unknown `related` promise IDs.
 
 A source marked `file` must have a real local file. Keep its capture and hash in the matching
 `provenance.yaml`. Do not treat a file path as evidence until you have opened and read it.
+A source can also be cited by `url` alone. Do that when a saved copy cannot be filed. For example,
+pages that embed a website key are refused by GitHub's push protection, as Kingdom East's December 4
+and December 11 updates were. Record why in `intake/act170-timeline/README.md`. Do not edit the
+capture to remove the key.
 
 ### Citations
 
