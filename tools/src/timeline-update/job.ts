@@ -18,7 +18,7 @@ import { validateAgainst } from '../validate/schemas.ts';
 import { applyEdits, sourceFor, type PromiseEdit } from './apply.ts';
 import { renderBrief } from './brief.ts';
 import type { EvidenceCheck } from './fetch.ts';
-import { fitBody, type RunSummary } from './pr-body.ts';
+import { fitBody, type EvidenceCheckShown, type RunSummary } from './pr-body.ts';
 import { parseReport, type UpdateReport } from './report.ts';
 import { selectForCheck } from './select.ts';
 
@@ -285,7 +285,7 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     const cites = [...old.evidence, ...additions];
     const usedNew = newHere.filter((s) => cites.some((c) => c.source === s.id));
 
-    const checked: (typeof change.evidence[number] & { check: true | 'blocked' | 'unchecked' })[] = [];
+    const checked: (typeof change.evidence[number] & { check: EvidenceCheckShown })[] = [];
     let dead: string | null = null;
     for (const e of change.evidence) {
       const ok = await env.fetchOk(e.url);
@@ -321,6 +321,13 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     });
   }
 
+  // The pull request prepare picked must still be open, on the same branch, at every step that writes.
+  const requirePrOpen = (what: string): void => {
+    if (run.reusePr === null) return;
+    const pr = listOpenPrs(env).find((p) => p.number === run.reusePr);
+    if (!pr || pr.headRefName !== run.branch) fail(`Pull request ${run.reusePr} was merged or closed (or moved off ${run.branch}). ${what} Run the job again.`);
+  };
+  requirePrOpen('Nothing was written or pushed.');
   const openNow = listOpenPrs(env).find((p) => p.headRefName === run.branch)?.number ?? null;
   const result: FinishResult = {
     status: 'no-changes', prNumber: openNow, prUrl: openNow ? `${repoUrl(env)}/pull/${openNow}` : null, branch: run.branch,
@@ -351,6 +358,7 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
 
   // The checks take minutes; the open pull request may have been merged or closed meanwhile.
   restoring(() => {
+    requirePrOpen('Nothing was committed or pushed.');
     if (openNow !== null && !listOpenPrs(env).some((p) => p.number === openNow)) {
       fail(`Pull request ${openNow} was merged or closed while the checks ran. Nothing was committed or pushed; run the job again.`);
     }
@@ -391,6 +399,12 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     fail(`The commit is not exactly one edit to ${REGISTRY} on top of ${run.head.slice(0, 7)}: ${unexpected.join('; ') || `parent ${parent.slice(0, 7)}`}. Nothing was pushed.`);
   }
 
+  try {
+    requirePrOpen('The commit was undone and nothing was pushed.');
+  } catch (error) {
+    git(env, ['reset', '-q', '--hard', run.head]);
+    throw error;
+  }
   const pushed = env.run('git', [...NO_HOOKS, 'push', 'origin', `${commitSha}:refs/heads/${run.branch}`], { cwd: env.root });
   if (pushed.code !== 0) {
     // A reviewer added commits to the branch. Take them in, check again, and push the merge.
@@ -403,6 +417,7 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     const mergeSha = git(env, ['rev-parse', 'HEAD']).trim();
     if (env.run('git', ['merge-base', '--is-ancestor', commitSha, mergeSha], { cwd: env.root }).code !== 0) fail('The merged branch does not contain the checked commit. Nothing more was pushed.');
     runChecks(env);
+    requirePrOpen('The merge is only local; nothing more was pushed.');
     git(env, ['push', 'origin', `${mergeSha}:refs/heads/${run.branch}`], `pushing ${run.branch}`);
   }
 

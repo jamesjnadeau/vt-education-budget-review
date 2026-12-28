@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BODY_BUDGET, BODY_LIMIT, fitBody, mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
+import { BODY_BUDGET, BODY_LIMIT, fitBody, mergeRuns, renderRun, sectionVariants, type RunSummary } from './pr-body.ts';
 
 const proposal = (id: string, long = false): RunSummary['proposals'][number] => ({
   id,
@@ -55,6 +55,17 @@ describe('renderRun', () => {
     expect(body).toMatch(/never proof that a deadline was missed/);
   });
 
+  it('says why evidence was not checked, also in the smallest version of the section', () => {
+    const withChecks = (check: 'timeout' | 'unchecked' | 'blocked') => run([{ ...proposal('one'), evidence: [{ ...proposal('one').evidence[0]!, check }] }]);
+    expect(renderRun(withChecks('timeout'))).toMatch(/Not checked: the site did not answer in time/);
+    expect(renderRun(withChecks('unchecked'))).toMatch(/Not checked: the run reached its page limit/);
+    const many = run(Array.from({ length: 34 }, (_, i) => ({ ...proposal(`card-${i}`, true), evidence: proposal(`card-${i}`, true).evidence.map((e) => ({ ...e, check: 'timeout' as const })) })));
+    const smallest = sectionVariants(many).at(-1)!;
+    expect(smallest).toMatch(/shortened to fit/);
+    expect(smallest.match(/not checked, open it yourself/g)?.length).toBe(34);
+    expect(renderRun(many).match(/[Nn]ot checked/g)!.length).toBeGreaterThanOrEqual(34);
+  });
+
   it('keeps a long evidence address whole', () => {
     const p = proposal('long-url', true);
     const body = renderRun(run([p]));
@@ -79,6 +90,18 @@ describe('fitBody', () => {
     expect(body.length).toBeLessThanOrEqual(BODY_LIMIT);
     for (const p of r.proposals) expect(body).toContain(`\`${p.id}\``);
     expect(body.trimEnd().endsWith('<!-- /week -->')).toBe(true);
+  });
+
+  it('never cuts text a reviewer wrote outside the run sections; drops whole old runs instead', () => {
+    const old = (d: string) => `<!-- week ${d} -->\n## Run of ${d}\n${'o'.repeat(25_000)}\n<!-- /week -->`;
+    const existing = `Intro by a reviewer.\n\n${old('2026-12-27')}\n\n${old('2026-12-13')}\n\nREVIEWER NOTE AT THE END ${'n'.repeat(15_000)}`;
+    const body = fitBody(existing, r)!;
+    expect(body.length).toBeLessThanOrEqual(BODY_LIMIT);
+    expect(body).toContain('Intro by a reviewer.');
+    expect(body).toContain(`REVIEWER NOTE AT THE END ${'n'.repeat(15_000)}`);
+    expect(body).toContain('<!-- week 2027-01-10 -->');
+    expect(body).not.toContain('<!-- week 2026-12-13 -->');
+    for (const m of body.matchAll(/<!-- week \d{4}-\d{2}-\d{2} -->/g)) expect(body.indexOf('<!-- /week -->', m.index)).toBeGreaterThan(m.index!);
   });
 
   it('gives up (null) rather than cut this run when the text outside the runs is too long', () => {

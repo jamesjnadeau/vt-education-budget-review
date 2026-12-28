@@ -71,16 +71,21 @@ twice in one run; run the weekly tracker job.
   3. Moves `checked_on` to the run date for every card with a valid report, even with nothing new: that is the
      record that someone looked.
   4. Takes each proposed change one at a time. A change is a new outcome, a new date, new text, or only new
-     citations. It is refused, and the check still recorded, when an evidence page does not answer (a 404, a
-     timeout, plain http, or an address that is not public, at any redirect), or when the file would fail its
-     schema or rules (for example `done` with a date after today). vermont.gov pages are checked only through the
-     project fetcher behind `npm run vt:fetch`, which follows redirects only within vermont.gov, and the page must
-     end on https with a 2xx answer (401/403/429 count as "site refuses automated requests"; no answer in 30 seconds
-     counts as "not checked"). This is a narrower guarantee than for other sites: the job checks https and a public
-     address before handing the first vermont.gov address over, but the shared fetcher (which this job does not
-     change) checks only that each further hop stays on vermont.gov. Each address is checked once a run, up to 60; past that, evidence is marked "not checked" for the
+     citations. It is refused, and the check still recorded, when an evidence page does not answer with a 2xx (a
+     404, plain http, or an address that is not public; for sites other than vermont.gov this is checked at every
+     redirect, up to 5), or when the file would fail its schema or rules (for example `done` with a date after
+     today). A page that does not answer in time is not refused: it is marked "not checked" for the reviewer.
+
+     vermont.gov pages get a narrower check. They are fetched only through the project fetcher behind
+     `npm run vt:fetch`, run as a separate process that is killed after 30 seconds (address lookup included). The
+     job checks https, no credentials and a public address for the vermont.gov address it hands over, and https
+     for the page it ends on. The shared fetcher, which this job does not change, then follows up to 5 more
+     redirects of its own, checking only that each stays on a vermont.gov host; it does not re-check https or a
+     public address at those hops. 401/403/429 count as "site refuses automated requests".
+
+     Each address is checked once a run, up to 60; past that, evidence is marked "not checked" for the
      reviewer, never "dead". Pages on sites that refuse automated requests (401, 403, 429) are
-     accepted and flagged in the PR for the reviewer to open. Citations already on a card stay; new ones (a new
+     accepted and flagged in the PR for the reviewer to open; the PR says which reason applies. Citations already on a card stay; new ones (a new
      source, or a new locator on a listed source) are added after them. A listed source is reused when the address
      matches (path and query exactly; a trailing slash on the path and a `#fragment` are ignored); otherwise a new
      source is added, noted "Added by the timeline update job. Not filed in intake/."
@@ -90,12 +95,14 @@ twice in one run; run the weekly tracker job.
   6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
      `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
      nothing.
-  7. Before committing, stops (putting the file back) if the open pull request was merged or closed while the
-     checks ran, or if this run cannot fit whole in the pull request body under GitHub's limit.
+  7. Before committing, stops (putting the file back) if the pull request prepare picked was merged or closed, or
+     if this run cannot fit whole in the pull request body under GitHub's limit. Making room never cuts this run
+     or any text a person wrote in the body; only whole older runs are dropped (they stay in the branch history).
   8. Commits only `registry/act170-timeline.yaml`, checks the commit is exactly that one edit on the prepared
      commit, and pushes that exact commit. If the push is rejected because a reviewer added commits, it merges them,
-     confirms the merge contains the checked commit, runs the checks again and pushes the merge. Then it opens or
-     updates the pull request.
+     confirms the merge contains the checked commit, runs the checks again and pushes the merge. Right before each
+     push it checks again that the pull request is still open (and stops if not). Then it opens or updates the
+     pull request.
 - Run state is kept in `.git/timeline-update/`, and git hooks are switched off for every git command the job runs.
 
 The report rules (in `tools/src/timeline-update/report.ts`): outcomes are the page's own five; `done` needs `done_on`

@@ -1,59 +1,122 @@
 /**
  * Whether an evidence page a subagent cited answers. Stricter than the tracker job's shared helper
  * (which it must not change): https only at every hop, no credentials, every hop's host resolves to
- * public addresses, at most 5 redirects. vermont.gov pages go only through the project fetcher behind
- * `npm run vt:fetch` (tools/src/fetch/vermont.ts): it follows redirects only to the same host or another
- * vermont.gov host, with its own 5-redirect limit, and supplies the certificate chain those sites need; the
- * page it ends on must still be https. Each address is checked once a run, and when the run's budget is
- * spent the answer is 'unchecked', never "dead".
+ * public addresses, at most 5 redirects.
+ *
+ * vermont.gov pages go only through the project fetcher behind `npm run vt:fetch` (tools/src/fetch/vermont.ts),
+ * run in a child process (vt-check-child.ts) so it can be killed at a 30-second deadline that also covers the
+ * address lookup. That fetcher follows redirects only to vermont.gov hosts, with its own 5-redirect limit; it
+ * does not re-check https or a public address at each of those hops, so for vermont.gov the job checks them
+ * only for the address it hands over, plus https for the page it ends on (a narrower guarantee, documented in
+ * docs/act170-timeline-update-job.md).
+ *
+ * Answers: true (2xx), false (dead, or refused by a rule), 'blocked' (401/403/429), 'timeout' (no answer by
+ * the deadline), 'unchecked' (the run's budget was spent). Each address is checked once a run.
  */
+import { spawn } from 'node:child_process';
 import { lookup } from 'node:dns/promises';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-import { fetchToFolder, isVermontGovUrl } from '../fetch/vermont.ts';
+import { isVermontGovUrl } from '../fetch/vermont.ts';
 import { resolvesPublic } from '../trackers/fetch-ok.ts';
 
 const MAX_HOPS = 5;
 export const RUN_BUDGET = 60;
 const BLOCKED = new Set([401, 403, 429]);
 
-export type EvidenceCheck = boolean | 'blocked' | 'unchecked';
+export type EvidenceCheck = boolean | 'blocked' | 'timeout' | 'unchecked';
 
 export interface EvidenceDeps {
   fetchImpl?: typeof fetch;
   lookupImpl?: typeof lookup;
-  vermontFetch?: (url: string) => Promise<{ finalUrl: string; status?: number }>;
-  /** How long a vermont.gov check may take before it counts as not checked. */
+  /** Replaces the child process (tests). Should stop when `signal` aborts. */
+  vermontFetch?: (url: string, signal: AbortSignal) => Promise<{ finalUrl: string; status: number }>;
+  /** The child command; `<url> <dir>` are appended (tests). */
+  vermontCommand?: string[];
+  /** How long a vermont.gov check may take, address lookup included. */
   timeoutMs?: number;
 }
 
 const VERMONT_TIMEOUT_MS = 30_000;
+const CHILD = fileURLToPath(new URL('./vt-check-child.ts', import.meta.url));
+// `--import tsx` resolves from the working directory, so the child always runs at the repo root.
+const REPO_ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
-async function viaProjectFetcher(url: string): Promise<{ finalUrl: string; status: number }> {
+/** Runs the check in its own process group; on abort the whole group is killed. The parent owns the folder. */
+function viaChild(command: string[], url: string, signal: AbortSignal): Promise<{ finalUrl: string; status: number }> {
   const dir = mkdtempSync(join(tmpdir(), 'timeline-evidence-'));
-  try {
-    return await fetchToFolder(url, dir);
-  } finally {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  return new Promise((resolve, reject) => {
+    const [cmd, ...args] = command;
+    const child = spawn(cmd!, [...args, url, dir], { cwd: REPO_ROOT, detached: true, stdio: ['ignore', 'pipe', 'ignore'] });
+    let out = '';
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', (d: string) => {
+      if (out.length < 10_000) out += d;
+    });
+    const kill = () => {
+      try {
+        process.kill(-child.pid!, 'SIGKILL');
+      } catch {
+        /* already gone */
+      }
+    };
+    signal.addEventListener('abort', kill, { once: true });
+    const done = () => {
+      signal.removeEventListener('abort', kill);
+      rmSync(dir, { recursive: true, force: true });
+    };
+    child.on('error', (e) => {
+      done();
+      reject(e);
+    });
+    child.on('close', () => {
+      done();
+      const line = out.trim().split('\n').pop() ?? '';
+      try {
+        const r = JSON.parse(line) as { status?: unknown; finalUrl?: unknown; error?: unknown };
+        if (typeof r.status === 'number' && typeof r.finalUrl === 'string') resolve({ status: r.status, finalUrl: r.finalUrl });
+        else reject(new Error(typeof r.error === 'string' ? r.error : 'no answer'));
+      } catch {
+        reject(new Error('no answer'));
+      }
+    });
+  });
 }
 
 /** The project fetcher throws "HTTP <status> fetching ..." on a status of 400 or more. */
-async function vermontCheck(url: string, deps: EvidenceDeps): Promise<EvidenceCheck> {
+async function vermontCheck(url: string, deps: EvidenceDeps, lookupImpl: typeof lookup): Promise<EvidenceCheck> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<'late'>((resolve) => {
-    timer = setTimeout(() => resolve('late'), deps.timeoutMs ?? VERMONT_TIMEOUT_MS);
+    timer = setTimeout(() => {
+      controller.abort();
+      resolve('late');
+    }, deps.timeoutMs ?? VERMONT_TIMEOUT_MS);
   });
+  const attempt = async (): Promise<EvidenceCheck> => {
+    const u = new URL(url);
+    if (u.protocol !== 'https:' || u.username || u.password) return false;
+    if (!(await resolvesPublic(u.hostname, lookupImpl))) return false;
+    if (controller.signal.aborted) return 'timeout';
+    try {
+      const res = deps.vermontFetch
+        ? await deps.vermontFetch(url, controller.signal)
+        : await viaChild(deps.vermontCommand ?? [process.execPath, '--import', 'tsx', CHILD], url, controller.signal);
+      return new URL(res.finalUrl).protocol === 'https:' && res.status >= 200 && res.status < 300;
+    } catch (error) {
+      if (controller.signal.aborted) return 'timeout';
+      const status = Number(/HTTP (\d{3})/.exec((error as Error).message ?? '')?.[1]);
+      return BLOCKED.has(status) ? 'blocked' : false;
+    }
+  };
   try {
-    const res = await Promise.race([(deps.vermontFetch ?? viaProjectFetcher)(url), late]);
-    if (res === 'late') return 'unchecked';
-    const status = res.status ?? 200;
-    return new URL(res.finalUrl).protocol === 'https:' && status >= 200 && status < 300;
-  } catch (error) {
-    const status = Number(/HTTP (\d{3})/.exec((error as Error).message ?? '')?.[1]);
-    return BLOCKED.has(status) ? 'blocked' : false;
+    const r = await Promise.race([attempt(), late]);
+    return r === 'late' ? 'timeout' : r;
+  } catch {
+    return false;
   } finally {
     clearTimeout(timer);
   }
@@ -67,9 +130,9 @@ export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<
   try {
     for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
       const u = new URL(current);
+      if (isVermontGovUrl(current)) return await vermontCheck(current, deps, lookupImpl);
       if (u.protocol !== 'https:' || u.username || u.password) return false;
       if (!(await resolvesPublic(u.hostname, lookupImpl))) return false;
-      if (isVermontGovUrl(current)) return await vermontCheck(current, deps);
       const res = await fetchImpl(current, {
         method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(20_000),
         headers: { 'user-agent': 'Mozilla/5.0 (compatible; vt-school-budgets-timeline-job)' },

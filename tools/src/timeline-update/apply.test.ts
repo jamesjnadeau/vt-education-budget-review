@@ -89,6 +89,15 @@ describe('applyEdits', () => {
     expect(parsed(out).promises.find((p) => p.id === 'met-twice')?.what_happened).toBe('New single paragraph about the meetings.');
   });
 
+  it('replaces a folded paragraph whose inner blank line holds spaces, and keeps a blank line after the field', () => {
+    const twoPara = original.replace(/(  - id: met-twice\n(?:.*\n)*?    what_happened: >-\n)((?:      .*\n)+)/, (_m, head: string, body: string) => `${head}${body}      \n      Second paragraph of the old text.\n   \n`);
+    expect(twoPara).not.toBe(original);
+    const edit = { id: 'met-twice', checked_on: '2027-01-10', change: { outcome: 'partly' as const, done_on: null, what_happened: 'New single paragraph about the meetings.', evidence: [{ source: 'drm-dec-21', where: 'x' }] } };
+    const out = applyEdits(twoPara, [edit], []);
+    expect(out).not.toContain('Second paragraph of the old text.');
+    expect(out).toMatch(/New single paragraph about the meetings\.\n   \n/);
+  });
+
   it('keeps Windows line endings in a file that uses them', () => {
     const crlf = original.replace(/\n/g, '\r\n');
     const out = applyEdits(crlf, [{ id: 'facilitation-grant', checked_on: '2027-01-10' }], []);

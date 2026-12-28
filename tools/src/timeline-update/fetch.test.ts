@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 import { evidenceOk, makeEvidenceChecker, type EvidenceDeps } from './fetch.ts';
 
@@ -51,7 +54,7 @@ describe('evidenceOk', () => {
   it('sends vermont.gov pages through the project fetcher only', async () => {
     const calls: string[] = [];
     const { impl, seen } = fetchFrom({});
-    const ok = await evidenceOk('https://education.vermont.gov/a.pdf', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch: async (u) => { calls.push(u); return { finalUrl: u }; } });
+    const ok = await evidenceOk('https://education.vermont.gov/a.pdf', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch: async (u) => { calls.push(u); return { finalUrl: u, status: 200 }; } });
     expect(ok).toBe(true);
     expect(calls).toEqual(['https://education.vermont.gov/a.pdf']);
     expect(seen).toEqual([]);
@@ -59,7 +62,7 @@ describe('evidenceOk', () => {
   });
 
   it('refuses a vermont.gov page that ended on plain http', async () => {
-    expect(await evidenceOk('https://education.vermont.gov/c.pdf', { lookupImpl: publicLookup, vermontFetch: async () => ({ finalUrl: 'http://education.vermont.gov/c.pdf' }) })).toBe(false);
+    expect(await evidenceOk('https://education.vermont.gov/c.pdf', { lookupImpl: publicLookup, vermontFetch: async () => ({ finalUrl: 'http://education.vermont.gov/c.pdf', status: 200 }) })).toBe(false);
   });
 
   it('reads the vermont.gov answer: refusals are blocked, other non-2xx are dead, a slow server is not checked', async () => {
@@ -67,7 +70,51 @@ describe('evidenceOk', () => {
     expect(await evidenceOk('https://education.vermont.gov/d.pdf', deps(async () => { throw new Error('HTTP 403 fetching https://education.vermont.gov/d.pdf. Nothing was saved.'); }))).toBe('blocked');
     expect(await evidenceOk('https://education.vermont.gov/e.pdf', deps(async () => { throw new Error('HTTP 404 fetching x'); }))).toBe(false);
     expect(await evidenceOk('https://education.vermont.gov/f.pdf', deps(async (u) => ({ finalUrl: u, status: 302 })))).toBe(false);
-    expect(await evidenceOk('https://education.vermont.gov/g.pdf', deps(() => new Promise(() => {}), 50))).toBe('unchecked');
+    let aborted = false;
+    const hang: NonNullable<EvidenceDeps['vermontFetch']> = (_u, signal) => new Promise(() => signal.addEventListener('abort', () => { aborted = true; }));
+    expect(await evidenceOk('https://education.vermont.gov/g.pdf', deps(hang, 50))).toBe('timeout');
+    expect(aborted).toBe(true);
+  });
+
+  it('counts a slow address lookup inside the vermont.gov deadline', async () => {
+    const slowLookup = (() => new Promise(() => {})) as never;
+    const r = await evidenceOk('https://education.vermont.gov/h.pdf', { lookupImpl: slowLookup, timeoutMs: 50, vermontFetch: async (u) => ({ finalUrl: u, status: 200 }) });
+    expect(r).toBe('timeout');
+  });
+
+  it('kills the vermont.gov check process when it runs past the deadline', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vt-child-'));
+    const pidFile = join(dir, 'pid');
+    const script = join(dir, 'hang.mjs');
+    writeFileSync(script, `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setInterval(() => {}, 1000);\n`);
+    const started = Date.now();
+    const r = await evidenceOk('https://education.vermont.gov/i.pdf', { lookupImpl: publicLookup, timeoutMs: 1500, vermontCommand: [process.execPath, script] });
+    expect(r).toBe('timeout');
+    expect(Date.now() - started).toBeLessThan(5000);
+    const pid = Number(readFileSync(pidFile, 'utf8'));
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(() => process.kill(pid, 0)).toThrow();
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('runs the real check process, which itself refuses an address that is not vermont.gov (no request made)', async () => {
+    const child = new URL('./vt-check-child.ts', import.meta.url).pathname;
+    const { spawnSync } = await import('node:child_process');
+    const dir = mkdtempSync(join(tmpdir(), 'vt-child-'));
+    const out = spawnSync(process.execPath, ['--import', 'tsx', child, 'https://example.org/', dir], { encoding: 'utf8', cwd: new URL('../../../', import.meta.url).pathname });
+    rmSync(dir, { recursive: true, force: true });
+    expect(out.status).toBe(1);
+    expect(JSON.parse(out.stdout.trim())).toEqual({ error: 'refused: https://example.org/ is not a vermont.gov address' });
+  }, 30_000);
+
+  it('reads the status and final address the vermont.gov check process prints', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'vt-child-'));
+    const script = join(dir, 'answer.mjs');
+    writeFileSync(script, `console.log(JSON.stringify({ status: 200, finalUrl: process.argv[2] }));\n`);
+    expect(await evidenceOk('https://education.vermont.gov/j.pdf', { lookupImpl: publicLookup, vermontCommand: [process.execPath, script] })).toBe(true);
+    writeFileSync(script, `console.log(JSON.stringify({ error: 'HTTP 429 fetching x' })); process.exit(1);\n`);
+    expect(await evidenceOk('https://education.vermont.gov/k.pdf', { lookupImpl: publicLookup, vermontCommand: [process.execPath, script] })).toBe('blocked');
+    rmSync(dir, { recursive: true, force: true });
   });
 
   it('checks each address once a run, and says "unchecked" (not dead) when the run budget is spent', async () => {

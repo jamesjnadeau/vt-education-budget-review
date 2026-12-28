@@ -49,7 +49,7 @@ interface Harness {
   openPrs: { number: number; headRefName: string; updatedAt: string }[];
   prBody: string;
   bodies: string[];
-  fetch: Record<string, boolean | 'blocked' | 'unchecked'>;
+  fetch: Record<string, boolean | 'blocked' | 'timeout' | 'unchecked'>;
   failNpm: string | null;
   ghFail: string | null;
   onNpm: ((args: string[]) => void) | null;
@@ -372,6 +372,43 @@ describe('finish', () => {
     expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*closed/);
     expect(git(h.remote, 'rev-parse', 'timeline/update-2026-12-27')).toBe(before);
     expect(read(h.root, REGISTRY)).toBe(timeline);
+  });
+
+  it('stops before writing anything when the pull request prepare picked is no longer open', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    await prepare(h.env, {});
+    report('grant');
+    h.openPrs = [];
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*70.*(merged or closed)/);
+    expect(read(h.root, REGISTRY)).toBe(timeline);
+    expect(h.npm.some((c) => c.includes('build:data'))).toBe(false);
+  });
+
+  it('stops before the second push when the pull request closed during the second round of checks', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    await prepare(h.env, {});
+    report('grant');
+    const other = join(base, 'other2');
+    execFileSync('git', ['clone', '-q', '-b', 'timeline/update-2026-12-27', h.remote, other]);
+    git(other, 'config', 'user.name', 'Reviewer');
+    git(other, 'config', 'user.email', 'r@example.org');
+    write(other, 'REVIEW.md', 'note\n');
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', 'reviewer');
+    git(other, 'push', '-q', 'origin', 'timeline/update-2026-12-27');
+    const reviewer = git(h.remote, 'rev-parse', 'timeline/update-2026-12-27');
+    let builds = 0;
+    h.onNpm = (args) => {
+      if (args.includes('build:data') && ++builds === 2) h.openPrs = [];
+    };
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*70.*(merged or closed)/);
+    expect(git(h.remote, 'rev-parse', 'timeline/update-2026-12-27')).toBe(reviewer);
   });
 
   it('stops before pushing when the run cannot fit in the pull request body', async () => {

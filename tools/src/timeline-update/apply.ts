@@ -48,7 +48,7 @@ function wrap(text: string, width: number): string[] {
  * inside the field (between paragraphs) belong to it; blank lines after its last indented line do not.
  */
 function replaceField(block: string, key: string, rendered: string): string {
-  const re = new RegExp(`^    ${key}:.*\\n(?:\\n*(?: {6,}\\S.*\\n))*`, 'm');
+  const re = new RegExp(`^    ${key}:.*\\n(?:(?: *\\n)*(?: {6,}\\S.*\\n))*`, 'm');
   if (!re.test(block)) throw new Error(`The card has no ${key} field to replace.`);
   return block.replace(re, () => `${rendered}\n`);
 }
