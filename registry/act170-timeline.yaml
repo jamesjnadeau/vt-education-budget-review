@@ -8,6 +8,7 @@ sources:
   - { id: posting-guidance, title: "Act 170 Merger Committees — Guidance for Meeting Notices & Posting Responsibilities", publisher: Vermont Learning Collaborative, url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/fb3ba25f-59b7-4f1e-8927-a07ba440fcb0/Act%20170%20Merger%20Committee%20Posting%20Guidance%2011.9.pdf", date: 2026-11-09, file: "intake/act170-timeline/Act 170 Merger Committee Posting Guidance 11.9.pdf" }
   - { id: statewide-work-plan, title: "Act 170 Merger Committees — Statewide Work Plan and Implementation Expectations", publisher: Vermont Learning Collaborative, url: "https://drive.google.com/file/d/1fuaYKL6mSX8HkQIFvv6SmdoJdry-LKei/view", date: null, file: "intake/act170-timeline/Act 170 Statewide Work Plan.pdf", note: "The PDF has no issue date. Kingdom East's December 4 update links it as previously distributed." }
   - { id: facilitator-dec-4, title: "Weekly Act 170 Facilitation Update: December 4, 2026", publisher: Kingdom East School District, url: "https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026", date: 2026-12-04, file: "intake/act170-timeline/weekly-act-170-facilitation-update-december-4-2026.html" }
+  - { id: drm-nov-30, title: "Vermont School Consolidation: Progress Update Nov 30, 2026", publisher: Downs Rachlin Martin PLLC (republished by Vermont Business Magazine), url: "https://vermontbiz.com/news/2026/december/01/vermont-school-consolidation-progress-update-nov-30-2026", date: 2026-11-30, note: "Republished law-firm update. Its earlier schedule is second-hand; the original schedule was not found." }
   - { id: facilitator-dec-11, title: "Weekly Act 170 Facilitation Update: December 11, 2026", publisher: Kingdom East School District, url: "https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-11-2026", date: 2026-12-11, file: "intake/act170-timeline/weekly-act-170-facilitation-update-december-11-2026.html" }
   - { id: drm-dec-21, title: "Vermont School Consolidation: Progress Update 12.21.2026", publisher: Downs Rachlin Martin PLLC, url: "https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026/", date: 2026-12-21, file: "intake/act170-timeline/vermont-school-consolidation-progress-update-12-21-2026.html", note: "The law firm's secondary report of the facilitator's December 18 update. The original update was not found." }
   - { id: aoe-memo, title: "Act 170 Merger Planning: Technical Assistance, Resources, and Recommended Approach", publisher: Vermont Agency of Education, url: "https://education.vermont.gov/sites/aoe/files/documents/edu-memo-act-170-merger-recommendations-2026.pdf", date: 2026-10-23, file: "intake/act170-timeline/edu-memo-act-170-merger-recommendations-2026.pdf" }
@@ -126,12 +127,12 @@ promises:
     what_happened: >-
       Nine of 18 groups have linked minutes from a meeting by October 15. Group 11 canceled its
       October 15 meeting. Group 17's September 29 meeting became an information session after
-      members questioned whether it was properly warned, so it is not counted. Downs Rachlin
+      members asked whether the public got proper notice, so it is not counted. Downs Rachlin
       Martin's December 21 article is the law firm's report of the December 18 facilitator
-      update; it gives Group 17's first meeting as December 22. The original update was not
-      found. By the December 27 trackers, 16 of 18 groups had linked minutes from a meeting;
-      Groups 14 and 17 did not. Public-notice questions slowed some groups. November 9 guidance
-      then set out who should post notices and minutes.
+      update; it says Group 17's first meeting was scheduled for December 22. The original
+      update was not found. By the December 27 trackers, 16 of 18 groups had linked minutes from
+      a meeting; Groups 14 and 17 did not. Public-notice questions slowed some groups. November 9
+      guidance then set out who should post notices and minutes.
     evidence:
       - { source: vtdigger-open-meetings, where: "Group 17 and public-notice questions" }
       - { source: posting-guidance, where: "November 9 posting guidance" }
@@ -147,7 +148,7 @@ promises:
       - { group: 12, date: 2026-10-08, source_url: "https://drive.google.com/file/d/1fCQAv6oBtta9BhF5_mzDzcqn8mzNQ49O/view?usp=drive_web" }
       - { group: 15, date: 2026-09-30, source_url: "https://docs.google.com/document/d/1drc3MkLH4uO7raKj535PmuumnPfRaPkb7q8Q5I8CiW0/edit?tab=t.0" }
       - { group: 19, date: 2026-09-30, source_url: "https://drive.google.com/file/d/1rgrcCoKkWR4aXq_DoYdlDd586R2f6Fb_/view?usp=sharing" }
-      - { group: 20, date: 2026-10-08, source_url: "https://drive.google.com/file/d/1ByT9BDNjWtnecVAnuS1Xf0BHRcqDIko-WvAcdSI_X5Q/edit?usp=sharing" }
+      - { group: 20, date: 2026-10-08, source_url: "https://docs.google.com/document/d/1ByT9BDNjWtnecVAnuS1Xf0BHRcqDIko-WvAcdSI_X5Q/edit?usp=sharing" }
   - id: rubric-to-aoe
     title: Proposed educational quality rubric goes to AOE
     by: aoe
@@ -194,7 +195,7 @@ promises:
     owner: merger-groups
     kind: plan
     due: 2026-12
-    promised: { source: facilitator-dec-11, where: "Statewide Merger Committee Meeting Status" }
+    promised: { source: facilitator-dec-4, where: "Statewide Merger Committee Meeting Status: operational goal" }
     later_dues: []
     applies_if: null
     outcome: partly
@@ -217,7 +218,7 @@ promises:
     owner: aoe
     kind: plan
     due: 2026-12
-    promised: { source: aoe-memo, where: "Pages 7 and 10" }
+    promised: { source: aoe-memo, where: "Pages 8 and 10" }
     later_dues: []
     applies_if: null
     outcome: none-found
@@ -226,13 +227,16 @@ promises:
       AOE's October 23 memo said, “The Agency and State Board of Education are working toward a
       goal of publishing the framework in December 2026.” The Board committee's November 24
       workplan then said, “The AOE is developing its own review framework in parallel,” with the
-      Board's own framework aligned “where possible.” The Secretary's December 16 update still
-      described the framework as being developed. Searches found no published framework as of
-      December 28. The Board's separate February vote is tracked in its own card.
+      Board's own framework aligned “where possible.” A November 30 Downs Rachlin Martin report
+      repeated a second-hand schedule that put quality rubrics in late November. The original
+      schedule was not found. The Secretary's December 16 update still described the framework
+      as being developed. Searches found no published framework as of December 28. The Board's
+      separate February vote is tracked in its own card.
     evidence:
       - { source: aoe-memo, where: "Quality Evaluation Framework: October–December 2026" }
       - { source: board-workplan, where: "Purpose and deliverables, page 1" }
-      - { source: secretary-dec-16, where: "Pages 5–6: continuing framework development" }
+      - { source: drm-nov-30, where: "Agency of Education: The financial modeling question remains unanswered" }
+      - { source: secretary-dec-16, where: "Pages 6–7: continuing framework development" }
     checked_on: 2026-12-28
     related: [board-framework-vote, rubric-to-aoe]
   - id: updated-data
@@ -266,7 +270,7 @@ promises:
     checked_on: 2026-12-28
     related: [final-reports]
   - id: fiscal-agents
-    title: Each merger group names a district to handle its money
+    title: Each merger group names a district or supervisory union to handle its money
     by: facilitator
     owner: merger-groups
     kind: plan
@@ -500,7 +504,7 @@ promises:
     applies_if: a group proposes a merger
     outcome: none-found
     done_on: null
-    what_happened: This is due 30 days after the Secretary gets a report, or December 1, 2027, whichever is first. The Board may act without it.
+    what_happened: This is due 30 days after the Secretary gets the report and proposed articles of agreement, or December 1, 2027, whichever is first. If the recommendation does not arrive in time, the State Board must proceed without it.
     evidence: []
     checked_on: 2026-12-28
     related: [board-findings]
@@ -545,7 +549,7 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: The interim report considers the groups' final recommendations and possible CESA border changes.
+    what_happened: A CESA is a cooperative educational service area, a regional group that provides shared school services. The interim report considers the groups' final recommendations and possible CESA border changes.
     evidence: []
     checked_on: 2026-12-28
     related: [cesa-final-advice]
@@ -605,7 +609,11 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: The report names small districts left out and advises whether and how they should merge.
+    what_happened: >-
+      The report covers districts with fewer than 750 students, using the law's enrollment
+      measure called average daily membership, a count of students used in school funding.
+      It covers only districts that had not merged with a neighboring school district by
+      July 1, 2028, and recommends whether and how they should merge.
     evidence: []
     checked_on: 2026-12-28
     related: []

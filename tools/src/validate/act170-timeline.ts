@@ -54,7 +54,7 @@ export function checkTimeline(data: unknown, file: string, today: string): Findi
       add('error', 'timeline-future-check', `${id}: checked_on ${promise.checked_on} is after ${today}.`);
     }
 
-    if (promise.outcome === 'done' || promise.outcome === 'partly') {
+    if (promise.outcome === 'done' || promise.outcome === 'partly' || promise.outcome === 'dropped') {
       if (list(promise.evidence).length === 0) {
         add('error', 'timeline-no-evidence', `${id}: ${promise.outcome} needs at least one evidence source.`);
       }

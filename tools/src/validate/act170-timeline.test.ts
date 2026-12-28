@@ -1,12 +1,15 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { EMPTY_TIMELINE, readTimeline } from '../timeline/read.ts';
 import type { TimelineDoc } from '../timeline/timeline.ts';
 import { checkTimeline } from './act170-timeline.ts';
 import { validateAgainst } from './schemas.ts';
+
+const TODAY = '2026-12-28';
 
 function validDoc(): TimelineDoc {
   return {
@@ -42,24 +45,24 @@ function validDoc(): TimelineDoc {
   };
 }
 
-function changed(change: (doc: ReturnType<typeof validDoc>) => void) {
+function changed(change: (doc: TimelineDoc) => void) {
   const doc = validDoc();
   change(doc);
   return doc;
 }
 
-function errors(doc: unknown, today = '2026-12-28') {
+function errors(doc: unknown, today: string) {
   return checkTimeline(doc, 'registry/act170-timeline.yaml', today).filter((f) => f.severity === 'error');
 }
 
-function warnings(doc: unknown, today = '2026-12-28') {
+function warnings(doc: unknown, today: string) {
   return checkTimeline(doc, 'registry/act170-timeline.yaml', today).filter((f) => f.severity === 'warning');
 }
 
 describe('Act 170 timeline schema', () => {
   it('accepts a valid document', () => {
     expect(validateAgainst('act170-timeline', validDoc())).toEqual([]);
-    expect(errors(validDoc())).toEqual([]);
+    expect(errors(validDoc(), TODAY)).toEqual([]);
   });
 
   it('rejects unknown fields', () => {
@@ -89,31 +92,44 @@ describe('Act 170 timeline schema', () => {
 
 describe('checkTimeline', () => {
   it.each([
+    ['promised', () => changed((d) => { d.promises[0]!.promised.source = 'missing'; })],
     [
-      'promised',
-      () => changed((d) => { d.promises[0]!.promised.source = 'missing'; }),
-    ],
-    [
-      'evidence',
-      () => changed((d) => { d.promises[0]!.evidence = [{ source: 'missing' }]; }),
-    ],
-    [
-      'later_dues',
+      'evidence after a known reference',
       () => changed((d) => {
-        d.promises[0]!.later_dues = [{ due: '2026-11-15', source: 'missing', changed_by: 'promiser' }];
+        d.promises[0]!.evidence = [{ source: 'act-170' }, { source: 'missing-evidence' }];
+      }),
+    ],
+    [
+      'later_dues after a known reference',
+      () => changed((d) => {
+        d.promises[0]!.later_dues = [
+          { due: '2026-11-15', source: 'act-170', changed_by: 'promiser' },
+          { due: '2026-12-15', source: 'missing-later', changed_by: 'promiser' },
+        ];
       }),
     ],
   ])('reports an unknown source id in %s', (_where, make) => {
-    const found = errors(make());
+    const found = errors(make(), TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-unknown-source');
+  });
+
+  it('checks every related item, including an unknown id after a known one', () => {
+    const doc = changed((d) => {
+      d.promises.push({ ...structuredClone(d.promises[0]!), id: 'other-promise' });
+      d.promises[0]!.related = ['other-promise', 'missing-related'];
+    });
+    const found = errors(doc, TODAY);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.rule).toBe('timeline-unknown-related');
+    expect(found[0]!.message).toContain('missing-related');
   });
 
   it('reports a repeated promise id', () => {
     const doc = changed((d) => {
       d.promises.push(structuredClone(d.promises[0]!));
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-duplicate-id');
   });
@@ -122,27 +138,26 @@ describe('checkTimeline', () => {
     const doc = changed((d) => {
       d.sources.push(structuredClone(d.sources[0]!));
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-duplicate-id');
   });
 
-  it('reports an unknown related promise id', () => {
-    const doc = changed((d) => {
-      d.promises[0]!.related = ['missing'];
-    });
-    const found = errors(doc);
-    expect(found).toHaveLength(1);
-    expect(found[0]!.rule).toBe('timeline-unknown-related');
-  });
-
-  it('reports a check dated after today', () => {
+  it('reports a check dated after the supplied evaluation day', () => {
     const doc = changed((d) => {
       d.promises[0]!.checked_on = '2026-12-29';
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-future-check');
+  });
+
+  it('allows the same checked_on date on that day and on a later evaluation day', () => {
+    const doc = changed((d) => {
+      d.promises[0]!.checked_on = '2026-12-29';
+    });
+    expect(errors(doc, '2026-12-29')).toEqual([]);
+    expect(errors(doc, '2026-12-30')).toEqual([]);
   });
 
   it.each(['done', 'partly'] as const)('reports %s without evidence', (outcome) => {
@@ -150,7 +165,17 @@ describe('checkTimeline', () => {
       d.promises[0]!.outcome = outcome;
       if (outcome === 'done') d.promises[0]!.done_on = '2026-10-15';
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.rule).toBe('timeline-no-evidence');
+  });
+
+  it('reports dropped with a reason but no supporting evidence', () => {
+    const doc = changed((d) => {
+      d.promises[0]!.outcome = 'dropped';
+      d.promises[0]!.what_happened = 'The promiser withdrew this work.';
+    });
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-no-evidence');
   });
@@ -160,7 +185,7 @@ describe('checkTimeline', () => {
       d.promises[0]!.outcome = 'done';
       d.promises[0]!.evidence = [{ source: 'act-170' }];
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-no-evidence');
   });
@@ -168,8 +193,9 @@ describe('checkTimeline', () => {
   it.each(['dropped', 'not-needed'] as const)('reports %s without a reason', (outcome) => {
     const doc = changed((d) => {
       d.promises[0]!.outcome = outcome;
+      d.promises[0]!.evidence = [{ source: 'act-170' }];
     });
-    const found = errors(doc);
+    const found = errors(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!).toMatchObject({ rule: 'timeline-no-reason' });
   });
@@ -179,10 +205,22 @@ describe('checkTimeline', () => {
       d.promises[0]!.due = '2026-12-01';
       d.promises[0]!.checked_on = '2026-12-13';
     });
-    const found = warnings(doc);
+    const found = warnings(doc, TODAY);
     expect(found).toHaveLength(1);
     expect(found[0]!.rule).toBe('timeline-stale');
-    expect(errors(doc)).toEqual([]);
+    expect(errors(doc, TODAY)).toEqual([]);
+  });
+
+  it('also warns for a partly done open promise', () => {
+    const doc = changed((d) => {
+      d.promises[0]!.due = '2026-12-01';
+      d.promises[0]!.checked_on = '2026-12-13';
+      d.promises[0]!.outcome = 'partly';
+      d.promises[0]!.evidence = [{ source: 'act-170' }];
+    });
+    const found = warnings(doc, TODAY);
+    expect(found).toHaveLength(1);
+    expect(found[0]!.rule).toBe('timeline-stale');
   });
 
   it('does not warn at exactly 14 days', () => {
@@ -190,12 +228,55 @@ describe('checkTimeline', () => {
       d.promises[0]!.due = '2026-12-01';
       d.promises[0]!.checked_on = '2026-12-14';
     });
-    expect(warnings(doc)).toEqual([]);
+    expect(warnings(doc, TODAY)).toEqual([]);
+  });
+
+  it.each([
+    ['due today', { due: TODAY }],
+    ['due in the future', { due: '2027-01-01' }],
+    ['done', { outcome: 'done', done_on: 'unknown', evidence: [{ source: 'act-170' }] }],
+    ['dropped', { outcome: 'dropped', what_happened: 'Withdrawn by the promiser.', evidence: [{ source: 'act-170' }] }],
+    ['not-needed', { outcome: 'not-needed', what_happened: 'The condition did not arise.', evidence: [{ source: 'act-170' }] }],
+  ])('does not warn when the row is %s even if its last check is old', (_label, over) => {
+    const doc = changed((d) => {
+      Object.assign(d.promises[0]!, {
+        due: '2026-12-01',
+        checked_on: '2026-12-13',
+        ...over,
+      });
+    });
+    expect(warnings(doc, TODAY)).toEqual([]);
+  });
+
+  it('uses a later legal due date when deciding whether a promise is past due', () => {
+    const doc = changed((d) => {
+      d.promises[0]!.due = '2026-12-01';
+      d.promises[0]!.checked_on = '2026-12-13';
+      d.promises[0]!.later_dues = [{ due: '2027-01-15', source: 'act-170', changed_by: 'law' }];
+    });
+    expect(warnings(doc, TODAY)).toEqual([]);
+  });
+
+  it('keeps a promiser extension from suppressing a stale warning', () => {
+    const doc = changed((d) => {
+      d.promises[0]!.due = '2026-12-01';
+      d.promises[0]!.checked_on = '2026-12-13';
+      d.promises[0]!.later_dues = [{ due: '2027-01-15', source: 'act-170', changed_by: 'promiser' }];
+    });
+    expect(warnings(doc, TODAY).map((f) => f.rule)).toEqual(['timeline-stale']);
   });
 });
 
 describe('readTimeline', () => {
-  const dir = mkdtempSync(join('/workspace/scratch/', 'act170-timeline-read-'));
+  let dir: string;
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), 'act170-timeline-read-'));
+  });
+
+  afterEach(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
 
   it('returns an empty document for a missing file', () => {
     expect(readTimeline(join(dir, 'missing.yaml'))).toEqual(EMPTY_TIMELINE);

@@ -1,65 +1,82 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
 import { PATHS, REPO_ROOT } from '../paths.ts';
 import { readTimeline } from '../timeline/read.ts';
+import { vermontDate } from '../timeline/timeline.ts';
 import { checkTimeline } from './act170-timeline.ts';
 import { validateAgainst } from './schemas.ts';
 
 const expected = [
-  ['facilitation-grant', '2026-08-02', 'legislature', 'aoe', 'law'],
-  ['hire-facilitators', '2026-09-01', 'legislature', 'facilitator', 'law'],
-  ['name-members', '2026-09-15', 'legislature', 'districts', 'law'],
-  ['good-faith-standard', '2026-09', 'facilitator', 'facilitator', 'plan'],
-  ['form-groups', '2026-10-15', 'legislature', 'facilitator', 'law'],
-  ['first-meetings', '2026-10-15', 'legislature', 'merger-groups', 'law'],
-  ['rubric-to-aoe', '2026-12-09', 'aoe', 'contractor', 'contract'],
-  ['plan-organize', '2026-12', 'facilitator', 'merger-groups', 'plan'],
-  ['met-twice', '2026-12', 'facilitator', 'merger-groups', 'plan'],
-  ['quality-framework', '2026-12', 'aoe', 'aoe', 'plan'],
-  ['updated-data', '2027-01', 'aoe', 'aoe', 'plan'],
-  ['report-outline', '2027-01', 'facilitator', 'facilitator', 'plan'],
-  ['fiscal-agents', '2027-01', 'facilitator', 'merger-groups', 'plan'],
-  ['plan-baseline', '2027-01', 'facilitator', 'merger-groups', 'plan'],
-  ['calculator-to-aoe', '2027-01-15', 'aoe', 'contractor', 'contract'],
-  ['clerk-report', '2027-01-15', 'legislature', 'secretary-of-state', 'law'],
-  ['status-report', '2027-02-01', 'legislature', 'facilitator', 'law'],
-  ['board-framework-vote', '2027-02', 'state-board', 'state-board', 'plan'],
-  ['staffing-tools-to-aoe', '2027-02-28', 'aoe', 'contractor', 'contract'],
-  ['publish-tools', '2027-03', 'aoe', 'aoe', 'plan'],
-  ['plan-alternatives', '2027-03', 'facilitator', 'merger-groups', 'plan'],
-  ['tool-training', '2027-05-31', 'aoe', 'contractor', 'contract'],
-  ['plan-compare', '2027-06', 'facilitator', 'merger-groups', 'plan'],
-  ['board-practice-run', '2027-06', 'state-board', 'state-board', 'plan'],
-  ['plan-write-report', '2027-08', 'facilitator', 'merger-groups', 'plan'],
-  ['final-reports', '2027-09-01', 'legislature', 'merger-groups', 'law'],
-  ['secretary-recommendations', '2027-12-01', 'legislature', 'aoe', 'law'],
-  ['board-findings', '2027-12-15', 'legislature', 'state-board', 'law'],
-  ['final-recommendations-report', '2028-01-01', 'legislature', 'facilitator', 'law'],
-  ['cesa-early-advice', '2028-01-01', 'legislature', 'aoe', 'law'],
-  ['merger-votes', '2028-03-07', 'legislature', 'voters', 'law'],
-  ['results-report', '2028-12-01', 'legislature', 'facilitator', 'law'],
-  ['cesa-final-advice', '2028-12-01', 'legislature', 'aoe', 'law'],
-  ['small-districts-report', '2029-11-01', 'legislature', 'state-board', 'law'],
+  ['facilitation-grant', '2026-08-02', 'legislature', 'aoe', 'law', 'none-found'],
+  ['hire-facilitators', '2026-09-01', 'legislature', 'facilitator', 'law', 'done'],
+  ['name-members', '2026-09-15', 'legislature', 'districts', 'law', 'none-found'],
+  ['good-faith-standard', '2026-09', 'facilitator', 'facilitator', 'plan', 'done'],
+  ['form-groups', '2026-10-15', 'legislature', 'facilitator', 'law', 'done'],
+  ['first-meetings', '2026-10-15', 'legislature', 'merger-groups', 'law', 'partly'],
+  ['rubric-to-aoe', '2026-12-09', 'aoe', 'contractor', 'contract', 'none-found'],
+  ['plan-organize', '2026-12', 'facilitator', 'merger-groups', 'plan', 'partly'],
+  ['met-twice', '2026-12', 'facilitator', 'merger-groups', 'plan', 'partly'],
+  ['quality-framework', '2026-12', 'aoe', 'aoe', 'plan', 'none-found'],
+  ['updated-data', '2027-01', 'aoe', 'aoe', 'plan', 'none-found'],
+  ['report-outline', '2027-01', 'facilitator', 'facilitator', 'plan', 'none-found'],
+  ['fiscal-agents', '2027-01', 'facilitator', 'merger-groups', 'plan', 'none-found'],
+  ['plan-baseline', '2027-01', 'facilitator', 'merger-groups', 'plan', 'none-found'],
+  ['calculator-to-aoe', '2027-01-15', 'aoe', 'contractor', 'contract', 'none-found'],
+  ['clerk-report', '2027-01-15', 'legislature', 'secretary-of-state', 'law', 'none-found'],
+  ['status-report', '2027-02-01', 'legislature', 'facilitator', 'law', 'none-found'],
+  ['board-framework-vote', '2027-02', 'state-board', 'state-board', 'plan', 'none-found'],
+  ['staffing-tools-to-aoe', '2027-02-28', 'aoe', 'contractor', 'contract', 'none-found'],
+  ['publish-tools', '2027-03', 'aoe', 'aoe', 'plan', 'none-found'],
+  ['plan-alternatives', '2027-03', 'facilitator', 'merger-groups', 'plan', 'none-found'],
+  ['tool-training', '2027-05-31', 'aoe', 'contractor', 'contract', 'none-found'],
+  ['plan-compare', '2027-06', 'facilitator', 'merger-groups', 'plan', 'none-found'],
+  ['board-practice-run', '2027-06', 'state-board', 'state-board', 'plan', 'none-found'],
+  ['plan-write-report', '2027-08', 'facilitator', 'merger-groups', 'plan', 'none-found'],
+  ['final-reports', '2027-09-01', 'legislature', 'merger-groups', 'law', 'none-found'],
+  ['secretary-recommendations', '2027-12-01', 'legislature', 'aoe', 'law', 'none-found'],
+  ['board-findings', '2027-12-15', 'legislature', 'state-board', 'law', 'none-found'],
+  ['final-recommendations-report', '2028-01-01', 'legislature', 'facilitator', 'law', 'none-found'],
+  ['cesa-early-advice', '2028-01-01', 'legislature', 'aoe', 'law', 'none-found'],
+  ['merger-votes', '2028-03-07', 'legislature', 'voters', 'law', 'none-found'],
+  ['results-report', '2028-12-01', 'legislature', 'facilitator', 'law', 'none-found'],
+  ['cesa-final-advice', '2028-12-01', 'legislature', 'aoe', 'law', 'none-found'],
+  ['small-districts-report', '2029-11-01', 'legislature', 'state-board', 'law', 'none-found'],
 ] as const;
+
+const trackerGroupIds = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20] as const;
+
+function trackerEntries(group: number) {
+  const text = readFileSync(join(REPO_ROOT, 'site/src/content/trackers', `${group}.md`), 'utf8');
+  return [...text.matchAll(/^- \[(2026-[0-9]{2}-[0-9]{2})\]\((https?:\/\/[^)]+)\)/gm)].map((match) => ({
+    group,
+    date: match[1]!,
+    source_url: match[2]!,
+  }));
+}
 
 describe('real Act 170 timeline', () => {
   const doc = readTimeline(PATHS.act170Timeline);
+  const byId = new Map(doc.promises.map((p) => [p.id, p]));
+  const promise = (id: string) => {
+    const found = byId.get(id);
+    expect(found, `missing promise ${id}`).toBeDefined();
+    return found!;
+  };
 
-  it('passes its schema and cross-reference rules without errors', () => {
+  it('passes its schema and cross-reference rules without errors on the actual current day', () => {
     expect(validateAgainst('act170-timeline', doc)).toEqual([]);
-    expect(checkTimeline(doc, PATHS.act170Timeline, '2026-12-28').filter((f) => f.severity === 'error')).toEqual([]);
+    expect(checkTimeline(doc, PATHS.act170Timeline, vermontDate(new Date())).filter((f) => f.severity === 'error')).toEqual([]);
   });
 
-  it('contains exactly the 34 promised duties with their planned dates and owners', () => {
+  it('contains exactly the 34 promised duties with their planned dates, owners and initial outcomes', () => {
     expect(doc.promises).toHaveLength(34);
-    const byId = new Map(doc.promises.map((p) => [p.id, p]));
     expect(
       expected.map(([id]) => {
         const p = byId.get(id);
-        return p && [p.id, p.due, p.by, p.owner, p.kind];
+        return p && [p.id, p.due, p.by, p.owner, p.kind, p.outcome];
       }),
     ).toEqual(expected.map((row) => [...row]));
   });
@@ -69,9 +86,83 @@ describe('real Act 170 timeline', () => {
     expect(missing).toEqual([]);
   });
 
-  it('lists the nine groups with a first meeting by October 15', () => {
-    const first = doc.promises.find((p) => p.id === 'first-meetings');
-    expect(first?.groups?.map((g) => g.group)).toEqual([5, 7, 8, 9, 10, 12, 15, 19, 20]);
-    expect(first?.groups?.every((g) => g.date <= '2026-10-15')).toBe(true);
+  it('matches every first-meeting group/date/source_url tuple to its read-only tracker', () => {
+    const first = promise('first-meetings');
+    expect(first.groups?.map((g) => g.group)).toEqual([5, 7, 8, 9, 10, 12, 15, 19, 20]);
+    for (const actual of first.groups ?? []) {
+      const logged = trackerEntries(actual.group).at(-1);
+      expect(logged, `tracker entry for group ${actual.group}`).toEqual(actual);
+      expect(actual.date <= '2026-10-15').toBe(true);
+    }
+  });
+
+  it('pins public meeting counts to the read-only trackers instead of the YAML prose', () => {
+    const entries = trackerGroupIds.map((group) => trackerEntries(group));
+    expect(entries.filter((meetings) => meetings.length >= 1)).toHaveLength(16);
+    expect(entries.filter((meetings) => meetings.length >= 2)).toHaveLength(12);
+    expect(promise('first-meetings').what_happened).toContain('Nine of 18 groups');
+    expect(promise('first-meetings').what_happened).toContain('16 of 18 groups');
+    expect(promise('met-twice').what_happened).toContain('12 of 18 groups');
+    expect(promise('met-twice').what_happened).toContain('1, 2, 5, 7, 9, 10, 11, 12, 13, 18, 19 and 20');
+  });
+
+  it('describes Group 17 December 22 only as a scheduled meeting', () => {
+    const text = promise('first-meetings').what_happened ?? '';
+    expect(text).toContain("Group 17's first meeting was scheduled for December 22");
+    expect(text).toContain("whether the public got proper notice");
+  });
+
+  it('pins the reciprocal framework links and required condition', () => {
+    expect(promise('quality-framework').related).toEqual(expect.arrayContaining(['board-framework-vote', 'rubric-to-aoe']));
+    expect(promise('board-framework-vote').related).toContain('quality-framework');
+    expect(promise('rubric-to-aoe').related).toContain('quality-framework');
+    for (const id of ['secretary-recommendations', 'board-findings', 'merger-votes']) {
+      expect(promise(id).applies_if).toBe('a group proposes a merger');
+    }
+  });
+
+  it('starts the Secretary review only after receiving both required documents', () => {
+    const text = promise('secretary-recommendations').what_happened ?? '';
+    expect(text).toContain('report and proposed articles of agreement');
+    expect(text).toContain('must proceed without it');
+  });
+
+  it('uses the statutory enrollment measure and date for the small-district report', () => {
+    const text = promise('small-districts-report').what_happened ?? '';
+    expect(text).toContain('fewer than 750 students');
+    expect(text).toContain('average daily membership');
+    expect(text).toContain('July 1, 2028');
+    expect(text).toContain('had not merged with a neighboring school district');
+  });
+
+  it('cites the original all-groups December 4 goal and keeps December 11 as evidence', () => {
+    const met = promise('met-twice');
+    expect(met.promised.source).toBe('facilitator-dec-4');
+    expect(met.evidence.some((cite) => cite.source === 'facilitator-dec-11')).toBe(true);
+  });
+
+  it('uses the verified framework page locators', () => {
+    const quality = promise('quality-framework');
+    expect(quality.promised.where).toBe('Pages 8 and 10');
+    expect(quality.evidence.find((cite) => cite.source === 'secretary-dec-16')?.where).toBe('Pages 6–7: continuing framework development');
+  });
+
+  it('keeps the second-hand November 30 rubric schedule in the framework narrative', () => {
+    const quality = promise('quality-framework');
+    expect(quality.what_happened).toContain('November 30');
+    expect(quality.what_happened).toContain('second-hand');
+    expect(quality.evidence.some((cite) => cite.source === 'drm-nov-30')).toBe(true);
+  });
+
+  it('explains CESA at first use', () => {
+    const text = promise('cesa-early-advice').what_happened ?? '';
+    expect(text).toContain('cooperative educational service area');
+    expect(text).toContain('shared school services');
+  });
+
+  it('allows a district or supervisory union to serve as fiscal agent', () => {
+    const fiscal = promise('fiscal-agents');
+    expect(fiscal.title).toBe('Each merger group names a district or supervisory union to handle its money');
+    expect(fiscal.what_happened).toContain('district or supervisory union');
   });
 });
