@@ -53,6 +53,10 @@ export function checkTimeline(data: unknown, file: string, today: string): Findi
     if (typeof promise.checked_on === 'string' && promise.checked_on > today) {
       add('error', 'timeline-future-check', `${id}: checked_on ${promise.checked_on} is after ${today}.`);
     }
+    if (promise.outcome === 'done' && typeof promise.done_on === 'string' && promise.done_on !== 'unknown') {
+      const start = promise.done_on.length === 10 ? promise.done_on : `${promise.done_on}-01`;
+      if (start > today) add('error', 'timeline-future-done', `${id}: done_on ${promise.done_on} is after ${today}.`);
+    }
 
     if (promise.outcome === 'done' || promise.outcome === 'partly' || promise.outcome === 'dropped') {
       if (list(promise.evidence).length === 0) {

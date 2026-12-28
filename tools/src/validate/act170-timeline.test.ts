@@ -152,6 +152,25 @@ describe('checkTimeline', () => {
     expect(found[0]!.rule).toBe('timeline-future-check');
   });
 
+  it('rejects a done date after the evaluation day, by day or by month', () => {
+    for (const [doneOn, today] of [['2026-12-29', TODAY], ['2027-01', TODAY]] as const) {
+      const doc = changed((d) => {
+        d.promises[0]!.outcome = 'done';
+        d.promises[0]!.done_on = doneOn;
+        d.promises[0]!.evidence = [{ source: 'act-170' }];
+        d.promises[0]!.what_happened = 'It happened.';
+      });
+      expect(errors(doc, today).map((f) => f.rule)).toEqual(['timeline-future-done']);
+    }
+    const sameMonth = changed((d) => {
+      d.promises[0]!.outcome = 'done';
+      d.promises[0]!.done_on = '2026-12';
+      d.promises[0]!.evidence = [{ source: 'act-170' }];
+      d.promises[0]!.what_happened = 'It happened.';
+    });
+    expect(errors(sameMonth, TODAY)).toEqual([]);
+  });
+
   it('allows the same checked_on date on that day and on a later evaluation day', () => {
     const doc = changed((d) => {
       d.promises[0]!.checked_on = '2026-12-29';
