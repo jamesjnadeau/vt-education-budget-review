@@ -42,6 +42,21 @@ blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { typ
 ---
 
 <Base title="Act 170 timeline | Vermont School Budgets" description="What was promised about school mergers, and what happened.">
+  <script slot="head" is:inline>
+    // Listen before the deferred timeline module loads; our own scroll is not input.
+    (() => {
+      const controller = new AbortController();
+      const movement = { moved: false, stop: () => controller.abort() };
+      window.act170ReaderMovement = movement;
+      const markMoved = () => {
+        movement.moved = true;
+        movement.stop();
+      };
+      for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+        window.addEventListener(type, markMoved, { capture: true, passive: true, signal: controller.signal });
+      }
+    })();
+  </script>
   <h1 id="timeline-top">Act 170 timeline</h1>
   <p class="lede">What was promised about school mergers, and what happened.</p>
   <p><a class="tl-go-today" href="#today">Go to today</a></p>
@@ -57,17 +72,19 @@ blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { typ
           <p><a href="#timeline-top">Back to top</a></p>
           <h3>Past due</h3>
           <p data-none-past-due hidden={pastDue.size > 0}>No promises are past due.</p>
-          <ul data-past-due>
+          <ul data-past-due hidden={pastDue.size === 0}>
             {ordered.map((p) => <li data-for={p.id} hidden={!pastDue.has(p.id)}><a href={`#${p.id}`}>{p.title}</a></li>)}
           </ul>
-          <h3>Next</h3>
-          <ul data-next>
-            {ordered.map((p) => (
-              <li data-for={p.id} hidden={!next.has(p.id)}>
-                <a href={`#${p.id}`}>{p.title}</a> · <time datetime={effectiveDue(p)}>{dueText(effectiveDue(p))}</time>
-              </li>
-            ))}
-          </ul>
+          <div data-next-section hidden={next.size === 0}>
+            <h3>Next</h3>
+            <ul data-next>
+              {ordered.map((p) => (
+                <li data-for={p.id} hidden={!next.has(p.id)}>
+                  <a href={`#${p.id}`}>{p.title}</a> · <time datetime={effectiveDue(p)}>{dueText(effectiveDue(p))}</time>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       );
       if (block.type === 'card') return (
@@ -96,4 +113,8 @@ blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { typ
     })}
   </div>
   <script is:inline id="timeline-data" type="application/json" set:html={JSON.stringify(payload).replaceAll('<', '\\u003c')} />
+  <script>
+    import { initTimeline } from '../../scripts/timeline.ts';
+    initTimeline();
+  </script>
 </Base>
