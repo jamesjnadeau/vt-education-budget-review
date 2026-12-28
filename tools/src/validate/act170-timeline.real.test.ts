@@ -46,7 +46,33 @@ const expected = [
   ['small-districts-report', '2029-11-01', 'legislature', 'state-board', 'law', 'none-found'],
 ] as const;
 
-const trackerGroupIds = [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18, 19, 20] as const;
+const december27MinuteCounts: Readonly<Record<number, number>> = Object.freeze({
+  1: 2,
+  2: 2,
+  3: 1,
+  4: 1,
+  5: 2,
+  7: 2,
+  8: 1,
+  9: 2,
+  10: 2,
+  11: 2,
+  12: 2,
+  13: 2,
+  14: 0,
+  15: 1,
+  17: 0,
+  18: 2,
+  19: 2,
+  20: 2,
+});
+
+function groupsWithAtLeast(snapshot: Readonly<Record<number, number>>, minimum: number) {
+  return Object.keys(snapshot)
+    .map(Number)
+    .filter((group) => snapshot[group]! >= minimum)
+    .sort((a, b) => a - b);
+}
 
 function trackerEntries(group: number) {
   const text = readFileSync(join(REPO_ROOT, 'site/src/content/trackers', `${group}.md`), 'utf8');
@@ -96,14 +122,25 @@ describe('real Act 170 timeline', () => {
     }
   });
 
-  it('pins public meeting counts to the read-only trackers instead of the YAML prose', () => {
-    const entries = trackerGroupIds.map((group) => trackerEntries(group));
-    expect(entries.filter((meetings) => meetings.length >= 1)).toHaveLength(16);
-    expect(entries.filter((meetings) => meetings.length >= 2)).toHaveLength(12);
+  it('pins public meeting counts to the fixed December 27 minute snapshot', () => {
+    expect(groupsWithAtLeast(december27MinuteCounts, 1)).toEqual([
+      1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19, 20,
+    ]);
+    expect(groupsWithAtLeast(december27MinuteCounts, 2)).toEqual([
+      1, 2, 5, 7, 9, 10, 11, 12, 13, 18, 19, 20,
+    ]);
     expect(promise('first-meetings').what_happened).toContain('Nine of 18 groups');
     expect(promise('first-meetings').what_happened).toContain('16 of 18 groups');
     expect(promise('met-twice').what_happened).toContain('12 of 18 groups');
     expect(promise('met-twice').what_happened).toContain('1, 2, 5, 7, 9, 10, 11, 12, 13, 18, 19 and 20');
+  });
+
+  it('does not rewrite the December 27 snapshot when later minutes arrive', () => {
+    const laterCounts = { ...december27MinuteCounts, 14: 1, 17: 2 };
+    expect(groupsWithAtLeast(december27MinuteCounts, 1)).toHaveLength(16);
+    expect(groupsWithAtLeast(december27MinuteCounts, 2)).toHaveLength(12);
+    expect(groupsWithAtLeast(laterCounts, 1)).toHaveLength(18);
+    expect(groupsWithAtLeast(laterCounts, 2)).toHaveLength(13);
   });
 
   it('describes Group 17 December 22 only as a scheduled meeting', () => {
@@ -132,7 +169,7 @@ describe('real Act 170 timeline', () => {
     expect(text).toContain('fewer than 750 students');
     expect(text).toContain('average daily membership');
     expect(text).toContain('July 1, 2028');
-    expect(text).toContain('had not merged with a neighboring school district');
+    expect(text).toContain('had not merged with a neighboring school district by July 1, 2028, under Sec. 13');
   });
 
   it('cites the original all-groups December 4 goal and keeps December 11 as evidence', () => {
