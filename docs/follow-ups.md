@@ -524,3 +524,15 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | --- | --- | --- |
 | ~~Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site.~~ Done: `validate.yml` runs the `site/` tests again after "Build site" and fails on any skip (`.github/scripts/assert-no-skips.mjs`). The first run still skips them; that is expected. | `.github/workflows/validate.yml` | Done. |
 | A hidden count's bound ("at least 1 student") counts children, but the column is ADM, where one preschool child can count as less than one. The `/town/` pages do the same. | `site/src/lib/residents.ts` (`bound`) | Keep; or reword both pages. |
+
+## From the Act 170 timeline (branch `feat/act170-timeline`)
+
+| Item | Where | Options |
+| --- | --- | --- |
+| OWNER: The plan named the lead facilitator as the one who hires the facilitators, but Act 170 Sec. 13(a) gives that job to the Vermont Learning Collaborative. The page follows the law and says VTLC, which needed a new party value, `vtlc`. | `registry/act170-timeline.yaml` (`hire-facilitators`), `schemas/act170-timeline-1.0.schema.json` (party enum) | Keep VTLC (recommended); or go back to the plan's wording. |
+| The original December 18 facilitator update was not found. Cards cite Downs Rachlin Martin's December 21 article and say it is the law firm's report. Swap in the original if it turns up. | `registry/act170-timeline.yaml` (sources), `intake/act170-timeline/README.md` | Recheck when the timeline is next updated. |
+| Four promises had no supporting record on December 28, 2026: `facilitation-grant`, `name-members`, `rubric-to-aoe`, `quality-framework`. They show as none-found and are never called missed. | `registry/act170-timeline.yaml` | Recheck at each update; set `checked_on` to the day checked. |
+| The weekly job that would keep the timeline current (phase 2) was not built. Until it exists, `checked_on` dates age, and the validator warns after 14 days. | `docs/act170-timeline.md` | Build phase 2; or update by hand following the guide. |
+| Only the pure status module was added to `site/tsconfig.json`. The plan's wording said "two pure modules", but `tools/src/timeline/read.ts` uses Node. | `site/tsconfig.json` | Keep. |
+| Test hardening deferred by the final review: two successive law date moves, reversed tie-break IDs, exact boundary days, and scoping the citation-uniqueness test to the card's Sources list once a card has later dates. | `tools/src/timeline/timeline.test.ts`, `site/src/lib/timeline-page.test.ts` | Add when the data first needs them. |
+| The meeting-count test takes a tracker's last log line as its first meeting. That works because tracker logs are newest-first. | `tools/src/validate/act170-timeline.real.test.ts` (`trackerEntries(...).at(-1)`) | Match on date instead, in a later cleanup. |
