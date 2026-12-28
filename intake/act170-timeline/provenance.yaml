@@ -1,0 +1,176 @@
+schema_version: "1.0"
+entity: source/act170-timeline
+fiscal_year: 2027
+artifacts:
+  - file: edu-memo-act-170-merger-recommendations-2026.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-memo-act-170-merger-recommendations-2026.pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: cc8b65663c15b57ae568fbd2e2efb4c79e4f8424b25fe9cf01488496c7d3a41a
+    bytes: 323753
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      Vermont Agency of Education, October 23, 2026, "Act 170 Merger Planning:
+      Technical Assistance, Resources, and Recommended Approach." Eleven pages.
+      Pages 10-11 list the December 2026 quality evaluation framework, updated
+      data through January 2027, and planning tools expected in February-March 2027.
+  - file: "Merger Support Contracted Scope of Work.pdf"
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/Merger%20Support%20Contracted%20Scope%20of%20Work.pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: d8a09227f4b6398ca8b7aae46d1b516cc28723193039a4e92919d4494f321b37
+    bytes: 233377
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      State of Vermont Contract for Services, Attachment A, Statement of Work.
+      Sets AOE delivery dates for the educational quality rubric (December 9,
+      2026), foundation formula calculator and equity criteria (January 15, 2027),
+      staffing/resource matrix and equity tool (February 28, 2027), and training,
+      testing and refinement (through May 31, 2027). These are deliveries to AOE,
+      not proof of public release.
+  - file: "Act170_Committee_Workplan (draft 11_24_26).pdf"
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/Act170_Committee_Workplan%20(draft%2011_24_26).pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 062f24cbd401c09f50c373f41a1237ac5bd36156c9bc8fa3b49413eaf4d392aa
+    bytes: 59347
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      State Board Act 170 Committee draft workplan for November 24, 2026.
+      Four pages. Plans a February 2027 Board vote on the Board's own review
+      framework and review process, with a spring 2027 mock-proposal exercise.
+      Says AOE is developing its framework in parallel; this is not a changed
+      date for AOE's December 2026 goal.
+  - file: edu-sbe-update-act170-committee-20261216-final.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-update-act170-committee-20261216-final.pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 6b7be11daa985fc17490e48d1d525f117942fcd878e99d6f476d261008d8b69b
+    bytes: 74106
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      Vermont State Board of Education Act 170 Committee, December 16, 2026,
+      "Act 170 merger proposal review: Committee workplan and timeline."
+      Updates the path to the February 2027 Board vote and the spring 2027 test
+      of the Board's framework on a mock proposal.
+  - file: "edu-sbe-act-170-draft-minutes-11242026 .pdf"
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-act-170-draft-minutes-11242026%20.pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: b7f255ede8ba9b65ec096f8ff780587dcc9f198503534618a18263cdebe529f2
+    bytes: 177737
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      Draft minutes of the State Board Act 170 Merger Proposal Review Committee,
+      November 24, 2026. Records discussion of the draft workplan and the AOE
+      memo and contract scope. The space before .pdf is in the released filename.
+  - file: edu-sbe-act-170-draft-minutes-12102026.pdf
+    source_url: https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-act-170-draft-minutes-12102026.pdf
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: f55d9b3acbbc64fae304f39dd678108875b498b1c8eb61fb0a8094c74135d53a
+    bytes: 172158
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      Draft minutes of the State Board Act 170 Merger Proposal Review Committee,
+      December 10, 2026. Describes a broad, transparent review framework without
+      binding rules, scoring rubrics or a checklist. Approves the November 24
+      draft minutes in this meeting's action, while both filed documents remain
+      labeled as drafts by AOE.
+  - file: "Act 170 Statewide Work Plan.pdf"
+    source_url: https://drive.google.com/file/d/1fuaYKL6mSX8HkQIFvv6SmdoJdry-LKei/view
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: a667321e281f3dffaa5e4e5a1065f20aec9433d81b552164d61ae5b6cf9e2ff6
+    bytes: 164222
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      "Act 170 Merger Committees: Statewide Work Plan and Implementation
+      Expectations," six pages. Google Drive PDF, linked as "previously
+      distributed" by Kingdom East's December 4 update. The PDF has no issue
+      date. The descriptive local filename was assigned for this intake because
+      the Drive view URL does not provide a release filename.
+  - file: "Act 170 Good Faith Standard.pdf"
+    source_url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/8fd77921-8075-42d9-8e0d-28282a47ab8e/Act%20170%20Good%20Faith%20Standard.pdf"
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 0aa53644a1da3819953ac9ab5eeb9d6cf2001eeb743088172a2c97ab4fa3c624
+    bytes: 111084
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      Vermont Learning Collaborative Act 170 Facilitation Team, "Act 170 Good
+      Faith Participation Standard," issued September 25, 2026. Two pages.
+      Direct document address linked from https://vtlc.org/resources.
+  - file: "Act 170 Merger Committee Posting Guidance 11.9.pdf"
+    source_url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/fb3ba25f-59b7-4f1e-8927-a07ba440fcb0/Act%20170%20Merger%20Committee%20Posting%20Guidance%2011.9.pdf"
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: b1456f83d7870587d2877ae65a526958b0b37d5c588df6ce183143e9029748d9
+    bytes: 104510
+    media_type: application/pdf
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other
+    note: >-
+      "Act 170 Merger Committees: Guidance for Meeting Notices & Posting
+      Responsibilities," November 9, 2026. Four pages. Direct document address
+      linked from https://vtlc.org/resources.
+  - file: weekly-act-170-facilitation-update-december-4-2026.html
+    source_url: https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 22bd1609daf6e9fa3f610080fae755a12db513142ccb04a6184b8c903cd4a431
+    bytes: 218035
+    media_type: text/html
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other  # recorded as: original-web-post
+    note: >-
+      Original Kingdom East post, "Weekly Act 170 Facilitation Update: December
+      4, 2026," published 2026-12-04T18:26:28Z. Reports that all 18 committees
+      had convened or scheduled first meetings, sets the goal of two meetings by
+      year-end, and links the previously distributed Statewide Work Plan.
+  - file: weekly-act-170-facilitation-update-december-11-2026.html
+    source_url: https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-11-2026
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 5d8aa2b5980dfea0e3d8341e4276f21735ec5b77e704e968805c61fb925c686c
+    bytes: 217220
+    media_type: text/html
+    retrieved_by: "Hermes Agent subagent; byte-for-byte copy of the supplied source capture"
+    document_type: other  # recorded as: original-web-post
+    note: >-
+      Original Kingdom East post, "Weekly Act 170 Facilitation Update: December
+      11, 2026," published 2026-12-11T16:07:24Z and modified December 14.
+      Projects 17 of 18 committees meeting twice by year-end and says the final
+      merger committee report framework will be ready in January.
+  - file: vermont-school-consolidation-progress-update-12-21-2026.html
+    source_url: https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026/
+    retrieved_date: "2026-12-28"
+    retrieval_method: http-fetch
+    sha256: 2f2d1ea2d612b7016ec2aece9a7c931a06d9cb46f1092507ea89fa9c505cae19
+    bytes: 104516
+    media_type: text/html
+    retrieved_by: "Hermes Agent subagent (curl), after searching for the original update"
+    document_type: other  # recorded as: secondary-news-report
+    note: >-
+      Downs Rachlin Martin, "Vermont School Consolidation: Progress Update
+      12.21.2026." Secondary report of David Younce's December 18 facilitator
+      update: 14 committees had held or scheduled a second meeting, and fiscal
+      agents were expected to be appointed in January. No original update was
+      found on 2026-12-28. The law firm's source hyperlink opens an unrelated
+      Group 11 agenda, not the update; see README.md for the full search record.
