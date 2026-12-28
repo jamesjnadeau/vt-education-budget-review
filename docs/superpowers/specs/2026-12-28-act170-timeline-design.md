@@ -1,7 +1,7 @@
 # Act 170 timeline: promised and delivered — design
 
 **Date:** 2026-12-28
-**Status:** draft, builder check pending; not approved
+**Status:** builder check done 2026-12-28; awaiting the owner's answer to one question, and approval
 **Size:** a project, in two phases. Phase 1 is the page. Phase 2 is keeping it current by a weekly job.
 
 ## Intent
@@ -16,7 +16,7 @@ today. Each promise appears once, at its due date, with its outcome inside the c
 
 ## Goals
 
-- Every dated merger commitment in Act 170 Secs. 13, 13c, 14a, 15, 16 and 16a, plus the dated
+- Every dated merger commitment in Act 170 Secs. 13, 13c, 14a, 15, 16, 16a and 17(b), plus the dated
   commitments AOE, the State Board and the lead facilitator have published, is on the page with a source.
 - A reader can tell, per promise: who made it, when it was due, what happened, and how we know.
 - The page opens at "now". Overdue promises are visible there without scrolling back.
@@ -63,7 +63,7 @@ The owner picked 1 on 2026-12-28.
  |
  ======== Today: December 28, 2026 ========
    Past due (n), each a link to its card
-   Next: Dec 31, AOE's quality framework
+   Next: the quality framework, December 2026
  |
  January 2027
  | Jan 15  Money calculator for merger groups, due to AOE   COMING UP
@@ -72,8 +72,9 @@ The owner picked 1 on 2026-12-28.
 ## Data
 
 **One file, `registry/act170-timeline.yaml`**, with a JSON schema in `schemas/` and rules in
-`tools/src/validate/`, wired the way `registry/group-sources.yaml` is (`paths.ts`, `schemas.ts`,
-`cli/validate.ts`, `cli/build-data.ts`, then `site/src/generated/`). Shape, with names left to the builder:
+`tools/src/validate/`, wired the way `registry/group-sources.yaml` is (`paths.ts`, a reader and type like
+`tools/src/group-sources.ts`, `schemas.ts`, `cli/validate.ts`, `cli/build-data.ts`, then
+`site/src/generated/`). Shape, with names left to the builder:
 
 ```yaml
 sources:
@@ -89,11 +90,12 @@ promises:
     by: legislature           # who set the date
     owner: merger-groups      # who has to do it
     kind: law                 # law | contract | plan
-    due: 2026-10-15           # or a month: 2026-12
+    due: 2026-10-15           # the first promised date; or a month: 2026-12
     promised: { source: act-170, where: "Sec. 13(b)(2)(B)" }
-    earlier_dues: []          # {due, source}; the first promise is never overwritten
-    outcome: partly           # done | partly | dropped | none-found
-    done_on: null             # required for done
+    later_dues: []            # {due, source}, when the date moves
+    applies_if: null          # e.g. "a group proposes a merger"
+    outcome: partly           # done | partly | dropped | not-needed | none-found
+    done_on: null             # a day, a month, or "unknown"; required for done
     what_happened: …
     evidence: [{ source: … }]
     checked_on: 2026-12-28
@@ -102,18 +104,34 @@ promises:
 `kind` matters to a reader: a date in law, a date in a contract and a date in a work plan are not equally
 binding. The card says which in plain words.
 
-**A month is due on its last day.** "December 2026" is not past due until January 1, 2027.
+**A month is due on its last day.** "December 2026" is not past due until January 1, 2027, and the card says
+"December 2026", never "December 31".
 
-**Status shown** comes from `outcome`, `due` and today:
+**The first promise is the yardstick.** If a date moves, the card keeps the first date and lists each later
+one with its source. "Done late" is measured against the first date. *Owner question 1 asks about one
+exception: a date the Legislature itself changes.*
+
+**Status shown** comes from `outcome`, `due`, `checked_on` and today. The first matching row wins:
 
 | Shown | When |
 |---|---|
-| Done | `done`, `done_on` on or before the due date |
-| Done late | `done`, `done_on` after the due date |
-| Partly done | `partly`; also listed as past due once the date passes |
-| Not found yet | `none-found`, date has passed. Text: "We had not found it as of {checked_on}." |
-| Coming up | `none-found`, date has not passed |
 | Dropped | `dropped`, with a source saying so |
+| Not needed | `not-needed`: the condition never came up, with a reason |
+| Done | `done`, delivered on or before the due date |
+| Done late | `done`, delivered after the due date |
+| Done, date not known | `done`, and no source gives the delivery date |
+| Coming up | due date has not passed (progress so far goes in the card text) |
+| Partly done | `partly`, due date has passed |
+| Due; not checked since | `none-found`, date has passed, but `checked_on` is on or before the due date |
+| Not found yet | `none-found`, date has passed, checked after it. Text: "We had not found it as of {checked_on}." |
+
+`done_on` may be a day or a month. A month counts as its last day; when that makes on-time or late a guess
+(due mid-month, delivered "that month"), it shows as "Done, date not known". The past-due list holds the last
+three statuses. "Next" is the earliest coming due date; ties are all shown.
+
+**Some duties are conditional.** The Secretary's recommendation, the State Board's findings and the vote apply
+only where a group proposes a merger (Sec. 13(c)–(e)). Those cards carry an `applies_if` line saying so. For the
+Secretary, the law sets no penalty: if no recommendation arrives in time, the State Board acts without it.
 
 "Missed" is not a status. A card may say a deadline was missed in `what_happened` only when a source says so.
 
@@ -126,8 +144,9 @@ tracker. Cancelled meetings are listed as the log words them.
 
 **Counts of groups are never computed from tracker dates alone.** The log also records cancelled meetings:
 of 40 entries today, 3 are cancellations. The first-meetings card therefore carries a hand-checked list of
-group, date and evidence. A test checks that every listed date exists in that group's log and that its
-outcome does not say cancelled.
+group, date and evidence. A vitest test under `site/src/lib` checks that every listed date exists in that
+group's log and that its outcome says neither "canceled" nor "cancelled" (the logs use both). It is a test, not a
+`validate` rule, so a reworded log line can't stop the weekly tracker job.
 
 ## First set of entries
 
@@ -136,16 +155,19 @@ outcome against its source before it goes on the page.
 
 | Due | Promise | Set by | Outcome today |
 |---|---|---|---|
+| 2026-08-02 | AOE grants the facilitation money to the VTLC (45 days after the act passed on 2026-06-18) | Sec. 17(b) | to check |
 | 2026-09-01 | Hire a lead and seven regional facilitators | Act 170 Sec. 13(a) | to check |
 | 2026-09-15 | Each district names a board member | Sec. 13(b)(1) | to check |
+| 2026-09 | Statewide "good faith" standard | Lead facilitator | done 2026-09-25, on time |
 | 2026-10-15 | Facilitators form the groups | Sec. 13(b)(2)(A) | groups announced as final 2026-09-25; to check |
 | 2026-10-15 | Every group holds its first meeting | Sec. 13(b)(2)(B) | partly: 9 of 18 |
 | 2026-12-09 | Proposed quality rubric, due to AOE | AOE contract, Phase 1 | none found |
 | 2026-12 | Groups are organized (Priority 1) | Statewide Work Plan | to check |
-| 2026-12 | Every group has met twice | Lead facilitator's goal | he expected 17 of 18; to check |
-| 2026-12 | Publish the quality framework | AOE memo, 2026-10-23 | none found |
+| 2026-12 | Every group has met twice | Lead facilitator's goal | sources disagree; to check in January |
+| 2026-12 | Publish the quality framework | AOE memo, 2026-10-23 (a goal shared with the State Board) | none found |
 | 2027-01 | Updated enrollment and money data | AOE memo | coming up |
 | 2027-01 | Outline for the groups' final reports | Lead facilitator, 2026-12-11 | coming up |
+| 2027-01 | Each group names a district to handle its money | Lead facilitator, 2026-12-18 | coming up |
 | 2027-01 | Baseline and asset mapping (Priority 2) | Work Plan | coming up |
 | 2027-01-15 | Foundation formula calculator and equity criteria, due to AOE | AOE contract, Phase 2 | coming up |
 | 2027-01-15 | Report on what clerks need to run the 2028 votes | Sec. 13c (Secretary of State) | coming up |
@@ -156,6 +178,8 @@ outcome against its source before it goes on the page.
 | 2027-03 | Choose criteria and alternatives (Priority 3) | Work Plan | coming up |
 | 2027-05-31 | Training and fixes for the tools | AOE contract, Phase 4 | coming up |
 | 2027-06 | Compare choices and hear from the public (Priority 4) | Work Plan | coming up |
+| 2027-06 | State Board tests its framework on a made-up proposal ("spring 2027") | State Board committee workplan | coming up |
+| 2027-08 | Write the recommendation and final report (Priority 5) | Work Plan | coming up |
 | 2027-09-01 | Every group's final report | Sec. 13(b)(5) | coming up |
 | 2027-12-01 | Secretary's recommendations (30 days after a report, or this date, whichever is first) | Sec. 13(c) | coming up |
 | 2027-12-15 | State Board findings | Sec. 13(d) | coming up |
@@ -167,27 +191,43 @@ outcome against its source before it goes on the page.
 | 2029-11-01 | State Board report on small districts left out | Sec. 16a | coming up |
 
 **First meetings.** Nine groups have a logged meeting with linked minutes by October 15: 5, 7, 8, 9, 10, 12,
-15, 19 and 20. Group 11's October 15 meeting was cancelled. Group 17's log has a September 29 entry with no
-minutes, but the facilitator's December 18 update, as reported by Downs Rachlin Martin, gives its first meeting
-as December 22, so it isn't counted.
+15, 19 and 20. Group 11's October 15 meeting was cancelled. Group 17's September 29 meeting became an
+information session because members doubted it was properly warned (VTDigger, 2026-10-27), and the facilitator's
+December 18 update, as reported by Downs Rachlin Martin, gives its first meeting as December 22. So it isn't
+counted. As of the December 27 trackers, 16 of 18 groups have a meeting with linked minutes; 14 and 17 don't.
+The card also says why some were late: the open-meeting-law question, settled by guidance on November 9.
 
-**Two frameworks, not one.** AOE plans to publish a quality framework in December 2026. The State Board's
-committee plans a separate review framework for a February 2027 vote, "aligned with the AOE's framework where
-possible" while "reflecting the Board's distinct, independent role". They are two cards that link to each other.
-The Board's card notes that its committee discussed a framework "without creating binding rules, scoring
-rubrics, or a checklist" (draft minutes, 2026-12-10). The page must not call the February vote a delay of AOE's.
+**Met twice.** The facilitator expected 17 of 18 on December 11. His December 18 update, as reported, says 14 had
+held or scheduled a second meeting. The card cites the latest source and counts only meetings with minutes.
+
+**Left out on purpose.** The earlier schedule reported second-hand on November 30 (rubrics in late November)
+goes in the framework card's text, not on its own card, unless the original turns up. AOE's "Fall 2027"
+evaluations are the same duty as the Secretary's recommendation. "Guidance within the next week" (October 27) was
+something the facilitator expected from others, not a promise.
+
+**Two frameworks, two cards, linked.** In October, AOE called the quality framework a goal it shared with the
+State Board. The Board committee's own workplan (November 24) says "The AOE is developing its own review
+framework in parallel" and plans a separate Board framework for a February 2027 vote, "aligned with the AOE's
+framework where possible". Each card states this in dates and quotes. The page must not call February a delay of
+the December goal, and must not hide that the October memo described one shared framework. The Board's card notes
+that its committee discussed a framework "without creating binding rules, scoring rubrics, or a checklist" (draft
+minutes, 2026-12-10).
 
 ## Sources to file first
 
-Not yet in `intake/`; copies are in `/workspace/scratch/act170-src/` and `/workspace/scratch/aoe-rfp/`:
+Not yet in `intake/`; copies are in `/workspace/scratch/act170-src/` unless noted:
 
 - AOE memo, 2026-10-23 (vt:fetch works; sha256 `cc8b6566…`).
-- State Board committee draft workplan, 2026-11-24 (`062f24cb…`), and its December 16 update (`6b7be11d…`).
-- State Board committee draft minutes, 2026-12-10 (`f55d9b3a…`).
-- Statewide Work Plan, posted 2026-12-14 (`a667321e…`), from Google Drive via Kingdom East's December 4 post.
-- AOE merger tools contract, statement of work (`d8a09227…`). Its public URL still has to be found: the
-  obvious address returns 404. It was posted with the committee's November 24 materials. If no public
-  link turns up, the card cites our filed copy.
+- AOE merger tools contract, statement of work (`d8a09227…`), at
+  `https://education.vermont.gov/sites/aoe/files/documents/Merger%20Support%20Contracted%20Scope%20of%20Work.pdf`.
+- State Board committee draft workplan, 2026-11-24 (`062f24cb…`), its December 16 update (`6b7be11d…`), and
+  draft minutes for November 24 and December 10 (`f55d9b3a…`).
+- Statewide Work Plan (`a667321e…`), on Google Drive, linked from Kingdom East's December 4 post, which calls it
+  "previously distributed". Our copy has no issue date, so the card says "public by December 4, 2026".
+- Good-faith standard, 2026-09-25 (`0aa53644…`), and posting guidance, 2026-11-09 (`b1456f83…`), from vtlc.org/resources.
+- The facilitator's December 4 and December 11 updates, on Kingdom East's site.
+- His December 18 update. We have it only through Downs Rachlin Martin's December 21 post; the builder looks for
+  the original, and until then cards cite the law firm and say so.
 
 Each gets a `provenance.yaml`. `vermont.gov` files use `npm run vt:fetch`, per AGENT.md.
 
@@ -199,7 +239,8 @@ Each gets a `provenance.yaml`. `vermont.gov` files use `npm run vt:fetch`, per A
   updates statuses and the past-due list, then scrolls to the marker. Status logic is one pure function used by
   both the build and the script.
 - **Scroll once, instantly,** only when the address has no `#` and the browser isn't restoring an earlier
-  position (back, forward or reload). Never after the reader has scrolled. Keyboard focus doesn't move.
+  position (back, forward or reload). Never after the reader has scrolled. Keyboard focus doesn't move. Late web
+  fonts can shift the page, so it lines up once more when fonts finish loading, unless the reader has scrolled.
 - **The marker box repeats the page's name** and links to the top, because a reader lands mid-page.
 - Every card has a stable `#id`, so a promise can be linked. Status is a word, never color alone.
 - Sources open on the card. Group folds are `<details>`. Printing shows every card in order.
@@ -209,6 +250,7 @@ Each gets a `provenance.yaml`. `vermont.gov` files use `npm run vt:fetch`, per A
 
 A top-level "Timeline" link in `site/src/layouts/Base.astro`, after Data and before Explanations, plus its own
 line in the footer list. The phone menu picks it up by itself. `/groupings/` and each tracker page link to it.
+"Suggest an edit" opens the YAML file: add `/timeline/` to `STATIC_PAGE_SOURCES` in `site/src/lib/suggest-edit.ts`.
 
 ## Keeping it current
 
@@ -216,14 +258,14 @@ line in the footer list. The phone menu picks it up by itself. `/groupings/` and
   warns, but doesn't fail, when an open promise is past due and was last checked more than 14 days ago.
 - **Phase 2, its own branch and PR:** a weekly job checks promises that are past due or due within 30 days and
   opens a pull request with proposed changes and quotes. A person merges it. It is separate from the tracker
-  job, whose `finish` step stops if any tracked file other than a tracker changed.
+  job, whose `finish` step stops if any tracked file changed other than the trackers of the groups in that run.
 
 ## Testing
 
 - Pure functions: status for each row of the table above, the day before, on and after the due date, month
   dates, and the Vermont date near midnight.
-- Validation: unknown source ids, `done` without `done_on` or evidence, `checked_on` in the future, a changed
-  `due` without `earlier_dues`-style history where the entry declares one, duplicate ids.
+- Validation: unknown source ids, `done` without `done_on` or evidence, `dropped` or `not-needed` without a reason,
+  `checked_on` in the future, a later due date without a source, duplicate ids.
 - Built page: every promise appears once, the menu and footer links exist, no "missed" as a status.
 - Browser: opens at the marker at 1280 and 390 px, doesn't jump with a `#` link or on Back, works with
   scripts off, no sideways scroll. Add `/timeline/` to `PAGES` in `scripts/a11y-check.mjs`.
@@ -236,6 +278,15 @@ line in the footer list. The phone menu picks it up by itself. `/groupings/` and
 3. Contract dates are shown although they are deadlines to AOE, with the extra line above.
 4. Meetings are folded by month, so 40 log entries don't bury the promises.
 5. The weekly job is a second phase.
+6. Outcomes are measured against the first promised date, not a later one.
+7. When a date passes and nobody has checked since, the card says so instead of "not found".
+
+## Open question for the owner
+
+1. If the Legislature changes a deadline (the lead facilitator has said he may ask for more time), which date
+   counts? **Recommended:** the new one, because the old one is no longer the law; the card still shows the old
+   date and the act that changed it. When AOE, the State Board or the facilitator moves its own date, the first
+   date still counts.
 
 ## Left to the builder
 
