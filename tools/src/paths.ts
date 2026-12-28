@@ -13,6 +13,7 @@ export const PATHS = {
   groupings: join(REPO_ROOT, 'registry', 'groupings.yaml'),
   corrections: join(REPO_ROOT, 'registry', 'corrections.yaml'),
   groupSources: join(REPO_ROOT, 'registry', 'group-sources.yaml'),
+  act170Timeline: join(REPO_ROOT, 'registry', 'act170-timeline.yaml'),
   compareRows: join(REPO_ROOT, 'registry', 'compare-rows.yaml'),
   compareSuppression: join(REPO_ROOT, 'registry', 'compare-suppression.yaml'),
   vedChronic: join(REPO_ROOT, 'intake', 'aoe-ved', '2026-chronic-absenteeism', 'rows.csv'),

@@ -64,6 +64,7 @@ import { buildTownOutlookFromFiles } from '../projection/town-data.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
 import { readRegistry } from '../registry/store.ts';
 import { readGroupSources } from '../group-sources.ts';
+import { readTimeline } from '../timeline/read.ts';
 import { countyFromGeoid } from '../census/county.ts';
 import {
   buildSmallSparse,
@@ -209,6 +210,7 @@ function main(): number {
   writeJson(join(PATHS.siteGenerated, 'groupings.json'), groupings);
   // Where each group's agendas and minutes are posted (registry/group-sources.yaml).
   writeJson(join(PATHS.siteGenerated, 'group-sources.json'), readGroupSources(PATHS.groupSources));
+  writeJson(join(PATHS.siteGenerated, 'act170-timeline.json'), readTimeline(PATHS.act170Timeline));
   // The committees the facilitators published, once their roster is in;
   // otherwise the act's groupings. See tools/src/committees.ts.
   const groupingList: GroupingInput[] = operativeGroupings(groupings as GroupingsDoc);

@@ -24,6 +24,8 @@ import { parseParameterSet, unverifiedParameters } from '@vt-budget/model';
 import { aoeBandsFor } from '../adm-lookup.ts';
 import type { GroupingsDoc } from '../committees.ts';
 import { checkGroupSources } from '../validate/group-sources.ts';
+import { checkTimeline } from '../validate/act170-timeline.ts';
+import { vermontDate } from '../timeline/timeline.ts';
 import { buildAdmPublication } from '../aoe/adm/publish.ts';
 import { walkFiles } from '../fs-walk.ts';
 import { PATHS, REPO_ROOT, rel } from '../paths.ts';
@@ -275,6 +277,18 @@ function main(): number {
         if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
       }
       findings.push(...checkGroupSources(sources, PATHS.groupSources, committeeNumbers));
+    }
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+  }
+
+  // --- Act 170 timeline ---------------------------------------------------
+  try {
+    const timeline = readData(PATHS.act170Timeline);
+    const schema = schemaFindings('act170-timeline', timeline, PATHS.act170Timeline);
+    findings.push(...schema);
+    if (schema.length === 0) {
+      findings.push(...checkTimeline(timeline, PATHS.act170Timeline, vermontDate(new Date())));
     }
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
