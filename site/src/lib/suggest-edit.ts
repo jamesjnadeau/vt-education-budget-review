@@ -28,6 +28,7 @@ export const STATIC_PAGE_SOURCES: Record<string, string> = {
   '/my/': `${PAGES}/my/index.astro`,
   '/small-sparse/': `${PAGES}/small-sparse/index.astro`,
   '/su/': `${PAGES}/su/index.astro`,
+  '/timeline/': 'registry/act170-timeline.yaml',
   '/who-made-this/': `${PAGES}/who-made-this/index.astro`,
   '/who-made-this/thanks/': `${PAGES}/who-made-this/thanks/index.astro`,
 };

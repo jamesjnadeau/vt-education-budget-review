@@ -35,6 +35,7 @@ export const PAGES = [
   '/faq/',
   '/groupings/1/',
   '/groupings/1/compare/',
+  '/timeline/',
   '/su/',
   '/town/alburgh/',
   '/my/2026/town/stowe/',

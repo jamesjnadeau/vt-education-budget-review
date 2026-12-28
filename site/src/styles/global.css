@@ -1392,3 +1392,41 @@ article p[id]:target {
   grid-area: link;
   font-variant-numeric: tabular-nums;
 }
+
+/* Act 170 timeline */
+#timeline {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: 1rem;
+}
+.tl-card,
+#timeline #today {
+  margin-block: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+.tl-card h3,
+#timeline #today h2 {
+  margin-top: 0;
+}
+.tl-card .tl-checked {
+  margin-bottom: 0;
+  color: var(--text-muted);
+}
+#timeline #today {
+  background: var(--surface-tint);
+  border-inline-start: 3px solid var(--accent);
+}
+#timeline summary {
+  cursor: pointer;
+  color: var(--accent);
+}
+@media print {
+  .tl-go-today {
+    display: none;
+  }
+  .tl-card {
+    break-inside: avoid;
+  }
+}
