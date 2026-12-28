@@ -1,7 +1,7 @@
 # Act 170 timeline: promised and delivered — design
 
 **Date:** 2026-12-28
-**Status:** builder check done 2026-12-28; awaiting the owner's answer to one question, and approval
+**Status:** approved by the owner 2026-12-28. Plan: `docs/superpowers/plans/2026-12-28-act170-timeline.md`
 **Size:** a project, in two phases. Phase 1 is the page. Phase 2 is keeping it current by a weekly job.
 
 ## Intent
@@ -92,7 +92,7 @@ promises:
     kind: law                 # law | contract | plan
     due: 2026-10-15           # the first promised date; or a month: 2026-12
     promised: { source: act-170, where: "Sec. 13(b)(2)(B)" }
-    later_dues: []            # {due, source}, when the date moves
+    later_dues: []            # {due, source, changed_by: law | promiser}, when the date moves
     applies_if: null          # e.g. "a group proposes a merger"
     outcome: partly           # done | partly | dropped | not-needed | none-found
     done_on: null             # a day, a month, or "unknown"; required for done
@@ -108,8 +108,8 @@ binding. The card says which in plain words.
 "December 2026", never "December 31".
 
 **The first promise is the yardstick.** If a date moves, the card keeps the first date and lists each later
-one with its source. "Done late" is measured against the first date. *Owner question 1 asks about one
-exception: a date the Legislature itself changes.*
+one with its source. "Done late" is measured against the first date. One exception: when the
+Legislature changes a legal deadline, the new date counts, and the card still shows the old one.
 
 **Status shown** comes from `outcome`, `due`, `checked_on` and today. The first matching row wins:
 
@@ -281,12 +281,11 @@ line in the footer list. The phone menu picks it up by itself. `/groupings/` and
 6. Outcomes are measured against the first promised date, not a later one.
 7. When a date passes and nobody has checked since, the card says so instead of "not found".
 
-## Open question for the owner
+## Decided with the approval
 
-1. If the Legislature changes a deadline (the lead facilitator has said he may ask for more time), which date
-   counts? **Recommended:** the new one, because the old one is no longer the law; the card still shows the old
-   date and the act that changed it. When AOE, the State Board or the facilitator moves its own date, the first
-   date still counts.
+If the Legislature changes a deadline, the new legal date counts; the card still shows the old date and the act
+that changed it. When AOE, the State Board or the facilitator moves its own date, the first date still counts.
+(The recommended answer, in the doc the owner approved on 2026-12-28.)
 
 ## Left to the builder
 
