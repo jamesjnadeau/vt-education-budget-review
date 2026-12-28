@@ -23,17 +23,19 @@ export interface BriefInput {
   runDate: string;
   runId: string;
   reportPath: string;
+  /** The job's clone. Subagents may start in another folder, so every path in the brief is absolute. */
+  root: string;
 }
 
 /** The complete task for one card's subagent. The orchestrator only says "read and follow <path>". */
-export function renderBrief({ promise: p, doc, runDate, runId, reportPath }: BriefInput): string {
+export function renderBrief({ promise: p, doc, runDate, runId, reportPath, root }: BriefInput): string {
   const source = (id: string) => doc.sources.find((s) => s.id === id);
   const cite = (c: { source: string; where?: string }) => {
     const s = source(c.source);
     return s ? `  - ${s.title} (${s.publisher}${s.date ? `, ${s.date}` : ''}) <${s.url}>${c.where ? ` — ${c.where}` : ''}${s.note ? `. Note: ${s.note}` : ''}` : `  - (unknown source ${c.source})`;
   };
   const due = effectiveDue(p);
-  const tmp = `.timeline-update/tmp/${p.id}/`;
+  const tmp = `${root}/.timeline-update/tmp/${p.id}/`;
   const related = p.related.map((id) => doc.promises.find((q) => q.id === id)).filter((q): q is Promise170 => Boolean(q));
   const example = JSON.stringify(
     {
@@ -55,7 +57,10 @@ export function renderBrief({ promise: p, doc, runDate, runId, reportPath }: Bri
           },
         ],
       },
-      pages: [{ url: 'https://page-you-read.example/', status: 'ok', note: 'optional' }],
+      pages: [
+        { url: 'https://page-that-shows-it.example/file.pdf', status: 'ok' },
+        { url: 'https://another-page-you-read.example/', status: 'failed', note: 'optional' },
+      ],
       problems: ['anything you could not tell or could not open'],
     },
     null,
@@ -94,6 +99,7 @@ ${related.length > 0 ? `- **Linked cards** (separate promises with their own dat
 
 ## Rules
 
+- Work in the job's clone, \`${root}\`: run \`cd ${root}\` before any command, because \`npm run\` works only there.
 - Edit no file in the repository. Do not run git. Write only your report, \`${reportPath}\`. Put anything you
   download or convert (PDFs, text) in \`${tmp}\` and nowhere else.
 - Fetch every address on \`*.vermont.gov\` (AOE, State Board, legislature) only with
@@ -118,7 +124,9 @@ ${related.length > 0 ? `- **Linked cards** (separate promises with their own dat
 ## Report format
 
 Write valid JSON to \`${reportPath}\`. For no change, leave out \`change\`. \`status\` of a page is \`ok\`,
-\`failed\` (no usable text) or \`blocked\` (the site refused you). At most 4 evidence entries.
+\`failed\` (no usable text) or \`blocked\` (the site refused you). At most 4 evidence entries, and every evidence
+address must also be in \`pages\` as \`ok\` or \`blocked\`. Do not write "failed", "did not meet" or "ignored" in
+\`what_happened\`: describe what the sources show.
 
 \`\`\`json
 ${example}

@@ -89,10 +89,10 @@ export function applyEdits(text: string, edits: PromiseEdit[], newSources: Timel
   return out;
 }
 
-/** Throws unless `after` differs from `before` in exactly the edited fields. */
+/** Throws unless `after`, as the UTF-8 bytes that will be written, differs from `before` in exactly the edited fields. */
 function prove(before: string, after: string, edits: PromiseEdit[], newSources: TimelineSource[]): void {
   const a = parseYaml(before) as TimelineDoc;
-  const b = parseYaml(after) as TimelineDoc;
+  const b = parseYaml(Buffer.from(after, 'utf8').toString('utf8')) as TimelineDoc;
   const bad = (why: string): never => {
     throw new Error(`Writing the timeline edits went wrong, so nothing was written: ${why}.`);
   };
@@ -107,11 +107,12 @@ function prove(before: string, after: string, edits: PromiseEdit[], newSources: 
   }
 }
 
+/** Same document address: the URL parser already lower-cases the scheme and host; path and query keep their case. */
 const normalUrl = (u: string): string => {
   try {
     const x = new URL(u);
     x.hash = '';
-    return x.href.replace(/\/+$/, '').toLowerCase();
+    return x.href.replace(/\/+$/, '');
   } catch {
     return u;
   }

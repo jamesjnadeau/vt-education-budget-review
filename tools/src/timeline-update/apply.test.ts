@@ -64,6 +64,19 @@ describe('applyEdits', () => {
   it('refuses a card that is not in the file', () => {
     expect(() => applyEdits(original, [{ id: 'nope', checked_on: '2027-01-10' }], [])).toThrow(/nope/);
   });
+
+  it('keeps a blank line after an edited card', () => {
+    const spaced = original.replace(/(\n  - id: name-members\n)/, '\n$1');
+    const out = applyEdits(spaced, [{ id: 'facilitation-grant', checked_on: '2027-01-10' }], []);
+    expect(out.split('\n').length).toBe(spaced.split('\n').length);
+    expect(out).toContain('\n\n  - id: name-members\n');
+  });
+
+  it('refuses text that would change when written as UTF-8', () => {
+    expect(() =>
+      applyEdits(original, [{ id: 'quality-framework', checked_on: '2027-01-10', change: { outcome: 'none-found', done_on: null, what_happened: 'Broken \uD800 text here for the test.', evidence: [] } }], []),
+    ).toThrow(/does not read back/);
+  });
 });
 
 describe('sourceFor', () => {
@@ -72,6 +85,13 @@ describe('sourceFor', () => {
 
   it('reuses a source already listed at the same address (ignoring a trailing slash)', () => {
     expect(sourceFor(doc, ev, [])).toEqual({ id: 'drm-dec-21', added: null });
+  });
+
+  it('treats addresses that differ only in path case as different documents', () => {
+    const base = { ...ev, url: 'https://education.vermont.gov/sites/aoe/files/documents/edu-memo-act-170-merger-recommendations-2026.pdf' };
+    expect(sourceFor(doc, base, []).id).toBe('aoe-memo');
+    expect(sourceFor(doc, { ...base, url: base.url.replace('edu-memo', 'EDU-MEMO') }, []).added).not.toBeNull();
+    expect(sourceFor(doc, { ...base, url: base.url.replace('education.vermont.gov', 'EDUCATION.vermont.gov') }, []).id).toBe('aoe-memo');
   });
 
   it('makes a readable id for a new source and does not reuse one taken in this run', () => {

@@ -15,23 +15,28 @@ The tracker job's `finish` stops if any file other than a tracker changed, so th
 
 ## Steps for the orchestrator (the scheduled agent)
 
-You run in a clone at `/workspace/scratch/timeline-update`. Follow these steps exactly, in order. **You do not edit
-files, run git, or push.** Only the commands below touch the repository, and subagents write only their reports.
+You run in a clone at `/workspace/scratch/timeline-update`. Follow these steps exactly, in order. Apart from the
+git commands in step 1, you do not run git, edit files or push: only the npm commands below touch the repository,
+and subagents write only their reports.
 
 0. **Is this a run week?** The job fires every Sunday; it runs every other one. Run
    `echo $(( ($(date -u +%s) / 604800) % 2 ))`. If it prints `0`, your whole final response is
-   `Not a timeline week.` and you stop. (Weeks counted from 1970 alternate cleanly, even across New Year.)
-1. **Clone if needed.** If `/workspace/scratch/timeline-update` does not exist, run
+   `Not a timeline week.` and you stop. (Weeks counted from 1970 alternate cleanly, even across New Year.) Skip
+   this step only when your instructions say `TEST RUN`.
+1. **Get the clone and check access.** If `/workspace/scratch/timeline-update` does not exist, run
    `GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/jamesjnadeau/vt-education-budget-review /workspace/scratch/timeline-update`.
-   Then `cd` into it, `git fetch origin` and `git checkout -B main origin/main`.
+   Then run `cd /workspace/scratch/timeline-update`, `git fetch origin` and
+   `GIT_LFS_SKIP_SMUDGE=1 git checkout -B main origin/main`. Run `gh auth status`; if it fails, your final response
+   is `[CRON_FAILURE] gh is not logged in` and you stop. Run every later command from this folder.
 2. **Install.** Run `npm ci --no-audit --no-fund`.
 3. **Prepare.** Run `npm run -s timeline:update -- prepare`. If your instructions name cards, add `--cards a,b`
    (the same list in step 5). Read the JSON it prints: the run date, the branch, and one entry per card with its
    `briefPath`. If the output contains `[CRON_FAILURE]`, make that line your final response, unchanged, and stop.
    If `cards` is empty, your final response is `No timeline cards are due a check.` and you stop.
 4. **Send subagents.** For each card in the manifest, in batches of three, call `delegate_task` with `tasks`, one
-   per card, each with the goal exactly `Read and follow <briefPath>` (for example
-   `.timeline-update/briefs/quality-framework.md`) and no other instructions. Wait for each batch to finish before
+   per card, each with the goal exactly `Read and follow <briefPath>` (the absolute path from the manifest, for
+   example `/workspace/scratch/timeline-update/.timeline-update/briefs/quality-framework.md`) and no other
+   instructions. Wait for each batch to finish before
    starting the next. A subagent that fails is not retried; its card stays unchanged and is listed in the PR.
 5. **Finish.** Run `npm run -s timeline:update -- finish` (with the same `--cards` as step 3, if any). It reads the
    reports, checks every evidence page answers, writes the file, runs the checks, commits, pushes, and opens or
@@ -52,43 +57,54 @@ twice in one run; run the weekly tracker job.
 - `due` (read-only, any clone) lists the cards a run today would check.
 - `prepare` clears the leftovers of an earlier run, picks the branch (an open pull request whose branch starts
   `timeline/update-` is added to, with `main` merged in and no force-push; otherwise a new `timeline/update-YYYY-MM-DD`
-  from `main`), and writes one brief per card to `.timeline-update/briefs/`. A card is checked when its outcome is
-  not `done`, `dropped` or `not-needed`, and its due date (the first promised date, or a later one set by law) has
-  passed or starts within 30 days.
+  from `main`), and writes one brief per card to `.timeline-update/briefs/` (absolute paths in the manifest). A card
+  is checked when its outcome is not `done`, `dropped` or `not-needed`, and its due date (the first promised date,
+  or a later one set by law; a month-only date counts as its last day) has passed or is within 30 days. It records
+  the commit it left the branch on.
 - `finish`:
-  1. Stops if any tracked file changed (subagents write only reports, which git ignores). Untracked files a
-     subagent left behind are deleted and listed.
-  2. Reads each report and refuses one that is malformed, for another run or card, or lists no page read
-     successfully. A refused report changes nothing about its card.
+  1. Stops if the branch moved since `prepare`, or if any tracked file changed, staged or not (subagents write only
+     reports, which git ignores). Untracked files a subagent left behind are deleted and listed.
+  2. Reads each report and refuses one that is malformed, for another run or card, lists no page read
+     successfully, or cites an evidence page it did not list as read. A refused report changes nothing about its
+     card. Reports for cards outside the run are ignored.
   3. Moves `checked_on` to the run date for every card with a valid report, even with nothing new: that is the
      record that someone looked.
-  4. Takes each proposed change one at a time. It is refused, and the check still recorded, when an evidence page
-     does not answer (a 404, a timeout or an unsafe address), or when the file would fail its schema or rules (for
-     example `done` with a date after today). Pages on sites that refuse automated requests (401, 403, 429) are
-     accepted and flagged in the PR for the reviewer to open. Citations already on a card stay; new evidence pages
-     are added after them, reusing a listed source when the address matches, or adding a new source noted
-     "Added by the timeline update job. Not filed in intake/."
+  4. Takes each proposed change one at a time. A change is a new outcome, a new date, new text, or only new
+     citations. It is refused, and the check still recorded, when an evidence page does not answer (a 404, a
+     timeout, plain http, or an address that is not public, at any redirect), or when the file would fail its
+     schema or rules (for example `done` with a date after today). vermont.gov pages are checked only through the
+     project fetcher behind `npm run vt:fetch`. Pages on sites that refuse automated requests (401, 403, 429) are
+     accepted and flagged in the PR for the reviewer to open. Citations already on a card stay; new ones (a new
+     source, or a new locator on a listed source) are added after them. A listed source is reused when the address
+     matches (path and query case included); otherwise a new source is added, noted "Added by the timeline update
+     job. Not filed in intake/."
   5. Writes the file as text, so the rest of the hand-made file keeps its formatting, and proves by parsing both
-     versions that only the edited fields of the edited cards changed.
-  6. Runs `npm run validate -- --no-hashes`, `npm run build:data`, `npm run build:site` and the timeline tests. A
-     failure puts the file back and pushes nothing.
-  7. Commits only `registry/act170-timeline.yaml`, pushes, and opens or updates the pull request.
+     versions (the exact UTF-8 that is written) that only the edited fields of the edited cards changed.
+  6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
+     `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
+     nothing.
+  7. Commits only `registry/act170-timeline.yaml`, checks the commit is exactly that one edit on the prepared
+     commit, pushes (taking in a reviewer's commits if the push is rejected), and opens or updates the pull request.
 - Run state is kept in `.git/timeline-update/`, and git hooks are switched off for every git command the job runs.
 
 The report rules (in `tools/src/timeline-update/report.ts`): outcomes are the page's own five; `done` needs `done_on`
-(a day, a month or `unknown`); a change needs 1 to 4 evidence entries, each with an https address, title, publisher,
-locator and a quote copied from the page; `what_happened` is at most 700 characters and may not use the word
-"missed".
+(a day, a month or `unknown`); a change needs 1 to 4 evidence entries, each with an https address listed in `pages`
+as read, a title, publisher, locator and a quote copied from the page; `what_happened` is at most 700 characters and
+may not use "missed" or blame words ("failed", "did not meet", "ignored").
 
 ## What the reviewer sees
 
-A pull request titled `timeline: update YYYY-MM-DD`. Its body has one section per run, newest first:
+A pull request titled `timeline: update YYYY-MM-DD`. Its body has one section per run, newest first (a second run
+on the same day keeps the first one inside its section):
 
 1. **Proposed changes**, each with the card's outcome and text before and after, and every evidence link with its
    quote. Open each link and confirm the quote says what the new text says. Check the wording too: about a 5th-grade
    reading level, neutral on mergers, a second-hand report named as such, a scheduled meeting not called held.
 2. A table of every card checked and its result.
 3. Pages the subagents could not read, and the checks that ran.
+
+A long run is shortened to fit GitHub's limit (earlier text and quotes first); no proposed change is dropped, and
+the diff always has the full text.
 
 Merging moves the cards' checked dates, so the page shows they were looked at. Hand edits to the PR branch are
 fine; a later run adds to the same PR and merges them in.
@@ -104,17 +120,20 @@ not verified against the page. The pull request review is the real gate.
 
 The first edition of the timeline, as checked on December 28, 2026, is frozen in
 `tools/src/validate/fixtures/act170-timeline-2026-12-28.yaml`. Tests that pin its wording and outcomes read that
-copy, so a job PR that changes a card does not fail CI. Tests on the live file check only what the job must never
-change: the schema and rules, the 34 promises and their planned dates, promisers, owners and kinds.
+copy, so a job PR that changes a card does not fail CI. Tests on the live file check what the job must never
+change (the schema and rules, the 34 promises and their planned dates, promisers, owners, kinds, promise
+citations, linked cards and conditions) and the citations it may only add to. The built-page tests render
+whatever the live file says.
 
 ## Running it by hand
 
 `prepare` and `finish` run `git reset --hard` and `git clean`, so they refuse to run unless the directory is named
 `timeline-update`. Make a separate clone for a manual run, or set `TIMELINE_UPDATE_CLONE=1` if you mean it. To try it
-on a few cards, pass `--cards quality-framework,met-twice` to both commands.
+on a few cards, pass `--cards quality-framework,met-twice` to both commands. To fire the Hermes job by hand on any
+week, run it with the extra instruction `TEST RUN: skip step 0; use --cards <ids> in prepare and finish`.
 
 ## Before the first real run
 
 1. This playbook and the code are merged to `main` (after the timeline page itself).
-2. Fire the paused Hermes job once by hand with `--cards` limited to two or three cards, and read the pull request.
+2. Fire the paused Hermes job once by hand as a `TEST RUN` limited to two or three cards, and read the pull request.
 3. Then resume the schedule.

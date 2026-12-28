@@ -17,7 +17,7 @@ import { checkTimeline } from '../validate/act170-timeline.ts';
 import { validateAgainst } from '../validate/schemas.ts';
 import { applyEdits, sourceFor, type PromiseEdit } from './apply.ts';
 import { renderBrief } from './brief.ts';
-import { mergeBody, renderRun, type RunSummary } from './pr-body.ts';
+import { mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
 import { parseReport, type UpdateReport } from './report.ts';
 import { selectForCheck } from './select.ts';
 
@@ -62,6 +62,8 @@ interface RunFile {
   runId: string;
   runDate: string;
   branch: string;
+  /** The commit `prepare` left the branch on. `finish` builds on exactly this commit. */
+  head: string;
   reusePr: number | null;
   otherOpenPrs: number[];
   cards: string[];
@@ -168,12 +170,13 @@ export async function prepare(env: Env, opts: { cards?: string[] | undefined }):
   mkdirSync(join(work, 'briefs'), { recursive: true });
   mkdirSync(join(work, 'reports'), { recursive: true });
   const cards = due.map((p) => {
-    const briefPath = `${WORK_DIR}/briefs/${p.id}.md`;
-    const reportPath = `${WORK_DIR}/reports/${p.id}.json`;
-    writeFileSync(join(env.root, briefPath), renderBrief({ promise: p, doc, runDate, runId, reportPath }));
+    const briefPath = join(env.root, WORK_DIR, 'briefs', `${p.id}.md`);
+    const reportPath = join(env.root, WORK_DIR, 'reports', `${p.id}.json`);
+    writeFileSync(briefPath, renderBrief({ promise: p, doc, runDate, runId, reportPath, root: env.root }));
     return { id: p.id, title: p.title, briefPath, reportPath };
   });
-  const run: RunFile = { runId, runDate, branch, reusePr, otherOpenPrs: others.map((p) => p.number), cards: cards.map((c) => c.id) };
+  const head = git(env, ['rev-parse', 'HEAD']).trim();
+  const run: RunFile = { runId, runDate, branch, head, reusePr, otherOpenPrs: others.map((p) => p.number), cards: cards.map((c) => c.id) };
   mkdirSync(join(env.root, ...RUN_DIR), { recursive: true });
   writeFileSync(join(env.root, ...RUN_DIR, 'run.json'), JSON.stringify(run, null, 2));
   return { runId, runDate, branch, reusePr, otherOpenPrs: run.otherOpenPrs, cards };
@@ -226,10 +229,11 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   const ids = opts.cards && opts.cards.length > 0 ? run.cards.filter((id) => opts.cards!.includes(id)) : run.cards;
   const branch = git(env, ['rev-parse', '--abbrev-ref', 'HEAD']).trim();
   if (!isAllowedBranch(run.branch) || branch !== run.branch) fail(`The clone is on "${branch}", not the run's branch "${run.branch}". Nothing was pushed.`);
+  const headNow = git(env, ['rev-parse', 'HEAD']).trim();
+  if (headNow !== run.head) fail(`The branch moved since prepare (${run.head.slice(0, 7)} -> ${headNow.slice(0, 7)}). Nothing was pushed.`);
 
-  // Subagents write only reports (ignored by git). Any change to a tracked file stops the run; anything
-  // else they left behind is deleted and listed.
-  git(env, ['reset', '-q']);
+  // Subagents write only reports (ignored by git). Any change to a tracked file, staged or not, stops the
+  // run; anything else they left behind is deleted and listed.
   const entries = git(env, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames']).split('\0').filter(Boolean).map((e) => ({ code: e.slice(0, 2), path: e.slice(3) }));
   const modified = entries.filter((e) => e.code !== '??');
   if (modified.length > 0) fail(`Unexpected changes to files in the repository: ${modified.map((e) => e.path).join(', ')}. Nothing was pushed.`);
@@ -263,8 +267,22 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     const change = report.change;
     if (!change) continue;
     const old = card(id);
-    const sameText = (change.what_happened ?? '') === (old.what_happened ?? '').replace(/\s+/g, ' ').trim();
-    if (change.outcome === old.outcome && change.done_on === old.done_on && sameText) continue;
+    // Which citations the change would add: a page already listed reuses its source; a citation is new
+    // unless the card already has the same source with the same locator.
+    const newHere: TimelineSource[] = [];
+    const fresh = change.evidence.map((e) => {
+      const s = sourceFor(doc, e, [...added, ...newHere]);
+      if (s.added) newHere.push(s.added);
+      return { source: s.id, ...(e.where ? { where: e.where } : {}) };
+    });
+    const known = (c: { source: string; where?: string }, list: { source: string; where?: string }[]) => list.some((o) => o.source === c.source && (o.where ?? '') === (c.where ?? ''));
+    const additions = fresh.filter((c, i) => !known(c, old.evidence) && !known(c, fresh.slice(0, i)));
+    const sameText = change.what_happened === (old.what_happened ?? '').replace(/\s+/g, ' ').trim();
+    if (change.outcome === old.outcome && change.done_on === old.done_on && sameText && additions.length === 0) continue;
+    // Citations already on the card stay (a person chose them); new ones are added after them.
+    const cites = [...old.evidence, ...additions];
+    const usedNew = newHere.filter((s) => cites.some((c) => c.source === s.id));
+
     const checked: (typeof change.evidence[number] & { check: true | 'blocked' })[] = [];
     let dead: string | null = null;
     for (const e of change.evidence) {
@@ -279,17 +297,9 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
       refused.push({ id, reason: `the evidence page ${dead} did not answer` });
       continue;
     }
-    const newHere: TimelineSource[] = [];
-    const fresh = change.evidence.map((e) => {
-      const s = sourceFor(doc, e, [...added, ...newHere]);
-      if (s.added) newHere.push(s.added);
-      return { source: s.id, where: e.where };
-    });
-    // Citations already on the card stay (a person chose them); new pages are added after them.
-    const cites = [...old.evidence, ...fresh.filter((c) => !old.evidence.some((o) => o.source === c.source))];
     let next: string;
     try {
-      next = applyEdits(text, [{ id, checked_on: run.runDate, change: { outcome: change.outcome, done_on: change.done_on, what_happened: change.what_happened, evidence: cites } }], newHere);
+      next = applyEdits(text, [{ id, checked_on: run.runDate, change: { outcome: change.outcome, done_on: change.done_on, what_happened: change.what_happened, evidence: cites } }], usedNew);
     } catch (error) {
       refused.push({ id, reason: (error as Error).message });
       continue;
@@ -300,7 +310,7 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
       continue;
     }
     text = next;
-    added.push(...newHere);
+    added.push(...usedNew);
     proposals.push({
       id, title: old.title,
       before: { outcome: old.outcome, done_on: old.done_on, what_happened: old.what_happened },
@@ -316,6 +326,15 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   };
   if (text === original) return result;
 
+  // The open pull request's body is read before anything is written or pushed, so a gh failure leaves
+  // both the branch and the body alone.
+  let existingBody: string | null = null;
+  if (openNow !== null) {
+    const view = env.run('gh', ['pr', 'view', String(openNow), '--json', 'body', '--jq', '.body'], { cwd: env.root });
+    if (view.code !== 0) fail(`gh could not read the body of pull request ${openNow} (${lastLines(view.stderr)}). Nothing was written or pushed.`);
+    existingBody = view.stdout;
+  }
+
   writeFileSync(registryPath, text);
   // A failed check leaves the file as it was, so `finish` can be run again once the cause is fixed.
   const checkedOrRestored = (): string[] => {
@@ -330,13 +349,14 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   git(env, ['add', '--', REGISTRY]);
   git(env, ['commit', '-q', '-m', `timeline: update ${run.runDate}`]);
   const committed = git(env, ['diff-tree', '--no-commit-id', '--raw', '-r', '--no-renames', 'HEAD']).split('\n').filter(Boolean);
+  const parent = git(env, ['rev-parse', 'HEAD~1']).trim();
   const unexpected = committed.filter((line) => {
     const m = /^:(\d+) (\d+) \S+ \S+ (\S)\t(.+)$/.exec(line);
     return !m || m[1] !== '100644' || m[2] !== '100644' || m[3] !== 'M' || m[4] !== REGISTRY;
   });
-  if (unexpected.length > 0) {
+  if (parent !== run.head || committed.length !== 1 || unexpected.length > 0) {
     git(env, ['reset', '-q', '--hard', 'HEAD~1']);
-    fail(`The commit would contain something other than an edit to ${REGISTRY}: ${unexpected.join('; ')}. Nothing was pushed.`);
+    fail(`The commit is not exactly one edit to ${REGISTRY} on top of ${run.head.slice(0, 7)}: ${unexpected.join('; ') || `parent ${parent.slice(0, 7)}`}. Nothing was pushed.`);
   }
 
   const pushed = env.run('git', [...NO_HOOKS, 'push', '-u', 'origin', run.branch], { cwd: env.root });
@@ -367,13 +387,11 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   const section = renderRun(summary);
   const bodyFile = join(env.root, ...RUN_DIR, 'pr-body.md');
   if (openNow !== null) {
-    const view = env.run('gh', ['pr', 'view', String(openNow), '--json', 'body', '--jq', '.body'], { cwd: env.root });
-    if (view.code !== 0) fail(`gh could not read the body of pull request ${openNow} (${lastLines(view.stderr)}). It was left alone. The commit was pushed to ${run.branch}.`);
-    writeFileSync(bodyFile, mergeBody(view.stdout, run.runDate, section));
+    writeFileSync(bodyFile, mergeRuns(existingBody ?? '', run.runDate, section));
     const r = env.run('gh', ['pr', 'edit', String(openNow), '--body-file', bodyFile], { cwd: env.root });
     if (r.code !== 0) fail(`gh pr edit failed: ${lastLines(r.stderr)}. The commit was pushed to ${run.branch}.`);
   } else {
-    writeFileSync(bodyFile, section);
+    writeFileSync(bodyFile, mergeRuns('', run.runDate, section));
     const r = env.run('gh', ['pr', 'create', '--base', BASE_BRANCH, '--head', run.branch, '--title', `timeline: update ${run.runDate}`, '--body-file', bodyFile], { cwd: env.root });
     if (r.code !== 0) fail(`gh pr create failed: ${lastLines(r.stderr)}. The commit was pushed to ${run.branch}.`);
     const url = r.stdout.trim().split('\n').pop() ?? '';

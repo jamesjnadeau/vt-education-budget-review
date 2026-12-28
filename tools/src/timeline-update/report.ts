@@ -41,12 +41,16 @@ const MAX_EVIDENCE = 4;
 const MAX_PAGES = 30;
 /** "Missed" is never a status on the page, and finding nothing never proves a deadline was missed. */
 const MISSED = /\bmiss(ed|es|ing)?\b/i;
+/** Blame the sources cannot support; a person may still write it by hand when a cited source says so. */
+const BLAME = /\bfail(ed|s|ing|ure)?\b|\bdid not meet\b|\bbroke (the|its) (law|promise)\b|\bignored\b/i;
 
 type Result = { ok: true; report: UpdateReport } | { ok: false; reason: string };
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+/** Unpaired surrogate halves would change when written as UTF-8, so the proof would not hold. */
+const wellFormed = (s: string): boolean => !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(s);
 const oneLine = (v: unknown, max: number): string | null =>
-  typeof v === 'string' && v.trim() !== '' && v.length <= max && !/[\u0000-\u001f\u007f]/.test(v) ? v.trim() : null;
+  typeof v === 'string' && v.trim() !== '' && v.length <= max && wellFormed(v) && !/[\u0000-\u001f\u007f]/.test(v) ? v.trim() : null;
 
 function httpsUrl(v: unknown): string | null {
   if (typeof v !== 'string' || v.length > 600) return null;
@@ -68,6 +72,7 @@ function parseEvidence(v: unknown, i: number): Evidence | string {
   if (!title || !publisher || !where) return `evidence ${i + 1} needs a title, publisher and where (each one short line)`;
   const quote = typeof v.quote === 'string' ? v.quote.replace(/\s+/g, ' ').trim() : '';
   if (quote.length < 15 || quote.length > 400) return `evidence ${i + 1} needs a quote of 15 to 400 characters copied from the page`;
+  if (!wellFormed(quote)) return `evidence ${i + 1} quote has a broken character`;
   const date = v.date === null || v.date === undefined ? null : typeof v.date === 'string' && DAY_OR_MONTH.test(v.date) ? v.date : undefined;
   if (date === undefined) return `evidence ${i + 1} date must be YYYY-MM-DD, YYYY-MM or null`;
   return { url, title, publisher, date, where, quote };
@@ -76,7 +81,7 @@ function parseEvidence(v: unknown, i: number): Evidence | string {
 function parseChange(v: unknown): ProposedChange | string {
   if (!isObject(v)) return 'change must be an object';
   const outcome = v.outcome as ProposedOutcome;
-  if (!OUTCOMES.has(outcome)) return `outcome "${String(v.outcome)}" is not one the page uses`;
+  if (typeof v.outcome !== 'string' || !OUTCOMES.has(outcome)) return `outcome "${typeof v.outcome === 'string' ? v.outcome.slice(0, 40) : typeof v.outcome}" is not one the page uses`;
   const doneOn = v.done_on ?? null;
   if (doneOn !== null && (typeof doneOn !== 'string' || (doneOn !== 'unknown' && !DAY_OR_MONTH.test(doneOn)))) {
     return 'done_on must be YYYY-MM-DD, YYYY-MM, "unknown" or null';
@@ -87,6 +92,8 @@ function parseChange(v: unknown): ProposedChange | string {
   if (text.length < 20) return 'what_happened needs at least one full sentence';
   if (text.length > MAX_TEXT) return `what_happened is over ${MAX_TEXT} characters`;
   if (MISSED.test(text)) return 'what_happened uses the word "missed"; the page never says a deadline was missed';
+  if (BLAME.test(text)) return 'what_happened uses blame wording ("failed", "did not meet", "ignored"); say what the sources show instead';
+  if (!wellFormed(text)) return 'what_happened has a broken character';
   if (!Array.isArray(v.evidence) || v.evidence.length === 0 || v.evidence.length > MAX_EVIDENCE) {
     return `a change needs 1 to ${MAX_EVIDENCE} evidence entries`;
   }
@@ -123,6 +130,12 @@ export function parseReport(raw: unknown, runId: string, id: string): Result {
   if (raw.result === 'change') {
     const parsed = parseChange(raw.change);
     if (typeof parsed === 'string') return no(parsed);
+    // Every evidence page must be one the report says it read (or that refused it); a page it marked
+    // failed, or never listed, cannot back a change.
+    for (const e of parsed.evidence) {
+      const read = pages.filter((p) => p.url === e.url);
+      if (read.length === 0 || read.some((p) => p.status === 'failed')) return no(`evidence ${e.url} is not listed as read in pages`);
+    }
     change = parsed;
   } else if (raw.change !== undefined && raw.change !== null) {
     return no('a "no-change" report must not carry a change');

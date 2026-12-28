@@ -18,7 +18,7 @@ import { readTimeline } from '../timeline/read.ts';
 import { effectiveDue, vermontDate } from '../timeline/timeline.ts';
 import { finish, prepare, type Env } from '../timeline-update/job.ts';
 import { selectForCheck } from '../timeline-update/select.ts';
-import { fetchOk } from '../trackers/fetch-ok.ts';
+import { evidenceOk } from '../timeline-update/fetch.ts';
 
 const CLONE = 'timeline-update';
 
@@ -29,7 +29,7 @@ const env: Env = {
     const r = spawnSync(cmd, args, { cwd: opts?.cwd ?? REPO_ROOT, encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, GIT_LFS_SKIP_SMUDGE: '1' } });
     return { code: r.status ?? 1, stdout: r.stdout ?? '', stderr: r.stderr ?? (r.error ? String(r.error) : '') };
   },
-  fetchOk,
+  fetchOk: (url) => evidenceOk(url),
   now: () => new Date(),
   newId: () => `${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString('hex')}`,
 };

@@ -73,9 +73,14 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     }
   });
 
-  it.each(['calculator-to-aoe', 'staffing-tools-to-aoe', 'tool-training'])('does not present an unconfirmed contract duty as an outcome: %s', (id) => {
+  // These contract duties were due to AOE, not the public. The first edition shows no outcome for them;
+  // when the registry gains a sourced outcome, the card must show exactly that, and nothing otherwise.
+  it.each(['calculator-to-aoe', 'staffing-tools-to-aoe', 'tool-training'])('shows a contract outcome only when the registry has one: %s', (id) => {
+    const promise = generated().promises.find((p) => p.id === id)!;
     const [card] = byId(built(timelinePath), id);
-    expect(direct(card!).filter((el) => el.tagName === 'p').map(text).some((line) => line.startsWith('What happened:'))).toBe(false);
+    const outcome = direct(card!).filter((el) => el.tagName === 'p').map(text).find((line) => line.startsWith('What happened:'));
+    if (promise.what_happened === null) expect(outcome).toBeUndefined();
+    else expect(outcome).toBe(`What happened: ${promise.what_happened.replace(/\s+/g, ' ').trim()}`);
   });
 
   it.each([
@@ -96,7 +101,9 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     const [card] = byId(built(timelinePath), id);
     const outcome = direct(card!).filter((el) => el.tagName === 'p').map(text).find((line) => line.startsWith('What happened:'));
     const checked = dueText(promise.checked_on);
-    if (promise.what_happened) {
+    if (promise.what_happened === null) {
+      expect(outcome).toBeUndefined();
+    } else {
       expect(outcome).toBe(`What happened: ${promise.what_happened.replace(/\s+/g, ' ').trim()}`);
       expect(outcome).not.toContain(checked);
     }

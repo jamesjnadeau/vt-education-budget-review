@@ -2,8 +2,6 @@ import { mergeBody, plain } from '../trackers/pr-body.ts';
 import type { Outcome } from '../timeline/timeline.ts';
 import type { Evidence, PageRead } from './report.ts';
 
-export { mergeBody };
-
 export interface CardState {
   outcome: Outcome;
   done_on: string | null;
@@ -19,6 +17,12 @@ export interface RunSummary {
   checks: string[];
 }
 
+/**
+ * Most characters one run's section may use. GitHub rejects a body over 65,536 characters, and
+ * `mergeBody` keeps the whole body under 60,000 by dropping the oldest runs, so one run stays below that.
+ */
+export const BODY_BUDGET = 55_000;
+
 const RESULT: Record<RunSummary['rows'][number]['result'], string> = {
   proposed: 'change proposed',
   checked: 'checked, nothing new',
@@ -26,40 +30,81 @@ const RESULT: Record<RunSummary['rows'][number]['result'], string> = {
   failed: 'not checked',
 };
 
-const link = (u: string): string => `<${plain(u, 300).replace(/&amp;/g, '&')}>`;
+// Report addresses are at most 600 characters, so a link is never cut.
+const link = (u: string): string => `<${plain(u, 700).replace(/&amp;/g, '&')}>`;
 const state = (s: CardState): string => `\`${s.outcome}\`${s.done_on ? ` (done ${plain(s.done_on, 12)})` : ''}`;
 
-/** One run's section of the PR body. Proposed changes come first: they are what the reviewer must check. */
-export function renderRun(r: RunSummary): string {
+/** How much detail to keep. Each level is shorter; no level drops a proposed change or its first link. */
+interface Detail { before: number; after: number; quote: number; links: number; note: number }
+const LEVELS: Detail[] = [
+  { before: 900, after: 900, quote: 400, links: 4, note: 300 },
+  { before: 0, after: 900, quote: 200, links: 4, note: 200 },
+  { before: 0, after: 300, quote: 120, links: 4, note: 100 },
+  { before: 0, after: 200, quote: 0, links: 2, note: 60 },
+  { before: 0, after: 120, quote: 0, links: 1, note: 0 },
+];
+
+function render(r: RunSummary, d: Detail, shortened: boolean): string {
   const out: string[] = [`<!-- week ${r.runDate} -->`, `## Run of ${r.runDate}`, ''];
   out.push(
     'Each card below was checked against public sources by a subagent. Before merging, open every evidence link and',
     'confirm the quote says what the new text says. Finding nothing is never proof that a deadline was missed.',
     '',
   );
+  if (shortened) out.push('_This section was shortened to fit GitHub\'s limit. The full text and every citation are in the diff of `registry/act170-timeline.yaml`._', '');
   if (r.proposals.length > 0) {
     out.push('### Proposed changes (check these first)', '');
     for (const p of r.proposals) {
       out.push(`#### ${plain(p.title, 160)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}`, '');
-      out.push(`- **Before:** ${state(p.before)} ${plain(p.before.what_happened ?? '(no text)', 900)}`);
-      out.push(`- **After:** ${state(p.after)} ${plain(p.after.what_happened ?? '(no text)', 900)}`);
-      for (const e of p.evidence) {
+      out.push(`- **Before:** ${state(p.before)}${d.before > 0 ? ` ${plain(p.before.what_happened ?? '(no text)', d.before)}` : ''}`);
+      out.push(`- **After:** ${state(p.after)} ${plain(p.after.what_happened ?? '(no text)', d.after)}`);
+      for (const e of p.evidence.slice(0, d.links)) {
         const flag = e.check === 'blocked' ? ' **Could not check: the site refuses automated requests. Open it yourself.**' : '';
         out.push(`- Evidence: ${link(e.url)}, ${plain(e.title, 160)} (${plain(e.publisher, 100)}${e.date ? `, ${plain(e.date, 12)}` : ''}), ${plain(e.where, 120)}.${flag}`);
-        out.push(`  > ${plain(e.quote, 400)}`);
+        if (d.quote > 0) out.push(`  > ${plain(e.quote, d.quote)}`);
       }
+      if (p.evidence.length > d.links) out.push(`- ${p.evidence.length - d.links} more evidence link(s): see the diff.`);
       out.push('');
     }
   }
   out.push('| Card | Result | Note |', '|---|---|---|');
-  for (const row of r.rows) out.push(`| ${plain(row.title, 120)} (\`${plain(row.id, 60)}\`) | ${RESULT[row.result]} | ${plain(row.note ?? '', 300)} |`);
+  for (const row of r.rows) out.push(`| ${plain(row.title, 120)} (\`${plain(row.id, 60)}\`) | ${RESULT[row.result]} | ${d.note > 0 ? plain(row.note ?? '', d.note) : ''} |`);
   out.push('');
-  if (r.failedPages.length > 0) {
+  if (r.failedPages.length > 0 && d.links > 1) {
     out.push('### Pages that could not be read', '');
-    for (const f of r.failedPages) out.push(`- \`${plain(f.id, 60)}\`: ${link(f.page.url)} (${f.page.status}${f.page.note ? `: ${plain(f.page.note, 200)}` : ''})`);
+    for (const f of r.failedPages.slice(0, 40)) out.push(`- \`${plain(f.id, 60)}\`: ${link(f.page.url)} (${f.page.status}${f.page.note ? `: ${plain(f.page.note, 200)}` : ''})`);
     out.push('');
   }
-  if (r.strays.length > 0) out.push(`Files a subagent left in the clone were deleted: ${r.strays.map((s) => `\`${plain(s, 100)}\``).join(', ')}.`, '');
+  if (r.strays.length > 0) out.push(`Files a subagent left in the clone were deleted: ${r.strays.slice(0, 20).map((s) => `\`${plain(s, 100)}\``).join(', ')}.`, '');
   out.push('### Checks run', '', ...r.checks.map((c) => `- ${plain(c, 200)}`), '', '<!-- /week -->');
   return out.join('\n');
+}
+
+/** One run's section of the PR body, as detailed as fits in BODY_BUDGET. Proposed changes come first. */
+export function renderRun(r: RunSummary): string {
+  for (const [i, d] of LEVELS.entries()) {
+    const body = render(r, d, i > 0);
+    if (body.length <= BODY_BUDGET) return body;
+  }
+  return render(r, LEVELS[LEVELS.length - 1]!, true);
+}
+
+const sameDay = (date: string) => new RegExp(`^<!-- week ${date} -->\\n[\\s\\S]*?^<!-- /week -->`, 'm');
+
+/**
+ * Puts a run's section into the PR body, newest first. A run on a day that already has a section keeps
+ * the earlier run inside the new section, since its changes can still be in the diff.
+ */
+export function mergeRuns(existing: string, runDate: string, section: string): string {
+  const found = sameDay(runDate).exec(existing);
+  let combined = section;
+  if (found) {
+    const inner = found[0]
+      .replace(/^<!-- week \d{4}-\d{2}-\d{2} -->\n/, '')
+      .replace(/^## Run of .*\n/, '')
+      .replace(/\n?<!-- \/week -->$/, '')
+      .trim();
+    combined = section.replace(/\n<!-- \/week -->$/, `\n\n### Earlier run on the same day\n\n${inner}\n<!-- /week -->`);
+  }
+  return mergeBody(existing, runDate, combined);
 }

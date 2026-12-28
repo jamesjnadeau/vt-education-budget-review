@@ -34,7 +34,8 @@ describe('selectForCheck', () => {
     const picked = selectForCheck(
       doc([
         card({ id: 'far', due: '2027-03-01' }),
-        card({ id: 'soon-month', due: '2027-02' }), // starts Feb 1, within 30 days of Jan 10
+        card({ id: 'feb-month', due: '2027-02' }), // due Feb 28: 49 days out, not yet
+        card({ id: 'jan-month', due: '2027-01' }), // due Jan 31
         card({ id: 'past', due: '2026-12-09' }),
         card({ id: 'edge', due: '2027-02-09' }), // exactly 30 days out
         card({ id: 'just-out', due: '2027-02-10' }),
@@ -42,7 +43,11 @@ describe('selectForCheck', () => {
       ]),
       today,
     ).map((p) => p.id);
-    expect(picked).toEqual(['partly', 'past', 'edge', 'soon-month']); // page order: a month sorts by its last day
+    expect(picked).toEqual(['partly', 'past', 'jan-month', 'edge']);
+    // The February card comes in on January 29, 30 days before February 28.
+    const later = selectForCheck(doc([card({ id: 'feb-month', due: '2027-02' })]), '2027-01-29').map((p) => p.id);
+    expect(later).toEqual(['feb-month']);
+    expect(selectForCheck(doc([card({ id: 'feb-month', due: '2027-02' })]), '2027-01-28')).toEqual([]);
   });
 
   it('skips cards that are already settled', () => {
@@ -84,7 +89,8 @@ describe('parseReport', () => {
   });
 
   it('accepts a proposed change with quoted evidence', () => {
-    const r = parseReport(goodReport({ result: 'change', change: goodChange }), 'run-1', 'past');
+    const pages = [...goodReport().pages, { url: 'https://education.vermont.gov/framework.pdf', status: 'blocked' }];
+    const r = parseReport(goodReport({ result: 'change', change: goodChange, pages }), 'run-1', 'past');
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.report.change?.outcome).toBe('done');
   });
@@ -104,6 +110,10 @@ describe('parseReport', () => {
     ['a quote that is too short', { result: 'change', change: { ...goodChange, evidence: [{ ...goodChange.evidence[0], quote: 'yes' }] } }, 'quote'],
     ['five evidence links', { result: 'change', change: { ...goodChange, evidence: Array(5).fill(goodChange.evidence[0]) } }, 'evidence'],
     ['a change marked no-change', { change: goodChange }, 'change'],
+    ['evidence it did not list as read', { result: 'change', change: goodChange, pages: [{ url: 'https://education.vermont.gov/a.pdf', status: 'ok' }, { url: 'https://education.vermont.gov/framework.pdf', status: 'failed' }] }, 'not listed'],
+    ['evidence missing from the pages read', { result: 'change', change: goodChange }, 'not listed'],
+    ['blame wording', { result: 'change', change: { ...goodChange, outcome: 'none-found', done_on: null, what_happened: 'AOE failed to meet the deadline for this report.' } }, 'blame'],
+    ['a broken character', { result: 'change', change: { ...goodChange, what_happened: 'The Agency posted it \uD800 on January 5, 2027.' } }, 'character'],
   ])('refuses %s', (_name, over, why) => {
     const r = parseReport(goodReport(over), 'run-1', 'past');
     expect(r.ok).toBe(false);
@@ -117,12 +127,14 @@ describe('parseReport', () => {
 
 describe('renderBrief', () => {
   const d = doc([card({ id: 'past', due: '2026-12-09', what_happened: 'We found no record.', evidence: [{ source: 'src-a', where: 'Page 3' }] })]);
-  const brief = renderBrief({ promise: d.promises[0]!, doc: d, runDate: '2027-01-10', runId: 'run-1', reportPath: '.timeline-update/reports/past.json' });
+  const brief = renderBrief({ promise: d.promises[0]!, doc: d, runDate: '2027-01-10', runId: 'run-1', reportPath: '/clone/.timeline-update/reports/past.json', root: '/clone' });
 
   it('names the card, its sources, the report path and the run id', () => {
     expect(brief).toContain('Card past');
     expect(brief).toContain('https://education.vermont.gov/a.pdf');
-    expect(brief).toContain('.timeline-update/reports/past.json');
+    expect(brief).toContain('/clone/.timeline-update/reports/past.json');
+    expect(brief).toContain('cd /clone');
+    expect(brief).toContain('--out /clone/.timeline-update/tmp/past/');
     expect(brief).toContain('"run_id": "run-1"');
     expect(brief).toContain('December 9, 2026');
     expect(brief).toContain('We found no record.');

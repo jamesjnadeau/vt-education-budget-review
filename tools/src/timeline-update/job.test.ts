@@ -51,6 +51,7 @@ interface Harness {
   bodies: string[];
   fetch: Record<string, boolean | 'blocked'>;
   failNpm: string | null;
+  ghFail: string | null;
 }
 
 const git = (cwd: string, ...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -62,7 +63,7 @@ const read = (root: string, path: string): string => readFileSync(join(root, pat
 const registryOn = (ref: string): TimelineDoc => parseYaml(git(h.remote, 'show', `${ref}:${REGISTRY}`)) as TimelineDoc;
 const cardOn = (ref: string, id: string) => registryOn(ref).promises.find((p) => p.id === id)!;
 
-const pages = [{ url: 'https://education.vermont.gov/plan.pdf', status: 'ok' }];
+const pages = [{ url: 'https://education.vermont.gov/plan.pdf', status: 'ok' }, { url: 'https://education.vermont.gov/framework.pdf', status: 'ok' }];
 const report = (id: string, over: Record<string, unknown> = {}): void =>
   write(h.root, `.timeline-update/reports/${id}.json`, JSON.stringify({ run_id: RUN_ID, id, result: 'no-change', pages, problems: [], ...over }));
 const doneChange = {
@@ -90,12 +91,13 @@ function setup(): Harness {
   git(root, 'remote', 'add', 'origin', remote);
   git(root, 'push', '-u', 'origin', 'main');
 
-  const harness: Harness = { root, remote, gh: [], npm: [], openPrs: [], prBody: '', bodies: [], fetch: {}, failNpm: null, env: undefined as unknown as Env };
+  const harness: Harness = { root, remote, gh: [], npm: [], openPrs: [], prBody: '', bodies: [], fetch: {}, failNpm: null, ghFail: null, env: undefined as unknown as Env };
   harness.env = {
     root,
     run(cmd, args, opts) {
       if (cmd === 'gh') {
         harness.gh.push(args);
+        if (harness.ghFail !== null && args.join(' ').includes(harness.ghFail)) return { code: 1, stdout: '', stderr: 'gh: boom' };
         if (args[0] === 'pr' && args[1] === 'list') return { code: 0, stdout: JSON.stringify(harness.openPrs.map((p) => ({ isCrossRepository: false, baseRefName: 'main', ...p }))), stderr: '' };
         if (args[0] === 'pr' && args[1] === 'view') return { code: 0, stdout: harness.prBody, stderr: '' };
         const file = args[args.indexOf('--body-file') + 1];
@@ -139,7 +141,9 @@ describe('prepare', () => {
     expect(m).toMatchObject({ runId: RUN_ID, runDate: '2027-01-10', branch: 'timeline/update-2027-01-10', reusePr: null });
     expect(m.cards.map((c) => c.id)).toEqual(['grant', 'framework', 'outline']);
     expect(git(h.root, 'rev-parse', '--abbrev-ref', 'HEAD')).toBe('timeline/update-2027-01-10');
-    const brief = read(h.root, m.cards[0]!.briefPath);
+    expect(m.cards[0]!.briefPath).toBe(join(h.root, '.timeline-update/briefs/grant.md'));
+    const brief = readFileSync(m.cards[0]!.briefPath, 'utf8');
+    expect(brief).toContain(`cd ${h.root}`);
     expect(brief).toContain('Card grant');
     expect(brief).toContain(RUN_ID);
     expect(read(h.root, '.git/info/exclude')).toContain('.timeline-update/');
@@ -228,11 +232,12 @@ describe('finish', () => {
   it('treats a proposed change that matches the card as a plain check', async () => {
     await prepare(h.env, {});
     const current = parseYaml(read(h.root, REGISTRY)) as TimelineDoc;
-    const grant = current.promises.find((p) => p.id === 'grant')!;
-    report('grant', { result: 'change', change: { outcome: 'none-found', done_on: null, what_happened: grant.what_happened, evidence: doneChange.evidence } });
+    const fw = current.promises.find((p) => p.id === 'framework')!;
+    const sameCite = { ...doneChange.evidence[0]!, url: 'https://education.vermont.gov/plan.pdf', where: 'Page 9', quote: 'The plan says the framework is due in December.' };
+    report('framework', { result: 'change', change: { outcome: 'none-found', done_on: null, what_happened: fw.what_happened, evidence: [sameCite] } });
     const r = await finish(h.env, {});
-    expect(r).toMatchObject({ proposed: [], checked: ['grant'] });
-    expect(cardOn(r.branch, 'grant').evidence).toEqual([]);
+    expect(r).toMatchObject({ proposed: [], checked: ['framework'] });
+    expect(cardOn(r.branch, 'framework').evidence).toEqual([{ source: 'plan-doc', where: 'Page 9' }]);
   });
 
   it('puts the timeline file back when a check fails, so finish can run again', async () => {
@@ -243,6 +248,100 @@ describe('finish', () => {
     expect(read(h.root, REGISTRY)).toBe(timeline);
     h.failNpm = null;
     expect((await finish(h.env, {})).status).toBe('pushed');
+  });
+
+  it('stops when the branch moved after prepare, even with a clean tree', async () => {
+    await prepare(h.env, {});
+    report('grant');
+    write(h.root, 'EXTRA.md', 'sneaked in\n');
+    git(h.root, 'add', 'EXTRA.md');
+    git(h.root, '-c', 'core.hooksPath=/dev/null', 'commit', '-q', '-m', 'extra');
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*moved/);
+    expect(git(h.remote, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).toBe('main');
+  });
+
+  it('stops on a change that is only staged', async () => {
+    await prepare(h.env, {});
+    report('grant');
+    write(h.root, 'staged.txt', 'x\n');
+    git(h.root, 'add', 'staged.txt');
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*staged\.txt/);
+  });
+
+  it('stops before writing anything when gh cannot list pull requests', async () => {
+    await prepare(h.env, {});
+    report('grant');
+    h.ghFail = 'pr list';
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*gh could not list/);
+    expect(read(h.root, REGISTRY)).toBe(timeline);
+    expect(git(h.remote, 'for-each-ref', '--format=%(refname:short)', 'refs/heads')).toBe('main');
+  });
+
+  it('reads the open pull request body before pushing, and stops if it cannot', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    await prepare(h.env, {});
+    report('grant');
+    const before = git(h.remote, 'rev-parse', 'timeline/update-2026-12-27');
+    h.ghFail = 'pr view';
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*body/);
+    expect(git(h.remote, 'rev-parse', 'timeline/update-2026-12-27')).toBe(before);
+  });
+
+  it('takes in a reviewer push to the branch and pushes again', async () => {
+    await prepare(h.env, {});
+    report('grant');
+    const other = join(base, 'other');
+    execFileSync('git', ['clone', '-q', h.remote, other]);
+    git(other, 'config', 'user.name', 'Reviewer');
+    git(other, 'config', 'user.email', 'r@example.org');
+    git(other, 'checkout', '-q', '-b', 'timeline/update-2027-01-10');
+    write(other, 'REVIEW.md', 'note\n');
+    git(other, 'add', '-A');
+    git(other, 'commit', '-q', '-m', 'reviewer');
+    git(other, 'push', '-q', 'origin', 'timeline/update-2027-01-10');
+    const r = await finish(h.env, {});
+    expect(r.status).toBe('pushed');
+    const files = git(h.remote, 'ls-tree', '-r', '--name-only', 'timeline/update-2027-01-10');
+    expect(files).toContain('REVIEW.md');
+    expect(cardOn('timeline/update-2027-01-10', 'grant').checked_on).toBe('2027-01-10');
+  });
+
+  it('keeps the first run of the day in the body when a second run lands the same day', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2027-01-10');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2027-01-10');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 71, headRefName: 'timeline/update-2027-01-10', updatedAt: '2027-01-10T12:00:00Z' }];
+    h.prBody = '<!-- week 2027-01-10 -->\n## Run of 2027-01-10\nFIRST RUN EVIDENCE\n<!-- /week -->';
+    await prepare(h.env, {});
+    report('grant');
+    await finish(h.env, {});
+    const body = h.bodies[0]!;
+    expect(body).toContain('FIRST RUN EVIDENCE');
+    expect(body).toMatch(/Earlier run on the same day/);
+    expect(body.match(/<!-- week 2027-01-10 -->/g)).toHaveLength(1);
+  });
+
+  it('proposes a card when only new evidence is added, and keeps a second locator on the same source', async () => {
+    await prepare(h.env, {});
+    const current = parseYaml(read(h.root, REGISTRY)) as TimelineDoc;
+    const fw = current.promises.find((p) => p.id === 'framework')!;
+    const samePlan = { ...doneChange.evidence[0]!, url: 'https://education.vermont.gov/plan.pdf', where: 'Page 12', quote: 'The framework will follow in the new year.' };
+    report('framework', { result: 'change', change: { outcome: 'none-found', done_on: null, what_happened: fw.what_happened, evidence: [samePlan] } });
+    const r = await finish(h.env, {});
+    expect(r.proposed).toEqual(['framework']);
+    expect(cardOn(r.branch, 'framework').evidence).toEqual([{ source: 'plan-doc', where: 'Page 9' }, { source: 'plan-doc', where: 'Page 12' }]);
+  });
+
+  it('leaves alone a card that was not in the run, even with a report for it', async () => {
+    await prepare(h.env, { cards: ['grant'] });
+    report('grant');
+    report('framework', { result: 'change', change: doneChange });
+    const r = await finish(h.env, {});
+    expect(r.checked).toEqual(['grant']);
+    expect(cardOn(r.branch, 'framework')).toMatchObject({ outcome: 'none-found', checked_on: '2026-12-28' });
   });
 
   it('stops when a subagent changed a file in the repository, and pushes nothing', async () => {

@@ -11,20 +11,17 @@ function addDays(day: string, n: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-const firstDay = (due: string): string => (due.length === 10 ? due : `${due}-01`);
-
 /**
  * The cards a run checks: every one not yet settled (done, dropped, not needed) whose due date has
- * passed, or starts within `windowDays` of `today`. The due date is the one that counts on the page:
- * the first promised date, or a later one set by law.
+ * passed or falls within `windowDays` of `today`. The due date is the one that counts on the page:
+ * the first promised date, or a later one set by law. A month-only date is due on its last day.
  */
 export function selectForCheck(doc: TimelineDoc, today: string, windowDays = WINDOW_DAYS): Promise170[] {
   const horizon = addDays(today, windowDays);
   return sortByDue(
     doc.promises.filter((p) => {
       if (SETTLED.has(p.outcome)) return false;
-      const due = effectiveDue(p);
-      return lastDay(due) < today || firstDay(due) <= horizon;
+      return lastDay(effectiveDue(p)) <= horizon;
     }),
   );
 }

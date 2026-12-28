@@ -101,6 +101,12 @@ describe('real Act 170 timeline', () => {
     expect(found, `missing promise ${id}`).toBeDefined();
     return found!;
   };
+  /** The live card, for fields the update job never changes and citations it only ever adds to. */
+  const live = (id: string) => {
+    const found = liveById.get(id);
+    expect(found, `missing live promise ${id}`).toBeDefined();
+    return found!;
+  };
 
   it('passes its schema and cross-reference rules without errors on the actual current day', () => {
     expect(validateAgainst('act170-timeline', doc)).toEqual([]);
@@ -178,12 +184,12 @@ describe('real Act 170 timeline', () => {
     expect(text).toContain("whether the public got proper notice");
   });
 
-  it('pins the reciprocal framework links and required condition', () => {
-    expect(promise('quality-framework').related).toEqual(expect.arrayContaining(['board-framework-vote', 'rubric-to-aoe']));
-    expect(promise('board-framework-vote').related).toContain('quality-framework');
-    expect(promise('rubric-to-aoe').related).toContain('quality-framework');
+  it('pins the reciprocal framework links and required condition (the job never changes these)', () => {
+    expect(live('quality-framework').related).toEqual(expect.arrayContaining(['board-framework-vote', 'rubric-to-aoe']));
+    expect(live('board-framework-vote').related).toContain('quality-framework');
+    expect(live('rubric-to-aoe').related).toContain('quality-framework');
     for (const id of ['secretary-recommendations', 'board-findings', 'merger-votes']) {
-      expect(promise(id).applies_if).toBe('a group proposes a merger');
+      expect(live(id).applies_if).toBe('a group proposes a merger');
     }
   });
 
@@ -212,8 +218,8 @@ describe('real Act 170 timeline', () => {
     expect(promise('small-districts-report').title).not.toMatch(/left out/);
   });
 
-  it('cites the original all-groups December 4 goal and keeps December 11 as evidence', () => {
-    const met = promise('met-twice');
+  it('cites the original all-groups December 4 goal and keeps December 11 as evidence (the job only adds citations)', () => {
+    const met = live('met-twice');
     expect(met.promised.source).toBe('facilitator-dec-4');
     expect(met.evidence.some((cite) => cite.source === 'facilitator-dec-11')).toBe(true);
   });
@@ -227,7 +233,7 @@ describe('real Act 170 timeline', () => {
   });
 
   it('uses the verified framework page locators', () => {
-    const quality = promise('quality-framework');
+    const quality = live('quality-framework');
     expect(quality.promised.where).toBe('Pages 8 and 10');
     expect(quality.evidence.find((cite) => cite.source === 'secretary-dec-16')?.where).toBe('Pages 6–7: continuing framework development');
   });
@@ -236,7 +242,7 @@ describe('real Act 170 timeline', () => {
     const quality = promise('quality-framework');
     expect(quality.what_happened).toContain('November 30');
     expect(quality.what_happened).toContain('second-hand');
-    expect(quality.evidence.some((cite) => cite.source === 'drm-nov-30')).toBe(true);
+    expect(live('quality-framework').evidence.some((cite) => cite.source === 'drm-nov-30')).toBe(true);
   });
 
   it('explains CESA at first use', () => {
@@ -246,7 +252,7 @@ describe('real Act 170 timeline', () => {
   });
 
   it('accepts the VTLC as a named party without changing the statute citation', () => {
-    const hire = promise('hire-facilitators');
+    const hire = live('hire-facilitators');
     expect(hire.promised).toEqual({ source: 'act-170', where: 'Sec. 13(a)' });
     expect(validateAgainst('act170-timeline', { ...doc, promises: [{ ...hire, owner: 'vtlc' }] })).toEqual([]);
   });
