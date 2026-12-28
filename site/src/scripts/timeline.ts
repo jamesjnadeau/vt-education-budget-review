@@ -26,7 +26,7 @@ function isDue(value: unknown): value is string {
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
 
-function isTimelineEntry(value: unknown): value is TimelineEntry {
+export function isTimelineEntry(value: unknown): value is TimelineEntry {
   if (!isRecord(value)) return false;
   const { id, due, later_dues, outcome, done_on, checked_on } = value;
   return isId(id) && isDue(due)
@@ -34,7 +34,7 @@ function isTimelineEntry(value: unknown): value is TimelineEntry {
       isRecord(later) && isDue(later.due) && isId(later.source)
       && (later.changed_by === 'law' || later.changed_by === 'promiser'))
     && (outcome === 'done' || outcome === 'partly' || outcome === 'dropped' || outcome === 'not-needed' || outcome === 'none-found')
-    && ((done_on === null && outcome !== 'done') || done_on === 'unknown' || isDue(done_on))
+    && (outcome === 'done' ? done_on === 'unknown' || isDue(done_on) : done_on === null)
     && isDue(checked_on) && checked_on.length === 10;
 }
 
