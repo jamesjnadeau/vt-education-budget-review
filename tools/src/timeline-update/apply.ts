@@ -43,9 +43,9 @@ function wrap(text: string, width: number): string[] {
   return lines;
 }
 
-/** One field of a card: its key line plus every following line indented deeper than the key. */
+/** One field of a card: its key line plus every following non-blank line indented deeper than the key. */
 function replaceField(block: string, key: string, rendered: string): string {
-  const re = new RegExp(`^    ${key}:.*\\n(?:(?: {6,}.*)?\\n)*?(?=    [a-z_]+:|  - id: |$(?![\\s\\S]))`, 'm');
+  const re = new RegExp(`^    ${key}:.*\\n(?: {6,}\\S.*\\n)*`, 'm');
   if (!re.test(block)) throw new Error(`The card has no ${key} field to replace.`);
   return block.replace(re, () => `${rendered}\n`);
 }
@@ -67,7 +67,10 @@ function renderSource(s: TimelineSource): string {
   return `  - { id: ${s.id}, title: ${q(s.title)}, publisher: ${q(s.publisher)}, url: ${q(s.url)}, date: ${s.date ?? 'null'}${s.note ? `, note: ${q(s.note)}` : ''} }`;
 }
 
-export function applyEdits(text: string, edits: PromiseEdit[], newSources: TimelineSource[]): string {
+export function applyEdits(input: string, edits: PromiseEdit[], newSources: TimelineSource[]): string {
+  // Work on LF text and give the file back in the line endings it came with.
+  const crlf = input.includes('\r\n');
+  const text = crlf ? input.replace(/\r\n/g, '\n') : input;
   const at = text.search(/^promises:\n/m);
   if (at === -1) throw new Error('The timeline file has no promises: list.');
   let head = text.slice(0, at);
@@ -84,8 +87,9 @@ export function applyEdits(text: string, edits: PromiseEdit[], newSources: Timel
     blocks[i] = block;
   }
   if (newSources.length > 0) head = `${head.trimEnd()}\n${newSources.map(renderSource).join('\n')}\n`;
-  const out = head + blocks.join('');
-  prove(text, out, edits, newSources);
+  const lf = head + blocks.join('');
+  const out = crlf ? lf.replace(/\n/g, '\r\n') : lf;
+  prove(input, out, edits, newSources);
   return out;
 }
 
@@ -107,12 +111,14 @@ function prove(before: string, after: string, edits: PromiseEdit[], newSources: 
   }
 }
 
-/** Same document address: the URL parser already lower-cases the scheme and host; path and query keep their case. */
+/**
+ * Same document address. The URL parser already lower-cases the scheme and host. The fragment is dropped
+ * (it points inside the same document) and so is a trailing slash on the path; the query is kept exactly.
+ */
 const normalUrl = (u: string): string => {
   try {
     const x = new URL(u);
-    x.hash = '';
-    return x.href.replace(/\/+$/, '');
+    return `${x.origin}${x.pathname.replace(/\/+$/, '')}${x.search}`;
   } catch {
     return u;
   }

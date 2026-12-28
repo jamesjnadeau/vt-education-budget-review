@@ -89,10 +89,22 @@ describe('parseReport', () => {
   });
 
   it('accepts a proposed change with quoted evidence', () => {
-    const pages = [...goodReport().pages, { url: 'https://education.vermont.gov/framework.pdf', status: 'blocked' }];
+    const pages = [...goodReport().pages, { url: 'https://education.vermont.gov/framework.pdf', status: 'ok' }];
     const r = parseReport(goodReport({ result: 'change', change: goodChange, pages }), 'run-1', 'past');
     expect(r.ok).toBe(true);
     if (r.ok) expect(r.report.change?.outcome).toBe('done');
+  });
+
+  it('refuses evidence from a page that refused the subagent, even when another page was read', () => {
+    const pages = [...goodReport().pages, { url: 'https://education.vermont.gov/framework.pdf', status: 'blocked' }];
+    const r = parseReport(goodReport({ result: 'change', change: goodChange, pages }), 'run-1', 'past');
+    expect(r).toMatchObject({ ok: false, reason: expect.stringMatching(/not listed as read/) });
+  });
+
+  it('refuses an address that grows past 600 characters once parsed, and a page address that is not text', () => {
+    const wide = `https://example.org/${'é'.repeat(200)}`;
+    expect(parseReport(goodReport({ pages: [{ url: wide, status: 'ok' }] }), 'run-1', 'past').ok).toBe(false);
+    expect(parseReport(goodReport({ pages: [{ url: { toString: 1 }, status: 'ok' }] }), 'run-1', 'past').ok).toBe(false);
   });
 
   it.each([

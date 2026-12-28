@@ -11,7 +11,7 @@ export interface CardState {
 export interface RunSummary {
   runDate: string;
   rows: { id: string; title: string; result: 'proposed' | 'checked' | 'refused' | 'failed'; note?: string }[];
-  proposals: { id: string; title: string; before: CardState; after: CardState; evidence: (Evidence & { check: true | 'blocked' })[] }[];
+  proposals: { id: string; title: string; before: CardState; after: CardState; evidence: (Evidence & { check: true | 'blocked' | 'unchecked' })[] }[];
   failedPages: { id: string; page: PageRead }[];
   strays: string[];
   checks: string[];
@@ -30,8 +30,9 @@ const RESULT: Record<RunSummary['rows'][number]['result'], string> = {
   failed: 'not checked',
 };
 
-// Report addresses are at most 600 characters, so a link is never cut.
-const link = (u: string): string => `<${plain(u, 700).replace(/&amp;/g, '&')}>`;
+// Report addresses are parsed URLs of at most 600 characters, already percent-encoded; render the exact
+// destination as an autolink (never cut, never entity-escaped).
+const link = (u: string): string => `<${u.replace(/[<>\s]/g, (c) => encodeURIComponent(c))}>`;
 const state = (s: CardState): string => `\`${s.outcome}\`${s.done_on ? ` (done ${plain(s.done_on, 12)})` : ''}`;
 
 /** How much detail to keep. Each level is shorter; no level drops a proposed change or its first link. */
@@ -59,7 +60,10 @@ function render(r: RunSummary, d: Detail, shortened: boolean): string {
       out.push(`- **Before:** ${state(p.before)}${d.before > 0 ? ` ${plain(p.before.what_happened ?? '(no text)', d.before)}` : ''}`);
       out.push(`- **After:** ${state(p.after)} ${plain(p.after.what_happened ?? '(no text)', d.after)}`);
       for (const e of p.evidence.slice(0, d.links)) {
-        const flag = e.check === 'blocked' ? ' **Could not check: the site refuses automated requests. Open it yourself.**' : '';
+        const flag =
+          e.check === 'blocked' ? ' **Could not check: the site refuses automated requests. Open it yourself.**'
+            : e.check === 'unchecked' ? ' **Not checked: the run reached its page limit. Open it yourself.**'
+              : '';
         out.push(`- Evidence: ${link(e.url)}, ${plain(e.title, 160)} (${plain(e.publisher, 100)}${e.date ? `, ${plain(e.date, 12)}` : ''}), ${plain(e.where, 120)}.${flag}`);
         if (d.quote > 0) out.push(`  > ${plain(e.quote, d.quote)}`);
       }
@@ -86,7 +90,15 @@ export function renderRun(r: RunSummary): string {
     const body = render(r, d, i > 0);
     if (body.length <= BODY_BUDGET) return body;
   }
-  return render(r, LEVELS[LEVELS.length - 1]!, true);
+  // Last resort: every proposed change by name, and the table, with no text. Bounded by the number of cards.
+  const lines = [
+    `<!-- week ${r.runDate} -->`, `## Run of ${r.runDate}`, '',
+    '_This section was shortened to fit GitHub\'s limit. The full text and every citation are in the diff of `registry/act170-timeline.yaml`._', '',
+    '### Proposed changes (check these first)', '',
+    ...r.proposals.map((p) => `- ${plain(p.title, 120)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}`),
+    '', '### Checks run', '', ...r.checks.map((c) => `- ${plain(c, 200)}`), '', '<!-- /week -->',
+  ];
+  return lines.join('\n');
 }
 
 const sameDay = (date: string) => new RegExp(`^<!-- week ${date} -->\\n[\\s\\S]*?^<!-- /week -->`, 'm');
@@ -104,7 +116,24 @@ export function mergeRuns(existing: string, runDate: string, section: string): s
       .replace(/^## Run of .*\n/, '')
       .replace(/\n?<!-- \/week -->$/, '')
       .trim();
-    combined = section.replace(/\n<!-- \/week -->$/, `\n\n### Earlier run on the same day\n\n${inner}\n<!-- /week -->`);
+    const close = '\n<!-- /week -->';
+    const open = section.endsWith(close) ? section.slice(0, -close.length) : section;
+    const heading = '\n\n### Earlier run on the same day\n\n';
+    const note = '\n\n_Earlier run shortened to fit GitHub\'s limit; its full changes are in this branch\'s commit history._';
+    // Whole lines of the earlier run, as many as fit with the new section under the budget.
+    const room = BODY_BUDGET - open.length - heading.length - close.length;
+    let kept = inner;
+    if (kept.length > room) {
+      const lines = inner.split('\n');
+      kept = '';
+      for (const line of lines) {
+        const next = kept === '' ? line : `${kept}\n${line}`;
+        if (next.length + note.length > room) break;
+        kept = next;
+      }
+      kept += note;
+    }
+    combined = room > note.length ? `${open}${heading}${kept}${close}` : section;
   }
   return mergeBody(existing, runDate, combined);
 }

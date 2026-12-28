@@ -12,16 +12,18 @@ import { parse as parseYaml } from 'yaml';
 import { CONFIG } from '../config.ts';
 import type { Promise170, TimelineDoc, TimelineSource } from '../timeline/timeline.ts';
 import { vermontDate } from '../timeline/timeline.ts';
-import type { Env } from '../trackers/weekly.ts';
+import type { Env as TrackerEnv } from '../trackers/weekly.ts';
 import { checkTimeline } from '../validate/act170-timeline.ts';
 import { validateAgainst } from '../validate/schemas.ts';
 import { applyEdits, sourceFor, type PromiseEdit } from './apply.ts';
 import { renderBrief } from './brief.ts';
+import type { EvidenceCheck } from './fetch.ts';
 import { mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
 import { parseReport, type UpdateReport } from './report.ts';
 import { selectForCheck } from './select.ts';
 
-export type { Env };
+/** The tracker job's environment, except an evidence check can also be 'unchecked' (the run's budget is spent). */
+export type Env = Omit<TrackerEnv, 'fetchOk'> & { fetchOk(url: string): Promise<EvidenceCheck> };
 
 export const BRANCH_PREFIX = 'timeline/update-';
 export const REGISTRY = 'registry/act170-timeline.yaml';
@@ -283,7 +285,7 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     const cites = [...old.evidence, ...additions];
     const usedNew = newHere.filter((s) => cites.some((c) => c.source === s.id));
 
-    const checked: (typeof change.evidence[number] & { check: true | 'blocked' })[] = [];
+    const checked: (typeof change.evidence[number] & { check: true | 'blocked' | 'unchecked' })[] = [];
     let dead: string | null = null;
     for (const e of change.evidence) {
       const ok = await env.fetchOk(e.url);
@@ -359,7 +361,9 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     fail(`The commit is not exactly one edit to ${REGISTRY} on top of ${run.head.slice(0, 7)}: ${unexpected.join('; ') || `parent ${parent.slice(0, 7)}`}. Nothing was pushed.`);
   }
 
-  const pushed = env.run('git', [...NO_HOOKS, 'push', '-u', 'origin', run.branch], { cwd: env.root });
+  // Push the exact commit that was checked, not whatever the branch name points at by then.
+  const commitSha = git(env, ['rev-parse', 'HEAD']).trim();
+  const pushed = env.run('git', [...NO_HOOKS, 'push', 'origin', `${commitSha}:refs/heads/${run.branch}`], { cwd: env.root });
   if (pushed.code !== 0) {
     git(env, ['fetch', 'origin', run.branch], 'fetching the pull request branch');
     const merged = env.run('git', [...NO_HOOKS, 'merge', '--no-edit', `origin/${run.branch}`], { cwd: env.root });
@@ -367,8 +371,10 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
       env.run('git', [...NO_HOOKS, 'merge', '--abort'], { cwd: env.root });
       fail(`The push was rejected (${lastLines(pushed.stderr)}) and merging the branch's new commits conflicts. The commit is only local.`);
     }
+    const mergeSha = git(env, ['rev-parse', 'HEAD']).trim();
+    if (env.run('git', ['merge-base', '--is-ancestor', commitSha, mergeSha], { cwd: env.root }).code !== 0) fail('The merged branch does not contain the checked commit. Nothing more was pushed.');
     checksRun = runChecks(env);
-    git(env, ['push', 'origin', run.branch], `pushing ${run.branch}`);
+    git(env, ['push', 'origin', `${mergeSha}:refs/heads/${run.branch}`], `pushing ${run.branch}`);
   }
 
   const reasonFor = (id: string) => refused.find((r) => r.id === id)?.reason ?? failed.find((f) => f.id === id)?.why;

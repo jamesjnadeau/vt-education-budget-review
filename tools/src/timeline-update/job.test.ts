@@ -7,7 +7,7 @@ import { parse as parseYaml } from 'yaml';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { TimelineDoc } from '../timeline/timeline.ts';
-import type { Env } from '../trackers/weekly.ts';
+import type { Env } from './job.ts';
 import { finish, prepare } from './job.ts';
 
 // Real git against throwaway repositories; `gh` and `npm` are stubbed and recorded.
@@ -49,7 +49,7 @@ interface Harness {
   openPrs: { number: number; headRefName: string; updatedAt: string }[];
   prBody: string;
   bodies: string[];
-  fetch: Record<string, boolean | 'blocked'>;
+  fetch: Record<string, boolean | 'blocked' | 'unchecked'>;
   failNpm: string | null;
   ghFail: string | null;
 }
@@ -218,6 +218,15 @@ describe('finish', () => {
     expect(h.bodies[0]).toMatch(/could not check/i);
   });
 
+  it('lists evidence the run had no budget left to check, without calling it dead', async () => {
+    await prepare(h.env, {});
+    h.fetch[doneChange.evidence[0]!.url] = 'unchecked';
+    report('framework', { result: 'change', change: doneChange });
+    const r = await finish(h.env, {});
+    expect(r.proposed).toEqual(['framework']);
+    expect(h.bodies[0]).toMatch(/Not checked: the run reached its page limit/);
+  });
+
   it('refuses a change the timeline rules reject and keeps the rest of the run', async () => {
     await prepare(h.env, {});
     report('grant');
@@ -307,6 +316,9 @@ describe('finish', () => {
     const files = git(h.remote, 'ls-tree', '-r', '--name-only', 'timeline/update-2027-01-10');
     expect(files).toContain('REVIEW.md');
     expect(cardOn('timeline/update-2027-01-10', 'grant').checked_on).toBe('2027-01-10');
+    // The pushed head is the local merge, which contains both the reviewer's commit and the job's.
+    expect(git(h.remote, 'rev-parse', 'timeline/update-2027-01-10')).toBe(git(h.root, 'rev-parse', 'HEAD'));
+    expect(git(h.root, 'log', '--format=%s', '-3')).toContain('timeline: update 2027-01-10');
   });
 
   it('keeps the first run of the day in the body when a second run lands the same day', async () => {

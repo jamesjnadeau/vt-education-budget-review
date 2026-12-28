@@ -85,4 +85,20 @@ describe('mergeRuns', () => {
     expect(body.indexOf('SECOND')).toBeLessThan(body.indexOf('FIRST'));
     expect(body).toMatch(/### Earlier run on the same day/);
   });
+
+  it('keeps dollar signs in the new section as written', () => {
+    const body = mergeRuns(section('2027-01-10', 'FIRST'), '2027-01-10', section('2027-01-10', 'Grant of $442,000 and $& and $1'));
+    expect(body).toContain('Grant of $442,000 and $& and $1');
+  });
+
+  it('shortens a long same-day history at whole lines and keeps the section closed and under the budget', () => {
+    const earlier = section('2027-01-10', Array.from({ length: 900 }, (_, i) => `- earlier line ${i} ${'z'.repeat(50)}`).join('\n'));
+    const fresh = renderRun(run(Array.from({ length: 20 }, (_, i) => proposal(`card-${i}`, true))));
+    const body = mergeRuns(earlier, '2027-01-10', fresh);
+    expect(body.length).toBeLessThanOrEqual(BODY_BUDGET);
+    expect(body.trimEnd().endsWith('<!-- /week -->')).toBe(true);
+    expect(body).toMatch(/Earlier run shortened/);
+    expect(body).toContain('- earlier line 0 ');
+    for (const line of body.split('\n').filter((l) => l.startsWith('- earlier line'))) expect(line).toMatch(/z{50}$/);
+  });
 });

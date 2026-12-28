@@ -56,7 +56,8 @@ function httpsUrl(v: unknown): string | null {
   if (typeof v !== 'string' || v.length > 600) return null;
   try {
     const u = new URL(v);
-    return u.protocol === 'https:' && !u.username && !u.password ? u.href : null;
+    // The parsed form can be longer than the input (percent-encoding), so cap that too.
+    return u.protocol === 'https:' && !u.username && !u.password && u.href.length <= 600 ? u.href : null;
   } catch {
     return null;
   }
@@ -119,7 +120,7 @@ export function parseReport(raw: unknown, runId: string, id: string): Result {
   for (const p of raw.pages) {
     if (!isObject(p)) return no('each page must be an object');
     const url = httpsUrl(p.url);
-    if (!url) return no(`page "${String(p.url).slice(0, 80)}" is not an https address`);
+    if (!url) return no(`page "${typeof p.url === 'string' ? p.url.slice(0, 80) : typeof p.url}" is not an https address of at most 600 characters`);
     if (p.status !== 'ok' && p.status !== 'failed' && p.status !== 'blocked') return no('each page status must be ok, failed or blocked');
     const note = typeof p.note === 'string' ? p.note.slice(0, 300) : undefined;
     pages.push({ url, status: p.status, ...(note ? { note } : {}) });
@@ -130,11 +131,11 @@ export function parseReport(raw: unknown, runId: string, id: string): Result {
   if (raw.result === 'change') {
     const parsed = parseChange(raw.change);
     if (typeof parsed === 'string') return no(parsed);
-    // Every evidence page must be one the report says it read (or that refused it); a page it marked
-    // failed, or never listed, cannot back a change.
+    // Every evidence page must be one the report says it opened and read. A page that refused the subagent
+    // (blocked), failed, or was never listed cannot back a change.
     for (const e of parsed.evidence) {
       const read = pages.filter((p) => p.url === e.url);
-      if (read.length === 0 || read.some((p) => p.status === 'failed')) return no(`evidence ${e.url} is not listed as read in pages`);
+      if (read.length === 0 || read.some((p) => p.status !== 'ok')) return no(`evidence ${e.url} is not listed as read (status ok) in pages`);
     }
     change = parsed;
   } else if (raw.change !== undefined && raw.change !== null) {

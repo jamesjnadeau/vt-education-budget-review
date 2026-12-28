@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { evidenceOk } from './fetch.ts';
+import { evidenceOk, makeEvidenceChecker } from './fetch.ts';
 
 const publicLookup = (async () => [{ address: '93.184.216.34', family: 4 }]) as never;
 const privateLookup = (async () => [{ address: '10.0.0.5', family: 4 }]) as never;
@@ -51,10 +51,25 @@ describe('evidenceOk', () => {
   it('sends vermont.gov pages through the project fetcher only', async () => {
     const calls: string[] = [];
     const { impl, seen } = fetchFrom({});
-    const ok = await evidenceOk('https://education.vermont.gov/a.pdf', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch: async (u) => void calls.push(u) });
+    const ok = await evidenceOk('https://education.vermont.gov/a.pdf', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch: async (u) => { calls.push(u); return { finalUrl: u }; } });
     expect(ok).toBe(true);
     expect(calls).toEqual(['https://education.vermont.gov/a.pdf']);
     expect(seen).toEqual([]);
     expect(await evidenceOk('https://education.vermont.gov/b.pdf', { lookupImpl: publicLookup, vermontFetch: async () => { throw new Error('404'); } })).toBe(false);
+  });
+
+  it('refuses a vermont.gov page that ended on plain http', async () => {
+    expect(await evidenceOk('https://education.vermont.gov/c.pdf', { lookupImpl: publicLookup, vermontFetch: async () => ({ finalUrl: 'http://education.vermont.gov/c.pdf' }) })).toBe(false);
+  });
+
+  it('checks each address once a run, and says "unchecked" (not dead) when the run budget is spent', async () => {
+    const checker = makeEvidenceChecker({ budget: 2 });
+    const { impl, seen } = fetchFrom({ 'https://news.example/a': respond(200), 'https://news.example/b': respond(200) });
+    const deps = { fetchImpl: impl, lookupImpl: publicLookup };
+    expect(await checker('https://news.example/a', deps)).toBe(true);
+    expect(await checker('https://news.example/a#p2', deps)).toBe(true);
+    expect(await checker('https://news.example/b', deps)).toBe(true);
+    expect(seen).toEqual(['https://news.example/a', 'https://news.example/b']);
+    expect(await checker('https://news.example/c', deps)).toBe('unchecked');
   });
 });

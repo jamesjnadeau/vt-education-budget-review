@@ -65,26 +65,32 @@ twice in one run; run the weekly tracker job.
   1. Stops if the branch moved since `prepare`, or if any tracked file changed, staged or not (subagents write only
      reports, which git ignores). Untracked files a subagent left behind are deleted and listed.
   2. Reads each report and refuses one that is malformed, for another run or card, lists no page read
-     successfully, or cites an evidence page it did not list as read. A refused report changes nothing about its
-     card. Reports for cards outside the run are ignored.
+     successfully, or cites an evidence page it did not list as read (status `ok`; a page that refused the subagent
+     cannot back a change). A refused report changes nothing about its card. Reports for cards outside the run are
+     ignored.
   3. Moves `checked_on` to the run date for every card with a valid report, even with nothing new: that is the
      record that someone looked.
   4. Takes each proposed change one at a time. A change is a new outcome, a new date, new text, or only new
      citations. It is refused, and the check still recorded, when an evidence page does not answer (a 404, a
      timeout, plain http, or an address that is not public, at any redirect), or when the file would fail its
      schema or rules (for example `done` with a date after today). vermont.gov pages are checked only through the
-     project fetcher behind `npm run vt:fetch`. Pages on sites that refuse automated requests (401, 403, 429) are
+     project fetcher behind `npm run vt:fetch`, which follows redirects only within vermont.gov, and the page must
+     end on https. Each address is checked once a run, up to 60; past that, evidence is marked "not checked" for the
+     reviewer, never "dead". Pages on sites that refuse automated requests (401, 403, 429) are
      accepted and flagged in the PR for the reviewer to open. Citations already on a card stay; new ones (a new
      source, or a new locator on a listed source) are added after them. A listed source is reused when the address
-     matches (path and query case included); otherwise a new source is added, noted "Added by the timeline update
-     job. Not filed in intake/."
-  5. Writes the file as text, so the rest of the hand-made file keeps its formatting, and proves by parsing both
-     versions (the exact UTF-8 that is written) that only the edited fields of the edited cards changed.
+     matches (path and query exactly; a trailing slash on the path and a `#fragment` are ignored); otherwise a new
+     source is added, noted "Added by the timeline update job. Not filed in intake/."
+  5. Writes the file as text, so the rest of the hand-made file keeps its formatting (blank lines and line
+     endings included), and proves by parsing both versions (the exact UTF-8 that is written) that only the edited
+     fields of the edited cards changed.
   6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
      `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
      nothing.
   7. Commits only `registry/act170-timeline.yaml`, checks the commit is exactly that one edit on the prepared
-     commit, pushes (taking in a reviewer's commits if the push is rejected), and opens or updates the pull request.
+     commit, and pushes that exact commit. If the push is rejected because a reviewer added commits, it merges them,
+     confirms the merge contains the checked commit, runs the checks again and pushes the merge. Then it opens or
+     updates the pull request.
 - Run state is kept in `.git/timeline-update/`, and git hooks are switched off for every git command the job runs.
 
 The report rules (in `tools/src/timeline-update/report.ts`): outcomes are the page's own five; `done` needs `done_on`

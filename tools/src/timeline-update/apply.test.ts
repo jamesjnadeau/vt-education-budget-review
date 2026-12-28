@@ -72,6 +72,21 @@ describe('applyEdits', () => {
     expect(out).toContain('\n\n  - id: name-members\n');
   });
 
+  it('keeps a blank line between an edited field and the next one', () => {
+    const spaced = original.replace(/(  - id: met-twice\n(?:.*\n)*?    evidence:\n(?:      .*\n)+)(    checked_on:)/, '$1\n$2');
+    expect(spaced).not.toBe(original);
+    const edit = { id: 'met-twice', checked_on: '2027-01-10', change: { outcome: 'partly' as const, done_on: null, what_happened: 'New text about the meetings, long enough to count.', evidence: [{ source: 'drm-dec-21', where: 'x' }] } };
+    const out = applyEdits(spaced, [edit], []);
+    expect(out.split('\n').filter((l) => l === '').length).toBe(spaced.split('\n').filter((l) => l === '').length);
+  });
+
+  it('keeps Windows line endings in a file that uses them', () => {
+    const crlf = original.replace(/\n/g, '\r\n');
+    const out = applyEdits(crlf, [{ id: 'facilitation-grant', checked_on: '2027-01-10' }], []);
+    expect(out).toContain('    checked_on: 2027-01-10\r\n');
+    expect(out.replace(/\r\n/g, '')).not.toContain('\n');
+  });
+
   it('refuses text that would change when written as UTF-8', () => {
     expect(() =>
       applyEdits(original, [{ id: 'quality-framework', checked_on: '2027-01-10', change: { outcome: 'none-found', done_on: null, what_happened: 'Broken \uD800 text here for the test.', evidence: [] } }], []),
@@ -83,8 +98,15 @@ describe('sourceFor', () => {
   const doc = parsed(original);
   const ev = { url: 'https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026', title: 'x', publisher: 'Downs Rachlin Martin PLLC', date: '2026-12-21', where: 'p', quote: 'q' };
 
-  it('reuses a source already listed at the same address (ignoring a trailing slash)', () => {
+  it('reuses a source already listed at the same address (ignoring a trailing slash on the path)', () => {
     expect(sourceFor(doc, ev, [])).toEqual({ id: 'drm-dec-21', added: null });
+  });
+
+  it('keeps query values and fragments-free addresses distinct when they differ', () => {
+    const a = { ...ev, url: 'https://example.org/view?doc=one', publisher: 'Example', date: '2027-01-05' };
+    const first = sourceFor(doc, a, []);
+    expect(sourceFor(doc, { ...a, url: 'https://example.org/view?doc=one/' }, [first.added!]).added).not.toBeNull();
+    expect(sourceFor(doc, { ...a, url: 'https://example.org/view?doc=one#page=3' }, [first.added!]).id).toBe(first.id);
   });
 
   it('treats addresses that differ only in path case as different documents', () => {

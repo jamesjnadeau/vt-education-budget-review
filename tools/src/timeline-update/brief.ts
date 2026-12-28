@@ -125,7 +125,7 @@ ${related.length > 0 ? `- **Linked cards** (separate promises with their own dat
 
 Write valid JSON to \`${reportPath}\`. For no change, leave out \`change\`. \`status\` of a page is \`ok\`,
 \`failed\` (no usable text) or \`blocked\` (the site refused you). At most 4 evidence entries, and every evidence
-address must also be in \`pages\` as \`ok\` or \`blocked\`. Do not write "failed", "did not meet" or "ignored" in
+address must also be in \`pages\` with status \`ok\`: a page you could not open cannot back a change. Do not write "failed", "did not meet" or "ignored" in
 \`what_happened\`: describe what the sources show.
 
 \`\`\`json
