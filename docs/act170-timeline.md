@@ -157,7 +157,16 @@ day. The same applies when resolving an old `to check` note from source material
 `npm run validate` emits `timeline-stale` when a past-due `none-found` or `partly` promise was last
 checked **more than 14 days** before the current Vermont date. Exactly 14 days is quiet. The warning
 is a prompt to look again, not an error and not proof that anything changed. Future `checked_on`
-values are errors.
+values are errors, and so is a `done_on` after the current day (`timeline-future-done`).
+
+## The update job
+
+Every other Sunday a scheduled job checks the open cards that are past due or due within 30 days and
+opens one pull request: it moves `checked_on` for every card it checked and proposes outcome and text
+changes with quotes. A person reviews and merges it. How it works, what the reviewer must check, and
+how to run it by hand: [docs/act170-timeline-update-job.md](act170-timeline-update-job.md). Hand edits
+still work the same way; the job only ever adds to a card's citations, and a later run merges hand
+edits on its branch.
 
 ## Adding or updating a promise and its evidence
 
@@ -239,7 +248,14 @@ Run these from the repository root unless a command says otherwise:
 ```sh
 npm run validate
 npm run build:data
-npx vitest run tools/src/timeline/timeline.test.ts tools/src/validate/act170-timeline.test.ts tools/src/validate/act170-timeline.real.test.ts site/src/lib/timeline.test.ts site/src/lib/timeline.real.test.ts site/src/lib/timeline-page.test.ts site/src/scripts/timeline.test.ts
+npx vitest run tools/src/timeline/timeline.test.ts tools/src/validate/act170-timeline.test.ts tools/src/validate/act170-timeline.real.test.ts site/src/lib/timeline.test.ts site/src/lib/timeline.real.test.ts site/src/lib/timeline-page.test.ts site/src/scripts/timeline.test.ts tools/src/timeline-update/
+```
+
+Wording and outcome pins read the frozen first edition,
+`tools/src/validate/fixtures/act170-timeline-2026-12-28.yaml`, not the live file, so card updates do
+not break them. Do not edit that copy to make a test pass.
+
+```sh
 npm run typecheck
 cd site && npm run build
 cd site && npm run check

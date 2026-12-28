@@ -1,0 +1,86 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { parse as parseYaml } from 'yaml';
+import { describe, expect, it } from 'vitest';
+
+import { REPO_ROOT } from '../paths.ts';
+import type { TimelineDoc } from '../timeline/timeline.ts';
+import { applyEdits, NEW_SOURCE_NOTE, sourceFor } from './apply.ts';
+
+const original = readFileSync(join(REPO_ROOT, 'tools/src/validate/fixtures/act170-timeline-2026-12-28.yaml'), 'utf8');
+const parsed = (text: string) => parseYaml(text) as TimelineDoc;
+const changedLines = (a: string, b: string) => {
+  const x = a.split('\n');
+  const y = b.split('\n');
+  return { removed: x.filter((l) => !y.includes(l)), added: y.filter((l) => !x.includes(l)) };
+};
+
+describe('applyEdits', () => {
+  it('moves only the checked date of a card that was checked with nothing new', () => {
+    const out = applyEdits(original, [{ id: 'facilitation-grant', checked_on: '2027-01-10' }], []);
+    const before = parsed(original);
+    const after = parsed(out);
+    expect(after.promises.find((p) => p.id === 'facilitation-grant')?.checked_on).toBe('2027-01-10');
+    expect(after.promises.filter((p) => p.id !== 'facilitation-grant')).toEqual(before.promises.filter((p) => p.id !== 'facilitation-grant'));
+    expect(out.split('\n').length).toBe(original.split('\n').length);
+    const diff = changedLines(original, out);
+    expect(diff.added).toEqual(['    checked_on: 2027-01-10']);
+  });
+
+  it('writes a proposed outcome, text and evidence, and adds a new source, touching nothing else', () => {
+    const text = 'The January 8 facilitator update says all 18 groups met twice by December 31: "two meetings" #done.';
+    const newSource = { id: 'kingdom-east-school-2027-01-08', title: 'Weekly update, January 8', publisher: 'Kingdom East School District', url: 'https://www.kingdomeast.org/jan-8', date: '2027-01-08', note: NEW_SOURCE_NOTE };
+    const out = applyEdits(
+      original,
+      [
+        {
+          id: 'met-twice',
+          checked_on: '2027-01-10',
+          change: { outcome: 'done', done_on: '2026-12', what_happened: text, evidence: [{ source: newSource.id, where: 'Meeting status' }, { source: 'drm-dec-21', where: 'Law firm "report"' }] },
+        },
+      ],
+      [newSource],
+    );
+    const before = parsed(original);
+    const after = parsed(out);
+    const card = after.promises.find((p) => p.id === 'met-twice')!;
+    expect(card).toMatchObject({ outcome: 'done', done_on: '2026-12', what_happened: text, checked_on: '2027-01-10' });
+    expect(card.evidence).toEqual([{ source: newSource.id, where: 'Meeting status' }, { source: 'drm-dec-21', where: 'Law firm "report"' }]);
+    const old = before.promises.find((p) => p.id === 'met-twice')!;
+    expect({ ...card, outcome: 0, done_on: 0, what_happened: 0, evidence: 0, checked_on: 0 }).toEqual({ ...old, outcome: 0, done_on: 0, what_happened: 0, evidence: 0, checked_on: 0 });
+    expect(after.promises.filter((p) => p.id !== 'met-twice')).toEqual(before.promises.filter((p) => p.id !== 'met-twice'));
+    expect(after.sources).toEqual([...before.sources, newSource]);
+    const wrapped = changedLines(original, out).added.filter((l) => l.startsWith('      ') && !l.includes('{ source:'));
+    expect(wrapped.length).toBeGreaterThan(0);
+    for (const line of wrapped) expect(line.length).toBeLessThanOrEqual(100);
+  });
+
+  it('writes a change that keeps none-found with new text', () => {
+    const out = applyEdits(original, [{ id: 'quality-framework', checked_on: '2027-01-10', change: { outcome: 'none-found', done_on: null, what_happened: 'AOE has not posted the framework. Its January board materials say it is coming in February.', evidence: [{ source: 'act-170', where: 'Sec. 13' }] } }], []);
+    expect(parsed(out).promises.find((p) => p.id === 'quality-framework')?.outcome).toBe('none-found');
+  });
+
+  it('refuses a card that is not in the file', () => {
+    expect(() => applyEdits(original, [{ id: 'nope', checked_on: '2027-01-10' }], [])).toThrow(/nope/);
+  });
+});
+
+describe('sourceFor', () => {
+  const doc = parsed(original);
+  const ev = { url: 'https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026', title: 'x', publisher: 'Downs Rachlin Martin PLLC', date: '2026-12-21', where: 'p', quote: 'q' };
+
+  it('reuses a source already listed at the same address (ignoring a trailing slash)', () => {
+    expect(sourceFor(doc, ev, [])).toEqual({ id: 'drm-dec-21', added: null });
+  });
+
+  it('makes a readable id for a new source and does not reuse one taken in this run', () => {
+    const fresh = { ...ev, url: 'https://education.vermont.gov/new.pdf', publisher: 'Vermont Agency of Education', date: '2027-01-05', title: 'Quality framework' };
+    const first = sourceFor(doc, fresh, []);
+    expect(first.id).toBe('vermont-agency-of-2027-01-05');
+    expect(first.added).toMatchObject({ id: first.id, url: fresh.url, title: 'Quality framework', publisher: 'Vermont Agency of Education', date: '2027-01-05' });
+    const second = sourceFor(doc, { ...fresh, url: 'https://education.vermont.gov/other.pdf' }, [first.added!]);
+    expect(second.id).toBe('vermont-agency-of-2027-01-05-2');
+    expect(sourceFor(doc, fresh, [first.added!]).id).toBe(first.id);
+  });
+});

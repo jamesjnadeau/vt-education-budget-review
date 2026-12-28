@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-28
 **Status:** approved by the owner 2026-12-28. Plan: `docs/superpowers/plans/2026-12-28-act170-timeline.md`
-**Size:** a project, in two phases. Phase 1 is the page. Phase 2 is keeping it current by a weekly job.
+**Size:** a project, in two phases. Phase 1 is the page. Phase 2 is keeping it current by a job every other Sunday ([playbook](../../act170-timeline-update-job.md)).
 
 ## Intent
 
@@ -256,7 +256,8 @@ line in the footer list. The phone menu picks it up by itself. `/groupings/` and
 
 - **Phase 1:** changes are pull requests to the YAML file. The page shows each card's checked date. Validation
   warns, but doesn't fail, when an open promise is past due and was last checked more than 14 days ago.
-- **Phase 2, its own branch and PR:** a weekly job checks promises that are past due or due within 30 days and
+- **Phase 2, its own branch and PR:** a job every other Sunday (the owner's choice on 2026-12-28; first written
+  as weekly) checks promises that are past due or due within 30 days and
   opens a pull request with proposed changes and quotes. A person merges it. It is separate from the tracker
   job, whose `finish` step stops if any tracked file changed other than the trackers of the groups in that run.
 
