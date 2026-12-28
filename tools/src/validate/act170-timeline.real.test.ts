@@ -11,7 +11,7 @@ import { validateAgainst } from './schemas.ts';
 
 const expected = [
   ['facilitation-grant', '2026-08-02', 'legislature', 'aoe', 'law', 'none-found'],
-  ['hire-facilitators', '2026-09-01', 'legislature', 'facilitator', 'law', 'done'],
+  ['hire-facilitators', '2026-09-01', 'legislature', 'vtlc', 'law', 'done'],
   ['name-members', '2026-09-15', 'legislature', 'districts', 'law', 'none-found'],
   ['good-faith-standard', '2026-09', 'facilitator', 'facilitator', 'plan', 'done'],
   ['form-groups', '2026-10-15', 'legislature', 'facilitator', 'law', 'done'],
@@ -197,9 +197,25 @@ describe('real Act 170 timeline', () => {
     expect(text).toContain('shared school services');
   });
 
-  it('allows a district or supervisory union to serve as fiscal agent', () => {
+  it('accepts the VTLC as a named party without changing the statute citation', () => {
+    const hire = promise('hire-facilitators');
+    expect(hire.promised).toEqual({ source: 'act-170', where: 'Sec. 13(a)' });
+    expect(validateAgainst('act170-timeline', { ...doc, promises: [{ ...hire, owner: 'vtlc' }] })).toEqual([]);
+  });
+
+  it('keeps the public-records caveat out of contract outcomes', () => {
+    for (const contract of doc.promises.filter((p) => p.kind === 'contract')) {
+      expect(contract.what_happened ?? '', contract.id).not.toMatch(/due to AOE, not to the public/);
+    }
+    for (const id of ['calculator-to-aoe', 'staffing-tools-to-aoe', 'tool-training']) {
+      expect(promise(id).what_happened, id).toBeNull();
+    }
+  });
+
+  it('allows a district or supervisory union to handle the money and introduces the term in plain words', () => {
     const fiscal = promise('fiscal-agents');
-    expect(fiscal.title).toBe('Each merger group names a district or supervisory union to handle its money');
-    expect(fiscal.what_happened).toContain('district or supervisory union');
+    expect(fiscal.title).toContain('a district or supervisory union (a shared office for school districts)');
+    expect(fiscal.what_happened).toContain('during January meetings');
+    expect(fiscal.what_happened).toContain('The original update was not found.');
   });
 });

@@ -14,6 +14,7 @@ export type StatusKey =
 export type Party =
   | 'legislature'
   | 'aoe'
+  | 'vtlc'
   | 'state-board'
   | 'facilitator'
   | 'merger-groups'

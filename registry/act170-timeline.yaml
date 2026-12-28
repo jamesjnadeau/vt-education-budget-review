@@ -20,7 +20,7 @@ sources:
   - { id: vtdigger-open-meetings, title: "Blunder over legal process impedes school merger studies in some regions", publisher: VTDigger, url: "https://vtdigger.org/2026/10/27/blunder-over-legal-process-impedes-school-merger-studies-in-some-regions/", date: 2026-10-27 }
 promises:
   - id: facilitation-grant
-    title: AOE grants facilitation money to the VTLC
+    title: AOE grants money to the Vermont Learning Collaborative (VTLC) to hire facilitators
     by: legislature
     owner: aoe
     kind: law
@@ -31,16 +31,15 @@ promises:
     outcome: none-found
     done_on: null
     what_happened: >-
-      Searches on December 28 found the law and a September 18 milestone table listing the
-      facilitators as contracted, but no public record that AOE granted the $442,000 to the
-      Vermont Learning Collaborative (VTLC). We had not found the grant record as of December 28.
+      The September 18 milestone table lists the facilitators as under contract. We found no
+      public record of the $442,000 grant to the VTLC.
     evidence: [{ source: vlc-sept-18, where: "Key Milestones Under Act 170" }]
     checked_on: 2026-12-28
     related: [hire-facilitators]
   - id: hire-facilitators
     title: Hire a lead and seven regional facilitators
     by: legislature
-    owner: facilitator
+    owner: vtlc
     kind: law
     due: 2026-09-01
     promised: { source: act-170, where: "Sec. 13(a)" }
@@ -70,10 +69,9 @@ promises:
     outcome: none-found
     done_on: null
     what_happened: >-
-      The September 25 VTLC release says regional facilitators were contacting each group's
-      appointed representatives. It does not show that all 119 districts named someone by
-      September 15. Searches on December 28 found no statewide appointment list or answer to
-      the timing question. We had not found a complete result as of December 28.
+      The September 25 VTLC release says the facilitators were getting in touch with the
+      people picked for each group. We found no statewide list or other record that shows
+      whether all 119 districts named someone by September 15.
     evidence: [{ source: vlc-sept-25, where: "Scheduling Update" }]
     checked_on: 2026-12-28
     related: []
@@ -162,8 +160,7 @@ promises:
     done_on: null
     what_happened: >-
       Searches on December 28 found the proposed framework still being developed, but no public
-      rubric or notice that AOE had received it by December 9. This was due to AOE, not to the
-      public. We can't tell from public records whether AOE has it.
+      rubric or notice that AOE had received it by December 9.
     evidence: [{ source: secretary-dec-16, where: "Act 170: Education Quality Framework and Merger Review" }]
     checked_on: 2026-12-28
     related: [quality-framework]
@@ -181,8 +178,8 @@ promises:
     what_happened: >-
       Downs Rachlin Martin's December 21 article is the law firm's report of the December 18
       facilitator update. The original update was not found. It says most groups were settling
-      representation questions and starting asset maps, while notice and scheduling problems
-      continued. The local trackers also show many groups choosing chairs and meeting rules.
+      representation questions and starting to list local strengths. Problems with notices and
+      dates continued. The local trackers also show many groups choosing chairs and meeting rules.
       We had not found proof that every group had documented its full structure as of December 28.
     evidence:
       - { source: drm-dec-21, where: "Law firm report of the December 18 facilitator update" }
@@ -270,7 +267,7 @@ promises:
     checked_on: 2026-12-28
     related: [final-reports]
   - id: fiscal-agents
-    title: Each merger group names a district or supervisory union to handle its money
+    title: Each merger group picks a district or supervisory union (a shared office for school districts) to handle its money
     by: facilitator
     owner: merger-groups
     kind: plan
@@ -282,8 +279,8 @@ promises:
     done_on: null
     what_happened: >-
       Downs Rachlin Martin's December 21 article is the law firm's report of the December 18
-      facilitator update. The original update was not found. It says groups are expected to name
-      a district or supervisory union as fiscal agent during January meetings.
+      facilitator update. The original update was not found. It says each group is expected to
+      pick who will handle its money during January meetings.
     evidence: []
     checked_on: 2026-12-28
     related: []
@@ -298,7 +295,7 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: The work plan calls for a regional baseline and an asset map by January.
+    what_happened: The work plan asks each group to write down what schools are like now and list local strengths by January.
     evidence: []
     checked_on: 2026-12-28
     related: [plan-organize]
@@ -313,7 +310,7 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: This was due to AOE, not to the public. We can't tell from public records whether AOE has it.
+    what_happened: null
     evidence: []
     checked_on: 2026-12-28
     related: [publish-tools]
@@ -374,7 +371,7 @@ promises:
     checked_on: 2026-12-28
     related: [quality-framework]
   - id: staffing-tools-to-aoe
-    title: Staffing matrix and equity tool go to AOE
+    title: A tool for staffing and school resources and a tool to rate fair access go to AOE
     by: aoe
     owner: contractor
     kind: contract
@@ -384,7 +381,7 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: This was due to AOE, not to the public. We can't tell from public records whether AOE has it.
+    what_happened: null
     evidence: []
     checked_on: 2026-12-28
     related: [publish-tools]
@@ -419,7 +416,7 @@ promises:
     checked_on: 2026-12-28
     related: [plan-compare]
   - id: tool-training
-    title: Contractor trains groups and fixes the planning tools
+    title: Contractor trains groups, tests the tools and makes agreed fixes
     by: aoe
     owner: contractor
     kind: contract
@@ -429,7 +426,7 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: Training, testing and agreed fixes are due to AOE through May 31, 2027. This was due to AOE, not to the public. We can't tell from public records whether AOE has it.
+    what_happened: null
     evidence: []
     checked_on: 2026-12-28
     related: [publish-tools]

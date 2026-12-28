@@ -46,13 +46,58 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     }
   });
 
-  it('keeps the public-only caveat on every contract card', () => {
+  it.each([
+    ['hire-facilitators', 'Done, date not known'], // A September completion may be later than September 1.
+    ['form-groups', 'Done'], // The September 25 release predates the October 15 deadline.
+  ])('shows the exact status for %s irrespective of the build date', (id, label) => {
+    const [card] = byId(built(timelinePath), id);
+    expect(data(card!, 'status').map(text)).toEqual([label]);
+  });
+
+  it('names the VTLC as the hiring party while keeping the date set by law', () => {
+    const [card] = byId(built(timelinePath), 'hire-facilitators');
+    expect(text(card!)).toContain('Date set by Vermont Legislature in a law. Who does the work: Vermont Learning Collaborative (VTLC).');
+  });
+
+  it('shows the exact public-only caveat once per contract, separately from any outcome', () => {
     const page = built(timelinePath);
     const contracts = generated().promises.filter((p) => p.kind === 'contract');
+    const caveat = 'This was due to AOE, not to the public. We can’t tell from public records whether AOE has it.';
     expect(contracts).toHaveLength(4);
     for (const { id } of contracts) {
-      expect(text(byId(page, id)[0]!)).toContain('This was due to AOE, not to the public. We can’t tell from public records whether AOE has it.');
+      const [card] = byId(page, id);
+      const paragraphs = direct(card!).filter((el) => el.tagName === 'p').map(text);
+      expect(text(card!).split(caveat), id).toHaveLength(2);
+      expect(paragraphs.filter((line) => line.includes(caveat)), id).toEqual([`Contract delivery: ${caveat}`]);
     }
+  });
+
+  it.each(['calculator-to-aoe', 'staffing-tools-to-aoe', 'tool-training'])('does not present an unconfirmed contract duty as an outcome: %s', (id) => {
+    const [card] = byId(built(timelinePath), id);
+    expect(direct(card!).filter((el) => el.tagName === 'p').map(text).some((line) => line.startsWith('What happened:'))).toBe(false);
+  });
+
+  it.each([
+    ['fiscal-agents', 'supervisory union (a shared office for school districts)', 'as fiscal agent'],
+    ['plan-baseline', 'what schools are like now', 'an asset map'],
+    ['staffing-tools-to-aoe', 'for staffing and school resources', 'Staffing matrix'],
+  ])('uses plain words for the duty on %s', (id, expected, jargon) => {
+    const [card] = byId(built(timelinePath), id);
+    expect(text(card!).toLowerCase()).toContain(expected);
+    expect(text(card!).toLowerCase()).not.toContain(jargon.toLowerCase());
+  });
+
+  it.each([
+    ['facilitation-grant', ['September 18 milestone table', 'no public record of the $442,000 grant']],
+    ['name-members', ['September 25 VTLC release', 'no statewide list', 'all 119 districts', 'September 15']],
+  ] as const)('reports the evidence limits on %s without repeating the search date', (id, specifics) => {
+    const [card] = byId(built(timelinePath), id);
+    const outcome = direct(card!).filter((el) => el.tagName === 'p').map(text).find((line) => line.startsWith('What happened:'));
+    expect(outcome).toBeDefined();
+    expect(outcome).not.toContain('December 28');
+    for (const detail of specifics) expect(outcome).toContain(detail);
+    expect(data(card!, 'note').find((el) => attr(el, 'data-note') === 'not-found')).toBeDefined();
+    expect(direct(card!).some((el) => text(el) === 'Checked December 28, 2026')).toBe(true);
   });
 
   it('renders cards, month headings, meeting folds and the single marker as direct siblings', () => {
@@ -119,8 +164,12 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     }
     expect(hidden(data(today!, 'none-past-due')[0]!)).toBe(past.length > 0);
     for (const card of renderedCards) {
-      const notFound = descendants(card).find((el) => el.tagName === 'p' && text(el).startsWith('We had not found it as of '))!;
-      const unchecked = descendants(card).find((el) => el.tagName === 'p' && text(el).startsWith('This came due after we last checked, on '))!;
+      const notes = data(card, 'note');
+      expect(notes.map((note) => attr(note, 'data-note')).sort(), attr(card, 'id')).toEqual(['not-found', 'unchecked']);
+      const notFound = notes.find((el) => attr(el, 'data-note') === 'not-found')!;
+      const unchecked = notes.find((el) => attr(el, 'data-note') === 'unchecked')!;
+      expect(text(notFound)).toMatch(/^We had not found it as of .+\.$/);
+      expect(text(unchecked)).toMatch(/^This came due after we last checked, on .+\.$/);
       expect(hidden(notFound)).toBe(statusText(card) !== 'Not found yet');
       expect(hidden(unchecked)).toBe(statusText(card) !== 'Due, not checked since');
     }
@@ -133,18 +182,32 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
       .sort((a, b) => a.id.localeCompare(b.id)));
   });
 
-  it('keeps reviewed outcome wording and source locators, and links the separate frameworks', () => {
+  it('lists each cited source once per card without dropping any locators', () => {
     const page = built(timelinePath);
     const { promises, sources } = generated();
     for (const promise of promises) {
       const [card] = byId(page, promise.id);
-      if (promise.what_happened) expect(text(card!)).toContain(promise.what_happened.replaceAll("We can't tell from public records whether AOE has it.", 'We can’t tell from public records whether AOE has it.'));
-      if (promise.applies_if) expect(text(card!)).toContain(promise.applies_if);
-      for (const cite of [promise.promised, ...promise.evidence]) {
-        const source = sources.find((s) => s.id === cite.source)!;
-        expect(anchors(card!).some((a) => attr(a, 'href') === source.url && text(a) === source.title)).toBe(true);
-        if (cite.where) expect(text(card!)).toContain(cite.where);
+      const citations = [promise.promised, ...promise.evidence];
+      for (const id of new Set(citations.map((cite) => cite.source))) {
+        const source = sources.find((s) => s.id === id)!;
+        const links = anchors(card!).filter((a) => attr(a, 'href') === source.url && text(a) === source.title);
+        expect(links, `${promise.id}: ${id}`).toHaveLength(1);
+        const entry = descendants(card!).find((el) => el.tagName === 'li' && direct(el).includes(links[0]!));
+        expect(entry).toBeDefined();
+        for (const cite of citations.filter((cite) => cite.source === id)) {
+          if (cite.where) expect(text(entry!)).toContain(cite.where);
+        }
       }
+    }
+  });
+
+  it('keeps reviewed outcomes, conditions, related promises and first-meeting links', () => {
+    const page = built(timelinePath);
+    const { promises } = generated();
+    for (const promise of promises) {
+      const [card] = byId(page, promise.id);
+      if (promise.what_happened) expect(text(card!)).toContain(promise.what_happened);
+      if (promise.applies_if) expect(text(card!)).toContain(promise.applies_if);
       for (const id of promise.related) expect(anchors(card!).map((a) => attr(a, 'href'))).toContain(`#${id}`);
     }
     const [first] = byId(page, 'first-meetings');

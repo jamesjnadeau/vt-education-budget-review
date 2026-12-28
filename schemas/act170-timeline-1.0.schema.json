@@ -113,7 +113,7 @@
     },
     "party": {
       "enum": [
-        "legislature", "aoe", "state-board", "facilitator", "merger-groups",
+        "legislature", "aoe", "vtlc", "state-board", "facilitator", "merger-groups",
         "districts", "contractor", "secretary-of-state", "voters"
       ]
     }

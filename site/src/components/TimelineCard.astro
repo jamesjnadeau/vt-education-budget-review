@@ -1,5 +1,5 @@
 ---
-import { dueText, effectiveDue, lastDay, STATUS_LABEL, type Cite, type Party, type Promise170, type StatusKey, type TimelineSource } from '../lib/timeline.ts';
+import { dueText, effectiveDue, lastDay, STATUS_LABEL, type Party, type Promise170, type StatusKey, type TimelineSource } from '../lib/timeline.ts';
 
 interface Props {
   promise: Promise170;
@@ -12,6 +12,7 @@ const { promise, status, sources, titles } = Astro.props;
 const party: Record<Party, string> = {
   legislature: 'Vermont Legislature',
   aoe: 'Agency of Education',
+  vtlc: 'Vermont Learning Collaborative (VTLC)',
   'state-board': 'State Board of Education',
   facilitator: 'Lead facilitator',
   'merger-groups': 'Merger study groups',
@@ -22,13 +23,12 @@ const party: Record<Party, string> = {
 };
 const kind = { law: 'a law', contract: 'a contract', plan: 'a plan' }[promise.kind];
 const contractCaveat = 'This was due to AOE, not to the public. We can’t tell from public records whether AOE has it.';
-let outcome = promise.what_happened;
-if (promise.kind === 'contract') {
-  // The reviewed text already has this caveat. Keep it once and use the public punctuation.
-  outcome = outcome?.replace(contractCaveat.replace('’', "'"), contractCaveat) ?? '';
-  if (!outcome.includes(contractCaveat)) outcome = [outcome, contractCaveat].filter(Boolean).join(' ');
+const citations = new Map<string, Set<string>>();
+for (const { source, where } of [promise.promised, ...promise.evidence]) {
+  const locators = citations.get(source) ?? new Set<string>();
+  if (where) locators.add(where);
+  citations.set(source, locators);
 }
-const citations: Cite[] = [promise.promised, ...promise.evidence];
 const checked = dueText(promise.checked_on);
 ---
 
@@ -40,7 +40,8 @@ const checked = dueText(promise.checked_on);
   </p>
   <p>Date set by {party[promise.by]} in {kind}. Who does the work: {party[promise.owner]}.</p>
   {promise.applies_if && <p>Only if {promise.applies_if}.</p>}
-  {outcome && <p><strong>What happened:</strong> {outcome}</p>}
+  {promise.what_happened && <p><strong>What happened:</strong> {promise.what_happened}</p>}
+  {promise.kind === 'contract' && <p><strong>Contract delivery:</strong> {contractCaveat}</p>}
   {promise.done_on && promise.done_on !== 'unknown' && <p>Done: <time datetime={promise.done_on}>{dueText(promise.done_on)}</time></p>}
   <p data-note="not-found" hidden={status !== 'not-found'}>We had not found it as of {checked}.</p>
   <p data-note="unchecked" hidden={status !== 'unchecked'}>This came due after we last checked, on {checked}.</p>
@@ -75,13 +76,13 @@ const checked = dueText(promise.checked_on);
   )}
   <p><strong>Sources</strong></p>
   <ul>
-    {citations.map((cite) => {
-      const source = sources.get(cite.source)!;
+    {[...citations].map(([id, locators]) => {
+      const source = sources.get(id)!;
       return (
         <li>
           <a href={source.url}>{source.title}</a> · {source.publisher}
           {source.date && <> · <time datetime={source.date}>{dueText(source.date)}</time></>}
-          {cite.where && <> · {cite.where}</>}
+          {[...locators].map((where) => <> · {where}</>)}
           {source.note && <div>{source.note}</div>}
         </li>
       );
