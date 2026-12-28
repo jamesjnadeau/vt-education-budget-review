@@ -201,7 +201,7 @@ promises:
       The December 11 facilitator update expected 17 of 18 groups to meet twice by year-end.
       Downs Rachlin Martin's December 21 article is the law firm's report of the December 18
       facilitator update; the original was not found. It says 14 groups had held or scheduled a
-      second meeting. Held and scheduled is not the same as met. We count only meetings with
+      second meeting. A scheduled meeting has not happened yet, so we count only meetings with
       minutes. The December 27 trackers had linked minutes from at least two meetings for 12 of
       18 groups: 1, 2, 5, 7, 9, 10, 11, 12, 13, 18, 19 and 20.
     evidence:
@@ -561,7 +561,7 @@ promises:
     applies_if: a group proposes a merger
     outcome: none-found
     done_on: null
-    what_happened: Voters in each district named necessary or advisable decide on March 7, 2028.
+    what_happened: Voters in each district that the group's proposal lists as “necessary” or “advisable” vote on whether to form the new district on March 7, 2028.
     evidence: []
     checked_on: 2026-12-28
     related: [final-reports, board-findings]
@@ -591,12 +591,12 @@ promises:
     applies_if: null
     outcome: none-found
     done_on: null
-    what_happened: The written report considers new or proposed union districts and CESA border changes.
+    what_happened: The written report considers new or proposed union school districts (districts formed by merging) and CESA border changes.
     evidence: []
     checked_on: 2026-12-28
     related: [cesa-early-advice]
   - id: small-districts-report
-    title: State Board reports on small districts left out of mergers
+    title: State Board reports on small districts that have not merged
     by: legislature
     owner: state-board
     kind: law

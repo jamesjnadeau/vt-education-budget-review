@@ -86,6 +86,13 @@ group and URL, each marked `verified: false` until a person has opened the page.
 [docs/superpowers/specs/2026-12-06-group-sources-design.md](superpowers/specs/2026-12-06-group-sources-design.md).
 A group with no entry shows no list. Edit that file, not the tracker, to add or fix a link.
 
+## Act 170 timeline
+
+The `/timeline/` page reads these tracker logs for its monthly meeting folds. Its promises,
+outcomes, and evidence live separately in `registry/act170-timeline.yaml`. See
+[Keeping the Act 170 timeline current](act170-timeline.md) for the fields, status rules, evidence
+checks, and local maintenance commands.
+
 ## The weekly update
 
 A scheduled job reads the pages in `registry/group-sources.yaml` every Sunday and opens one pull request

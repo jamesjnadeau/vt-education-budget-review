@@ -172,6 +172,17 @@ describe('real Act 170 timeline', () => {
     expect(text).toContain('had not merged with a neighboring school district by July 1, 2028, under Sec. 13');
   });
 
+  it('uses plain, neutral wording the final read-through flagged', () => {
+    const met = promise('met-twice').what_happened ?? '';
+    expect(met).not.toContain('Held and scheduled is not the same as met');
+    expect(met).toContain('A scheduled meeting has not happened yet');
+    const votes = promise('merger-votes').what_happened ?? '';
+    expect(votes).toContain('“necessary” or “advisable”');
+    expect(votes).toContain('whether to form the new district');
+    expect(promise('cesa-final-advice').what_happened).toContain('districts formed by merging');
+    expect(promise('small-districts-report').title).not.toMatch(/left out/);
+  });
+
   it('cites the original all-groups December 4 goal and keeps December 11 as evidence', () => {
     const met = promise('met-twice');
     expect(met.promised.source).toBe('facilitator-dec-4');
