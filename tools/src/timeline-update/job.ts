@@ -18,7 +18,7 @@ import { validateAgainst } from '../validate/schemas.ts';
 import { applyEdits, sourceFor, type PromiseEdit } from './apply.ts';
 import { renderBrief } from './brief.ts';
 import type { EvidenceCheck } from './fetch.ts';
-import { mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
+import { fitBody, type RunSummary } from './pr-body.ts';
 import { parseReport, type UpdateReport } from './report.ts';
 import { selectForCheck } from './select.ts';
 
@@ -338,45 +338,25 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   }
 
   writeFileSync(registryPath, text);
-  // A failed check leaves the file as it was, so `finish` can be run again once the cause is fixed.
-  const checkedOrRestored = (): string[] => {
+  // Anything that stops the run before the commit puts the file back, so `finish` can be run again.
+  const restoring = <T>(step: () => T): T => {
     try {
-      return runChecks(env);
+      return step();
     } catch (error) {
       writeFileSync(registryPath, original);
       throw error;
     }
   };
-  let checksRun = checkedOrRestored();
-  git(env, ['add', '--', REGISTRY]);
-  git(env, ['commit', '-q', '-m', `timeline: update ${run.runDate}`]);
-  const committed = git(env, ['diff-tree', '--no-commit-id', '--raw', '-r', '--no-renames', 'HEAD']).split('\n').filter(Boolean);
-  const parent = git(env, ['rev-parse', 'HEAD~1']).trim();
-  const unexpected = committed.filter((line) => {
-    const m = /^:(\d+) (\d+) \S+ \S+ (\S)\t(.+)$/.exec(line);
-    return !m || m[1] !== '100644' || m[2] !== '100644' || m[3] !== 'M' || m[4] !== REGISTRY;
-  });
-  if (parent !== run.head || committed.length !== 1 || unexpected.length > 0) {
-    git(env, ['reset', '-q', '--hard', 'HEAD~1']);
-    fail(`The commit is not exactly one edit to ${REGISTRY} on top of ${run.head.slice(0, 7)}: ${unexpected.join('; ') || `parent ${parent.slice(0, 7)}`}. Nothing was pushed.`);
-  }
+  const checksRun = restoring(() => runChecks(env));
 
-  // Push the exact commit that was checked, not whatever the branch name points at by then.
-  const commitSha = git(env, ['rev-parse', 'HEAD']).trim();
-  const pushed = env.run('git', [...NO_HOOKS, 'push', 'origin', `${commitSha}:refs/heads/${run.branch}`], { cwd: env.root });
-  if (pushed.code !== 0) {
-    git(env, ['fetch', 'origin', run.branch], 'fetching the pull request branch');
-    const merged = env.run('git', [...NO_HOOKS, 'merge', '--no-edit', `origin/${run.branch}`], { cwd: env.root });
-    if (merged.code !== 0) {
-      env.run('git', [...NO_HOOKS, 'merge', '--abort'], { cwd: env.root });
-      fail(`The push was rejected (${lastLines(pushed.stderr)}) and merging the branch's new commits conflicts. The commit is only local.`);
+  // The checks take minutes; the open pull request may have been merged or closed meanwhile.
+  restoring(() => {
+    if (openNow !== null && !listOpenPrs(env).some((p) => p.number === openNow)) {
+      fail(`Pull request ${openNow} was merged or closed while the checks ran. Nothing was committed or pushed; run the job again.`);
     }
-    const mergeSha = git(env, ['rev-parse', 'HEAD']).trim();
-    if (env.run('git', ['merge-base', '--is-ancestor', commitSha, mergeSha], { cwd: env.root }).code !== 0) fail('The merged branch does not contain the checked commit. Nothing more was pushed.');
-    checksRun = runChecks(env);
-    git(env, ['push', 'origin', `${mergeSha}:refs/heads/${run.branch}`], `pushing ${run.branch}`);
-  }
+  });
 
+  // The whole body is built and proved to fit before anything is committed or pushed.
   const reasonFor = (id: string) => refused.find((r) => r.id === id)?.reason ?? failed.find((f) => f.id === id)?.why;
   const summary: RunSummary = {
     runDate: run.runDate,
@@ -390,14 +370,46 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     strays,
     checks: checksRun,
   };
-  const section = renderRun(summary);
+  const body = restoring(() => fitBody(existingBody ?? '', summary) ?? fail(
+    `This run does not fit in the pull request body under GitHub's limit (the text outside the run sections is too long). Shorten the body of pull request ${openNow ?? '(new)'} by hand. Nothing was committed or pushed.`,
+  ));
   const bodyFile = join(env.root, ...RUN_DIR, 'pr-body.md');
+  writeFileSync(bodyFile, body);
+
+  git(env, ['add', '--', REGISTRY]);
+  git(env, ['commit', '-q', '-m', `timeline: update ${run.runDate}`]);
+  // Every check below and the push use this one commit id, never the branch name.
+  const commitSha = git(env, ['rev-parse', 'HEAD']).trim();
+  const committed = git(env, ['diff-tree', '--no-commit-id', '--raw', '-r', '--no-renames', commitSha]).split('\n').filter(Boolean);
+  const parent = git(env, ['rev-parse', `${commitSha}~1`]).trim();
+  const unexpected = committed.filter((line) => {
+    const m = /^:(\d+) (\d+) \S+ \S+ (\S)\t(.+)$/.exec(line);
+    return !m || m[1] !== '100644' || m[2] !== '100644' || m[3] !== 'M' || m[4] !== REGISTRY;
+  });
+  if (parent !== run.head || committed.length !== 1 || unexpected.length > 0) {
+    git(env, ['reset', '-q', '--hard', run.head]);
+    fail(`The commit is not exactly one edit to ${REGISTRY} on top of ${run.head.slice(0, 7)}: ${unexpected.join('; ') || `parent ${parent.slice(0, 7)}`}. Nothing was pushed.`);
+  }
+
+  const pushed = env.run('git', [...NO_HOOKS, 'push', 'origin', `${commitSha}:refs/heads/${run.branch}`], { cwd: env.root });
+  if (pushed.code !== 0) {
+    // A reviewer added commits to the branch. Take them in, check again, and push the merge.
+    git(env, ['fetch', 'origin', run.branch], 'fetching the pull request branch');
+    const merged = env.run('git', [...NO_HOOKS, 'merge', '--no-edit', `origin/${run.branch}`], { cwd: env.root });
+    if (merged.code !== 0) {
+      env.run('git', [...NO_HOOKS, 'merge', '--abort'], { cwd: env.root });
+      fail(`The push was rejected (${lastLines(pushed.stderr)}) and merging the branch's new commits conflicts. The commit is only local.`);
+    }
+    const mergeSha = git(env, ['rev-parse', 'HEAD']).trim();
+    if (env.run('git', ['merge-base', '--is-ancestor', commitSha, mergeSha], { cwd: env.root }).code !== 0) fail('The merged branch does not contain the checked commit. Nothing more was pushed.');
+    runChecks(env);
+    git(env, ['push', 'origin', `${mergeSha}:refs/heads/${run.branch}`], `pushing ${run.branch}`);
+  }
+
   if (openNow !== null) {
-    writeFileSync(bodyFile, mergeRuns(existingBody ?? '', run.runDate, section));
     const r = env.run('gh', ['pr', 'edit', String(openNow), '--body-file', bodyFile], { cwd: env.root });
     if (r.code !== 0) fail(`gh pr edit failed: ${lastLines(r.stderr)}. The commit was pushed to ${run.branch}.`);
   } else {
-    writeFileSync(bodyFile, mergeRuns('', run.runDate, section));
     const r = env.run('gh', ['pr', 'create', '--base', BASE_BRANCH, '--head', run.branch, '--title', `timeline: update ${run.runDate}`, '--body-file', bodyFile], { cwd: env.root });
     if (r.code !== 0) fail(`gh pr create failed: ${lastLines(r.stderr)}. The commit was pushed to ${run.branch}.`);
     const url = r.stdout.trim().split('\n').pop() ?? '';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { evidenceOk, makeEvidenceChecker } from './fetch.ts';
+import { evidenceOk, makeEvidenceChecker, type EvidenceDeps } from './fetch.ts';
 
 const publicLookup = (async () => [{ address: '93.184.216.34', family: 4 }]) as never;
 const privateLookup = (async () => [{ address: '10.0.0.5', family: 4 }]) as never;
@@ -60,6 +60,14 @@ describe('evidenceOk', () => {
 
   it('refuses a vermont.gov page that ended on plain http', async () => {
     expect(await evidenceOk('https://education.vermont.gov/c.pdf', { lookupImpl: publicLookup, vermontFetch: async () => ({ finalUrl: 'http://education.vermont.gov/c.pdf' }) })).toBe(false);
+  });
+
+  it('reads the vermont.gov answer: refusals are blocked, other non-2xx are dead, a slow server is not checked', async () => {
+    const deps = (vermontFetch: NonNullable<EvidenceDeps['vermontFetch']>, timeoutMs?: number): EvidenceDeps => ({ lookupImpl: publicLookup, vermontFetch, ...(timeoutMs ? { timeoutMs } : {}) });
+    expect(await evidenceOk('https://education.vermont.gov/d.pdf', deps(async () => { throw new Error('HTTP 403 fetching https://education.vermont.gov/d.pdf. Nothing was saved.'); }))).toBe('blocked');
+    expect(await evidenceOk('https://education.vermont.gov/e.pdf', deps(async () => { throw new Error('HTTP 404 fetching x'); }))).toBe(false);
+    expect(await evidenceOk('https://education.vermont.gov/f.pdf', deps(async (u) => ({ finalUrl: u, status: 302 })))).toBe(false);
+    expect(await evidenceOk('https://education.vermont.gov/g.pdf', deps(() => new Promise(() => {}), 50))).toBe('unchecked');
   });
 
   it('checks each address once a run, and says "unchecked" (not dead) when the run budget is spent', async () => {

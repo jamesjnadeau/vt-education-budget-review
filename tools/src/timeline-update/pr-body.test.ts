@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BODY_BUDGET, mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
+import { BODY_BUDGET, BODY_LIMIT, fitBody, mergeRuns, renderRun, type RunSummary } from './pr-body.ts';
 
 const proposal = (id: string, long = false): RunSummary['proposals'][number] => ({
   id,
@@ -66,12 +66,36 @@ describe('renderRun', () => {
     const body = renderRun(run(many));
     expect(body.length).toBeLessThanOrEqual(BODY_BUDGET);
     for (const p of many) expect(body).toContain(`\`${p.id}\``);
+    for (const p of many) expect(body).toContain(`<${p.evidence[0]!.url}>`);
     expect(body).toMatch(/shortened to fit/);
+  });
+});
+
+describe('fitBody', () => {
+  const r = run(Array.from({ length: 5 }, (_, i) => proposal(`card-${i}`)));
+
+  it('builds the whole body with this run complete and under GitHub\'s limit', () => {
+    const body = fitBody(`${'Intro. '.repeat(5000)}\n`, r)!;
+    expect(body.length).toBeLessThanOrEqual(BODY_LIMIT);
+    for (const p of r.proposals) expect(body).toContain(`\`${p.id}\``);
+    expect(body.trimEnd().endsWith('<!-- /week -->')).toBe(true);
+  });
+
+  it('gives up (null) rather than cut this run when the text outside the runs is too long', () => {
+    expect(fitBody(`${'x'.repeat(BODY_LIMIT - 200)}\n`, r)).toBeNull();
   });
 });
 
 describe('mergeRuns', () => {
   const section = (date: string, text: string) => `<!-- week ${date} -->\n## Run of ${date}\n${text}\n<!-- /week -->`;
+
+  it('says the earlier same-day run was shortened even when no line of it fits', () => {
+    const earlier = section('2027-01-10', 'EARLIER EVIDENCE LINE');
+    const big = section('2027-01-10', 'n'.repeat(BODY_BUDGET - 100));
+    const body = mergeRuns(earlier, '2027-01-10', big);
+    expect(body).toMatch(/Earlier run shortened/);
+    expect(body.trimEnd().endsWith('<!-- /week -->')).toBe(true);
+  });
 
   it('puts a new date above older runs', () => {
     const body = mergeRuns(`Intro\n\n${section('2026-12-27', 'OLD')}`, '2027-01-10', section('2027-01-10', 'NEW'));

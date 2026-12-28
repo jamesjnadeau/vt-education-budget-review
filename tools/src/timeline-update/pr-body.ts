@@ -84,21 +84,42 @@ function render(r: RunSummary, d: Detail, shortened: boolean): string {
   return out.join('\n');
 }
 
-/** One run's section of the PR body, as detailed as fits in BODY_BUDGET. Proposed changes come first. */
-export function renderRun(r: RunSummary): string {
-  for (const [i, d] of LEVELS.entries()) {
-    const body = render(r, d, i > 0);
-    if (body.length <= BODY_BUDGET) return body;
-  }
-  // Last resort: every proposed change by name, and the table, with no text. Bounded by the number of cards.
-  const lines = [
+/** Every version of a run's section, most detailed first; the last is the bare list of proposed changes. */
+function variants(r: RunSummary): string[] {
+  const out = LEVELS.map((d, i) => render(r, d, i > 0));
+  // Last resort: every proposed change by name with its first evidence link, and the checks. Bounded by the
+  // number of cards and the 600-character address cap.
+  out.push([
     `<!-- week ${r.runDate} -->`, `## Run of ${r.runDate}`, '',
     '_This section was shortened to fit GitHub\'s limit. The full text and every citation are in the diff of `registry/act170-timeline.yaml`._', '',
     '### Proposed changes (check these first)', '',
-    ...r.proposals.map((p) => `- ${plain(p.title, 120)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}`),
+    ...r.proposals.map((p) => `- ${plain(p.title, 120)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}${p.evidence[0] ? `, ${link(p.evidence[0].url)}` : ''}`),
     '', '### Checks run', '', ...r.checks.map((c) => `- ${plain(c, 200)}`), '', '<!-- /week -->',
-  ];
-  return lines.join('\n');
+  ].join('\n'));
+  return out;
+}
+
+/** One run's section of the PR body, as detailed as fits in BODY_BUDGET. Proposed changes come first. */
+export function renderRun(r: RunSummary): string {
+  const all = variants(r);
+  return all.find((s) => s.length <= BODY_BUDGET) ?? all[all.length - 1]!;
+}
+
+/** GitHub's own limit is 65,536 characters; `mergeBody` keeps the whole body at or under this. */
+export const BODY_LIMIT = 60_000;
+
+/**
+ * The whole PR body with this run in it, complete and under BODY_LIMIT, or null when that cannot be done
+ * (too much text outside the run sections). Never returns a body that cuts this run.
+ */
+export function fitBody(existing: string, r: RunSummary): string | null {
+  for (const section of variants(r)) {
+    if (section.length > BODY_BUDGET) continue;
+    const merged = mergeRuns(existing, r.runDate, section);
+    const core = section.slice(0, section.lastIndexOf('\n<!-- /week -->'));
+    if (merged.length <= BODY_LIMIT && merged.includes(core) && /^<!-- \/week -->$/m.test(merged.slice(merged.indexOf(core)))) return merged;
+  }
+  return null;
 }
 
 const sameDay = (date: string) => new RegExp(`^<!-- week ${date} -->\\n[\\s\\S]*?^<!-- /week -->`, 'm');
@@ -120,7 +141,8 @@ export function mergeRuns(existing: string, runDate: string, section: string): s
     const open = section.endsWith(close) ? section.slice(0, -close.length) : section;
     const heading = '\n\n### Earlier run on the same day\n\n';
     const note = '\n\n_Earlier run shortened to fit GitHub\'s limit; its full changes are in this branch\'s commit history._';
-    // Whole lines of the earlier run, as many as fit with the new section under the budget.
+    // Whole lines of the earlier run, as many as fit with the new section under the budget. When none fit,
+    // the note alone still says an earlier run happened.
     const room = BODY_BUDGET - open.length - heading.length - close.length;
     let kept = inner;
     if (kept.length > room) {
@@ -131,9 +153,9 @@ export function mergeRuns(existing: string, runDate: string, section: string): s
         if (next.length + note.length > room) break;
         kept = next;
       }
-      kept += note;
+      kept = `${kept}${note}`.trim();
     }
-    combined = room > note.length ? `${open}${heading}${kept}${close}` : section;
+    combined = `${open}${heading}${kept}${close}`;
   }
   return mergeBody(existing, runDate, combined);
 }

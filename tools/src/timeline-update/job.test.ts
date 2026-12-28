@@ -52,6 +52,7 @@ interface Harness {
   fetch: Record<string, boolean | 'blocked' | 'unchecked'>;
   failNpm: string | null;
   ghFail: string | null;
+  onNpm: ((args: string[]) => void) | null;
 }
 
 const git = (cwd: string, ...args: string[]): string => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim();
@@ -91,7 +92,7 @@ function setup(): Harness {
   git(root, 'remote', 'add', 'origin', remote);
   git(root, 'push', '-u', 'origin', 'main');
 
-  const harness: Harness = { root, remote, gh: [], npm: [], openPrs: [], prBody: '', bodies: [], fetch: {}, failNpm: null, ghFail: null, env: undefined as unknown as Env };
+  const harness: Harness = { root, remote, gh: [], npm: [], openPrs: [], prBody: '', bodies: [], fetch: {}, failNpm: null, ghFail: null, onNpm: null, env: undefined as unknown as Env };
   harness.env = {
     root,
     run(cmd, args, opts) {
@@ -107,6 +108,7 @@ function setup(): Harness {
       }
       if (cmd === 'npm' || cmd === 'npx') {
         harness.npm.push([cmd, ...args]);
+        harness.onNpm?.(args);
         const failing = harness.failNpm !== null && args.join(' ').includes(harness.failNpm);
         return { code: failing ? 1 : 0, stdout: '', stderr: failing ? 'boom' : '' };
       }
@@ -354,6 +356,36 @@ describe('finish', () => {
     const r = await finish(h.env, {});
     expect(r.checked).toEqual(['grant']);
     expect(cardOn(r.branch, 'framework')).toMatchObject({ outcome: 'none-found', checked_on: '2026-12-28' });
+  });
+
+  it('stops before pushing when the open pull request closed while the checks ran', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    await prepare(h.env, {});
+    report('grant');
+    const before = git(h.remote, 'rev-parse', 'timeline/update-2026-12-27');
+    h.onNpm = (args) => {
+      if (args.includes('build:data')) h.openPrs = [];
+    };
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*closed/);
+    expect(git(h.remote, 'rev-parse', 'timeline/update-2026-12-27')).toBe(before);
+    expect(read(h.root, REGISTRY)).toBe(timeline);
+  });
+
+  it('stops before pushing when the run cannot fit in the pull request body', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    h.prBody = `${'x'.repeat(59_900)}\n`;
+    await prepare(h.env, {});
+    report('grant');
+    const before = git(h.remote, 'rev-parse', 'timeline/update-2026-12-27');
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*body/);
+    expect(git(h.remote, 'rev-parse', 'timeline/update-2026-12-27')).toBe(before);
+    expect(read(h.root, REGISTRY)).toBe(timeline);
   });
 
   it('stops when a subagent changed a file in the repository, and pushes nothing', async () => {

@@ -75,7 +75,10 @@ twice in one run; run the weekly tracker job.
      timeout, plain http, or an address that is not public, at any redirect), or when the file would fail its
      schema or rules (for example `done` with a date after today). vermont.gov pages are checked only through the
      project fetcher behind `npm run vt:fetch`, which follows redirects only within vermont.gov, and the page must
-     end on https. Each address is checked once a run, up to 60; past that, evidence is marked "not checked" for the
+     end on https with a 2xx answer (401/403/429 count as "site refuses automated requests"; no answer in 30 seconds
+     counts as "not checked"). This is a narrower guarantee than for other sites: the job checks https and a public
+     address before handing the first vermont.gov address over, but the shared fetcher (which this job does not
+     change) checks only that each further hop stays on vermont.gov. Each address is checked once a run, up to 60; past that, evidence is marked "not checked" for the
      reviewer, never "dead". Pages on sites that refuse automated requests (401, 403, 429) are
      accepted and flagged in the PR for the reviewer to open. Citations already on a card stay; new ones (a new
      source, or a new locator on a listed source) are added after them. A listed source is reused when the address
@@ -87,7 +90,9 @@ twice in one run; run the weekly tracker job.
   6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
      `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
      nothing.
-  7. Commits only `registry/act170-timeline.yaml`, checks the commit is exactly that one edit on the prepared
+  7. Before committing, stops (putting the file back) if the open pull request was merged or closed while the
+     checks ran, or if this run cannot fit whole in the pull request body under GitHub's limit.
+  8. Commits only `registry/act170-timeline.yaml`, checks the commit is exactly that one edit on the prepared
      commit, and pushes that exact commit. If the push is rejected because a reviewer added commits, it merges them,
      confirms the merge contains the checked commit, runs the checks again and pushes the merge. Then it opens or
      updates the pull request.

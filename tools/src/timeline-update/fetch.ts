@@ -24,10 +24,14 @@ export type EvidenceCheck = boolean | 'blocked' | 'unchecked';
 export interface EvidenceDeps {
   fetchImpl?: typeof fetch;
   lookupImpl?: typeof lookup;
-  vermontFetch?: (url: string) => Promise<{ finalUrl: string }>;
+  vermontFetch?: (url: string) => Promise<{ finalUrl: string; status?: number }>;
+  /** How long a vermont.gov check may take before it counts as not checked. */
+  timeoutMs?: number;
 }
 
-async function viaProjectFetcher(url: string): Promise<{ finalUrl: string }> {
+const VERMONT_TIMEOUT_MS = 30_000;
+
+async function viaProjectFetcher(url: string): Promise<{ finalUrl: string; status: number }> {
   const dir = mkdtempSync(join(tmpdir(), 'timeline-evidence-'));
   try {
     return await fetchToFolder(url, dir);
@@ -36,8 +40,27 @@ async function viaProjectFetcher(url: string): Promise<{ finalUrl: string }> {
   }
 }
 
+/** The project fetcher throws "HTTP <status> fetching ..." on a status of 400 or more. */
+async function vermontCheck(url: string, deps: EvidenceDeps): Promise<EvidenceCheck> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<'late'>((resolve) => {
+    timer = setTimeout(() => resolve('late'), deps.timeoutMs ?? VERMONT_TIMEOUT_MS);
+  });
+  try {
+    const res = await Promise.race([(deps.vermontFetch ?? viaProjectFetcher)(url), late]);
+    if (res === 'late') return 'unchecked';
+    const status = res.status ?? 200;
+    return new URL(res.finalUrl).protocol === 'https:' && status >= 200 && status < 300;
+  } catch (error) {
+    const status = Number(/HTTP (\d{3})/.exec((error as Error).message ?? '')?.[1]);
+    return BLOCKED.has(status) ? 'blocked' : false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** One check of one address, with no cache or budget. */
-export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<boolean | 'blocked'> {
+export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<EvidenceCheck> {
   const fetchImpl = deps.fetchImpl ?? fetch;
   const lookupImpl = deps.lookupImpl ?? lookup;
   let current = url;
@@ -46,14 +69,7 @@ export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<
       const u = new URL(current);
       if (u.protocol !== 'https:' || u.username || u.password) return false;
       if (!(await resolvesPublic(u.hostname, lookupImpl))) return false;
-      if (isVermontGovUrl(current)) {
-        try {
-          const { finalUrl } = await (deps.vermontFetch ?? viaProjectFetcher)(current);
-          return new URL(finalUrl).protocol === 'https:';
-        } catch {
-          return false;
-        }
-      }
+      if (isVermontGovUrl(current)) return await vermontCheck(current, deps);
       const res = await fetchImpl(current, {
         method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(20_000),
         headers: { 'user-agent': 'Mozilla/5.0 (compatible; vt-school-budgets-timeline-job)' },
@@ -87,7 +103,7 @@ const key = (url: string): string => {
 /** A checker for one run: each address once (ignoring the fragment), and 'unchecked' past the budget. */
 export function makeEvidenceChecker(opts: { budget?: number } = {}): (url: string, deps?: EvidenceDeps) => Promise<EvidenceCheck> {
   const budget = opts.budget ?? RUN_BUDGET;
-  const seen = new Map<string, Promise<boolean | 'blocked'>>();
+  const seen = new Map<string, Promise<EvidenceCheck>>();
   return (url, deps) => {
     const k = key(url);
     const known = seen.get(k);
