@@ -118,8 +118,8 @@ async function vermontCheck(url: string, deps: EvidenceDeps, lookupImpl: typeof 
   try {
     const r = await Promise.race([running, late]);
     if (r !== 'late') return r;
-    // Killed: wait (briefly) for the child to close so its temporary folder is gone before we answer.
-    if (!deps.vermontFetch) await Promise.race([running.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+    // Killed with SIGKILL, the child always closes; wait for that so its temporary folder is gone first.
+    if (!deps.vermontFetch) await running.catch(() => undefined);
     return 'timeout';
   } catch {
     return false;
@@ -163,7 +163,9 @@ export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<
     }
     return false;
   } catch (error) {
-    return (error as Error)?.name === 'TimeoutError' ? 'timeout' : false;
+    const e = error as Error & { cause?: { code?: string } };
+    const timedOut = e?.name === 'TimeoutError' || e?.cause?.code === 'UND_ERR_CONNECT_TIMEOUT' || e?.cause?.code === 'UND_ERR_HEADERS_TIMEOUT';
+    return timedOut ? 'timeout' : false;
   }
 }
 

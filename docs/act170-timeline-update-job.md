@@ -99,7 +99,10 @@ twice in one run; run the weekly tracker job.
   6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
      `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
      nothing. The body is read again after the checks and once more just before it is replaced, so a change a
-     reviewer made meanwhile is kept (this run is fitted into their version).
+     reviewer made meanwhile is kept (this run is fitted into their version). Known limit: GitHub has no
+     "update only if unchanged" for a PR body, so an edit saved in the second or two between that last read and
+     the update can still be replaced. Reviewers should add notes as PR comments, not body edits, while a run is
+     going.
   7. Before committing, stops (putting the file back) if the pull request prepare picked was merged or closed, or
      if this run cannot fit whole in the pull request body under GitHub's limit. Making room never cuts this run
      or any text a person wrote in the body; only whole older runs are dropped (they stay in the branch history).

@@ -125,6 +125,10 @@ describe('evidenceOk', () => {
       throw new DOMException('The operation timed out.', 'TimeoutError');
     }) as unknown as typeof fetch;
     expect(await evidenceOk('https://news.example/slow', { fetchImpl: slow, lookupImpl: publicLookup })).toBe('timeout');
+    const connect = (async () => {
+      throw Object.assign(new TypeError('fetch failed'), { cause: Object.assign(new Error('Connect Timeout Error'), { code: 'UND_ERR_CONNECT_TIMEOUT' }) });
+    }) as unknown as typeof fetch;
+    expect(await evidenceOk('https://news.example/slow2', { fetchImpl: connect, lookupImpl: publicLookup })).toBe('timeout');
   });
 
   it('sends a vermont.gov address written with a final dot through the project fetcher, also after a redirect', async () => {

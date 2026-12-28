@@ -67,6 +67,8 @@ describe('renderRun', () => {
     // In every version, a card whose unchecked evidence is not shown still says so.
     const hidden = run([{ ...proposal('h'), evidence: proposal('h').evidence.map((e, i) => ({ ...e, check: i === 3 ? ('timeout' as const) : (true as const) })) }]);
     for (const v of sectionVariants(hidden)) expect(v).toMatch(/[Nn]ot checked|[Cc]ould not check/);
+    // When only some links fit, the unchecked one is among those shown.
+    for (const v of sectionVariants(hidden)) expect(v).toContain(`<${hidden.proposals[0]!.evidence[3]!.url}>`);
   });
 
   it('keeps a long evidence address whole', () => {

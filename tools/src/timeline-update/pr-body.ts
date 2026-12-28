@@ -41,6 +41,8 @@ const RESULT: Record<RunSummary['rows'][number]['result'], string> = {
 // Report addresses are parsed URLs of at most 600 characters, already percent-encoded; render the exact
 // destination as an autolink (never cut, never entity-escaped).
 const link = (u: string): string => `<${u.replace(/[<>\s]/g, (c) => encodeURIComponent(c))}>`;
+// When only some evidence links fit, the ones a person still has to open come first.
+const uncheckedFirst = <T extends { check: EvidenceCheckShown }>(ev: T[]): T[] => [...ev.filter((e) => e.check !== true), ...ev.filter((e) => e.check === true)];
 const state = (s: CardState): string => `\`${s.outcome}\`${s.done_on ? ` (done ${plain(s.done_on, 12)})` : ''}`;
 
 /** How much detail to keep. Each level is shorter; no level drops a proposed change or its first link. */
@@ -67,13 +69,13 @@ function render(r: RunSummary, d: Detail, shortened: boolean): string {
       out.push(`#### ${plain(p.title, 160)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}`, '');
       out.push(`- **Before:** ${state(p.before)}${d.before > 0 ? ` ${plain(p.before.what_happened ?? '(no text)', d.before)}` : ''}`);
       out.push(`- **After:** ${state(p.after)} ${plain(p.after.what_happened ?? '(no text)', d.after)}`);
-      for (const e of p.evidence.slice(0, d.links)) {
+      for (const e of uncheckedFirst(p.evidence).slice(0, d.links)) {
         const flag = e.check === true ? '' : FLAG[e.check];
         out.push(`- Evidence: ${link(e.url)}, ${plain(e.title, 160)} (${plain(e.publisher, 100)}${e.date ? `, ${plain(e.date, 12)}` : ''}), ${plain(e.where, 120)}.${flag}`);
         if (d.quote > 0) out.push(`  > ${plain(e.quote, d.quote)}`);
       }
       if (p.evidence.length > d.links) {
-        const hiddenUnchecked = p.evidence.slice(d.links).some((e) => e.check !== true);
+        const hiddenUnchecked = uncheckedFirst(p.evidence).slice(d.links).some((e) => e.check !== true);
         out.push(`- ${p.evidence.length - d.links} more evidence link(s): see the diff.${hiddenUnchecked ? ' **Some of them were not checked. Open them yourself.**' : ''}`);
       }
       out.push('');
@@ -102,7 +104,8 @@ export function sectionVariants(r: RunSummary): string[] {
     '_This section was shortened to fit GitHub\'s limit. The full text and every citation are in the diff of `registry/act170-timeline.yaml`._', '',
     '### Proposed changes (check these first)', '',
     ...r.proposals.map((p) => {
-      const first = p.evidence[0] ? `, ${link(p.evidence[0].url)}` : '';
+      const shown = uncheckedFirst(p.evidence)[0];
+      const first = shown ? `, ${link(shown.url)}` : '';
       const warn = p.evidence.some((e) => e.check !== true) ? ' (some evidence not checked, open it yourself)' : '';
       return `- ${plain(p.title, 120)} (\`${plain(p.id, 60)}\`): ${p.before.outcome} → ${p.after.outcome}${first}${warn}`;
     }),
