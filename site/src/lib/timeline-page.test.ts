@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { parse, type DefaultTreeAdapterTypes as Tree } from 'parse5';
 import { describe, expect, it } from 'vitest';
 import type { TimelineDoc } from '../../../tools/src/timeline/timeline.ts';
+import { dueText } from './timeline.ts';
 
 const dist = new URL('../../dist/', import.meta.url);
 const timelinePath = 'timeline/index.html';
@@ -87,17 +88,21 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     expect(text(card!).toLowerCase()).not.toContain(jargon.toLowerCase());
   });
 
-  it.each([
-    ['facilitation-grant', ['September 18 milestone table', 'no public record of the $442,000 grant']],
-    ['name-members', ['September 25 VTLC release', 'no statewide list', 'all 119 districts', 'September 15']],
-  ] as const)('reports the evidence limits on %s without repeating the search date', (id, specifics) => {
+  // The wording of these two cards is pinned on the December 28 first edition in
+  // tools/src/validate/act170-timeline.real.test.ts. Here the built card must show whatever the
+  // registry says now, because the timeline update job changes outcomes, text and checked dates.
+  it.each(['facilitation-grant', 'name-members'])('renders the evidence limits on %s from the data, without repeating the checked date', (id) => {
+    const promise = generated().promises.find((p) => p.id === id)!;
     const [card] = byId(built(timelinePath), id);
     const outcome = direct(card!).filter((el) => el.tagName === 'p').map(text).find((line) => line.startsWith('What happened:'));
-    expect(outcome).toBeDefined();
-    expect(outcome).not.toContain('December 28');
-    for (const detail of specifics) expect(outcome).toContain(detail);
+    const checked = dueText(promise.checked_on);
+    if (promise.what_happened) {
+      expect(outcome).toBe(`What happened: ${promise.what_happened.replace(/\s+/g, ' ').trim()}`);
+      expect(outcome).not.toContain(checked);
+    }
+    // Both notes are always in the HTML; the page hides the one that does not apply.
     expect(data(card!, 'note').find((el) => attr(el, 'data-note') === 'not-found')).toBeDefined();
-    expect(direct(card!).some((el) => text(el) === 'Checked December 28, 2026')).toBe(true);
+    expect(direct(card!).some((el) => text(el) === `Checked ${checked}`)).toBe(true);
   });
 
   it('renders cards, month headings, meeting folds and the single marker as direct siblings', () => {

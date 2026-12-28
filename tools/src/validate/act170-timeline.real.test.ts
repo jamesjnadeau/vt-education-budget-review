@@ -83,9 +83,19 @@ function trackerEntries(group: number) {
   }));
 }
 
+/**
+ * The first edition of the timeline, frozen as it was checked on December 28, 2026. The wording and
+ * outcome pins below read this copy, because the timeline update job (docs/act170-timeline-update-job.md)
+ * changes outcomes, text, evidence and checked dates in the live registry through reviewed pull requests.
+ * Checks the job must never break (schema, rules, the 34 duties and their planned dates) read the live file.
+ */
+const FIRST_EDITION = join(REPO_ROOT, 'tools/src/validate/fixtures/act170-timeline-2026-12-28.yaml');
+
 describe('real Act 170 timeline', () => {
   const doc = readTimeline(PATHS.act170Timeline);
-  const byId = new Map(doc.promises.map((p) => [p.id, p]));
+  const first = readTimeline(FIRST_EDITION);
+  const liveById = new Map(doc.promises.map((p) => [p.id, p]));
+  const byId = new Map(first.promises.map((p) => [p.id, p]));
   const promise = (id: string) => {
     const found = byId.get(id);
     expect(found, `missing promise ${id}`).toBeDefined();
@@ -97,14 +107,33 @@ describe('real Act 170 timeline', () => {
     expect(checkTimeline(doc, PATHS.act170Timeline, vermontDate(new Date())).filter((f) => f.severity === 'error')).toEqual([]);
   });
 
-  it('contains exactly the 34 promised duties with their planned dates, owners and initial outcomes', () => {
+  it('keeps exactly the 34 promised duties with their planned dates, promisers, owners and kinds', () => {
     expect(doc.promises).toHaveLength(34);
+    expect(
+      expected.map(([id]) => {
+        const p = liveById.get(id);
+        return p && [p.id, p.due, p.by, p.owner, p.kind];
+      }),
+    ).toEqual(expected.map((row) => row.slice(0, 5)));
+  });
+
+  it('froze a first edition that still passes the schema with its initial outcomes', () => {
+    expect(validateAgainst('act170-timeline', first)).toEqual([]);
+    expect(first.promises).toHaveLength(34);
     expect(
       expected.map(([id]) => {
         const p = byId.get(id);
         return p && [p.id, p.due, p.by, p.owner, p.kind, p.outcome];
       }),
     ).toEqual(expected.map((row) => [...row]));
+  });
+
+  it('pins the evidence limits on the first edition of the not-found cards', () => {
+    const grant = promise('facilitation-grant').what_happened ?? '';
+    for (const detail of ['September 18 milestone table', 'no public record of the $442,000 grant']) expect(grant).toContain(detail);
+    const members = promise('name-members').what_happened ?? '';
+    for (const detail of ['September 25 VTLC release', 'no statewide list', 'all 119 districts', 'September 15']) expect(members).toContain(detail);
+    for (const text of [grant, members]) expect(text).not.toContain('December 28');
   });
 
   it('points every local source citation at a file that exists', () => {
