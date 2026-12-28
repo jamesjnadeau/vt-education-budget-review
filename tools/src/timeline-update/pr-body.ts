@@ -72,7 +72,10 @@ function render(r: RunSummary, d: Detail, shortened: boolean): string {
         out.push(`- Evidence: ${link(e.url)}, ${plain(e.title, 160)} (${plain(e.publisher, 100)}${e.date ? `, ${plain(e.date, 12)}` : ''}), ${plain(e.where, 120)}.${flag}`);
         if (d.quote > 0) out.push(`  > ${plain(e.quote, d.quote)}`);
       }
-      if (p.evidence.length > d.links) out.push(`- ${p.evidence.length - d.links} more evidence link(s): see the diff.`);
+      if (p.evidence.length > d.links) {
+        const hiddenUnchecked = p.evidence.slice(d.links).some((e) => e.check !== true);
+        out.push(`- ${p.evidence.length - d.links} more evidence link(s): see the diff.${hiddenUnchecked ? ' **Some of them were not checked. Open them yourself.**' : ''}`);
+      }
       out.push('');
     }
   }
@@ -183,9 +186,12 @@ export function fitBody(existing: string, r: RunSummary): string | null {
       const older = [...body.matchAll(WEEK)].filter((m) => m[1] !== r.runDate);
       const oldest = older[older.length - 1];
       if (!oldest) break;
-      const before = body.slice(0, oldest.index).replace(/\n+$/, '\n');
-      const after = body.slice(oldest.index + oldest[0].length).replace(/^\n+/, '\n');
-      body = `${before}${after}`.replace(/\n{3,}/g, '\n\n');
+      const before = body.slice(0, oldest.index);
+      const after = body.slice(oldest.index + oldest[0].length);
+      // Only the newlines touching the removed run are tidied; everything else stays exactly as it was.
+      const left = before.replace(/\n+$/, '');
+      const right = after.replace(/^\n+/, '');
+      body = left === '' ? right : right === '' ? `${left}\n` : `${left}\n\n${right}`;
     }
   }
   return null;

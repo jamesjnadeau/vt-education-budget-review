@@ -64,6 +64,9 @@ describe('renderRun', () => {
     expect(smallest).toMatch(/shortened to fit/);
     expect(smallest.match(/not checked, open it yourself/g)?.length).toBe(34);
     expect(renderRun(many).match(/[Nn]ot checked/g)!.length).toBeGreaterThanOrEqual(34);
+    // In every version, a card whose unchecked evidence is not shown still says so.
+    const hidden = run([{ ...proposal('h'), evidence: proposal('h').evidence.map((e, i) => ({ ...e, check: i === 3 ? ('timeout' as const) : (true as const) })) }]);
+    for (const v of sectionVariants(hidden)) expect(v).toMatch(/[Nn]ot checked|[Cc]ould not check/);
   });
 
   it('keeps a long evidence address whole', () => {
@@ -90,6 +93,16 @@ describe('fitBody', () => {
     expect(body.length).toBeLessThanOrEqual(BODY_LIMIT);
     for (const p of r.proposals) expect(body).toContain(`\`${p.id}\``);
     expect(body.trimEnd().endsWith('<!-- /week -->')).toBe(true);
+  });
+
+  it('removes a dropped run without touching blank lines anywhere else in the body', () => {
+    const old = (d: string) => `<!-- week ${d} -->\n## Run of ${d}\n${'o'.repeat(25_000)}\n<!-- /week -->`;
+    const fenced = '```\nline one\n\n\n\nline five after three blank lines\n```';
+    const existing = `Intro.\n\n${fenced}\n\n${old('2026-12-27')}\n\n${old('2026-12-13')}\n\nEnd note ${'n'.repeat(12_000)}\n`;
+    const body = fitBody(existing, r)!;
+    expect(body).not.toContain('<!-- week 2026-12-13 -->');
+    expect(body).toContain(fenced);
+    expect(body).toContain(`End note ${'n'.repeat(12_000)}\n`);
   });
 
   it('never cuts text a reviewer wrote outside the run sections; drops whole old runs instead', () => {

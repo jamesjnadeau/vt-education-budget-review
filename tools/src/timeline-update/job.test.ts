@@ -374,6 +374,41 @@ describe('finish', () => {
     expect(read(h.root, REGISTRY)).toBe(timeline);
   });
 
+  it('stops before cleaning up or fetching anything when the pull request prepare picked is already closed', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    await prepare(h.env, {});
+    report('framework', { result: 'change', change: doneChange });
+    write(h.root, 'stray.txt', 'left by a subagent\n');
+    let fetched = 0;
+    h.env.fetchOk = async () => {
+      fetched += 1;
+      return true;
+    };
+    h.openPrs = [];
+    expect(await message(finish(h.env, {}))).toMatch(/^\[CRON_FAILURE\].*70/);
+    expect(fetched).toBe(0);
+    expect(existsSync(join(h.root, 'stray.txt'))).toBe(true);
+  });
+
+  it('keeps a reviewer\'s edit to the pull request body made while the checks ran', async () => {
+    git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
+    git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');
+    git(h.root, 'checkout', 'main');
+    h.openPrs = [{ number: 70, headRefName: 'timeline/update-2026-12-27', updatedAt: '2026-12-27T12:00:00Z' }];
+    h.prBody = 'Intro.\n';
+    await prepare(h.env, {});
+    report('grant');
+    h.onNpm = (args) => {
+      if (args.includes('build:data')) h.prBody = 'Intro.\n\nCORRECTION FROM A REVIEWER.\n';
+    };
+    const r = await finish(h.env, {});
+    expect(r.status).toBe('pushed');
+    expect(h.bodies.at(-1)).toContain('CORRECTION FROM A REVIEWER.');
+  });
+
   it('stops before writing anything when the pull request prepare picked is no longer open', async () => {
     git(h.root, 'checkout', '-b', 'timeline/update-2026-12-27');
     git(h.root, 'push', '-q', '-u', 'origin', 'timeline/update-2026-12-27');

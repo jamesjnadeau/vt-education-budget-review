@@ -99,7 +99,9 @@ async function vermontCheck(url: string, deps: EvidenceDeps, lookupImpl: typeof 
   const attempt = async (): Promise<EvidenceCheck> => {
     const u = new URL(url);
     if (u.protocol !== 'https:' || u.username || u.password) return false;
-    if (!(await resolvesPublic(u.hostname, lookupImpl))) return false;
+    // The child process looks the address up itself (inside the deadline it can be killed at); only the
+    // test stand-in needs the lookup here.
+    if (deps.vermontFetch && !(await resolvesPublic(u.hostname, lookupImpl))) return false;
     if (controller.signal.aborted) return 'timeout';
     try {
       const res = deps.vermontFetch
@@ -112,14 +114,25 @@ async function vermontCheck(url: string, deps: EvidenceDeps, lookupImpl: typeof 
       return BLOCKED.has(status) ? 'blocked' : false;
     }
   };
+  const running = attempt();
   try {
-    const r = await Promise.race([attempt(), late]);
-    return r === 'late' ? 'timeout' : r;
+    const r = await Promise.race([running, late]);
+    if (r !== 'late') return r;
+    // Killed: wait (briefly) for the child to close so its temporary folder is gone before we answer.
+    if (!deps.vermontFetch) await Promise.race([running.catch(() => undefined), new Promise((resolve) => setTimeout(resolve, 5_000))]);
+    return 'timeout';
   } catch {
     return false;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** The same address with any final dot dropped from the host name, so `education.vermont.gov.` routes as vermont.gov. */
+function canonical(url: string): string {
+  const u = new URL(url);
+  if (u.hostname.endsWith('.')) u.hostname = u.hostname.replace(/\.+$/, '');
+  return u.href;
 }
 
 /** One check of one address, with no cache or budget. */
@@ -129,6 +142,7 @@ export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<
   let current = url;
   try {
     for (let hop = 0; hop <= MAX_HOPS; hop += 1) {
+      current = canonical(current);
       const u = new URL(current);
       if (isVermontGovUrl(current)) return await vermontCheck(current, deps, lookupImpl);
       if (u.protocol !== 'https:' || u.username || u.password) return false;
@@ -148,8 +162,8 @@ export async function evidenceOk(url: string, deps: EvidenceDeps = {}): Promise<
       return res.status >= 200 && res.status < 300;
     }
     return false;
-  } catch {
-    return false;
+  } catch (error) {
+    return (error as Error)?.name === 'TimeoutError' ? 'timeout' : false;
   }
 }
 

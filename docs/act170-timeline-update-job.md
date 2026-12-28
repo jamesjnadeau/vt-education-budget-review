@@ -62,7 +62,8 @@ twice in one run; run the weekly tracker job.
   or a later one set by law; a month-only date counts as its last day) has passed or is within 30 days. It records
   the commit it left the branch on.
 - `finish`:
-  1. Stops if the branch moved since `prepare`, or if any tracked file changed, staged or not (subagents write only
+  1. Stops if the branch moved since `prepare`, or if the pull request `prepare` picked is no longer open on its
+     branch (checked before any clean-up or page check), or if any tracked file changed, staged or not (subagents write only
      reports, which git ignores). Untracked files a subagent left behind are deleted and listed.
   2. Reads each report and refuses one that is malformed, for another run or card, lists no page read
      successfully, or cites an evidence page it did not list as read (status `ok`; a page that refused the subagent
@@ -74,10 +75,13 @@ twice in one run; run the weekly tracker job.
      citations. It is refused, and the check still recorded, when an evidence page does not answer with a 2xx (a
      404, plain http, or an address that is not public; for sites other than vermont.gov this is checked at every
      redirect, up to 5), or when the file would fail its schema or rules (for example `done` with a date after
-     today). A page that does not answer in time is not refused: it is marked "not checked" for the reviewer.
+     today). A page that does not answer in time (20 seconds a request, or 30 for vermont.gov) is not refused:
+     it is marked "not checked: the site did not answer in time" for the reviewer. A host name written with a
+     final dot (`education.vermont.gov.`) is treated as the same host.
 
      vermont.gov pages get a narrower check. They are fetched only through the project fetcher behind
-     `npm run vt:fetch`, run as a separate process that is killed after 30 seconds (address lookup included). The
+     `npm run vt:fetch`, run as a separate process that looks the address up itself and is killed after 30
+     seconds; the job waits for it to clean up before moving on. The
      job checks https, no credentials and a public address for the vermont.gov address it hands over, and https
      for the page it ends on. The shared fetcher, which this job does not change, then follows up to 5 more
      redirects of its own, checking only that each stays on a vermont.gov host; it does not re-check https or a
@@ -94,7 +98,8 @@ twice in one run; run the weekly tracker job.
      fields of the edited cards changed.
   6. Reads the open pull request's body (stopping if it cannot), then runs `npm run validate -- --no-hashes`,
      `npm run build:data`, `npm run build:site` and the timeline tests. A failure puts the file back and pushes
-     nothing.
+     nothing. The body is read again after the checks and once more just before it is replaced, so a change a
+     reviewer made meanwhile is kept (this run is fitted into their version).
   7. Before committing, stops (putting the file back) if the pull request prepare picked was merged or closed, or
      if this run cannot fit whole in the pull request body under GitHub's limit. Making room never cuts this run
      or any text a person wrote in the body; only whole older runs are dropped (they stay in the branch history).

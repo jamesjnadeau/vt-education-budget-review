@@ -234,6 +234,15 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   const headNow = git(env, ['rev-parse', 'HEAD']).trim();
   if (headNow !== run.head) fail(`The branch moved since prepare (${run.head.slice(0, 7)} -> ${headNow.slice(0, 7)}). Nothing was pushed.`);
 
+  // The pull request prepare picked must still be open, on the same branch, before any clean-up or network
+  // work, and again at every step that writes.
+  const requirePrOpen = (what: string): void => {
+    if (run.reusePr === null) return;
+    const pr = listOpenPrs(env).find((p) => p.number === run.reusePr);
+    if (!pr || pr.headRefName !== run.branch) fail(`Pull request ${run.reusePr} was merged or closed (or moved off ${run.branch}). ${what} Run the job again.`);
+  };
+  requirePrOpen('Nothing was written or pushed.');
+
   // Subagents write only reports (ignored by git). Any change to a tracked file, staged or not, stops the
   // run; anything else they left behind is deleted and listed.
   const entries = git(env, ['status', '--porcelain', '-z', '--untracked-files=all', '--no-renames']).split('\0').filter(Boolean).map((e) => ({ code: e.slice(0, 2), path: e.slice(3) }));
@@ -321,12 +330,6 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     });
   }
 
-  // The pull request prepare picked must still be open, on the same branch, at every step that writes.
-  const requirePrOpen = (what: string): void => {
-    if (run.reusePr === null) return;
-    const pr = listOpenPrs(env).find((p) => p.number === run.reusePr);
-    if (!pr || pr.headRefName !== run.branch) fail(`Pull request ${run.reusePr} was merged or closed (or moved off ${run.branch}). ${what} Run the job again.`);
-  };
   requirePrOpen('Nothing was written or pushed.');
   const openNow = listOpenPrs(env).find((p) => p.headRefName === run.branch)?.number ?? null;
   const result: FinishResult = {
@@ -336,13 +339,14 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   if (text === original) return result;
 
   // The open pull request's body is read before anything is written or pushed, so a gh failure leaves
-  // both the branch and the body alone.
-  let existingBody: string | null = null;
-  if (openNow !== null) {
-    const view = env.run('gh', ['pr', 'view', String(openNow), '--json', 'body', '--jq', '.body'], { cwd: env.root });
-    if (view.code !== 0) fail(`gh could not read the body of pull request ${openNow} (${lastLines(view.stderr)}). Nothing was written or pushed.`);
-    existingBody = view.stdout;
-  }
+  // both the branch and the body alone. It is read again after the checks and before the edit, so a
+  // reviewer's change made meanwhile is kept.
+  const readBody = (n: number, what: string): string => {
+    const view = env.run('gh', ['pr', 'view', String(n), '--json', 'body', '--jq', '.body'], { cwd: env.root });
+    if (view.code !== 0) fail(`gh could not read the body of pull request ${n} (${lastLines(view.stderr)}). ${what}`);
+    return view.stdout;
+  };
+  if (openNow !== null) readBody(openNow, 'Nothing was written or pushed.');
 
   writeFileSync(registryPath, text);
   // Anything that stops the run before the commit puts the file back, so `finish` can be run again.
@@ -378,9 +382,10 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
     strays,
     checks: checksRun,
   };
-  const body = restoring(() => fitBody(existingBody ?? '', summary) ?? fail(
-    `This run does not fit in the pull request body under GitHub's limit (the text outside the run sections is too long). Shorten the body of pull request ${openNow ?? '(new)'} by hand. Nothing was committed or pushed.`,
-  ));
+  const tooLong = `This run does not fit in the pull request body under GitHub's limit (the text outside the run sections is too long). Shorten the body of pull request ${openNow ?? '(new)'} by hand.`;
+  // Built from the body as it is now, after the checks, so edits made while they ran are kept.
+  const fittedOn = openNow !== null ? restoring(() => readBody(openNow, 'Nothing was committed or pushed.')) : '';
+  const body = restoring(() => fitBody(fittedOn, summary) ?? fail(`${tooLong} Nothing was committed or pushed.`));
   const bodyFile = join(env.root, ...RUN_DIR, 'pr-body.md');
   writeFileSync(bodyFile, body);
 
@@ -422,6 +427,11 @@ export async function finish(env: Env, opts: { cards?: string[] | undefined }): 
   }
 
   if (openNow !== null) {
+    // One last read: if a reviewer edited the body during the push, fit this run into their version.
+    const latest = readBody(openNow, `The commit was pushed to ${run.branch}; the body was not updated.`);
+    if (latest !== fittedOn) {
+      writeFileSync(bodyFile, fitBody(latest, summary) ?? fail(`${tooLong} The commit was pushed to ${run.branch}; the body was not updated.`));
+    }
     const r = env.run('gh', ['pr', 'edit', String(openNow), '--body-file', bodyFile], { cwd: env.root });
     if (r.code !== 0) fail(`gh pr edit failed: ${lastLines(r.stderr)}. The commit was pushed to ${run.branch}.`);
   } else {

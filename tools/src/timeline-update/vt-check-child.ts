@@ -6,7 +6,10 @@
  *
  *   node --import tsx tools/src/timeline-update/vt-check-child.ts <url> <dir>
  */
+import { lookup } from 'node:dns/promises';
+
 import { fetchToFolder, isVermontGovUrl } from '../fetch/vermont.ts';
+import { resolvesPublic } from '../trackers/fetch-ok.ts';
 
 const [url, dir] = process.argv.slice(2);
 if (!url || !dir) {
@@ -16,6 +19,11 @@ if (!url || !dir) {
 // The fetcher module itself does not refuse other hosts (the vt:fetch command does), so check here.
 if (!isVermontGovUrl(url)) {
   console.log(JSON.stringify({ error: `refused: ${url} is not a vermont.gov address` }));
+  process.exit(1);
+}
+// The address lookup happens here, inside the parent's deadline, so a slow lookup can be killed too.
+if (!(await resolvesPublic(new URL(url).hostname, lookup))) {
+  console.log(JSON.stringify({ error: `refused: ${url} does not resolve to public addresses` }));
   process.exit(1);
 }
 try {

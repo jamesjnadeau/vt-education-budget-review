@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -88,8 +88,11 @@ describe('evidenceOk', () => {
     const script = join(dir, 'hang.mjs');
     writeFileSync(script, `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setInterval(() => {}, 1000);\n`);
     const started = Date.now();
+    const leftovers = () => readdirSync(tmpdir()).filter((n) => n.startsWith('timeline-evidence-')).length;
+    const before = leftovers();
     const r = await evidenceOk('https://education.vermont.gov/i.pdf', { lookupImpl: publicLookup, timeoutMs: 1500, vermontCommand: [process.execPath, script] });
     expect(r).toBe('timeout');
+    expect(leftovers()).toBe(before);
     expect(Date.now() - started).toBeLessThan(5000);
     const pid = Number(readFileSync(pidFile, 'utf8'));
     await new Promise((resolve) => setTimeout(resolve, 200));
@@ -115,6 +118,26 @@ describe('evidenceOk', () => {
     writeFileSync(script, `console.log(JSON.stringify({ error: 'HTTP 429 fetching x' })); process.exit(1);\n`);
     expect(await evidenceOk('https://education.vermont.gov/k.pdf', { lookupImpl: publicLookup, vermontCommand: [process.execPath, script] })).toBe('blocked');
     rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('says "timeout", not dead, when a site other than vermont.gov does not answer in time', async () => {
+    const slow = (async () => {
+      throw new DOMException('The operation timed out.', 'TimeoutError');
+    }) as unknown as typeof fetch;
+    expect(await evidenceOk('https://news.example/slow', { fetchImpl: slow, lookupImpl: publicLookup })).toBe('timeout');
+  });
+
+  it('sends a vermont.gov address written with a final dot through the project fetcher, also after a redirect', async () => {
+    const calls: string[] = [];
+    const vermontFetch = async (u: string) => {
+      calls.push(u);
+      return { finalUrl: u, status: 200 };
+    };
+    const { impl, seen } = fetchFrom({ 'https://news.example/r': respond(302, 'https://education.vermont.gov./b.pdf') });
+    expect(await evidenceOk('https://education.vermont.gov./a.pdf', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch })).toBe(true);
+    expect(await evidenceOk('https://news.example/r', { fetchImpl: impl, lookupImpl: publicLookup, vermontFetch })).toBe(true);
+    expect(calls).toEqual(['https://education.vermont.gov/a.pdf', 'https://education.vermont.gov/b.pdf']);
+    expect(seen).toEqual(['https://news.example/r']);
   });
 
   it('checks each address once a run, and says "unchecked" (not dead) when the run budget is spent', async () => {
