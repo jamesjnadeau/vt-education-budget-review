@@ -1,5 +1,6 @@
 import { nodeIndex } from './nodes.ts';
 import { resolveRefs } from './refs.ts';
+import { sparseSheet } from './sheet-sparse.ts';
 import { studentsSheet, weightsSheet } from './sheets-students.ts';
 import type { Sheet, Workbook, WorkbookInput } from './types.ts';
 
@@ -9,7 +10,8 @@ export function buildDraftWorkbook(input: WorkbookInput): Workbook {
   const sheets: Sheet[] = [];
   sheets.push(studentsSheet(input, index, sheets));
   sheets.push(weightsSheet(input, index, sheets));
-  // More sheets are added in Tasks 5 to 9.
+  sheets.push(sparseSheet(input, index, sheets));
+  // More sheets are added in Tasks 6 to 9.
   return { sheets };
 }
 

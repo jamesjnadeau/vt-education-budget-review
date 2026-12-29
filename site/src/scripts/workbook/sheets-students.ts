@@ -10,7 +10,7 @@ const BAND_WORDS = { prek: 'pre-K', k5: 'K–5', g68: 'grades 6–8', g912: 'gra
 const EIGHT = BANDS.map((b) => `box.${b}-1`).concat(BANDS.map((b) => `box.${b}-2`));
 const refs = (ids: readonly string[]): string => ids.map((id) => `{${id}}`).join(',');
 
-export function sheetName(input: WorkbookInput, step: 'students' | 'extra_weight'): string {
+export function sheetName(input: WorkbookInput, step: 'students' | 'extra_weight' | 'sparse_small'): string {
   const set = stepSetFor(pageIdOf(input.page));
   return `${set.numberOf(step)} ${set.steps.find((s) => s.id === step)?.bar ?? step}`;
 }
