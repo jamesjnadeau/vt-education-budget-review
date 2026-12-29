@@ -179,6 +179,9 @@ import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracke
 import { offerProjection, type TownProjections } from './student-projection.ts';
 import { studentSource } from './student-source.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
+import { combinerRowCount, fillAllSchoolIn, fillSchoolIn, readExtraSchools, type SchoolInChoice } from './combiner-school-rows.ts';
+import { COMBINER_ROW_BOXES, rowId } from './small-school-rows.ts';
+import { COMBINER_SCHOOL_ROWS, mountSchoolRows } from './small-school-rows-dom.ts';
 import { blankBoxes } from './wizard/boxes.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
@@ -683,21 +686,18 @@ export function initCombinerTool(
     if (go) nav.go(Number(go.dataset.goStep) - 1);
   });
 
-  // --- Which district the small school is in -------------------------------
-  const schoolIn = byId<HTMLSelectElement>('combiner-school-in');
+  // --- The small-school rows, and which district each school is in ---------
+  // Row 1 is in the page; rows 2..10 are made from the page's template (small-school-rows-dom.ts). Each
+  // row's district list holds the ready picks; a row whose district is no longer picked goes back to
+  // "Pick a district", so the plan asks for one at that row (Review Focus 2).
+  const schoolInChoices = (): SchoolInChoice[] => readyNow().map((slug) => ({ value: slug, label: nameOf(slug, data) }));
+  const schoolRows = mountSchoolRows(document, {
+    ...COMBINER_SCHOOL_ROWS,
+    onRowMade: (row) => fillSchoolIn(document, byId<HTMLSelectElement>(rowId(COMBINER_ROW_BOXES.district, row)), schoolInChoices()),
+    onChange: () => update(),
+  });
   function renderSchoolIn(): void {
-    if (!schoolIn) return;
-    const keep = schoolIn.value;
-    schoolIn.replaceChildren();
-    const none = el('option', undefined, 'Pick a district');
-    none.value = '';
-    schoolIn.append(none);
-    for (const slug of readyNow()) {
-      const option = el('option', undefined, nameOf(slug, data));
-      option.value = slug;
-      schoolIn.append(option);
-    }
-    schoolIn.value = readyNow().includes(keep) ? keep : '';
+    fillAllSchoolIn(document, schoolRows.rowCount(), schoolInChoices());
   }
 
   // --- Density, from the State's figure for the picked districts' towns ------
@@ -820,12 +820,15 @@ export function initCombinerTool(
       el: '',
       school: '',
       enrollment: '',
-      schoolIn: schoolIn?.value ?? '',
+      schoolIn: byId<HTMLSelectElement>(COMBINER_ROW_BOXES.district)?.value ?? '',
       avg: '',
       povertyEstimate: subgroupChecks.get('poverty')?.checked === true,
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
+    // Small-school rows 2..10, as typed; left out when none has text, so the state is the one it was before the rows.
+    const extraSchools = readExtraSchools((id) => byId<HTMLInputElement>(id)?.value ?? '', schoolRows.rowCount());
+    if (extraSchools.length > 0) state.extraSchools = extraSchools;
     // The link carries the switch only when it is on (an off switch leaves the field out).
     if (mode === 'lower_limits') state.lowerLimits = true;
     if (students?.isProjected()) state.projected = true;
@@ -845,6 +848,8 @@ export function initCombinerTool(
     setMode(state.lowerLimits === true ? 'lower_limits' : 'published');
     if (lowerSwitch) lowerSwitch.checked = mode === 'lower_limits';
     students?.select(state.projected === true);
+    // The small-school rows the link carries are made before any box is filled (a link with only `school_3` makes rows 2 and 3).
+    schoolRows.ensureRows(combinerRowCount(state));
     for (const [key, id] of TEXT_INPUTS) {
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
@@ -866,7 +871,18 @@ export function initCombinerTool(
     if (pc && state.povertyEstimate) pc.checked = true;
     if (ec && state.elEstimate) ec.checked = true;
     renderSchoolIn();
+    const schoolIn = byId<HTMLSelectElement>(COMBINER_ROW_BOXES.district);
     if (schoolIn && state.schoolIn !== '' && picked.includes(state.schoolIn)) schoolIn.value = state.schoolIn;
+    // Rows 2..10: each box the link fills, and each row's district once its list holds the picks.
+    for (const r of state.extraSchools ?? []) {
+      const set = (base: string, value: string): void => {
+        const box = byId<HTMLInputElement | HTMLSelectElement>(rowId(base, r.row));
+        if (box) box.value = value;
+      };
+      if (r.school !== '') set(COMBINER_ROW_BOXES.name, r.school);
+      if (r.enrollment !== '') set(COMBINER_ROW_BOXES.enrollment, r.enrollment);
+      if (r.schoolIn !== '' && picked.includes(r.schoolIn)) set(COMBINER_ROW_BOXES.district, r.schoolIn);
+    }
   }
 
   // --- Result ---------------------------------------------------------------

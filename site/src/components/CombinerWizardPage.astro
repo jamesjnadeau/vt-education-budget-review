@@ -34,6 +34,8 @@ import type { CombinerData } from '../scripts/combiner-view.ts';
 import { fy2025Slice, trimDeflator } from '../scripts/foundation-data.ts';
 import type { StepDef } from '../scripts/wizard/steps.ts';
 import '../styles/combiner.css';
+// The small-school rows' look: /combiner only (its own file, so /model's stylesheets stay as built).
+import '../styles/combiner-small-schools.css';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const liveParameters = JSON.stringify(parameters);
@@ -296,10 +298,10 @@ const WHY_BLANK = [
 
               <p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>
               <fieldset class="field-group" id="combiner-school-group">
-                <legend>A small school (optional)</legend>
+                <legend>Small schools (optional)</legend>
                 <p class="field-help">
-                  A very small school can add to the student count. Leave these blank if none of the schools
-                  is small. If you name one, also say which district it is in.
+                  A very small school can add to the student count. Leave these blank if no school is small.
+                  Add each very small school. For each one, say which district it is in.
                 </p>
                 <div class="controls">
                   <div class="field">
@@ -314,6 +316,29 @@ const WHY_BLANK = [
                     <label for="combiner-school-in">In which district</label>
                     <select id="combiner-school-in"></select>
                   </div>
+                  <!-- Small schools 2..10: the page script (small-school-rows-dom.ts, COMBINER_SCHOOL_ROWS) makes each row
+                       from the template below, gives its three boxes their ids and labels, fills its district list
+                       from the picks, and keeps the add button and the cap note in step with the row count. -->
+                  <div id="combiner-school-rows" class="small-school-rows"></div>
+                  <div class="small-school-add-row">
+                    <button type="button" id="combiner-school-add" class="small-school-add">Add another small school</button>
+                    <p id="combiner-school-cap-note" class="field-help" role="status" hidden></p>
+                  </div>
+                  <template id="combiner-school-row-template">
+                    <div class="field">
+                      <label data-row-label="name"></label>
+                      <input data-row-field="name" type="text" />
+                    </div>
+                    <div class="field">
+                      <label data-row-label="enrollment"></label>
+                      <input data-row-field="enrollment" type="number" min="0" step="any" />
+                    </div>
+                    <div class="field">
+                      <label data-row-label="district"></label>
+                      <select data-row-field="district"></select>
+                    </div>
+                    <button type="button" class="small-school-remove" data-remove-school>Remove this school</button>
+                  </template>
                 </div>
                 <div id="combiner-school-list"></div>
               </fieldset>

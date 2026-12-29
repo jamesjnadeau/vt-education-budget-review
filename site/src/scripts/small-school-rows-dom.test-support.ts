@@ -7,7 +7,7 @@
  */
 import { SMALL_SCHOOL_CAP } from '@vt-budget/model';
 
-import { MODEL_SCHOOL_ROWS, mountSchoolRows, type RowsDocument, type SchoolRows } from './small-school-rows-dom.ts';
+import { MODEL_SCHOOL_ROWS, mountSchoolRows, type RowsDocument, type SchoolRows, type SchoolRowsOptions } from './small-school-rows-dom.ts';
 
 /** Elements that never have a closing tag. */
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link']);
@@ -213,9 +213,12 @@ export function parseHtml(doc: FakeDocument, html: string): FakeEl[] {
   return [...top.children];
 }
 
+/** A page's rows, as mountSchoolRows takes them (ids, boxes, labels): /model's unless a test passes another. */
+export type RowsConfig = Omit<SchoolRowsOptions, 'onChange' | 'onRemove'>;
+
 /** The `<fieldset>` in `text` that holds the rows' container, or null when `text` has none. */
-export function rowsFieldset(text: string): string | null {
-  const at = text.indexOf(`id="${MODEL_SCHOOL_ROWS.container}"`);
+export function rowsFieldset(text: string, config: RowsConfig = MODEL_SCHOOL_ROWS): string | null {
+  const at = text.indexOf(`id="${config.container}"`);
   if (at < 0) return null;
   const start = text.lastIndexOf('<fieldset', at);
   const end = text.indexOf('</fieldset>', at);
@@ -223,25 +226,25 @@ export function rowsFieldset(text: string): string | null {
   return text.slice(start, end + '</fieldset>'.length);
 }
 
-/** A fake page holding `html`, with the rows mounted on it as the model page mounts them. */
-export function mountedPage(html: string): { doc: FakeDocument; rows: SchoolRows; changes: () => number } {
+/** A fake page holding `html`, with the rows mounted on it as the page (by default /model) mounts them. */
+export function mountedPage(html: string, config: RowsConfig = MODEL_SCHOOL_ROWS): { doc: FakeDocument; rows: SchoolRows; changes: () => number } {
   const doc = new FakeDocument();
   doc.body.append(...parseHtml(doc, html));
   let changes = 0;
-  const rows = mountSchoolRows(doc as unknown as RowsDocument, { ...MODEL_SCHOOL_ROWS, onChange: () => changes++ });
+  const rows = mountSchoolRows(doc as unknown as RowsDocument, { ...config, onChange: () => changes++ });
   return { doc, rows, changes: () => changes };
 }
 
 /**
  * The ids of the boxes the page script makes from `text` (a page or a panel of it) when every row is
- * added: the inputs inside the rows' container after `ensureRows(SMALL_SCHOOL_CAP)`, in page order.
- * Empty when `text` holds no rows' container.
+ * added: the inputs and selects inside the rows' container after `ensureRows(SMALL_SCHOOL_CAP)`, in
+ * page order. Empty when `text` holds no rows' container.
  */
-export function madeRowBoxIds(text: string): string[] {
-  const fieldset = rowsFieldset(text);
+export function madeRowBoxIds(text: string, config: RowsConfig = MODEL_SCHOOL_ROWS): string[] {
+  const fieldset = rowsFieldset(text, config);
   if (fieldset === null) return [];
-  const { doc, rows } = mountedPage(fieldset);
+  const { doc, rows } = mountedPage(fieldset, config);
   rows.ensureRows(SMALL_SCHOOL_CAP);
-  const container = doc.getElementById(MODEL_SCHOOL_ROWS.container);
-  return (container?.querySelectorAll('input') ?? []).map((el) => el.id);
+  const container = doc.getElementById(config.container);
+  return (container?.descendants() ?? []).filter((el) => el.tag === 'input' || el.tag === 'select').map((el) => el.id);
 }

@@ -1,11 +1,24 @@
 /**
- * The "Add another small school" rows on Step 4 of /model (and, in Phase 2, /combiner). Row 1 sits
- * in the page's markup and is never touched here. Rows 2..CAP are made from the page's row template
- * inside the rows' container, only through `ensureRows` and the Add button. Every decision (labels,
- * whether a row fits, the values after a Remove, the cap note) is a pure helper in
+ * The "Add another small school" rows on Step 4 of /model and on /combiner's small-school step. Row 1
+ * sits in the page's markup and is never touched here. Rows 2..CAP are made from the page's row template
+ * inside the rows' container, only through `ensureRows` and the Add button; each page passes its own ids
+ * (`MODEL_SCHOOL_ROWS`, `COMBINER_SCHOOL_ROWS`: the combiner's rows have a third box, the district). Every
+ * decision (labels, whether a row fits, the values after a Remove, the cap note) is a pure helper in
  * `small-school-rows.ts`; this file only reads and writes the page.
  */
-import { CAP_NOTE, canAddRow, nextRowLabel, removeRowValues, rowId, type RowValues } from './small-school-rows.ts';
+import {
+  CAP_NOTE,
+  MODEL_ROW_BOXES,
+  COMBINER_ROW_BOXES,
+  canAddRow,
+  combinerRowLabel,
+  nextRowLabel,
+  removeRowValues,
+  rowId,
+  type RowBoxes,
+  type RowLabels,
+  type RowValues,
+} from './small-school-rows.ts';
 
 /** The parts of the page this reads and writes (faked in tests). */
 export type RowsDocument = Pick<Document, 'getElementById' | 'createElement'>;
@@ -19,6 +32,15 @@ export interface SchoolRowsOptions {
   template: string;
   /** Id of the note shown under the Add button once every row is there. */
   capNote?: string;
+  /** The rows' box ids (row 1's; row n adds `-n`). /model's when not given. */
+  boxes?: RowBoxes;
+  /** The label texts of a row the script makes (rows 2..CAP). /model's (`nextRowLabel`) when not given. */
+  labels?: (row: number) => RowLabels;
+  /**
+   * Called right after the script makes row `row` (by Add or `ensureRows`), before anything reads it,
+   * so the page can fill what the template leaves empty (the combiner's district list).
+   */
+  onRowMade?: (row: number) => void;
   /** Called once after the visitor adds or removes a row (not after `ensureRows` / `removeExtraRows`). */
   onChange: () => void;
   /**
@@ -47,12 +69,20 @@ export const MODEL_SCHOOL_ROWS = {
   capNote: 'small-school-cap-note',
 } as const satisfies Omit<SchoolRowsOptions, 'onChange'>;
 
-const NAME = 'small-school-name';
-const ENROLLMENT = 'small-school-enrollment';
-const FIELDS = [
-  ['name', NAME],
-  ['enrollment', ENROLLMENT],
-] as const;
+/** The combiner page's ids (CombinerWizardPage.astro): three boxes a row, the third the district list. */
+export const COMBINER_SCHOOL_ROWS = {
+  container: 'combiner-school-rows',
+  addButton: 'combiner-school-add',
+  template: 'combiner-school-row-template',
+  capNote: 'combiner-school-cap-note',
+  boxes: COMBINER_ROW_BOXES,
+  labels: combinerRowLabel,
+} as const satisfies Omit<SchoolRowsOptions, 'onChange'>;
+
+/** The row fields a page's boxes have, each with its base id: name and enrollment, and the district where there is one. */
+function fieldsOf(boxes: RowBoxes): ReadonlyArray<readonly [keyof RowLabels, string]> {
+  return [['name', boxes.name], ['enrollment', boxes.enrollment], ...(boxes.district === undefined ? [] : [['district', boxes.district] as const])];
+}
 
 export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): SchoolRows {
   const container = doc.getElementById(opts.container);
@@ -62,6 +92,9 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
   // A wizard page without the small-school step has none of these: there is only ever row 1.
   if (!container || !template) return { ensureRows: () => undefined, rowCount: () => 1, removeExtraRows: () => undefined, removeLastRow: () => undefined };
 
+  const boxes = opts.boxes ?? MODEL_ROW_BOXES;
+  const fields = fieldsOf(boxes);
+  const labelsFor: (row: number) => RowLabels = opts.labels ?? nextRowLabel;
   const rowCount = (): number => 1 + container.children.length;
 
   const box = (base: string, row: number): HTMLInputElement | null => doc.getElementById(rowId(base, row)) as HTMLInputElement | null;
@@ -91,32 +124,35 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
     element.setAttribute('role', 'group');
     element.setAttribute('aria-label', `Small school ${row}`);
     element.append(template.content.cloneNode(true));
-    const labels = nextRowLabel(row);
-    for (const [field, base] of FIELDS) {
+    const labels = labelsFor(row);
+    for (const [field, base] of fields) {
       const id = rowId(base, row);
       element.querySelector(`[data-row-field="${field}"]`)?.setAttribute('id', id);
       const label = element.querySelector(`[data-row-label="${field}"]`);
       if (label) {
         label.setAttribute('for', id);
-        label.textContent = labels[field];
+        label.textContent = labels[field] ?? '';
       }
     }
     // Rows are renumbered by moving values and dropping the last element, so this element is always row `row`.
     element.querySelector('[data-remove-school]')?.addEventListener('click', () => removeRow(row));
     container.append(element);
+    opts.onRowMade?.(row);
   };
 
   const removeRow = (row: number): void => {
-    const values: RowValues[] = Array.from({ length: rowCount() }, (_, i) => ({
-      name: box(NAME, i + 1)?.value ?? '',
-      enrollment: box(ENROLLMENT, i + 1)?.value ?? '',
-    }));
+    // Each row's values by field (name, enrollment, and the district where the rows have one).
+    const values = Array.from({ length: rowCount() }, (_, i) => {
+      const v: Record<string, string> = {};
+      for (const [field, base] of fields) v[field] = box(base, i + 1)?.value ?? '';
+      return v as unknown as RowValues & Record<string, string>;
+    });
     const next = removeRowValues(values, row);
     next.forEach((v, i) => {
-      const name = box(NAME, i + 1);
-      const enrollment = box(ENROLLMENT, i + 1);
-      if (name) name.value = v.name;
-      if (enrollment) enrollment.value = v.enrollment;
+      for (const [field, base] of fields) {
+        const el = box(base, i + 1);
+        if (el) el.value = v[field] ?? '';
+      }
     });
     container.lastElementChild?.remove();
     // The add button first comes back on (it was off at the cap): a disabled button cannot take focus.
@@ -131,7 +167,7 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
     const row = rowCount() + 1;
     makeRow(row);
     refresh();
-    box(NAME, row)?.focus();
+    box(boxes.name, row)?.focus();
     opts.onChange();
   });
 

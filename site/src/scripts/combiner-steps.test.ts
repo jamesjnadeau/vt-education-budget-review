@@ -40,6 +40,8 @@ import {
   withoutHiddenBoxes,
 } from './combiner-steps.ts';
 import { slotBoxes } from './small-school-rows.ts';
+import { COMBINER_SCHOOL_ROWS } from './small-school-rows-dom.ts';
+import { madeRowBoxIds } from './small-school-rows-dom.test-support.ts';
 import { stepRows } from './wizard/formula.ts';
 import { SHORT_NAME as MODEL_SHORT_NAME } from './wizard/steps.ts';
 
@@ -847,10 +849,13 @@ describe('the combiner page', () => {
   // Task 8 left this one to the page's task: the page did not exist yet.
   it('has every box of COMBINER_STEPS as an element id in CombinerWizardPage.astro', () => {
     const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'CombinerWizardPage.astro'), 'utf8');
-    // Small-school rows 2..10 are made by the page script from a row template, so they are not in the markup.
-    const boxes = COMBINER_STEPS.flatMap((s) => s.boxes).filter((id) => !MADE_ROW_BOXES.includes(id));
+    // Small-school rows 2..10 are made by the page script from the page's row template (mounted on a fake document).
+    const made = madeRowBoxIds(page, COMBINER_SCHOOL_ROWS);
+    expect(made).toEqual(MADE_ROW_BOXES);
+    const boxes = COMBINER_STEPS.flatMap((s) => s.boxes).filter((id) => !made.includes(id));
     expect(boxes.length).toBeGreaterThan(0);
     for (const id of boxes) expect(page, id).toMatch(new RegExp(`\\sid="${id}"`));
+    for (const id of made) expect(page, id).not.toMatch(new RegExp(`\\sid="${id}"`));
   });
 });
 
