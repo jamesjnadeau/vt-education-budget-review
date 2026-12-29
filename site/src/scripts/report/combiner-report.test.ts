@@ -405,7 +405,7 @@ describe('combinerReport', () => {
     const { model } = run({ factor: '0.95' });
     expect(of(model, 'typed').map((l) => l.item)).toContain('Spending factor');
     expect(of(model, 'state').map((l) => l.item)).toEqual(expect.arrayContaining(['Statewide average spending per weighted student', 'Act 84 rate decrease']));
-    expect(of(model, 'state').find((l) => l.item === 'Students from lower-income homes')?.from).toBe("estimate from the State's counts");
+    expect(of(model, 'state').find((l) => l.item === 'Students from lower-income homes')?.from).toBe('estimate from the State’s counts');
   });
 
   it('no slug and no ranking word anywhere', () => {
@@ -503,7 +503,7 @@ describe('combinerReport: every small-school row (Phase 2)', () => {
     const { model } = run({ ...ROWS, schoolEstimates: [1, 2] });
     for (const item of ['Small school enrollment', 'Small school 2 enrollment']) {
       expect(line(model, item)?.section, item).toBe('state');
-      expect(line(model, item)?.from, item).toBe("estimate from the State's counts");
+      expect(line(model, item)?.from, item).toBe('estimate from the State’s counts');
     }
     expect(line(model, 'Small school 3 enrollment')?.section).toBe('typed');
     expect(of(model, 'source', 'Small-school enrollment').map((l) => l.note || l.shown)).toEqual([

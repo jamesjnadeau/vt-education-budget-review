@@ -115,8 +115,8 @@ export const CARD_BLOCKED_WORDS = {
 export const FROM_WORDS: Record<InputOrigin, string> = {
   typed: 'typed in (by you, or in the link)',
   state: 'State figure',
-  estimate: "estimate from the State's counts",
-  lower_limit: "lower limit estimate from the State's counts",
+  estimate: 'estimate from the State’s counts',
+  lower_limit: 'lower limit estimate from the State’s counts',
   start: 'where the page starts',
   federal_lower: 'at least, from the federal count of students with disabilities (hidden small counts taken as 1)',
 };

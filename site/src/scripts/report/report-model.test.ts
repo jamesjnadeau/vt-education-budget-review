@@ -122,6 +122,12 @@ describe('report model', () => {
     for (const w of words) expect(w).not.toMatch(/saving|\bbest\b|\brank|\bscor(e|ing)\b|better|worse|parameter|computable|contingent/i);
   });
 
+  it('says where a figure came from with curly apostrophes', () => {
+    expect(FROM_WORDS.estimate).toBe('estimate from the State’s counts');
+    expect(FROM_WORDS.lower_limit).toBe('lower limit estimate from the State’s counts');
+    for (const w of Object.values(FROM_WORDS)) expect(w).not.toContain("'");
+  });
+
   it('has a word for each of the 7 statuses', () => {
     expect(Object.keys(REPORT_STATUS_WORDS)).toHaveLength(7);
   });
