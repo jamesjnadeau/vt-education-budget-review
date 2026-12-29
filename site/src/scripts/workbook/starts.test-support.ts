@@ -20,6 +20,10 @@ import type { Scenario } from '../share-link.ts';
 import type { ProjectionOffer } from '../student-projection.ts';
 import { districtLoadValues, STATE_PART_BOXES, stateLoadFor, type DistrictLoadData, type StateLoad } from '../state-parts.ts';
 import type { WorkbookInput } from './types.ts';
+import { evaluate } from './evaluate.test-support.ts';
+import { nodeIndex } from './nodes.ts';
+import { resolveRefs } from './refs.ts';
+import type { Workbook } from './types.ts';
 
 export interface Start {
   readonly name: string;
@@ -152,3 +156,69 @@ export function starts(): Start[] {
 
 /** The districts the State starts load. */
 const STATE_DISTRICTS = ['town/milton', 'town/brighton', 'ud/kingdom-east-64'];
+
+const sameNumber = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+
+/**
+ * Runs the book's formulas with `changes` (cell id to new value; null blanks it) and the site's own engine on the
+ * same boxes, and returns every cell whose number differs. `box.x` ids are the form's box `x`.
+ */
+export function checkCells(
+  start: Start,
+  book: Workbook,
+  changes: Record<string, string | number | null> = {},
+): Array<{ id: string; site: number | string | null; workbook: number | string | null }> {
+  const evaluated = evaluate(book, changes);
+  const boxes: Record<string, string> = {};
+  for (const [id, v] of Object.entries(changes)) {
+    boxes[id.startsWith('box.') ? id.slice(4) : id] = v === null ? '' : String(v);
+  }
+  const index = nodeIndex(start.rerun(boxes));
+  const mismatches: Array<{ id: string; site: number | string | null; workbook: number | string | null }> = [];
+  for (const sheet of book.sheets) {
+    for (const row of sheet.rows) {
+      for (const cell of row) {
+        if (!cell?.nodes || cell.nodes.length === 0 || cell.id === undefined) continue;
+        const name = cell.nodes.find((n) => index.has(n));
+        if (name === undefined) continue;
+        const site = (index.get(name) as { value: number | null }).value;
+        const got = evaluated(cell.id);
+        const gotValue = typeof got === 'boolean' ? String(got) : got;
+        const ok =
+          site === null
+            ? gotValue === null || gotValue === '' || (typeof gotValue === 'string' && gotValue.startsWith('#'))
+            : typeof gotValue === 'number' && sameNumber(site, gotValue);
+        if (!ok) mismatches.push({ id: cell.id, site, workbook: gotValue });
+      }
+    }
+  }
+  return mismatches;
+}
+
+/**
+ * Rules every sheet's formulas follow: the only typed numbers are 0, the 8 in `COUNT(...)<8` and the places of
+ * ROUND/ROUNDUP; only carry rows (ids `Sheet:id`) read another sheet. Pass the draft book (references as `{id}`).
+ */
+export function formulaRules(book: Workbook): string[] {
+  const errors: string[] = [];
+  const resolved = resolveRefs(book);
+  book.sheets.forEach((sheet, s) => {
+    sheet.rows.forEach((row, r) => {
+      row.forEach((cell, c) => {
+        if (!cell || cell.formula === undefined) return;
+        const where = `${sheet.name} row ${r + 1}: ${cell.id ?? ''}`;
+        const bare = cell.formula
+          .replace(/\{[^{}]*\}/g, '')
+          .replace(/<8/g, '')
+          .replace(/(ROUND|ROUNDUP)\(.*,[1-9]\)/g, '');
+        for (const m of bare.matchAll(/(?<![\w.])\d+(?:\.\d+)?/g)) {
+          if (m[0] !== '0') errors.push(`${where}: typed number ${m[0]} in ${cell.formula}`);
+        }
+        const isCarry = (cell.id ?? '').includes(':');
+        const final = resolved.sheets[s]?.rows[r]?.[c]?.formula ?? '';
+        if (!isCarry && final.includes('!')) errors.push(`${where}: reads another sheet in ${final}`);
+      });
+    });
+  });
+  return errors;
+}
