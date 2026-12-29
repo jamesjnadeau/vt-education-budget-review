@@ -108,3 +108,64 @@ describe('one small school in the combiner: the tags as they were before the row
     `);
   });
 });
+
+describe('several small schools in the combiner: each enrollment carries its own row’s slot', () => {
+  it('two blank-enrollment schools in rows 1 and 3 of one member get the base slot and slot 3, pooled and alone', () => {
+    const r = run([A(), withSchools(B(), [school('Hill School', null, 1), school('Oak School', null, 3)])]);
+    const b = r.members[1]?.membership as MembershipResult;
+    expect(enrollmentSlots(r, r.pooled.membership)).toEqual(['small_school_enrollment', 'small_school_enrollment_3']);
+    expect(enrollmentSlots(r, b)).toEqual(['small_school_enrollment', 'small_school_enrollment_3']);
+    // Each blank school still has its own weight, keyed by its name.
+    expect(schoolNodes(r, b).filter((l) => l.includes('sparse.blank_school.school.'))).toEqual([
+      'Additional weighting for the small school Hill School | sparse.blank_school.school.Hill School | - | null',
+      'Additional weighting for the small school Oak School | sparse.blank_school.school.Oak School | - | null',
+    ]);
+  });
+
+  it('a blank school with no row takes its place among the member’s named schools, not among the blank ones', () => {
+    const r = run([A(), withSchools(B(), [school('', 70), school('Hill School', 80), school('Oak School', null)])]);
+    // The unnamed school is dropped, so Hill is school 1 and Oak school 2.
+    expect(enrollmentSlots(r, r.members[1]?.membership as MembershipResult)).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_2',
+    ]);
+    expect(enrollmentSlots(r, r.pooled.membership)).toEqual(['small_school_enrollment', 'small_school_enrollment_2']);
+  });
+
+  it('the pool keeps each school’s own row when no row repeats (the page’s rows are numbered across the members)', () => {
+    // Row 2 is in ud/a; rows 1 and 3 in ud/b. Typed schools come first in a tree, then blank ones.
+    const r = run([
+      withSchools(A(), [school('Hill School', 80, 2)]),
+      withSchools(B(), [school('Oak School', 90), school('Pine School', null, 3)]),
+    ]);
+    expect(enrollmentSlots(r, r.pooled.membership)).toEqual([
+      'small_school_enrollment_2',
+      'small_school_enrollment',
+      'small_school_enrollment_3',
+    ]);
+    expect(enrollmentSlots(r, r.members[0]?.membership as MembershipResult)).toEqual(['small_school_enrollment_2']);
+    expect(enrollmentSlots(r, r.members[1]?.membership as MembershipResult)).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_3',
+    ]);
+  });
+
+  it('two members that each hold a row-1 school: each keeps row 1 alone, and the pool numbers its list by position', () => {
+    for (const enrollment of [80, null]) {
+      const r = run([withSchools(A(), [school('Hill School', enrollment, 1)]), withSchools(B(), [school('Oak School', enrollment, 1)])]);
+      expect(enrollmentSlots(r, r.pooled.membership), String(enrollment)).toEqual([
+        'small_school_enrollment',
+        'small_school_enrollment_2',
+      ]);
+      for (const m of r.members) expect(enrollmentSlots(r, m.membership), `${m.entity} ${enrollment}`).toEqual(['small_school_enrollment']);
+    }
+    // Schools with no row at all: the same, as before.
+    const bare = run([withSchools(A(), [school('Hill School', 80)]), withSchools(B(), [school('Oak School', 90)])]);
+    expect(enrollmentSlots(bare, bare.pooled.membership)).toEqual(['small_school_enrollment', 'small_school_enrollment_2']);
+  });
+
+  it('a pool of more than 10 schools with no rows is refused, as a district of more than 10 is', () => {
+    const six = (prefix: string): SmallSchool[] => Array.from({ length: 6 }, (_, i) => school(`${prefix} ${i + 1}`, 50));
+    expect(() => run([withSchools(A(), six('Hill')), withSchools(B(), six('Oak'))])).toThrow(RangeError);
+  });
+});

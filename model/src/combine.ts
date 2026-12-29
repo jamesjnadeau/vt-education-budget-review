@@ -34,7 +34,7 @@ import {
 } from './membership.ts';
 import { collectBlockers, createContext, input, product, relabel, sum } from './node.ts';
 import { defaultAssumptions, type Assumption } from './scenario.ts';
-import { tag, type NodeTag } from './tags.ts';
+import { smallSchoolSlot, tag, type NodeTag } from './tags.ts';
 import {
   excessSpendingInputLabels,
   townRate,
@@ -304,8 +304,10 @@ export function runCombiner(
   const allPublished = members.length > 0 && members.every((m) => fullyPublished(m.membership.published_weights));
   const pooledSchools = allPublished
     ? []
-    : members.flatMap((m) =>
-        namedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
+    : poolRows(
+        members.flatMap((m) =>
+          numberedSchools(m.membership.small_schools).map((school) => ({ entity: m.entity, school, source: m.membership.source })),
+        ),
       );
   const pooledBlankSchools = smallSchoolWeightMayApply(params, opts.pooled_persons_per_square_mile)
     ? pooledSchools.filter(({ school }) => school.average_two_year_enrollment === null)
@@ -372,7 +374,7 @@ export function runCombiner(
 
   // --- Each member alone, today ---------------------------------------------
   const memberResults: CombinerMemberResult[] = members.map((m, i) => {
-    const ownSchools = namedSchools(m.membership.small_schools);
+    const ownSchools = numberedSchools(m.membership.small_schools);
     const membership = blockBlankSmallSchools(
       ctx,
       computeWeightedMembership(ctx, { ...m.membership, entity: m.entity, small_schools: ownSchools }),
@@ -643,6 +645,29 @@ function namedSchools(schools: readonly SmallSchool[]): SmallSchool[] {
   return schools.filter((s) => s.name.trim() !== '');
 }
 
+/** A named school with the row whose box its enrollment stands for (`smallSchoolSlot`). */
+type NumberedSchool = SmallSchool & { readonly row: number };
+
+/**
+ * A district's named schools, each with its row: its own `row`, or else its place among the named
+ * schools, as `membership.ts` numbers a school with no `row`. Numbered before any filter, so a blank
+ * school keeps its place among all the schools, not among the blank ones.
+ */
+function numberedSchools(schools: readonly SmallSchool[]): NumberedSchool[] {
+  return namedSchools(schools).map((s, i) => ({ ...s, row: s.row ?? i + 1 }));
+}
+
+/**
+ * The pool's schools keep their rows (a page numbers its rows across the members). Where two share a
+ * row (two members' row-1 schools), the pool's list is numbered by position instead, so no two of its
+ * schools point at one box. More than `SMALL_SCHOOL_CAP` then throws in `smallSchoolSlot`.
+ */
+function poolRows<T extends { readonly school: NumberedSchool }>(list: readonly T[]): T[] {
+  const rows = new Set(list.map(({ school }) => school.row));
+  if (rows.size === list.length) return [...list];
+  return list.map((entry, i) => ({ ...entry, school: { ...entry.school, row: i + 1 } }));
+}
+
 /**
  * Whether a district's density is at or under the § 4010(d)(5) ceiling, so a
  * small school weight could apply. False where the density or the ceiling is
@@ -653,11 +678,11 @@ function smallSchoolWeightMayApply(params: ParameterSet, density: number | null)
   return typeof ceiling === 'number' && density !== null && density <= ceiling;
 }
 
-function ownBlankSchools(params: ParameterSet, m: CombinerMember): SmallSchool[] {
+function ownBlankSchools(params: ParameterSet, m: CombinerMember): NumberedSchool[] {
   // AOE's published small-school amount already holds the district's schools.
   if (fullyPublished(m.membership.published_weights)) return [];
   if (!smallSchoolWeightMayApply(params, m.membership.persons_per_square_mile)) return [];
-  return namedSchools(m.membership.small_schools).filter((s) => s.average_two_year_enrollment === null);
+  return numberedSchools(m.membership.small_schools).filter((s) => s.average_two_year_enrollment === null);
 }
 
 /**
@@ -670,7 +695,7 @@ function ownBlankSchools(params: ParameterSet, m: CombinerMember): SmallSchool[]
 function blockBlankSmallSchools(
   ctx: EngineContext,
   membership: MembershipResult,
-  blank: ReadonlyArray<{ readonly school: SmallSchool; readonly source: string }>,
+  blank: ReadonlyArray<{ readonly school: NumberedSchool; readonly source: string }>,
 ): MembershipResult {
   if (blank.length === 0) return membership;
   // Each rebuilt total keeps the label of the one it replaces and gets a key of
@@ -683,11 +708,11 @@ function blockBlankSmallSchools(
       relabel(
         ctx,
         `Additional weighting for the small school ${school.name}`,
-        // The same box as a typed school's enrollment in `membership.ts`.
+        // The same box as a typed school's enrollment in `membership.ts`: its own row's.
         tag(ctx, input(ctx, `${school.name} average two-year enrollment`, null, 'pupils', { source }), {
           step: 'sparse_small',
           key: 'sparse.small_school.enrollment',
-          slot: 'small_school_enrollment',
+          slot: smallSchoolSlot(school.row),
         }),
         'pupils',
       ),
