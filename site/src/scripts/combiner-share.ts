@@ -16,6 +16,7 @@
  */
 
 import { COPY } from './combiner-lower-limit.ts';
+import { rowNumbers, rowParam } from './small-school-rows.ts';
 import { openingStep } from './wizard/state.ts';
 import { initialTicks, type PickerTown } from './wizard/town-picker.ts';
 
@@ -34,6 +35,12 @@ export interface CombinerShareState {
   enrollment: string;
   /** The slug of the member district the small school belongs to. */
   schoolIn: string;
+  /**
+   * Small-school rows 2..10 (row 1 is `school`, `enrollment`, `schoolIn`), each the form's raw text, in
+   * row order, only rows with some text. Optional and set only when the link carries one, so a link from
+   * before the rows decodes to exactly the object it always did.
+   */
+  extraSchools?: ReadonlyArray<CombinerExtraSchool>;
   avg: string;
   /**
    * The poverty / English-learner box held the page's own estimate from the
@@ -67,6 +74,14 @@ export interface CombinerShareState {
   towns?: string[];
 }
 
+/** One small-school row after row 1: its number (2..10) and its three boxes' raw text. */
+export interface CombinerExtraSchool {
+  row: number;
+  school: string;
+  enrollment: string;
+  schoolIn: string;
+}
+
 /** The shape the brief names, plus the optional pooled inputs. */
 export type CombinerShareInput = Pick<CombinerShareState, 'year' | 'districts' | 'factor' | 'act84' | 'density'> &
   Partial<Omit<CombinerShareState, 'year' | 'districts' | 'factor' | 'act84' | 'density'>>;
@@ -84,7 +99,7 @@ type CompareField = 'frate' | 'fyield' | 'fy2025';
 
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'projected' | 'towns' | CompareField
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'projected' | 'towns' | 'extraSchools' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -106,6 +121,44 @@ const TEXT_FIELDS: readonly { key: TextField; param: string }[] = [
   { key: 'avg', param: 'avg' },
 ];
 
+/** A row's three boxes and their params (`school_n`, `enrollment_n`, `school_in_n`; row 1 is TEXT_FIELDS'). */
+const ROW_FIELDS = [
+  { key: 'school', param: 'school' },
+  { key: 'enrollment', param: 'enrollment' },
+  { key: 'schoolIn', param: 'school_in' },
+] as const;
+
+/** Rows 2..10: in the URL right after row 1's `school_in`, row by row. */
+const EXTRA_ROWS: readonly number[] = rowNumbers().slice(1);
+
+const EXTRA_SCHOOL_PARAMS: readonly string[] = EXTRA_ROWS.flatMap((row) => ROW_FIELDS.map((f) => rowParam(f.param, row)));
+
+/** Writes rows 2..10, in row order: the first entry for each row, its non-blank boxes trimmed. Other row numbers are skipped. */
+function writeExtraSchools(params: URLSearchParams, rows: ReadonlyArray<CombinerExtraSchool>): void {
+  for (const row of EXTRA_ROWS) {
+    const entry = rows.find((r) => r.row === row);
+    if (entry === undefined) continue;
+    for (const { key, param } of ROW_FIELDS) {
+      const value = entry[key].trim();
+      if (value !== '') params.set(rowParam(param, row), value);
+    }
+  }
+}
+
+/** Rows 2..10 a link carries: each row with a non-blank box, in row order. */
+function readExtraSchools(params: URLSearchParams): CombinerExtraSchool[] {
+  const rows: CombinerExtraSchool[] = [];
+  for (const row of EXTRA_ROWS) {
+    const [school, enrollment, schoolIn] = ROW_FIELDS.map(({ param }) => (params.get(rowParam(param, row)) ?? '').trim()) as [
+      string,
+      string,
+      string,
+    ];
+    if (school !== '' || enrollment !== '' || schoolIn !== '') rows.push({ row, school, enrollment, schoolIn });
+  }
+  return rows;
+}
+
 /** The new formula step's boxes, after the estimate flags in the URL. Each key is its own param. */
 const COMPARE_FIELDS: readonly CompareField[] = ['frate', 'fyield', 'fy2025'];
 
@@ -124,7 +177,7 @@ const COMBINER_PARAMS: readonly string[] = [
   YEAR_PARAM,
   DISTRICTS_PARAM,
   TOWNS_PARAM,
-  ...TEXT_FIELDS.map((f) => f.param),
+  ...TEXT_FIELDS.flatMap((f) => (f.param === 'school_in' ? [f.param, ...EXTRA_SCHOOL_PARAMS] : [f.param])),
   ...ESTIMATE_PARAMS.map((e) => e.param),
   LOWER_PARAM,
   PROJECTED_PARAM,
@@ -144,9 +197,10 @@ export function encodeCombiner(s: CombinerShareInput): string {
   if (towns.length > 0) params.set(TOWNS_PARAM, towns.join(','));
   for (const { key, param } of TEXT_FIELDS) {
     const value = s[key];
-    if (value === undefined || value.trim() === '') continue;
-    if (ESTIMATE_PARAMS.some((e) => e.text === key && s[e.key] === true)) continue;
-    params.set(param, value.trim());
+    const write = value !== undefined && value.trim() !== '' && !ESTIMATE_PARAMS.some((e) => e.text === key && s[e.key] === true);
+    if (write) params.set(param, value.trim());
+    // Rows 2..10 follow row 1's boxes.
+    if (key === 'schoolIn') writeExtraSchools(params, s.extraSchools ?? []);
   }
   for (const { key, param } of ESTIMATE_PARAMS) {
     if (s[key] === true) params.set(param, '1');
@@ -210,6 +264,9 @@ export function decodeCombiner(
     const value = (params.get(param) ?? '').trim();
     if (value !== '') state[key] = value;
   }
+  // Set only when the link carries a row after row 1: any other link decodes to the same state as before.
+  const extraSchools = readExtraSchools(params);
+  if (extraSchools.length > 0) state.extraSchools = extraSchools;
   // Set only when the link says lower=1: any other link decodes to the same state as before.
   if (params.get(LOWER_PARAM)?.trim() === '1') state.lowerLimits = true;
   if (params.get(PROJECTED_PARAM)?.trim() === '1') state.projected = true;
@@ -294,6 +351,12 @@ export function linkFigureNote(state: CombinerShareState, publishedAverage: numb
   }
   const school = state.school.trim();
   if (school !== '') items.push(`A small school: ${clip(school)}.`);
+  for (const row of [...(state.extraSchools ?? [])].sort((a, b) => a.row - b.row)) {
+    const name = row.school.trim();
+    const enrollment = row.enrollment.trim();
+    if (name !== '') items.push(`Small school ${row.row}: ${clip(name)}.`);
+    if (enrollment !== '') items.push(`Small school ${row.row}’s average enrollment: ${clip(enrollment)}.`);
+  }
   const avg = state.avg.trim();
   if (avg !== '') {
     const said = Number.isFinite(Number(avg)) ? dollars(Number(avg)) : clip(avg);

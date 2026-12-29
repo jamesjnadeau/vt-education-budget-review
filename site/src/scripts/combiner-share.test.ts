@@ -445,3 +445,106 @@ describe('the lower-limit switch in the link', () => {
     expect(withOthers?.items).toHaveLength(2);
   });
 });
+
+describe('several small schools in the link', () => {
+  const PUBLISHED = 13_497;
+
+  it('decodes an old one-school link to the same row-1 fields, with no extra rows (no extraSchools key)', () => {
+    const decoded = decodeCombiner('?school=A&enrollment=80&school_in=ud%2Fx', KNOWN);
+    expect(decoded.state).toEqual({ ...BASE, districts: [], factor: '', act84: '', school: 'A', enrollment: '80', schoolIn: 'ud/x' });
+    expect('extraSchools' in decoded.state).toBe(false);
+    expect(decoded.state.extraSchools ?? []).toEqual([]);
+  });
+
+  it('writes rows 2..10 as school_n, enrollment_n, school_in_n right after row 1, in row order, whatever order they come in', () => {
+    const state: CombinerShareState = {
+      ...BASE,
+      school: 'Hill',
+      enrollment: '80',
+      schoolIn: 'town/burlington',
+      avg: '13000',
+      extraSchools: [
+        { row: 3, school: 'Pine School', enrollment: '12', schoolIn: 'town/burlington' },
+        { row: 2, school: 'Oak', enrollment: '40', schoolIn: 'town/winooski' },
+      ],
+    };
+    const query = encodeCombiner(state);
+    expect(query).toBe(
+      'y=2026&d=town%2Fburlington%2Ctown%2Fwinooski&factor=1&act84=0' +
+        '&school=Hill&enrollment=80&school_in=town%2Fburlington' +
+        '&school_2=Oak&enrollment_2=40&school_in_2=town%2Fwinooski' +
+        '&school_3=Pine+School&enrollment_3=12&school_in_3=town%2Fburlington' +
+        '&avg=13000',
+    );
+    // Stable: the same rows in row order write the same link.
+    expect(encodeCombiner({ ...state, extraSchools: [...(state.extraSchools ?? [])].reverse() })).toBe(query);
+    expect(decodeCombiner(query, KNOWN).state).toEqual({
+      ...state,
+      extraSchools: [
+        { row: 2, school: 'Oak', enrollment: '40', schoolIn: 'town/winooski' },
+        { row: 3, school: 'Pine School', enrollment: '12', schoolIn: 'town/burlington' },
+      ],
+    });
+  });
+
+  it('leaves blank boxes and blank rows out of the link, trims what it keeps, and skips a row number outside 2..10', () => {
+    const query = encodeCombiner({
+      ...BASE,
+      extraSchools: [
+        { row: 2, school: '  ', enrollment: '', schoolIn: '' },
+        { row: 4, school: ' Oak ', enrollment: '', schoolIn: '' },
+        { row: 1, school: 'Not row 1', enrollment: '5', schoolIn: '' },
+        { row: 11, school: 'Too far', enrollment: '5', schoolIn: '' },
+        { row: 2.5, school: 'Half', enrollment: '5', schoolIn: '' },
+      ],
+    });
+    expect(query).toBe('y=2026&d=town%2Fburlington%2Ctown%2Fwinooski&factor=1&act84=0&school_4=Oak');
+    // No rows at all: the link is the one it always was.
+    expect(encodeCombiner({ ...BASE, extraSchools: [] })).toBe(encodeCombiner(BASE));
+  });
+
+  it('makes row 3 from a link that has only school_3, and keeps an enrollment-only row', () => {
+    expect(decodeCombiner('d=town/burlington&school_3=Pine', KNOWN).state.extraSchools).toEqual([
+      { row: 3, school: 'Pine', enrollment: '', schoolIn: '' },
+    ]);
+    expect(decodeCombiner('d=town/burlington&enrollment_2=%2040%20&school_7=%20', KNOWN).state.extraSchools).toEqual([
+      { row: 2, school: '', enrollment: '40', schoolIn: '' },
+    ]);
+    // school_1, school_11 and school_0 are not row params.
+    expect('extraSchools' in decodeCombiner('school_1=A&school_11=B&school_0=C', KNOWN).state).toBe(false);
+  });
+
+  it('decodes a school_in_2 that names a district the link did not pick: the plan flags it, not the link', () => {
+    const decoded = decodeCombiner('d=town/burlington,town/winooski&school_2=Oak&school_in_2=ud/maple-run-57', KNOWN);
+    expect(decoded.state.extraSchools).toEqual([{ row: 2, school: 'Oak', enrollment: '', schoolIn: 'ud/maple-run-57' }]);
+    expect(decoded.state.districts).toEqual(['town/burlington', 'town/winooski']);
+    expect(decoded.unknown).toEqual([]);
+  });
+
+  it('counts the row params as link fields, in link order, so a link with only school_2 opens at Result', () => {
+    expect(combinerLinkFields('?school_in_2=ud/a&school=S&enrollment_10=4&avg=1&school_2=T')).toEqual([
+      'school', 'school_2', 'school_in_2', 'enrollment_10', 'avg',
+    ]);
+    const ids = COMBINER_STEP_SET.ids;
+    expect(ids[combinerOpeningStep('?school_2=Oak', '', ids)]).toBe('result');
+  });
+
+  it('names every school and every enrollment in the note about figures the link filled', () => {
+    const got = linkFigureNote(
+      decodeCombiner(
+        'd=town/burlington&school=Hill&enrollment=80&school_in=town/burlington&school_2=Oak&enrollment_2=40' +
+          `&school_in_2=town/winooski&enrollment_3=12&school_4=${'x'.repeat(60)}`,
+        KNOWN,
+      ).state,
+      PUBLISHED,
+    );
+    expect(got?.items).toEqual([
+      'A small school’s average enrollment: 80.',
+      'A small school: Hill.',
+      'Small school 2: Oak.',
+      'Small school 2’s average enrollment: 40.',
+      'Small school 3’s average enrollment: 12.',
+      `Small school 4: ${'x'.repeat(39)}….`,
+    ]);
+  });
+});
