@@ -944,6 +944,17 @@ describe('planCombiner: several small schools', () => {
     ]);
   });
 
+  it('takes an enrollment of 0, on row 1 or row 2, as 0 students with no problem', () => {
+    const [alpha, beta] = ready({
+      school: 'Hill School',
+      enrollment: '0',
+      schoolIn: 'ud/beta-1',
+      extraSchools: [school2({ school: 'Oak School', enrollment: '0', schoolIn: 'town/alpha' })],
+    });
+    expect(alpha.membership.small_schools).toEqual([{ name: 'Oak School', average_two_year_enrollment: 0, row: 2 }]);
+    expect(beta.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 0 }]);
+  });
+
   it('asks row 2 for a name, at its enrollment box, when it has an enrollment and no name', () => {
     expect(problems({ extraSchools: [school2({ school: '  ', enrollment: '40', schoolIn: 'ud/beta-1' })] })).toEqual([
       { box: 'combiner-enrollment-2', text: 'Give small school 2 a name, or clear its enrollment.' },
