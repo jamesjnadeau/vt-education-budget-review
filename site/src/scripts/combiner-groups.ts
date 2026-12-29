@@ -9,6 +9,7 @@
 import { AOE_COUNT_SOURCE, admScale, blockedReason, isListed, isUsable, leftOutOf, nameOf, readyPicks } from './combiner-view.ts';
 import type { CombinerData, CountMode, LeftOutDistrict } from './combiner-view.ts';
 import { COPY, checkLine } from './combiner-lower-limit.ts';
+import { COMBINER_SCHOOL_ROW_BOXES } from './combiner-steps.ts';
 
 /** A study group can run when two or more of its districts can be combined. */
 const MIN_READY = 2;
@@ -409,7 +410,8 @@ export function allPublishedWeights(slugs: readonly string[], data: CombinerData
 export function hiddenBoxes(slugs: readonly string[], data: CombinerData): string[] {
   const hidden: string[] = [];
   if (allLongTerm(slugs, data)) hidden.push('combiner-state-placed');
-  if (allPublishedWeights(slugs, data)) hidden.push('combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in');
+  // Every small-school row hides with the group (rows 2..10 included).
+  if (allPublishedWeights(slugs, data)) hidden.push('combiner-poverty', 'combiner-el', ...COMBINER_SCHOOL_ROW_BOXES);
   return hidden;
 }
 

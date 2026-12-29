@@ -544,8 +544,45 @@ describe('the boxes the page hides for the picks', () => {
   it('lists the State-placed box when every pick has long-term counts, and the weight boxes when every pick has weights', () => {
     expect(hiddenBoxes(['ud/a', 'ud/b'], data)).toEqual([
       'combiner-state-placed', 'combiner-poverty', 'combiner-el', 'combiner-school', 'combiner-enrollment', 'combiner-school-in',
+      // Small-school rows 2..10 hide with row 1.
+      ...[2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [`combiner-school-${n}`, `combiner-enrollment-${n}`, `combiner-school-in-${n}`]),
     ]);
     expect(hiddenBoxes(['ud/a', other], data)).toEqual([]);
     expect(hiddenBoxes([], data)).toEqual([]);
+  });
+});
+
+describe('hiddenBoxes and the small-school rows', () => {
+  const longTerm = {
+    bands: { prekindergarten: 1, kindergarten_through_5: 5, grades_6_through_8: 3, grades_9_through_12: 2 },
+    total: 11,
+    fiscal_year: 2026,
+    source: 'AOE FY2026 weighting file',
+    includes_state_placed: true,
+  };
+  const weights = {
+    grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+    poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+  };
+  const both = (d: CombinerDistrict): CombinerDistrict => ({ ...d, adm_long_term: longTerm, aoe_weights: weights });
+  const data: CombinerData = {
+    ...FIXTURE,
+    districts: { ...FIXTURE.districts, 'ud/a': both(FIXTURE.districts['ud/a']!), 'ud/b': both(FIXTURE.districts['ud/b']!) },
+  };
+  const other = Object.keys(FIXTURE.districts).find((s) => s !== 'ud/a' && s !== 'ud/b')!;
+  /** Every row's three boxes, row by row: row 1 bare, row n with `-n`. */
+  const ROW_BOXES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) =>
+    n === 1
+      ? ['combiner-school', 'combiner-enrollment', 'combiner-school-in']
+      : [`combiner-school-${n}`, `combiner-enrollment-${n}`, `combiner-school-in-${n}`],
+  );
+
+  it('hides all 30 row boxes when every pick has AOE’s weighted amounts, after the other weight boxes', () => {
+    expect(ROW_BOXES).toHaveLength(30);
+    expect(hiddenBoxes(['ud/a', 'ud/b'], data)).toEqual(['combiner-state-placed', 'combiner-poverty', 'combiner-el', ...ROW_BOXES]);
+  });
+
+  it('hides no row when one pick has no weighted amounts', () => {
+    expect(hiddenBoxes(['ud/a', other], data)).toEqual([]);
   });
 });

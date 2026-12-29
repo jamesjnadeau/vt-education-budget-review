@@ -70,7 +70,14 @@ function panels(text: string): Map<string, string> {
 }
 
 const STEP_IDS = COMBINER_STEPS.map((s) => s.id);
-const STEP_BOXES = COMBINER_STEPS.flatMap((s) => s.boxes);
+/** Small-school rows 2..10's three boxes each: the page script makes these rows from a template, so they are not in the markup. */
+const MADE_ROW_BOXES: readonly string[] = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [
+  `combiner-school-${n}`,
+  `combiner-enrollment-${n}`,
+  `combiner-school-in-${n}`,
+]);
+const inMarkup = (id: string): boolean => !MADE_ROW_BOXES.includes(id);
+const STEP_BOXES = COMBINER_STEPS.flatMap((s) => s.boxes).filter(inMarkup);
 
 describe('the combiner page source', () => {
   it('has nine panels, in the order of COMBINER_STEPS, each once', () => {
@@ -105,7 +112,7 @@ describe('the combiner page source', () => {
   it('puts each step box on its own step', () => {
     const byStep = panels(src);
     for (const step of COMBINER_STEPS) {
-      for (const box of step.boxes) expect(idsIn(byStep.get(step.id) ?? ''), `${box} on ${step.id}`).toContain(box);
+      for (const box of step.boxes.filter(inMarkup)) expect(idsIn(byStep.get(step.id) ?? ''), `${box} on ${step.id}`).toContain(box);
     }
   });
 

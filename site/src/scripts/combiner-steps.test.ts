@@ -33,17 +33,26 @@ import { loadParameterFile } from '@vt-budget/model/parameters';
 import {
   COMBINER_COMPARE_BOXES,
   COMBINER_MAPS,
+  COMBINER_SCHOOL_ROW_BOXES,
   COMBINER_STEP_SET,
   COMBINER_STEPS,
   makeCombinerMaps,
   withoutHiddenBoxes,
 } from './combiner-steps.ts';
+import { slotBoxes } from './small-school-rows.ts';
 import { stepRows } from './wizard/formula.ts';
 import { SHORT_NAME as MODEL_SHORT_NAME } from './wizard/steps.ts';
 
 // ---------------------------------------------------------------------------
 // The step list
 // ---------------------------------------------------------------------------
+
+/** Small-school rows 2..10's name, enrollment and district boxes, row by row: the page script makes these rows. */
+const MADE_ROW_BOXES: readonly string[] = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [
+  `combiner-school-${n}`,
+  `combiner-enrollment-${n}`,
+  `combiner-school-in-${n}`,
+]);
 
 const EXPECTED_STEPS: ReadonlyArray<{ id: string; boxes: string[]; required: string[] }> = [
   { id: 'start', boxes: ['combiner-year'], required: [] },
@@ -52,7 +61,7 @@ const EXPECTED_STEPS: ReadonlyArray<{ id: string; boxes: string[]; required: str
   { id: 'extra_weight', boxes: ['combiner-poverty', 'combiner-el'], required: ['combiner-poverty', 'combiner-el'] },
   {
     id: 'sparse_small',
-    boxes: ['combiner-density', 'combiner-school', 'combiner-enrollment', 'combiner-school-in'],
+    boxes: ['combiner-density', 'combiner-school', 'combiner-enrollment', 'combiner-school-in', ...MADE_ROW_BOXES],
     required: ['combiner-density'],
   },
   { id: 'spending_town', boxes: ['combiner-factor'], required: ['combiner-factor'] },
@@ -75,7 +84,8 @@ describe('COMBINER_STEPS', () => {
   it('puts every box on exactly one step', () => {
     const all = COMBINER_STEPS.flatMap((s) => s.boxes);
     expect(new Set(all).size).toBe(all.length);
-    expect(all).toHaveLength(11);
+    // 11 boxes, plus small-school rows 2..10 (three boxes each).
+    expect(all).toHaveLength(11 + 27);
   });
 
   it('names the three card boxes the step-9 card uses, in the order the card shows them', () => {
@@ -228,6 +238,14 @@ const EXPECTED_LABELS: Record<string, string> = {
   'combiner-fy2025': 'Combined education spending in FY2025',
   'combiner-frate': 'Statewide tax rate to assume',
   'combiner-fyield': 'Yield for extra spending',
+  // Small-school rows 2..10.
+  ...Object.fromEntries(
+    [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [
+      [`combiner-school-${n}`, `Small school ${n} name`],
+      [`combiner-enrollment-${n}`, `Small school ${n} enrollment`],
+      [`combiner-school-in-${n}`, `District small school ${n} is in`],
+    ]),
+  ),
 };
 
 describe('the public text, pinned', () => {
@@ -235,8 +253,8 @@ describe('the public text, pinned', () => {
     expect(COMBINER_STEPS.map((s) => ({ id: s.id, title: s.title, bar: s.bar, ask: s.ask }))).toEqual(EXPECTED_TEXT);
   });
 
-  it('has the 14 box labels, each on its own box', () => {
-    expect(Object.keys(EXPECTED_LABELS)).toHaveLength(14);
+  it('has the 41 box labels (14, plus three for each of small-school rows 2..10), each on its own box', () => {
+    expect(Object.keys(EXPECTED_LABELS)).toHaveLength(14 + 27);
     expect(COMBINER_MAPS.boxLabel).toEqual(EXPECTED_LABELS);
   });
 });
@@ -278,7 +296,7 @@ describe('COMBINER_STEP_SET', () => {
   it('maps each box to its step, and the card boxes to compare', () => {
     for (const s of EXPECTED_STEPS) for (const box of s.boxes) expect(set.stepOfBox.get(box), box).toBe(s.id);
     for (const box of COMBINER_COMPARE_BOXES) expect(set.stepOfBox.get(box), box).toBe('compare');
-    expect(set.stepOfBox.size).toBe(11 + COMBINER_COMPARE_BOXES.length);
+    expect(set.stepOfBox.size).toBe(11 + 27 + COMBINER_COMPARE_BOXES.length);
   });
 });
 
@@ -718,7 +736,7 @@ describe('COMBINER_MAPS boxes', () => {
       'poverty_185.later': 'combiner-poverty',
       'english_learners.later': 'combiner-el',
       density: 'combiner-density',
-      small_school_enrollment: 'combiner-enrollment',
+      ...slotBoxes('combiner-enrollment'),
       statewide_average: 'combiner-avg',
       act84_decrease: 'combiner-act84',
     });
@@ -829,7 +847,8 @@ describe('the combiner page', () => {
   // Task 8 left this one to the page's task: the page did not exist yet.
   it('has every box of COMBINER_STEPS as an element id in CombinerWizardPage.astro', () => {
     const page = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'components', 'CombinerWizardPage.astro'), 'utf8');
-    const boxes = COMBINER_STEPS.flatMap((s) => s.boxes);
+    // Small-school rows 2..10 are made by the page script from a row template, so they are not in the markup.
+    const boxes = COMBINER_STEPS.flatMap((s) => s.boxes).filter((id) => !MADE_ROW_BOXES.includes(id));
     expect(boxes.length).toBeGreaterThan(0);
     for (const id of boxes) expect(page, id).toMatch(new RegExp(`\\sid="${id}"`));
   });
@@ -862,5 +881,102 @@ describe('withoutHiddenBoxes (plan 2026-12-19-combiner-rate-today, P2)', () => {
     const shown = stepRows(r.ctx, [r.result.pooled.membership.total], 'extra_weight', new Set(), COMBINER_STEP_SET, COMBINER_MAPS);
     const before = shown.find((row) => row.key === 'weights.poverty')?.terms.find((t) => t.kind === 'input');
     expect(before?.kind === 'input' && before.box).toBe('combiner-poverty');
+  });
+});
+
+describe('several small schools: the step map, the boxes and the labels', () => {
+  /** Row n's three boxes, by the naming rule: row 1 bare, row n with `-n`. */
+  const rowBoxes = (n: number): string[] =>
+    n === 1
+      ? ['combiner-school', 'combiner-enrollment', 'combiner-school-in']
+      : [`combiner-school-${n}`, `combiner-enrollment-${n}`, `combiner-school-in-${n}`];
+  const ROWS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  it('leads school n’s enrollment slot to row n’s enrollment box, and every other slot where it led before', () => {
+    expect(COMBINER_MAPS.boxForSlot).toEqual({
+      state_placed: 'combiner-state-placed',
+      'poverty_185.later': 'combiner-poverty',
+      'english_learners.later': 'combiner-el',
+      density: 'combiner-density',
+      small_school_enrollment: 'combiner-enrollment',
+      small_school_enrollment_2: 'combiner-enrollment-2',
+      small_school_enrollment_3: 'combiner-enrollment-3',
+      small_school_enrollment_4: 'combiner-enrollment-4',
+      small_school_enrollment_5: 'combiner-enrollment-5',
+      small_school_enrollment_6: 'combiner-enrollment-6',
+      small_school_enrollment_7: 'combiner-enrollment-7',
+      small_school_enrollment_8: 'combiner-enrollment-8',
+      small_school_enrollment_9: 'combiner-enrollment-9',
+      small_school_enrollment_10: 'combiner-enrollment-10',
+      statewide_average: 'combiner-avg',
+      act84_decrease: 'combiner-act84',
+    });
+    expect(COMBINER_MAPS.boxForSlot).toEqual({
+      ...{
+        state_placed: 'combiner-state-placed',
+        'poverty_185.later': 'combiner-poverty',
+        'english_learners.later': 'combiner-el',
+        density: 'combiner-density',
+        statewide_average: 'combiner-avg',
+        act84_decrease: 'combiner-act84',
+      },
+      ...slotBoxes('combiner-enrollment'),
+    });
+  });
+
+  it('puts every row’s name, enrollment and district boxes on the sparse step, row by row, after the density', () => {
+    const sparse = COMBINER_STEPS.find((s) => s.id === 'sparse_small');
+    expect(sparse?.boxes).toEqual(['combiner-density', ...ROWS.flatMap(rowBoxes)]);
+    expect(sparse?.boxes).toHaveLength(31);
+    expect(sparse?.required).toEqual(['combiner-density']);
+    expect(COMBINER_SCHOOL_ROW_BOXES).toEqual(ROWS.flatMap(rowBoxes));
+    for (const box of ROWS.flatMap(rowBoxes)) expect(COMBINER_STEP_SET.stepOfBox.get(box), box).toBe('sparse_small');
+  });
+
+  it('labels each row’s boxes with its number, and keeps row 1’s labels', () => {
+    expect(COMBINER_MAPS.boxLabel['combiner-school']).toBe('Small school name');
+    expect(COMBINER_MAPS.boxLabel['combiner-enrollment']).toBe('Small school enrollment');
+    expect(COMBINER_MAPS.boxLabel['combiner-school-in']).toBe('District the small school is in');
+    for (const n of ROWS.slice(1)) {
+      const [name, enrollment, schoolIn] = rowBoxes(n) as [string, string, string];
+      expect(COMBINER_MAPS.boxLabel[name]).toBe(`Small school ${n} name`);
+      expect(COMBINER_MAPS.boxLabel[enrollment]).toBe(`Small school ${n} enrollment`);
+      expect(COMBINER_MAPS.boxLabel[schoolIn]).toBe(`District small school ${n} is in`);
+    }
+  });
+
+  it('leads school 2’s math to row 2’s box, and names a blank school 3’s enrollment box as blank', () => {
+    const onPage = (m: CombinerMember, schools: SmallSchool[]): CombinerMember => ({
+      ...m,
+      membership: { ...m.membership, persons_per_square_mile: null, small_schools: schools },
+    });
+    const result = runCombiner(
+      PARAMETERS,
+      [
+        onPage(A(), [{ name: 'Oak School', average_two_year_enrollment: 30, row: 2 }]),
+        onPage(B(), [
+          { name: 'Hilltop School', average_two_year_enrollment: 80 },
+          { name: 'Pine School', average_two_year_enrollment: null, row: 3 },
+        ]),
+      ],
+      { ...OPTIONS, pooled_persons_per_square_mile: 40 },
+    );
+    const rows = stepRows(
+      result.ctx,
+      [result.pooled.membership.total],
+      'sparse_small',
+      new Set(['combiner-enrollment-3']),
+      COMBINER_STEP_SET,
+      COMBINER_MAPS,
+    );
+    const boxes = rows.flatMap((row) => row.terms.flatMap((t) => (t.kind === 'input' && t.box?.startsWith('combiner-enrollment') ? [t.box] : [])));
+    expect(boxes).toEqual(['combiner-enrollment-2', 'combiner-enrollment']);
+    expect(rows.flatMap((row) => row.blankBoxes)).toContain('combiner-enrollment-3');
+  });
+
+  it('leads no slot to a row’s box while the rows are hidden', () => {
+    const maps = withoutHiddenBoxes(COMBINER_MAPS, new Set(ROWS.flatMap(rowBoxes)));
+    expect(Object.values(maps.boxForSlot).filter((box) => box.startsWith('combiner-enrollment'))).toEqual([]);
+    expect(maps.boxForSlot['density']).toBe('combiner-density');
   });
 });
