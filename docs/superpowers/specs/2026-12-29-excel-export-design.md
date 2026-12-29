@@ -1,6 +1,6 @@
 # "Download Excel" on the what-if pages: design
 
-Status: draft, waiting for the owner's approval. Base: `origin/main` at `2a0a671`.
+Status: draft, waiting for the owner's approval. Base: `origin/main` at `c96e725`, which lets Step 4 take up to 10 small schools (#215).
 
 ## Why
 
@@ -42,10 +42,10 @@ People must fill in the form first ("for now") to get the workbook.
 
 ## What was checked
 
-Run on `2a0a671` over the 65 scenarios of `site/src/scripts/wizard/tree-matrix.ts`:
+Run on `c96e725` over the 65 scenarios of `site/src/scripts/wizard/tree-matrix.ts`:
 
 - The trees hold 2,383 calculated nodes; 522 are blank and 1,861 have a value. Plain arithmetic by `op` reproduces 1,779. Applying the node's existing tag hint (`rounded`, `state_rounded_4`, `state_rounded_dollar`, `rounded_up`, `clamped_at_0`) reproduces **all 1,861**. No new engine metadata is needed for rounding.
-- Changing one entry at a time, these change the **shape** of the tree, so they need rows approach 2 would not have: people per square mile, the small school, old capital reserve draws and old bond payments. For a loaded FY2026 district that uses the State's own figures, so do the grade counts and State-placed students, and (outside the adjusted mode) low-income students and English learners.
+- Changing one entry at a time, these change the **shape** of the tree, so they need rows approach 2 would not have: people per square mile, the small schools, old capital reserve draws and old bond payments. For a loaded FY2026 district that uses the State's own figures, so do the grade counts and State-placed students, and (outside the adjusted mode) low-income students and English learners.
 - `write-excel-file` 4.1.24 (MIT) writes a formula with its worked-out value in the same cell. A two-sheet test file read back correctly, and changing an entry recalculated across sheets in a formula engine. Bundled for the browser it is 79 KB (22 KB gzipped). `exceljs` is 947 KB (271 KB gzipped) and `npm audit` reports high-severity findings under it, so it is not used.
 - Not checked: opening a file in Excel itself. There is no Excel or LibreOffice in the sandbox.
 
@@ -53,7 +53,7 @@ Run on `2a0a671` over the 65 scenarios of `site/src/scripts/wizard/tree-matrix.t
 
 **Phase 1:** `/model/` (both steps) and `/model/foundation/` (New formula only; it has no Result step).
 
-**Phase 2, its own plan, branch and PR:** `/combiner/`. It reuses the phase 1 workbook code. Phase 1 leaves `/combiner/` unchanged. Its nine steps, member districts and per-town results need their own sheet layouts, which the phase 2 plan settles.
+**Phase 2, its own plan, branch and PR:** `/combiner/`. It reuses the phase 1 workbook code. Phase 1 leaves `/combiner/` unchanged. Its nine steps, member districts and per-town results need their own sheet layouts, which the phase 2 plan settles. It starts after the combiner's own several-schools change merges (`docs/superpowers/plans/2026-12-29-combiner-multiple-small-schools.md`), because that adds a district to each school's row.
 
 ## The button
 
@@ -110,7 +110,7 @@ The math
 - Row names come from the same maps as the page's math box (`wizard/steps.ts`), so the two read alike.
 - An entry that is an estimate or a lower limit says so in its note.
 - A number carried from an earlier step is a plain link to that sheet's cell.
-- Every formula cell the site has a number for also stores that number, so previews that do not calculate still show it. Rows the site never works out (a small school nobody entered, the unused side of a choice) hold the formula alone, and Excel fills them in on opening.
+- Every formula cell the site has a number for also stores that number, so previews that do not calculate still show it. Rows the site never works out (an empty small-school row, the unused side of a choice) hold the formula alone, and Excel fills them in on opening.
 - On `/model/foundation/`, which has no Result sheet, today's billed rate is worked out at the top of the New formula sheet.
 - A law number that is an estimate or not yet checked says so in its note, and the Start sheet carries the year's status words.
 
@@ -121,13 +121,39 @@ The math
 | Entry | What the workbook does |
 |---|---|
 | People per square mile | A small table on Sparse areas holds the cutoffs (under 36, under 55, under 100) and that year's weights. A formula picks the weight. 100 or more gives none. |
-| Small school enrollment | Checked in the engine's order: people per square mile blank gives no number; no school name, or no enrollment, gives no weight; above the law's ceiling gives none; then the cutoffs (under 100, under 250). The rows are there even with no school entered. |
+| Small schools (up to 10) | A table with one row per school. See below. |
 | Old capital reserve draws, old bond payments | The rows are always there in years that use the rule. Blank counts as none, as on the page. |
 | Excess spending in a year that pauses it | One line says the rule is paused. No rows pretend otherwise. |
 | Student-loss floor (`hold_harmless`) | Rows appear only in a year whose file turns it on. |
 | FY2026 district with the State's own figures | See below. |
 
 The cutoffs 36, 55, 100 and 100, 250 are typed inside `sparsityBand` and `smallSchoolTier` in `model/src/membership.ts`. They move to exported constants that both the engine and the workbook read. No engine result changes.
+
+### Small schools
+
+Step 4 takes up to 10 small schools, and each earns its own weight. The Sparse areas sheet has all 10 rows, filled or not, so a reader can add a school in Excel:
+
+```
+Do small schools count here?     yes      =IF(ISBLANK(B5),NA(),IF(B5<=B12,"yes","no"))
+
+    School (yellow)   Average enrollment (yellow)   Weight   Extra students   Note
+ 1  Hill School                             80.50     0.21            16.91   estimate: State's October 1 counts...
+ 2  Lake School                            120.00     0.07             8.40
+ 3
+ ...
+10
+    All small schools                                                25.31   =SUM(...)
+```
+
+(Made-up schools; the weights are the law's.)
+
+- **"Do small schools count here?"** is one cell for the whole table: yes when people per square mile is at or below the law's ceiling (55 today). A blank there gives `#N/A` for every row and the total, even with no school listed, as on the page.
+- **Each row's weight:** 0 when that answer is no, when the name is blank (or only spaces), or when the enrollment is blank. Otherwise the cutoffs pick it: under 100, under 250, else 0.
+- **Rows keep their place.** A school in row 3 of the page is in row 3 of the sheet, even when row 2 is blank.
+- A name with no enrollment does not stop the download. The page gives that school no weight and marks the box; the row's note says "needs an enrollment to count".
+- A school ticked from the page's "Schools we found for this district" list is an ordinary yellow entry, with the page's own estimate note beside it (which school years the count covers, and to check it). Schools that were offered but not ticked are not in the workbook.
+
+A trial of this table against `computeModel`, with 4,000 random mixes of schools, blanks and cutoffs over FY2025 to FY2028 and adjusted FY2026, matched every time.
 
 ### A loaded FY2026 district
 
@@ -153,15 +179,16 @@ The math
 | Low-income extra | low-income students |
 | English learner extra | English learners |
 | Sparse areas extra | any student count, or people per square mile |
-| Small school extra | people per square mile, school name, school enrollment |
+| Small school extra | people per square mile, or any name or enrollment in the 10 school rows |
 
+- One cell, "Any small school changed?", covers the 20 school entries. As on the page, listing even one school sets aside the State's whole small-school amount and counts only the schools listed.
 - "Changed?" treats blank and 0 as different, except for State-placed students, where the page treats them as the same.
 - The worked-out sparse areas amount uses the student count *in use*, not always the typed one.
 - In the adjusted FY2026 mode, low-income and English learner amounts are always worked out, so they have no State's row.
 - A part the State left blank is always worked out. No district in today's data has one.
 - `exportState()` does not carry the State's amounts or the as-loaded numbers today, so it gains them, read-only.
 
-With these rules, a trial over all 122 districts that have State figures, changing one entry at a time, matched the site in 7,564 of 7,564 runs.
+With these rules, a trial over all 122 districts that have State figures matched the site in 15,128 of 15,128 runs. It changed one entry at a time, including every school row, and tried several schools at once at different numbers of people per square mile.
 
 ### Blank entries
 
@@ -170,7 +197,7 @@ The page never turns a blank required box into 0. Excel does. So:
 - Every row that reads a required yellow cell checks it with `ISBLANK`, **including a plain link that carries an entry to another sheet**: `=IF(ISBLANK(B4),NA(),B4*B8)`. Rows after that need no check; Excel passes `#N/A` along by itself.
 - The yield for extra spending gives `#N/A` when blank, 0 or below, as the page gives no number.
 - A blank statewide rate to assume means the year's base rate, as on the page.
-- Old capital reserve draws, old bond payments and the small school may be blank.
+- Old capital reserve draws, old bond payments and any small-school row may be blank.
 - Entries a year or mode does not read (`boxApplies` in `wizard/boxes.ts`) are left off the sheet.
 
 Each sheet says once: "#N/A means a yellow cell still needs a number."
@@ -186,12 +213,12 @@ Rows follow the engine's hints: `ROUND(…,3)`, `ROUND(…,4)`, `ROUND(…,0)`, 
 - The button markup is its own, not `ResultsActions`, which a test keeps out of the shared page. Each panel's button has its own id.
 - A computed node the description does not place is a build-time test failure, so an engine change cannot silently drop out of the workbook.
 - `results_exported` gains the format `xlsx`, with `page` `funding_taxes` or `foundation_best_guess`, sent only when a file is really made. Still no numbers or text in the event.
-- New dependency: `write-excel-file` (MIT) in `site`. For tests only: `fast-formula-parser` (MIT). It lacks MAX and MIN, so the tests supply those two; a trial with them handled blanks, choices, averages, sums and rounding. Its rounding is JavaScript's, not Excel's, so only the check in real Excel (7 below) proves rounding; the reviewer found no real district near a half.
+- New dependency: `write-excel-file` (MIT) in `site`. For tests only: `fast-formula-parser` (MIT). It needs help to act like Excel, so the tests supply: MAX and MIN (missing), SUM and AVERAGE (it skips `#N/A` cells; Excel passes the error on) and TRIM (wrong on a blank cell). It also cannot work out one cell while in the middle of another, so the tests go through cells in dependency order. Its rounding is JavaScript's, not Excel's, so only the check in real Excel (7 below) proves rounding; the reviewer found no real district near a half.
 
 ## How we know it is right
 
 1. **As downloaded:** for every scenario that can be downloaded, every formula the site has a number for, calculated by the test engine, equals the site's node to 1 part in 10^9.
-2. **After a change (the main test):** for each year and mode, change each yellow cell, one at a time, including across every cutoff (35.9, 36, 54.9, 55, 55.1, 99.9, 100 people; 99, 100, 249, 250 students). The workbook must equal `computeModel` run on the same boxes.
+2. **After a change (the main test):** for each year and mode, change each yellow cell, one at a time, including across every cutoff (35.9, 36, 54.9, 55, 55.1, 99.9, 100 people; 99, 100, 249, 250 students). For small schools: every row, several at once, a gap between rows, a name with no enrollment, and an enrollment with no name. The workbook must equal `computeModel` run on the same boxes.
 3. The same change test for a loaded FY2026 district, and for real districts, not only made-up ones.
 4. Clearing a required yellow cell gives `#N/A` in the final number, never a number.
 5. The file reads back with the right sheets, names, formulas and stored values.
@@ -204,7 +231,7 @@ Rows follow the engine's hints: `ROUND(…,3)`, `ROUND(…,4)`, `ROUND(…,0)`, 
 - No internal ids (`ud/…`, `town/…`) in any cell.
 - No engine value, label or status changes. Existing baselines (`math-baseline.test.ts`, goldens) pass unedited.
 - `/combiner/`, both report pages and every CSV stay the same in phase 1.
-- Typed text (a school's name) is written as text, never as a formula.
+- Typed text (school names) is written as text, never as a formula.
 
 ## Left to the builder
 
@@ -220,3 +247,4 @@ Exact row order within a block, column widths, colours, number formats per unit,
 6. Nothing in the workbook is locked.
 7. "Download CSV" stays on `/model/foundation/`, with no "finished" check. Download Excel is stricter, because the owner wants the form filled in first.
 8. For FY2026 districts with the State's figures, the workbook matches the site exactly, using "As loaded" and "Changed?" columns, rather than a simpler version that could disagree with the site.
+9. The Sparse areas sheet always shows all 10 small-school rows, so a reader can add a school in Excel.
