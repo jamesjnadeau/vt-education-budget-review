@@ -17,15 +17,19 @@ import combiner from '../generated/combiner.json';
 import aoeCounts from '../generated/aoe-counts.json';
 import deflator from '../generated/deflator.json';
 import townProjections from '../generated/town-projections.json';
+import smallSparse from '../generated/small-sparse.json';
 import type { StepKey } from '@vt-budget/model';
 import type { StepDef } from '../scripts/wizard/steps.ts';
 import { pageIdOf, stepSetFor, type PageId, type StepSet } from '../scripts/wizard/page-steps.ts';
 import { OMISSION_FACTS } from '../scripts/foundation-card.ts';
+import { schoolYearsJson } from '../scripts/district-schools.ts';
 import FoundationCard from './FoundationCard.astro';
 import StudentSource from './StudentSource.astro';
 import AirCard from './AirCard.astro';
 import '../styles/wizard.css';
 import '../styles/foundation-card.css';
+// The small-school rows' look: /model only (wizard.css is @imported by /combiner's stylesheet).
+import '../styles/model-small-schools.css';
 
 interface Props {
   page: PageId;
@@ -47,6 +51,11 @@ const resolvedAdmData = JSON.stringify(resolvedAdm);
 const combinerData = JSON.stringify(combiner);
 const aoeCountsData = JSON.stringify(aoeCounts);
 const deflatorData = JSON.stringify(deflator);
+/**
+ * The two school years a suggested small school's enrollment averages (Step 4's suggestions), from
+ * small-sparse.json, not combiner.json, so /combiner's data stays as it is. null when not there.
+ */
+const schoolYearsData = schoolYearsJson(smallSparse);
 /** Only the page with the student-counts switch carries the projections. */
 const projectionsData = page === 'foundation_best_guess' ? JSON.stringify(townProjections) : null;
 
@@ -359,6 +368,28 @@ const compareStep = step('compare');
                     <label for="small-school-enrollment">That school's average two-year enrollment</label>
                     <input id="small-school-enrollment" type="number" min="0" step="0.01" value="" />
                   </div>
+                  <!-- Small schools 2..10: the page script (small-school-rows-dom.ts) makes each row from the
+                       template below, gives its boxes their ids and labels, and keeps the add button and the
+                       cap note in step with the row count. Row 1 above stays as it is. -->
+                  <div id="small-school-rows" class="small-school-rows"></div>
+                  <div class="small-school-add-row">
+                    <button type="button" id="small-school-add" class="small-school-add">Add another small school</button>
+                    <p id="small-school-cap-note" class="field-help" role="status" hidden></p>
+                  </div>
+                  <!-- A loaded district's small schools, one checkbox each: the page script (district-schools-dom.ts)
+                       draws them here after a load and empties and hides this again on a reset. -->
+                  <div id="small-school-suggestions" class="small-school-suggestions" hidden></div>
+                  <template id="small-school-row-template">
+                    <div class="field">
+                      <label data-row-label="name"></label>
+                      <input data-row-field="name" type="text" value="" />
+                    </div>
+                    <div class="field">
+                      <label data-row-label="enrollment"></label>
+                      <input data-row-field="enrollment" type="number" min="0" step="0.01" value="" />
+                    </div>
+                    <button type="button" class="small-school-remove" data-remove-school>Remove this school</button>
+                  </template>
                 </div>
               </fieldset>
 
@@ -656,12 +687,13 @@ const compareStep = step('compare');
   </div>
 </Base>
 
-<script define:vars={{ liveParameters, resolvedAdmData, combinerData, aoeCountsData, deflatorData }}>
+<script define:vars={{ liveParameters, resolvedAdmData, combinerData, aoeCountsData, deflatorData, schoolYearsData }}>
   window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
   window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
   window.__VT_COMBINER__ = JSON.parse(combinerData);
   window.__VT_AOE_COUNTS__ = JSON.parse(aoeCountsData);
   window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+  window.__VT_SCHOOL_YEARS__ = JSON.parse(schoolYearsData);
 </script>
 {projectionsData !== null && (
   <script is:inline define:vars={{ projectionsData }}>
@@ -689,6 +721,7 @@ const compareStep = step('compare');
   import { AIR_PARAMETER_FILE } from '../scripts/air-card';
   import { toParameterSet } from '../scripts/foundation-params';
   import { foundationSetOf, initModelTool } from '../scripts/model-tool';
+  import { schoolYearsOf } from '../scripts/district-schools';
   import { modelWizard } from '../scripts/wizard/model-page';
 
   // The wizard draws its math boxes, and the foundation compare card, from every result the model island works out.
@@ -711,6 +744,7 @@ const compareStep = step('compare');
       ? { onResult: page.onResult, onClear: page.onClear, onFieldSet: page.onFieldSet, onDistrictPicked: page.onDistrictPicked }
       : {},
     { set: foundationSetOf(parameterSets), series: window.__VT_DEFLATOR__ ?? null, projections: window.__VT_TOWN_PROJECTIONS__ ?? null },
+    schoolYearsOf(window.__VT_SCHOOL_YEARS__),
   );
   page?.mount(tool);
   // The AIR card follows the district picker. A district that comes in on a shared link is handled with the share link.

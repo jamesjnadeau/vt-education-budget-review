@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 
 import {
+  computeWeightedMembership,
+  createContext,
   exampleDeflator,
   exampleFoundationParameters,
   FOUNDATION_YEARS,
@@ -799,6 +801,85 @@ describe('blocker targets ("Go to step N")', () => {
     const small = s.result.rate.billedRate.blockers.find((b) => b.ref === 'Additional weighting for small schools');
     expect(blockerTarget(s.ctx, s.roots, small?.ref ?? '')).toEqual({ stepIndex: stepIndexOf('sparse_small'), box: 'density' });
   });
+
+  /** The page's membership for three small schools (density 20, row 3's enrollment blank), as `computeModel` tags it. */
+  function threeSchools(rows: readonly { row: number; name: string; enrollment: number | null }[]) {
+    const base = scenarioNamed('small school present');
+    const { boxes, parameters } = base;
+    const ctx = createContext(parameters);
+    const later = parameters.fiscal_year;
+    const yearOf = (fiscal_year: number, b: Boxes['earlier']) => ({
+      fiscal_year,
+      prekindergarten: b.prek,
+      kindergarten_through_5: b.k5,
+      grades_6_through_8: b.g68,
+      grades_9_through_12: b.g912,
+    });
+    const membership = computeWeightedMembership(ctx, {
+      entity: 'ud/illustrative',
+      adm_years: [yearOf(later - 1, boxes.earlier), yearOf(later, boxes.later)],
+      state_placed_fte: boxes.statePlaced,
+      poverty_185_fpl: boxes.poverty,
+      english_learners: boxes.english,
+      demographic_count_method: 'two_year',
+      persons_per_square_mile: 20,
+      prior_year_weighted_membership: null,
+      small_schools: rows.map((r) => ({ name: r.name, average_two_year_enrollment: r.enrollment, row: r.row })),
+      source: 'figures entered by you in this form',
+    });
+    return { ctx, roots: [membership.total] as const };
+  }
+
+  // The engine builds an enrollment input only for a school with a number (a blank one adds no node and no
+  // blocker: smallSchoolTier(null) is null), so a blocker that names a row-3 enrollment is looked up by the
+  // node's label, as `blockerTarget` does for every input. What it must do is name box 3, by the node's slot.
+  const enrollmentNode = (ctx: ReturnType<typeof createContext>, roots: readonly CalcNode[], slot: string): CalcNode | undefined =>
+    nodesFor(ctx, roots).find((n) => n.op === 'input' && tagOf(ctx, n)?.slot === slot);
+
+  it('sends a blocker on school 3’s enrollment to box small-school-enrollment-3, not row 1’s and not density', () => {
+    const { ctx, roots } = threeSchools([
+      { row: 1, name: 'A School', enrollment: 80 },
+      { row: 2, name: 'B School', enrollment: 120 },
+      { row: 3, name: 'C School', enrollment: 90 },
+    ]);
+    const node = enrollmentNode(ctx, roots, 'small_school_enrollment_3') as CalcNode;
+    expect(node.label).toBe('C School average two-year enrollment');
+    const got = blockerTarget(ctx, roots, node.label);
+    expect(got).toEqual({ stepIndex: stepIndexOf('sparse_small'), box: 'small-school-enrollment-3' });
+    expect(got?.box).not.toBe('small-school-enrollment');
+    expect(got?.box).not.toBe('density');
+    // Rows 1 and 2 keep their own boxes.
+    expect(blockerTarget(ctx, roots, 'A School average two-year enrollment')?.box).toBe('small-school-enrollment');
+    expect(blockerTarget(ctx, roots, 'B School average two-year enrollment')?.box).toBe('small-school-enrollment-2');
+  });
+
+  it('a blank row-3 enrollment adds no node, so it blocks nothing and the other rows still count', () => {
+    const { ctx, roots } = threeSchools([
+      { row: 1, name: 'A School', enrollment: 80 },
+      { row: 2, name: 'B School', enrollment: 120 },
+      { row: 3, name: 'C School', enrollment: null },
+    ]);
+    expect(enrollmentNode(ctx, roots, 'small_school_enrollment_3')).toBeUndefined();
+    expect(enrollmentNode(ctx, roots, 'small_school_enrollment_2')).toBeDefined();
+    expect(blockerTarget(ctx, roots, 'C School average two-year enrollment')).toBeNull();
+  });
+
+  it('a skipped blank row 2 leaves school 3 on box 3 (row position, not list position)', () => {
+    const { ctx, roots } = threeSchools([
+      { row: 1, name: 'A School', enrollment: 80 },
+      { row: 3, name: 'C School', enrollment: 90 },
+    ]);
+    const node = enrollmentNode(ctx, roots, 'small_school_enrollment_3') as CalcNode;
+    expect(node).toBeDefined();
+    expect(blockerTarget(ctx, roots, node.label)?.box).toBe('small-school-enrollment-3');
+    expect(enrollmentNode(ctx, roots, 'small_school_enrollment_2')).toBeUndefined();
+  });
+
+  function nodesFor(_ctx: unknown, roots: readonly CalcNode[]): CalcNode[] {
+    const out: CalcNode[] = [];
+    for (const root of roots) walk(root, (n) => void out.push(n));
+    return out;
+  }
 
   it('names on each Needs line only boxes the row in fact needs: filling one clears the blockers it caused', () => {
     for (const s of matrix) {

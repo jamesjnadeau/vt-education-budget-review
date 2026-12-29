@@ -55,9 +55,35 @@ describe('encodeScenario', () => {
   it('returns an empty string for an empty scenario', () => {
     expect(encodeScenario({})).toBe('');
   });
+
+  it('carries an extra small-school row as school_n and enrollment_n', () => {
+    expect(encodeScenario({ 'small-school-name-2': 'B', 'small-school-enrollment-2': '60' })).toBe('school_2=B&enrollment_2=60');
+  });
+
+  it('writes nothing for an empty extra small-school row', () => {
+    expect(encodeScenario({ 'small-school-name-2': '', 'small-school-enrollment-2': '  ', 'small-school-name-10': '' })).toBe('');
+  });
+
+  it('lists rows 2..10 right after row 1, in row order', () => {
+    const ids = SHARE_FIELDS.map((f) => f.id);
+    const at = ids.indexOf('small-school-enrollment');
+    const want = Array.from({ length: 9 }, (_, i) => [`small-school-name-${i + 2}`, `small-school-enrollment-${i + 2}`]).flat();
+    expect(ids.slice(at + 1, at + 1 + 18)).toEqual(want);
+    expect(SHARE_FIELDS.find((f) => f.id === 'small-school-name-10')?.param).toBe('school_10');
+    expect(SHARE_FIELDS.find((f) => f.id === 'small-school-enrollment-10')?.param).toBe('enrollment_10');
+    expect(ids).not.toContain('small-school-name-11');
+  });
 });
 
 describe('decodeScenario', () => {
+  it('maps extra small-school params back to their row ids', () => {
+    expect(decodeScenario('school=A&enrollment=80&school_3=C')).toEqual({
+      'small-school-name': 'A',
+      'small-school-enrollment': '80',
+      'small-school-name-3': 'C',
+    });
+  });
+
   it('maps recognized params back to their DOM ids', () => {
     expect(decodeScenario('mode=2027&spending=3370000&cla=0.8')).toEqual({
       'parameter-mode': '2027',
@@ -149,6 +175,13 @@ describe('estimated fields', () => {
   it('round-trips through shareUrl', () => {
     const url = shareUrl('https://example.org/model', { spending: '5' }, new Set(['spending']));
     expect(decodeEstimated(new URL(url).search)).toEqual(new Set(['spending']));
+  });
+
+  it('round-trips an estimated extra small-school enrollment', () => {
+    const query = encodeScenario({ 'small-school-enrollment-2': '60' }, new Set(['small-school-enrollment-2']));
+    expect(query).toBe('enrollment_2=60&est=enrollment_2');
+    expect(decodeEstimated(query)).toEqual(new Set(['small-school-enrollment-2']));
+    expect(decodeEstimated('est=enrollment_2')).toEqual(new Set());
   });
 });
 

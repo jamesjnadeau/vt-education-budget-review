@@ -53,7 +53,7 @@
 
 import { demographicCounts, yearPeriod, type DemographicCountMethod, type YearPeriod } from './demographic-counts.ts';
 import { applyWeight, greaterOf, input, mean, parameterNode, quotient, sum, type InputEstimate } from './node.ts';
-import { tag, type NodeTag, type StepKey } from './tags.ts';
+import { smallSchoolSlot, tag, type NodeTag, type StepKey } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
 
 /** Average daily membership by grade band, EXCLUDING State-placed students. */
@@ -135,6 +135,8 @@ export interface SmallSchool {
   readonly name: string;
   /** § 4010(b)(3)(B): average enrollment of the two most recently completed school years. */
   readonly average_two_year_enrollment: number | null;
+  /** The 1-based box this school was typed in; absent means "position in the list". */
+  readonly row?: number;
 }
 
 export interface MembershipInput {
@@ -671,7 +673,7 @@ export function computeWeightedMembership(
       ),
     );
   } else if (eligibleForSmallSchool === true) {
-    for (const school of data.small_schools) {
+    for (const [index, school] of data.small_schools.entries()) {
       const tier = smallSchoolTier(school.average_two_year_enrollment);
       if (!tier) continue;
       demographicWeightIncrements.push(
@@ -685,7 +687,7 @@ export function computeWeightedMembership(
               input(ctx, `${school.name} average two-year enrollment`, school.average_two_year_enrollment, 'pupils', {
                 source: data.source,
               }),
-              { step: 'sparse_small', key: 'sparse.small_school.enrollment', slot: 'small_school_enrollment' },
+              { step: 'sparse_small', key: 'sparse.small_school.enrollment', slot: smallSchoolSlot(school.row ?? index + 1) },
             ),
             tier,
             'pupils',

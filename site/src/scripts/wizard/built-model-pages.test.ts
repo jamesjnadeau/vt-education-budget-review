@@ -5,6 +5,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { OMISSION_FACTS } from '../foundation-card.ts';
+import { rowId, rowNumbers } from '../small-school-rows.ts';
+import { madeRowBoxIds } from '../small-school-rows-dom.test-support.ts';
 import { stepSetFor } from './page-steps.ts';
 import { WIZARD_STEPS } from './steps.ts';
 
@@ -25,6 +27,17 @@ const fresh = read(NEW_PAGE);
 const model = read(OLD_PAGE);
 
 const FORM_IDS = WIZARD_STEPS.flatMap((s) => s.boxes);
+/**
+ * Small-school rows 2..10: not in the built HTML, made by the page script from the page's row
+ * template (mounted here from each built page's HTML on a fake document, every row added).
+ */
+const MADE_ROW_IDS = rowNumbers().slice(1).flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]);
+const madeIn = new Map<string, string[]>();
+/** How many times a form box is in a built page's HTML: once, or never for a row the script makes from that page's template. */
+const timesInHtml = (html: string, id: string): number => {
+  if (!madeIn.has(html)) madeIn.set(html, madeRowBoxIds(html));
+  return MADE_ROW_IDS.includes(id) && (madeIn.get(html) ?? []).includes(id) ? 0 : 1;
+};
 const HOLDER_IDS = ['summary', 'blockers', 'walkthrough'];
 
 /** Where the `<div` that opens at `start` closes: the index just past its matching `</div>`. */
@@ -149,7 +162,8 @@ describe.skipIf(!built)('the built Foundation Formula Best Guess page', () => {
     const all = ids(fresh);
     expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([]);
     for (const id of [...FORM_IDS, 'citations', 'assumptions', 'foundation-card']) {
-      expect(all.filter((x) => x === id), id).toHaveLength(1);
+      // Small-school rows 2..10 are made by the page script from the row template (not in the HTML).
+      expect(all.filter((x) => x === id), id).toHaveLength(timesInHtml(fresh, id));
     }
   });
 
@@ -215,7 +229,8 @@ describe.skipIf(!built)('the built /model/ page, beside the new one', () => {
   it('keeps every id once', () => {
     const all = ids(model);
     expect(all.filter((id, i) => all.indexOf(id) !== i)).toEqual([]);
-    for (const id of FORM_IDS) expect(all.filter((x) => x === id), id).toHaveLength(1);
+    // Small-school rows 2..10 are made by the page script from the row template (not in the HTML).
+    for (const id of FORM_IDS) expect(all.filter((x) => x === id), id).toHaveLength(timesInHtml(model, id));
   });
 
   it("still shows its own slot text, and none of the new page's", () => {

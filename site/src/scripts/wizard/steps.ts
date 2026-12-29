@@ -10,6 +10,11 @@
 
 import type { Slot, StepKey } from '@vt-budget/model';
 
+import { rowId, rowNumbers, slotBoxes } from '../small-school-rows.ts';
+
+/** Each small-school row's name box then its enrollment box, rows 1..SMALL_SCHOOL_CAP. */
+const SMALL_SCHOOL_ROW_BOXES: string[] = rowNumbers().flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]);
+
 /**
  * `Id` is `string` for a page's own list; the engine's list is `StepDef<StepKey | 'start'>`
  * (see `WIZARD_STEPS`), so code that needs an engine step key still gets one.
@@ -71,7 +76,7 @@ export const WIZARD_STEPS: readonly StepDef<StepKey | 'start'>[] = [
     ask:
       'The number of people per square mile in your district picks a weight. A district with fewer people can get more. ' +
       'A small school can get a weight too, when its district has few people per square mile.',
-    boxes: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
+    boxes: ['density', ...SMALL_SCHOOL_ROW_BOXES, 'prior-year-membership'],
     required: ['density', 'prior-year-membership'],
   },
   {
@@ -130,7 +135,8 @@ export const BOX_FOR_SLOT: Record<Slot, string> = {
   'english_learners.earlier': 'el-prior',
   'english_learners.later': 'el',
   density: 'density',
-  small_school_enrollment: 'small-school-enrollment',
+  // Row 1's key is typed; rows 2..10 are numbered keys the `Slot` union cannot name here.
+  ...(slotBoxes('small-school-enrollment') as { small_school_enrollment: string }),
   prior_year_membership: 'prior-year-membership',
   spending: 'spending',
   cla: 'cla',
@@ -186,6 +192,14 @@ export const BOX_LABEL: Record<string, string> = {
   density: 'People per square mile',
   'small-school-name': 'Small school name',
   'small-school-enrollment': 'Small school enrollment',
+  ...Object.fromEntries(
+    rowNumbers()
+      .slice(1)
+      .flatMap((n) => [
+        [rowId('small-school-name', n), `Small school ${n} name`],
+        [rowId('small-school-enrollment', n), `Small school ${n} enrollment`],
+      ]),
+  ),
   'prior-year-membership': "Last year's membership",
   spending: 'Education spending',
   cla: 'Common level of appraisal',

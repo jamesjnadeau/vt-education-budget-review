@@ -114,6 +114,22 @@ describe('clearing a loaded district', () => {
     expect(byId.get('statewide-avg')?.value).toBe('7');
   });
 
+  it('leaves every small-school row the visitor typed: schools typed by the visitor are not a district’s', () => {
+    // The page holds the rows' container; rows 2.. are made inside it by the page script.
+    expect(PAGE).toContain('id="small-school-rows"');
+    const { doc, byId, all } = loadedPage();
+    const schoolBoxes = ['small-school-name', 'small-school-enrollment', 'small-school-name-2', 'small-school-enrollment-2', 'small-school-name-3', 'small-school-enrollment-3'];
+    schoolBoxes.forEach((id, i) => {
+      const el = new FakeEl('input', { id });
+      el.value = `v${i}`;
+      byId.set(id, el);
+      all.push(el);
+    });
+    expect(clearDistrictForm(doc)).toBe(true);
+    schoolBoxes.forEach((id, i) => expect(byId.get(id)?.value, id).toBe(`v${i}`));
+    for (const id of schoolBoxes) expect(DISTRICT_ONLY_BOXES, id).not.toContain(id);
+  });
+
   it("leaves a reader's own older-year and Act 84 numbers when no district was loaded", () => {
     const { doc, byId } = loadedPage();
     (byId.get('load-entity') as FakeEl).value = '';

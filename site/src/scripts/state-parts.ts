@@ -26,6 +26,7 @@ import { fy2025SpendingFill } from './foundation-prefill.ts';
 import type { BoxReader, ModelComputed } from './model-compute.ts';
 import type { ResolvedAdmData } from './model-tool.ts';
 import { SHARE_DISTRICT_ID, SHARE_FIELDS, withoutDistrict, type Scenario } from './share-link.ts';
+import { rowId, rowNumbers } from './small-school-rows.ts';
 
 /**
  * A part of the count that is AOE's or the page's. `counts` is the long-term membership and the
@@ -61,6 +62,9 @@ const BAND_FIELD: ReadonlyArray<readonly [string, string]> = [
 /** The 8 grade-band boxes: the earlier year (slot 1), then the later year (slot 2). */
 export const BAND_BOXES: readonly string[] = (['1', '2'] as const).flatMap((slot) => BAND_FIELD.map(([, prefix]) => `${prefix}-${slot}`));
 
+/** Every small-school row's name box, then its enrollment box (rows 1..10): any edit here switches the school part. */
+const SCHOOL_BOXES: readonly string[] = rowNumbers().flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]);
+
 /** Every box that feeds the weighted count: an edit here may switch a part to the page's arithmetic. */
 export const STATE_PART_BOXES: readonly string[] = [
   ...BAND_BOXES,
@@ -70,8 +74,7 @@ export const STATE_PART_BOXES: readonly string[] = [
   'econ-prior',
   'el-prior',
   'density',
-  'small-school-name',
-  'small-school-enrollment',
+  ...SCHOOL_BOXES,
 ];
 
 /**
@@ -252,7 +255,7 @@ export function membershipParts(parts: StateParts, edited: ReadonlySet<string>, 
   const w = parts.weights;
   const countsEdited = [...edited].some((id) => COUNT_BOXES.has(id));
   const densityEdited = edited.has('density');
-  const schoolEdited = edited.has('small-school-name') || edited.has('small-school-enrollment');
+  const schoolEdited = [...edited].some((id) => SCHOOL_BOXES.includes(id));
 
   const keep = (value: number | null, switched: boolean): number | null => (switched ? null : value);
   const weights: PublishedWeights = {

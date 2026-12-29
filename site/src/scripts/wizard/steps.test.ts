@@ -11,14 +11,23 @@ import {
   exampleDeflator,
   exampleFoundationParameters,
   input,
+  smallSchoolSlot,
   tagOf,
   walk,
   type CalcNode,
+  type Slot,
 } from '@vt-budget/model';
 
+import { rowId, rowNumbers } from '../small-school-rows.ts';
+import { madeRowBoxIds } from '../small-school-rows-dom.test-support.ts';
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, PICKED_BY_ROW, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 import { modelPageText } from './model-page-text.ts';
 import { treeMatrix } from './tree-matrix.ts';
+
+/** Each small-school row's two boxes, name then enrollment, rows 1..10. */
+const SCHOOL_ROW_BOXES: string[] = rowNumbers().flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]);
+/** The same, for rows 2..10 only: the ones the page script makes. */
+const EXTRA_SCHOOL_BOXES: string[] = SCHOOL_ROW_BOXES.slice(2);
 
 const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'components', 'ModelWizardPage.astro');
 
@@ -28,13 +37,25 @@ const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'componen
  * `</form>`. The "use suggestion" checkboxes have no id, so they drop out.
  */
 function formIds(): string[] {
+  return [...formText().matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+/** The what-if form's markup, from `<form id="scenario-form">` to `</form>`. */
+function formText(): string {
   // The page with the compare card put back, so a card moved into the form would show here.
   const page = modelPageText();
   const start = page.indexOf('<form id="scenario-form">');
   const end = page.indexOf('</form>', start);
   if (start < 0 || end < 0) throw new Error('no scenario form in the model page');
-  const form = page.slice(start, end);
-  return [...form.matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
+  return page.slice(start, end);
+}
+
+/**
+ * The boxes the page script makes inside the what-if form (small-school rows 2..10): the form's rows
+ * mounted from the page's own template on a fake document, every row added.
+ */
+function madeFormIds(): string[] {
+  return madeRowBoxIds(formText());
 }
 
 /**
@@ -50,6 +71,10 @@ const PAGE_IDS_BEFORE_WIZARD = [
   'share-link', 'share-status', 'blocked-bands', 'summary', 'blockers', 'walkthrough', 'citations', 'assumptions',
   // The foundation compare card (added on purpose): the card, its slider and its three boxes, all outside the form.
   'foundation-card', 'foundation-year', 'fy2025-spending', 'foundation-rate', 'foundation-yield',
+  // The small-school rows (added on purpose): where the script puts rows 2..10, its add button, cap note and row template.
+  'small-school-rows', 'small-school-add', 'small-school-cap-note', 'small-school-row-template',
+  // A loaded district's suggested small schools (added on purpose): the block the script draws them in.
+  'small-school-suggestions',
 ];
 
 /** The compare card's slider and three boxes: on the page once each, outside the form. */
@@ -126,7 +151,9 @@ describe('the wizard steps', () => {
 
   it('puts every form box in exactly one step', () => {
     expect(new Set(allBoxes).size).toBe(allBoxes.length);
-    expect([...allBoxes].sort()).toEqual([...formIds()].sort());
+    // Rows 2..10 of the small schools are made by the page script from the form's template.
+    expect(madeFormIds()).toEqual(EXTRA_SCHOOL_BOXES);
+    expect([...allBoxes].sort()).toEqual([...formIds(), ...madeFormIds()].sort());
   });
 
   it('places the boxes as the spec table does', () => {
@@ -135,7 +162,7 @@ describe('the wizard steps', () => {
       start: ['parameter-mode', 'load-entity', 'load-year'],
       students: ['prek-1', 'k5-1', 'g68-1', 'g912-1', 'prek-2', 'k5-2', 'g68-2', 'g912-2', 'state-placed'],
       extra_weight: ['econ', 'el', 'econ-prior', 'el-prior'],
-      sparse_small: ['density', 'small-school-name', 'small-school-enrollment', 'prior-year-membership'],
+      sparse_small: ['density', ...SCHOOL_ROW_BOXES, 'prior-year-membership'],
       spending_town: ['spending', 'cla', 'cla-town'],
       state_figure: ['statewide-avg', 'capital-reserve', 'bond-exclusion', 'act84-decrease'],
       result: [],
@@ -179,9 +206,13 @@ describe('the wizard steps', () => {
 
   it('maps every slot the engine records to one box on the page, and no other slot', () => {
     // The form's boxes, and the compare card's three boxes, which sit on the page outside the form.
-    const ids = new Set(pageIds(modelPageText()));
+    // Small-school rows 2..10 are on the page once the page script has made them from the template.
+    const ids = new Set([...pageIds(modelPageText()), ...madeRowBoxIds(modelPageText())]);
     const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
-    expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen].sort());
+    // The matrix builds one school, so the engine never records rows 2..10's slots there.
+    const numbered: Slot[] = rowNumbers().slice(1).map((n) => smallSchoolSlot(n));
+    for (const slot of numbered) expect(slotsSeen.has(slot), slot).toBe(false);
+    expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen, ...numbered].sort());
     for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
     // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
     expect(BOX_FOR_SLOT).toEqual({
@@ -200,6 +231,15 @@ describe('the wizard steps', () => {
       'english_learners.later': 'el',
       density: 'density',
       small_school_enrollment: 'small-school-enrollment',
+      small_school_enrollment_2: 'small-school-enrollment-2',
+      small_school_enrollment_3: 'small-school-enrollment-3',
+      small_school_enrollment_4: 'small-school-enrollment-4',
+      small_school_enrollment_5: 'small-school-enrollment-5',
+      small_school_enrollment_6: 'small-school-enrollment-6',
+      small_school_enrollment_7: 'small-school-enrollment-7',
+      small_school_enrollment_8: 'small-school-enrollment-8',
+      small_school_enrollment_9: 'small-school-enrollment-9',
+      small_school_enrollment_10: 'small-school-enrollment-10',
       prior_year_membership: 'prior-year-membership',
       spending: 'spending',
       cla: 'cla',
@@ -237,7 +277,8 @@ describe('the wizard steps', () => {
 
   it('has a plain label for every form box, and for the three compare-card boxes outside the form', () => {
     const cardBoxes = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
-    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds(), ...cardBoxes].sort());
+    // Rows 2..10 of the small schools are made by the page script from the form's template.
+    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds(), ...cardBoxes, ...madeFormIds()].sort());
     expect(BOX_LABEL['spending']).toBe('Education spending');
     expect(BOX_LABEL['prior-year-membership']).toBe("Last year's membership");
     expect(BOX_LABEL['fy2025-spending']).toBe("Your district's education spending in FY2025");
@@ -351,7 +392,13 @@ describe('the step panels on the model page', () => {
     WIZARD_STEPS.forEach((step, i) => {
       const panel = panels[i] ?? '';
       expect(panel, step.id).toContain(`data-math="${step.id}"`);
-      for (const box of step.boxes) expect(panel, `${step.id} holds ${box}`).toMatch(new RegExp(`\\sid="${box}"`));
+      // Rows 2..10 of the small schools: made by the page script from the template in this panel.
+      const made = madeRowBoxIds(panel);
+      expect(made, step.id).toEqual(step.id === 'sparse_small' ? EXTRA_SCHOOL_BOXES : []);
+      for (const box of step.boxes) {
+        if (made.includes(box)) continue;
+        expect(panel, `${step.id} holds ${box}`).toMatch(new RegExp(`\\sid="${box}"`));
+      }
     });
   });
 
@@ -612,5 +659,46 @@ describe('the wizard box size', () => {
     // The math box goes under its boxes, whole.
     expect(print.get('.wizard-cols')).toContain('display: block');
     expect(print.get('.wizard-math')).toEqual(expect.arrayContaining(['position: static', 'max-height: none', 'overflow: visible']));
+  });
+});
+
+describe('the step map for several small schools', () => {
+  const sparse = WIZARD_STEPS.find((s) => s.id === 'sparse_small');
+
+  it('resolves smallSchoolSlot(n), n = 1..10, to a box that is on the sparse_small step', () => {
+    for (const n of rowNumbers()) {
+      const box = BOX_FOR_SLOT[smallSchoolSlot(n)];
+      expect(box, `row ${n}`).toBe(rowId('small-school-enrollment', n));
+      expect(sparse?.boxes, `row ${n}`).toContain(box);
+    }
+  });
+
+  it('keeps row 1 on its old ids and slot', () => {
+    expect(BOX_FOR_SLOT[smallSchoolSlot(1)]).toBe('small-school-enrollment');
+    expect(BOX_FOR_SLOT['small_school_enrollment']).toBe('small-school-enrollment');
+  });
+
+  it('lists the 20 row boxes once each, after density and before last year’s membership', () => {
+    expect(sparse?.boxes.slice(0, 1)).toEqual(['density']);
+    expect(sparse?.boxes.slice(1, 21)).toEqual(SCHOOL_ROW_BOXES);
+    expect(sparse?.boxes.at(-1)).toBe('prior-year-membership');
+    expect(sparse?.boxes).toHaveLength(22);
+    expect(new Set(sparse?.boxes).size).toBe(22);
+  });
+
+  it('labels row 1 as before and row n as “Small school n name” / “Small school n enrollment”', () => {
+    expect(BOX_LABEL['small-school-name']).toBe('Small school name');
+    expect(BOX_LABEL['small-school-enrollment']).toBe('Small school enrollment');
+    for (const n of rowNumbers().slice(1)) {
+      expect(BOX_LABEL[rowId('small-school-name', n)]).toBe(`Small school ${n} name`);
+      expect(BOX_LABEL[rowId('small-school-enrollment', n)]).toBe(`Small school ${n} enrollment`);
+    }
+    expect(BOX_LABEL['small-school-name-2']).toBe('Small school 2 name');
+    expect(BOX_LABEL['small-school-enrollment-10']).toBe('Small school 10 enrollment');
+  });
+
+  it('keeps no row box out of the required list (a blank row is not a blocker box)', () => {
+    const required = WIZARD_STEPS.flatMap((s) => s.required);
+    for (const id of SCHOOL_ROW_BOXES) expect(required, id).not.toContain(id);
   });
 });

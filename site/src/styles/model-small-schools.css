@@ -1,0 +1,63 @@
+/* The "Add another small school" rows on Step 4 of /model (made by small-school-rows-dom.ts).
+   Only ModelWizardPage.astro imports this file. It is not in wizard.css because combiner.css
+   @imports wizard.css, and /combiner's stylesheet must stay as built before.
+
+   Each row is a line of its own in the fieldset's flex row, its two boxes and its Remove button
+   side by side; the add button and its cap note follow on their own line. */
+.small-school-rows {
+  display: contents;
+}
+.small-school-row,
+.small-school-add-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: end;
+  flex-basis: 100%;
+}
+.small-school-add-row {
+  align-items: center;
+}
+.small-school-add-row .field-help {
+  margin: 0;
+}
+.small-school-add,
+.small-school-remove {
+  background: var(--surface);
+  color: var(--accent);
+}
+.small-school-add:hover,
+.small-school-remove:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+.small-school-add:disabled,
+.small-school-add:disabled:hover {
+  cursor: not-allowed;
+  opacity: 0.6;
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A loaded district's suggested schools (district-schools-dom.ts): a line of its own under the add
+   button, one checkbox per school. */
+.small-school-suggestions {
+  flex-basis: 100%;
+}
+.small-school-suggestions-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+.small-school-suggestions .field-help {
+  margin: 0 0 0.4rem;
+}
+.small-school-suggestion-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.4rem;
+}
+.small-school-suggestion-list li + li {
+  margin-top: 0.3rem;
+}
