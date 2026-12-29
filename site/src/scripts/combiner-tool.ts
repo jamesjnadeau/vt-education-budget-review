@@ -726,8 +726,9 @@ export function initCombinerTool(
 
   // --- The picked districts' small schools, offered with a tick ------------------
   // Nothing is filled until the visitor ticks a school: the tick fills a free row (name, enrollment and
-  // district) and marks the enrollment an estimate (the share link's `school_est`). New picks clear the
-  // rows ticks filled and keep typed rows; the same picks keep every tick (district-schools-dom.ts).
+  // district) and marks the enrollment an estimate (the share link's `school_est`). New picks clear only the
+  // rows ticks filled for a district no longer picked (owner's ruling); a row ticked in a district still
+  // picked keeps its tick, and typed rows stay. The same picks keep every tick (district-schools-dom.ts).
   /** The rows' estimate marks, by enrollment box id. */
   const schoolEstimates = new Map<string, InputEstimate>();
   /** True while update() draws the block: a clear it makes then is part of that run, not a new one. */
@@ -743,6 +744,7 @@ export function initCombinerTool(
     },
     onFieldSet: (id) => tracker?.fieldChanged(id, 'suggestion'),
     groupOf: (school) => nameOf(school.district ?? '', data),
+    keepsOwnedRow: (school) => readyNow().includes(school.district ?? ''),
   });
   /** Draws the block for the ready picks (the same picks only refresh it). */
   function renderSchoolSuggestions(): void {

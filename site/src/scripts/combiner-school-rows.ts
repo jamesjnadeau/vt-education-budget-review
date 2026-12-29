@@ -79,7 +79,8 @@ export function schoolEstimateRows(marked: ReadonlyMap<string, unknown>, read: (
 
 /**
  * Which picks the suggestions were drawn for: the same ready picks in any order are the same set (their
- * ticks stay); none is null (the block hides, and the rows its ticks filled are cleared).
+ * ticks stay); other picks clear only the rows ticks filled for a district no longer picked; none is null
+ * (the block hides, and every row its ticks filled is cleared).
  */
 export function picksKey(picks: readonly string[]): string | null {
   return picks.length === 0 ? null : [...picks].sort().join(',');

@@ -8,10 +8,11 @@
  * themselves are made and removed through the rows API (small-school-rows-dom.ts). Each page passes
  * its own ids (`MODEL_SCHOOL_SUGGESTIONS`, `COMBINER_SCHOOL_SUGGESTIONS`).
  *
- * Nothing is filled in without a tick. Another district (on /combiner, another set of picks), or a
- * Start card's reset, clears the rows the last ticks filled (owner's ruling) and redraws the block; a
- * school already in a row is drawn ticked as a match, which an untick or a clear leaves alone (the row
- * is not the tick's to blank).
+ * Nothing is filled in without a tick. Another district on /model, or a Start card's reset, clears the
+ * rows the last ticks filled (owner's ruling) and redraws the block. On /combiner a change of picks
+ * clears only the tick-filled rows whose district is no longer picked (`keepsOwnedRow`; owner's ruling,
+ * Phase 2): the others keep their ticks. A school already in a row is drawn ticked as a match, which an
+ * untick or a clear leaves alone (the row is not the tick's to blank).
  */
 import type { InputEstimate } from '@vt-budget/model';
 
@@ -70,12 +71,19 @@ export interface SuggestionsOptions {
   onChange: () => void;
   /** A box was filled by a tick (ids only), as the page's other suggestions report it. */
   onFieldSet?: (id: string) => void;
+  /**
+   * Whether a draw for another district (or set of picks) keeps the row a tick filled for `school`, with its
+   * tick, its boxes and its estimate mark. /combiner: while the school's district is still a ready pick. Not
+   * given: no row is kept, so a new district or a Start card clears every tick-filled row (/model's rule).
+   */
+  keepsOwnedRow?: (school: OfferedSchool) => boolean;
 }
 
 export interface SchoolSuggestions {
   /**
    * Draws the block for district `entity`'s schools (null: no district, after a reset). Another
-   * district (or null) first clears the rows the last district's ticks filled, with one onChange. A
+   * district (or null) first clears the rows the last district's ticks filled, with one onChange,
+   * except the rows `keepsOwnedRow` keeps (their ticks carry over to the new draw). A
    * school already in a row shows ticked, as a match. The same district again keeps its ticks and
    * rows and only refreshes. No schools: the block hides and empties.
    */
@@ -239,6 +247,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
    * blanks its two boxes and drops its estimate mark, then removes the last row if it was one of them
    * (a middle row stays blank, so the rows' ids never skip one). Rows the visitor typed, or that a
    * tick only matched, are left. One onChange for the whole clear, and none when nothing was cleared.
+   * A row the page keeps (`keepsOwnedRow`) has had its tick taken out of `ticks` first, so it stays.
    */
   const clearOwnedRows = (): void => {
     const owned = [...new Set([...ticks.values()].filter((t) => t.owned).map((t) => t.row))];
@@ -258,7 +267,16 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
       refresh();
       return;
     }
-    // Another district, or none (a Start card's reset): the rows the last district's ticks filled go.
+    // Another district, or none (a Start card's reset): the rows the last ticks filled go, except those the
+    // page keeps (/combiner: a school whose district is still picked). A kept row's tick is set aside so the
+    // clear passes it by, and is tied again after the redraw, below.
+    const kept: Array<{ school: OfferedSchool; row: number }> = [];
+    for (const [i, t] of [...ticks]) {
+      const school = schools[i];
+      if (!t.owned || school === undefined || opts.keepsOwnedRow?.(school) !== true) continue;
+      kept.push({ school, row: t.row });
+      ticks.delete(i);
+    }
     clearOwnedRows();
     shownEntity = entity;
     schools = next;
@@ -334,6 +352,11 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
       const row = findRowByName(namesFor(school), school.name);
       if (row !== null) ticks.set(i, { row, owned: false });
     });
+    // A row kept from the last draw is still its tick's own: unticking the school blanks it, as before.
+    for (const { school, row } of kept) {
+      const i = next.findIndex((s) => s.name === school.name && s.district === school.district);
+      if (i >= 0) ticks.set(i, { row, owned: true });
+    }
     refresh();
   };
 

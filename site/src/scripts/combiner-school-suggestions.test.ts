@@ -206,9 +206,11 @@ const KEY = 'ud/a,ud/b';
  * The combiner's school fieldset on a fake document, inside the form, wired as combiner-tool.ts wires it:
  * rows with each new row's district list filled, Remove telling the suggestions which row went, the
  * form's `input` listener handing its target to boxTyped and then running `update` (which redraws the
- * block for the same picks, as the page's update() does on every input).
+ * block for the same picks, as the page's update() does on every input). A change of picks keeps a
+ * tick-filled row whose district is still picked, as combiner-tool.ts passes `keepsOwnedRow`; `modelRule`
+ * leaves that out, so the block takes /model's rule (a new draw clears every tick-filled row).
  */
-function page(opts: { density?: number | null } = {}) {
+function page(opts: { density?: number | null; modelRule?: boolean } = {}) {
   const fieldset = rowsFieldset(PAGE, COMBINER_SCHOOL_ROWS);
   expect(fieldset, 'the combiner page has the rows’ fieldset').not.toBeNull();
   const doc = new FakeDocument();
@@ -216,7 +218,7 @@ function page(opts: { density?: number | null } = {}) {
   const form = doc.getElementById('combiner-form') as FakeEl;
   const estimates = new Map<string, InputEstimate>();
   const fieldSets: string[] = [];
-  const state = { runs: 0, density: opts.density ?? null, key: KEY as string | null, schools: [OAK, PINE, ELM] as PickedSchool[] };
+  const state = { runs: 0, changes: 0, density: opts.density ?? null, key: KEY as string | null, schools: [OAK, PINE, ELM] as PickedSchool[] };
   const choices = [A, B];
   let suggestions: SchoolSuggestions | null = null;
   let drawing = false;
@@ -245,10 +247,12 @@ function page(opts: { density?: number | null } = {}) {
     density: () => state.density,
     ceiling: () => 55,
     onChange: () => {
+      state.changes++;
       if (!drawing) update();
     },
     onFieldSet: (id) => fieldSets.push(id),
     groupOf: (school) => names[school.district ?? ''] ?? '',
+    ...(opts.modelRule ? {} : { keepsOwnedRow: (school: { district?: string }) => (state.key ?? '').split(',').includes(school.district ?? '-') }),
   });
   for (const row of [1]) fillSchoolIn(doc as unknown as RowsDocument, select(row) as unknown as HTMLSelectElement, choices);
   form.addEventListener('input', (event) => suggestions?.boxTyped(event.target as unknown as EventTarget));
@@ -403,7 +407,7 @@ describe('the combiner’s suggestions block', () => {
     expect(p.estimates.size).toBe(0);
   });
 
-  it('new picks clear the rows ticks filled, with one run, and keep the rows the visitor typed', () => {
+  it('new picks clear the rows ticks filled for a district no longer picked, with one run, and keep the rows the visitor typed', () => {
     const p = page();
     p.update();
     p.check(0).click(); // row 1
@@ -416,12 +420,13 @@ describe('the combiner’s suggestions block', () => {
     p.state.schools = [OAK];
     p.update();
     expect(p.state.runs).toBe(before + 1);
+    // Oak's district (ud/a) is still picked: its row stays ticked. Elm's (ud/b) is not: its row goes.
     expect(p.values()).toEqual([
-      ['', '', ''],
+      ['Oak School', '86.5', 'ud/a'],
       ['Typed School', '', ''],
     ]);
-    expect(p.estimates.size).toBe(0);
-    expect(ticked(p)).toEqual([false]);
+    expect([...p.estimates.keys()]).toEqual([ENROLLMENT]);
+    expect(ticked(p)).toEqual([true]);
   });
 
   it('the same picks again (any redraw) keep every tick and every row', () => {
@@ -489,6 +494,107 @@ describe('the combiner’s suggestions block', () => {
     expect(p.capNote().textContent).toBe(CAP_IN_USE_NOTE);
     expect(CAP_IN_USE_NOTE).toBe('All 10 school boxes are in use.');
     expect(p.capNote().getAttribute('role')).toBe('status');
+  });
+});
+
+describe('the combiner’s suggestions block: a change of picks (owner’s ruling: only the tick-filled rows of a district no longer picked go)', () => {
+  /** Picks A and B, with Oak (A) ticked into row 1 and Elm (B) into row 2; the onChange count starts at 0. */
+  function twoTicks(opts: { modelRule?: boolean } = {}): Page {
+    const p = page(opts);
+    p.update();
+    p.check(0).click(); // Oak -> row 1
+    p.check(2).click(); // Elm -> row 2
+    expect(p.values()).toEqual([
+      ['Oak School', '86.5', 'ud/a'],
+      ['Elm School', '45', 'ud/b'],
+    ]);
+    p.state.changes = 0;
+    return p;
+  }
+
+  it('removing B clears only Elm’s row; Oak’s row keeps its tick, name, enrollment, district and mark; one onChange, one run', () => {
+    const p = twoTicks();
+    const before = p.state.runs;
+    p.state.key = 'ud/a';
+    p.state.schools = [OAK, PINE];
+    p.update();
+    expect(p.values()).toEqual([['Oak School', '86.5', 'ud/a']]);
+    expect([...p.estimates.keys()]).toEqual([ENROLLMENT]);
+    expect(ticked(p)).toEqual([true, false]);
+    expect(p.state.changes).toBe(1);
+    expect(p.state.runs).toBe(before + 1);
+    // Oak's tick still owns its row: unticking it blanks the row.
+    p.check(0).click();
+    expect(p.values()).toEqual([['', '', '']]);
+    expect(p.estimates.size).toBe(0);
+  });
+
+  it('removing B keeps a row typed in B and a row a tick only matched in B; with no tick-filled row in B, no onChange', () => {
+    const p = page();
+    p.update();
+    p.check(0).click(); // Oak -> row 1 (owned, in A)
+    p.rows.ensureRows(3);
+    p.type(NAME, 2, 'Typed School');
+    p.type(DISTRICT, 2, 'ud/b');
+    p.type(NAME, 3, 'Elm School');
+    p.type(DISTRICT, 3, 'ud/b');
+    p.check(2).click(); // Elm is already in row 3: a match
+    expect(ticked(p)).toEqual([true, false, true]);
+    p.state.changes = 0;
+    p.state.key = 'ud/a';
+    p.state.schools = [OAK, PINE];
+    p.update();
+    expect(p.values()).toEqual([
+      ['Oak School', '86.5', 'ud/a'],
+      ['Typed School', '', 'ud/b'],
+      ['Elm School', '', 'ud/b'],
+    ]);
+    expect(ticked(p)).toEqual([true, false]);
+    expect(p.state.changes).toBe(0);
+  });
+
+  it('adding C clears nothing and calls no onChange: every tick, row and mark stays, and each tick still owns its row', () => {
+    const p = twoTicks();
+    const before = p.state.runs;
+    p.state.key = 'ud/a,ud/b,ud/c';
+    p.update();
+    expect(p.values()).toEqual([
+      ['Oak School', '86.5', 'ud/a'],
+      ['Elm School', '45', 'ud/b'],
+    ]);
+    expect([...p.estimates.keys()].sort()).toEqual([ENROLLMENT, rowId(ENROLLMENT, 2)]);
+    expect(ticked(p)).toEqual([true, false, true]);
+    expect(p.state.changes).toBe(0);
+    expect(p.state.runs).toBe(before + 1);
+    p.check(2).click();
+    expect(p.rows.rowCount()).toBe(1);
+  });
+
+  it('removing every pick clears every tick-filled row, with one onChange', () => {
+    const p = twoTicks();
+    p.state.key = null;
+    p.update();
+    expect(p.values()).toEqual([['', '', '']]);
+    expect(p.estimates.size).toBe(0);
+    expect(p.block.hidden).toBe(true);
+    expect(p.state.changes).toBe(1);
+  });
+
+  it('without keepsOwnedRow (the /model rule, the default) removing B clears every tick-filled row, with one onChange', () => {
+    const p = twoTicks({ modelRule: true });
+    p.state.key = 'ud/a';
+    p.state.schools = [OAK, PINE];
+    p.update();
+    expect(p.values()).toEqual([['', '', '']]);
+    expect(p.estimates.size).toBe(0);
+    expect(ticked(p)).toEqual([false, false]);
+    expect(p.state.changes).toBe(1);
+  });
+
+  it('combiner-tool.ts keeps a tick-filled row while its district is a ready pick; model-tool.ts passes no keepsOwnedRow', () => {
+    const mount = TOOL.slice(TOOL.indexOf('schoolSuggestions = mountSuggestions(document, {'));
+    expect(mount.slice(0, mount.indexOf('});') + 3)).toContain("keepsOwnedRow: (school) => readyNow().includes(school.district ?? ''),");
+    expect(read('model-tool.ts')).not.toContain('keepsOwnedRow');
   });
 });
 
