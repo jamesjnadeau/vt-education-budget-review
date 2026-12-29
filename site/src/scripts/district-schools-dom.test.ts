@@ -964,11 +964,12 @@ describe('the years, along the path the page ships (frontmatter JSON -> window -
     expect(shipped(generated)).not.toBeNull();
   });
 
-  it.skipIf(!existsSync(BUILT_MODEL))('the built /model/ page carries those years; /combiner/ carries none', () => {
+  it.skipIf(!existsSync(BUILT_MODEL))('the built /model/ page carries those years, and so does /combiner/ (Phase 2)', () => {
     const generated = JSON.parse(read('..', 'generated', 'small-sparse.json')) as { enrollment_school_years?: unknown };
     const html = readFileSync(BUILT_MODEL, 'utf8');
-    expect(html).toContain(`schoolYearsData = ${JSON.stringify(JSON.stringify(generated.enrollment_school_years))}`);
-    expect(readFileSync(join(DIST, 'combiner', 'index.html'), 'utf8')).not.toContain('schoolYearsData');
+    const carried = `schoolYearsData = ${JSON.stringify(JSON.stringify(generated.enrollment_school_years))}`;
+    expect(html).toContain(carried);
+    expect(readFileSync(join(DIST, 'combiner', 'index.html'), 'utf8')).toContain(carried);
   });
 });
 
@@ -1045,7 +1046,7 @@ describe('a ticked suggestion and the State’s parts (values-based, as computeM
   });
 });
 
-describe('scope: /model only', () => {
+describe('scope: shared with /combiner by its own ids', () => {
   const SCRIPTS = HERE;
   it('the new modules import nothing from the combiner', () => {
     for (const file of ['district-schools.ts', 'district-schools-dom.ts']) {
@@ -1055,12 +1056,13 @@ describe('scope: /model only', () => {
     }
   });
 
-  it('no combiner page or script uses them', () => {
+  it('the combiner page and script use them only with the combiner’s ids; the combiner’s plan and step map do not use them', () => {
     const combinerPage = read('..', 'components', 'CombinerWizardPage.astro');
-    expect(combinerPage).not.toContain('district-schools');
-    expect(combinerPage).not.toContain('small-school-suggestions');
-    expect(combinerPage).not.toContain('__VT_SCHOOL_YEARS__');
-    expect(combinerPage).not.toContain('small-sparse.json');
+    expect(combinerPage).toContain('id="combiner-school-suggestions"');
+    expect(combinerPage).not.toContain('id="small-school-suggestions"');
+    const combinerTool = read('combiner-tool.ts');
+    expect(combinerTool).toContain('...COMBINER_SCHOOL_SUGGESTIONS,');
+    expect(combinerTool).not.toContain('MODEL_SCHOOL_SUGGESTIONS');
     for (const file of ['combiner-view.ts', 'combiner-steps.ts']) {
       expect(readFileSync(join(SCRIPTS, file), 'utf8'), file).not.toContain('district-schools');
     }

@@ -1,19 +1,25 @@
 /**
- * The "Schools we found for this district" block on Step 4 of /model: one checkbox per suggested
- * school (district-schools.ts decides which, and every word). Ticking a school fills the first free
- * small-school row and marks its enrollment box an estimate; unticking blanks that row again (and
- * removes it when it is the last added row, so ids never skip). This file only reads and writes the
- * page; the rows themselves are made and removed through the rows API (small-school-rows-dom.ts).
+ * The suggested small schools block: "Schools we found for this district" on Step 4 of /model, and
+ * "Schools we found in the districts you picked" on /combiner (its schools grouped under each
+ * district's name). One checkbox per suggested school (district-schools.ts decides which, and every
+ * word). Ticking a school fills the first free small-school row (on /combiner its district list too)
+ * and marks its enrollment box an estimate; unticking blanks that row again (and removes it when it is
+ * the last added row, so ids never skip). This file only reads and writes the page; the rows
+ * themselves are made and removed through the rows API (small-school-rows-dom.ts). Each page passes
+ * its own ids (`MODEL_SCHOOL_SUGGESTIONS`, `COMBINER_SCHOOL_SUGGESTIONS`).
  *
- * Nothing is filled in without a tick. Another district, or a Start card's reset, clears the rows the
- * last district's ticks filled (owner's ruling) and redraws the block; a school already in a row is
- * drawn ticked as a match, which an untick or a clear leaves alone (the row is not the tick's to blank).
+ * Nothing is filled in without a tick. Another district (on /combiner, another set of picks), or a
+ * Start card's reset, clears the rows the last ticks filled (owner's ruling) and redraws the block; a
+ * school already in a row is drawn ticked as a match, which an untick or a clear leaves alone (the row
+ * is not the tick's to blank).
  */
 import type { InputEstimate } from '@vt-budget/model';
 
 import {
   CAP_IN_USE_NOTE,
+  COMBINER_SUGGESTIONS_HEADING,
   SUGGESTIONS_HEADING,
+  combinerHelpLines,
   findRowByName,
   headingLine,
   helpLines,
@@ -22,16 +28,36 @@ import {
   suggestionNote,
   type SchoolYears,
   type SuggestedSchool,
+  type SuggestionTexts,
 } from './district-schools.ts';
-import { moveRowEstimates, rowFieldOf, rowId, rowNumbers, shiftRow } from './small-school-rows.ts';
+import { COMBINER_ROW_BOXES, MODEL_ROW_BOXES, moveRowEstimates, rowFieldOf, rowId, rowNumbers, shiftRow, type RowBoxes } from './small-school-rows.ts';
 import type { RowsDocument, SchoolRows } from './small-school-rows-dom.ts';
 
 /** The model page's id for the block (ModelWizardPage.astro). */
 export const MODEL_SCHOOL_SUGGESTIONS = { container: 'small-school-suggestions' } as const;
 
+/** The combiner page's block (CombinerWizardPage.astro): its ids, its rows' three boxes, and its words. */
+export const COMBINER_SCHOOL_SUGGESTIONS = {
+  container: 'combiner-school-suggestions',
+  ids: { heading: 'combiner-school-suggestions-heading', capNote: 'combiner-school-suggestions-cap' },
+  boxes: COMBINER_ROW_BOXES,
+  texts: { heading: COMBINER_SUGGESTIONS_HEADING, help: combinerHelpLines },
+} as const satisfies Partial<SuggestionsOptions>;
+
+/** A school the block offers: on /combiner it also names the picked district it is in. */
+export type OfferedSchool = SuggestedSchool & { district?: string };
+
 export interface SuggestionsOptions {
   /** Id of the (hidden, empty) element the block is drawn in. */
   container: string;
+  /** Ids the block gives its heading and its cap note. /model's when not given. */
+  ids?: { heading: string; capNote: string };
+  /** The rows' box ids. /model's when not given; with a district box a tick fills it too. */
+  boxes?: RowBoxes;
+  /** The block's heading and help. /model's when not given. */
+  texts?: SuggestionTexts;
+  /** The heading of the group a school is listed under (/combiner: its district's name). No groups when not given. */
+  groupOf?: (school: OfferedSchool) => string;
   /** The small-school rows: a tick may make one, an untick may remove the last. */
   rows: Pick<SchoolRows, 'ensureRows' | 'rowCount' | 'removeLastRow'>;
   /** The page's estimate marks, by box id (what the share link's `est` param carries). */
@@ -53,7 +79,7 @@ export interface SchoolSuggestions {
    * school already in a row shows ticked, as a match. The same district again keeps its ticks and
    * rows and only refreshes. No schools: the block hides and empties.
    */
-  show(entity: string | null, schools: ReadonlyArray<SuggestedSchool>, years: SchoolYears): void;
+  show(entity: string | null, schools: ReadonlyArray<OfferedSchool>, years: SchoolYears): void;
   /** Redraws the help (density line) and which schools can still be ticked (every row in use). */
   refresh(): void;
   /** The visitor typed in the form (`target` is the input event's): a school row's enrollment loses its estimate mark, and the row its tick. Events from inside the block itself are ignored. */
@@ -62,20 +88,44 @@ export interface SchoolSuggestions {
   rowRemoved(row: number): void;
 }
 
-const NAME = 'small-school-name';
-const ENROLLMENT = 'small-school-enrollment';
-const CAP_NOTE_ID = 'small-school-suggestions-cap';
-const HEADING_ID = 'small-school-suggestions-heading';
+/** /model's ids for the block's heading and cap note. */
+const MODEL_IDS = { heading: 'small-school-suggestions-heading', capNote: 'small-school-suggestions-cap' } as const;
+/** /model's words. */
+const MODEL_TEXTS: SuggestionTexts = { heading: SUGGESTIONS_HEADING, help: helpLines };
 
 export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): SchoolSuggestions {
   const block = doc.getElementById(opts.container);
+  const boxes: RowBoxes = opts.boxes ?? MODEL_ROW_BOXES;
+  const NAME = boxes.name;
+  const ENROLLMENT = boxes.enrollment;
+  const DISTRICT = boxes.district;
+  const { heading: HEADING_ID, capNote: CAP_NOTE_ID } = opts.ids ?? MODEL_IDS;
+  const texts = opts.texts ?? MODEL_TEXTS;
   const box = (base: string, row: number): HTMLInputElement | null => doc.getElementById(rowId(base, row)) as HTMLInputElement | null;
   const names = (): string[] => rowNumbers().map((row) => box(NAME, row)?.value ?? '');
   const enrollments = (): string[] => rowNumbers().map((row) => box(ENROLLMENT, row)?.value ?? '');
-  /** The first row a tick may fill (name and enrollment both blank), or null when there is none. */
-  const freeRow = (): number | null => nextFreeRow(names(), enrollments());
+  const districts = (): string[] => (DISTRICT === undefined ? [] : rowNumbers().map((row) => box(DISTRICT, row)?.value ?? ''));
+  /** The first row a tick may fill (every box blank), or null when there is none. */
+  const freeRow = (): number | null => nextFreeRow(names(), enrollments(), districts());
+  /**
+   * The rows' names as they can match `school`: on a page whose rows name a district, a row in another
+   * district is no match (two districts may each have an "Oak School"); a row with no district chosen is.
+   */
+  const namesFor = (school: OfferedSchool | undefined): string[] => {
+    const all = names();
+    if (DISTRICT === undefined || school?.district === undefined) return all;
+    const inRow = districts();
+    return all.map((name, i) => ((inRow[i] ?? '') === '' || inRow[i] === school.district ? name : ''));
+  };
+  /** Blanks a row's boxes (name, enrollment and the district list where there is one). */
+  const blankRow = (row: number): void => {
+    for (const base of [NAME, ENROLLMENT, ...(DISTRICT === undefined ? [] : [DISTRICT])]) {
+      const el = box(base, row);
+      if (el) el.value = '';
+    }
+  };
 
-  let schools: ReadonlyArray<SuggestedSchool> = [];
+  let schools: ReadonlyArray<OfferedSchool> = [];
   let years: SchoolYears = null;
   /** The district the block was last drawn for (null: none, or after a reset). */
   let shownEntity: string | null = null;
@@ -108,14 +158,13 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
 
   const refresh = (): void => {
     if (!block || checks.length === 0) return;
-    if (help) help.textContent = helpLines(opts.density(), opts.ceiling()).join(' ');
-    const current = names();
+    if (help) help.textContent = texts.help(opts.density(), opts.ceiling()).join(' ');
     const full = freeRow() === null;
     let anyBlocked = false;
     checks.forEach((check, i) => {
       const tied = ticks.has(i);
       // At the cap a school can still be ticked if its name is already in a row (the tick finds it).
-      const blocked = !tied && full && findRowByName(current, schools[i]?.name ?? '') === null;
+      const blocked = !tied && full && findRowByName(namesFor(schools[i]), schools[i]?.name ?? '') === null;
       // The box being clicked keeps the state the visitor gave it until its change handler has run.
       if (check !== clicking) check.checked = tied;
       check.disabled = blocked;
@@ -134,8 +183,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
   const tick = (i: number): void => {
     const school = schools[i];
     if (!school) return;
-    const current = names();
-    const existing = findRowByName(current, school.name);
+    const existing = findRowByName(namesFor(school), school.name);
     if (existing !== null) {
       // Already in a row (typed, restored by a link, or another tick): a match, shown ticked; nothing added.
       ticks.set(i, { row: existing, owned: false });
@@ -152,6 +200,9 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     const enrollment = box(ENROLLMENT, row);
     if (name) name.value = school.name;
     if (enrollment) enrollment.value = school.enrollment === null ? '' : String(school.enrollment);
+    // On /combiner the row's district list takes the school's district (the list already holds the picks).
+    const district = DISTRICT === undefined || school.district === undefined ? null : box(DISTRICT, row);
+    if (district && school.district !== undefined) district.value = school.district;
     const enrollmentId = rowId(ENROLLMENT, row);
     // A school with no figure is not an estimate: the visitor types its number.
     if (school.enrollment === null) opts.estimates.delete(enrollmentId);
@@ -159,6 +210,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     ticks.set(i, { row, owned: true });
     opts.onFieldSet?.(rowId(NAME, row));
     if (school.enrollment !== null) opts.onFieldSet?.(enrollmentId);
+    if (district && DISTRICT !== undefined) opts.onFieldSet?.(rowId(DISTRICT, row));
     refresh();
     opts.onChange();
   };
@@ -174,10 +226,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     }
     const { row } = tied;
     untieRow(row);
-    const name = box(NAME, row);
-    const enrollment = box(ENROLLMENT, row);
-    if (name) name.value = '';
-    if (enrollment) enrollment.value = '';
+    blankRow(row);
     opts.estimates.delete(rowId(ENROLLMENT, row));
     // Only the last added row goes; a middle row stays blank, so the rows' ids never skip one.
     if (row >= 2 && row === opts.rows.rowCount()) opts.rows.removeLastRow();
@@ -195,10 +244,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     const owned = [...new Set([...ticks.values()].filter((t) => t.owned).map((t) => t.row))];
     if (owned.length === 0) return;
     for (const row of owned) {
-      const name = box(NAME, row);
-      const enrollment = box(ENROLLMENT, row);
-      if (name) name.value = '';
-      if (enrollment) enrollment.value = '';
+      blankRow(row);
       opts.estimates.delete(rowId(ENROLLMENT, row));
     }
     const last = opts.rows.rowCount();
@@ -206,7 +252,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     opts.onChange();
   };
 
-  const show = (entity: string | null, next: ReadonlyArray<SuggestedSchool>, nextYears: SchoolYears): void => {
+  const show = (entity: string | null, next: ReadonlyArray<OfferedSchool>, nextYears: SchoolYears): void => {
     // The same district again (a load-year change): keep every tick; only redraw what may have changed.
     if (entity !== null && entity === shownEntity) {
       refresh();
@@ -227,7 +273,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     block.hidden = count === null;
     if (count === null) return;
 
-    const heading = el('h3', SUGGESTIONS_HEADING);
+    const heading = el('h3', texts.heading);
     heading.className = 'small-school-suggestions-heading';
     heading.setAttribute('id', HEADING_ID);
     heading.setAttribute('data-suggestions-heading', '');
@@ -237,9 +283,23 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     help = el('p');
     help.className = 'field-help';
     help.setAttribute('data-suggestions-help', '');
-    const list = el('ul');
-    list.className = 'small-school-suggestion-list';
+    // One list, or (with groupOf) one list per group under its heading, in the schools' order.
+    const lists: HTMLElement[] = [];
+    let list: HTMLElement | null = null;
+    let group: string | null = null;
     next.forEach((school, i) => {
+      const groupName = opts.groupOf?.(school) ?? null;
+      if (list === null || groupName !== group) {
+        group = groupName;
+        if (groupName !== null) {
+          const groupHeading = el('h4', groupName);
+          groupHeading.className = 'small-school-suggestions-group';
+          lists.push(groupHeading);
+        }
+        list = el('ul');
+        list.className = 'small-school-suggestion-list';
+        lists.push(list);
+      }
       const item = el('li');
       const label = el('label');
       label.className = 'use-suggestion';
@@ -257,7 +317,7 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
       });
       label.append(check, el('span', ` ${suggestionLine(school, nextYears)}`));
       item.append(label);
-      list.append(item);
+      (list as HTMLElement).append(item);
       checks.push(check);
     });
     capNote = el('p');
@@ -268,11 +328,10 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
     capNote.hidden = true;
     block.setAttribute('role', 'group');
     block.setAttribute('aria-labelledby', HEADING_ID);
-    block.append(heading, countLine, help, list, capNote);
+    block.append(heading, countLine, help, ...lists, capNote);
     // A school already in a row when the block is drawn (typed, or restored by a shared link) shows ticked, as a match.
-    const current = names();
     next.forEach((school, i) => {
-      const row = findRowByName(current, school.name);
+      const row = findRowByName(namesFor(school), school.name);
       if (row !== null) ticks.set(i, { row, owned: false });
     });
     refresh();
@@ -285,16 +344,16 @@ export function mountSuggestions(doc: RowsDocument, opts: SuggestionsOptions): S
       // A click in the block bubbles an `input` to the form too: that is no typing in a box.
       if (block && target && block.contains(target as Node)) return;
       const id = (target as Element | null)?.id ?? '';
-      const at = rowFieldOf(id);
+      const at = rowFieldOf(id, boxes);
       if (at !== null) {
-        // The box now holds the visitor's own number (or name), not the suggestion.
+        // The box now holds the visitor's own number (or name, or district), not the suggestion.
         if (at.field === 'enrollment') opts.estimates.delete(id);
         untieRow(at.row);
       }
       refresh();
     },
     rowRemoved(row: number): void {
-      moveRowEstimates(opts.estimates, row);
+      moveRowEstimates(opts.estimates, row, boxes);
       for (const [i, t] of [...ticks]) {
         const to = shiftRow(t.row, row);
         if (to === null) ticks.delete(i);

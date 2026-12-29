@@ -41,6 +41,12 @@ export interface CombinerShareState {
    * before the rows decodes to exactly the object it always did.
    */
   extraSchools?: ReadonlyArray<CombinerExtraSchool>;
+  /**
+   * The small-school rows (1..10) whose enrollment came from a ticked suggestion: the State's October 1
+   * counts, an estimate. Linked as row numbers (`school_est=1,3`) beside the numbers themselves. Optional
+   * and set only when the link carries one, so an older link decodes to exactly the object it always did.
+   */
+  schoolEstimates?: number[];
   avg: string;
   /**
    * The poverty / English-learner box held the page's own estimate from the
@@ -99,7 +105,7 @@ type CompareField = 'frate' | 'fyield' | 'fy2025';
 
 type TextField = Exclude<
   keyof CombinerShareState,
-  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'projected' | 'towns' | 'extraSchools' | CompareField
+  'year' | 'districts' | 'povertyEstimate' | 'elEstimate' | 'lowerLimits' | 'projected' | 'towns' | 'extraSchools' | 'schoolEstimates' | CompareField
 >;
 
 const ESTIMATE_PARAMS = [
@@ -162,6 +168,22 @@ function readExtraSchools(params: URLSearchParams): CombinerExtraSchool[] {
 /** The new formula step's boxes, after the estimate flags in the URL. Each key is its own param. */
 const COMPARE_FIELDS: readonly CompareField[] = ['frate', 'fyield', 'fy2025'];
 
+/** The small-school rows whose enrollment came from a ticked suggestion: `school_est=1,3`, right after the other estimate flags. */
+const SCHOOL_ESTIMATES_PARAM = 'school_est';
+
+/** The rows to write: each marked row (1..10) whose enrollment box holds a number, once, in row order. */
+function schoolEstimateRowsToWrite(s: CombinerShareInput): number[] {
+  const rows = new Set(s.schoolEstimates ?? []);
+  const enrollmentOf = (row: number): string => (row === 1 ? (s.enrollment ?? '') : ((s.extraSchools ?? []).find((r) => r.row === row)?.enrollment ?? ''));
+  return rowNumbers().filter((row) => rows.has(row) && enrollmentOf(row).trim() !== '');
+}
+
+/** The rows a link's `school_est` names: whole rows 1..10, once each, in row order. */
+function readSchoolEstimates(params: URLSearchParams): number[] {
+  const named = new Set((params.get(SCHOOL_ESTIMATES_PARAM) ?? '').split(',').map((part) => part.trim()));
+  return rowNumbers().filter((row) => named.has(String(row)));
+}
+
 const YEAR_PARAM = 'y';
 const DISTRICTS_PARAM = 'd';
 /** The ticked towns: slugs without `town/`, comma-joined, in result order. Right after `d`. */
@@ -179,6 +201,7 @@ const COMBINER_PARAMS: readonly string[] = [
   TOWNS_PARAM,
   ...TEXT_FIELDS.flatMap((f) => (f.param === 'school_in' ? [f.param, ...EXTRA_SCHOOL_PARAMS] : [f.param])),
   ...ESTIMATE_PARAMS.map((e) => e.param),
+  SCHOOL_ESTIMATES_PARAM,
   LOWER_PARAM,
   PROJECTED_PARAM,
   ...COMPARE_FIELDS,
@@ -205,6 +228,8 @@ export function encodeCombiner(s: CombinerShareInput): string {
   for (const { key, param } of ESTIMATE_PARAMS) {
     if (s[key] === true) params.set(param, '1');
   }
+  const schoolEstimates = schoolEstimateRowsToWrite(s);
+  if (schoolEstimates.length > 0) params.set(SCHOOL_ESTIMATES_PARAM, schoolEstimates.join(','));
   if (s.lowerLimits === true) params.set(LOWER_PARAM, '1');
   if (s.projected === true) params.set(PROJECTED_PARAM, '1');
   for (const key of COMPARE_FIELDS) {
@@ -267,6 +292,9 @@ export function decodeCombiner(
   // Set only when the link carries a row after row 1: any other link decodes to the same state as before.
   const extraSchools = readExtraSchools(params);
   if (extraSchools.length > 0) state.extraSchools = extraSchools;
+  // Set only when the link marks a row's enrollment as the State's estimate: any other link decodes as before.
+  const schoolEstimates = readSchoolEstimates(params);
+  if (schoolEstimates.length > 0) state.schoolEstimates = schoolEstimates;
   // Set only when the link says lower=1: any other link decodes to the same state as before.
   if (params.get(LOWER_PARAM)?.trim() === '1') state.lowerLimits = true;
   if (params.get(PROJECTED_PARAM)?.trim() === '1') state.projected = true;
@@ -334,6 +362,9 @@ const LINK_FIGURES: readonly { key: TextField; name: string; unit?: string; star
  */
 export function linkFigureNote(state: CombinerShareState, publishedAverage: number | null, act84Start = 0): LinkNote | null {
   const items: string[] = [];
+  /** A marked school's enrollment: the State's October 1 counts, ticked on the page; said as an estimate. */
+  const estimated = new Set(state.schoolEstimates ?? []);
+  const fromState = (row: number): string => (estimated.has(row) ? ', filled from the State’s October 1 counts as an estimate' : '');
   for (const { key, name, unit, start } of LINK_FIGURES) {
     const value = state[key].trim();
     if (value === '') continue;
@@ -341,7 +372,7 @@ export function linkFigureNote(state: CombinerShareState, publishedAverage: numb
     if (key === 'el' && state.elEstimate) continue;
     const startHere = key === 'act84' ? act84Start : start;
     if (startHere !== undefined && Number(value) === startHere) continue;
-    items.push(`${name}: ${clip(value)}${unit ? ` ${unit}` : ''}.`);
+    items.push(`${name}: ${clip(value)}${unit ? ` ${unit}` : ''}${key === 'enrollment' ? fromState(1) : ''}.`);
   }
   if (state.povertyEstimate) {
     items.push('Students from lower-income homes: filled from the State’s town-level counts as an estimate.');
@@ -355,7 +386,7 @@ export function linkFigureNote(state: CombinerShareState, publishedAverage: numb
     const name = row.school.trim();
     const enrollment = row.enrollment.trim();
     if (name !== '') items.push(`Small school ${row.row}: ${clip(name)}.`);
-    if (enrollment !== '') items.push(`Small school ${row.row}’s average enrollment: ${clip(enrollment)}.`);
+    if (enrollment !== '') items.push(`Small school ${row.row}’s average enrollment: ${clip(enrollment)}${fromState(row.row)}.`);
   }
   const avg = state.avg.trim();
   if (avg !== '') {

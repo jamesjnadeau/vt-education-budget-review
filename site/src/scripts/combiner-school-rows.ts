@@ -65,3 +65,28 @@ export function readExtraSchools(read: (id: string) => string, rowCount: number)
 export function combinerRowCount(state: CombinerShareState): number {
   return Math.max(1, ...combinerSchoolRows(state).map((r) => r.row));
 }
+
+/**
+ * The rows (1..`rowCount`) whose enrollment box carries an estimate mark (a ticked suggestion's figure) and
+ * still holds a number: what the share link's `school_est` lists.
+ */
+export function schoolEstimateRows(marked: ReadonlyMap<string, unknown>, read: (id: string) => string, rowCount: number): number[] {
+  return rowNumbers().filter((row) => {
+    const id = rowId(COMBINER_ROW_BOXES.enrollment, row);
+    return row <= rowCount && marked.has(id) && read(id).trim() !== '';
+  });
+}
+
+/**
+ * Which picks the suggestions were drawn for: the same ready picks in any order are the same set (their
+ * ticks stay); none is null (the block hides, and the rows its ticks filled are cleared).
+ */
+export function picksKey(picks: readonly string[]): string | null {
+  return picks.length === 0 ? null : [...picks].sort().join(',');
+}
+
+/** The words above the reference list of the picks' schools (every school, with the State's grant-test numbers). */
+export const SCHOOL_LIST_HELP =
+  'For reference, every public school in the districts you picked, with the State’s own numbers for its small-school grant test (an average grade size under 12). ' +
+  'That is a different test. The weight here uses each school’s average enrollment over two years. ' +
+  'Only a school you tick above is filled in. This is not a finding that a school qualifies for anything.';
