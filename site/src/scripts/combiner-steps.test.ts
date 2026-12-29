@@ -619,7 +619,7 @@ describe('COMBINER_MAPS names', () => {
       expect(name, key).not.toContain('enrollment blank');
     }
     // Each rebuilt total has its own name: not the total it replaces (one strip shows both), and not each other's.
-    const SUFFIX = ", with the blank school's extra weight added";
+    const SUFFIX = ', with the extra weight for schools with a blank enrollment added';
     const REBUILT: ReadonlyArray<readonly [string, string, string]> = [
       ['sparse.blank_school.total', 'sparse.weighted_total', `weighted students${SUFFIX}`],
       ['sparse.blank_school.before_floor', 'sparse.before_floor', `weighted students before the floor${SUFFIX}`],

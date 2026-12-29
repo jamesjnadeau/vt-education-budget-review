@@ -165,7 +165,7 @@ const REBUILT_TOTAL: Record<string, string> = {
   'sparse.blank_school.before_floor': 'sparse.before_floor',
   'sparse.blank_school.total': 'sparse.weighted_total',
 };
-const REBUILT_SUFFIX = ", with the blank school's extra weight added";
+const REBUILT_SUFFIX = ', with the extra weight for schools with a blank enrollment added';
 
 /**
  * `/model/` names that say "your town", "your district" or "your FY2025 spending". A combiner strip is about a
