@@ -119,6 +119,9 @@ describe('combiner share link', () => {
 
 describe('the note about figures a link filled in', () => {
   const PUBLISHED = 13_497;
+  const LINK_NOTE_LEAD =
+    'Whoever made the link chose these. Each one came from that person, unless its line says it was filled from the State’s counts. ' +
+    'All of them are estimates, and the result depends heavily on them. Check them, or change them, before you rely on the result.';
   const note = (query: string) => linkFigureNote(decodeCombiner(query, KNOWN).state, PUBLISHED);
 
   it('lists each figure the link filled and says it came from whoever made the link', () => {
@@ -131,8 +134,24 @@ describe('the note about figures a link filled in', () => {
       'Students from lower-income homes: 200.',
       'English learners: 5.',
     ]);
-    expect(got?.lead).toMatch(/whoever made the link/);
-    expect(got?.lead).toMatch(/not from the State/);
+    expect(got?.lead).toMatch(/whoever made the link/i);
+    expect(got?.lead).toBe(LINK_NOTE_LEAD);
+  });
+
+  it('never says a figure filled from the State’s counts is not from the State: the lead names those lines', () => {
+    const got = linkFigureNote(
+      { ...decodeCombiner('d=town/burlington&poverty_est=1&school=Oak&enrollment=40', KNOWN).state, schoolEstimates: [1] },
+      PUBLISHED,
+    );
+    expect(got?.items).toEqual([
+      'A small school’s average enrollment: 40, filled from the State’s October 1 counts as an estimate.',
+      'Students from lower-income homes: filled from the State’s town-level counts as an estimate.',
+      'A small school: Oak.',
+    ]);
+    expect(got?.lead).toBe(LINK_NOTE_LEAD);
+    expect(got?.lead).not.toMatch(/not from the State/);
+    expect(got?.lead).toContain('filled from the State’s counts');
+    expect(got?.lead).not.toContain("'");
   });
 
   it('flags a statewide average that differs from the published one, and skips one that matches', () => {

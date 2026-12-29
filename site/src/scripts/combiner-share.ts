@@ -354,7 +354,8 @@ const LINK_FIGURES: readonly { key: TextField; name: string; unit?: string; star
 /**
  * A note naming every figure a link filled in that the page would not have
  * filled on its own, so the visitor knows those numbers came from whoever made
- * the link and not from the State. A spending factor of 1 and an Act 84
+ * the link (a line says when one was filled from the State's counts, as an
+ * estimate; the lead points at those lines). A spending factor of 1 and an Act 84
  * decrease equal to `act84Start` (the picks' largest decrease, Act 84 Sec.
  * 3(g)(1); 0 when not given) are where the page starts, so they are not listed.
  * A statewide average equal to the published one is not listed; one that
@@ -405,8 +406,8 @@ export function linkFigureNote(state: CombinerShareState, publishedAverage: numb
   return {
     title: 'This link filled in some figures',
     lead:
-      'These came from whoever made the link, not from the State. They are estimates, and the ' +
-      'result depends heavily on them. Check them, or change them, before you rely on the result.',
+      'Whoever made the link chose these. Each one came from that person, unless its line says it was filled from the State’s counts. ' +
+      'All of them are estimates, and the result depends heavily on them. Check them, or change them, before you rely on the result.',
     items,
   };
 }
