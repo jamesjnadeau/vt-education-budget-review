@@ -1,0 +1,60 @@
+// Pure helpers for the "several small schools" rows (ids, share params,
+// math-focus slots, row reading). No DOM. Shared by /model and /combiner.
+import { SMALL_SCHOOL_CAP, smallSchoolSlot } from '@vt-budget/model';
+
+function checkRow(row: number): void {
+  if (!Number.isInteger(row) || row < 1 || row > SMALL_SCHOOL_CAP) {
+    throw new RangeError(`small-school row must be 1..${SMALL_SCHOOL_CAP}, got ${row}`);
+  }
+}
+
+/** Element id for a row: row 1 keeps the bare id, row n is `base-n`. */
+export function rowId(base: string, row: number): string {
+  checkRow(row);
+  return row === 1 ? base : `${base}-${row}`;
+}
+
+/** Share-link param for a row: row 1 keeps the bare name, row n is `base_n`. */
+export function rowParam(base: string, row: number): string {
+  checkRow(row);
+  return row === 1 ? base : `${base}_${row}`;
+}
+
+/** [1..CAP]. */
+export function rowNumbers(): number[] {
+  return Array.from({ length: SMALL_SCHOOL_CAP }, (_, i) => i + 1);
+}
+
+/** Enrollment slot name -> id of the box it focuses, for rows 1..CAP. */
+export function slotBoxes(enrollmentBase: string): Record<string, string> {
+  const boxes: Record<string, string> = {};
+  for (const row of rowNumbers()) boxes[smallSchoolSlot(row)] = rowId(enrollmentBase, row);
+  return boxes;
+}
+
+export interface SchoolRow {
+  row: number;
+  name: string;
+  enrollment: number | null;
+}
+
+/** Rows 1..CAP with a non-blank (trimmed) name, in row order. */
+export function readSchoolRows(opts: {
+  name: (row: number) => string | null;
+  enrollment: (row: number) => number | null;
+}): SchoolRow[] {
+  const rows: SchoolRow[] = [];
+  for (const row of rowNumbers()) {
+    const name = (opts.name(row) ?? '').trim();
+    if (name === '') continue;
+    rows.push({ row, name, enrollment: opts.enrollment(row) });
+  }
+  return rows;
+}
+
+/** The highest row `has` is true for (0 if none). */
+export function rowCountFor(has: (row: number) => boolean): number {
+  let count = 0;
+  for (const row of rowNumbers()) if (has(row)) count = row;
+  return count;
+}
