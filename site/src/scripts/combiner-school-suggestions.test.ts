@@ -98,10 +98,12 @@ describe('the combiner’s words for the block', () => {
 
   it('the reference list says its numbers are the State’s own, for another test, and that the weight here uses two years', () => {
     expect(SCHOOL_LIST_HELP).toBe(
-      'For reference, every public school in the districts you picked, with the State’s own numbers for its small-school grant test (an average grade size under 12). ' +
-        'That is a different test. The weight here uses each school’s average enrollment over two years. ' +
-        'Only a school you tick above is filled in. This is not a finding that a school qualifies for anything.',
+      'This list shows every public school in the districts you picked, with the State’s own counts. ' +
+        'The weight here uses each school’s average enrollment over two years. ' +
+        'The “per grade” numbers are for a different State test. ' +
+        'Only a school you tick above is filled in. This list does not say that a school qualifies for anything.',
     );
+    expect(SCHOOL_LIST_HELP).not.toContain('grant test');
     for (const text of [SCHOOL_LIST_HELP, COMBINER_SUGGESTIONS_HEADING, ...combinerHelpLines(60, 55)]) expect(text).not.toContain("'");
   });
 });

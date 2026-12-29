@@ -86,8 +86,9 @@ export function picksKey(picks: readonly string[]): string | null {
   return picks.length === 0 ? null : [...picks].sort().join(',');
 }
 
-/** The words above the reference list of the picks' schools (every school, with the State's grant-test numbers). */
+/** The words above the reference list of the picks' schools (every school, with the State's own counts and per-grade figures). */
 export const SCHOOL_LIST_HELP =
-  'For reference, every public school in the districts you picked, with the State’s own numbers for its small-school grant test (an average grade size under 12). ' +
-  'That is a different test. The weight here uses each school’s average enrollment over two years. ' +
-  'Only a school you tick above is filled in. This is not a finding that a school qualifies for anything.';
+  'This list shows every public school in the districts you picked, with the State’s own counts. ' +
+  'The weight here uses each school’s average enrollment over two years. ' +
+  'The “per grade” numbers are for a different State test. ' +
+  'Only a school you tick above is filled in. This list does not say that a school qualifies for anything.';
