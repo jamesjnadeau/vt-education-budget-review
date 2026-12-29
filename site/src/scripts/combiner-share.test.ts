@@ -547,4 +547,35 @@ describe('several small schools in the link', () => {
       `Small school 4: ${'x'.repeat(39)}….`,
     ]);
   });
+
+  it('writes only the first entry for a row that comes twice', () => {
+    const query = encodeCombiner({
+      ...BASE,
+      extraSchools: [
+        { row: 2, school: 'Oak', enrollment: '40', schoolIn: 'town/winooski' },
+        { row: 2, school: 'Elm', enrollment: '9', schoolIn: 'town/burlington' },
+      ],
+    });
+    expect(query).toBe('y=2026&d=town%2Fburlington%2Ctown%2Fwinooski&factor=1&act84=0&school_2=Oak&enrollment_2=40&school_in_2=town%2Fwinooski');
+  });
+
+  it('lists the rows in the link note in row order when the state holds them out of order', () => {
+    const got = linkFigureNote(
+      {
+        ...BASE,
+        extraSchools: [
+          { row: 5, school: 'Pine', enrollment: '', schoolIn: '' },
+          { row: 2, school: 'Oak', enrollment: '40', schoolIn: '' },
+          { row: 3, school: '', enrollment: '12', schoolIn: '' },
+        ],
+      },
+      PUBLISHED,
+    );
+    expect(got?.items).toEqual([
+      'Small school 2: Oak.',
+      'Small school 2’s average enrollment: 40.',
+      'Small school 3’s average enrollment: 12.',
+      'Small school 5: Pine.',
+    ]);
+  });
 });
