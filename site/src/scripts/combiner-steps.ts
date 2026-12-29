@@ -135,14 +135,14 @@ const BOX_LABEL: Record<string, string> = {
   'combiner-school': 'Small school name',
   'combiner-enrollment': 'Small school enrollment',
   'combiner-school-in': 'District the small school is in',
-  // Rows 2..10 name their number.
+  // Rows 2..10 name their number. Row 1's district label above stays as it was.
   ...Object.fromEntries(
     rowNumbers()
       .slice(1)
       .flatMap((n) => [
         [rowId(COMBINER_SCHOOL_IDS.name, n), `Small school ${n} name`],
         [rowId(COMBINER_SCHOOL_IDS.enrollment, n), `Small school ${n} enrollment`],
-        [rowId(COMBINER_SCHOOL_IDS.schoolIn, n), `District small school ${n} is in`],
+        [rowId(COMBINER_SCHOOL_IDS.schoolIn, n), `Small school ${n}’s district`],
       ]),
   ),
   'combiner-factor': 'Spending factor',

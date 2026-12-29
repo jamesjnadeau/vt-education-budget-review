@@ -468,17 +468,17 @@ describe('combinerReport: every small-school row (Phase 2)', () => {
       'District the small school is in',
       'Small school 2 name',
       'Small school 2 enrollment',
-      'District small school 2 is in',
+      'Small school 2’s district',
       'Small school 3 name',
       'Small school 3 enrollment',
-      'District small school 3 is in',
+      'Small school 3’s district',
     ]);
     expect(line(model, 'Small school 2 name')?.note).toBe('Oak School');
     expect(line(model, 'Small school 2 enrollment')?.value).toBe('30');
     expect(line(model, 'Small school 2 enrollment')?.from).toBe('typed in (by you, or in the link)');
-    expect(line(model, 'District small school 2 is in')?.note).toBe('Beta Unified Union School District #1');
+    expect(line(model, 'Small school 2’s district')?.note).toBe('Beta Unified Union School District #1');
     expect(line(model, 'Small school 3 enrollment')?.whyBlank).toBe('left blank');
-    expect(line(model, 'District small school 3 is in')?.note).toBe('Alpha');
+    expect(line(model, 'Small school 3’s district')?.note).toBe('Alpha');
     const csv = reportCsv(model);
     for (const name of ['Hill School', 'Oak School', 'Pine School']) expect(csv, name).toContain(name);
     // The printed report names every school too, and no slug.

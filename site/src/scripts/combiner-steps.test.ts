@@ -245,7 +245,7 @@ const EXPECTED_LABELS: Record<string, string> = {
     [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [
       [`combiner-school-${n}`, `Small school ${n} name`],
       [`combiner-enrollment-${n}`, `Small school ${n} enrollment`],
-      [`combiner-school-in-${n}`, `District small school ${n} is in`],
+      [`combiner-school-in-${n}`, `Small school ${n}’s district`],
     ]),
   ),
 };
@@ -946,7 +946,7 @@ describe('several small schools: the step map, the boxes and the labels', () => 
       const [name, enrollment, schoolIn] = rowBoxes(n) as [string, string, string];
       expect(COMBINER_MAPS.boxLabel[name]).toBe(`Small school ${n} name`);
       expect(COMBINER_MAPS.boxLabel[enrollment]).toBe(`Small school ${n} enrollment`);
-      expect(COMBINER_MAPS.boxLabel[schoolIn]).toBe(`District small school ${n} is in`);
+      expect(COMBINER_MAPS.boxLabel[schoolIn]).toBe(`Small school ${n}’s district`);
     }
   });
 
