@@ -15,7 +15,7 @@ import { projectionOptions } from '../student-projection.ts';
 import { clearFoundationCard, renderFoundationCard, yearFromSlider } from '../foundation-card-view.ts';
 import type { ModelResult, ModelTool } from '../model-tool.ts';
 import { bandBoxApplies } from '../state-parts.ts';
-import { blankBoxes, boxApplies, COUNT_BOXES, startValues } from './boxes.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, schoolNamedFor, startValues } from './boxes.ts';
 import { blockerTarget, stepRows } from './formula.ts';
 import { focusView } from './math-focus.ts';
 import { clearLines, drawLines } from './math-lines.ts';
@@ -88,10 +88,12 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     if (box.hidden || box.closest('[hidden]')) return null;
     return box.value;
   }
+  // A small school's enrollment applies only when its OWN row's name box is filled (enrollment-n -> name-n).
+  const ownRowNamed = (id: string): boolean => schoolNamedFor(id, valueOf);
   // While AOE's long-term counts are in use the 8 band boxes are not read, so a blank one is never marked (bandBoxApplies).
   const applies = (id: string): boolean =>
     bandBoxApplies(id, last?.stateCounts ?? false) &&
-    (active === null || boxApplies(id, active.set, active.adjusted, (valueOf('small-school-name') ?? '').trim() !== ''));
+    (active === null || boxApplies(id, active.set, active.adjusted, ownRowNamed(id)));
   const isBlank = (id: string): boolean => blankBoxes([id], valueOf, applies).has(id);
 
   function goToStep(step: StepKey): void {

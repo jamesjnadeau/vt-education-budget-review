@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { SMALL_SCHOOL_CAP } from '@vt-budget/model';
 import {
+  ownNameBoxFor,
   readSchoolRows,
   rowCountFor,
   rowId,
@@ -97,5 +98,17 @@ describe('rowCountFor', () => {
   });
   it('is the cap when all are true', () => {
     expect(rowCountFor(() => true)).toBe(10);
+  });
+});
+
+describe('ownNameBoxFor', () => {
+  it('maps each enrollment box to its own row’s name box', () => {
+    expect(ownNameBoxFor('small-school-enrollment')).toBe('small-school-name');
+    for (let n = 2; n <= 10; n++) expect(ownNameBoxFor(`small-school-enrollment-${n}`)).toBe(`small-school-name-${n}`);
+  });
+  it('is null for anything else', () => {
+    for (const id of ['small-school-enrollment-1', 'small-school-enrollment-0', 'small-school-enrollment-11', 'small-school-enrollment-02', 'small-school-enrollment-', 'small-school-name', 'small-school-name-2', 'density', '']) {
+      expect(ownNameBoxFor(id), id).toBeNull();
+    }
   });
 });

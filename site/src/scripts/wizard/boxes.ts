@@ -6,6 +6,20 @@
 
 import type { ParameterSet } from '@vt-budget/model';
 
+import { ownNameBoxFor, rowId, rowNumbers } from '../small-school-rows.ts';
+
+/**
+ * Whether `id`'s own small-school row has a name: for an enrollment box, its own row's name box
+ * (enrollment-n reads name-n, never row 1's). True for every other box (the flag is unused there).
+ */
+export function schoolNamedFor(id: string, valueOf: (id: string) => string | null): boolean {
+  const nameBox = ownNameBoxFor(id);
+  return nameBox === null ? true : (valueOf(nameBox) ?? '').trim() !== '';
+}
+
+/** Every small-school row's enrollment box (`small-school-enrollment`, `-2` .. `-10`). */
+const SCHOOL_ENROLLMENT_BOXES: ReadonlySet<string> = new Set(rowNumbers().map((n) => rowId('small-school-enrollment', n)));
+
 /**
  * The boxes that hold a district's own counts and figures. "Type my own"
  * clears them; "Use the example" puts back the made-up figures the page starts
@@ -47,10 +61,9 @@ export function boxApplies(id: string, set: ParameterSet, adjusted: boolean, sch
     case 'econ-prior':
     case 'el-prior':
       return adjusted;
-    case 'small-school-enrollment':
-      return schoolNamed;
     default:
-      return true;
+      // A small school's enrollment applies only when that row has a name (the tool weighs no unnamed school).
+      return SCHOOL_ENROLLMENT_BOXES.has(id) ? schoolNamed : true;
   }
 }
 

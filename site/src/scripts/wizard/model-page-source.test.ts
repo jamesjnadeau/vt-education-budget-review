@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { rowId, rowNumbers } from '../small-school-rows.ts';
 import { WIZARD_STEPS } from './steps.ts';
 
 /**
@@ -114,8 +115,13 @@ describe('the Result holder, for a page without the Result step', () => {
 describe('the ids in the shared wizard page', () => {
   it('has every form id once', () => {
     const formIds = WIZARD_STEPS.flatMap((s) => s.boxes);
-    expect(formIds).toHaveLength(27);
-    for (const id of formIds) expect(src.split(`id="${id}"`), id).toHaveLength(2);
+    // The 27 boxes of the old form, plus rows 2..10 of the small schools (18 boxes) that the page script makes.
+    expect(formIds).toHaveLength(27 + 18);
+    for (const id of formIds) {
+      const made = rowNumbers().slice(1).some((n) => id === rowId('small-school-name', n) || id === rowId('small-school-enrollment', n));
+      // A made row is not in the markup at all; every other box is there once.
+      expect(src.split(`id="${id}"`), id).toHaveLength(made ? 1 : 2);
+    }
   });
 
   it('has the holder ids twice: once in the Result panel and once in the holder (a page renders only one)', () => {

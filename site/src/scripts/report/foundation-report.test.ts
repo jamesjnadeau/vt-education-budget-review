@@ -347,3 +347,43 @@ describe('the density source line', () => {
     }
   });
 });
+
+describe('foundationReport: several small schools', () => {
+  const run = () => scenarioRun(CARD_SCENARIOS().find((x) => x.name === 'foundation card, filled') as MatrixScenario);
+  const items = (scenario: Record<string, string>): string[] =>
+    foundationReport(input({ computed: run(), mode: { kind: 'example' }, scenario })).lines.map((l) => l.item);
+
+  it('lists no line for a small-school row whose name is blank (row 1 keeps its lines)', () => {
+    const got = items({ 'small-school-name': '', 'small-school-enrollment': '' });
+    expect(got).toContain('Small school name');
+    expect(got).toContain('Small school enrollment');
+    for (let n = 2; n <= 10; n++) {
+      expect(got, `row ${n}`).not.toContain(`Small school ${n} name`);
+      expect(got, `row ${n}`).not.toContain(`Small school ${n} enrollment`);
+    }
+  });
+
+  it('lists a named row 3 in pupils, and a blank enrollment as left blank', () => {
+    const model = foundationReport(
+      input({
+        computed: run(),
+        mode: { kind: 'example' },
+        scenario: { 'small-school-name-3': 'Hill School', 'small-school-enrollment-3': '' },
+      }),
+    );
+    const name = model.lines.find((l) => l.item === 'Small school 3 name');
+    const enrollment = model.lines.find((l) => l.item === 'Small school 3 enrollment');
+    expect(name).toMatchObject({ note: 'Hill School', whyBlank: '' });
+    expect(enrollment).toMatchObject({ value: '', whyBlank: 'left blank' });
+    expect(model.lines.some((l) => l.item === 'Small school 2 name')).toBe(false);
+
+    const filled = foundationReport(
+      input({
+        computed: run(),
+        mode: { kind: 'example' },
+        scenario: { 'small-school-name-3': 'Hill School', 'small-school-enrollment-3': '120' },
+      }),
+    );
+    expect(filled.lines.find((l) => l.item === 'Small school 3 enrollment')).toMatchObject({ value: '120', unit: 'students' });
+  });
+});

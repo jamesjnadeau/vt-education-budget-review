@@ -32,6 +32,14 @@ export function slotBoxes(enrollmentBase: string): Record<string, string> {
   return boxes;
 }
 
+/** The name box of the row an enrollment box belongs to; null for any id that is not row 1..CAP's enrollment box. */
+export function ownNameBoxFor(enrollmentId: string): string | null {
+  for (const row of rowNumbers()) {
+    if (rowId('small-school-enrollment', row) === enrollmentId) return rowId('small-school-name', row);
+  }
+  return null;
+}
+
 export interface SchoolRow {
   row: number;
   name: string;
