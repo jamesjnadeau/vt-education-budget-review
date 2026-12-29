@@ -660,7 +660,15 @@ function numberedSchools(schools: readonly SmallSchool[]): NumberedSchool[] {
 /**
  * The pool's schools keep their rows (a page numbers its rows across the members). Where two share a
  * row (two members' row-1 schools), the pool's list is numbered by position instead, so no two of its
- * schools point at one box. More than `SMALL_SCHOOL_CAP` then throws in `smallSchoolSlot`.
+ * schools point at one box.
+ *
+ * Limits, for callers other than the combiner page: more than `SMALL_SCHOOL_CAP` schools given without
+ * a `row` (in one member, or pooled and so renumbered) throws in `smallSchoolSlot` once a school past
+ * the cap has its enrollment tagged (it earns a weight, or is blank where the weight could apply). A
+ * member's list that mixes given and missing rows can repeat a slot there (`numberedSchools` numbers a
+ * row-less school by its place, which may be a row another school gave); the pool renumbers such a
+ * repeat, the member's own math does not. The combiner never builds such a list: row 1 carries no row
+ * and is always first in its district's list, and rows 2..10 always carry theirs.
  */
 function poolRows<T extends { readonly school: NumberedSchool }>(list: readonly T[]): T[] {
   const rows = new Set(list.map(({ school }) => school.row));
