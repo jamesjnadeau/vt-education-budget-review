@@ -1015,7 +1015,7 @@ describe('planCombiner: several small schools', () => {
   });
 
   it('refuses a name repeated in another district too: the pooled math would show two rows that look the same', () => {
-    const text = 'Small school 2 and small school 1 have the same name. Give each one a different name, like adding its town.';
+    const text = 'Small school 2 and small school 1 have the same name. Give each one a different name. For example, add its town to the name.';
     // Blank enrollments: the case whose two "extra weight (enrollment blank)" rows would look the same in the pool.
     expect(
       problems({ school: 'Hill School', schoolIn: 'ud/beta-1', extraSchools: [school2({ school: ' hill  school', schoolIn: 'town/alpha' })] }),

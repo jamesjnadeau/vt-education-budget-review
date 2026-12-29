@@ -529,7 +529,7 @@ function planSchools(state: CombinerShareState, ready: readonly string[], proble
         text:
           earlier.slug === schoolIn
             ? `Small school ${row} and small school ${earlier.row} have the same name and district. List each school only once.`
-            : `Small school ${row} and small school ${earlier.row} have the same name. Give each one a different name, like adding its town.`,
+            : `Small school ${row} and small school ${earlier.row} have the same name. Give each one a different name. For example, add its town to the name.`,
       });
       continue;
     }
