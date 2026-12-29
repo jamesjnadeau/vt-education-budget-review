@@ -511,4 +511,25 @@ describe('combinerReport: every small-school row (Phase 2)', () => {
     ]);
     expect(of(run(ROWS).model, 'source', 'Small-school enrollment')).toEqual([]);
   });
+
+  it('gives no small-school source line when every pick has the State’s figures, so the rows are hidden, though the link marks them', () => {
+    const weights = {
+      grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+      poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+    };
+    const longTerm = {
+      bands: { prekindergarten: 0, kindergarten_through_5: 10, grades_6_through_8: 0, grades_9_through_12: 0 },
+      total: 10, fiscal_year: 2026, source: 'AOE FY2026 weighting file', includes_state_placed: true,
+    };
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: Object.fromEntries(
+        Object.entries(FIXTURE_DATA.districts).map(([slug, d]) => [slug, { ...d, aoe_weights: weights, adm_long_term: longTerm }]),
+      ),
+    };
+    const marked = { ...ROWS, schoolEstimates: [1, 2] };
+    // The same link on picks without the State's figures has the line.
+    expect(of(run(marked).model, 'source', 'Small-school enrollment')).toHaveLength(1);
+    expect(of(run(marked, { data, spending: FIXTURE_SPENDING }).model, 'source', 'Small-school enrollment')).toEqual([]);
+  });
 });
