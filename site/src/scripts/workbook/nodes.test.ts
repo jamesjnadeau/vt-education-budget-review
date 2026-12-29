@@ -81,6 +81,33 @@ describe('isWorkedOut and lawNode', () => {
     expect(isWorkedOut(s.ctx, typed)).toBe(false);
   });
 
+  it('a node tagged with the rule_check hint is not worked out', () => {
+    let found = 0;
+    for (const sc of treeMatrix()) {
+      for (const n of reachable(asComputed(sc))) {
+        if (tagOf(sc.ctx, n)?.hint !== 'rule_check') continue;
+        found++;
+        expect(isWorkedOut(sc.ctx, n), `${sc.name}: ${n.label}`).toBe(false);
+      }
+    }
+    expect(found).toBeGreaterThan(0);
+  });
+
+  it('the rule_check hint alone makes a product node not worked out (the real ones are parameter nodes)', () => {
+    const product = index.get('spend.per_pupil')!;
+    expect(product.op).not.toBe('input');
+    expect(product.op).not.toBe('parameter');
+    expect(isWorkedOut(s.ctx, product)).toBe(true);
+    const synthetic: CalcNode = { ...product, id: 'synthetic-rule-check' };
+    const base = tagOf(s.ctx, product)!;
+    s.ctx.tags.set(synthetic.id, { ...base, hint: 'rule_check' });
+    try {
+      expect(isWorkedOut(s.ctx, synthetic)).toBe(false);
+    } finally {
+      s.ctx.tags.delete(synthetic.id);
+    }
+  });
+
   it('lawNode gives a parameter node, and null for a key the set lacks', () => {
     const key = [...s.parameters.parameters.keys()][0]!;
     expect(lawNode(s.parameters, key, 'none')?.op).toBe('parameter');

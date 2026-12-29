@@ -37,6 +37,12 @@ describe('evaluate', () => {
     expect(evaluate(b)('r')).toBe(13200000);
   });
 
+  it('ROUNDUP goes away from zero (Math.round would not)', () => {
+    const b = book([], [calc('a', 'ROUNDUP(1.1,0)'), calc('b', 'ROUNDUP(-1.1,0)'), calc('c', 'ROUNDUP(1.5,0)'), calc('d', 'ROUNDUP(1.234,2)')]);
+    const v = evaluate(b);
+    expect([v('a'), v('b'), v('c'), v('d')]).toEqual([2, -2, 2, 1.24]);
+  });
+
   it('blank against zero differ; equal numbers and two blanks do not', () => {
     const f = 'IF(AND(ISBLANK({a})=ISBLANK({b}),{a}={b}),"no","yes")';
     const run = (a: number | null, bb: number | null): unknown => evaluate(book([entry('a', a), entry('b', bb)], [calc('r', f)]))('r');
