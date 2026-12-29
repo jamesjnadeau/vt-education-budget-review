@@ -6,7 +6,16 @@
 import { describe, expect, it } from 'vitest';
 
 import { DISTRICT } from './combine.fixtures.ts';
-import { computeWeightedMembership, createContext, tagOf, type CalcNode, type MembershipInput } from './index.ts';
+import {
+  SMALL_SCHOOL_CAP,
+  computeWeightedMembership,
+  createContext,
+  smallSchoolSlot,
+  tagOf,
+  type CalcNode,
+  type MembershipInput,
+  type SmallSchool,
+} from './index.ts';
 import { syntheticParameters } from './testing/synthetic.ts';
 
 function walk(root: CalcNode): CalcNode[] {
@@ -1000,5 +1009,55 @@ describe('small school slots: existing behaviour', () => {
         ],
       }
     `);
+  });
+});
+
+const school = (name: string, enrollment: number | null, row?: number): SmallSchool => ({
+  name,
+  average_two_year_enrollment: enrollment,
+  ...(row === undefined ? {} : { row }),
+});
+
+/** The slot of each school's enrollment input, in the order the schools are read. */
+function enrollmentSlots(schools: readonly SmallSchool[]): (string | null | undefined)[] {
+  return incrementNodes(schools)
+    .filter((n) => n.tag?.key === 'sparse.small_school.enrollment')
+    .map((n) => n.tag?.slot);
+}
+
+describe('small school slots: numbering', () => {
+  it('three schools get slots small_school_enrollment, _2, _3', () => {
+    expect(enrollmentSlots([school('A', 80), school('B', 90), school('C', 100)])).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_2',
+      'small_school_enrollment_3',
+    ]);
+  });
+
+  it('row overrides position', () => {
+    expect(enrollmentSlots([school('A', 80, 1), school('B', 90, 3)])).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_3',
+    ]);
+  });
+
+  it('smallSchoolSlot rejects 0, 11 and 1.5', () => {
+    expect(SMALL_SCHOOL_CAP).toBe(10);
+    expect(smallSchoolSlot(1)).toBe('small_school_enrollment');
+    expect(smallSchoolSlot(2)).toBe('small_school_enrollment_2');
+    expect(smallSchoolSlot(10)).toBe('small_school_enrollment_10');
+    for (const bad of [0, 11, 1.5]) expect(() => smallSchoolSlot(bad), String(bad)).toThrow();
+  });
+
+  it('a school over 250 pupils is skipped and keeps the numbers of the others', () => {
+    expect(enrollmentSlots([school('A', 80, 1), school('B', 400, 2), school('C', 90, 3)])).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_3',
+    ]);
+    // Without `row`, the position in the list is used, not the position after skipping.
+    expect(enrollmentSlots([school('A', 80), school('B', 400), school('C', 90)])).toEqual([
+      'small_school_enrollment',
+      'small_school_enrollment_3',
+    ]);
   });
 });

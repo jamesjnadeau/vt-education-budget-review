@@ -51,6 +51,7 @@ export type Slot =
   | `english_learners.${Period}`
   | 'density'
   | 'small_school_enrollment'
+  | `small_school_enrollment_${number}`
   | 'prior_year_membership'
   | 'spending'
   | 'cla'
@@ -61,6 +62,17 @@ export type Slot =
   | 'fy2025_spending'
   | 'statewide_rate'
   | 'supplemental_yield';
+
+/** The most small schools one district can list. */
+export const SMALL_SCHOOL_CAP = 10;
+
+/** The enrollment box for the school typed in row `row` (1-based): row 1 is unnumbered. */
+export function smallSchoolSlot(row: number): Slot {
+  if (!Number.isInteger(row) || row < 1 || row > SMALL_SCHOOL_CAP) {
+    throw new RangeError(`Small school row must be a whole number from 1 to ${SMALL_SCHOOL_CAP}, got ${row}.`);
+  }
+  return row === 1 ? 'small_school_enrollment' : `small_school_enrollment_${row}`;
+}
 
 export interface NodeTag {
   readonly step: StepKey;
