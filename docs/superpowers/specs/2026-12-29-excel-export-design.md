@@ -94,7 +94,7 @@ What you entered
   Common level of appraisal             0.8734     yellow
 
 From the law
-  Statewide adjustment                    0.79     32 V.S.A. § 5402(b)
+  Statewide adjustment                    0.79     32 V.S.A. § 5401(17)
 
 The math
   Weighted students (from sheet 4)    1,500.00     ='4 Sparse areas'!B14
