@@ -8,9 +8,9 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
-import { runCombiner, sparsityBand, type CombinerMember, type CombinerTownRow } from '@vt-budget/model';
+import { runCombiner, sparsityBand, tagOf, type CombinerMember, type CombinerTownRow } from '@vt-budget/model';
 
-import type { CombinerShareState } from './combiner-share.ts';
+import { decodeCombiner, type CombinerShareState } from './combiner-share.ts';
 import type { TownCount } from './combiner-view.ts';
 import {
   MIN_DISTRICTS_MESSAGE,
@@ -883,6 +883,208 @@ describe('planCombiner: each input problem names its box', () => {
     expect(plan.kind).toBe('input');
     if (plan.kind !== 'input') return;
     expect(plan.items.map((i) => i.box)).toEqual(['combiner-factor']);
+  });
+});
+
+describe('planCombiner: several small schools', () => {
+  const school2 = (over: Partial<{ school: string; enrollment: string; schoolIn: string }>, row = 2) => ({
+    row,
+    school: '',
+    enrollment: '',
+    schoolIn: '',
+    ...over,
+  });
+
+  function ready(over: Partial<CombinerShareState>, data: CombinerData = DATA): [CombinerMember, CombinerMember] {
+    const plan = planCombiner(choices(over), data);
+    if (plan.kind !== 'ready') throw new Error(`expected a ready plan, got ${JSON.stringify(plan)}`);
+    return plan.members as [CombinerMember, CombinerMember];
+  }
+
+  function problems(over: Partial<CombinerShareState>): Array<{ box: string | null; text: string }> {
+    const plan = planCombiner(choices(over), DATA);
+    if (plan.kind !== 'input') throw new Error(`expected an input plan, got ${plan.kind}`);
+    return [...plan.items];
+  }
+
+  it('sends each school to the district its own row names', () => {
+    const [alpha, beta] = ready({
+      school: 'Hill School',
+      enrollment: '40',
+      schoolIn: 'ud/beta-1',
+      extraSchools: [school2({ school: 'Oak School', enrollment: '30', schoolIn: 'town/alpha' })],
+    });
+    expect(alpha.membership.small_schools).toEqual([{ name: 'Oak School', average_two_year_enrollment: 30, row: 2 }]);
+    // Row 1 is passed as it always was, with no row: the engine numbers it 1 as the first of its district's schools.
+    expect(beta.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 40 }]);
+  });
+
+  it('sends two schools in one district to it, in row order, each with its row', () => {
+    const [alpha, beta] = ready({
+      school: 'Hill School',
+      enrollment: '40',
+      schoolIn: 'ud/beta-1',
+      extraSchools: [school2({ school: 'Pine School', enrollment: '', schoolIn: 'ud/beta-1' }, 3)],
+    });
+    expect(alpha.membership.small_schools).toEqual([]);
+    expect(beta.membership.small_schools).toEqual([
+      { name: 'Hill School', average_two_year_enrollment: 40 },
+      { name: 'Pine School', average_two_year_enrollment: null, row: 3 },
+    ]);
+    // Row 1 blank: rows 2 and 3 each keep their row.
+    const [, onlyExtra] = ready({
+      extraSchools: [
+        school2({ school: 'Pine School', enrollment: '20', schoolIn: 'ud/beta-1' }, 3),
+        school2({ school: 'Oak School', enrollment: '30', schoolIn: 'ud/beta-1' }),
+      ],
+    });
+    expect(onlyExtra.membership.small_schools).toEqual([
+      { name: 'Oak School', average_two_year_enrollment: 30, row: 2 },
+      { name: 'Pine School', average_two_year_enrollment: 20, row: 3 },
+    ]);
+  });
+
+  it('asks row 2 for a name, at its enrollment box, when it has an enrollment and no name', () => {
+    expect(problems({ extraSchools: [school2({ school: '  ', enrollment: '40', schoolIn: 'ud/beta-1' })] })).toEqual([
+      { box: 'combiner-enrollment-2', text: 'Give small school 2 a name, or clear its enrollment.' },
+    ]);
+    // A row with only a district, or nothing, is not a school and asks for nothing.
+    expect(ready({ extraSchools: [school2({ schoolIn: 'ud/beta-1' })] }).every((m) => m.membership.small_schools.length === 0)).toBe(true);
+  });
+
+  it('asks row 2 for its district, at its district box, when it has none or one that is not picked or left out', () => {
+    const text = 'Pick which district small school 2 is in.';
+    for (const schoolIn of ['', 'ud/nope', 'ud/withheld-2']) {
+      expect(
+        problems({
+          districts: ['town/alpha', 'ud/beta-1', 'ud/withheld-2'],
+          extraSchools: [school2({ school: 'Oak School', enrollment: '30', schoolIn })],
+        }),
+        schoolIn,
+      ).toEqual([{ box: 'combiner-school-in-2', text }]);
+    }
+  });
+
+  it('flags the district of a linked row 2 that names a district the link did not pick (Review Focus 5)', () => {
+    const { state } = decodeCombiner(
+      'y=2026&d=town/alpha,ud/beta-1&factor=1&act84=0&avg=13497&school_2=Oak%20School&school_in_2=ud/withheld-2',
+      new Set(Object.keys(DATA.districts)),
+    );
+    const plan = planCombiner(state, DATA);
+    expect(plan).toEqual({
+      kind: 'input',
+      message: 'Fix these boxes first:',
+      items: [{ box: 'combiner-school-in-2', text: 'Pick which district small school 2 is in.' }],
+    });
+  });
+
+  it('names row 2’s enrollment box for a bad or negative enrollment, and lets it be blank', () => {
+    const text = 'Small school 2’s enrollment must be a number of students, 0 or more.';
+    for (const enrollment of ['-1', 'many']) {
+      expect(problems({ extraSchools: [school2({ school: 'Oak School', enrollment, schoolIn: 'ud/beta-1' })] }), enrollment).toEqual([
+        { box: 'combiner-enrollment-2', text },
+      ]);
+    }
+    const [, beta] = ready({ extraSchools: [school2({ school: 'Oak School', enrollment: '1,2', schoolIn: 'ud/beta-1' })] });
+    expect(beta.membership.small_schools).toEqual([{ name: 'Oak School', average_two_year_enrollment: 12, row: 2 }]);
+  });
+
+  it('refuses a name repeated in one district, at the later row’s name box, and allows it in another district (Review Focus 1)', () => {
+    expect(
+      problems({
+        school: 'Hill School',
+        enrollment: '40',
+        schoolIn: 'ud/beta-1',
+        extraSchools: [
+          school2({ school: 'Oak School', enrollment: '30', schoolIn: 'ud/beta-1' }),
+          school2({ school: ' hill school ', enrollment: '20', schoolIn: 'ud/beta-1' }, 3),
+        ],
+      }),
+    ).toEqual([{ box: 'combiner-school-3', text: 'Small school 3 and small school 1 have the same name and district. List each school only once.' }]);
+    const [alpha, beta] = ready({
+      school: 'Hill School',
+      enrollment: '40',
+      schoolIn: 'ud/beta-1',
+      extraSchools: [school2({ school: 'Hill School', enrollment: '20', schoolIn: 'town/alpha' })],
+    });
+    expect(alpha.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 20, row: 2 }]);
+    expect(beta.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 40 }]);
+  });
+
+  it('lists each row’s problem in row order, after the other boxes, and keeps row 1’s words', () => {
+    expect(
+      problems({
+        avg: 'x',
+        school: '',
+        enrollment: '5',
+        extraSchools: [
+          school2({ school: 'Pine School', enrollment: '-3', schoolIn: 'ud/beta-1' }, 4),
+          school2({ school: 'Oak School', enrollment: '30' }),
+        ],
+      }),
+    ).toEqual([
+      { box: 'combiner-avg', text: 'The statewide average must be a dollar amount above 0.' },
+      { box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' },
+      { box: 'combiner-school-in-2', text: 'Pick which district small school 2 is in.' },
+      { box: 'combiner-enrollment-4', text: 'Small school 4’s enrollment must be a number of students, 0 or more.' },
+    ]);
+  });
+
+  it('reads no row and raises no problem when every pick has AOE’s published weights (Review Focus 3)', () => {
+    const longTerm = {
+      bands: { prekindergarten: 1, kindergarten_through_5: 5, grades_6_through_8: 3, grades_9_through_12: 2 },
+      total: 11,
+      fiscal_year: 2026,
+      source: 'AOE FY2026 weighting file',
+      includes_state_placed: true,
+    };
+    const weights = {
+      grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+      poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+    };
+    const both = (d: CombinerDistrict): CombinerDistrict => ({ ...d, adm_long_term: longTerm, aoe_weights: weights });
+    const data: CombinerData = {
+      ...DATA,
+      districts: { ...DATA.districts, 'town/alpha': both(DATA.districts['town/alpha']!), 'ud/beta-1': both(DATA.districts['ud/beta-1']!) },
+    };
+    const members = ready(
+      {
+        school: 'Hill School',
+        enrollment: 'x',
+        schoolIn: 'ud/beta-1',
+        extraSchools: [
+          school2({ school: '', enrollment: '40' }),
+          school2({ school: 'Oak School', enrollment: '30', schoolIn: 'ud/nope' }, 3),
+          school2({ school: 'Pine School', enrollment: '30', schoolIn: 'town/alpha' }, 4),
+        ],
+      },
+      data,
+    );
+    for (const m of members) expect(m.membership.small_schools, m.entity).toEqual([]);
+  });
+
+  it('weights every named school, each on its own row’s slot, only where the pooled density is at or under the ceiling (Review Focus 4)', () => {
+    const params = exampleParameters();
+    const ceiling = params.parameters.get('weights.small_school.density_ceiling')?.value as number;
+    const over = {
+      school: 'Hill School',
+      enrollment: '40',
+      schoolIn: 'ud/beta-1',
+      extraSchools: [school2({ school: 'Oak School', enrollment: '30', schoolIn: 'town/alpha' })],
+    };
+    const schoolNodes = (density: number) => {
+      const plan = planCombiner(choices({ ...over, density: String(density) }), DATA);
+      if (plan.kind !== 'ready') throw new Error(plan.kind);
+      const result = runCombiner(params, plan.members, plan.options);
+      return result.pooled.membership.demographicWeightIncrements
+        .filter((n) => n.label.startsWith('Additional weighting for the small school'))
+        .map((n) => [n.label, tagOf(result.ctx, n.inputs[0]!)?.slot]);
+    };
+    expect(schoolNodes(ceiling)).toEqual([
+      ['Additional weighting for the small school Oak School', 'small_school_enrollment_2'],
+      ['Additional weighting for the small school Hill School', 'small_school_enrollment'],
+    ]);
+    expect(schoolNodes(ceiling + 1)).toEqual([]);
   });
 });
 

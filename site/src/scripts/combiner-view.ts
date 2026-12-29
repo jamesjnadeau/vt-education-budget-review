@@ -30,6 +30,7 @@ import {
 } from '@vt-budget/model';
 
 import type { CombinerShareState } from './combiner-share.ts';
+import { rowId, rowNumbers } from './small-school-rows.ts';
 import { RESIDUAL_CAUSES, causeSentence, differsFromPublished } from '../lib/rate-residuals.ts';
 
 // combiner.json is a build artifact under site/src/generated/ (gitignored), so
@@ -317,17 +318,24 @@ export function admYearsFor(d: CombinerDistrict, fiscalYear: number, mode: Count
     });
 }
 
+/** A list of schools, as opposed to one school (`toMember` still takes the one school or null it took before the rows). */
+function isSchoolList(schools: readonly SmallSchool[] | SmallSchool): schools is readonly SmallSchool[] {
+  return Array.isArray(schools);
+}
+
 /**
  * One engine member from the data. Its own density is never published, so it is blank. A district with AOE's own
- * weighted amounts takes them as published, so it needs no density; the visitor's school is then not passed,
- * because AOE's small-school amount already holds the district's schools.
+ * weighted amounts takes them as published, so it needs no density; the visitor's schools are then not passed,
+ * because AOE's small-school amount already holds the district's schools. `schools` are this district's schools,
+ * in row order (one school or null, as before the rows, is still taken).
  */
 export function toMember(
   d: CombinerDistrict,
   data: CombinerData,
-  school: SmallSchool | null,
+  schools: readonly SmallSchool[] | SmallSchool | null,
   mode: CountMode = 'published',
 ): CombinerMember {
+  const own: readonly SmallSchool[] = schools === null ? [] : isSchoolList(schools) ? schools : [schools];
   const longTerm = d.adm_long_term ?? null;
   // AOE's amounts go with its long-term counts (the engine refuses them without).
   const published = longTerm ? (d.aoe_weights ?? null) : null;
@@ -345,7 +353,7 @@ export function toMember(
       poverty_185_fpl: d.poverty_185_fpl,
       english_learners: d.english_learners,
       persons_per_square_mile: null,
-      small_schools: school && !published ? [school] : [],
+      small_schools: published ? [] : [...own],
       source: ADM_SOURCE,
     },
     education_spending: d.spending,
@@ -445,6 +453,91 @@ export function leftOutText(leftOut: ReadonlyArray<LeftOutDistrict>): string {
   return `Left out: ${leftOut.map((l) => `${l.name} (${l.reason.replace(/\.$/, '')})`).join('; ')}.`;
 }
 
+/** One small-school row as typed: its number (1..10) and its three boxes' raw text. */
+export interface CombinerSchoolRow {
+  row: number;
+  name: string;
+  enrollment: string;
+  schoolIn: string;
+}
+
+/**
+ * The small-school rows a state holds, in row order: row 1 from `school`, `enrollment` and `schoolIn`, then each of
+ * rows 2..10 in `extraSchools` (the first entry for a row; a row number outside 2..10 is not a row).
+ */
+export function combinerSchoolRows(state: CombinerShareState): CombinerSchoolRow[] {
+  const rows: CombinerSchoolRow[] = [{ row: 1, name: state.school, enrollment: state.enrollment, schoolIn: state.schoolIn }];
+  for (const row of rowNumbers().slice(1)) {
+    const extra = (state.extraSchools ?? []).find((r) => r.row === row);
+    if (extra !== undefined) rows.push({ row, name: extra.school, enrollment: extra.enrollment, schoolIn: extra.schoolIn });
+  }
+  return rows;
+}
+
+/** Row 1's words stay as they were before the rows; row n names itself. */
+function schoolProblem(row: number, what: 'name' | 'district' | 'enrollment'): CombinerInputProblem {
+  if (what === 'name') {
+    return row === 1
+      ? { box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' }
+      : { box: rowId('combiner-enrollment', row), text: `Give small school ${row} a name, or clear its enrollment.` };
+  }
+  if (what === 'district') {
+    return {
+      box: rowId('combiner-school-in', row),
+      text: row === 1 ? 'Pick which district the small school is in.' : `Pick which district small school ${row} is in.`,
+    };
+  }
+  return {
+    box: rowId('combiner-enrollment', row),
+    text:
+      row === 1
+        ? 'The small school’s enrollment must be a number of students, 0 or more.'
+        : `Small school ${row}’s enrollment must be a number of students, 0 or more.`,
+  };
+}
+
+/**
+ * Each ready pick's small schools, in row order, from the state's rows. A row is a school when it has a name; it
+ * must then be in a ready pick, have a blank or valid enrollment, and not repeat the name of an earlier school in
+ * the same district (the engine keys a blank-enrollment school's weight by its name). Each problem goes in
+ * `problems`, at that row's box. Rows 2..10 carry their `row`, so the engine points each school's math at its own
+ * row's box; row 1 carries none (the engine numbers the first of a district's schools 1), as before the rows.
+ */
+function planSchools(state: CombinerShareState, ready: readonly string[], problems: CombinerInputProblem[]): Map<string, SmallSchool[]> {
+  const bySlug = new Map<string, SmallSchool[]>();
+  const named: Array<{ row: number; slug: string; key: string }> = [];
+  for (const { row, name: rawName, enrollment: rawEnrollment, schoolIn } of combinerSchoolRows(state)) {
+    const name = rawName.trim();
+    if (name === '') {
+      if (rawEnrollment.trim() !== '') problems.push(schoolProblem(row, 'name'));
+      continue;
+    }
+    if (!ready.includes(schoolIn)) {
+      problems.push(schoolProblem(row, 'district'));
+      continue;
+    }
+    const key = name.toLowerCase();
+    const earlier = named.find((n) => n.slug === schoolIn && n.key === key);
+    named.push({ row, slug: schoolIn, key });
+    if (earlier !== undefined) {
+      problems.push({
+        box: rowId('combiner-school', row),
+        text: `Small school ${row} and small school ${earlier.row} have the same name and district. List each school only once.`,
+      });
+      continue;
+    }
+    const enrollment = parse(rawEnrollment);
+    if (enrollment.bad || (enrollment.value !== null && enrollment.value < 0)) {
+      problems.push(schoolProblem(row, 'enrollment'));
+      continue;
+    }
+    const list = bySlug.get(schoolIn) ?? [];
+    list.push({ name, average_two_year_enrollment: enrollment.value, ...(row === 1 ? {} : { row }) });
+    bySlug.set(schoolIn, list);
+  }
+  return bySlug;
+}
+
 export function planCombiner(state: CombinerShareState, data: CombinerData): CombinerPlan {
   // The picks that can be combined run; the rest are named, not refused.
   const mode = effectiveMode(state, data);
@@ -499,31 +592,12 @@ export function planCombiner(state: CombinerShareState, data: CombinerData): Com
     problems.push({ box: 'combiner-avg', text: 'The statewide average must be a dollar amount above 0.' });
   }
 
-  let school: SmallSchool | null = null;
-  const schoolName = state.school.trim();
-  const enrollment = parse(state.enrollment);
-  if (hidesBoxes) {
-    // No school box is shown, and no school is passed (toMember).
-  } else if (schoolName === '') {
-    if (state.enrollment.trim() !== '') {
-      problems.push({ box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' });
-    }
-  } else if (!ready.includes(state.schoolIn)) {
-    problems.push({ box: 'combiner-school-in', text: 'Pick which district the small school is in.' });
-  } else if (enrollment.bad || (enrollment.value !== null && enrollment.value < 0)) {
-    problems.push({
-      box: 'combiner-enrollment',
-      text: 'The small school’s enrollment must be a number of students, 0 or more.',
-    });
-  } else {
-    school = { name: schoolName, average_two_year_enrollment: enrollment.value };
-  }
+  // No school box is shown when every pick has AOE's amounts, and no school is passed (toMember).
+  const schools = hidesBoxes ? new Map<string, SmallSchool[]>() : planSchools(state, ready, problems);
 
   if (problems.length > 0) return { kind: 'input', message: 'Fix these boxes first:', items: problems };
 
-  const members = ready.map((slug) =>
-    toMember(data.districts[slug] as CombinerDistrict, data, slug === state.schoolIn ? school : null, mode),
-  );
+  const members = ready.map((slug) => toMember(data.districts[slug] as CombinerDistrict, data, schools.get(slug) ?? [], mode));
   // The ready picks that need the switch: not ready in the published mode.
   const lowerLimitPicks = ready.filter((slug) => !isUsable(data.districts[slug], 'published', data));
   return {
