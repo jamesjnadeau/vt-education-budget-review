@@ -19,6 +19,7 @@ import {
 } from '@vt-budget/model';
 
 import { rowId, rowNumbers } from '../small-school-rows.ts';
+import { madeRowBoxIds } from '../small-school-rows-dom.test-support.ts';
 import { BOX_FOR_KEY, BOX_FOR_SLOT, BOX_LABEL, PICKED_BY_ROW, SHORT_NAME, WIZARD_STEPS } from './steps.ts';
 import { modelPageText } from './model-page-text.ts';
 import { treeMatrix } from './tree-matrix.ts';
@@ -36,13 +37,25 @@ const PAGE = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'componen
  * `</form>`. The "use suggestion" checkboxes have no id, so they drop out.
  */
 function formIds(): string[] {
+  return [...formText().matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
+}
+
+/** The what-if form's markup, from `<form id="scenario-form">` to `</form>`. */
+function formText(): string {
   // The page with the compare card put back, so a card moved into the form would show here.
   const page = modelPageText();
   const start = page.indexOf('<form id="scenario-form">');
   const end = page.indexOf('</form>', start);
   if (start < 0 || end < 0) throw new Error('no scenario form in the model page');
-  const form = page.slice(start, end);
-  return [...form.matchAll(/<(?:input|select)\b[^>]*?\bid="([^"]+)"/g)].map((m) => m[1] as string);
+  return page.slice(start, end);
+}
+
+/**
+ * The boxes the page script makes inside the what-if form (small-school rows 2..10): the form's rows
+ * mounted from the page's own template on a fake document, every row added.
+ */
+function madeFormIds(): string[] {
+  return madeRowBoxIds(formText());
 }
 
 /**
@@ -58,6 +71,8 @@ const PAGE_IDS_BEFORE_WIZARD = [
   'share-link', 'share-status', 'blocked-bands', 'summary', 'blockers', 'walkthrough', 'citations', 'assumptions',
   // The foundation compare card (added on purpose): the card, its slider and its three boxes, all outside the form.
   'foundation-card', 'foundation-year', 'fy2025-spending', 'foundation-rate', 'foundation-yield',
+  // The small-school rows (added on purpose): where the script puts rows 2..10, its add button, cap note and row template.
+  'small-school-rows', 'small-school-add', 'small-school-cap-note', 'small-school-row-template',
 ];
 
 /** The compare card's slider and three boxes: on the page once each, outside the form. */
@@ -134,8 +149,9 @@ describe('the wizard steps', () => {
 
   it('puts every form box in exactly one step', () => {
     expect(new Set(allBoxes).size).toBe(allBoxes.length);
-    // Rows 2..10 of the small schools are made by the page script, so they are not in the markup.
-    expect([...allBoxes].sort()).toEqual([...formIds(), ...EXTRA_SCHOOL_BOXES].sort());
+    // Rows 2..10 of the small schools are made by the page script from the form's template.
+    expect(madeFormIds()).toEqual(EXTRA_SCHOOL_BOXES);
+    expect([...allBoxes].sort()).toEqual([...formIds(), ...madeFormIds()].sort());
   });
 
   it('places the boxes as the spec table does', () => {
@@ -188,16 +204,14 @@ describe('the wizard steps', () => {
 
   it('maps every slot the engine records to one box on the page, and no other slot', () => {
     // The form's boxes, and the compare card's three boxes, which sit on the page outside the form.
-    const ids = new Set(pageIds(modelPageText()));
+    // Small-school rows 2..10 are on the page once the page script has made them from the template.
+    const ids = new Set([...pageIds(modelPageText()), ...madeRowBoxIds(modelPageText())]);
     const slotsSeen = new Set(everyTag.flatMap((t) => (t.slot ? [t.slot] : [])));
-    // The matrix builds one school, so rows 2..10 (made by the page script, not in the markup) are not seen.
-    const numbered = rowNumbers().slice(1).map((n) => smallSchoolSlot(n));
+    // The matrix builds one school, so the engine never records rows 2..10's slots there.
+    const numbered: Slot[] = rowNumbers().slice(1).map((n) => smallSchoolSlot(n));
     for (const slot of numbered) expect(slotsSeen.has(slot), slot).toBe(false);
     expect(Object.keys(BOX_FOR_SLOT).sort()).toEqual([...slotsSeen, ...numbered].sort());
-    for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) {
-      if (numbered.includes(slot as Slot)) continue;
-      expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
-    }
+    for (const [slot, box] of Object.entries(BOX_FOR_SLOT)) expect(ids.has(box), `${slot} -> ${box}`).toBe(true);
     // The whole map, by hand: `-1` boxes are the older year, `-2` the newer; `econ`/`el` are the newer year.
     expect(BOX_FOR_SLOT).toEqual({
       'adm.prek.earlier': 'prek-1',
@@ -261,8 +275,8 @@ describe('the wizard steps', () => {
 
   it('has a plain label for every form box, and for the three compare-card boxes outside the form', () => {
     const cardBoxes = ['fy2025-spending', 'foundation-rate', 'foundation-yield'];
-    // Rows 2..10 of the small schools are made by the page script, so they are not in the markup.
-    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds(), ...cardBoxes, ...EXTRA_SCHOOL_BOXES].sort());
+    // Rows 2..10 of the small schools are made by the page script from the form's template.
+    expect(Object.keys(BOX_LABEL).sort()).toEqual([...formIds(), ...cardBoxes, ...madeFormIds()].sort());
     expect(BOX_LABEL['spending']).toBe('Education spending');
     expect(BOX_LABEL['prior-year-membership']).toBe("Last year's membership");
     expect(BOX_LABEL['fy2025-spending']).toBe("Your district's education spending in FY2025");
@@ -376,9 +390,11 @@ describe('the step panels on the model page', () => {
     WIZARD_STEPS.forEach((step, i) => {
       const panel = panels[i] ?? '';
       expect(panel, step.id).toContain(`data-math="${step.id}"`);
+      // Rows 2..10 of the small schools: made by the page script from the template in this panel.
+      const made = madeRowBoxIds(panel);
+      expect(made, step.id).toEqual(step.id === 'sparse_small' ? EXTRA_SCHOOL_BOXES : []);
       for (const box of step.boxes) {
-        // Rows 2..10 of the small schools are made by the page script, so they are not in the markup.
-        if (EXTRA_SCHOOL_BOXES.includes(box)) continue;
+        if (made.includes(box)) continue;
         expect(panel, `${step.id} holds ${box}`).toMatch(new RegExp(`\\sid="${box}"`));
       }
     });

@@ -89,6 +89,8 @@ import {
   type Scenario,
 } from './share-link.ts';
 import { fy2025SpendingFill } from './foundation-prefill.ts';
+import { rowsInScenario } from './small-school-rows.ts';
+import { MODEL_SCHOOL_ROWS, mountSchoolRows } from './small-school-rows-dom.ts';
 import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import {
@@ -1585,6 +1587,9 @@ export function initModelTool(
   };
 
   document.getElementById('scenario-form')?.addEventListener('input', recompute);
+  // The "Add another small school" rows: adding or removing one recomputes (typing in one already
+  // does, through the form's input listener). A Start card leaves them alone, as it leaves row 1.
+  const schoolRows = mountSchoolRows(document, { ...MODEL_SCHOOL_ROWS, onChange: () => recompute() });
   // The compare card's three boxes sit outside the form, so each tells the tool
   // itself. The card's year slider does not: it only redraws the card.
   for (const id of EXTRA_BOXES) {
@@ -1660,6 +1665,8 @@ export function initModelTool(
   // boxes count as edited where they differ. Any other link opens exactly as before it carried
   // the district: the district is dropped.
   const linkedScenario = decodeScenario(window.location.search);
+  // Small schools 2..10 exist only once made: make the rows the link names first, so applyScenario fills them.
+  schoolRows.ensureRows(rowsInScenario(linkedScenario));
   applyScenario(withoutDistrict(linkedScenario));
   const pickerOptions = new Set(Array.from(loadEntity?.options ?? [], (o) => o.value).filter((v) => v !== ''));
   const sharedDistrict = sharedDistrictOpen(

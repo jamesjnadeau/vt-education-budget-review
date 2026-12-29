@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
 import { rowId, rowNumbers } from '../small-school-rows.ts';
+import { madeRowBoxIds } from '../small-school-rows-dom.test-support.ts';
 import { WIZARD_STEPS } from './steps.ts';
 
 /**
@@ -117,11 +118,20 @@ describe('the ids in the shared wizard page', () => {
     const formIds = WIZARD_STEPS.flatMap((s) => s.boxes);
     // The 27 boxes of the old form, plus rows 2..10 of the small schools (18 boxes) that the page script makes.
     expect(formIds).toHaveLength(27 + 18);
-    for (const id of formIds) {
-      const made = rowNumbers().slice(1).some((n) => id === rowId('small-school-name', n) || id === rowId('small-school-enrollment', n));
-      // A made row is not in the markup at all; every other box is there once.
-      expect(src.split(`id="${id}"`), id).toHaveLength(made ? 1 : 2);
+    // Rows 2..10 are made by the page script from the row template (mounted here on a fake document);
+    // so they are not also in the markup. Every other box is in the markup once.
+    const made = madeRowBoxIds(src);
+    expect(made).toEqual(rowNumbers().slice(1).flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]));
+    for (const id of formIds) expect(src.split(`id="${id}"`), id).toHaveLength(made.includes(id) ? 1 : 2);
+  });
+
+  it('has the small-school rows’ container, add button, cap note and row template once each', () => {
+    for (const id of ['small-school-rows', 'small-school-add', 'small-school-cap-note', 'small-school-row-template']) {
+      expect(src.split(`id="${id}"`), id).toHaveLength(2);
     }
+    expect(src).toMatch(/<div id="small-school-rows"[^>]*><\/div>/);
+    expect(src).toMatch(/<button type="button" id="small-school-add"[^>]*>Add another small school<\/button>/);
+    expect(src).toMatch(/<template id="small-school-row-template">[\s\S]*?data-remove-school[\s\S]*?<\/template>/);
   });
 
   it('has the holder ids twice: once in the Result panel and once in the holder (a page renders only one)', () => {

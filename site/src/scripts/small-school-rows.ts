@@ -66,3 +66,43 @@ export function rowCountFor(has: (row: number) => boolean): number {
   for (const row of rowNumbers()) if (has(row)) count = row;
   return count;
 }
+
+/** The words under the add button once every row is there. */
+export const CAP_NOTE = `You can add up to ${SMALL_SCHOOL_CAP} small schools.`;
+
+/** One row's two box values, as typed. */
+export interface RowValues {
+  name: string;
+  enrollment: string;
+}
+
+/**
+ * The rows' values after Remove on `row` (1-based): that row goes, every later row moves up one, and
+ * the list is one shorter, so the page drops its last row and ids stay contiguous. Row 1 has no Remove
+ * button, so row 1 (and a row not in the list) throws.
+ */
+export function removeRowValues(rows: ReadonlyArray<RowValues>, row: number): RowValues[] {
+  if (!Number.isInteger(row) || row < 2 || row > rows.length) {
+    throw new RangeError(`can only remove rows 2..${rows.length}, got ${row}`);
+  }
+  return rows.filter((_, i) => i !== row - 1).map((r) => ({ ...r }));
+}
+
+/** The two label texts for a row the page script makes (rows 2..CAP; row 1's are in the page). */
+export function nextRowLabel(row: number): RowValues {
+  checkRow(row);
+  if (row === 1) throw new RangeError('row 1 has its labels in the page');
+  return { name: `Small school ${row} name (optional)`, enrollment: `Small school ${row}: average two-year enrollment` };
+}
+
+/** Whether another row fits after `count` rows. */
+export function canAddRow(count: number): boolean {
+  return count < SMALL_SCHOOL_CAP;
+}
+
+/** How many rows a scenario (keyed by box id, as a decoded share link) needs: its highest row with a name or an enrollment. */
+export function rowsInScenario(scenario: Readonly<Record<string, string | undefined>>): number {
+  return rowCountFor(
+    (n) => scenario[rowId('small-school-name', n)] !== undefined || scenario[rowId('small-school-enrollment', n)] !== undefined,
+  );
+}

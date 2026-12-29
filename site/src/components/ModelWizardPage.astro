@@ -26,6 +26,8 @@ import StudentSource from './StudentSource.astro';
 import AirCard from './AirCard.astro';
 import '../styles/wizard.css';
 import '../styles/foundation-card.css';
+// The small-school rows' look: /model only (wizard.css is @imported by /combiner's stylesheet).
+import '../styles/model-small-schools.css';
 
 interface Props {
   page: PageId;
@@ -359,6 +361,25 @@ const compareStep = step('compare');
                     <label for="small-school-enrollment">That school's average two-year enrollment</label>
                     <input id="small-school-enrollment" type="number" min="0" step="0.01" value="" />
                   </div>
+                  <!-- Small schools 2..10: the page script (small-school-rows-dom.ts) makes each row from the
+                       template below, gives its boxes their ids and labels, and keeps the add button and the
+                       cap note in step with the row count. Row 1 above stays as it is. -->
+                  <div id="small-school-rows" class="small-school-rows"></div>
+                  <div class="small-school-add-row">
+                    <button type="button" id="small-school-add" class="small-school-add" aria-describedby="small-school-cap-note">Add another small school</button>
+                    <p id="small-school-cap-note" class="field-help" role="status" hidden></p>
+                  </div>
+                  <template id="small-school-row-template">
+                    <div class="field">
+                      <label data-row-label="name"></label>
+                      <input data-row-field="name" type="text" value="" />
+                    </div>
+                    <div class="field">
+                      <label data-row-label="enrollment"></label>
+                      <input data-row-field="enrollment" type="number" min="0" step="0.01" value="" />
+                    </div>
+                    <button type="button" class="small-school-remove" data-remove-school>Remove this school</button>
+                  </template>
                 </div>
               </fieldset>
 
