@@ -21,6 +21,11 @@ export interface SchoolRowsOptions {
   capNote?: string;
   /** Called once after the visitor adds or removes a row (not after `ensureRows` / `removeExtraRows`). */
   onChange: () => void;
+  /**
+   * Called when the visitor removes row `row` (2..), after the values moved up and before `onChange`,
+   * so the page can move what it keeps per row (estimate marks, ticked suggestions) the same way.
+   */
+  onRemove?: (row: number) => void;
 }
 
 export interface SchoolRows {
@@ -30,6 +35,8 @@ export interface SchoolRows {
   rowCount(): number;
   /** Removes rows 2..; row 1 and its values stay. A page write: the caller recomputes. */
   removeExtraRows(): void;
+  /** Removes the last row if it is row 2 or later (row 1 stays). A page write: the caller recomputes. */
+  removeLastRow(): void;
 }
 
 /** The model page's ids (ModelWizardPage.astro). */
@@ -53,7 +60,7 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
   const add = doc.getElementById(opts.addButton) as HTMLButtonElement | null;
   const note = opts.capNote ? doc.getElementById(opts.capNote) : null;
   // A wizard page without the small-school step has none of these: there is only ever row 1.
-  if (!container || !template) return { ensureRows: () => undefined, rowCount: () => 1, removeExtraRows: () => undefined };
+  if (!container || !template) return { ensureRows: () => undefined, rowCount: () => 1, removeExtraRows: () => undefined, removeLastRow: () => undefined };
 
   const rowCount = (): number => 1 + container.children.length;
 
@@ -62,9 +69,15 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
   /** The Add button and the cap note follow the row count. */
   const refresh = (): void => {
     const room = canAddRow(rowCount());
-    if (add) add.disabled = !room;
+    if (add) {
+      add.disabled = !room;
+      // The button points a screen reader at the note only while the note shows.
+      if (room || !note) add.removeAttribute('aria-describedby');
+      else add.setAttribute('aria-describedby', note.id);
+    }
     if (note) {
-      note.textContent = CAP_NOTE;
+      // No words while hidden, so the status region (role="status" in the markup) says nothing until the cap.
+      note.textContent = room ? '' : CAP_NOTE;
       note.hidden = room;
     }
   };
@@ -109,6 +122,7 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
     // The add button first comes back on (it was off at the cap): a disabled button cannot take focus.
     refresh();
     add?.focus();
+    opts.onRemove?.(row);
     opts.onChange();
   };
 
@@ -130,6 +144,10 @@ export function mountSchoolRows(doc: RowsDocument, opts: SchoolRowsOptions): Sch
     rowCount,
     removeExtraRows(): void {
       while (container.lastElementChild) container.lastElementChild.remove();
+      refresh();
+    },
+    removeLastRow(): void {
+      container.lastElementChild?.remove();
       refresh();
     },
   };

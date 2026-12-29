@@ -91,6 +91,8 @@ import {
 import { fy2025SpendingFill } from './foundation-prefill.ts';
 import { rowsInScenario } from './small-school-rows.ts';
 import { MODEL_SCHOOL_ROWS, mountSchoolRows } from './small-school-rows-dom.ts';
+import { densityCeilingOf, suggestSchools, type SchoolYears } from './district-schools.ts';
+import { MODEL_SCHOOL_SUGGESTIONS, mountSuggestions } from './district-schools-dom.ts';
 import { toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import {
@@ -848,6 +850,8 @@ export function initModelTool(
     onDistrictPicked?: (entity: string) => void;
   } = {},
   foundation: FoundationData = { set: null, series: null },
+  /** The two school years a suggested small school's enrollment averages (small-sparse.json); null when unknown. */
+  schoolYears: SchoolYears = null,
 ): ModelTool {
   // Where each box's number last came from, for the foundation page's exports (exportState().filled):
   // a page prefill or a ticked suggestion (recorded here, around the page's own hook, which still gets
@@ -1314,6 +1318,8 @@ export function initModelTool(
         estimates.delete(id);
       }
       recompute();
+      // The density box's own suggestion changes the box: the suggested schools' density line follows.
+      if (id === 'density') schoolSuggestions.refresh();
       // The field id names a form box (e.g. "spending"), never its value.
       track(
         'estimate_suggestion_toggled',
@@ -1509,6 +1515,9 @@ export function initModelTool(
     );
     if (loadStatus) loadStatus.textContent = plan.kind === 'no-parameters' ? plan.message : (moved?.note ?? '');
     admPlan = plan;
+    // The district's small schools, offered on Step 4 for a loaded district only. Another district clears
+    // the rows the last one's ticks filled; a year change of the same district keeps the ticks.
+    showSchoolSuggestions(plan.kind === 'fill' ? entity : null);
     if (plan.kind !== 'fill') {
       // No district loaded for a year: no State figures.
       stateLoad = null;
@@ -1526,6 +1535,8 @@ export function initModelTool(
     fillFy2025Spending(entity);
     fillAct84((resolvedAdmData.act84 ?? {})[entity], plan.mode);
     applyDistrictInputs(entity);
+    // The density box may hold the district's figure now: redraw the suggestions' density line.
+    schoolSuggestions.refresh();
     // Record AOE's parts and what this load wrote, for the mode in effect after the load. Boxes the
     // reader typed before it (kept, never written) are left out, so they count as edited.
     stateLoad = stateLoadFor(entity, parseMode(nextMode), loadData, userEditedAdm);
@@ -1563,8 +1574,9 @@ export function initModelTool(
   });
   loadYear?.addEventListener('change', applyAdmPrefill);
 
-  // A Start card starts from a clean slate: no district picked, none of its
-  // notes, suggestions or estimates left, and a later year change refills nothing.
+  // A Start card starts from a clean slate: no district picked, none of its notes, suggestions or
+  // estimates left, and a later year change refills nothing. Small-school rows a suggestion tick
+  // filled are cleared too (owner's ruling); rows the visitor typed, or a tick only matched, stay.
   const resetDistrict = (): boolean => {
     const loaded = clearDistrictForm(document);
     for (const id of [...admFieldIds, 'spending', ...DISTRICT_INPUT_IDS]) setSuggestion(id, undefined);
@@ -1582,14 +1594,40 @@ export function initModelTool(
     districtPlans = null;
     aoeWeightedAdm = { year: null, published: null };
     stateLoad = null;
+    // No district, no suggested schools: the block hides and empties, and the rows its ticks filled are
+    // cleared (district-schools-dom.ts clearOwnedRows; typed and matched rows stay).
+    showSchoolSuggestions(null);
     refreshBlockedNote();
     return loaded;
   };
 
-  document.getElementById('scenario-form')?.addEventListener('input', recompute);
   // The "Add another small school" rows: adding or removing one recomputes (typing in one already
-  // does, through the form's input listener). A Start card leaves them alone, as it leaves row 1.
-  const schoolRows = mountSchoolRows(document, { ...MODEL_SCHOOL_ROWS, onChange: () => recompute() });
+  // does, through the form's input listener). A Start card leaves the rows the visitor typed alone,
+  // as it leaves row 1; only rows a suggestion tick filled are cleared (see resetDistrict).
+  // A Remove moves the rows' estimate marks and ticked suggestions up with the values.
+  const schoolRows = mountSchoolRows(document, {
+    ...MODEL_SCHOOL_ROWS,
+    onRemove: (row) => schoolSuggestions.rowRemoved(row),
+    onChange: () => recompute(),
+  });
+  // A loaded district's small schools, one checkbox each under the rows (district-schools-dom.ts).
+  const schoolSuggestions = mountSuggestions(document, {
+    ...MODEL_SCHOOL_SUGGESTIONS,
+    rows: schoolRows,
+    estimates,
+    density: () => numberField('density'),
+    ceiling: () => densityCeilingOf(parametersFor(parseMode(modeSelect?.value), liveParameters)),
+    onChange: () => recompute(),
+    onFieldSet: (id) => hooks.onFieldSet?.(id, 'suggestion'),
+  });
+  /** Draws the suggested schools for a loaded district, or hides them (null): a load and the reset both come here. */
+  const showSchoolSuggestions = (entity: string | null): void => {
+    schoolSuggestions.show(entity, entity === null ? [] : suggestSchools(entity, combinerData), schoolYears);
+  };
+  // Every input in the form goes to the suggestions first (typing in a school row drops its estimate
+  // mark and its tick; an event from the suggestions' own checkboxes is ignored), then recomputes.
+  document.getElementById('scenario-form')?.addEventListener('input', (event) => schoolSuggestions.boxTyped(event.target));
+  document.getElementById('scenario-form')?.addEventListener('input', recompute);
   // The compare card's three boxes sit outside the form, so each tells the tool
   // itself. The card's year slider does not: it only redraws the card.
   for (const id of EXTRA_BOXES) {
@@ -1604,6 +1642,8 @@ export function initModelTool(
     // counts in FY2026 and FY2026 adjusted), so a loaded district's are redone.
     // Numbers the reader typed stay (see fieldAction).
     if (admPlan?.kind === 'fill' && loadEntity?.value) applyDistrictInputs(loadEntity.value);
+    // The suggested schools' density line follows the year's small-school density ceiling.
+    schoolSuggestions.refresh();
     // FY2026 plain <-> adjusted keeps the loaded district's State figures, rebuilt from the boxes the
     // switch refilled; any other mode drops them until a new load.
     stateLoad =
@@ -1714,6 +1754,8 @@ export function initModelTool(
     }
     aoeWeightedAdm = sharedDistrict.aoeWeightedAdm;
     stateLoad = sharedDistrict.stateLoad;
+    // As after a load: the district's small schools (the link's rows are filled, so its schools show as matches).
+    showSchoolSuggestions(sharedDistrict.entity);
   }
   // A link on our projection: turn the switch on, for the district it names and the year it opened in.
   const linkedProjection = linkedScenario[SHARE_PROJECTION_ID] ?? '';

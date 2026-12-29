@@ -12,6 +12,12 @@ import { MODEL_SCHOOL_ROWS, mountSchoolRows, type RowsDocument, type SchoolRows 
 /** Elements that never have a closing tag. */
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link']);
 
+/** The one part of an event the page scripts read: where it started. */
+export interface FakeEvent {
+  readonly type: string;
+  readonly target: FakeEl;
+}
+
 /** Just enough of an element: attributes, children, text, value, hidden/disabled, clicks and focus. */
 export class FakeEl {
   readonly attrs = new Map<string, string>();
@@ -20,10 +26,12 @@ export class FakeEl {
   value = '';
   hidden = false;
   disabled = false;
+  /** A checkbox's tick (district-schools-dom.ts's suggestions). */
+  checked = false;
   /** A `<template>`'s content: a fragment outside the document, as in the browser. */
   content: FakeEl | null = null;
   private text = '';
-  private readonly listeners = new Map<string, Array<() => void>>();
+  private readonly listeners = new Map<string, Array<(event: FakeEvent) => void>>();
 
   constructor(
     readonly tag: string,
@@ -111,6 +119,7 @@ export class FakeEl {
     copy.value = this.value;
     copy.hidden = this.hidden;
     copy.disabled = this.disabled;
+    copy.checked = this.checked;
     copy.text = this.text;
     if (deep) {
       for (const child of this.children) copy.append(child.cloneNode(true));
@@ -119,13 +128,34 @@ export class FakeEl {
     return copy;
   }
 
-  addEventListener(type: string, fn: () => void): void {
+  removeAttribute(name: string): void {
+    this.attrs.delete(name);
+  }
+
+  addEventListener(type: string, fn: (event: FakeEvent) => void): void {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), fn]);
   }
-  /** A click as a visitor makes one: a disabled button does nothing. */
+  /** Fires `type` at this element, then (as every event here bubbles) at each ancestor in turn. */
+  dispatch(type: string): void {
+    const event: FakeEvent = { type, target: this };
+    for (let el: FakeEl | null = this; el; el = el.parent) {
+      for (const fn of el.listeners.get(type) ?? []) fn(event);
+    }
+  }
+  /**
+   * A click as a visitor makes one: a disabled control does nothing. On a checkbox, as in the
+   * browser, the tick flips first, then `click`, then `input`, then `change`, each bubbling up
+   * (so a form's `input` listener runs before the checkbox's own `change` listener).
+   */
   click(): void {
     if (this.disabled) return;
-    for (const fn of this.listeners.get('click') ?? []) fn();
+    const checkbox = this.tag === 'input' && this.attrs.get('type') === 'checkbox';
+    if (checkbox) this.checked = !this.checked;
+    this.dispatch('click');
+    if (checkbox) {
+      this.dispatch('input');
+      this.dispatch('change');
+    }
   }
   /** As in the browser: a disabled control cannot take focus, so focus stays where it was. */
   focus(): void {

@@ -73,6 +73,8 @@ const PAGE_IDS_BEFORE_WIZARD = [
   'foundation-card', 'foundation-year', 'fy2025-spending', 'foundation-rate', 'foundation-yield',
   // The small-school rows (added on purpose): where the script puts rows 2..10, its add button, cap note and row template.
   'small-school-rows', 'small-school-add', 'small-school-cap-note', 'small-school-row-template',
+  // A loaded district's suggested small schools (added on purpose): the block the script draws them in.
+  'small-school-suggestions',
 ];
 
 /** The compare card's slider and three boxes: on the page once each, outside the form. */

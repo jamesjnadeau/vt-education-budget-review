@@ -106,3 +106,54 @@ export function rowsInScenario(scenario: Readonly<Record<string, string | undefi
     (n) => scenario[rowId('small-school-name', n)] !== undefined || scenario[rowId('small-school-enrollment', n)] !== undefined,
   );
 }
+
+/** Where row `row` (1..cap) ends up when the visitor removes `removedRow` (2..cap): null for the removed row itself. */
+export function shiftRow(row: number, removedRow: number): number | null {
+  if (!Number.isInteger(removedRow) || removedRow < 2 || removedRow > SMALL_SCHOOL_CAP) {
+    throw new RangeError(`can only remove rows 2..${SMALL_SCHOOL_CAP}, got ${removedRow}`);
+  }
+  if (row === removedRow) return null;
+  return row > removedRow ? row - 1 : row;
+}
+
+/**
+ * The rows whose enrollment box carries an estimate mark after Remove on `removedRow`: the values move
+ * up one row (removeRowValues), so the marks do too, and the removed row's mark goes. A new set.
+ */
+export function shiftEstimateRows(marked: ReadonlySet<number>, removedRow: number): Set<number> {
+  const next = new Set<number>();
+  for (const row of marked) {
+    const to = shiftRow(row, removedRow);
+    if (to !== null) next.add(to);
+  }
+  return next;
+}
+
+/**
+ * Moves the page's estimate marks (by box id) on the rows' enrollment boxes as shiftEstimateRows says,
+ * each with its note. Marks on other boxes stay.
+ */
+export function moveRowEstimates<E>(estimates: Map<string, E>, removedRow: number): void {
+  const byRow = new Map<number, E>();
+  for (const row of rowNumbers()) {
+    const id = rowId('small-school-enrollment', row);
+    const mark = estimates.get(id);
+    if (mark === undefined) continue;
+    byRow.set(row, mark);
+    estimates.delete(id);
+  }
+  for (const row of shiftEstimateRows(new Set(byRow.keys()), removedRow)) {
+    // The mark at `row` now is the one that was on the row below a removed row, or on the same row above it.
+    const from = row >= removedRow ? row + 1 : row;
+    estimates.set(rowId('small-school-enrollment', row), byRow.get(from) as E);
+  }
+}
+
+/** The row and box a small-school box id names (`small-school-name-3` is row 3's name box); null for any other id. */
+export function rowFieldOf(id: string): { row: number; field: 'name' | 'enrollment' } | null {
+  for (const row of rowNumbers()) {
+    if (id === rowId('small-school-name', row)) return { row, field: 'name' };
+    if (id === rowId('small-school-enrollment', row)) return { row, field: 'enrollment' };
+  }
+  return null;
+}

@@ -77,9 +77,12 @@ describe('the markup for the small-school rows', () => {
     expect(rowsFieldset(PAGE) ?? '').toMatch(/<p id="small-school-cap-note"[^>]*hidden[^>]*><\/p>/);
   });
 
-  it('ties the cap note to the add button for screen readers, as a status that changes only on Add or Remove', () => {
+  it('makes the cap note a status, and leaves the add button undescribed in the markup (the script ties them only at the cap)', () => {
     const fieldset = rowsFieldset(PAGE) ?? '';
-    expect(fieldset).toMatch(/<button type="button" id="small-school-add"[^>]*\saria-describedby="small-school-cap-note"[^>]*>/);
+    // Fix round 2 (Minor 5): the button no longer carries aria-describedby in the markup; the script
+    // sets it while the note shows (see the mountSchoolRows test of the cap note).
+    expect(fieldset).toMatch(/<button type="button" id="small-school-add"[^>]*>/);
+    expect(fieldset).not.toMatch(/<button type="button" id="small-school-add"[^>]*aria-describedby/);
     expect(fieldset).toMatch(/<p id="small-school-cap-note"[^>]*\srole="status"[^>]*>/);
   });
 });
@@ -174,6 +177,29 @@ describe('mountSchoolRows', () => {
     expect(rows.rowCount()).toBe(9);
     expect(addButton(doc).disabled).toBe(false);
     expect(capNote(doc).hidden).toBe(true);
+  });
+
+  it('the cap note has no words while hidden, and only then is the add button described by it', () => {
+    const { doc, rows } = pageRows();
+    const NOTE_ID = MODEL_SCHOOL_ROWS.capNote ?? '';
+    expect(capNote(doc).getAttribute('role')).toBe('status');
+    expect(capNote(doc).textContent).toBe('');
+    expect(addButton(doc).getAttribute('aria-describedby')).toBeNull();
+    rows.ensureRows(9);
+    expect(capNote(doc).textContent).toBe('');
+    expect(addButton(doc).getAttribute('aria-describedby')).toBeNull();
+    rows.ensureRows(10);
+    expect(capNote(doc).textContent).toBe(CAP_NOTE);
+    expect(addButton(doc).getAttribute('aria-describedby')).toBe(NOTE_ID);
+    removeButton(doc, 10)?.click();
+    expect(capNote(doc).hidden).toBe(true);
+    expect(capNote(doc).textContent).toBe('');
+    expect(addButton(doc).getAttribute('aria-describedby')).toBeNull();
+    // The same through the rows API.
+    rows.ensureRows(10);
+    rows.removeLastRow();
+    expect(capNote(doc).textContent).toBe('');
+    expect(addButton(doc).getAttribute('aria-describedby')).toBeNull();
   });
 
   it('the add button makes the next row, moves focus to its name box and calls onChange once', () => {
@@ -379,7 +405,10 @@ describe('model-tool.ts wiring', () => {
   };
 
   it('mounts the rows with the page ids and recomputes on add and remove', () => {
-    expect(TOOL).toMatch(/mountSchoolRows\(document, \{ \.\.\.MODEL_SCHOOL_ROWS, onChange: \(\) => recompute\(\) \}\)/);
+    // Task 7: the call spans lines and also tells the suggestions which row a Remove took (onRemove).
+    expect(TOOL).toMatch(
+      /mountSchoolRows\(document, \{\s*\.\.\.MODEL_SCHOOL_ROWS,\s*onRemove: \(row\) => schoolSuggestions\.rowRemoved\(row\),\s*onChange: \(\) => recompute\(\),\s*\}\)/,
+    );
   });
 
   it('makes the rows a shared link needs before applying the link', () => {

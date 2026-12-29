@@ -39,3 +39,25 @@
   border-color: var(--accent);
   color: var(--accent);
 }
+
+/* A loaded district's suggested schools (district-schools-dom.ts): a line of its own under the add
+   button, one checkbox per school. */
+.small-school-suggestions {
+  flex-basis: 100%;
+}
+.small-school-suggestions-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+.small-school-suggestions .field-help {
+  margin: 0 0 0.4rem;
+}
+.small-school-suggestion-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.4rem;
+}
+.small-school-suggestion-list li + li {
+  margin-top: 0.3rem;
+}
