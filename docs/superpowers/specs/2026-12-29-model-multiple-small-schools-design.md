@@ -1,6 +1,6 @@
 # Several small schools on the model page (Step 4) and the combiner
 
-Status: draft, awaiting owner approval. Size: small change per phase.
+Status: approved 2026-12-29; Phase 1 built (see Phase 1 notes at the end). Size: small change per phase.
 
 **Phases.** Phase 1 builds the shared piece and uses it on `/model` (this branch). Phase 2 adopts it on `/combiner` as its own branch and PR. Phase 1 leaves the combiner unchanged. The owner asked for the combiner too, on the view that it shares most of the code.
 
@@ -19,7 +19,7 @@ The math engine already handles this. `computeWeightedMembership` loops over `sm
 
 ## Non-goals
 
-- No change to the engine, the weight tiers, or the density check.
+- No change to the weight tiers or the density check. The engine gets one additive change: each school may carry the box row it was typed in (`SmallSchool.row`), and its enrollment slot is numbered (`small_school_enrollment`, `_2`, `_3`, ...). School 1's output is unchanged (pinned by a snapshot test).
 - Phase 1 does not touch `/combiner`; Phase 2 covers it.
 - No claim that a suggested school qualifies for anything. The density check still decides.
 
@@ -39,7 +39,7 @@ The math engine already handles this. `computeWeightedMembership` loops over `sm
 
 **Math follows the box.** The engine tags every school's enrollment row with the same slot, `small_school_enrollment`. The wizard map (`steps.ts` `BOX_FOR_SLOT`) points that slot at one box. The engine will number the schools in order (a small, additive change to the tag), and the map will resolve school *n* to row *n*'s box. Which of the two places owns the numbering is for the plan to settle; the rows must end up in the same order as the boxes.
 
-**Other places that name the two ids** and need the extra ids: `wizard/boxes.ts` (unit and "applies" rule), `wizard/model-page.ts` (the "applies" check reads whether a school name is filled), `report/foundation-report.ts` (unit table), `wizard/matrix-reader.ts` and `tree-matrix.ts` (test scenario builders), and the district reset (`district-reset.ts`) which must clear and remove added rows.
+**Other places that name the two ids** and need the extra ids: `wizard/boxes.ts` (unit and "applies" rule), `wizard/model-page.ts` (the "applies" check reads whether a school name is filled), `report/foundation-report.ts` (unit table), and the district reset (`district-reset.ts`). The test-only scenario builders (`wizard/matrix-reader.ts`, `tree-matrix.ts`) stay at one school. The district reset, like the Start cards, leaves every school row alone: the rows hold the visitor's schools (typed, or ticked from a suggestion), not the district's figures. It only hides and empties the suggested-schools block.
 
 **Prefill.** When a visitor loads a district, `combinerData.districts[entity].schools` lists its public schools with `average_enrollment`. Schools whose average is under 250 (the top of the weight tiers) are offered as suggested rows, using the page's existing suggestion mechanism: a "use suggestion" checkbox that, when ticked, fills the row and marks it as an estimate (so a shared link keeps the label). Nothing is filled without a tick.
 
@@ -69,7 +69,12 @@ Everything a visitor reads follows `AGENT.md`'s 5th-grade rule. Draft strings: "
 
 - Where the school numbering lives (engine tag vs. wizard map).
 - Exact suggestion UI (one checkbox per school vs. one "use all" box). Default: one per school.
-- Tests: rows 1..3 in compute; share round trip incl. an old link; math focus for school 2; reset removes added rows.
+- Tests: rows 1..3 in compute; share round trip incl. an old link; math focus for school 2; reset and Start cards leave the rows.
+
+## Phase 1 notes (built)
+
+- /combiner is unchanged in source. Its built page differs from an `origin/main` build only by content-hash names of shared chunks (the combiner bundle differs only in minified local names).
+- Open decision: whether ticked schools from one district stay when another district loads. See the whole-branch review.
 
 ## Shared piece (built in Phase 1)
 

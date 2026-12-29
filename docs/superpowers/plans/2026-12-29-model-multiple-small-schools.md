@@ -10,14 +10,14 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-29-model-multiple-small-schools-design.md` (approved 2026-12-29).
 
-**Phase 2:** `docs/superpowers/plans/2026-12-29-combiner-multiple-small-schools.md`. This phase leaves `/combiner` byte-identical: no `combiner-*` file, no `CombinerWizardPage.astro` change. Task 8 proves it.
+**Phase 2:** `docs/superpowers/plans/2026-12-29-combiner-multiple-small-schools.md`. This phase leaves `/combiner` unchanged in source and behaviour (its built page differs from an `origin/main` build only by content-hash names of shared chunks): no `combiner-*` file, no `CombinerWizardPage.astro` change. Task 8 proves it.
 
 ## Global Constraints
 
 - Branch `feat/model-multiple-small-schools`, worktree `/workspace/scratch/wt-multi-small-schools`. Commit; never push until the owner says so; before any push to an existing PR branch run `gh pr view N --json state`.
 - Cap is **10** schools (`SMALL_SCHOOL_CAP`, one constant, in `model/src/tags.ts`).
 - Row 1 ids stay `small-school-name` / `small-school-enrollment`; row n (2..10) is `small-school-name-n` / `small-school-enrollment-n`. Share params: row 1 `school` / `enrollment`; row n `school_n` / `enrollment_n`. Old links decode unchanged.
-- A row with no name is ignored; a named row with no enrollment stays in the list (blank row in the math), as today.
+- A row with no name is ignored; a named row with no enrollment stays in the list but adds no weight row (the box is marked blank), as today.
 - Nothing is filled in without a tick. A ticked suggestion is marked an estimate.
 - Public text follows `AGENT.md` (5th-grade reading level; gloss load-bearing terms once). Code, comments, commits and docs are exempt.
 - "Done" = these pass and are reported: `npx vitest run` (root), `npm run typecheck` (root), `cd site && npm run build && npm run check`. Generated data must exist first: `npm run build:data`.
