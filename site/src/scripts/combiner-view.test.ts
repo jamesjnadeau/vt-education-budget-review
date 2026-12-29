@@ -989,7 +989,7 @@ describe('planCombiner: several small schools', () => {
     expect(beta.membership.small_schools).toEqual([{ name: 'Oak School', average_two_year_enrollment: 12, row: 2 }]);
   });
 
-  it('refuses a name repeated in one district, at the later row’s name box, and allows it in another district (Review Focus 1)', () => {
+  it('refuses a name repeated in one district, at the later row’s name box (Review Focus 1)', () => {
     expect(
       problems({
         school: 'Hill School',
@@ -1001,13 +1001,31 @@ describe('planCombiner: several small schools', () => {
         ],
       }),
     ).toEqual([{ box: 'combiner-school-3', text: 'Small school 3 and small school 1 have the same name and district. List each school only once.' }]);
+  });
+
+  it('refuses a name repeated in another district too: the pooled math would show two rows that look the same', () => {
+    const text = 'Small school 2 and small school 1 have the same name. Give each one a different name, like adding its town.';
+    // Blank enrollments: the case whose two "extra weight (enrollment blank)" rows would look the same in the pool.
+    expect(
+      problems({ school: 'Hill School', schoolIn: 'ud/beta-1', extraSchools: [school2({ school: ' hill  school', schoolIn: 'town/alpha' })] }),
+    ).toEqual([{ box: 'combiner-school-2', text }]);
+    // With enrollments as well: one rule for the whole pool.
+    expect(
+      problems({
+        school: 'Hill School',
+        enrollment: '40',
+        schoolIn: 'ud/beta-1',
+        extraSchools: [school2({ school: 'Hill School', enrollment: '20', schoolIn: 'town/alpha' })],
+      }),
+    ).toEqual([{ box: 'combiner-school-2', text }]);
+    // Different names in the two districts are fine.
     const [alpha, beta] = ready({
       school: 'Hill School',
       enrollment: '40',
       schoolIn: 'ud/beta-1',
-      extraSchools: [school2({ school: 'Hill School', enrollment: '20', schoolIn: 'town/alpha' })],
+      extraSchools: [school2({ school: 'Hill View School', enrollment: '20', schoolIn: 'town/alpha' })],
     });
-    expect(alpha.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 20, row: 2 }]);
+    expect(alpha.membership.small_schools).toEqual([{ name: 'Hill View School', average_two_year_enrollment: 20, row: 2 }]);
     expect(beta.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 40 }]);
   });
 

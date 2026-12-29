@@ -498,8 +498,9 @@ function schoolProblem(row: number, what: 'name' | 'district' | 'enrollment'): C
 
 /**
  * Each ready pick's small schools, in row order, from the state's rows. A row is a school when it has a name; it
- * must then be in a ready pick, have a blank or valid enrollment, and not repeat the name of an earlier school in
- * the same district (the engine keys a blank-enrollment school's weight by its name). Each problem goes in
+ * must then be in a ready pick, have a blank or valid enrollment, and not repeat the name of an earlier school
+ * anywhere in the pool (the engine keys a blank-enrollment school's weight by its name, and the pooled math would
+ * show two rows that look the same). Each problem goes in
  * `problems`, at that row's box. Rows 2..10 carry their `row`, so the engine points each school's math at its own
  * row's box; row 1 carries none (the engine numbers the first of a district's schools 1), as before the rows.
  */
@@ -516,13 +517,18 @@ function planSchools(state: CombinerShareState, ready: readonly string[], proble
       problems.push(schoolProblem(row, 'district'));
       continue;
     }
-    const key = name.toLowerCase();
-    const earlier = named.find((n) => n.slug === schoolIn && n.key === key);
+    // One name once in the whole pool (case and extra spaces ignored): the engine keys a blank-enrollment school's
+    // weight by its name, and two pooled rows of one name would look the same in the math.
+    const key = name.replace(/\s+/g, ' ').toLowerCase();
+    const earlier = named.find((n) => n.key === key);
     named.push({ row, slug: schoolIn, key });
     if (earlier !== undefined) {
       problems.push({
         box: rowId('combiner-school', row),
-        text: `Small school ${row} and small school ${earlier.row} have the same name and district. List each school only once.`,
+        text:
+          earlier.slug === schoolIn
+            ? `Small school ${row} and small school ${earlier.row} have the same name and district. List each school only once.`
+            : `Small school ${row} and small school ${earlier.row} have the same name. Give each one a different name, like adding its town.`,
       });
       continue;
     }
