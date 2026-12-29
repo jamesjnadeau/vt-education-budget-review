@@ -474,12 +474,13 @@ export function combinerSchoolRows(state: CombinerShareState): CombinerSchoolRow
   return rows;
 }
 
-/** Row 1's words stay as they were before the rows; row n names itself. */
+/** Row 1's words stay as they were before the rows; row n names itself. Each row's "no name" problem sits at its name box. */
 function schoolProblem(row: number, what: 'name' | 'district' | 'enrollment'): CombinerInputProblem {
   if (what === 'name') {
-    return row === 1
-      ? { box: 'combiner-school', text: 'Give the small school a name, or clear its enrollment.' }
-      : { box: rowId('combiner-enrollment', row), text: `Give small school ${row} a name, or clear its enrollment.` };
+    return {
+      box: rowId('combiner-school', row),
+      text: row === 1 ? 'Give the small school a name, or clear its enrollment.' : `Give small school ${row} a name, or clear its enrollment.`,
+    };
   }
   if (what === 'district') {
     return {

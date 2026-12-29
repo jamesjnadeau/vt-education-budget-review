@@ -955,9 +955,9 @@ describe('planCombiner: several small schools', () => {
     expect(beta.membership.small_schools).toEqual([{ name: 'Hill School', average_two_year_enrollment: 0 }]);
   });
 
-  it('asks row 2 for a name, at its enrollment box, when it has an enrollment and no name', () => {
+  it('asks row 2 for a name, at its name box as row 1 does, when it has an enrollment and no name', () => {
     expect(problems({ extraSchools: [school2({ school: '  ', enrollment: '40', schoolIn: 'ud/beta-1' })] })).toEqual([
-      { box: 'combiner-enrollment-2', text: 'Give small school 2 a name, or clear its enrollment.' },
+      { box: 'combiner-school-2', text: 'Give small school 2 a name, or clear its enrollment.' },
     ]);
     // A row with only a district, or nothing, is not a school and asks for nothing.
     expect(ready({ extraSchools: [school2({ schoolIn: 'ud/beta-1' })] }).every((m) => m.membership.small_schools.length === 0)).toBe(true);
