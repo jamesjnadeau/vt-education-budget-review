@@ -162,8 +162,8 @@ describe('foundationReport', () => {
     );
     const line = (item: string) => model.lines.find((l) => l.item === item);
     expect(line('Statewide average spending per student')).toMatchObject({ section: 'state', from: 'State figure', value: '15000' });
-    expect(line('Students in low-income homes')).toMatchObject({ section: 'state', from: "estimate from the State's counts" });
-    expect(line('Students learning English')).toMatchObject({ section: 'state', from: "lower limit estimate from the State's counts" });
+    expect(line('Students in low-income homes')).toMatchObject({ section: 'state', from: 'estimate from the State’s counts' });
+    expect(line('Students learning English')).toMatchObject({ section: 'state', from: 'lower limit estimate from the State’s counts' });
     expect(line('Education spending')).toMatchObject({ section: 'typed', from: 'typed in (by you, or in the link)' });
     expect(line('Common level of appraisal')).toMatchObject({ section: 'typed', value: '', whyBlank: 'left blank' });
   });

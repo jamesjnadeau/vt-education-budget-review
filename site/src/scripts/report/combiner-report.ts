@@ -33,6 +33,7 @@ import {
   blockerList,
   changeText,
   combinedSubgroupEstimate,
+  combinerSchoolRows,
   countMistakeLine,
   leftOutOf,
   leftOutText,
@@ -47,6 +48,7 @@ import {
 import { stateDensitySourceLine } from '../district-density.ts';
 import { DIRECTION_WORDS, cardModel, omissionFacts } from '../foundation-card.ts';
 import type { RawParameterSet } from '../foundation-params.ts';
+import { COMBINER_ROW_BOXES, rowFieldOf, rowId } from '../small-school-rows.ts';
 import { cardNumbers, todayNode } from './card-numbers.ts';
 import { openedCombinerState, type CombinerStarts } from './combiner-rebuild.ts';
 import { projectedStudentLines, projectionAboutLine, projectionLimitLines } from './projection-lines.ts';
@@ -96,6 +98,9 @@ export const WHAT_THIS_IS =
 
 const LEFT_BLANK = 'left blank';
 
+/** Where a ticked suggestion's small-school enrollment comes from (district-schools.ts `suggestionNote` says which years). */
+const SCHOOL_ESTIMATE_SOURCE = 'Agency of Education October 1 counts of students in each school, the average of the two latest school years it has published';
+
 /** The status of a town's Rate today when every district that serves it is combined (Q30): not missing data, left blank. */
 export const SHARED_TODAY_STATUS = 'left blank: more than one district today';
 
@@ -141,6 +146,23 @@ const text = (state: CombinerShareState, key: keyof CombinerShareState): string 
   const v = state[key];
   return typeof v === 'string' ? v.trim() : '';
 };
+
+/** Small-school rows 2..10's boxes, which BOXES does not list: each one's row, field and unit. */
+function rowBox(id: string): { row: number; field: 'name' | 'enrollment' | 'district'; unit: Unit | null } | null {
+  const at = rowFieldOf(id, COMBINER_ROW_BOXES);
+  if (at === null || at.row === 1) return null;
+  return { ...at, unit: at.field === 'enrollment' ? 'pupils' : null };
+}
+
+/** The trimmed text a row 2..10 box holds in `state`; null when the state carries no such row (the report lists no line for it). */
+function rowText(state: CombinerShareState, row: number, field: 'name' | 'enrollment' | 'district'): string | null {
+  const found = combinerSchoolRows(state).find((r) => r.row === row);
+  if (found === undefined) return null;
+  return (field === 'name' ? found.name : field === 'enrollment' ? found.enrollment : found.schoolIn).trim();
+}
+
+/** Whether row `row`'s enrollment came from a ticked suggestion (the share state's `schoolEstimates`). */
+const schoolEstimated = (state: CombinerShareState, row: number): boolean => (state.schoolEstimates ?? []).includes(row);
 
 const same = (a: string, b: string): boolean => a !== '' && (a === b || (Number.isFinite(Number(a)) && Number(a) === Number(b) && b !== ''));
 
@@ -189,12 +211,25 @@ export function combinerOrigins(state: CombinerShareState, data: CombinerData, s
       out[id] = e !== null && (e.withheld.length > 0 || e.missing.length > 0) ? 'lower_limit' : 'estimate';
       continue;
     }
+    // A ticked suggestion's figure: the State's October 1 counts, an estimate.
+    if (key === 'enrollment' && schoolEstimated(state, 1)) {
+      out[id] = 'estimate';
+      continue;
+    }
     const startValue = text(start, key);
     // The Act 84 start is a member's decrease from AOE's worksheet (Act 84 Sec. 3(g)(1)): a State figure, unless it is 0.
     if (key === 'act84' && same(value, startValue)) out[id] = Number(startValue) > 0 ? 'state' : 'start';
     else if (key === 'factor' && same(value, startValue)) out[id] = 'start';
     else if ((key === 'avg' || key === 'frate' || key === 'fy2025' || key === 'density') && same(value, startValue)) out[id] = 'state';
     else out[id] = 'typed';
+  }
+  // Small-school rows 2..10: what the visitor typed (or the link carried), or a ticked suggestion's estimate.
+  for (const row of combinerSchoolRows(state).filter((r) => r.row >= 2)) {
+    for (const field of ['name', 'enrollment', 'district'] as const) {
+      const base = field === 'name' ? COMBINER_ROW_BOXES.name : field === 'enrollment' ? COMBINER_ROW_BOXES.enrollment : COMBINER_ROW_BOXES.district;
+      const value = rowText(state, row.row, field) ?? '';
+      out[rowId(base, row.row)] = value === '' ? null : field === 'enrollment' && schoolEstimated(state, row.row) ? 'estimate' : 'typed';
+    }
   }
   return out;
 }
@@ -340,13 +375,17 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   // A box the page hides for these picks is not the visitor's number (a link may still carry one): leave it out.
   const hidden = new Set(hiddenBoxes(picked, data));
   for (const id of COMBINER_STEP_SET.boxOrder) {
+    if (hidden.has(id)) continue;
     const box = BOXES[id];
-    if (box === undefined || hidden.has(id)) continue; // the year is said under "What this is"
+    // Small-school rows 2..10: a line for each box of each row the state carries, none for the rest.
+    const extra = box === undefined ? rowBox(id) : null;
+    if (box === undefined && extra === null) continue; // the year is said under "What this is"
     const origin = origins[id] ?? null;
-    let value = text(state, box.key);
-    if (box.key === 'schoolIn' && value !== '') value = name(value);
+    let value = box !== undefined ? text(state, box.key) : extra === null ? null : rowText(state, extra.row, extra.field);
+    if (value === null) continue;
+    if ((box?.key === 'schoolIn' || extra?.field === 'district') && value !== '') value = name(value);
     const section: ReportSection = origin === null || origin === 'typed' ? 'typed' : 'state';
-    add(boxLine(at(section, maps.boxLabel[id] ?? id), value, box.unit, origin, LEFT_BLANK));
+    add(boxLine(at(section, maps.boxLabel[id] ?? id), value, box?.unit ?? extra?.unit ?? null, origin, LEFT_BLANK));
   }
 
   // --- The law numbers the figures rest on --------------------------------------------
@@ -384,6 +423,9 @@ export function combinerReport(input: CombinerReportInput): ReportModel {
   }
   if (state.povertyEstimate || state.elEstimate) {
     add(textLine(at('source', 'Estimates'), 'Agency of Education counts of students in each town (school year 2024-25)'));
+  }
+  if (combinerSchoolRows(state).some((r) => schoolEstimated(state, r.row) && r.enrollment.trim() !== '' && !hidden.has(rowId(COMBINER_ROW_BOXES.enrollment, r.row)))) {
+    add(textLine(at('source', 'Small-school enrollment'), SCHOOL_ESTIMATE_SOURCE));
   }
   if (foundation !== null && foundation.district !== null) {
     const note = cardModel(foundation.district, 2030, new Set(), combinerCardOptions(foundation)).dollarsNote;
