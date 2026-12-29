@@ -1,6 +1,7 @@
 import { nodeIndex } from './nodes.ts';
 import { resolveRefs } from './refs.ts';
 import { sparseSheet } from './sheet-sparse.ts';
+import { resultSheet, spendingSheet, stateSheet } from './sheets-tax.ts';
 import { studentsSheet, weightsSheet } from './sheets-students.ts';
 import type { Sheet, Workbook, WorkbookInput } from './types.ts';
 
@@ -11,7 +12,10 @@ export function buildDraftWorkbook(input: WorkbookInput): Workbook {
   sheets.push(studentsSheet(input, index, sheets));
   sheets.push(weightsSheet(input, index, sheets));
   sheets.push(sparseSheet(input, index, sheets));
-  // More sheets are added in Tasks 6 to 9.
+  sheets.push(spendingSheet(input, index, sheets));
+  sheets.push(stateSheet(input, index, sheets));
+  if (input.page === 'funding_taxes') sheets.push(resultSheet(input, index, sheets));
+  // More sheets are added in Tasks 7 to 9.
   return { sheets };
 }
 
