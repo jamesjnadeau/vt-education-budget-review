@@ -24,6 +24,8 @@
  *     range's lower limit is listed in `est_low` instead.
  */
 
+import { rowId, rowNumbers, rowParam } from './small-school-rows.ts';
+
 /** A form field's value, keyed by its DOM element id. */
 export type Scenario = Record<string, string>;
 
@@ -37,7 +39,8 @@ export interface ShareField {
 // the fiscal year / example choice is the first thing a reader sees in the link;
 // the loaded district follows it (plan 2026-12-20-model-matches-state, Task 9:
 // owner's decision Q3, so a link can show the State's figures the sharer saw).
-// Every id below is an existing element id in site/src/components/ModelWizardPage.astro.
+// Every id below is an existing element id in site/src/components/ModelWizardPage.astro,
+// except small-school rows 2..10, which exist only once the page script has added them.
 /**
  * The student-counts switch on the foundation page (a hidden box in StudentSource.astro): the district
  * whose projection the new formula runs on, blank on today's counts. It names the district because a
@@ -64,6 +67,12 @@ export const SHARE_FIELDS: readonly ShareField[] = [
   { id: 'density', param: 'density' },
   { id: 'small-school-name', param: 'school' },
   { id: 'small-school-enrollment', param: 'enrollment' },
+  ...rowNumbers()
+    .slice(1)
+    .flatMap((n) => [
+      { id: rowId('small-school-name', n), param: rowParam('school', n) },
+      { id: rowId('small-school-enrollment', n), param: rowParam('enrollment', n) },
+    ]),
   { id: 'spending', param: 'spending' },
   { id: 'cla', param: 'cla' },
   { id: 'capital-reserve', param: 'capital_reserve' },
