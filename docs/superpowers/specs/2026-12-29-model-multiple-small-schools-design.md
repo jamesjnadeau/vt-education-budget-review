@@ -1,6 +1,6 @@
 # Several small schools on the model page (Step 4) and the combiner
 
-Status: approved 2026-12-29; Phase 1 built (see Phase 1 notes at the end). Size: small change per phase.
+Status: approved 2026-12-29; Phase 1 built (PR #215); Phase 2 built (see the notes at the end). Size: small change per phase.
 
 **Phases.** Phase 1 builds the shared piece and uses it on `/model` (this branch). Phase 2 adopts it on `/combiner` as its own branch and PR. Phase 1 leaves the combiner unchanged. The owner asked for the combiner too, on the view that it shares most of the code.
 
@@ -74,7 +74,16 @@ Everything a visitor reads follows `AGENT.md`'s 5th-grade rule. Draft strings: "
 ## Phase 1 notes (built)
 
 - /combiner is unchanged in source. Its built page differs from an `origin/main` build only by content-hash names of shared chunks (the combiner bundle differs only in minified local names).
-- Open decision: whether ticked schools from one district stay when another district loads. See the whole-branch review.
+- Decided: on `/model` a new district (or a Start card) clears the rows a tick filled; typed rows stay.
+
+## Phase 2 notes (built)
+
+- On `/combiner` a change of picks clears only the tick-filled rows whose district is no longer picked. A kept row keeps its tick, values and estimate mark.
+- The share link carries `school_n`, `enrollment_n`, `school_in_n` for rows 2..10, and `school_est` (the rows whose enrollment was ticked, so it is marked an estimate). Old links open unchanged.
+- A school name repeated anywhere in the pool is refused.
+- The printed report and CSV list every school row.
+- With today's data the school boxes and the suggestions never show on the real page: a pick hides them when AOE publishes its weights, and all 120 usable districts have them. Row 1 was already hidden this way before Phase 2. The rows show when a pick lacks published weights.
+- Follow-ups: three label sets for a row's boxes (page, math and report); the link note numbers rows 2..10 but not row 1.
 
 ## Shared piece (built in Phase 1)
 
