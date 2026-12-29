@@ -1,6 +1,6 @@
 # "Download Excel" on the what-if pages: design
 
-Status: draft, waiting for the owner's approval. Base: `origin/main` at `c96e725`, which lets Step 4 take up to 10 small schools (#215).
+Status: approved by the owner 2026-12-29. Plan: `docs/superpowers/plans/2026-12-29-excel-export.md`. Base: `origin/main` at `c96e725`, which lets Step 4 take up to 10 small schools (#215).
 
 ## Why
 
@@ -83,7 +83,7 @@ Sheets are numbered and named like the step bar, in the page's own order.
 | 7 Result | (no Result step) |
 | 8 New formula | 7 New formula |
 
-**Start** holds the district loaded (if any), the tax year and its status words, the date, a link that reopens the what-if, the colour key, and what cannot be changed here (the year and its laws). In example mode it says in large type that the numbers are not real Vermont law.
+**Start** holds the district loaded (if any), the tax year and its status words, the date, a link that reopens the what-if (as text to copy: Excel limits links in formulas to 255 characters), the colour key, and what cannot be changed here (the year and its laws). In example mode it says in large type that the numbers are not real Vermont law.
 
 **Every other sheet** has up to three blocks:
 
@@ -124,7 +124,7 @@ The math
 | Small schools (up to 10) | A table with one row per school. See below. |
 | Old capital reserve draws, old bond payments | The rows are always there in years that use the rule. Blank counts as none, as on the page. |
 | Excess spending in a year that pauses it | One line says the rule is paused. No rows pretend otherwise. |
-| Student-loss floor (`hold_harmless`) | Rows appear only in a year whose file turns it on. |
+| Student-loss floor (`hold_harmless`) | Rows appear only in a year whose file turns it on. No year the page can load does today. |
 | FY2026 district with the State's own figures | See below. |
 
 The cutoffs 36, 55, 100 and 100, 250 are typed inside `sparsityBand` and `smallSchoolTier` in `model/src/membership.ts`. They move to exported constants that both the engine and the workbook read. No engine result changes.
@@ -213,7 +213,7 @@ Rows follow the engine's hints: `ROUND(…,3)`, `ROUND(…,4)`, `ROUND(…,0)`, 
 - The button markup is its own, not `ResultsActions`, which a test keeps out of the shared page. Each panel's button has its own id.
 - A computed node the description does not place is a build-time test failure, so an engine change cannot silently drop out of the workbook.
 - `results_exported` gains the format `xlsx`, with `page` `funding_taxes` or `foundation_best_guess`, sent only when a file is really made. Still no numbers or text in the event.
-- New dependency: `write-excel-file` (MIT) in `site`. For tests only: `fast-formula-parser` (MIT). It needs help to act like Excel, so the tests supply: MAX and MIN (missing), SUM and AVERAGE (it skips `#N/A` cells; Excel passes the error on) and TRIM (wrong on a blank cell). It also cannot work out one cell while in the middle of another, so the tests go through cells in dependency order. Its rounding is JavaScript's, not Excel's, so only the check in real Excel (7 below) proves rounding; the reviewer found no real district near a half.
+- New dependency: `write-excel-file` (MIT) in `site`. For tests only: `fast-formula-parser` (MIT). It needs help to act like Excel, so the tests supply: MAX, MIN and COUNTA (missing), ROUNDUP (wrong on tiny decimal noise), SUM and AVERAGE (it skips `#N/A` cells; Excel passes the error on) and TRIM (wrong on a blank cell). It also cannot work out one cell while in the middle of another, so the tests go through cells in dependency order. Its rounding is JavaScript's, not Excel's, so only the check in real Excel (7 below) proves rounding; the reviewer found no real district near a half.
 
 ## How we know it is right
 
