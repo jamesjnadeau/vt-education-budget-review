@@ -96,16 +96,15 @@ export async function onExcelClick(step: ExcelStep, deps: ExcelDeps): Promise<vo
 }
 
 /**
- * Wire the page's `[data-excel-download]` buttons (value `result` or `compare`) and the
- * `[data-excel-status]` line. Reads the page through `ModelTool.exportState()` at click time.
+ * Wire the page's `[data-excel]` buttons (value `result` or `compare`); each says things in
+ * the element its `aria-describedby` names. Reads the page through `ModelTool.exportState()` at click time.
  */
 export function attachExcelActions(root: HTMLElement, tool: ModelTool): void {
-  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-excel-download]')];
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>('[data-excel]')];
   if (buttons.length === 0) return;
-  const status = (): HTMLElement | null => document.querySelector<HTMLElement>('[data-excel-status]');
   const page: PageId = root.dataset.page === 'foundation_best_guess' ? 'foundation_best_guess' : 'funding_taxes';
   const sets: readonly RawParameterSet[] = window.__VT_PARAMETERS__ ?? [];
-  const deps: ExcelDeps = {
+  const depsFor = (button: HTMLButtonElement): ExcelDeps => ({
     page,
     exportState: () => tool.exportState(),
     districtName: (slug) => (slug === null || window.__VT_COMBINER__ === undefined ? null : nameOf(slug, window.__VT_COMBINER__)),
@@ -120,17 +119,19 @@ export function attachExcelActions(root: HTMLElement, tool: ModelTool): void {
     write: async (book) => (await import('../workbook/write-xlsx.ts')).toXlsx(book),
     download: (blob, name) => downloadBlob(blob, name, browserDownload()),
     say: (text) => {
-      const line = status();
+      // The button's own status line, named by its aria-describedby.
+      const line = document.getElementById(button.getAttribute('aria-describedby') ?? '');
       if (line && line.textContent !== text) line.textContent = text;
     },
     setBusy: (busy) => {
-      for (const b of buttons) b.disabled = busy;
+      button.disabled = busy;
     },
     track,
     now: () => new Date(),
-  };
+  });
   for (const button of buttons) {
-    const step: ExcelStep = button.dataset.excelDownload === 'compare' ? 'compare' : 'result';
+    const step: ExcelStep = button.dataset.excel === 'compare' ? 'compare' : 'result';
+    const deps = depsFor(button);
     button.addEventListener('click', () => void onExcelClick(step, deps));
   }
 }

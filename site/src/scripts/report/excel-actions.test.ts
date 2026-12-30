@@ -1,10 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import type { PageId } from '../../lib/track.ts';
 import type { FoundationExportState } from '../model-tool.ts';
 import { starts } from '../workbook/starts.test-support.ts';
 import type { Workbook } from '../workbook/types.ts';
-import { excelFilename, onExcelClick, type ExcelDeps } from './excel-actions.ts';
+import { attachExcelActions, excelFilename, onExcelClick, type ExcelDeps } from './excel-actions.ts';
 
 const start = starts().find((s) => s.name === 'FY2027')!;
 
@@ -56,6 +56,47 @@ describe('excelFilename', () => {
       'foundation-best-guess-fy2026-adjusted-2026-12-29.xlsx',
     );
     expect(excelFilename('funding_taxes', { kind: 'example' }, '2026-12-29')).toBe('funding-taxes-example-2026-12-29.xlsx');
+  });
+});
+
+describe('attachExcelActions', () => {
+  it('finds buttons by data-excel and writes to the status element each names with aria-describedby', () => {
+    const statuses: Record<string, { textContent: string }> = {
+      'excel-result-status': { textContent: '' },
+      'excel-compare-status': { textContent: '' },
+    };
+    const button = (step: string, describedBy: string) => {
+      const listeners: Array<() => void> = [];
+      return {
+        dataset: { excel: step },
+        disabled: false,
+        getAttribute: (n: string) => (n === 'aria-describedby' ? describedBy : null),
+        addEventListener: (_t: string, f: () => void) => listeners.push(f),
+        click: () => listeners.forEach((f) => f()),
+      };
+    };
+    const result = button('result', 'excel-result-status');
+    const compare = button('compare', 'excel-compare-status');
+    const queried: string[] = [];
+    vi.stubGlobal('document', {
+      querySelectorAll: (sel: string) => {
+        queried.push(sel);
+        return sel === '[data-excel]' ? [result, compare] : [];
+      },
+      getElementById: (id: string) => statuses[id] ?? null,
+    });
+    vi.stubGlobal('window', {});
+    try {
+      attachExcelActions({ dataset: {} } as unknown as HTMLElement, { resetDistrict: () => false, exportState: () => null });
+      expect(queried).toEqual(['[data-excel]']);
+      compare.click();
+      expect(statuses['excel-compare-status']!.textContent).toBe('Fill in the steps first. There is nothing to save yet.');
+      expect(statuses['excel-result-status']!.textContent).toBe('');
+      result.click();
+      expect(statuses['excel-result-status']!.textContent).toBe('Fill in the steps first. There is nothing to save yet.');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
 
