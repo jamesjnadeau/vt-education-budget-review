@@ -1,6 +1,6 @@
 # Merger Comparisons page: design
 
-Status: **approved by the owner, 2026-12-30.** Nothing is built. Plan: `docs/superpowers/plans/2026-12-30-merger-comparisons.md`. Base: `origin/main` at `e295e85` (#217).
+Status: **approved by the owner, 2026-12-30. Built on branch `feat/merger-comparisons`; not pushed.** Plan: `docs/superpowers/plans/2026-12-30-merger-comparisons.md`. Base: `origin/main` at `e295e85` (#217).
 Page: `/model/merger-comparisons/`. Size: a project, one PR, plus a small data PR first (decision 6).
 A builder check on 2026-12-30 re-derived the facts table with its own code; its corrections are in.
 

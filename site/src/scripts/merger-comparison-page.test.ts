@@ -102,6 +102,8 @@ describe.skipIf(!existsSync(join(DIST, 'model', 'merger-comparisons', 'index.htm
     const main = /<main[\s\S]*?<\/main>/.exec(built)?.[0] ?? '';
     expect(main.length).toBeGreaterThan(1000);
     expect(gluedWords(main)).toEqual([]);
+    // A sentence must not run into the link after it ("made.Read").
+    expect(main.match(/[.,;:!?]<a\b/g) ?? []).toEqual([]);
   });
   it('group page 2 links to ?group=2, and group page 6 has no such link', () => {
     expect(html('groupings/2/index.html')).toContain('/model/merger-comparisons/?group=2');

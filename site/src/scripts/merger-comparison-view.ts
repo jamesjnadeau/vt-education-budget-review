@@ -160,15 +160,16 @@ export function filledInMarkup(c: Ready, sources: MergerSources): string {
     .map((r) => {
       const t = data.towns[r.town];
       const value = t?.cla == null ? DASH : formatValue(t.cla, 'ratio');
-      return `<tr><th scope="row">${esc(nameOf(r.town, data))}</th><td class="numeric">${esc(value)}</td><td>${esc(t?.cla_source ?? 'none on file')}</td></tr>`;
+      return `<li><strong>${esc(nameOf(r.town, data))}:</strong> ${esc(value)}. Source: ${esc(t?.cla_source ?? 'none on file')}.</li>`;
     })
     .join('');
   return (
     mergers +
     `<p>Statewide average spending for each weighted student: ${esc(avg)}.</p>` +
     `<p>${esc(density)}</p>` +
-    `<p>Each town’s common level of appraisal is ${esc(copy('claGloss'))}.</p>` +
-    `<table class="merger-table"><caption>Common level of appraisal, by town</caption><thead><tr><th scope="col">Town</th><th scope="col">Common level of appraisal</th><th scope="col">Source</th></tr></thead><tbody>${cla}</tbody></table>`
+    `<h4>Common level of appraisal, by town</h4>` +
+    `<p>A town’s common level of appraisal is ${esc(copy('claGloss'))}.</p>` +
+    `<ul class="merger-cla">${cla}</ul>`
   );
 }
 

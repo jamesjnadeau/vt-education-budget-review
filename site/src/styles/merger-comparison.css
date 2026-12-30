@@ -39,8 +39,13 @@
 }
 .merger-page .merger-table td,
 .merger-page .merger-table th {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   vertical-align: top;
+}
+/* The rates keep their digits together; the difference may wrap at its space ("$0.1375 / less"). */
+.merger-page .merger-table td:nth-child(2),
+.merger-page .merger-table td:nth-child(3) {
+  white-space: nowrap;
 }
 .merger-page .merger-why > summary {
   cursor: pointer;
@@ -50,6 +55,7 @@
   font-size: 0.85rem;
   margin: 0.25rem 0 0;
   white-space: normal;
+  max-width: 12rem;
 }
 .merger-page .merger-single {
   font-weight: 400;
@@ -65,11 +71,11 @@
 /* A phone: the two tables stack (they are two tables), so none needs to scroll sideways. */
 @media (max-width: 40rem) {
   .merger-page .merger-table {
-    font-size: 0.85rem;
+    font-size: 0.8rem;
   }
   .merger-page .merger-table td,
   .merger-page .merger-table th {
-    padding: 0.35rem 0.3rem;
+    padding: 0.35rem 0.25rem;
   }
   .merger-page .merger-facts {
     grid-template-columns: 1fr;
