@@ -28,11 +28,11 @@ export const PAGES = [
   '/model/foundation/',
   '/model/foundation/projections/',
   '/combiner/',
-  // With a group in the address: the tables are empty without one.
-  '/model/merger-comparisons/?group=2',
   '/methodology/',
   '/methodology/small-sparse/',
   '/ltwadm-error/',
+  // With a group in the address: the tables are empty without one.
+  '/model/merger-comparisons/?group=2',
   '/small-sparse/',
   '/faq/',
   '/groupings/1/',
