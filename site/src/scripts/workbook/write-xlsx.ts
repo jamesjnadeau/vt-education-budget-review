@@ -38,7 +38,8 @@ function toLibCell(cell: Cell | null): LibCell {
 
   if (cell.formula !== undefined) {
     out.formula = cell.formula;
-    out.type = isText ? String : Number;
+    // A yes/no result has a plain format but a text value; the library needs the type to match the value.
+    out.type = isText || typeof cell.value === 'string' ? String : Number;
     if (cell.value !== undefined && cell.value !== null) out.value = cell.value;
     if (numFmt) out.format = numFmt;
     return out;

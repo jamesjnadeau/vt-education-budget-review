@@ -20,7 +20,7 @@ describe('Students and Weights sheets', () => {
       const book = buildDraftWorkbook(start.input);
 
       it('names the sheets by step', () => {
-        expect(book.sheets.slice(0, 2).map((s) => s.name)).toEqual(['2 Students', '3 Weights']);
+        expect(book.sheets.slice(1, 3).map((s) => s.name)).toEqual(['2 Students', '3 Weights']);
       });
 
       it('matches the site unchanged', () => {

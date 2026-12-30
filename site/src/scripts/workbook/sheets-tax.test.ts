@@ -46,7 +46,7 @@ describe('Spending, State figure and Result sheets', () => {
       const book = buildDraftWorkbook(start.input);
 
       it('names the sheets by step', () => {
-        expect(book.sheets.slice(3, 6).map((s) => s.name)).toEqual(['5 Spending', '6 State figure', '7 Result']);
+        expect(book.sheets.slice(4, 7).map((s) => s.name)).toEqual(['5 Spending', '6 State figure', '7 Result']);
       });
 
       it('matches the site unchanged', () => {
@@ -84,7 +84,7 @@ describe('Spending, State figure and Result sheets', () => {
       });
 
       it('has the Act 84 rows only when the year has the transition', () => {
-        const ids = book.sheets[4]!.rows.flatMap((r) => r.map((c) => c?.id));
+        const ids = book.sheets[5]!.rows.flatMap((r) => r.map((c) => c?.id));
         const has = ids.includes('state.act84_floor');
         expect(has).toBe(finalRateId(start.input) === 'state.act84_floor');
         expect(has).toBe(start.input.computed.parameters.parameters.has('tax.transition.phase_out_share'));

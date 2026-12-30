@@ -25,7 +25,7 @@ const plain = all.filter((s) => s.input.stateLoad === null);
 
 const NAME = (n: number): string => (n === 1 ? 'small-school-name' : `small-school-name-${n}`);
 const ENROLL = (n: number): string => (n === 1 ? 'small-school-enrollment' : `small-school-enrollment-${n}`);
-const SPARSE = 2;
+const SPARSE = 3;
 
 function cellOf(book: Workbook, id: string): Cell {
   for (const row of book.sheets[SPARSE]!.rows) for (const c of row) if (c?.id === id) return c;
