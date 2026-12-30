@@ -1,0 +1,215 @@
+---
+// How to use /combiner/, with one worked example: Act 170 Group 19 combined two ways.
+// Every figure in the example comes from lib/combiner-how-to.ts, which a test checks against
+// the tool on the build's own data (scripts/combiner-how-to.test.ts).
+import Base from '../../../layouts/Base.astro';
+import {
+  HOW_TO_CHOICES,
+  HOW_TO_GROUP,
+  HOW_TO_TOWNS,
+  HOW_TO_WHAT_IF,
+  HOW_TO_YEAR,
+  howToLink,
+} from '../../../lib/combiner-how-to.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const [a, b] = HOW_TO_CHOICES as [(typeof HOW_TO_CHOICES)[number], (typeof HOW_TO_CHOICES)[number]];
+const linkA = howToLink(base, a);
+const linkB = howToLink(base, b);
+const town = (slug: string) => HOW_TO_TOWNS.find((t) => t.slug === slug)!;
+const alburgh = town('town/alburgh');
+const southHero = town('town/south-hero');
+const colchester = town('town/colchester');
+const milton = town('town/milton');
+---
+
+<Base
+  title="How to use Combine districts | Vermont School Budgets"
+  description="A step-by-step guide to the Combine districts tool, with a real example that compares two ways to combine the same districts."
+>
+  <h1>How to use Combine districts</h1>
+  <p class="lede">
+    The <a href={`${base}/combiner/`}>Combine districts</a> page lets you pick two or more school districts and treat
+    them as one. It shows what each town's home tax rate would be if they were combined. This guide walks through the
+    page one step at a time. Then it works through a real example, combining the same districts two different ways.
+  </p>
+
+  <p class="notice">
+    <strong>These are not State figures.</strong> The page uses the State's own numbers and the steps the law sets
+    out. But a combined district does not exist yet, so no one has published its figures. Treat every result as a
+    picture of what could happen, not a forecast. Only FY{HOW_TO_YEAR} (the 2025–2026 school year) can be run for now.
+  </p>
+
+  <h2 id="steps">The steps, one at a time</h2>
+  <p>
+    The page has nine steps. A bar at the top shows them. Use <strong>Next</strong> and <strong>Back</strong> to move.
+    On most steps, a box called “The math, with your numbers plugged in” shows how the step's numbers are worked out.
+    Click a number in it to go back to where it came from.
+  </p>
+  <ol>
+    <li>
+      <strong>Start.</strong> Pick how to build your group. You can use a merger study group (one of the groups Act 170,
+      a 2026 law, set up to study joining into larger districts). You can use a <strong>supervisory union</strong> (a set
+      of school districts that share one central office). Or you can pick districts yourself.
+    </li>
+    <li>
+      <strong>Your districts.</strong> Search for districts and add them. Use <strong>Take out</strong> to drop one. You
+      need at least two districts that can be combined. If one can't be, the page says why.
+    </li>
+    <li>
+      <strong>Check your group.</strong> See each district's students and the total. The page counts students by <strong>average daily membership</strong> (the number of students who live in a district and go to school), as
+      the State counts them.
+    </li>
+    <li>
+      <strong>Extra weight.</strong> The law counts some students extra, such as students from lower-income homes and
+      students learning English. The State already counts these for every district. So most of the time there are no
+      boxes to fill in here.
+    </li>
+    <li>
+      <strong>Sparse areas.</strong> A district where few people live in each square mile can count extra students. This
+      box starts at the State's figure for the towns you picked.
+    </li>
+    <li>
+      <strong>Spending.</strong> The <strong>spending factor</strong> says how much the combined district would spend. A
+      factor of 1 means the same total the districts spend now. 0.95 means 5% less. It starts at 1, so any change in
+      spending is one you chose.
+    </li>
+    <li>
+      <strong>The State's figure.</strong> Here the spending per student becomes a tax rate. One box is for the <strong>Act 84</strong> cut (a 2024 law that lowers the rate for some districts, by less each year until 2029).
+      The law says a combined district gets the largest cut any of its districts had. So the box starts there.
+    </li>
+    <li>
+      <strong>Result.</strong> A table shows each town's rate today and its rate if combined, and how much it goes up or
+      down. Click <strong>Show the math</strong> under a town to see every number behind its rate. Here you can open a
+      printable report, download a spreadsheet file (CSV), or copy a link that opens the same choices.
+    </li>
+    <li>
+      <strong>New formula.</strong> This step shows how the new school funding formula would treat the combined
+      district from 2030 to 2034. It is not law yet. It shows what the State would pay the district. To see the
+      tax rate under the new formula, type a <strong>yield</strong> (how many dollars a $1.00 tax rate raises for each
+      student). The State sets the yield each year, and no one knows yet what it will be.
+    </li>
+  </ol>
+  <p>
+    You can type your own number in any box. A number you type is not a published figure, and the result can change a
+    lot because of it.
+  </p>
+
+  <h2 id="example">Example: one group, two ways to combine it</h2>
+  <p>
+    Merger study group {HOW_TO_GROUP} has five districts: {b.districtNames.slice(0, -1).join(', ')} and {b.districtNames[b.districtNames.length - 1]}. Three of them, on the islands and in Alburgh, already share one
+    central office: the Grand Isle Supervisory Union. So a study committee might ask: should the three island
+    districts combine on their own, or should all five?
+  </p>
+
+  <h3>Choice A: the three island districts</h3>
+  <ol>
+    <li>
+      On Start, pick <strong>A supervisory union</strong>. Search for Grand Isle.
+      Then press <strong>Use these</strong> beside Grand Isle Supervisory Union.
+    </li>
+    <li>On Your districts, check that the three districts are there.</li>
+    <li>Press <strong>Next</strong> until you reach Result. Leave every box as it is.</li>
+  </ol>
+  <p>Or <a href={linkA}>open choice A</a> straight on its Result step.</p>
+  <p>
+    Step 3 shows {a.students} students in all. Step 6 adds up the districts' spending: {a.spending}, or {a.perWeightedStudent} for each weighted student (each student counted with any extra weight). Step 7's Act 84 box starts at ${a.act84}, the cut {a.act84From} had.
+  </p>
+
+  <h3>Choice B: all of Group {HOW_TO_GROUP}</h3>
+  <ol>
+    <li>On Start, pick <strong>A merger study group</strong>, then <strong>Use this group</strong> beside Group {HOW_TO_GROUP}.</li>
+    <li>On Your districts, check that all five districts are there.</li>
+    <li>Press <strong>Next</strong> until you reach Result.</li>
+  </ol>
+  <p>Or <a href={linkB}>open choice B</a> straight on its Result step.</p>
+  <p>
+    Now step 3 shows {b.students} students. Spending adds up to {b.spending}, or {b.perWeightedStudent} for each
+    weighted student. The Act 84 box starts at ${b.act84}, the cut {b.act84From} had. That is larger than any island
+    district's cut, and a larger cut lowers every town's rate.
+  </p>
+
+  <h3>The two choices side by side</h3>
+  <p>
+    The page shows one choice at a time. To compare two, open each in its own browser tab, or print the report for
+    each. Here are the rates from each choice's Result step.
+  </p>
+  <div class="scroll-x" tabindex="0" role="region" aria-labelledby="how-to-compare-caption">
+    <table>
+      <caption id="how-to-compare-caption">
+        Each town's home tax rate, in dollars for each $100 of home value, FY{HOW_TO_YEAR}
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Town</th>
+          <th scope="col" class="numeric">Rate today</th>
+          <th scope="col" class="numeric">Choice A: island districts</th>
+          <th scope="col" class="numeric">Choice B: all of Group {HOW_TO_GROUP}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          HOW_TO_TOWNS.map((t) => (
+            <tr>
+              <th scope="row">{t.name}</th>
+              <td class="numeric">{t.today}</td>
+              <td class="numeric">{t.combined.a ?? 'Not in this choice'}</td>
+              <td class="numeric">{t.combined.b ?? 'Not in this choice'}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p>What the table shows:</p>
+  <ul>
+    <li>
+      In both choices, South Hero and the three towns of Champlain Islands go down. They go down a little more in
+      choice B.
+    </li>
+    <li>
+      Alburgh goes up in both: from {alburgh.today} to {alburgh.combined.a} in choice A, and to {alburgh.combined.b} in choice B.
+    </li>
+    <li>
+      Colchester and Milton go up in choice B: Colchester from {colchester.today} to {colchester.combined.b}, and Milton
+      from {milton.today} to {milton.combined.b}.
+    </li>
+  </ul>
+  <p>
+    A town's rate also depends on its <strong>common level of appraisal</strong> (how close the town's listed property
+    values are to what homes really sell for). That is why towns in the same combined district can have different
+    rates.
+  </p>
+
+  <h3>Try a change</h3>
+  <p>
+    Suppose the three island districts combined and spent 5% less in total. Open choice A, go to the Spending step, and
+    change the spending factor from 1 to {HOW_TO_WHAT_IF.factor}. On Result, {HOW_TO_WHAT_IF.towns[0].name}'s rate is now {HOW_TO_WHAT_IF.towns[0].rate} (it was {alburgh.combined.a}), and {HOW_TO_WHAT_IF.towns[1].name}'s is {HOW_TO_WHAT_IF.towns[1].rate} (it was {southHero.combined.a}). Saving money is a choice you make in the box. The
+    page never assumes it.
+  </p>
+
+  <h3>Under the new formula</h3>
+  <p>
+    The New formula step opens on 2034, the first year the new formula stands alone. For choice A, the page says the
+    State would pay the combined district at least {a.payment2034}. For choice B, it says at least {b.payment2034}. The
+    new formula also limits how much more voters can approve on top of that: at least {a.limit2034} for choice A, and {b.limit2034} for choice B. In both choices, the districts spend more today than the payment and the limit added
+    together, and the page says so. The new formula is not law yet, and these figures are in today's dollars.
+  </p>
+
+  <h2 id="read-carefully">Before you use the numbers</h2>
+  <ul>
+    <li>
+      Small changes in any box can move a rate a lot. Say which boxes you changed when you share a result. The copied
+      link keeps your choices.
+    </li>
+    <li>
+      The State's FY{HOW_TO_YEAR} student counts include a counting mistake the State has said it made. Read about <a href={`${base}/ltwadm-error/`}>the counting mistake</a>.
+    </li>
+    <li>
+      The example's numbers were checked against the page on the data it uses now. If the State's figures change, the
+      page's numbers will too.
+    </li>
+  </ul>
+
+  <p><a href={`${base}/combiner/`}>Go to Combine districts</a></p>
+</Base>
