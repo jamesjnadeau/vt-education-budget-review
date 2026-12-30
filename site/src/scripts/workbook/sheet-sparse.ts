@@ -2,11 +2,10 @@ import { SMALL_SCHOOL_ENROLLMENT_CUTOFFS, SPARSITY_DENSITY_CUTOFFS } from '@vt-b
 import type { CalcNode } from '@vt-budget/model';
 
 import { rowId, rowNumbers } from '../small-school-rows.ts';
-import { carryRow, entryRow, lawRow, resultRow } from './cells.ts';
+import { carryRow, changedRow, entryColumns, entryRow, entryWidths, lawRow, resultRow, stateRows } from './cells.ts';
 import { sheetName } from './sheets-students.ts';
 import type { Cell, Row, Sheet, WorkbookInput } from './types.ts';
 
-const WIDTHS = [48, 18, 60];
 const DENSITY_CITE = '16 V.S.A. § 4010(d)(4)';
 const SCHOOL_CITE = '16 V.S.A. § 4010(d)(5)';
 
@@ -114,6 +113,7 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
   const table = schoolTable(numberOf(input.scenario['density']), rowsIn, lawOf);
 
   // --- Your numbers ------------------------------------------------------
+  const state = input.stateLoad;
   const entries: Row[] = [entryRow(input, 'density', ['sparse.density'])];
   for (const n of rowNumbers()) {
     const r = rowsIn[n - 1] as SchoolRowValue;
@@ -131,12 +131,26 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
     );
   }
 
+  if (state !== null) {
+    const cells = rowNumbers().flatMap((n) => [`box.${rowId('small-school-name', n)}`, `box.${rowId('small-school-enrollment', n)}`]);
+    entries.push(
+      changedRow(
+        'changed.schools',
+        'Any small school listed?',
+        `IF(COUNTA(${cells.map((c) => `{${c}}`).join(',')})>0,"yes","no")`,
+        cells.some((c) => (input.scenario[c.slice(4)] ?? '').trim() !== '') ? 'yes' : 'no',
+        'Yes replaces the State’s small-school amount with the schools listed here.',
+      ),
+    );
+  }
+
   // --- From earlier sheets -------------------------------------------------
   const carried: Row[] = [
     carryRow(earlier, name, 'students.total', 'required_entry'),
     carryRow(earlier, name, 'weights.grade_total', 'number'),
     carryRow(earlier, name, 'weights.poverty', 'number'),
     carryRow(earlier, name, 'weights.english', 'number'),
+    ...(state === null ? [] : [carryRow(earlier, name, 'changed.counts', 'number')]),
   ];
 
   // --- Law numbers ---------------------------------------------------------
@@ -177,14 +191,16 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
   );
   const worked: Row[] = [
     result('sparse.pick', 'Sparse-area weight for this density', pickFormula, [], 'Picked from the density. Shows #N/A until the density is filled in.', table.pick),
-    result(
-      'sparse.weight',
-      'Extra for sparse areas',
-      `{${carriedId('students.total')}}*{sparse.pick}`,
-      ['sparse.weight'],
-      'All students times the sparse-area weight.',
-      undefined,
-    ),
+    ...stateRows(input, index, {
+      id: 'sparse.weight',
+      text: 'Extra for sparse areas',
+      formula: `IF({sparse.pick}=0,0,{${carriedId('students.total')}}*{sparse.pick})`,
+      nodes: ['sparse.weight'],
+      usedNodes: ['sparse.weight', 'sparse.weight.published'],
+      how: 'All students times the sparse-area weight.',
+      state: state?.parts.weights.sparsity,
+      when: `OR({${carriedId('changed.counts')}}="yes",{changed.density}="yes")`,
+    }),
     result(
       'school.count',
       'Small schools can count',
@@ -218,14 +234,27 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
     );
   }
   worked.push(
-    result(
-      'school.total',
-      'Extra for small schools',
-      `SUM(${rowNumbers().map((n) => `{school.extra.${n}}`).join(',')})`,
-      ['sparse.small_school.weight'],
-      'The ten small-school amounts added.',
-      table.total,
-    ),
+    ...(state === null
+      ? [
+          result(
+            'school.total',
+            'Extra for small schools',
+            `SUM(${rowNumbers().map((n) => `{school.extra.${n}}`).join(',')})`,
+            ['sparse.small_school.weight'],
+            'The ten small-school amounts added.',
+            table.total,
+          ),
+        ]
+      : stateRows(input, index, {
+          id: 'school.total',
+          text: 'Extra for small schools',
+          formula: `SUM(${rowNumbers().map((n) => `{school.extra.${n}}`).join(',')})`,
+          nodes: ['sparse.small_school.weight'],
+          usedNodes: ['sparse.small_school.weight', 'sparse.small_school.published'],
+          how: 'The ten small-school amounts added.',
+          state: state.parts.weights.small_school,
+          when: 'OR({changed.density}="yes",{changed.schools}="yes")',
+        })),
     result(
       'weights.demographic_total',
       'Extra students from low-income homes, English learners, and sparse and small-school weights',
@@ -279,7 +308,7 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
   const rows: Row[] = [
     [{ style: 'title', value: name }],
     heading('Your numbers'),
-    columns,
+    entryColumns(input),
     ...entries,
     blank,
     heading('From earlier sheets'),
@@ -295,5 +324,5 @@ export function sparseSheet(input: WorkbookInput, index: ReadonlyMap<string, Cal
     columns,
     ...worked,
   ];
-  return { name, widths: WIDTHS, rows };
+  return { name, widths: entryWidths(input), rows };
 }
