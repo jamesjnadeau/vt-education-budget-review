@@ -64,6 +64,7 @@ const updated = longDate(entry.data.last_updated.toISOString().slice(0, 10));
   <p class="lede">
     Who is in this group, how it is doing, when it meets next, and what it has done so far.
   </p>
+  <p><a href={`${base}/timeline/`}>See the Act 170 timeline</a>.</p>
   <p style="color:var(--text-muted);font-size:.88rem">Last updated {updated}</p>
   <Content />
   {sources && <GroupSources view={sources} />}

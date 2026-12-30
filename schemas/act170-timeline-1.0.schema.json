@@ -1,0 +1,122 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vt-budget:schema:act170-timeline:1.0",
+  "title": "Act 170 merger promises and their outcomes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sources", "promises"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "sources": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "promises": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/promise" }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "date": { "type": "string", "format": "date" },
+    "due": {
+      "anyOf": [
+        { "$ref": "#/$defs/date" },
+        { "type": "string", "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$" }
+      ]
+    },
+    "url": { "type": "string", "format": "uri", "pattern": "^https?://" },
+    "cite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source"],
+      "properties": {
+        "source": { "$ref": "#/$defs/id" },
+        "where": { "type": "string", "minLength": 1 }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "publisher", "url", "date"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "publisher": { "type": "string", "minLength": 1 },
+        "url": { "$ref": "#/$defs/url" },
+        "date": {
+          "anyOf": [{ "$ref": "#/$defs/date" }, { "type": "null" }]
+        },
+        "file": { "type": "string", "minLength": 1 },
+        "note": { "type": "string", "minLength": 1 }
+      }
+    },
+    "promise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id", "title", "by", "owner", "kind", "due", "promised", "later_dues",
+        "applies_if", "outcome", "done_on", "what_happened", "evidence", "checked_on", "related"
+      ],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string", "minLength": 1 },
+        "by": { "$ref": "#/$defs/party" },
+        "owner": { "$ref": "#/$defs/party" },
+        "kind": { "enum": ["law", "contract", "plan"] },
+        "due": { "$ref": "#/$defs/due" },
+        "due_label": { "type": "string", "minLength": 1 },
+        "promised": { "$ref": "#/$defs/cite" },
+        "later_dues": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["due", "source", "changed_by"],
+            "properties": {
+              "due": { "$ref": "#/$defs/due" },
+              "source": { "$ref": "#/$defs/id" },
+              "changed_by": { "enum": ["law", "promiser"] }
+            }
+          }
+        },
+        "applies_if": {
+          "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+        },
+        "outcome": { "enum": ["done", "partly", "dropped", "not-needed", "none-found"] },
+        "done_on": {
+          "anyOf": [
+            { "$ref": "#/$defs/due" },
+            { "const": "unknown" },
+            { "type": "null" }
+          ]
+        },
+        "what_happened": {
+          "anyOf": [{ "type": "string", "minLength": 1 }, { "type": "null" }]
+        },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/cite" } },
+        "checked_on": { "$ref": "#/$defs/date" },
+        "related": { "type": "array", "items": { "$ref": "#/$defs/id" }, "uniqueItems": true },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["group", "date", "source_url"],
+            "properties": {
+              "group": { "type": "integer", "minimum": 1 },
+              "date": { "$ref": "#/$defs/date" },
+              "source_url": { "$ref": "#/$defs/url" }
+            }
+          }
+        }
+      }
+    },
+    "party": {
+      "enum": [
+        "legislature", "aoe", "vtlc", "state-board", "facilitator", "merger-groups",
+        "districts", "contractor", "secretary-of-state", "voters"
+      ]
+    }
+  }
+}

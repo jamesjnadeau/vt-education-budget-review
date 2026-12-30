@@ -1,0 +1,120 @@
+---
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import TimelineCard from '../../components/TimelineCard.astro';
+import timelineDoc from '../../generated/act170-timeline.json';
+import { parseTracker, splitFrontmatter, type LogEntry } from '../../lib/tracker.ts';
+import {
+  dueText, effectiveDue, isPastDue, lastDay, markerIndex, nextUp, statusOf, timelineMonths, vermontDate,
+  type Meeting, type Promise170, type StatusInput, type TimelineDoc, type TimelineMonth,
+} from '../../lib/timeline.ts';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const { promises, sources } = timelineDoc as TimelineDoc;
+const sourceById = new Map(sources.map((source) => [source.id, source]));
+const titleById = new Map(promises.map((promise) => [promise.id, promise.title]));
+const meetings: Meeting[] = (await getCollection('trackers')).flatMap((entry) => {
+  const file = entry.filePath ?? `site/src/content/trackers/${entry.id}.md`;
+  const { body, bodyFirstLine } = splitFrontmatter(readFileSync(resolve(process.cwd(), file), 'utf8'));
+  return parseTracker(body, bodyFirstLine).log.map((log: LogEntry) => ({ ...log, group: entry.data.group }));
+});
+const months = timelineMonths(promises, meetings);
+const ordered = months.flatMap((month) => month.promises);
+const today = vermontDate(new Date());
+const statuses = new Map(ordered.map((p) => [p.id, statusOf(p, today)]));
+const pastDue = new Set(ordered.filter((p) => isPastDue(statuses.get(p.id)!)).map((p) => p.id));
+const next = new Set(nextUp(ordered, today).map((p) => p.id));
+const payload: (StatusInput & { id: string })[] = ordered.map(({ id, due, later_dues, outcome, done_on, checked_on }) =>
+  ({ id, due, later_dues, outcome, done_on, checked_on }),
+);
+
+type Block = { type: 'month'; value: TimelineMonth } | { type: 'card'; value: Promise170 } | { type: 'today' };
+const blocks: Block[] = months.flatMap<Block>((month) => [
+  { type: 'month', value: month },
+  ...month.promises.map((promise) => ({ type: 'card' as const, value: promise })),
+]);
+const marker = ordered[markerIndex(ordered.map((p) => lastDay(effectiveDue(p))), today)];
+const at = marker ? blocks.findIndex((block) => block.type === 'card' && block.value.id === marker.id) : blocks.length;
+// Before the first card in a month, put the marker before its heading and fold too.
+blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { type: 'today' });
+---
+
+<Base title="Act 170 timeline | Vermont School Budgets" description="What was promised about school mergers, and what happened.">
+  <script slot="head" is:inline>
+    // Listen before the deferred timeline module loads; our own scroll is not input.
+    (() => {
+      const controller = new AbortController();
+      const movement = { moved: false, stop: () => controller.abort() };
+      window.act170ReaderMovement = movement;
+      const markMoved = () => {
+        movement.moved = true;
+        movement.stop();
+      };
+      for (const type of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+        window.addEventListener(type, markMoved, { capture: true, passive: true, signal: controller.signal });
+      }
+    })();
+  </script>
+  <h1 id="timeline-top">Act 170 timeline</h1>
+  <p class="lede">What was promised about school mergers, and what happened.</p>
+  <p><a class="tl-go-today" href="#today">Go to today</a></p>
+  <noscript>This page was made on {dueText(today)}. Dates after that may be out of date.</noscript>
+  <p>Act 170 is a Vermont law. AOE is the Agency of Education. The lead facilitator helps run the merger talks. This page covers only the school merger work in the law. The law sets other dates that are not listed here.</p>
+
+  <div id="timeline">
+    {blocks.map((block) => {
+      if (block.type === 'today') return (
+        <section id="today">
+          <h2>Act 170 timeline</h2>
+          <p>Today: <time data-today datetime={today}>{dueText(today)}</time></p>
+          <p><a href="#timeline-top">Back to top</a></p>
+          <h3>Past due</h3>
+          <p data-none-past-due hidden={pastDue.size > 0}>No promises are past due.</p>
+          <ul data-past-due hidden={pastDue.size === 0}>
+            {ordered.map((p) => <li data-for={p.id} hidden={!pastDue.has(p.id)}><a href={`#${p.id}`}>{p.title}</a></li>)}
+          </ul>
+          <div data-next-section hidden={next.size === 0}>
+            <h3>Next</h3>
+            <ul data-next>
+              {ordered.map((p) => (
+                <li data-for={p.id} hidden={!next.has(p.id)}>
+                  <a href={`#${p.id}`}>{p.title}</a> · <time datetime={effectiveDue(p)}>{(effectiveDue(p) === p.due && p.due_label) || dueText(effectiveDue(p))}</time>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      );
+      if (block.type === 'card') return (
+        <TimelineCard promise={block.value} status={statuses.get(block.value.id)!} sources={sourceById} titles={titleById} />
+      );
+      const { month, meetings } = block.value;
+      return (
+        <>
+          <h2 class="tl-month" data-month={month}>{dueText(month)}</h2>
+          {meetings.length > 0 && (
+            <details class="tl-meetings">
+              <summary>Merger group meetings in {dueText(month)}</summary>
+              <ul>
+                {meetings.map((meeting) => (
+                  <li>
+                    <time datetime={meeting.date}>{dueText(meeting.date)}</time> · <a href={`${base}/groupings/${meeting.group}/tracker/`}>Group {meeting.group} tracker</a>
+                    {' — '}{meeting.outcome}
+                    {meeting.minutesUrl && <> · <a href={meeting.minutesUrl}>Minutes</a></>}
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </>
+      );
+    })}
+  </div>
+  <script is:inline id="timeline-data" type="application/json" set:html={JSON.stringify(payload).replaceAll('<', '\\u003c')} />
+  <script>
+    import { initTimeline } from '../../scripts/timeline.ts';
+    initTimeline();
+  </script>
+</Base>

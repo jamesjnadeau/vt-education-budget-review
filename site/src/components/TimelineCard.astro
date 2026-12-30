@@ -1,0 +1,92 @@
+---
+import { dueText, effectiveDue, lastDay, STATUS_LABEL, type Party, type Promise170, type StatusKey, type TimelineSource } from '../lib/timeline.ts';
+
+interface Props {
+  promise: Promise170;
+  status: StatusKey;
+  sources: Map<string, TimelineSource>;
+  titles: Map<string, string>;
+}
+
+const { promise, status, sources, titles } = Astro.props;
+const party: Record<Party, string> = {
+  legislature: 'Vermont Legislature',
+  aoe: 'Agency of Education',
+  vtlc: 'Vermont Learning Collaborative (VTLC)',
+  'state-board': 'State Board of Education',
+  facilitator: 'Lead facilitator',
+  'merger-groups': 'Merger study groups',
+  districts: 'School districts',
+  contractor: 'Contractor',
+  'secretary-of-state': 'Secretary of State',
+  voters: 'Voters',
+};
+const kind = { law: 'a law', contract: 'a contract', plan: 'a plan' }[promise.kind];
+const contractCaveat = 'This was due to AOE, not to the public. We can’t tell from public records whether AOE has it.';
+const citations = new Map<string, Set<string>>();
+for (const { source, where } of [promise.promised, ...promise.evidence]) {
+  const locators = citations.get(source) ?? new Set<string>();
+  if (where) locators.add(where);
+  citations.set(source, locators);
+}
+const checked = dueText(promise.checked_on);
+---
+
+<article class="tl-card" id={promise.id} data-due-end={lastDay(effectiveDue(promise))}>
+  <h3>{promise.title}</h3>
+  <p>
+    Due: <time datetime={promise.due}>{promise.due_label ?? dueText(promise.due)}</time>
+    {' · '}<strong data-status>{STATUS_LABEL[status]}</strong>
+  </p>
+  <p>Date set by {party[promise.by]} in {kind}. Who does the work: {party[promise.owner]}.</p>
+  {promise.applies_if && <p>Only if {promise.applies_if}.</p>}
+  {promise.what_happened && <p><strong>What happened:</strong> {promise.what_happened}</p>}
+  {promise.kind === 'contract' && <p><strong>Contract delivery:</strong> {contractCaveat}</p>}
+  {promise.done_on && promise.done_on !== 'unknown' && <p>Done: <time datetime={promise.done_on}>{dueText(promise.done_on)}</time></p>}
+  <p data-note="not-found" hidden={status !== 'not-found'}>We had not found it as of {checked}.</p>
+  <p data-note="unchecked" hidden={status !== 'unchecked'}>This came due after we last checked, on {checked}.</p>
+  {!!promise.groups?.length && (
+    <details>
+      <summary>Which groups</summary>
+      <ul>
+        {promise.groups.map(({ group, date, source_url }) => (
+          <li><a href={source_url}>Group {group} minutes</a> · <time datetime={date}>{dueText(date)}</time></li>
+        ))}
+      </ul>
+    </details>
+  )}
+  {promise.later_dues.length > 0 && (
+    <>
+      <p><strong>Later dates</strong></p>
+      <ul>
+        {promise.later_dues.map(({ due, source, changed_by }) => (
+          <li>
+            <time datetime={due}>{dueText(due)}</time> · {changed_by === 'law' ? 'Changed by law' : 'New date from the same group'}
+            {' · '}<a href={sources.get(source)!.url}>{sources.get(source)!.title}</a>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+  {promise.related.length > 0 && (
+    <>
+      <p><strong>Related promises</strong></p>
+      <ul>{promise.related.map((id) => <li><a href={`#${id}`}>{titles.get(id)}</a></li>)}</ul>
+    </>
+  )}
+  <p><strong>Sources</strong></p>
+  <ul>
+    {[...citations].map(([id, locators]) => {
+      const source = sources.get(id)!;
+      return (
+        <li>
+          <a href={source.url}>{source.title}</a> · {source.publisher}
+          {source.date && <> · <time datetime={source.date}>{dueText(source.date)}</time></>}
+          {[...locators].map((where) => <> · {where}</>)}
+          {source.note && <div>{source.note}</div>}
+        </li>
+      );
+    })}
+  </ul>
+  <p class="tl-checked">Checked <time datetime={promise.checked_on}>{checked}</time></p>
+</article>

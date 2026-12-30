@@ -1,0 +1,640 @@
+schema_version: "1.0"
+sources:
+  - { id: act-170, title: "2026 Acts and Resolves No. 170, as enacted", publisher: Vermont Legislature, url: "https://legislature.vermont.gov/Documents/2026/Docs/ACTS/ACT170/ACT170%20As%20Enacted.pdf", date: 2026-06-18, file: "intake/vt-legislature/2026-acts/ACT170 As Enacted.pdf" }
+  - { id: vlc-sept-18, title: "Vermont Learning Collaborative Shares Preliminary Act 170 Merger Committee Groupings", publisher: Vermont Learning Collaborative, url: "https://www.chestertelegraph.org/wp-content/uploads/2026/09/New-Groupings-as-of-9-18-26.pdf", date: 2026-09-18, file: "intake/vlc-act170/New-Groupings-as-of-9-18-26.pdf" }
+  - { id: vlc-sept-25, title: "Vermont Learning Collaborative Finalizes Act 170 Merger Committee Groupings and Releases Good Faith Participation Standard", publisher: Vermont Learning Collaborative, url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/0d11ffb4-8e07-44c6-825b-b41ba4f03eec/VTLC%20Act%20170%20Sept%2025%20Press%20Release%20(1).pdf?ver=1794837880463", date: 2026-09-25, file: "intake/vlc-act170/VTLC-Act-170-Sept-25-Press-Release.pdf" }
+  - { id: reformer-facilitators, title: "Regional facilitators tapped to lead Vermont school merger talks", publisher: Brattleboro Reformer, url: "https://www.reformer.com/local-news/regional-facilitators-tapped-to-lead-vermont-school-merger-talks/article_d0242080-8fca-4501-b8cd-9407b68c4c51.html", date: 2026-09-04 }
+  - { id: good-faith-standard, title: "Act 170 Good Faith Participation Standard", publisher: Vermont Learning Collaborative, url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/8fd77921-8075-42d9-8e0d-28282a47ab8e/Act%20170%20Good%20Faith%20Standard.pdf", date: 2026-09-25, file: "intake/act170-timeline/Act 170 Good Faith Standard.pdf" }
+  - { id: posting-guidance, title: "Act 170 Merger Committees — Guidance for Meeting Notices & Posting Responsibilities", publisher: Vermont Learning Collaborative, url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/fb3ba25f-59b7-4f1e-8927-a07ba440fcb0/Act%20170%20Merger%20Committee%20Posting%20Guidance%2011.9.pdf", date: 2026-11-09, file: "intake/act170-timeline/Act 170 Merger Committee Posting Guidance 11.9.pdf" }
+  - { id: statewide-work-plan, title: "Act 170 Merger Committees — Statewide Work Plan and Implementation Expectations", publisher: Vermont Learning Collaborative, url: "https://drive.google.com/file/d/1fuaYKL6mSX8HkQIFvv6SmdoJdry-LKei/view", date: null, file: "intake/act170-timeline/Act 170 Statewide Work Plan.pdf", note: "The PDF has no issue date. Kingdom East's December 4 update links it as previously distributed." }
+  - { id: facilitator-dec-4, title: "Weekly Act 170 Facilitation Update: December 4, 2026", publisher: Kingdom East School District, url: "https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026", date: 2026-12-04, note: "We link to the district's page. We did not keep our own copy." }
+  - { id: drm-nov-30, title: "Vermont School Consolidation: Progress Update Nov 30, 2026", publisher: Downs Rachlin Martin PLLC (republished by Vermont Business Magazine), url: "https://vermontbiz.com/news/2026/december/01/vermont-school-consolidation-progress-update-nov-30-2026", date: 2026-11-30, note: "Republished law-firm update. Its earlier schedule is second-hand; the original schedule was not found." }
+  - { id: facilitator-dec-11, title: "Weekly Act 170 Facilitation Update: December 11, 2026", publisher: Kingdom East School District, url: "https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-11-2026", date: 2026-12-11, note: "We link to the district's page. We did not keep our own copy." }
+  - { id: drm-dec-21, title: "Vermont School Consolidation: Progress Update 12.21.2026", publisher: Downs Rachlin Martin PLLC, url: "https://www.drm.com/articles/vermont-school-consolidation-progress-update-12-21-2026/", date: 2026-12-21, file: "intake/act170-timeline/vermont-school-consolidation-progress-update-12-21-2026.html", note: "The law firm's secondary report of the facilitator's December 18 update. The original update was not found." }
+  - { id: aoe-memo, title: "Act 170 Merger Planning: Technical Assistance, Resources, and Recommended Approach", publisher: Vermont Agency of Education, url: "https://education.vermont.gov/sites/aoe/files/documents/edu-memo-act-170-merger-recommendations-2026.pdf", date: 2026-10-23, file: "intake/act170-timeline/edu-memo-act-170-merger-recommendations-2026.pdf" }
+  - { id: contract-scope, title: "Merger Support Contracted Scope of Work", publisher: Vermont Agency of Education, url: "https://education.vermont.gov/sites/aoe/files/documents/Merger%20Support%20Contracted%20Scope%20of%20Work.pdf", date: null, file: "intake/act170-timeline/Merger Support Contracted Scope of Work.pdf" }
+  - { id: board-workplan, title: "Act 170 Committee Workplan", publisher: Vermont State Board of Education Act 170 Committee, url: "https://education.vermont.gov/sites/aoe/files/documents/Act170_Committee_Workplan%20(draft%2011_24_26).pdf", date: 2026-11-24, file: "intake/act170-timeline/Act170_Committee_Workplan (draft 11_24_26).pdf", note: "Marked as a draft for the committee to discuss." }
+  - { id: board-dec-16, title: "Act 170 merger proposal review: Committee workplan and timeline", publisher: Vermont State Board of Education Act 170 Committee, url: "https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-update-act170-committee-20261216-final.pdf", date: 2026-12-16, file: "intake/act170-timeline/edu-sbe-update-act170-committee-20261216-final.pdf" }
+  - { id: board-minutes-dec-10, title: "State Board of Education Act 170 Merger Proposal Review Committee draft minutes", publisher: Vermont State Board of Education, url: "https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-act-170-draft-minutes-12102026.pdf", date: 2026-12-10, file: "intake/act170-timeline/edu-sbe-act-170-draft-minutes-12102026.pdf" }
+  - { id: secretary-dec-16, title: "Secretary's Update", publisher: Vermont Agency of Education, url: "https://education.vermont.gov/sites/aoe/files/documents/edu-sbe-secretary-report-to-sbe-20261216.pdf", date: 2026-12-16 }
+  - { id: vtdigger-open-meetings, title: "Blunder over legal process impedes school merger studies in some regions", publisher: VTDigger, url: "https://vtdigger.org/2026/10/27/blunder-over-legal-process-impedes-school-merger-studies-in-some-regions/", date: 2026-10-27 }
+  - { id: vtdigger-groups, title: "School districts assigned to new merger discussion groups", publisher: VTDigger, url: "https://vtdigger.org/2026/09/18/school-districts-assigned-to-new-merger-discussion-groups/", date: 2026-09-18 }
+  - { id: vlc-nov-12, title: "Merger Groups Public Release (11.12.26 Updated Merger Committee Groups)", publisher: Vermont Learning Collaborative, url: "https://img1.wsimg.com/blobby/go/b7b25bf1-1b43-4027-a5c4-bba582a01a30/downloads/9648de9d-6f43-47d9-abbc-39ef84641bd8/11.12.26%20Updated%20Merger%20Commitee%20Groups%20.pdf?ver=1794837880463", date: 2026-11-12, file: "intake/vlc-act170/11.12.26-Updated-Merger-Committee-Groups.pdf" }
+  - { id: fnesu-cancellation, title: "Act 170 Merger Study Committee Meeting, December 22, 2026: cancelled", publisher: Franklin Northeast Supervisory Union, url: "https://www.fnesu.org/", date: null, file: "intake/act170-timeline/fnesu-home-page-notice-2026-12-30.txt", note: "A notice on the home page, read on December 30, 2026. The district may take it down later." }
+  - { id: svsu-cancellation, title: "Cancelled Act 170 Merger Committee meeting Group 4", publisher: Southwest Vermont Supervisory Union, url: "https://www.svsu.org/apps/events/2026/12/17/63253940/?REC_ID=63253940&id=0", date: null }
+  - { id: journal-group-3, title: "Merger study group charts next steps", publisher: Manchester Journal, url: "https://www.manchesterjournal.com/local-news/merger-study-group-charts-next-steps/5705821", date: 2026-12-22 }
+  - { id: group-8-hub, title: "Act 170 Hub", publisher: Windsor Southeast Supervisory Union, url: "https://act170.wsesu.net/", date: null }
+  - { id: group-15-records, title: "Merger Study Warnings/Agendas/Minutes", publisher: Orleans Southwest Supervisory Union, url: "https://www.ossu.org/en-US/act-170-vermonts-education-transformation-law/merger-study-committee/warnings-agendas-minutes", date: null }
+  - { id: vsa-709, title: "16 V.S.A. § 709", publisher: Vermont Legislature, url: "https://legislature.vermont.gov/statutes/section/16/011/00709", date: null }
+promises:
+  - id: facilitation-grant
+    title: AOE grants money to the Vermont Learning Collaborative (VTLC) to hire facilitators
+    by: legislature
+    owner: aoe
+    kind: law
+    due: 2026-08-02
+    promised: { source: act-170, where: "Sec. 17(b): $442,000 within 45 days of passage" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      The September 18 milestone table lists the facilitators as under contract. We found no
+      public record of the $442,000 grant to the VTLC.
+    evidence: [{ source: vlc-sept-18, where: "Key Milestones Under Act 170" }]
+    checked_on: 2026-12-28
+    related: [hire-facilitators]
+  - id: hire-facilitators
+    title: Hire a lead and seven regional facilitators
+    by: legislature
+    owner: vtlc
+    kind: law
+    due: 2026-09-01
+    promised: { source: act-170, where: "Sec. 13(a)" }
+    later_dues: []
+    applies_if: null
+    outcome: done
+    done_on: 2026-09
+    what_happened: >-
+      The September 18 VTLC release lists September 1 as the milestone for the lead and regional
+      facilitators to be contracted. The September 4 Brattleboro Reformer names Dave Younce and
+      the seven regional facilitators and says the team was complete. The sources do not settle
+      the exact contract date, so we record only September 2026.
+    evidence:
+      - { source: vlc-sept-18, where: "Key Milestones Under Act 170" }
+      - { source: reformer-facilitators, where: "Published September 4, 2026" }
+    checked_on: 2026-12-28
+    related: [facilitation-grant]
+  - id: name-members
+    title: Each district names a board member to its merger group
+    by: legislature
+    owner: districts
+    kind: law
+    due: 2026-09-15
+    promised: { source: act-170, where: "Sec. 13(b)(1)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      The September 25 VTLC release says the facilitators were getting in touch with the
+      people picked for each group. We found no statewide list or other record that shows
+      whether all 119 districts named someone by September 15.
+    evidence:
+      - { source: vlc-sept-25, where: "Scheduling Update" }
+      - { source: vtdigger-groups, where: "“the state’s 119 districts”" }
+    checked_on: 2026-12-28
+    related: []
+  - id: good-faith-standard
+    title: Publish a statewide good-faith participation standard
+    by: facilitator
+    owner: facilitator
+    kind: plan
+    due: 2026-09
+    promised: { source: vtdigger-groups, where: "Definitions desired: lead facilitator Dave Younce aimed for “the end of September”" }
+    later_dues: []
+    applies_if: null
+    outcome: done
+    done_on: 2026-09-25
+    what_happened: >-
+      The facilitation team issued its two-page standard on September 25. It says what good
+      faith means, how a bad-faith finding is made, and the notice a district gets first.
+    evidence:
+      - { source: good-faith-standard, where: "Title and issue date on page 1" }
+      - { source: vlc-sept-25, where: "Good Faith Participation Standard" }
+    checked_on: 2026-12-28
+    related: []
+  - id: form-groups
+    title: Facilitators form the merger groups
+    by: legislature
+    owner: facilitator
+    kind: law
+    due: 2026-10-15
+    promised: { source: act-170, where: "Sec. 13(b)(2)(A)" }
+    later_dues: []
+    applies_if: null
+    outcome: done
+    done_on: 2026-09-25
+    what_happened: >-
+      VTLC announced 18 final merger groups on September 25 after a week of local feedback. It
+      changed the list on November 12. Sandgate moved from Group 4 to Group 3, and Echo Valley
+      moved from Group 9 to Group 20.
+    evidence:
+      - { source: vlc-sept-25, where: "Finalized Groupings and full list" }
+      - { source: vlc-nov-12, where: "Groups Three and Twenty" }
+    checked_on: 2026-12-30
+    related: [first-meetings]
+  - id: first-meetings
+    title: Every merger group holds its first meeting
+    by: legislature
+    owner: merger-groups
+    kind: law
+    due: 2026-10-15
+    promised: { source: act-170, where: "Sec. 13(b)(2)(B)" }
+    later_dues: []
+    applies_if: null
+    outcome: partly
+    done_on: null
+    what_happened: >-
+      Nine of 18 groups have linked minutes from a meeting by October 15. Group 11 canceled its
+      October 15 meeting. Group 17's September 29 meeting became an information session after
+      members asked whether the public got proper notice, so it is not counted. Its December 22
+      meeting was canceled. We found no record that Group 17 has held a first meeting. The other
+      17 groups appear to have met at least once. By the December 27 trackers, 16 had linked
+      minutes. We found no minutes for Group 14, but the facilitator's December 11 table lists it
+      for November 9 and December 8. Public-notice questions slowed some groups. November 9
+      guidance then set out who should post notices and minutes.
+    evidence:
+      - { source: vtdigger-open-meetings, where: "Group 17 and public-notice questions" }
+      - { source: posting-guidance, where: "November 9 posting guidance" }
+      - { source: fnesu-cancellation, where: "Group 17 notice on the home page" }
+      - { source: facilitator-dec-11, where: "Meeting table (an image): Groups 14 and 17" }
+    checked_on: 2026-12-30
+    related: [form-groups, met-twice]
+    groups:
+      - { group: 5, date: 2026-10-07, source_url: "https://docs.google.com/document/d/1ovZJR6KcdVnBlmcQkYDiJ5tQWRQe0oRQALNAS2Ys4Hk/edit?usp=sharing" }
+      - { group: 7, date: 2026-10-13, source_url: "https://rvtc.org/images/2027/Group%207-Act%20170%20Merger%20Study%20Committee%20Group%207%20minutes%20October%2013%202026.pdf" }
+      - { group: 8, date: 2026-10-14, source_url: "https://act170.wsesu.net/act170-docs/Group%208%20Minutes%20of%20First%20Meeting,%20October%2014,%202026-2.pdf" }
+      - { group: 9, date: 2026-10-13, source_url: "https://drive.google.com/file/d/1dMhblRNi68xsVF5clJd1mAMSDFxWXySJ/view?usp=sharing" }
+      - { group: 10, date: 2026-10-07, source_url: "https://files.smartsites.parentsquare.com/8206/act_170_merger_committee_10_approved_minutes_2026-10-07.pdf" }
+      - { group: 12, date: 2026-10-08, source_url: "https://drive.google.com/file/d/1fCQAv6oBtta9BhF5_mzDzcqn8mzNQ49O/view?usp=drive_web" }
+      - { group: 15, date: 2026-09-30, source_url: "https://docs.google.com/document/d/1drc3MkLH4uO7raKj535PmuumnPfRaPkb7q8Q5I8CiW0/edit?tab=t.0" }
+      - { group: 19, date: 2026-09-30, source_url: "https://drive.google.com/file/d/1rgrcCoKkWR4aXq_DoYdlDd586R2f6Fb_/view?usp=sharing" }
+      - { group: 20, date: 2026-10-08, source_url: "https://docs.google.com/document/d/1ByT9BDNjWtnecVAnuS1Xf0BHRcqDIko-WvAcdSI_X5Q/edit?usp=sharing" }
+  - id: rubric-to-aoe
+    title: Proposed educational quality rubric goes to AOE
+    by: aoe
+    owner: contractor
+    kind: contract
+    due: 2026-12-09
+    promised: { source: contract-scope, where: "Attachment A, item 6, Phase 1" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      Searches on December 28 found the proposed framework still being developed, but no public
+      rubric or notice that AOE had received it by December 9.
+    evidence: [{ source: secretary-dec-16, where: "Act 170: Education Quality Framework and Merger Review" }]
+    checked_on: 2026-12-28
+    related: [quality-framework]
+  - id: plan-organize
+    title: Each merger group gets organized
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2026-12
+    promised: { source: statewide-work-plan, where: "Priority 1: Committee Organization and Readiness, target window" }
+    later_dues: []
+    applies_if: null
+    outcome: partly
+    done_on: null
+    what_happened: >-
+      The plan's target was November to December 2026, “or as soon as legally and operationally
+      feasible.” Downs Rachlin Martin's December 21 article is the law firm's report of the December 18
+      facilitator update. The original update was not found. It says most groups were settling
+      representation questions and starting to list local strengths. Problems with notices and
+      dates continued. The local trackers also show many groups choosing chairs and meeting rules.
+      We had not found proof that every group had documented its full structure as of December 28.
+    evidence:
+      - { source: drm-dec-21, where: "Law firm report of the December 18 facilitator update" }
+      - { source: facilitator-dec-4, where: "Resources Supporting Merger Committee Work" }
+    checked_on: 2026-12-28
+    related: [plan-baseline, met-twice]
+  - id: met-twice
+    title: Every merger group meets twice
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2026-12
+    promised: { source: facilitator-dec-4, where: "Statewide Merger Committee Meeting Status: operational goal" }
+    later_dues: []
+    applies_if: null
+    outcome: partly
+    done_on: null
+    what_happened: >-
+      The December 11 facilitator update expected 17 of 18 groups to meet twice by year-end. We
+      found signs of two meetings for 16 groups. The December 27 trackers had linked minutes from
+      at least two meetings for 12: Groups 1, 2, 5, 7, 9, 10, 11, 12, 13, 18, 19 and 20. A news
+      story reports Group 3's second meeting. Groups 8 and 15 posted recordings of theirs. The
+      facilitator's December 11 table lists two past meetings for Group 14. The other two groups
+      had meetings canceled: Group 4 on December 17 and Group 17 on December 22. We do not count a
+      meeting that was only scheduled.
+    evidence:
+      - { source: facilitator-dec-11, where: "December 11 projection of 17 groups" }
+      - { source: facilitator-dec-11, where: "Meeting table (an image): Group 14" }
+      - { source: journal-group-3, where: "Group 3's December 17 meeting" }
+      - { source: group-8-hub, where: "Meetings: December 17 recording" }
+      - { source: group-15-records, where: "Group 15: December 7 recording" }
+      - { source: svsu-cancellation, where: "Group 4, December 17" }
+      - { source: fnesu-cancellation, where: "Group 17 notice on the home page" }
+    checked_on: 2026-12-30
+    related: [first-meetings]
+  - id: quality-framework
+    title: AOE publishes the educational quality framework
+    by: aoe
+    owner: aoe
+    kind: plan
+    due: 2026-12
+    promised: { source: aoe-memo, where: "Pages 8 and 10" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      AOE's October 23 memo said, “The Agency and State Board of Education are working toward a
+      goal of publishing the framework in December 2026.” The Board committee's November 24 draft
+      workplan then said, “The AOE is developing its own review framework in parallel,” with the
+      Board's own framework aligned “where possible.” A November 30 Downs Rachlin Martin report
+      repeated a second-hand schedule that put quality rubrics in late November. The original
+      schedule was not found. The December 11 facilitator update said AOE would provide its
+      framework “during the month of December.” The Secretary's December 16 update still described
+      the framework as being developed. Searches found no published framework as of December 30.
+      The Board's separate February vote is tracked in its own card.
+    evidence:
+      - { source: aoe-memo, where: "Quality Evaluation Framework: October–December 2026" }
+      - { source: board-workplan, where: "Purpose and deliverables, page 1" }
+      - { source: drm-nov-30, where: "Agency of Education: The financial modeling question remains unanswered" }
+      - { source: facilitator-dec-11, where: "Resources Coming Soon" }
+      - { source: secretary-dec-16, where: "Pages 6–7: continuing framework development" }
+    checked_on: 2026-12-30
+    related: [board-framework-vote, rubric-to-aoe]
+  - id: updated-data
+    title: AOE makes updated enrollment and money data available
+    by: aoe
+    owner: aoe
+    kind: plan
+    due: 2027-01
+    promised: { source: aoe-memo, where: "Anticipated Timeline and Next Steps, page 10" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: Updated reporting data are expected as collection and checks finish through January.
+    evidence: []
+    checked_on: 2026-12-28
+    related: []
+  - id: report-outline
+    title: Facilitators share an outline for the groups' final reports
+    by: facilitator
+    owner: facilitator
+    kind: plan
+    due: 2027-01
+    promised: { source: facilitator-dec-11, where: "Framework for Final Merger Committee Reports" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The December 11 update says the final report framework will be ready in January.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [final-reports]
+  - id: fiscal-agents
+    title: Each merger group picks a district or supervisory union (a shared office for school districts) to handle its money
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2027-01
+    promised: { source: drm-dec-21, where: "Law firm report of the December 18 facilitator update" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      Downs Rachlin Martin's December 21 article is the law firm's report of the December 18
+      facilitator update. The original update was not found. It says each group is expected to
+      pick who will handle its money during January meetings.
+    evidence: []
+    checked_on: 2026-12-28
+    related: []
+  - id: plan-baseline
+    title: Each group maps its starting point and local strengths
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2027-01
+    promised: { source: statewide-work-plan, where: "Priority 2: Educational and Organizational Baseline" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The work plan asks each group to write down what schools are like now and list local strengths by January.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [plan-organize]
+  - id: calculator-to-aoe
+    title: Money calculator and equity criteria go to AOE
+    by: aoe
+    owner: contractor
+    kind: contract
+    due: 2027-01-15
+    promised: { source: contract-scope, where: "Attachment A, Phase 2" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: null
+    evidence: []
+    checked_on: 2026-12-28
+    related: [publish-tools]
+  - id: clerk-report
+    title: Secretary of State reports on what clerks need for the 2028 votes
+    by: legislature
+    owner: secretary-of-state
+    kind: law
+    due: 2027-01-15
+    promised: { source: act-170, where: "Sec. 13c" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The report must recommend the funding and resources school district clerks need to run the votes. It must also cover mailing ballots and the challenges ahead.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [merger-votes]
+  - id: status-report
+    title: Lead facilitator reports on every merger group's status
+    by: legislature
+    owner: facilitator
+    kind: law
+    due: 2027-02-01
+    promised: { source: act-170, where: "Sec. 13(f)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The report goes to four legislative committees and AOE by February 1, 2027.
+    evidence: []
+    checked_on: 2026-12-28
+    related: []
+  - id: board-framework-vote
+    title: State Board votes on its own review framework and process
+    by: state-board
+    owner: state-board
+    kind: plan
+    due: 2027-02
+    promised: { source: board-workplan, where: "Phase 5: Board vote, February 2027" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      AOE's October 23 memo said, “The Agency and State Board of Education are working toward a
+      goal of publishing the framework in December 2026.” The Board committee's November 24
+      draft workplan then said, “The AOE is developing its own review framework in parallel,” with the
+      Board's own framework aligned “where possible.” The Board committee plans a February 2027
+      vote on its own framework and process; its December 16 update keeps that target. Its
+      December 10 draft minutes describe a broad, clear framework “without creating binding
+      rules, scoring rubrics, or a checklist.” AOE's December goal has its own linked card.
+    evidence:
+      - { source: board-workplan, where: "Purpose and Phase 5" }
+      - { source: aoe-memo, where: "Quality Evaluation Framework: October–December 2026" }
+      - { source: board-dec-16, where: "Two deliverables and proposed workplan" }
+      - { source: board-minutes-dec-10, where: "Item D" }
+    checked_on: 2026-12-28
+    related: [quality-framework]
+  - id: staffing-tools-to-aoe
+    title: A tool for staffing and school resources and a tool to rate fair access go to AOE
+    by: aoe
+    owner: contractor
+    kind: contract
+    due: 2027-02-28
+    promised: { source: contract-scope, where: "Attachment A, Phase 3" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: null
+    evidence: []
+    checked_on: 2026-12-28
+    related: [publish-tools]
+  - id: publish-tools
+    title: AOE publishes merger planning tools
+    by: aoe
+    owner: aoe
+    kind: plan
+    due: 2027-03
+    promised: { source: aoe-memo, where: "Expanded District Merger Tools, pages 8–9 (date on page 9)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: AOE expects to publish the tools in late February or early March 2027.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [calculator-to-aoe, staffing-tools-to-aoe]
+  - id: plan-alternatives
+    title: Each group sets its criteria and lists possible choices
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2027-03
+    promised: { source: statewide-work-plan, where: "Priority 3: Evaluation Expectations and Alternatives" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The work plan calls for clear criteria and a set of choices by March.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [plan-compare]
+  - id: tool-training
+    title: Contractor trains groups, tests the tools and makes agreed fixes
+    by: aoe
+    owner: contractor
+    kind: contract
+    due: 2027-05-31
+    promised: { source: contract-scope, where: "Attachment A, Phase 4" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: null
+    evidence: []
+    checked_on: 2026-12-28
+    related: [publish-tools]
+  - id: plan-compare
+    title: Groups compare choices and hear from the public
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2027-06
+    promised: { source: statewide-work-plan, where: "Priority 4: Comparative Analysis and Community Review" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The work plan calls for a clear comparison and public review by June.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [plan-alternatives, plan-write-report]
+  - id: board-practice-run
+    title: State Board tests its framework on a made-up proposal
+    by: state-board
+    owner: state-board
+    kind: plan
+    due: 2027-06
+    due_label: Spring 2027
+    promised: { source: board-workplan, where: "After adoption, Spring 2027" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The Board committee plans this test for spring 2027, then changes based on Board feedback.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [board-framework-vote]
+  - id: plan-write-report
+    title: Each group writes its recommendation and final report
+    by: facilitator
+    owner: merger-groups
+    kind: plan
+    due: 2027-08
+    promised: { source: statewide-work-plan, where: "Priority 5: Recommendation and Final Submission" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The work plan gives groups through August to finish their reports and supporting papers.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [final-reports]
+  - id: final-reports
+    title: Every merger group finishes its final report
+    by: legislature
+    owner: merger-groups
+    kind: law
+    due: 2027-09-01
+    promised: { source: act-170, where: "Sec. 13(b)(5)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: Reports go to local boards, the Secretary of Education and the State Board at the same time.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [report-outline, plan-write-report]
+  - id: secretary-recommendations
+    title: Secretary of Education sends merger recommendations to the State Board
+    by: legislature
+    owner: aoe
+    kind: law
+    due: 2027-12-01
+    promised: { source: act-170, where: "Sec. 13(c)" }
+    later_dues: []
+    applies_if: a group proposes a merger
+    outcome: none-found
+    done_on: null
+    what_happened: This is due 30 days after the Secretary gets the report and proposed articles of agreement, or December 1, 2027, whichever is first. If the recommendation does not arrive in time, the State Board must proceed without it.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [board-findings]
+  - id: board-findings
+    title: State Board issues findings on proposed mergers
+    by: legislature
+    owner: state-board
+    kind: law
+    due: 2027-12-15
+    promised: { source: act-170, where: "Sec. 13(d)" }
+    later_dues: []
+    applies_if: a group proposes a merger
+    outcome: none-found
+    done_on: null
+    what_happened: The State Board's findings are due by December 15, 2027.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [secretary-recommendations]
+  - id: final-recommendations-report
+    title: Lead facilitator reports the groups' final recommendations
+    by: legislature
+    owner: facilitator
+    kind: law
+    due: 2028-01-01
+    promised: { source: act-170, where: "Sec. 14a(a)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The written report goes to the House and Senate education committees.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [final-reports]
+  - id: cesa-early-advice
+    title: AOE gives early advice on CESA borders
+    by: legislature
+    owner: aoe
+    kind: law
+    due: 2028-01-01
+    promised: { source: act-170, where: "Sec. 14a(b)" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: A CESA is a cooperative educational service area, a regional group that provides shared school services. The interim report considers the groups' final recommendations and possible CESA border changes.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [cesa-final-advice]
+  - id: merger-votes
+    title: Voters decide on proposed mergers
+    by: legislature
+    owner: voters
+    kind: law
+    due: 2028-03-07
+    promised: { source: act-170, where: "Sec. 13(e)" }
+    later_dues: []
+    applies_if: a group proposes a merger
+    outcome: none-found
+    done_on: null
+    what_happened: Voters in each district that the group's proposal lists as “necessary” or “advisable” vote on whether to form the new district on March 7, 2028. At least 30 days before the vote, the chair of the group must file the approved report and proposed articles of agreement with the clerk of each of those districts.
+    evidence: [{ source: vsa-709, where: "Subsection (d): filing with district clerks" }]
+    checked_on: 2026-12-28
+    related: [final-reports, board-findings]
+  - id: results-report
+    title: Lead facilitator reports the results and lessons
+    by: legislature
+    owner: facilitator
+    kind: law
+    due: 2028-12-01
+    promised: { source: act-170, where: "Sec. 15" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The report covers each group's result, bad-faith findings and barriers to forming new districts.
+    evidence: []
+    checked_on: 2026-12-28
+    related: []
+  - id: cesa-final-advice
+    title: AOE gives final advice on CESA borders
+    by: legislature
+    owner: aoe
+    kind: law
+    due: 2028-12-01
+    promised: { source: act-170, where: "Sec. 16" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: The written report considers new or proposed union school districts (districts formed by merging) and CESA border changes.
+    evidence: []
+    checked_on: 2026-12-28
+    related: [cesa-early-advice]
+  - id: small-districts-report
+    title: State Board reports on small districts that have not merged
+    by: legislature
+    owner: state-board
+    kind: law
+    due: 2029-11-01
+    promised: { source: act-170, where: "Sec. 16a" }
+    later_dues: []
+    applies_if: null
+    outcome: none-found
+    done_on: null
+    what_happened: >-
+      The report covers districts with fewer than 750 students, using the law's enrollment
+      measure called average daily membership, a count of students used in school funding.
+      It covers only districts that had not merged with a neighboring school district by
+      July 1, 2028, under Sec. 13, and recommends whether and how they should merge.
+    evidence: []
+    checked_on: 2026-12-28
+    related: []

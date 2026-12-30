@@ -48,6 +48,7 @@ export type SchemaName =
   | 'town-projections'
   | 'corrections'
   | 'group-sources'
+  | 'act170-timeline'
   | 'econ-acs'
   | 'econ-decennial'
   | 'econ-income-brackets'
@@ -85,6 +86,7 @@ const SCHEMA_IDS: Readonly<Record<SchemaName, string>> = {
   'town-projections': 'urn:vt-budget:schema:town-projections:1.0',
   corrections: 'urn:vt-budget:schema:corrections:1.0',
   'group-sources': 'urn:vt-budget:schema:group-sources:1.0',
+  'act170-timeline': 'urn:vt-budget:schema:act170-timeline:1.0',
   'econ-acs': 'urn:vt-budget:schema:econ-acs:1.0',
   'econ-decennial': 'urn:vt-budget:schema:econ-decennial:1.0',
   'econ-income-brackets': 'urn:vt-budget:schema:econ-income-brackets:1.0',
