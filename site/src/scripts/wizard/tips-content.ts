@@ -12,6 +12,11 @@ export interface Tip {
   side?: 'top' | 'right' | 'bottom' | 'left';
   /** The selector is resolved against the document, not the step's panel. */
   absolute?: true;
+  /**
+   * The whole column this tip speaks for, when `selector` is a short anchor at its top. The ? marker
+   * sits in that column; the popover points at the anchor, so `side: 'top'` always has room.
+   */
+  column?: string;
 }
 
 export interface Marker {
@@ -64,9 +69,14 @@ const BOXES_STUDENTS: Record<Tool, string> = {
   combiner:
     'This shows each district’s students and the group’s total, from the State’s long-term counts. Open “Why are some boxes blank?” to read why.',
 };
+// A column is taller than the screen, so a tip on the whole column gets flipped sideways and covers the
+// other column. Tips point at a short anchor at the top of the column instead.
+const MATH_ANCHOR = '.wizard-math-title';
+const MATH_COLUMN = '.wizard-math';
 const MATH_STUDENTS: Tip = {
   key: 'math',
-  selector: '.wizard-math',
+  selector: MATH_ANCHOR,
+  column: MATH_COLUMN,
   title: 'The math',
   text: 'This shows the math with your numbers. Read it from the top. Each line is a number, a sign, another number, and what they make.',
   side: 'top',
@@ -89,13 +99,13 @@ const HELP_LINE = 'Stuck? Open the note under a line to see what the law says.';
 const MODEL_HELP_TEXT =
   'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says. A box still to fill shows up in the math as “Needs”.';
 const HELP: Record<Tool, Tip> = {
-  model: { key: 'help', selector: '.wizard-math', title: 'Need help?', text: MODEL_HELP_TEXT, side: 'top' },
+  model: { key: 'help', selector: MATH_ANCHOR, column: MATH_COLUMN, title: 'Need help?', text: MODEL_HELP_TEXT, side: 'top' },
   combiner: {
     key: 'help',
     selector: '.combiner-why-blank > summary',
     title: 'Need help?',
     text: 'Stuck? Open “Why are some boxes blank?” to read why. Under a line in the math, open “In legal words” or “From the law” to see what the law says.',
-    side: 'right',
+    side: 'top',
   },
 };
 const NEXT: Tip = {
@@ -154,15 +164,34 @@ const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = 
   },
 };
 
+/** The first short thing in each step's boxes column: a legend, a label, or the fold that opens the column. */
+const BOXES_ANCHOR: Record<Tool, Record<MiddleStep, string>> = {
+  model: {
+    students: '.wizard-boxes legend',
+    extra_weight: '.wizard-boxes legend',
+    sparse_small: '.wizard-boxes legend',
+    spending_town: '.wizard-boxes label',
+    state_figure: '.wizard-boxes legend',
+  },
+  combiner: {
+    students: '.wizard-boxes .combiner-check h3',
+    extra_weight: '.wizard-boxes .combiner-why-blank > summary',
+    sparse_small: '.wizard-boxes .combiner-why-blank > summary',
+    spending_town: '.wizard-boxes legend',
+    state_figure: '.wizard-boxes legend',
+  },
+};
+const BOXES_COLUMN = '.wizard-boxes';
+
 function middle(tool: Tool, step: MiddleStep): Tip[] {
   const ask: Tip = { key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' };
   if (step === 'students') {
-    const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'top' };
+    const boxes: Tip = { key: 'boxes', selector: BOXES_ANCHOR[tool][step], column: BOXES_COLUMN, title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'top' };
     return [ask, boxes, MATH_STUDENTS, legendFor(tool), HELP[tool], NEXT];
   }
   const words = LATER[tool][step];
-  const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: words.boxes, side: 'top' };
-  const math: Tip = { key: 'math', selector: '.wizard-math', title: 'The math', text: words.math, side: 'top' };
+  const boxes: Tip = { key: 'boxes', selector: BOXES_ANCHOR[tool][step], column: BOXES_COLUMN, title: 'The boxes', text: words.boxes, side: 'top' };
+  const math: Tip = { key: 'math', selector: MATH_ANCHOR, column: MATH_COLUMN, title: 'The math', text: words.math, side: 'top' };
   return [ask, boxes, math, NEXT];
 }
 
@@ -266,7 +295,8 @@ const DISTRICTS: Tip[] = [
 
 const RESULT_MATH: Tip = {
   key: 'math',
-  selector: '.wizard-math',
+  selector: MATH_ANCHOR,
+  column: MATH_COLUMN,
   title: 'The rate',
   text: 'This is how your numbers become the tax rate. Read it from the top.',
   side: 'top',
@@ -275,7 +305,8 @@ const RESULT_HELP: Record<Tool, Tip> = {
   model: { ...HELP.model },
   combiner: {
     key: 'help',
-    selector: '.wizard-math',
+    selector: MATH_ANCHOR,
+    column: MATH_COLUMN,
     title: 'Need help?',
     text: 'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says.',
     side: 'top',
@@ -341,17 +372,18 @@ const COMPARE: Tip[] = [
   },
   {
     key: 'boxes',
-    selector: '.foundation-boxes',
+    selector: '.foundation-boxes label',
     title: 'Three boxes',
     text: 'These are the numbers the card uses: FY2025 (the 2024–2025 school year) spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each student.',
-    side: 'right',
+    side: 'top',
   },
   {
     key: 'math',
-    selector: '[data-math=compare]',
+    selector: '[data-math=compare] .wizard-math-title',
+    column: '[data-math=compare]',
     title: 'The math',
     text: 'This shows the math for the new formula with your numbers. Read it from the top. Green numbers come from an earlier line.',
-    side: 'left',
+    side: 'top',
   },
   {
     key: 'about',
@@ -411,7 +443,7 @@ export function markersFor(page: PageId, stepId: string): ReadonlyArray<{ key: s
   const out: Marker[] = [];
   for (const key of MARKER_KEYS[stepId] ?? []) {
     const tip = tour.find((t) => t.key === key);
-    if (tip !== undefined) out.push({ key, selector: tip.selector, label: MARKER_LABELS[key] ?? key });
+    if (tip !== undefined) out.push({ key, selector: tip.column ?? tip.selector, label: MARKER_LABELS[key] ?? key });
   }
   return out;
 }

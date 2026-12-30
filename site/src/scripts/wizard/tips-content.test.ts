@@ -49,7 +49,7 @@ describe('tour content', () => {
         for (const m of markers) {
           const tip = tour.find((t) => t.key === m.key);
           expect(tip, `${page}/${step}/${m.key}`).toBeDefined();
-          expect(m.selector).toBe(tip?.selector);
+          expect(m.selector).toBe(tip?.column ?? tip?.selector);
           expect(m.label.trim()).not.toBe('');
         }
       }
@@ -137,7 +137,8 @@ describe('tour content', () => {
   it('writes the model help tip with the folds the math really has', () => {
     for (const page of ['funding_taxes', 'foundation_best_guess'] as const) {
       const help = tourFor(page, 'students').find((t) => t.key === 'help');
-      expect(help?.selector).toBe('.wizard-math');
+      expect(help?.selector).toBe('.wizard-math-title');
+      expect(help?.column).toBe('.wizard-math');
       expect(help?.text).toContain('In legal words');
       expect(help?.text).toContain('From the law');
       expect(help?.text).toContain('Needs');
@@ -237,6 +238,7 @@ describe('tip selectors', () => {
   // Pieces the page draws at run time: the file that makes them.
   const PRODUCERS: Record<string, string> = {
     'wizard-legend': read('./math-view.ts'),
+    'wizard-math-title': read('./math-view.ts'),
     'combiner-towns': read('../combiner-tool.ts'),
   };
   const word = (name: string) => new RegExp(`(?<![\\w-])${name}(?![\\w-])`);
@@ -276,10 +278,19 @@ describe('tip selectors', () => {
     for (const { tip } of allTips()) if (tip.side !== undefined) expect(['top', 'right', 'bottom', 'left']).toContain(tip.side);
   });
 
-  it('never puts a tip on the boxes or the math to the left or right, where it would cover the other column’s numbers', () => {
-    const hits = allTips().filter(({ tip }) => tip.selector === '.wizard-boxes' || tip.selector === '.wizard-math');
-    expect(hits.length).toBeGreaterThan(0);
-    for (const { tip } of hits) expect(['left', 'right']).not.toContain(tip.side);
+  it('points no tip at a whole column: a column tip names a short anchor and sits on top', () => {
+    const bare = allTips().filter(({ tip }) => tip.selector === '.wizard-boxes' || tip.selector === '.wizard-math' || tip.selector === '[data-math=compare]' || tip.selector === '.foundation-boxes');
+    expect(bare.map(({ page, step, tip }) => `${page}/${step}/${tip.key}`)).toEqual([]);
+    const columns = allTips().filter(({ tip }) => tip.column !== undefined);
+    expect(columns.length).toBeGreaterThan(0);
+    for (const { page, step, tip } of columns) {
+      expect(tip.side, `${page}/${step}/${tip.key}`).toBe('top');
+      expect(tip.selector, `${page}/${step}/${tip.key}`).not.toBe(tip.column);
+    }
+    // The boxes and math tips of every step, and the compare step's, are all column tips.
+    for (const { page, step, tip } of allTips()) {
+      if (['boxes', 'math'].includes(tip.key) && step !== 'start' && !(step === 'compare' && tip.key === 'boxes')) expect(tip.column, `${page}/${step}/${tip.key}`).toBeDefined();
+    }
   });
 });
 

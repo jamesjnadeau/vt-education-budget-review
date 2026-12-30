@@ -98,10 +98,12 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     found.map(({ tip, el }) => ({
       element: el,
       popover: { title: tip.title, description: tip.text, ...(tip.side ? { side: tip.side } : {}) },
+      // A top tip is scrolled into place by onHighlightStarted, so driver.js does not move the page again.
+      ...(tip.side === 'top' ? { scrollIntoView: false as const } : {}),
     }));
 
   /** Opens the given tips in one driver run (a tour, or one tip for a marker). */
-  async function run(step: string, found: Array<{ tip: Tip; el: HTMLElement }>, source: Source, single: boolean): Promise<void> {
+  async function run(step: string, found: Array<{ tip: Tip; el: HTMLElement }>, source: Source, single: boolean, returnTo?: HTMLElement): Promise<void> {
     if (found.length === 0) return;
     let factory: DriverFactory;
     try {
@@ -117,6 +119,14 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     const d: ReturnType<DriverFactory> = factory({
       ...cfg,
       ...(single ? {} : { steps }),
+      onHighlightStarted: (el, step) => {
+        // A tip that opens above its anchor needs room above it, and driver.js flips it sideways (over the other
+        // column) when there is none. So for these tips we do the scrolling: bring the anchor to the middle.
+        const wantsTop = (step as { popover?: { side?: string } } | undefined)?.popover?.side === 'top';
+        if (!wantsTop || !el) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < 320 || r.bottom > (doc.defaultView?.innerHeight ?? 0) - 60) el.scrollIntoView({ block: 'center', behavior: 'instant' });
+      },
       onHighlighted: (el, _step, opts) => {
         last = Math.max(last, opts.driver.getActiveIndex() ?? 0);
         // driver.js marks the lit element as a popup trigger; a paragraph or a div may not carry those ARIA attributes.
@@ -128,7 +138,11 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
         if (open === handle) open = null;
         send('tips_tour_finished', { step, reached_end: last >= found.length - 1 }, { page });
         // driver.js hands focus back after this hook; settle once it has.
-        setTimeout(rescueFocus, 0);
+        setTimeout(() => {
+          // A tip opened from a ? marker hands focus back to that marker, when it is still on the page.
+          if (!gone && open === null && returnTo?.isConnected && returnTo.offsetParent !== null) returnTo.focus();
+          else rescueFocus();
+        }, 0);
       },
     });
     const handle = { destroy: () => d.destroy() };
@@ -160,10 +174,11 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     for (const m of markersFor(page, step)) {
       const tip = tips.find((t) => t.key === m.key);
       if (!tip) continue;
-      const found = resolveTips([tip], panel, doc);
-      const hit = found[0];
-      if (!hit || marked.has(hit.el)) continue;
-      marked.add(hit.el);
+      const hostTip = { ...tip, selector: m.selector };
+      const host = resolveTips([hostTip], panel, doc)[0]; // where the marker sits: the whole column
+      const hit = resolveTips([tip], panel, doc)[0]; // what the popover points at: a short anchor
+      if (!host || !hit || marked.has(host.el)) continue;
+      marked.add(host.el);
       const btn = doc.createElement('button');
       btn.setAttribute('type', 'button');
       btn.className = 'wizard-tip-marker';
@@ -171,12 +186,12 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
       btn.textContent = '?';
       btn.addEventListener('click', (ev) => {
         ev?.stopPropagation?.();
-        void run(step, [hit], 'marker', true);
+        void run(step, [resolveTips([tip], panel, doc)[0] ?? hit], 'marker', true, btn); // the math box is redrawn, so look the anchor up again
       });
-      const grid = /grid|flex/.test(doc.defaultView?.getComputedStyle(hit.el).display ?? '');
+      const grid = /grid|flex/.test(doc.defaultView?.getComputedStyle(host.el).display ?? '');
       // A grid or flex container lays its children out as cells, so the marker goes just before it.
-      if (grid && hit.el.parentNode) hit.el.parentNode.insertBefore(btn, hit.el);
-      else hit.el.insertBefore(btn, hit.el.firstChild);
+      if (grid && host.el.parentNode) host.el.parentNode.insertBefore(btn, host.el);
+      else host.el.insertBefore(btn, host.el.firstChild);
       markers.push(btn);
     }
   }

@@ -17,6 +17,9 @@ class N {
   get parentNode(): N | null {
     return this.parent;
   }
+  get isConnected(): boolean {
+    return this.parent !== null;
+  }
   dataset: Record<string, string> = {};
   readonly attrs = new Map<string, string>();
   readonly found = new Map<string, N>();
@@ -60,7 +63,7 @@ interface Run {
   reach(i: number): void;
 }
 
-const SALT = ['.wizard-ask', '.wizard-boxes', '.wizard-math', '.wizard-math .wizard-legend'];
+const SALT = ['.wizard-ask', '.wizard-boxes', '.wizard-math', '.wizard-math .wizard-legend', '.wizard-boxes legend', '.wizard-math-title'];
 
 function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: string[]; reduce?: boolean; gate?: Promise<void> } = {}) {
   const data: Record<string, string> = { ...opts.seed };
@@ -272,7 +275,7 @@ describe('mountTips', () => {
   });
 
   it('drops tips whose element is hidden or missing, and opens nothing when none are left', async () => {
-    const some = setup({ hide: ['.wizard-boxes'] });
+    const some = setup({ hide: ['.wizard-boxes legend'] });
     some.mount();
     some.tourBtn.fire('click');
     await some.flush();
@@ -432,6 +435,54 @@ describe('mountTips', () => {
     (s.runs[0]!.config.onDestroyed as () => void)();
     await s.flush();
     expect(s.fake.activeElement).toBe(h2);
+  });
+
+  it('a marker’s tip points at the short anchor, while the marker sits in the column', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    const column = s.students.found.get('.wizard-boxes')!;
+    const anchor = s.students.found.get('.wizard-boxes legend')!;
+    expect(column.children[0]!.className).toBe('wizard-tip-marker');
+    expect(anchor.children).toHaveLength(0);
+    column.children[0]!.fire('click', { stopPropagation: () => {} });
+    await s.flush();
+    expect((s.runs[0]!.highlighted[0] as { element: unknown }).element).toBe(anchor);
+  });
+
+  it('after a marker’s tip closes, focus goes back to that marker (not to Show me around)', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    const marker = s.students.found.get('.wizard-boxes')!.children[0]!;
+    marker.focus = () => {
+      s.fake.activeElement = marker;
+    };
+    marker.fire('click', { stopPropagation: () => {} });
+    await s.flush();
+    s.fake.activeElement = null; // driver.js leaves focus on the page
+    (s.runs[0]!.config.onDestroyed as () => void)();
+    await s.flush();
+    expect(s.fake.activeElement).toBe(marker);
+  });
+
+  it('brings a top tip’s anchor to the middle when it sits near the top of the screen', async () => {
+    const s = setup();
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const started = s.runs[0]!.config.onHighlightStarted as (a: unknown, b: unknown) => void;
+    const el = (top: number) => {
+      const calls: unknown[] = [];
+      return { calls, getBoundingClientRect: () => ({ top }), scrollIntoView: (o: unknown) => calls.push(o) };
+    };
+    const high = el(75);
+    const low = el(500);
+    const bottomTip = el(75);
+    started(high, { popover: { side: 'top' } });
+    started(low, { popover: { side: 'top' } });
+    started(bottomTip, { popover: { side: 'bottom' } });
+    expect(high.calls).toEqual([{ block: 'center', behavior: 'instant' }]);
+    expect(low.calls).toEqual([]);
+    expect(bottomTip.calls).toEqual([]);
   });
 
   it('turns animation off when the visitor prefers reduced motion', async () => {
