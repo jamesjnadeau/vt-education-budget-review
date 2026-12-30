@@ -117,8 +117,12 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     const d: ReturnType<DriverFactory> = factory({
       ...cfg,
       ...(single ? {} : { steps }),
-      onHighlighted: (_el, _step, opts) => {
+      onHighlighted: (el, _step, opts) => {
         last = Math.max(last, opts.driver.getActiveIndex() ?? 0);
+        // driver.js marks the lit element as a popup trigger; a paragraph or a div may not carry those ARIA attributes.
+        if (el && !/^(BUTTON|A|SUMMARY)$/.test(el.tagName)) {
+          for (const a of ['aria-haspopup', 'aria-expanded', 'aria-controls']) el.removeAttribute(a);
+        }
       },
       onDestroyed: () => {
         if (open === handle) open = null;

@@ -42,6 +42,9 @@ export const PAGES = [
   '/who-made-this/',
 ];
 
+/** The step-by-step tools, checked again with tips on and a tour open (the popover is on screen). */
+export const TIPS_PAGES = ['/model/', '/model/foundation/', '/combiner/'];
+
 export const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
 const TYPES = {
@@ -145,6 +148,30 @@ async function main() {
       console.log(`${path}: ${result.violations.length} violation(s), ${result.passes.length} rules passed`);
       await page.close();
     }
+    for (const path of TIPS_PAGES) {
+      const label = `${path} (tips on)`;
+      const page = await browser.newPage();
+      await page.addInitScript(() => localStorage.setItem('vtsb-tips', 'on'));
+      const status = (await page.goto(base + path, { waitUntil: 'networkidle' }))?.status();
+      if (status !== 200) {
+        console.error(`${label}: HTTP ${status}`);
+        process.exitCode = 1;
+        await page.close();
+        continue;
+      }
+      await page.waitForSelector('[data-wizard-tips]:not([hidden])');
+      await page.click('[data-tips-tour]');
+      await page.waitForSelector('.driver-popover');
+      // The popover fades in over 0.4 s; axe reads a half-faded button as low contrast, so let it settle.
+      await page.waitForFunction(() => document.getAnimations().length === 0);
+      await page.evaluate(axeSource);
+      const result = await page.evaluate((tags) => globalThis.axe.run(document, { runOnly: { type: 'tag', values: tags } }), AXE_TAGS);
+      for (const v of result.violations) {
+        found.push({ page: label, id: v.id, impact: v.impact, help: v.help, helpUrl: v.helpUrl, nodes: v.nodes.map((n) => ({ target: n.target.join(' '), html: n.html.slice(0, 160) })) });
+      }
+      console.log(`${label}: ${result.violations.length} violation(s), ${result.passes.length} rules passed`);
+      await page.close();
+    }
   } finally {
     await browser.close();
     server.close();
@@ -158,7 +185,7 @@ async function main() {
     if (v.nodes.length > 5) console.error(`  ... and ${v.nodes.length - 5} more`);
   }
   for (const k of stale) console.error(`\nFAIL a11y-known.json lists ${k.rule} on ${k.page}, which no longer happens: remove the entry`);
-  console.log(`\n${PAGES.length} pages, ${found.length} violation(s) found, ${found.length - fresh.length} known, ${fresh.length} new, ${stale.length} stale known entries`);
+  console.log(`\n${PAGES.length + TIPS_PAGES.length} pages, ${found.length} violation(s) found, ${found.length - fresh.length} known, ${fresh.length} new, ${stale.length} stale known entries`);
   if (fresh.length > 0 || stale.length > 0) process.exitCode = 1;
 }
 

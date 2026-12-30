@@ -441,6 +441,25 @@ describe('mountTips', () => {
     await s.flush();
     expect(s.runs[0]!.config.animate).toBe(false);
   });
+
+  it('strips the popup attributes driver.js puts on a lit paragraph, but not on a button', async () => {
+    const s = setup();
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const lit = (tagName: string) => {
+      const removed: string[] = [];
+      return { tagName, removed, removeAttribute: (a: string) => removed.push(a) };
+    };
+    const p = lit('P');
+    const b = lit('BUTTON');
+    const onHighlighted = s.runs[0]!.config.onHighlighted as (a: unknown, b: unknown, c: unknown) => void;
+    const opts = { driver: { getActiveIndex: () => 0 } };
+    onHighlighted(p, null, opts);
+    onHighlighted(b, null, opts);
+    expect(p.removed).toEqual(['aria-haspopup', 'aria-expanded', 'aria-controls']);
+    expect(b.removed).toEqual([]);
+  });
 });
 
 describe('resolveTips', () => {
