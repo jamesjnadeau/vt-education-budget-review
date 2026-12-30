@@ -69,7 +69,7 @@ const MATH_STUDENTS: Tip = {
   selector: '.wizard-math',
   title: 'The math',
   text: 'This shows the math with your numbers. Read it from the top. Each line is a number, a sign, another number, and what they make.',
-  side: 'left',
+  side: 'top',
 };
 // The combiner’s Students step has no box to click on real data, so its legend skips the yellow sentence.
 const LEGEND_TEXT: Record<Tool, string> = {
@@ -89,7 +89,7 @@ const HELP_LINE = 'Stuck? Open the note under a line to see what the law says.';
 const MODEL_HELP_TEXT =
   'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says. A box still to fill shows up in the math as “Needs”.';
 const HELP: Record<Tool, Tip> = {
-  model: { key: 'help', selector: '.wizard-math', title: 'Need help?', text: MODEL_HELP_TEXT, side: 'left' },
+  model: { key: 'help', selector: '.wizard-math', title: 'Need help?', text: MODEL_HELP_TEXT, side: 'top' },
   combiner: {
     key: 'help',
     selector: '.combiner-why-blank > summary',
@@ -157,12 +157,12 @@ const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = 
 function middle(tool: Tool, step: MiddleStep): Tip[] {
   const ask: Tip = { key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' };
   if (step === 'students') {
-    const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'right' };
+    const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'top' };
     return [ask, boxes, MATH_STUDENTS, legendFor(tool), HELP[tool], NEXT];
   }
   const words = LATER[tool][step];
-  const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: words.boxes, side: 'right' };
-  const math: Tip = { key: 'math', selector: '.wizard-math', title: 'The math', text: words.math, side: 'left' };
+  const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: words.boxes, side: 'top' };
+  const math: Tip = { key: 'math', selector: '.wizard-math', title: 'The math', text: words.math, side: 'top' };
   return [ask, boxes, math, NEXT];
 }
 
@@ -269,7 +269,7 @@ const RESULT_MATH: Tip = {
   selector: '.wizard-math',
   title: 'The rate',
   text: 'This is how your numbers become the tax rate. Read it from the top.',
-  side: 'left',
+  side: 'top',
 };
 const RESULT_HELP: Record<Tool, Tip> = {
   model: { ...HELP.model },
@@ -278,7 +278,7 @@ const RESULT_HELP: Record<Tool, Tip> = {
     selector: '.wizard-math',
     title: 'Need help?',
     text: 'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says.',
-    side: 'left',
+    side: 'top',
   },
 };
 

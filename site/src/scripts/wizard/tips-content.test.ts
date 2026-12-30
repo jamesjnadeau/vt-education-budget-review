@@ -275,6 +275,12 @@ describe('tip selectors', () => {
   it('gives only real sides', () => {
     for (const { tip } of allTips()) if (tip.side !== undefined) expect(['top', 'right', 'bottom', 'left']).toContain(tip.side);
   });
+
+  it('never puts a tip on the boxes or the math to the left or right, where it would cover the other column’s numbers', () => {
+    const hits = allTips().filter(({ tip }) => tip.selector === '.wizard-boxes' || tip.selector === '.wizard-math');
+    expect(hits.length).toBeGreaterThan(0);
+    for (const { tip } of hits) expect(['left', 'right']).not.toContain(tip.side);
+  });
 });
 
 describe('tip copy', () => {

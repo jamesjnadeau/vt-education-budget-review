@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { WIZARD_STEP_EVENT } from './shell.ts';
 import { safeStore } from './tips.ts';
-import { mountTips, type DriverFactory } from './tips-dom.ts';
+import { mountTips, resolveTips, type DriverFactory } from './tips-dom.ts';
 
 // Node only, no jsdom: a tiny fake element. A selector finds whatever the test registered under that exact string.
 class N {
@@ -12,6 +12,11 @@ class N {
   className = '';
   textContent = 'text';
   offsetParent: object | null = {};
+  display = 'block';
+  focus: () => void = () => {};
+  get parentNode(): N | null {
+    return this.parent;
+  }
   dataset: Record<string, string> = {};
   readonly attrs = new Map<string, string>();
   readonly found = new Map<string, N>();
@@ -57,7 +62,7 @@ interface Run {
 
 const SALT = ['.wizard-ask', '.wizard-boxes', '.wizard-math', '.wizard-math .wizard-legend'];
 
-function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: string[]; throwStorage?: boolean } = {}) {
+function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: string[]; reduce?: boolean; gate?: Promise<void> } = {}) {
   const data: Record<string, string> = { ...opts.seed };
   const storage = {
     getItem: (k: string) => {
@@ -114,18 +119,29 @@ function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: s
   setCurrent(on);
 
   const view = {
-    getComputedStyle: () => ({ position: 'static' }),
-    matchMedia: () => ({ matches: false }),
+    getComputedStyle: (el: N) => ({ position: 'static', display: el.display }),
+    matchMedia: () => ({ matches: opts.reduce === true }),
   };
   const fake = Object.assign(doc, {
     activeElement: null as N | null,
     defaultView: view,
     createElement: (tag: string) => new N(tag),
   });
+  tourBtn.focus = () => {
+    fake.activeElement = tourBtn;
+  };
+  // The Start step: its cards are a grid the page lays out.
+  const start = addPanel('start');
+  const cards = new N('div');
+  cards.display = 'grid';
+  cards.parent = start;
+  start.children = [cards];
+  start.found.set('.wizard-cards', cards);
 
   const runs: Run[] = [];
-  const loadDriver = async (): Promise<DriverFactory> =>
-    ((config: Record<string, unknown>) => {
+  const loadDriver = async (): Promise<DriverFactory> => {
+    if (opts.gate) await opts.gate;
+    return ((config: Record<string, unknown>) => {
       const run: Run = { config, destroyed: 0, highlighted: [], drove: false, reach: () => {} };
       let active = 0;
       const d = {
@@ -146,6 +162,7 @@ function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: s
       runs.push(run);
       return d;
     }) as unknown as DriverFactory;
+  };
 
   const sent: Array<{ name: string; props: Record<string, unknown>; page: string | undefined }> = [];
   const send = ((name: string, props: Record<string, unknown>, o?: { page?: string }) => {
@@ -158,7 +175,7 @@ function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: s
     root.fire(WIZARD_STEP_EVENT, { detail: { index: 1, id } });
   };
   const flush = () => new Promise<void>((r) => setTimeout(r, 0));
-  return { data, root, row, tourBtn, switchBtn, offer, yes, no, students, foot, fake, runs, sent, mount, step, flush, panels };
+  return { data, root, row, tourBtn, switchBtn, offer, yes, no, students, start, cards, foot, fake, runs, sent, mount, step, flush, panels };
 }
 
 describe('mountTips', () => {
@@ -194,6 +211,11 @@ describe('mountTips', () => {
     });
     expect(s.runs[0]!.drove).toBe(true);
     expect((s.runs[0]!.config.steps as unknown[]).length).toBeGreaterThan(1);
+    expect(s.sent.find((e) => e.name === 'tips_offer_answered')).toEqual({
+      name: 'tips_offer_answered',
+      props: { answer: 'yes' },
+      page: 'funding_taxes',
+    });
     expect(s.sent.find((e) => e.name === 'tips_tour_started')?.props).toEqual({ step: 'students', source: 'offer' });
     // markers appear once tips are on
     expect(s.students.found.get('.wizard-boxes')!.children).toHaveLength(1);
@@ -330,7 +352,6 @@ describe('mountTips', () => {
     s.step('extra_weight');
     await s.flush();
     s.runs[1]!.reach(0);
-    s.runs[1]!.config.onDestroyed;
     s.step('students');
     const names = s.sent.map((e) => e.name);
     expect(names.every((n) => n.startsWith('tips_'))).toBe(true);
@@ -341,5 +362,98 @@ describe('mountTips', () => {
     for (const e of s.sent) {
       for (const v of Object.values(e.props)) expect(['string', 'boolean']).toContain(typeof v);
     }
+  });
+
+  it('does not draw markers on a step while tips are off', () => {
+    const s = setup({ seed: { 'vtsb-tips': 'off', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    s.step('extra_weight');
+    const p = s.panels.get('extra_weight')!;
+    expect(p.found.get('.wizard-boxes')!.children).toHaveLength(0);
+    expect(p.found.get('.wizard-math')!.children).toHaveLength(0);
+  });
+
+  it('passes each tip’s side on to the driver step’s popover', async () => {
+    const s = setup();
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const steps = s.runs[0]!.config.steps as Array<{ popover: { title: string; side?: string } }>;
+    expect(steps.find((x) => x.popover.title === 'This step')!.popover.side).toBe('bottom');
+    expect(steps.find((x) => x.popover.title === 'Ready?')!.popover.side).toBe('top');
+    expect(steps.find((x) => x.popover.title === 'The boxes')!.popover.side).toBe('top');
+  });
+
+  it('drops a tour whose driver finished loading after the step changed', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const s = setup({ gate });
+    s.mount();
+    s.tourBtn.fire('click');
+    s.step('extra_weight');
+    release();
+    await s.flush();
+    expect(s.runs).toHaveLength(0);
+    expect(s.sent.filter((e) => e.name === 'tips_tour_started')).toHaveLength(0);
+  });
+
+  it('puts the marker for a grid of cards just before it, not inside it; column markers stay first children', () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.root.found.set('.wizard-panel.on', s.start);
+    s.mount();
+    expect(s.cards.children).toHaveLength(0);
+    expect(s.start.children).toHaveLength(2);
+    expect(s.start.children[0]!.className).toBe('wizard-tip-marker');
+    expect(s.start.children[1]).toBe(s.cards);
+    s.step('students');
+    expect(s.start.children).toEqual([s.cards]);
+    expect(s.students.found.get('.wizard-boxes')!.children[0]!.className).toBe('wizard-tip-marker');
+  });
+
+  it('after the offer’s tour ends with the offer button hidden, focus goes to Show me around', async () => {
+    const s = setup();
+    s.mount();
+    s.fake.activeElement = s.yes;
+    s.yes.fire('click');
+    s.yes.offsetParent = null; // the offer is now hidden
+    await s.flush();
+    (s.runs[0]!.config.onDestroyed as () => void)();
+    await s.flush();
+    expect(s.fake.activeElement).toBe(s.tourBtn);
+  });
+
+  it('leaves focus alone after a tour when it sits on a shown element', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const h2 = new N('H2');
+    s.fake.activeElement = h2;
+    (s.runs[0]!.config.onDestroyed as () => void)();
+    await s.flush();
+    expect(s.fake.activeElement).toBe(h2);
+  });
+
+  it('turns animation off when the visitor prefers reduced motion', async () => {
+    const s = setup({ reduce: true });
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    expect(s.runs[0]!.config.animate).toBe(false);
+  });
+});
+
+describe('resolveTips', () => {
+  it('resolves an absolute tip from the document and skips a hidden panel tip', () => {
+    const s = setup({ hide: ['.wizard-boxes'] });
+    const tips = [
+      { key: 'boxes', selector: '.wizard-boxes', title: 'B', text: 't' },
+      { key: 'ask', selector: '.wizard-ask', title: 'A', text: 't' },
+      { key: 'next', selector: '.wizard-foot', title: 'N', text: 't', absolute: true as const },
+    ];
+    const out = resolveTips(tips, s.students as never, s.fake as never);
+    expect(out.map((o) => o.tip.key)).toEqual(['ask', 'next']);
+    expect(out[1]!.el).toBe(s.foot);
+    expect(out[0]!.el).toBe(s.students.found.get('.wizard-ask'));
   });
 });

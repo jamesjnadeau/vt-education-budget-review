@@ -72,6 +72,15 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     d?.destroy();
   }
 
+  /** After a tour ends, focus must not be nowhere: if it fell to the page or to something now hidden
+   *  (the offer's button), put it on "Show me around". */
+  function rescueFocus(): void {
+    if (gone || open !== null || !tourBtn) return;
+    const a = doc.activeElement as HTMLElement | null;
+    const lost = a === null || a === doc.body || (a.offsetParent === null && (doc.defaultView?.getComputedStyle(a).position ?? '') !== 'fixed');
+    if (lost) tourBtn.focus();
+  }
+
   function config(overlayOpacity: number, showProgress: boolean) {
     return {
       overlayOpacity,
@@ -114,6 +123,8 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
       onDestroyed: () => {
         if (open === handle) open = null;
         send('tips_tour_finished', { step, reached_end: last >= found.length - 1 }, { page });
+        // driver.js hands focus back after this hook; settle once it has.
+        setTimeout(rescueFocus, 0);
       },
     });
     const handle = { destroy: () => d.destroy() };
@@ -158,7 +169,10 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
         ev?.stopPropagation?.();
         void run(step, [hit], 'marker', true);
       });
-      hit.el.insertBefore(btn, hit.el.firstChild);
+      const grid = /grid|flex/.test(doc.defaultView?.getComputedStyle(hit.el).display ?? '');
+      // A grid or flex container lays its children out as cells, so the marker goes just before it.
+      if (grid && hit.el.parentNode) hit.el.parentNode.insertBefore(btn, hit.el);
+      else hit.el.insertBefore(btn, hit.el.firstChild);
       markers.push(btn);
     }
   }
