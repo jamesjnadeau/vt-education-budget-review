@@ -27,6 +27,20 @@ describe('Spending, State figure and Result sheets', () => {
     expect(above.length).toBeGreaterThan(0);
   });
 
+  it('makes the paused FY2025 excess spending a plain data cell of 0 with the paused note', () => {
+    const start = plain.find((s) => s.input.mode.kind === 'live' && s.input.mode.year === 2025 && !s.input.mode.adjusted);
+    expect(start).toBeDefined();
+    const book = buildDraftWorkbook(start!.input);
+    expect(checkCells(start!, book)).toEqual([]);
+    const found = book.sheets.flatMap((s) => s.rows.flatMap((r) => r.map((c, i) => ({ c, note: r[i + 1] })))).filter((x) => x.c?.id === 'state.excess');
+    expect(found.length).toBe(1);
+    const cell = found[0]!.c!;
+    expect(cell.value).toBe(0);
+    expect('formula' in cell).toBe(false);
+    expect(cell.nodes).toContain('state.excess');
+    expect(String(found[0]!.note?.value)).toBe('This rule is paused this year, so nothing is added.');
+  });
+
   for (const start of plain) {
     describe(start.name, () => {
       const book = buildDraftWorkbook(start.input);
