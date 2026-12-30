@@ -503,6 +503,16 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | The two tools still use a projection for the 24 towns left out here, except Ferdinand. | `tools/src/projection/town-data.ts` (`TOO_FEW_BELOW`), `site/src/lib/town-outlook.ts` | Use the same rules in the tools; or leave. |
 | District, union and group pages under `/my/` do not show projections. Their towns can be added up, but the range needs the group's own size. | `site/src/pages/my/[year]/` | A later phase, if wanted. |
 
+## From the guided tips on the step-by-step tools (branch `feat/wizard-tips`)
+
+| Item | Where | Options |
+| --- | --- | --- |
+| **OWNER:** Two places where a tip still covers numbers: at phone width a tip above a column covers the last line or two of the column above it; on the combiner's New formula step the math tip covers part of the towns table above it. Both close with Next or Esc. | `site/src/scripts/wizard/tips-content.ts` (`side`) | Keep (recommended: any other side covers the math the tip explains), or ask for a different anchor. |
+| **OWNER:** Later middle steps get four step-specific tips instead of the same six on every step (a departure from the plan). | `tips-content.ts` (`middle()`) | Keep (recommended), or repeat the full set. |
+| The math number chips' screen-reader name does not contain the visible number once a box has data (axe `label-content-name-mismatch` on `/model/` and `/model/foundation/` Students). Not caused by the tips; listed in `scripts/a11y-known.json`. | `site/src/scripts/wizard/math-view.ts` | Fix the chips' `aria-label` to start with the number, then drop the two known entries. |
+| The page's own math legend says "yellow lights up when you click its box" ("its" has nothing to point at). The tip is reworded; the page legend is not. | `math-view.ts` (legend) | Reword to "Click a box and its number lights up yellow." |
+| The last tip should link the combiner guide page once #218 merges. | `tips-content.ts` (combiner compare tips) | Add the link after #218. |
+
 ## Could not verify
 
 - A real phone: iOS Safari or Android `dvh`, the on-screen keyboard over the 80% box, nested scroll.

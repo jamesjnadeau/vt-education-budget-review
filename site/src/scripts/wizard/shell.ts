@@ -17,6 +17,14 @@
 
 import { barState, hashFor, stepHasBlanks, visitedUpTo } from './state.ts';
 
+/** The DOM event the root fires after each slide ends (not for the opening step). */
+export const WIZARD_STEP_EVENT = 'wizard:step';
+
+export interface WizardStepDetail {
+  index: number;
+  id: string;
+}
+
 export interface WizardStep {
   id: string;
   title: string;
@@ -173,6 +181,7 @@ export function initWizard(root: HTMLElement, opts: WizardOptions): Wizard {
     say(to);
     dest.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
     opts.onStep?.(to);
+    root.dispatchEvent(new CustomEvent<WizardStepDetail>(WIZARD_STEP_EVENT, { detail: { index: to, id: steps[to]!.id } }));
   }
 
   function go(index: number): void {

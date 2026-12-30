@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { initWizard, type Wizard, type WizardOptions } from './shell.ts';
+import { initWizard, WIZARD_STEP_EVENT, type Wizard, type WizardOptions, type WizardStepDetail } from './shell.ts';
 import { WIZARD_STEPS } from './steps.ts';
 
 class FakeClassList {
@@ -75,6 +75,11 @@ class FakeEl {
   dispatch(type: string): void {
     for (const f of [...(this.listeners[type] ?? [])]) f({ target: this });
   }
+  /** A DOM event: calls the listeners registered for `e.type`. */
+  dispatchEvent(e: { type: string }): boolean {
+    for (const f of [...(this.listeners[e.type] ?? [])]) f(e as unknown as { target: unknown });
+    return true;
+  }
   /** A click as a browser does it: a disabled button gets none. */
   click(): void {
     if (!this.disabled) this.dispatch('click');
@@ -138,6 +143,9 @@ afterEach(() => {
 /** Eight steps, as on /model/ (Start, five box steps, Result, then the compare step). */
 const STEPS = Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, bar: `B${i}`, ask: `A${i}` }));
 
+/** Three steps, ids a, b, c. */
+const STEPS3 = ['a', 'b', 'c'].map((id) => ({ id, title: `T${id}`, bar: `B${id}`, ask: `A${id}` }));
+
 interface Built {
   root: FakeEl;
   panels: FakeEl[];
@@ -157,7 +165,7 @@ const barButtons = (b: Built): FakeEl[] => (b.bar.children[0]?.children ?? []).m
  * An eight-step wizard in the fake DOM (or one panel per step of `extra.steps`), mounted by the real shell.
  * The first `formHolds` panels sit in a form inside the stage.
  */
-function mount(extra: Partial<WizardOptions> = {}, formHolds = 0): Built {
+function mount(extra: Partial<WizardOptions> = {}, formHolds = 0, beforeInit?: (root: FakeEl) => void): Built {
   const root = new FakeEl('div', { 'data-wizard': '' });
   const stage = new FakeEl('div', { 'data-wizard-stage': '' });
   const panels = (extra.steps ?? STEPS).map(() => {
@@ -176,6 +184,7 @@ function mount(extra: Partial<WizardOptions> = {}, formHolds = 0): Built {
   const next = new FakeEl('button', { 'data-wizard-next': '' });
   const where = new FakeEl('p', { 'data-wizard-where': '' });
   root.append(new FakeEl('nav', { 'data-wizard-bar': '' }), stage, back, where, next);
+  beforeInit?.(root);
   const wizard = initWizard(root as unknown as HTMLElement, { steps: STEPS, required: {}, isBlank: () => false, ...extra });
   return { root, panels, back, next, wizard, bar: root.children[0]!, where };
 }
@@ -246,6 +255,44 @@ describe('the wizard shell', () => {
       { block: 'start', behavior: 'auto' },
       { block: 'start', behavior: 'auto' },
     ]);
+  });
+
+  it('dispatches wizard:step on the root after onStep, with the new index and step id', () => {
+    const log: string[] = [];
+    const b = mount({ steps: STEPS3, onStep: (i) => log.push(`onStep ${i}`) });
+    b.root.addEventListener(WIZARD_STEP_EVENT, ((e: { detail: WizardStepDetail }) => {
+      log.push(`event ${e.detail.index} ${e.detail.id}`);
+    }) as never);
+    b.wizard.go(1);
+    expect(log).toEqual([]);
+    settle();
+    expect(log).toEqual(['onStep 1', 'event 1 b']);
+  });
+
+  it('does not dispatch wizard:step for the opening step, nor for a go() to the step already shown', () => {
+    const events: unknown[] = [];
+    // The listener is on the root before initWizard runs, so an event at init would be caught.
+    const b = mount({ steps: STEPS3, start: 2 }, 0, (root) => root.addEventListener(WIZARD_STEP_EVENT, ((e: unknown) => events.push(e)) as never));
+    settle();
+    expect(events).toEqual([]);
+    b.wizard.go(2);
+    settle();
+    expect(events).toEqual([]);
+    expect(b.wizard.current()).toBe(2);
+  });
+
+  it('dispatches wizard:step with the target index and id on a backward move too', () => {
+    const seen: string[] = [];
+    const b = mount({ steps: STEPS3 }, 0, (root) =>
+      root.addEventListener(WIZARD_STEP_EVENT, ((e: { detail: WizardStepDetail }) => {
+        seen.push(`${e.detail.index} ${e.detail.id}`);
+      }) as never),
+    );
+    b.wizard.go(2);
+    settle();
+    b.wizard.go(0);
+    settle();
+    expect(seen).toEqual(['2 c', '0 a']);
   });
 
   it('opens at a later step in place: no slide, no scroll, no focus move, no hash write', () => {

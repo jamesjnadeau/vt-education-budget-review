@@ -11,6 +11,7 @@
  * hidden holder for the Result panel's parts instead.
  */
 import Base from '../layouts/Base.astro';
+import WizardTips from './WizardTips.astro';
 import parameters from '../generated/parameters.json';
 import resolvedAdm from '../generated/resolved-adm.json';
 import combiner from '../generated/combiner.json';
@@ -128,6 +129,7 @@ const compareStep = step('compare');
   </div>
 
   <div class="wizard" data-wizard data-page={page}>
+    <WizardTips />
     <nav class="wizard-bar" data-wizard-bar aria-label="Steps"></nav>
 
     <!-- The form holds the steps whose boxes feed the tool. The panels with no form box (Result, on a

@@ -198,6 +198,7 @@ import { blankBoxes } from './wizard/boxes.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
 import { initWizard } from './wizard/shell.ts';
+import { mountTips } from './wizard/tips-dom.ts';
 import { activeTown, setAll, toggleTick } from './wizard/town-picker.ts';
 
 /** The form's text fields, by share-state key and DOM id. */
@@ -1819,6 +1820,7 @@ export function initCombinerTool(
   });
   // The opening step never fires onStep. The combiner computes no billed rate, so none to replay.
   startTracking(t, { rateReady: false, opening: wizard.current() });
+  mountTips(root, 'combiner');
   /** After a move the visitor asked for: the gate's reason beside Next if it stopped the move, else nothing. */
   function afterMove(): void {
     setText(nextNoteLine, nextNote(blocked));

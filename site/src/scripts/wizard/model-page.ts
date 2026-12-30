@@ -22,6 +22,7 @@ import { clearLines, drawLines } from './math-lines.ts';
 import { gotoBoxButton, lightChips, renderMath } from './math-view.ts';
 import { FULL_STEP_SET, pageIdOf, stepSetFor, type StepSet } from './page-steps.ts';
 import { initWizard, type Wizard } from './shell.ts';
+import { mountTips } from './tips-dom.ts';
 import { openingStep } from './state.ts';
 import { track } from '../../lib/track.ts';
 import { attachTrackerListeners } from './wizard-tracker-dom.ts';
@@ -337,6 +338,7 @@ export function modelWizard(root: HTMLElement, set: StepSet = stepSetFor(pageIdO
     });
     // The opening step never fires onStep, so report it (and replay a rate computed before mount) here.
     startTracking(t, { rateReady, opening: wizard.current() });
+    mountTips(root, page);
   }
 
   return {

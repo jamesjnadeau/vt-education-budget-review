@@ -34,6 +34,10 @@ export interface EventMap {
   survey_step_reached: Record<string, never>;
   // The report and CSV exports (these also carry `page`).
   results_exported: { format: 'csv' | 'report' | 'print' | 'xlsx' };
+  // The guided tips (these also carry `page`).
+  tips_offer_answered: { answer: 'yes' | 'no' };
+  tips_tour_started: { step: string; source: 'button' | 'auto' | 'marker' | 'offer' };
+  tips_tour_finished: { step: string; reached_end: boolean };
 }
 
 // Adding an EventMap key without listing it here fails typecheck (missing property),
@@ -55,6 +59,9 @@ const EVENT_NAME_SET: Record<keyof EventMap, true> = {
   district_selected: true,
   survey_step_reached: true,
   results_exported: true,
+  tips_offer_answered: true,
+  tips_tour_started: true,
+  tips_tour_finished: true,
 };
 
 /** Every event name, for the doc-names test in track.test.ts. */

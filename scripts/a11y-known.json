@@ -1,6 +1,16 @@
 {
   "known": [
     {
+      "page": "/model/ (tips on, students step, marker tip)",
+      "rule": "label-content-name-mismatch",
+      "why": "Not from the tips: the Students math's number chips (math-view.ts) have an aria-label that does not contain their visible number once a box has data. The marker tip is only open on this page. Found by the new students-step pass; needs a fix in math-view.ts, outside the tips work."
+    },
+    {
+      "page": "/model/foundation/ (tips on, students step, marker tip)",
+      "rule": "label-content-name-mismatch",
+      "why": "Same as /model/: the Students math's number chips (math-view.ts) with data in the boxes. Not from the tips."
+    },
+    {
       "page": "/my/2026/town/stowe/",
       "rule": "label-content-name-mismatch",
       "why": "The tax-rate chart's year links (RateHistory.astro) have a label that does not contain their visible text. On every town page since before this check covered one; see docs/follow-ups.md."
