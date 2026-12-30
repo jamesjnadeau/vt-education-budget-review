@@ -4,7 +4,7 @@ Status: draft for owner review (2026-12-30). Approach picked by the owner: **A**
 
 ## Why
 
-Someone opening `/model/`, `/model/foundation/` or `/combiner/` for the first time meets a nine-step tool (eight on the foundation page), a column of boxes, and a column of math. Many visitors do not know how a Vermont homestead rate is worked out. The owner's words: a first-time user "needs a handholding to the interface itself", the calculation "is not well understood by everyone", and the tips should make it "as gentle as possible to understand what is happening". Next come "what each column is showing them" and "how to get more information when they get stuck".
+Someone opening `/model/`, `/model/foundation/` or `/combiner/` for the first time meets a step-by-step tool (eight steps on `/model/`, seven on `/model/foundation/`, nine on `/combiner/`), a column of boxes, and a column of math. Many visitors do not know how a Vermont homestead rate is worked out. The owner's words: a first-time user "needs a handholding to the interface itself", the calculation "is not well understood by everyone", and the tips should make it "as gentle as possible to understand what is happening". Next come "what each column is showing them" and "how to get more information when they get stuck".
 
 "Column" means the two columns on each step: **the boxes** (left) and **"The math, with your numbers plugged in"** (right; on the Result step the math comes first). It does not mean the Result table's columns. Owner, 2026-12-30.
 
@@ -36,16 +36,28 @@ The written guide (`/combiner/how-to/`, PR #218) stays as the reference. The tip
 ## Constraints
 
 - **Library:** driver.js 1.14.0, MIT (LICENSE read on GitHub, `nilbuild/driver.js`, 2026-12-30). `npm audit` on a scratch install found 0 vulnerabilities. Size: `dist/driver.js.mjs` is about 15 KB gzipped, `driver.css` about 2 KB gzipped; `hints` ships in the same package (`driver.js/hints`, `hints.css`). Pin the exact version. Load it only on the three tool pages, ideally only once tips are on or the tour button is pressed (dynamic `import()`), so the default page load is unchanged.
-- **One shared frame:** all three tools run on `site/src/scripts/wizard/shell.ts` (`initWizard`, `onStep(index)`), with the same markup: `.wizard-bar`, `.wizard-panel[data-step]`, `.wizard-cols > .wizard-boxes / .wizard-math`, `.wizard-next`, `[data-wizard-back]`. The tips module hooks there once; pages supply only content.
+- **One shared frame:** all three tools run on `site/src/scripts/wizard/shell.ts` (`initWizard`), with shared markup: `.wizard-bar`, `.wizard-panel[data-step]`, `.wizard-next`, `[data-wizard-back]`. `onStep(index)` is called at the end of `finish()`, after the slide (`shell.ts:174-175`). It is never called for the opening step. It is a single option each page already uses (`model-page.ts:329`, `combiner-tool.ts:1814`) for tracking and `pendingFocus`. The tips module gets step changes from a small addition to the shell (a `wizard:step` event dispatched right after `onStep`), so the page callbacks stay as they are and the tour starts after the page's own focus move.
+- **Not every step has both columns** (checked in the markup):
+
+  | Step | `/model/`, `/model/foundation/` | `/combiner/` |
+  |---|---|---|
+  | start | boxes column; its math box is always empty and hidden | no columns (cards, year, switch) |
+  | districts | – | no columns (search list and "Your group" tray) |
+  | students … state_figure | boxes, then math | boxes, then math |
+  | result (not on `/model/foundation/`) | math first, then summary, blockers, share and downloads | math first, then the town table, share and downloads |
+  | compare | the foundation card (`FoundationCard.astro`), with its own boxes and math | the same card |
+
+  The colour legend (`.wizard-legend`) is drawn at the bottom of a math box only when it has rows (`math-view.ts:229-231, 314, 320`). A math box that shows only "Needs" lines (`mathNoteMarkup`), or is empty, has none.
 - **Step lists:** `/model/` uses `WIZARD_STEPS` (start, students, extra_weight, sparse_small, spending_town, state_figure, result, compare); `/model/foundation/` drops `result` (`page-steps.ts` `DROPPED`); `/combiner/` has its own (`combiner-steps.ts`: start, districts, students, extra_weight, sparse_small, spending_town, state_figure, result, compare).
-- **Public copy:** every tip is public text under AGENT.md: about 5th grade, a plain gloss the first time a legal term appears, and no copy that narrates how the page was built.
-- **Accessibility:** the pages are in `scripts/a11y-check.mjs`; no new violations. Keyboard: the tour opens with focus in the popover, Esc closes it, focus goes back to where it was. Respect `prefers-reduced-motion` (`animate: false`).
+- **Public copy:** every tip is public text under AGENT.md: about 5th grade, a plain gloss the first time a legal term appears, and no copy that narrates how the page was built. Tips carry their own words; the existing step questions (`ask`) stay as they are (some read above 5th grade; simplifying them is separate work).
+- **Accessibility:** the pages are in `scripts/a11y-check.mjs`; no new violations. The default run sees tips off (no markers, no popover), so add a run of the three pages with tips on and a tour open (the check sets the `localStorage` key before loading, then opens a tour). Keyboard: the tour opens with focus in the popover, Esc closes it, focus goes back to where it was. Respect `prefers-reduced-motion` (`animate: false`).
 - **Phone:** at 760 px and below the two columns stack (`wizard.css`). Tips must work at 390 px with no sideways scroll.
 - **Print:** tip controls and markers do not print (the wizard has an `@media print` block).
 - **Storage:** the switch and "already offered" are kept in `localStorage` only (no cookie, nothing sent). The site uses no `localStorage` today, so this is new; it holds no personal data. Name the keys `vtsb-tips` (on/off) and `vtsb-tips-offered`.
 - **Styles:** `combiner.css` imports `wizard.css`, so tip styles in `wizard.css` reach all three tools, which is wanted. Nothing may change any other page (prove with a built-page comparison: only the three tools and any test-only output differ).
 - **Tests:** the test environment is node only (no jsdom). Keep the tip content and the on/off/offer rules in pure modules with unit tests; keep the DOM glue thin. `wizard/steps.test.ts` pins every element id before the wizard (`PAGE_IDS_BEFORE_WIZARD`); new ids there need that list updated. `rename.test.ts` counts the word "what-if" in pages; avoid it in tip copy.
-- **Analytics:** the wizard pages send PostHog events through `wizard-tracker.ts` / `lib/track.ts`. Tip events, if any, follow the `vt-site-analytics-events` conventions and carry no typed values.
+- **Analytics:** the wizard pages send PostHog events through `wizard-tracker.ts` / `lib/track.ts` (`EventMap`, `EVENT_NAME_SET`, `EVENT_NAMES`; `PageId` already includes `combiner`). Tip events follow the `vt-site-analytics-events` skill and carry no typed values.
+- **No-JS page unchanged:** the controls row is rendered `hidden` and shown by the tips script, so the page without scripts reads as before.
 
 ## Approaches considered
 
@@ -83,19 +95,21 @@ A tour popover (driver.js) points at one thing at a time, with "Step 2 of 5", Ba
 ### The rules
 
 - **Tips off (default for a returning visitor who said no):** only the "Show me around" button and the switch show. The button tours the step you are on.
-- **Tips on:** arriving at a step you have not toured in this visit plays its tour once; the ? markers show by each column (and by the step's main control). A marker opens that one tip.
+- **Unset means off.** With no saved choice, nothing plays by itself; only the offer line shows.
+- **Tips on:** arriving at a step you have not toured during this page load plays its tour once, however you got there (Next, Back, the step bar, a "Go to step" link). The toured set lives in memory and is cleared on reload. The ? markers show by each column (and by the step's main control). A marker opens that one tip.
 - **First visit** (`vtsb-tips-offered` unset): show the offer line. "Take a short tour" turns tips on and starts the tour for this step. "No thanks" sets tips off. Either sets `vtsb-tips-offered`. Ignoring it changes nothing; it shows again next visit until answered.
-- A tour never starts while a box has focus and the visitor is typing; a step change from Next is fine.
-- A shared link (`?d=…`, `?…` opening on Result) never starts a tour by itself, even with tips on; the markers still show. Reason: the person opening a link wants the answer first.
+- A tour never starts while a box (`input`, `select`, `textarea`) has focus.
+- Opening the page past Start (a shared link, a `#step-N` hash, a reload) never starts a tour by itself, even with tips on; the markers still show. This falls out of the rule above, because the shell never calls `onStep` for the opening step. Reason: someone opening a link wants the answer first.
+- If `localStorage` throws or is blocked, treat it as "off, already offered": the offer line never shows, and the button still works.
 - Closing a tour with Esc or Done keeps the switch as it was.
 
 ### Tip content (outline; final words are written and read aloud during the build)
 
-**Shared, every step that has the two columns (from the shared module):**
+**Shared, on the steps that have both columns (students to state_figure on all three tools; from the shared module):**
 1. The question this step asks (`.wizard-ask`): this step's own one-line purpose (below).
 2. The boxes column: "These are the numbers this step uses. Most start from the State's own figures. You can type your own. A number you type is not a published figure."
 3. The math column: "This shows the math with your numbers. Read it from the top. Each line is a number, a sign, another number, and what they make."
-4. The colours (`.wizard-legend`): yellow, dashed, green, in words. "Click a green number to go back to the step it came from."
+4. The colours (`.wizard-legend`, at the bottom of the math box): yellow, dashed, green, in words. "Click a green number to go back to the step it came from." Skipped when the math box has no legend (only "Needs" lines).
 5. Help: "Stuck? Open 'In legal words' under a line to see what the law says. The 'Why' notes explain blank boxes."
 6. Next: "When you are ready, go to the next step." (Last step: the help links, below.)
 
@@ -109,7 +123,13 @@ A tour popover (driver.js) points at one thing at a time, with "Step 2 of 5", Ba
 - New formula: how a formula that is not law yet would treat the district from 2030 to 2034.
 `/combiner/` and `/model/foundation/` reuse these where the step is the same and add their own for `districts`, the combiner Result table, and the foundation card's year slider and its three boxes.
 
-**Start step (no math column):** the three Start cards on each page (`data-start` on `/model/`: district, example, own; on `/combiner/`: group, su, own), the year box, and Next becoming available once a card is picked.
+**Start step:** the three Start cards on each page (`data-start` on `/model/`: district, example, own; on `/combiner/`: group, su, own) and the year box. The Start tour ends on the cards and says what happens next. On `/model/`, picking a card moves to the next step by itself after a short pause (`model-page.ts` `advanceSoon`, 250 ms), so the tour closes when a card is clicked, and the next step's tour (if tips are on) plays on arrival. On `/combiner/`, picking a group or union moves to Districts.
+
+**Districts (`/combiner/`):** the search box, adding a district, the "Your group" tray and "Take out", and why Next is held until two districts that can be combined are picked.
+
+**Result:** its own set, not the shared one: the math column (how the rate was reached), the summary and any blockers, and the share and download buttons; on `/combiner/`, the town table and "Show the math for …".
+
+**New formula (compare):** the year slider, the card's three boxes (FY2025 spending, the statewide rate to assume, the yield), and the card's math.
 
 **Last tip of the last step:** where to get more help: "About this tool" (top of page), the guide page with a worked example (combiner only, once #218 merges), and "Found a mistake or have a question? Write to us" (`/who-made-this/#contact`).
 
@@ -117,15 +137,16 @@ A tour popover (driver.js) points at one thing at a time, with "Step 2 of 5", Ba
 
 ```
 site/src/scripts/wizard/
+├── shell.ts           # adds one `wizard:step` event after onStep (no other change)
 ├── tips.ts            # pure: the on/off/offer rules and which tour to play (unit tested)
 ├── tips-content.ts    # pure: shared tips + per-page/per-step tips, as data
-├── tips-dom.ts        # thin glue: controls row, ? markers, driver.js calls, onStep hook
+├── tips-dom.ts        # thin glue: controls row, ? markers, driver.js calls, `wizard:step` listener
 site/src/components/
 └── WizardTips.astro   # the controls row and offer line, used by ModelWizardPage and CombinerWizardPage
 site/src/styles/wizard.css   # tip controls, markers, popover theme (site colours), print + reduced motion
 ```
 
-Content selectors use the shared markup above, scoped to the current panel (`.wizard-panel[data-step="<id>"] .wizard-math`). A tip whose element is hidden or empty is skipped, so a tip never points at nothing (for example, combiner boxes that hide when the State has published every pick's figures).
+Content selectors are per step (see the table under Constraints), scoped to the current panel (`.wizard-panel[data-step="<id>"] …`). A tour points at sections and controls, not at a box's input, so the `aria-expanded`/`aria-haspopup` that driver.js sets never land on a form field. A tip whose element is hidden or empty is skipped, so a tip never points at nothing (for example, combiner boxes that hide when the State has published every pick's figures).
 
 ### Measuring it (owner may drop)
 
@@ -137,6 +158,10 @@ Three PostHog events: `tips_offer_answered` (yes/no), `tips_tour_started` (page,
 - Same tips on all three tools first, with page-specific tips where steps differ.
 - "Columns" = the boxes and the math column on each step.
 
+## Open question for the owner
+
+**Should the tour dim the rest of the page?** driver.js's default puts a dark layer (70%) over everything except the part it points at. That is the classic tour look and makes it plain where to look, but it hides the numbers around it while a tip is open, which the anti-goals warn against. The other way is no dark layer: the pointed-at part gets an outline, the popover sits beside it, and the rest of the page stays readable. **Recommended: a very light layer (about 15%) during a tour, and none for the ? markers.**
+
 ## My calls (owner may change)
 
 - The guide page (#218) stays; the last tip links to it.
@@ -145,6 +170,11 @@ Three PostHog events: `tips_offer_answered` (yes/no), `tips_tour_started` (page,
 - `localStorage` for the switch, no cookie.
 - driver.js loaded on demand.
 - The three analytics events.
+- The controls row sits inside the wizard, just above the step bar, on all three pages (after the notices on `/model/`); the id list in `steps.test.ts` is updated for its ids.
+- A tour plays once per step per page load, whichever way the visitor arrives, and never for the opening step.
+- No saved choice, or blocked storage, means tips off.
+- Start, Districts, Result and New formula get their own tip sets; the shared column tips are for the middle steps.
+- The step questions themselves are not rewritten in this work.
 
 ## Left to the builder
 
