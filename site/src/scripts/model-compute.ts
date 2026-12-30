@@ -29,6 +29,7 @@ import {
 
 import type { Mode } from './adjusted-mode.ts';
 import { districtInputEstimates } from './district-inputs.ts';
+import { rowId, readSchoolRows } from './small-school-rows.ts';
 import { foundationOrNull, toParameterSet, type RawParameterSet } from './foundation-params.ts';
 import {
   SPENDING_INPUT_TAG,
@@ -146,8 +147,10 @@ export function computeModel(
   const withFoundation = foundationOrNull(parameters, foundation.set, useExample, foundation.series);
   const ctx = createContext(withFoundation?.parameters ?? parameters);
 
-  const smallSchoolName = boxText(read('small-school-name'));
-  const smallSchoolEnrollment = num('small-school-enrollment');
+  const schoolRows = readSchoolRows({
+    name: (row) => boxText(read(rowId('small-school-name', row))),
+    enrollment: (row) => num(rowId('small-school-enrollment', row)),
+  });
 
   const districtEstimates = districtInputEstimates(estimates);
   const membership = computeWeightedMembership(ctx, {
@@ -183,12 +186,10 @@ export function computeModel(
     // Only consult last year's figure where the floor is in force; in other
     // years it plays no part and the field is hidden, so we do not read it.
     prior_year_weighted_membership: floorApplies ? num('prior-year-membership') : null,
-    // A school with no name is no school. An unnamed row would otherwise
-    // become a weight applied to an anonymous entity in the walkthrough.
-    small_schools:
-      smallSchoolName !== null && smallSchoolName !== ''
-        ? [{ name: smallSchoolName, average_two_year_enrollment: smallSchoolEnrollment }]
-        : [],
+    // A school with no name is no school (readSchoolRows skips it). An unnamed row would
+    // otherwise become a weight applied to an anonymous entity in the walkthrough. `row` is
+    // the box's position, so a skipped blank row never shifts a later school onto another box.
+    small_schools: schoolRows.map((r) => ({ name: r.name, average_two_year_enrollment: r.enrollment, row: r.row })),
     source: 'figures entered by you in this form',
     ...(choice === null ? {} : { long_term: choice.long_term, published_weights: choice.published_weights }),
   });

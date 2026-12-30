@@ -42,6 +42,7 @@ import {
   type CombinerTownRow,
   type DeflatorRecord,
   type FoundationYear,
+  type InputEstimate,
   type StepKey,
 } from '@vt-budget/model';
 
@@ -179,6 +180,20 @@ import { startTracking, trackerConfigFor, createWizardTracker, type WizardTracke
 import { offerProjection, type TownProjections } from './student-projection.ts';
 import { studentSource } from './student-source.ts';
 import { nextStatewideAverage } from './statewide-average.ts';
+import {
+  SCHOOL_LIST_HELP,
+  combinerRowCount,
+  fillAllSchoolIn,
+  fillSchoolIn,
+  picksKey,
+  readExtraSchools,
+  schoolEstimateRows,
+  type SchoolInChoice,
+} from './combiner-school-rows.ts';
+import { densityCeilingOf, suggestSchoolsForPicks, type SchoolYears } from './district-schools.ts';
+import { COMBINER_SCHOOL_SUGGESTIONS, mountSuggestions, type SchoolSuggestions } from './district-schools-dom.ts';
+import { COMBINER_ROW_BOXES, rowId } from './small-school-rows.ts';
+import { COMBINER_SCHOOL_ROWS, mountSchoolRows } from './small-school-rows-dom.ts';
 import { blankBoxes } from './wizard/boxes.ts';
 import { stepRows } from './wizard/formula.ts';
 import { lightChips, renderMath, renderMathNote } from './wizard/math-view.ts';
@@ -226,6 +241,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 
 function byId<T extends HTMLElement>(id: string): T | null {
   return document.getElementById(id) as T | null;
+}
+
+/** A box's text as a number; null when blank or not a number. */
+function numberOrNull(text: string): number | null {
+  if (text.trim() === '') return null;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : null;
 }
 
 /** A value and, when it is not a plain computed number, the tag saying what kind of blank it is. */
@@ -367,6 +389,8 @@ export function initCombinerTool(
   rawSets: RawParameterSet[],
   data: CombinerData,
   foundationData: CombinerFoundationData = { spending: {}, series: null },
+  /** The two school years the suggested schools' figures average (small-sparse.json), for their words; null when unknown. */
+  schoolYears: SchoolYears = null,
 ): void {
   const form = byId<HTMLFormElement>('combiner-form');
   const result = byId<HTMLElement>('combiner-result');
@@ -683,21 +707,54 @@ export function initCombinerTool(
     if (go) nav.go(Number(go.dataset.goStep) - 1);
   });
 
-  // --- Which district the small school is in -------------------------------
-  const schoolIn = byId<HTMLSelectElement>('combiner-school-in');
+  // --- The small-school rows, and which district each school is in ---------
+  // Row 1 is in the page; rows 2..10 are made from the page's template (small-school-rows-dom.ts). Each
+  // row's district list holds the ready picks; a row whose district is no longer picked goes back to
+  // "Pick a district", so the plan asks for one at that row (Review Focus 2).
+  const schoolInChoices = (): SchoolInChoice[] => readyNow().map((slug) => ({ value: slug, label: nameOf(slug, data) }));
+  /** The suggested schools' block, made just below (Remove tells it which row went). */
+  let schoolSuggestions: SchoolSuggestions | null = null;
+  const schoolRows = mountSchoolRows(document, {
+    ...COMBINER_SCHOOL_ROWS,
+    onRowMade: (row) => fillSchoolIn(document, byId<HTMLSelectElement>(rowId(COMBINER_ROW_BOXES.district, row)), schoolInChoices()),
+    onRemove: (row) => schoolSuggestions?.rowRemoved(row),
+    onChange: () => update(),
+  });
   function renderSchoolIn(): void {
-    if (!schoolIn) return;
-    const keep = schoolIn.value;
-    schoolIn.replaceChildren();
-    const none = el('option', undefined, 'Pick a district');
-    none.value = '';
-    schoolIn.append(none);
-    for (const slug of readyNow()) {
-      const option = el('option', undefined, nameOf(slug, data));
-      option.value = slug;
-      schoolIn.append(option);
+    fillAllSchoolIn(document, schoolRows.rowCount(), schoolInChoices());
+  }
+
+  // --- The picked districts' small schools, offered with a tick ------------------
+  // Nothing is filled until the visitor ticks a school: the tick fills a free row (name, enrollment and
+  // district) and marks the enrollment an estimate (the share link's `school_est`). New picks clear only the
+  // rows ticks filled for a district no longer picked (owner's ruling); a row ticked in a district still
+  // picked keeps its tick, and typed rows stay. The same picks keep every tick (district-schools-dom.ts).
+  /** The rows' estimate marks, by enrollment box id. */
+  const schoolEstimates = new Map<string, InputEstimate>();
+  /** True while update() draws the block: a clear it makes then is part of that run, not a new one. */
+  let drawingSuggestions = false;
+  schoolSuggestions = mountSuggestions(document, {
+    ...COMBINER_SCHOOL_SUGGESTIONS,
+    rows: schoolRows,
+    estimates: schoolEstimates,
+    density: () => numberOrNull(byId<HTMLInputElement>('combiner-density')?.value ?? ''),
+    ceiling: () => (yearParams === null ? null : densityCeilingOf(yearParams)),
+    onChange: () => {
+      if (!drawingSuggestions) update();
+    },
+    onFieldSet: (id) => tracker?.fieldChanged(id, 'suggestion'),
+    groupOf: (school) => nameOf(school.district ?? '', data),
+    keepsOwnedRow: (school) => readyNow().includes(school.district ?? ''),
+  });
+  /** Draws the block for the ready picks (the same picks only refresh it). */
+  function renderSchoolSuggestions(): void {
+    const picks = readyNow();
+    drawingSuggestions = true;
+    try {
+      schoolSuggestions?.show(picksKey(picks), suggestSchoolsForPicks(picks, data), schoolYears);
+    } finally {
+      drawingSuggestions = false;
     }
-    schoolIn.value = readyNow().includes(keep) ? keep : '';
   }
 
   // --- Density, from the State's figure for the picked districts' towns ------
@@ -793,14 +850,7 @@ export function initCombinerTool(
       .map((slug) => ({ slug, schools: data.districts[slug]?.schools ?? [] }))
       .filter((g) => g.schools.length > 0);
     if (groups.length === 0) return;
-    schoolList.append(
-      el(
-        'p',
-        'field-help',
-        'For reference, the public schools in the districts you picked, with the numbers the State’s small-school grant test uses (average grade size under 12). ' +
-          'This is separate from the small-school rule here, and nothing below is filled in for you. It is not a finding that a school qualifies for anything.',
-      ),
-    );
+    schoolList.append(el('p', 'field-help', SCHOOL_LIST_HELP));
     for (const g of groups) {
       schoolList.append(el('h4', undefined, nameOf(g.slug, data)));
       schoolList.append(list(g.schools.map(schoolLine)));
@@ -820,12 +870,18 @@ export function initCombinerTool(
       el: '',
       school: '',
       enrollment: '',
-      schoolIn: schoolIn?.value ?? '',
+      schoolIn: byId<HTMLSelectElement>(COMBINER_ROW_BOXES.district)?.value ?? '',
       avg: '',
       povertyEstimate: subgroupChecks.get('poverty')?.checked === true,
       elEstimate: subgroupChecks.get('el')?.checked === true,
     };
     for (const [key, id] of TEXT_INPUTS) state[key] = byId<HTMLInputElement>(id)?.value ?? '';
+    // Small-school rows 2..10, as typed; left out when none has text, so the state is the one it was before the rows.
+    const extraSchools = readExtraSchools((id) => byId<HTMLInputElement>(id)?.value ?? '', schoolRows.rowCount());
+    if (extraSchools.length > 0) state.extraSchools = extraSchools;
+    // The rows whose enrollment is a ticked suggestion's figure (an estimate), left out when there are none.
+    const estimated = schoolEstimateRows(schoolEstimates, (id) => byId<HTMLInputElement>(id)?.value ?? '', schoolRows.rowCount());
+    if (estimated.length > 0) state.schoolEstimates = estimated;
     // The link carries the switch only when it is on (an off switch leaves the field out).
     if (mode === 'lower_limits') state.lowerLimits = true;
     if (students?.isProjected()) state.projected = true;
@@ -845,6 +901,8 @@ export function initCombinerTool(
     setMode(state.lowerLimits === true ? 'lower_limits' : 'published');
     if (lowerSwitch) lowerSwitch.checked = mode === 'lower_limits';
     students?.select(state.projected === true);
+    // The small-school rows the link carries are made before any box is filled (a link with only `school_3` makes rows 2 and 3).
+    schoolRows.ensureRows(combinerRowCount(state));
     for (const [key, id] of TEXT_INPUTS) {
       const input = byId<HTMLInputElement>(id);
       if (input && state[key] !== '') input.value = state[key];
@@ -866,7 +924,20 @@ export function initCombinerTool(
     if (pc && state.povertyEstimate) pc.checked = true;
     if (ec && state.elEstimate) ec.checked = true;
     renderSchoolIn();
+    const schoolIn = byId<HTMLSelectElement>(COMBINER_ROW_BOXES.district);
     if (schoolIn && state.schoolIn !== '' && picked.includes(state.schoolIn)) schoolIn.value = state.schoolIn;
+    // Rows 2..10: each box the link fills, and each row's district once its list holds the picks.
+    for (const r of state.extraSchools ?? []) {
+      const set = (base: string, value: string): void => {
+        const box = byId<HTMLInputElement | HTMLSelectElement>(rowId(base, r.row));
+        if (box) box.value = value;
+      };
+      if (r.school !== '') set(COMBINER_ROW_BOXES.name, r.school);
+      if (r.enrollment !== '') set(COMBINER_ROW_BOXES.enrollment, r.enrollment);
+      if (r.schoolIn !== '' && picked.includes(r.schoolIn)) set(COMBINER_ROW_BOXES.district, r.schoolIn);
+    }
+    // A linked estimate mark stays on its row's enrollment, so sharing again keeps it; typing in the box drops it.
+    for (const row of state.schoolEstimates ?? []) schoolEstimates.set(rowId(COMBINER_ROW_BOXES.enrollment, row), { how: 'a suggestion carried in the shared link' });
   }
 
   // --- Result ---------------------------------------------------------------
@@ -906,6 +977,7 @@ export function initCombinerTool(
   const changeGate = createChangeGate();
   function update(): void {
     renderSchoolIn();
+    renderSchoolSuggestions();
     renderSchoolList();
     renderDensity();
     renderAct84();
@@ -1653,6 +1725,9 @@ export function initCombinerTool(
 
   // The search boxes, the switch and the pickers sit outside the form, and the Check step holds
   // only buttons, so every input and change the form sees is one of its boxes.
+  // A suggested school's checkbox sits in the form too: boxTyped runs first and ignores the block's own
+  // events, and a redraw in update() keeps a box being clicked as the visitor set it (district-schools-dom.ts).
+  form.addEventListener('input', (event) => schoolSuggestions?.boxTyped(event.target));
   form.addEventListener('input', () => update());
   form.addEventListener('change', () => {
     if (changeGate.changeNeedsRun(formSignature(form.elements as unknown as Iterable<FormControl>))) update();

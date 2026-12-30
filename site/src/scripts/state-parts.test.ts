@@ -30,6 +30,7 @@ import { claSelectOptions, fieldAction, planDistrictInputs } from './district-in
 import { liveSets, publishedStatewideAverage, type ResolvedAdmData } from './model-tool.ts';
 import { computeModel, parametersFor, type ModelComputed } from './model-compute.ts';
 import { SHARE_FIELDS } from './share-link.ts';
+import { rowId, rowNumbers } from './small-school-rows.ts';
 import {
   BAND_BOXES,
   DISTRICT_INPUT_IDS,
@@ -137,7 +138,16 @@ describe('STATE_PART_BOXES', () => {
       'density',
       'small-school-name',
       'small-school-enrollment',
+      ...rowNumbers().slice(1).flatMap((n) => [rowId('small-school-name', n), rowId('small-school-enrollment', n)]),
     ]);
+  });
+
+  it('lists the name and enrollment box of every row 1..10 once', () => {
+    for (const n of rowNumbers()) {
+      expect(STATE_PART_BOXES.filter((id) => id === rowId('small-school-name', n)), `name ${n}`).toHaveLength(1);
+      expect(STATE_PART_BOXES.filter((id) => id === rowId('small-school-enrollment', n)), `enrollment ${n}`).toHaveLength(1);
+    }
+    expect(STATE_PART_BOXES).toHaveLength(8 + 1 + 4 + 1 + 20);
   });
 });
 
@@ -195,6 +205,27 @@ describe('editedBoxes', () => {
   });
   it('a box missing from the page reads as blank', () => {
     expect(editedBoxes(reader({ econ: '622.31', el: '46', density: '207.9' }), loaded)).toEqual(new Set());
+  });
+  it('editing only small-school-name-2, or only small-school-enrollment-3, is an edit; a row typed back is not', () => {
+    const loadedRows = new Map([...loaded, ['small-school-name-2', 'Oak School'], ['small-school-enrollment-3', '90']]);
+    const rows = { ...base, 'small-school-name-2': 'Oak School', 'small-school-enrollment-3': '90' };
+    expect(editedBoxes(reader(rows), loadedRows)).toEqual(new Set());
+    expect(editedBoxes(reader({ ...rows, 'small-school-name-2': 'Elm School' }), loadedRows)).toEqual(new Set(['small-school-name-2']));
+    expect(editedBoxes(reader({ ...rows, 'small-school-enrollment-3': '95' }), loadedRows)).toEqual(new Set(['small-school-enrollment-3']));
+    // Typed into a row the load never filled: edited, and only that row.
+    expect(editedBoxes(reader({ ...base, 'small-school-name-4': 'New School' }), loaded)).toEqual(new Set(['small-school-name-4']));
+    expect(editedBoxes(reader({ ...base, 'small-school-enrollment-10': '70' }), loaded)).toEqual(new Set(['small-school-enrollment-10']));
+  });
+  it('editing only row 2’s name or row 3’s enrollment switches the school part to the page (membershipParts)', () => {
+    const loadedRows = new Map([...loaded, ['small-school-name-2', 'Oak School'], ['small-school-enrollment-3', '90']]);
+    const rows = { ...base, 'small-school-name-2': 'Oak School', 'small-school-enrollment-3': '90' };
+    for (const [id, text] of [['small-school-name-2', 'Elm School'], ['small-school-enrollment-3', '95']] as const) {
+      const edited = editedBoxes(reader({ ...rows, [id]: text }), loadedRows);
+      expect(edited).toEqual(new Set([id]));
+      const got = membershipParts(MILTON_PARTS, edited, false);
+      expect(got.published_weights?.small_school, id).toBeNull();
+      expect(got.computed.has('small_school'), id).toBe(true);
+    }
   });
   it('the small-school name compares as trimmed text', () => {
     const withName = new Map([...loaded, ['small-school-name', 'Hill School']]);
@@ -257,6 +288,15 @@ describe('membershipParts: which box feeds which part (spec §3 table)', () => {
 
   for (const box of ['small-school-name', 'small-school-enrollment']) {
     it(`${box}: small school is the page's`, () => {
+      const got = membershipParts(MILTON_PARTS, new Set([box]), false);
+      expect(got.long_term).toEqual(MILTON_PARTS.long_term);
+      expect(got.published_weights).toEqual({ ...W, small_school: null });
+      expect(got.computed).toEqual(parts('small_school'));
+    });
+  }
+
+  for (const box of ['small-school-name-2', 'small-school-enrollment-2', 'small-school-name-3', 'small-school-enrollment-3', 'small-school-enrollment-10']) {
+    it(`${box}: small school is the page's (every row counts, not only row 1)`, () => {
       const got = membershipParts(MILTON_PARTS, new Set([box]), false);
       expect(got.long_term).toEqual(MILTON_PARTS.long_term);
       expect(got.published_weights).toEqual({ ...W, small_school: null });

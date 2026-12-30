@@ -405,7 +405,7 @@ describe('combinerReport', () => {
     const { model } = run({ factor: '0.95' });
     expect(of(model, 'typed').map((l) => l.item)).toContain('Spending factor');
     expect(of(model, 'state').map((l) => l.item)).toEqual(expect.arrayContaining(['Statewide average spending per weighted student', 'Act 84 rate decrease']));
-    expect(of(model, 'state').find((l) => l.item === 'Students from lower-income homes')?.from).toBe("estimate from the State's counts");
+    expect(of(model, 'state').find((l) => l.item === 'Students from lower-income homes')?.from).toBe('estimate from the State’s counts');
   });
 
   it('no slug and no ranking word anywhere', () => {
@@ -443,5 +443,93 @@ describe('combinerReport', () => {
     expect(text).not.toMatch(SLUG);
     expect(text).not.toMatch(RANK_WORDS);
     expect(text).not.toContain('has not yet signed off');
+  });
+});
+
+describe('combinerReport: every small-school row (Phase 2)', () => {
+  const ROWS: Partial<CombinerShareState> = {
+    school: 'Hill School',
+    schoolIn: 'town/alpha',
+    enrollment: '40',
+    extraSchools: [
+      { row: 2, school: 'Oak School', enrollment: '30', schoolIn: 'ud/beta-1' },
+      { row: 3, school: 'Pine School', enrollment: '', schoolIn: 'town/alpha' },
+    ],
+  };
+  const line = (model: ReportModel, item: string): ReportLine | undefined => model.lines.find((l) => l.item === item);
+
+  it('lists each row the link carries, in row order: its name, its enrollment and its district by name', () => {
+    const { model } = run(ROWS);
+    const items = of(model, 'typed').map((l) => l.item);
+    const rowItems = items.filter((i) => /small school/i.test(i));
+    expect(rowItems).toEqual([
+      'Small school name',
+      'Small school enrollment',
+      'District the small school is in',
+      'Small school 2 name',
+      'Small school 2 enrollment',
+      'Small school 2’s district',
+      'Small school 3 name',
+      'Small school 3 enrollment',
+      'Small school 3’s district',
+    ]);
+    expect(line(model, 'Small school 2 name')?.note).toBe('Oak School');
+    expect(line(model, 'Small school 2 enrollment')?.value).toBe('30');
+    expect(line(model, 'Small school 2 enrollment')?.from).toBe('typed in (by you, or in the link)');
+    expect(line(model, 'Small school 2’s district')?.note).toBe('Beta Unified Union School District #1');
+    expect(line(model, 'Small school 3 enrollment')?.whyBlank).toBe('left blank');
+    expect(line(model, 'Small school 3’s district')?.note).toBe('Alpha');
+    const csv = reportCsv(model);
+    for (const name of ['Hill School', 'Oak School', 'Pine School']) expect(csv, name).toContain(name);
+    // The printed report names every school too, and no slug.
+    const text = reportMarkup(model).replace(/<[^>]+>/g, ' ');
+    for (const name of ['Hill School', 'Oak School', 'Pine School']) expect(text, name).toContain(name);
+    expect(text).not.toMatch(SLUG);
+  });
+
+  it('writes no line for a row the link does not carry', () => {
+    const { model } = run(ROWS);
+    expect(model.lines.filter((l) => /Small school (4|5|6|7|8|9|10)\b|small school (4|5|6|7|8|9|10) is in/.test(l.item))).toEqual([]);
+    // A link from before the rows: row 1's three lines only, as before.
+    const old = run({ school: 'Hill School', schoolIn: 'town/alpha', enrollment: '40' }).model;
+    expect(old.lines.filter((l) => /small school/i.test(l.item)).map((l) => l.item)).toEqual([
+      'Small school name',
+      'Small school enrollment',
+      'District the small school is in',
+    ]);
+  });
+
+  it('a ticked suggestion’s enrollment is an estimate from the State’s counts, under State figures, with its source', () => {
+    const { model } = run({ ...ROWS, schoolEstimates: [1, 2] });
+    for (const item of ['Small school enrollment', 'Small school 2 enrollment']) {
+      expect(line(model, item)?.section, item).toBe('state');
+      expect(line(model, item)?.from, item).toBe('estimate from the State’s counts');
+    }
+    expect(line(model, 'Small school 3 enrollment')?.section).toBe('typed');
+    expect(of(model, 'source', 'Small-school enrollment').map((l) => l.note || l.shown)).toEqual([
+      'Agency of Education October 1 counts of students in each school, the average of the two latest school years it has published',
+    ]);
+    expect(of(run(ROWS).model, 'source', 'Small-school enrollment')).toEqual([]);
+  });
+
+  it('gives no small-school source line when every pick has the State’s figures, so the rows are hidden, though the link marks them', () => {
+    const weights = {
+      grade: { prekindergarten: 0, grades_6_through_8: 0, grades_9_through_12: 0 },
+      poverty: 1, english_learner: 0, sparsity: 0, small_school: 0, ltwadm: 11, source: 'AOE FY2026 weighting file',
+    };
+    const longTerm = {
+      bands: { prekindergarten: 0, kindergarten_through_5: 10, grades_6_through_8: 0, grades_9_through_12: 0 },
+      total: 10, fiscal_year: 2026, source: 'AOE FY2026 weighting file', includes_state_placed: true,
+    };
+    const data: CombinerData = {
+      ...FIXTURE_DATA,
+      districts: Object.fromEntries(
+        Object.entries(FIXTURE_DATA.districts).map(([slug, d]) => [slug, { ...d, aoe_weights: weights, adm_long_term: longTerm }]),
+      ),
+    };
+    const marked = { ...ROWS, schoolEstimates: [1, 2] };
+    // The same link on picks without the State's figures has the line.
+    expect(of(run(marked).model, 'source', 'Small-school enrollment')).toHaveLength(1);
+    expect(of(run(marked, { data, spending: FIXTURE_SPENDING }).model, 'source', 'Small-school enrollment')).toEqual([]);
   });
 });

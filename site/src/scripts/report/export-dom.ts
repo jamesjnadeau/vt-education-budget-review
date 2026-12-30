@@ -21,9 +21,14 @@ export interface DownloadDeps {
   };
 }
 
-/** Save `text` as a CSV file named `fileName`: a blob, a hidden link clicked once, then the URL let go. */
+/** Save `text` as a CSV file named `fileName`. */
 export function downloadCsv(text: string, fileName: string, deps: DownloadDeps): void {
-  const url = deps.createUrl(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+  downloadBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), fileName, deps);
+}
+
+/** Save `blob` as a file named `fileName`: a hidden link clicked once, then the URL let go. */
+export function downloadBlob(blob: Blob, fileName: string, deps: DownloadDeps): void {
+  const url = deps.createUrl(blob);
   const link = deps.doc.createElement('a');
   link.href = url;
   link.download = fileName;

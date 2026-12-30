@@ -9,7 +9,8 @@ import { listParameterFiles, loadParameterFile } from '@vt-budget/model/paramete
 
 import { parseMode } from '../adjusted-mode.ts';
 import { exampleParameters } from '../model-tool.ts';
-import { blankBoxes, boxApplies, COUNT_BOXES, EXTRA_BOXES, startValues } from './boxes.ts';
+import { rowId } from '../small-school-rows.ts';
+import { blankBoxes, boxApplies, COUNT_BOXES, EXTRA_BOXES, schoolNamedFor, startValues } from './boxes.ts';
 import { stepHasBlanks } from './state.ts';
 import { COMPARE_BOXES, WIZARD_STEPS } from './steps.ts';
 import { treeMatrix } from './tree-matrix.ts';
@@ -194,5 +195,43 @@ describe('which boxes are blank', () => {
     }
     // FY2025 still has a rate with the box blank.
     expect(matrix.find((s) => s.name === 'FY2025 file, statewide average blank')?.result.rate.billedRate.value).not.toBeNull();
+  });
+
+  it('a row-1 name does not make a blank-named row 3 count as named (reads its own row)', () => {
+    const values: Record<string, string> = { 'small-school-name': 'Hill School', 'small-school-name-2': 'Oak School', 'small-school-name-3': '' };
+    const valueOf = (id: string): string | null => values[id] ?? null;
+    expect(schoolNamedFor('small-school-enrollment', valueOf)).toBe(true);
+    expect(schoolNamedFor('small-school-enrollment-2', valueOf)).toBe(true);
+    expect(schoolNamedFor('small-school-enrollment-3', valueOf)).toBe(false);
+    // A name of spaces is not a name; a name box missing from the page is not named.
+    expect(schoolNamedFor('small-school-enrollment-3', (id) => (id === 'small-school-name-3' ? '   ' : 'Hill School'))).toBe(false);
+    expect(schoolNamedFor('small-school-enrollment-4', valueOf)).toBe(false);
+    // Another box is unaffected by any name.
+    expect(schoolNamedFor('density', valueOf)).toBe(true);
+    expect(schoolNamedFor('small-school-name-3', valueOf)).toBe(true);
+    expect(schoolNamedFor('small-school-enrollment-11', () => null)).toBe(true);
+  });
+
+  it('applies a small-school row’s enrollment only when its own row has a name', () => {
+    const set = yearSet(2026);
+    expect(boxApplies('small-school-enrollment', set, false, true)).toBe(true);
+    expect(boxApplies('small-school-enrollment', set, false, false)).toBe(false);
+    for (const n of [2, 3, 10]) {
+      const id = rowId('small-school-enrollment', n);
+      expect(boxApplies(id, set, false, true), `${id} named`).toBe(true);
+      expect(boxApplies(id, set, false, false), `${id} unnamed`).toBe(false);
+    }
+    // A name box always applies, named or not.
+    expect(boxApplies('small-school-name-3', set, false, false)).toBe(true);
+    // Another box is not touched by the school flag.
+    expect(boxApplies('density', set, false, false)).toBe(true);
+  });
+
+  it('a blank row-3 enrollment is blank only when row 3 is named', () => {
+    const set = yearSet(2026);
+    const ids = ['small-school-enrollment-3'];
+    const read = () => '';
+    expect([...blankBoxes(ids, read, (id) => boxApplies(id, set, false, true))]).toEqual(['small-school-enrollment-3']);
+    expect([...blankBoxes(ids, read, (id) => boxApplies(id, set, false, false))]).toEqual([]);
   });
 });

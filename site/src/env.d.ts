@@ -27,6 +27,9 @@ declare global {
     __VT_AOE_COUNTS__?: AoeCountsData | null;
     // The BEA price series the foundation compare card restates dollars with (deflator.json).
     __VT_DEFLATOR__?: DeflatorRecord | null;
+    // The two school years a suggested small school's enrollment averages (small-sparse.json's
+    // enrollment_school_years; the model pages; read through district-schools.ts schoolYearsOf).
+    __VT_SCHOOL_YEARS__?: unknown;
     __VT_TOWN_PROJECTIONS__?: import('./scripts/student-projection.ts').TownProjections | null;
     // AOE's published FY2026 parts per district and what a load fills (the foundation report page; stateDistrictTable).
     __VT_STATE_DISTRICTS__?: StateDistrictTable;

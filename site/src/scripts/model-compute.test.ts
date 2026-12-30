@@ -222,6 +222,77 @@ describe('computeModel', () => {
     });
   });
 
+  describe('several small schools', () => {
+    const base = scenarioNamed('FY2027 file');
+    const NO_SCHOOLS: Record<string, string> = { 'small-school-name': '', 'small-school-enrollment': '' };
+    const run = (typed: Record<string, string>) => runWith(base, { ...NO_SCHOOLS, ...typed });
+    type Computed = NonNullable<ReturnType<typeof computeModel>>;
+    const labels = (c: Computed) => keyed(c, 'sparse.small_school.weight').map((n) => n.label);
+    /** Each school's enrollment node: its label and the slot its tag carries. */
+    const slots = (c: Computed) =>
+      nodes(c)
+        .filter((n) => n.key === 'sparse.small_school.enrollment')
+        .map(({ node }) => ({ label: node.label, slot: tagOf(c.result.ctx, node)?.slot }));
+
+    it('reads rows 1 and 3 with row 2 blank; school 3 carries slot 3', () => {
+      const c = run({ density: '20', 'small-school-name': 'A', 'small-school-enrollment': '80', 'small-school-name-3': 'C', 'small-school-enrollment-3': '120' });
+      expect(labels(c)).toEqual(['Additional weighting for the small school A', 'Additional weighting for the small school C']);
+      expect(slots(c)).toEqual([
+        { label: 'A average two-year enrollment', slot: 'small_school_enrollment' },
+        { label: 'C average two-year enrollment', slot: 'small_school_enrollment_3' },
+      ]);
+    });
+
+    it('a blank-named row 2 with a named row 3: school 3 keeps row 3, not 2', () => {
+      const c = run({ density: '20', 'small-school-name-2': '', 'small-school-enrollment-2': '50', 'small-school-name-3': 'C', 'small-school-enrollment-3': '120' });
+      expect(labels(c)).toEqual(['Additional weighting for the small school C']);
+      expect(slots(c).map((s) => s.slot)).toEqual(['small_school_enrollment_3']);
+    });
+
+    it('a name of only spaces in a middle row is ignored', () => {
+      const c = run({ density: '20', 'small-school-name': 'A', 'small-school-enrollment': '80', 'small-school-name-2': '   ', 'small-school-enrollment-2': '50', 'small-school-name-3': 'C', 'small-school-enrollment-3': '120' });
+      expect(labels(c)).toEqual(['Additional weighting for the small school A', 'Additional weighting for the small school C']);
+      expect(slots(c).map((s) => s.slot)).toEqual(['small_school_enrollment', 'small_school_enrollment_3']);
+    });
+
+    it('a named row with no enrollment gives no weight (as with one school) and does not shift the next', () => {
+      const c = run({ density: '20', 'small-school-name': 'A', 'small-school-name-2': 'B', 'small-school-enrollment-2': '60' });
+      expect(labels(c)).toEqual(['Additional weighting for the small school B']);
+      expect(slots(c).map((s) => s.slot)).toEqual(['small_school_enrollment_2']);
+    });
+
+    it('reads up to row 10', () => {
+      const c = run({ density: '20', 'small-school-name-10': 'Ten', 'small-school-enrollment-10': '70' });
+      expect(slots(c)).toEqual([{ label: 'Ten average two-year enrollment', slot: 'small_school_enrollment_10' }]);
+    });
+
+    it('with only row 1 filled, blank extra rows change nothing', () => {
+      const typed = { density: '20', 'small-school-name': 'A', 'small-school-enrollment': '80' };
+      const one = run(typed);
+      const blanks = run({ ...typed, 'small-school-name-2': '', 'small-school-enrollment-2': '', 'small-school-name-3': '  ' });
+      expect(blanks.result.roots.map(signature)).toEqual(one.result.roots.map(signature));
+      expect(labels(one)).toEqual(['Additional weighting for the small school A']);
+      expect(slots(one)).toEqual([{ label: 'A average two-year enrollment', slot: 'small_school_enrollment' }]);
+    });
+
+    const three = { 'small-school-name': 'A', 'small-school-enrollment': '80', 'small-school-name-2': 'B', 'small-school-enrollment-2': '60', 'small-school-name-3': 'C', 'small-school-enrollment-3': '120' };
+
+    it('density blank: several named schools give no school weights, as with one', () => {
+      const c = run({ ...three, density: '' });
+      const one = run({ 'small-school-name': 'A', 'small-school-enrollment': '80', density: '' });
+      // The engine's single "density not supplied" placeholder, not a weight per school.
+      expect(labels(c)).toEqual(['Additional weighting for small schools']);
+      expect(slots(c)).toEqual([]);
+      expect(c.result.roots.map(signature)).toEqual(one.result.roots.map(signature));
+    });
+
+    it('density above 55: several named schools give no school weights, as with one', () => {
+      const c = run({ ...three, density: '56' });
+      expect(labels(c)).toEqual([]);
+      expect(slots(c)).toEqual([]);
+    });
+  });
+
   it('computeModel returns null with no parameter file', () => {
     const empty = parametersFor({ kind: 'live', year: 2099, adjusted: false }, []);
     expect(computeModel(() => '', { mode: { kind: 'live', year: 2099, adjusted: false }, parameters: empty, foundation: { set: null, series: null }, estimates: new Map() })).toBeNull();

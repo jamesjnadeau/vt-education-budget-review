@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest';
 
 import { COMBINER_CARD_LABELS } from './combiner-foundation.ts';
 import { COMBINER_COMPARE_BOXES, COMBINER_STEPS } from './combiner-steps.ts';
+import { COMBINER_SCHOOL_ROWS } from './small-school-rows-dom.ts';
+import { madeRowBoxIds } from './small-school-rows-dom.test-support.ts';
 
 /**
  * The Combine districts page's source text (CombinerWizardPage.astro, read as text, as
@@ -70,7 +72,16 @@ function panels(text: string): Map<string, string> {
 }
 
 const STEP_IDS = COMBINER_STEPS.map((s) => s.id);
-const STEP_BOXES = COMBINER_STEPS.flatMap((s) => s.boxes);
+/** Small-school rows 2..10's three boxes each, row by row, by the naming rule. */
+const ROW_BOXES_2_TO_10: readonly string[] = [2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((n) => [
+  `combiner-school-${n}`,
+  `combiner-enrollment-${n}`,
+  `combiner-school-in-${n}`,
+]);
+/** The boxes the page script makes from the page's row template (mounted on a fake document): rows 2..10, not in the markup. */
+const MADE_ROW_BOXES: readonly string[] = madeRowBoxIds(src, COMBINER_SCHOOL_ROWS);
+const inMarkup = (id: string): boolean => !MADE_ROW_BOXES.includes(id);
+const STEP_BOXES = COMBINER_STEPS.flatMap((s) => s.boxes).filter(inMarkup);
 
 describe('the combiner page source', () => {
   it('has nine panels, in the order of COMBINER_STEPS, each once', () => {
@@ -98,14 +109,21 @@ describe('the combiner page source', () => {
 
   it('has every box of the nine steps as an id, once', () => {
     expect(STEP_BOXES.length).toBeGreaterThan(0);
+    // Rows 2..10 are made from the row template, so they are not also in the markup (else the script would make twins).
+    expect(MADE_ROW_BOXES).toEqual(ROW_BOXES_2_TO_10);
     const ids = idsIn(src);
     for (const id of STEP_BOXES) expect(ids.filter((x) => x === id), id).toHaveLength(1);
+    for (const id of MADE_ROW_BOXES) expect(ids, id).not.toContain(id);
+    expect(COMBINER_STEPS.flatMap((s) => s.boxes).filter((id) => !inMarkup(id))).toEqual(ROW_BOXES_2_TO_10);
   });
 
   it('puts each step box on its own step', () => {
     const byStep = panels(src);
     for (const step of COMBINER_STEPS) {
-      for (const box of step.boxes) expect(idsIn(byStep.get(step.id) ?? ''), `${box} on ${step.id}`).toContain(box);
+      const panel = byStep.get(step.id) ?? '';
+      for (const box of step.boxes.filter(inMarkup)) expect(idsIn(panel), `${box} on ${step.id}`).toContain(box);
+      // The rows the script makes come from this panel's own template: rows 2..10 on the small-school step, none elsewhere.
+      expect(madeRowBoxIds(panel, COMBINER_SCHOOL_ROWS), step.id).toEqual(step.boxes.filter((id) => !inMarkup(id)));
     }
   });
 
@@ -133,6 +151,8 @@ describe('the combiner page source', () => {
 
   it('puts every step box in the form, or ties it to the form', () => {
     const form = idsIn(formText(src));
+    // The rows the script makes are made inside the form, from the form's own template.
+    expect(madeRowBoxIds(formText(src), COMBINER_SCHOOL_ROWS)).toEqual(ROW_BOXES_2_TO_10);
     for (const id of STEP_BOXES) {
       if (form.includes(id)) continue;
       // A box on a step outside the form (the year, on Start) belongs to the form by its form attribute.
@@ -336,7 +356,9 @@ describe('the lower-limit switch, status lines and notice holders', () => {
       '<p id="combiner-school-included" class="field-help" hidden>Small schools are already counted in the State’s figures for each district. ' +
         'The combined district keeps that extra weight only if it has 55 or fewer people per square mile.</p>',
     );
-    expect(sparse).toMatch(/<fieldset class="field-group" id="combiner-school-group"> <legend>A small school \(optional\)<\/legend>[\s\S]*id="combiner-school"[\s\S]*id="combiner-school-in"[\s\S]*<\/fieldset>/);
+    expect(sparse).toMatch(
+      /<fieldset class="field-group" id="combiner-school-group"> <legend>Small schools \(optional\)<\/legend>[\s\S]*id="combiner-school"[\s\S]*id="combiner-school-in"[\s\S]*id="combiner-school-rows"[\s\S]*id="combiner-school-row-template"[\s\S]*<\/fieldset>/,
+    );
     // The island hides them, as it hides the State-placed box, from allPublishedWeights.
     const tool = readFileSync(join(HERE, 'combiner-tool.ts'), 'utf8');
     for (const id of ['combiner-counts-group', 'combiner-counts-included', 'combiner-school-group', 'combiner-school-included']) {
@@ -616,6 +638,9 @@ describe.skipIf(!existsSync(BUILT))('the built combiner page', () => {
     for (const id of [...STEP_BOXES, ...COMBINER_COMPARE_BOXES, 'combiner-foundation-card', 'combiner-foundation-year', ...KEPT]) {
       expect(ids.filter((x) => x === id), id).toHaveLength(1);
     }
+    // Rows 2..10 are made from the built page's own template, and are not in its markup.
+    expect(madeRowBoxIds(html, COMBINER_SCHOOL_ROWS)).toEqual(ROW_BOXES_2_TO_10);
+    for (const id of ROW_BOXES_2_TO_10) expect(ids, id).not.toContain(id);
   });
 
   it('shows each step title and question from COMBINER_STEPS', () => {

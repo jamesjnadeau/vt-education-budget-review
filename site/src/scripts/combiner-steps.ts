@@ -7,8 +7,23 @@
  * Pure data: no DOM.
  */
 
+import { rowId, rowNumbers, slotBoxes } from './small-school-rows.ts';
 import { makeStepSet, type StepSet } from './wizard/page-steps.ts';
 import { MODEL_MAPS, SHORT_NAME, type FormulaMaps, type StepDef } from './wizard/steps.ts';
+
+/** Each small-school row's three boxes: row 1 keeps these ids, row n is `…-n` (`rowId`). */
+export const COMBINER_SCHOOL_IDS = {
+  name: 'combiner-school',
+  enrollment: 'combiner-enrollment',
+  schoolIn: 'combiner-school-in',
+} as const;
+
+/** Every small-school row's name, enrollment and district boxes, rows 1..SMALL_SCHOOL_CAP, row by row. */
+export const COMBINER_SCHOOL_ROW_BOXES: readonly string[] = rowNumbers().flatMap((n) => [
+  rowId(COMBINER_SCHOOL_IDS.name, n),
+  rowId(COMBINER_SCHOOL_IDS.enrollment, n),
+  rowId(COMBINER_SCHOOL_IDS.schoolIn, n),
+]);
 
 export const COMBINER_STEPS: readonly StepDef[] = [
   {
@@ -60,7 +75,8 @@ export const COMBINER_STEPS: readonly StepDef[] = [
       'A district where few people live in each square mile can count extra students. ' +
       'A very small school can add weight too, but only where 55 or fewer people live in each square mile. ' +
       'How many people live in each square mile?',
-    boxes: ['combiner-density', 'combiner-school', 'combiner-enrollment', 'combiner-school-in'],
+    // Rows 2..10 are made by the page script; each row has the three boxes.
+    boxes: ['combiner-density', ...COMBINER_SCHOOL_ROW_BOXES],
     required: ['combiner-density'],
   },
   {
@@ -119,6 +135,16 @@ const BOX_LABEL: Record<string, string> = {
   'combiner-school': 'Small school name',
   'combiner-enrollment': 'Small school enrollment',
   'combiner-school-in': 'District the small school is in',
+  // Rows 2..10 name their number. Row 1's district label above stays as it was.
+  ...Object.fromEntries(
+    rowNumbers()
+      .slice(1)
+      .flatMap((n) => [
+        [rowId(COMBINER_SCHOOL_IDS.name, n), `Small school ${n} name`],
+        [rowId(COMBINER_SCHOOL_IDS.enrollment, n), `Small school ${n} enrollment`],
+        [rowId(COMBINER_SCHOOL_IDS.schoolIn, n), `Small school ${n}’s district`],
+      ]),
+  ),
   'combiner-factor': 'Spending factor',
   'combiner-avg': 'Statewide average spending per weighted student',
   'combiner-act84': 'Act 84 rate decrease',
@@ -139,7 +165,7 @@ const REBUILT_TOTAL: Record<string, string> = {
   'sparse.blank_school.before_floor': 'sparse.before_floor',
   'sparse.blank_school.total': 'sparse.weighted_total',
 };
-const REBUILT_SUFFIX = ", with the blank school's extra weight added";
+const REBUILT_SUFFIX = ', with the extra weight for schools with a blank enrollment added';
 
 /**
  * `/model/` names that say "your town", "your district" or "your FY2025 spending". A combiner strip is about a
@@ -193,7 +219,8 @@ export function makeCombinerMaps(nameOfSlug: (slug: string) => string): FormulaM
       'poverty_185.later': 'combiner-poverty',
       'english_learners.later': 'combiner-el',
       density: 'combiner-density',
-      small_school_enrollment: 'combiner-enrollment',
+      // School n of the engine's numbered slot leads to row n's enrollment box.
+      ...slotBoxes(COMBINER_SCHOOL_IDS.enrollment),
       statewide_average: 'combiner-avg',
       act84_decrease: 'combiner-act84',
     },

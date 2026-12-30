@@ -2,10 +2,11 @@ import { describe, expect, it } from 'vitest';
 
 import type { StepKey } from '@vt-budget/model';
 
+import { rowId, rowNumbers } from '../small-school-rows.ts';
 import { EXTRA_BOXES } from './boxes.ts';
 import { FULL_STEP_SET, makeStepSet, pageIdOf, stepSetFor, type PageId } from './page-steps.ts';
 import { openingStep } from './state.ts';
-import { COMPARE_BOXES, WIZARD_STEPS, type StepDef } from './steps.ts';
+import { COMPARE_BOXES, MODEL_MAPS, WIZARD_STEPS, type StepDef } from './steps.ts';
 
 const PAGES: PageId[] = ['funding_taxes', 'foundation_best_guess'];
 const FOUNDATION_IDS = ['start', 'students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure', 'compare'];
@@ -56,6 +57,19 @@ describe('stepSetFor: the Foundation Formula Best Guess page', () => {
     expect(set.boxes).toContain('small-school-name');
     expect(set.boxes).toContain('small-school-enrollment');
     expect(set.boxes).toContain('prior-year-membership');
+  });
+
+  it('lists the small-school rows 2 and 10 (name and enrollment) on the sparse step, and labels them', () => {
+    const sparse = set.steps.find((s) => s.id === 'sparse_small');
+    for (const base of ['small-school-name', 'small-school-enrollment']) {
+      for (const n of [2, 10]) expect(sparse?.boxes, rowId(base, n)).toContain(rowId(base, n));
+    }
+    for (const n of rowNumbers()) {
+      expect(set.boxes, String(n)).toContain(rowId('small-school-name', n));
+      expect(set.allBoxes, String(n)).toContain(rowId('small-school-enrollment', n));
+    }
+    expect(MODEL_MAPS.boxLabel['small-school-name-2']).toBe('Small school 2 name');
+    expect(MODEL_MAPS.boxLabel['small-school-enrollment-2']).toBe('Small school 2 enrollment');
   });
 });
 

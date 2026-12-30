@@ -25,6 +25,7 @@ import { DIRECTION_WORDS, NOT_LAW_NOTE, cardModel, omissionFacts, type CardModel
 import type { RawParameterSet } from '../foundation-params.ts';
 import type { ModelComputed } from '../model-compute.ts';
 import type { Scenario } from '../share-link.ts';
+import { rowId, rowNumbers } from '../small-school-rows.ts';
 import { someStatePart, stateFiguresLine, stateSourceParts, type SharedTownNote, type StateRateLine } from '../state-parts.ts';
 import { stepSetFor } from '../wizard/page-steps.ts';
 import { MODEL_MAPS } from '../wizard/steps.ts';
@@ -143,6 +144,14 @@ const BOX_UNITS: Record<string, Unit | null> = {
   density: 'persons_per_square_mile',
   'small-school-name': null,
   'small-school-enrollment': 'pupils',
+  ...Object.fromEntries(
+    rowNumbers()
+      .slice(1)
+      .flatMap((n): [string, Unit | null][] => [
+        [rowId('small-school-name', n), null],
+        [rowId('small-school-enrollment', n), 'pupils'],
+      ]),
+  ),
   'prior-year-membership': 'pupils',
   spending: 'usd',
   cla: 'ratio',
@@ -155,10 +164,15 @@ const BOX_UNITS: Record<string, Unit | null> = {
   'foundation-yield': 'usd_per_pupil',
 };
 
-/** The boxes the page shows for this run: the older-year counts only in the adjusted option, last year's membership only where the floor applies. */
-function listedBoxes(computed: ModelComputed): string[] {
+/** The boxes the page shows for this run: the older-year counts only in the adjusted option, last year's membership only where the floor applies, a small-school row (2..10) only when its name is filled. */
+function listedBoxes(computed: ModelComputed, scenario: Scenario): string[] {
+  const unnamedRows = new Set(
+    rowNumbers().filter((n) => n > 1 && (scenario[rowId('small-school-name', n)] ?? '').trim() === ''),
+  );
+  const unnamedRowBox = (id: string): boolean => [...unnamedRows].some((n) => id === rowId('small-school-name', n) || id === rowId('small-school-enrollment', n));
   return stepSetFor('foundation_best_guess').boxOrder.filter((id) => {
     if (!(id in BOX_UNITS)) return false;
+    if (unnamedRowBox(id)) return false;
     if (id === 'econ-prior' || id === 'el-prior') return computed.adjusted;
     if (id === 'prior-year-membership') return computed.floorApplies;
     return true;
@@ -194,7 +208,7 @@ export function foundationReport(input: FoundationReportInput): ReportModel {
   const add = (line: ReportLine): void => {
     lines.push(line);
   };
-  const boxes = listedBoxes(computed);
+  const boxes = listedBoxes(computed, scenario);
   const blank = new Set(boxes.filter((id) => (scenario[id] ?? '').trim() === ''));
   const card = (year: (typeof FOUNDATION_YEARS)[number]): CardModel | null => (compare === null ? null : cardModel(compare, year, blank, { example, ...projectionOptions(projection) }));
 

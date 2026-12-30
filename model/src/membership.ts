@@ -53,7 +53,7 @@
 
 import { demographicCounts, yearPeriod, type DemographicCountMethod, type YearPeriod } from './demographic-counts.ts';
 import { applyWeight, greaterOf, input, mean, parameterNode, quotient, sum, type InputEstimate } from './node.ts';
-import { tag, type NodeTag, type StepKey } from './tags.ts';
+import { smallSchoolSlot, tag, type NodeTag, type StepKey } from './tags.ts';
 import type { CalcNode, EngineContext } from './types.ts';
 
 /** Average daily membership by grade band, EXCLUDING State-placed students. */
@@ -135,6 +135,8 @@ export interface SmallSchool {
   readonly name: string;
   /** § 4010(b)(3)(B): average enrollment of the two most recently completed school years. */
   readonly average_two_year_enrollment: number | null;
+  /** The 1-based box this school was typed in; absent means "position in the list". */
+  readonly row?: number;
 }
 
 export interface MembershipInput {
@@ -380,20 +382,28 @@ function ruleAsZero(ctx: EngineContext, node: CalcNode, where: { readonly step: 
   );
 }
 
+/** § 4010(d)(4): density cutoffs (persons per square mile) between the sparsity bands. */
+export const SPARSITY_DENSITY_CUTOFFS = [36, 55, 100] as const;
+
+/** § 4010(d)(5): enrollment cutoffs between the small-school tiers. */
+export const SMALL_SCHOOL_ENROLLMENT_CUTOFFS = [100, 250] as const;
+
 /** § 4010(d)(4): the density band a district falls in, or null if none applies. */
 export function sparsityBand(personsPerSquareMile: number | null): string | null {
   if (personsPerSquareMile === null) return null;
-  if (personsPerSquareMile < 36) return 'weights.sparsity.density_under_36';
-  if (personsPerSquareMile < 55) return 'weights.sparsity.density_36_to_55';
-  if (personsPerSquareMile < 100) return 'weights.sparsity.density_55_to_100';
+  if (personsPerSquareMile < SPARSITY_DENSITY_CUTOFFS[0]) return 'weights.sparsity.density_under_36';
+  if (personsPerSquareMile < SPARSITY_DENSITY_CUTOFFS[1]) return 'weights.sparsity.density_36_to_55';
+  if (personsPerSquareMile < SPARSITY_DENSITY_CUTOFFS[2]) return 'weights.sparsity.density_55_to_100';
   return null;
 }
 
 /** § 4010(d)(5): the small-school tier a school falls in, or null if none applies. */
 export function smallSchoolTier(averageTwoYearEnrollment: number | null): string | null {
   if (averageTwoYearEnrollment === null) return null;
-  if (averageTwoYearEnrollment < 100) return 'weights.small_school.enrollment_under_100';
-  if (averageTwoYearEnrollment < 250) return 'weights.small_school.enrollment_100_to_250';
+  if (averageTwoYearEnrollment < SMALL_SCHOOL_ENROLLMENT_CUTOFFS[0]) {
+    return 'weights.small_school.enrollment_under_100';
+  }
+  if (averageTwoYearEnrollment < SMALL_SCHOOL_ENROLLMENT_CUTOFFS[1]) return 'weights.small_school.enrollment_100_to_250';
   return null;
 }
 
@@ -671,7 +681,7 @@ export function computeWeightedMembership(
       ),
     );
   } else if (eligibleForSmallSchool === true) {
-    for (const school of data.small_schools) {
+    for (const [index, school] of data.small_schools.entries()) {
       const tier = smallSchoolTier(school.average_two_year_enrollment);
       if (!tier) continue;
       demographicWeightIncrements.push(
@@ -685,7 +695,7 @@ export function computeWeightedMembership(
               input(ctx, `${school.name} average two-year enrollment`, school.average_two_year_enrollment, 'pupils', {
                 source: data.source,
               }),
-              { step: 'sparse_small', key: 'sparse.small_school.enrollment', slot: 'small_school_enrollment' },
+              { step: 'sparse_small', key: 'sparse.small_school.enrollment', slot: smallSchoolSlot(school.row ?? index + 1) },
             ),
             tier,
             'pupils',
