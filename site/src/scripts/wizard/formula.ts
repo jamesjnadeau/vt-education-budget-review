@@ -257,6 +257,18 @@ function needsFor(n: CalcNode, boxes: readonly string[], maps: FormulaMaps): str
   return boxes.length > 0 ? blankBoxesLine(boxes, undefined, maps) : (n.blockers[0]?.detail ?? null);
 }
 
+/** The line saying why a node has no value (blank boxes, or the engine's first reason); null when it has one. */
+export function needsLine(
+  ctx: EngineContext,
+  n: CalcNode,
+  step: StepKey,
+  blankBoxes: ReadonlySet<string>,
+  set: StepSet,
+  maps: FormulaMaps = MODEL_MAPS,
+): string | null {
+  return needsFor(n, blankBoxesUnder(ctx, n, step, blankBoxes, set, maps), maps);
+}
+
 /** Where a blocker's box is: the 0-based wizard step and the box id. */
 export interface BlockerTarget {
   stepIndex: number;

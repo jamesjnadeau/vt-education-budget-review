@@ -112,6 +112,7 @@ import {
   stateFiguresLine,
   stateLoadAfterModeSwitch,
   stateLoadFor,
+  stateLoadInEffect,
   stateRateLine,
   type DistrictLoadData,
   type SharedTownNote,
@@ -834,6 +835,8 @@ export interface FoundationExportState {
   computed: ModelComputed;
   /** Where the density box's State figure comes from in this mode's year (combiner.json); null in the example or with none. */
   densitySource: DistrictDensitySource | null;
+  /** The State load the run used (`stateLoadInEffect`); null when none applies. */
+  stateLoad: StateLoad | null;
 }
 
 export function initModelTool(
@@ -1807,6 +1810,7 @@ export function initModelTool(
       result: lastResult.computed.result,
       computed: lastResult.computed,
       densitySource: densitySourceFor(combinerData.district_density_sources, lastResult.mode.kind === 'live' ? lastResult.mode.year : null),
+      stateLoad: stateLoadInEffect(stateLoad, lastResult.mode, lastResult.computed.parameters),
     };
   };
   return { resetDistrict, exportState };
