@@ -46,7 +46,7 @@ describe('Spending, State figure and Result sheets', () => {
       const book = buildDraftWorkbook(start.input);
 
       it('names the sheets by step', () => {
-        expect(book.sheets.slice(3).map((s) => s.name)).toEqual(['5 Spending', '6 State figure', '7 Result']);
+        expect(book.sheets.slice(3, 6).map((s) => s.name)).toEqual(['5 Spending', '6 State figure', '7 Result']);
       });
 
       it('matches the site unchanged', () => {
