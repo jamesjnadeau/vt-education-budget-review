@@ -1,0 +1,349 @@
+// The tips for the three step-by-step tools, as data. Pure: no DOM. `tips-dom.ts` draws them.
+// A selector is relative to the step's panel unless the tip says `absolute`.
+
+import type { PageId } from '../../lib/track.ts';
+
+export interface Tip {
+  key: string;
+  /** Relative to the step's panel; `':panel'` is the panel itself. With `absolute`, relative to the document. */
+  selector: string;
+  title: string;
+  text: string;
+  side?: 'top' | 'right' | 'bottom' | 'left';
+  /** The selector is resolved against the document, not the step's panel. */
+  absolute?: true;
+}
+
+export interface Marker {
+  key: string;
+  selector: string;
+  label: string;
+}
+
+type Tool = 'model' | 'combiner';
+
+const toolOf = (page: PageId): Tool => (page === 'combiner' ? 'combiner' : 'model');
+
+const MIDDLE_STEPS = ['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure'] as const;
+type MiddleStep = (typeof MIDDLE_STEPS)[number];
+
+/** Tip 1 of each middle step: what the step is for. */
+const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
+  model: {
+    students:
+      'Here you give the number of students who live in the district and go to school. Use the average for each school year.',
+    extra_weight:
+      'Some students count extra. That extra is called weight. Students from lower-income homes and students learning English can add weight.',
+    sparse_small:
+      'Places where few people live can count extra students. Very small schools can count extra too. Here you give the people per square mile and your small schools.',
+    spending_town:
+      'Here you give what the district spends. You also give the town’s appraisal ratio, which is how close its listed home values are to real sale prices.',
+    state_figure:
+      'Here the State turns spending per weighted student into a rate. It uses a dollar figure the State sets each year.',
+  },
+  combiner: {
+    students:
+      'This is the group you picked and how many students it has. Students are counted in the district where they live and go to school.',
+    extra_weight:
+      'Some students count extra. That extra is called weight. Where the State has no count for a district, you give the number for the whole group.',
+    sparse_small:
+      'Places where few people live can count extra students. Very small schools can count extra too. Here you give the people per square mile for the group.',
+    spending_town:
+      'Here you say how much the new district would spend. A factor of 1 means the same total as now. Each town’s rate also uses its appraisal ratio, which is how close its listed home values are to real sale prices.',
+    state_figure:
+      'Here the State turns spending per weighted student into a rate. It uses a dollar figure the State sets each year, called the yield.',
+  },
+};
+
+// The column tips are the same on every middle step of every page: built once, reused by key.
+const BOXES: Tip = {
+  key: 'boxes',
+  selector: '.wizard-boxes',
+  title: 'The boxes',
+  text: 'These are the numbers this step uses. Most start from the State’s own figures. You can type your own. A number you type is not a published figure.',
+  side: 'right',
+};
+const MATH: Tip = {
+  key: 'math',
+  selector: '.wizard-math',
+  title: 'The math',
+  text: 'This shows the math with your numbers. Read it from the top. Each line is a number, a sign, another number, and what they make.',
+  side: 'left',
+};
+const LEGEND: Tip = {
+  key: 'legend',
+  selector: '.wizard-math .wizard-legend',
+  title: 'The colors',
+  text: 'Yellow lights up when you click its box. Dashed is a number from the law. Green is a worked-out number. Click a green number from an earlier step to go back to it.',
+  side: 'top',
+};
+const HELP: Tip = {
+  key: 'help',
+  selector: '.wizard-math',
+  title: 'Need help?',
+  text: 'Stuck? Open “In legal words” under a line to see what the law says. The “Why” notes explain blank boxes.',
+  side: 'left',
+};
+const NEXT: Tip = {
+  key: 'next',
+  selector: '.wizard-foot',
+  title: 'Ready?',
+  text: 'When you are ready, go to the next step.',
+  side: 'top',
+  absolute: true,
+};
+
+function middle(tool: Tool, step: MiddleStep): Tip[] {
+  return [{ key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' }, BOXES, MATH, LEGEND, HELP, NEXT];
+}
+
+const START_ASK = 'Pick how you want to begin. You can change every number later.';
+
+const START: Record<Tool, Tip[]> = {
+  model: [
+    { key: 'ask', selector: '.wizard-ask', title: 'This step', text: START_ASK, side: 'bottom' },
+    {
+      key: 'cards',
+      selector: '.wizard-cards',
+      title: 'Three ways to start',
+      text: 'Load a district to fill the boxes from its budget. Use the example for made-up round numbers. Or type your own.',
+      side: 'bottom',
+    },
+    {
+      key: 'year',
+      selector: '.controls',
+      title: 'Which numbers',
+      text: 'Pick which set of numbers to use. Each year has its own law and State figures. The example uses made-up round numbers.',
+      side: 'top',
+    },
+    {
+      key: 'after',
+      selector: '.wizard-cards',
+      title: 'After you pick',
+      text: 'When you pick a card, the next step opens by itself. You can use Back to come here again.',
+      side: 'bottom',
+    },
+  ],
+  combiner: [
+    {
+      key: 'ask',
+      selector: '.wizard-ask',
+      title: 'This step',
+      text: 'Pick how to build your group. Then pick the school year.',
+      side: 'bottom',
+    },
+    {
+      key: 'cards',
+      selector: '.wizard-cards',
+      title: 'Three ways to start',
+      text: 'Pick a merger study group, or a supervisory union. A supervisory union is a set of districts that share one main office. Or pick the districts yourself.',
+      side: 'bottom',
+    },
+    {
+      key: 'year',
+      selector: '.controls',
+      title: 'The school year',
+      text: 'Pick the fiscal year. That is the year the money is spent. Only FY2026 can be run for now.',
+      side: 'top',
+    },
+    {
+      key: 'after',
+      selector: '.wizard-cards',
+      title: 'After you pick',
+      text: 'When you pick a group or a union, the page fills in its districts. Then it moves to the next step. You can add or take out districts there.',
+      side: 'bottom',
+    },
+  ],
+};
+
+const DISTRICTS: Tip[] = [
+  {
+    key: 'ask',
+    selector: '.wizard-ask',
+    title: 'This step',
+    text: 'Search for districts and add the ones you want to study together. You need two or more that can be combined.',
+    side: 'bottom',
+  },
+  {
+    key: 'search',
+    selector: 'label[for="combiner-search"]',
+    title: 'Search',
+    text: 'Type part of a name to find a district or a supervisory union.',
+    side: 'bottom',
+  },
+  {
+    key: 'list',
+    selector: '#combiner-district-list',
+    title: 'The list',
+    text: 'Choose a district here to add it to your group. A district that can’t be combined yet says why.',
+    side: 'right',
+  },
+  {
+    key: 'tray',
+    selector: '.combiner-tray-box',
+    title: 'Your group',
+    text: 'These are the districts in your group. Use Take out to remove one.',
+    side: 'left',
+  },
+  {
+    key: 'next',
+    selector: '.wizard-foot',
+    title: 'Ready?',
+    text: 'Next waits until your group has two districts that can be combined. If it does not move, read the note beside it.',
+    side: 'top',
+    absolute: true,
+  },
+];
+
+const RESULT_MATH: Tip = {
+  key: 'math',
+  selector: '.wizard-math',
+  title: 'The rate',
+  text: 'This is how your numbers become the tax rate. Read it from the top.',
+  side: 'left',
+};
+const RESULT_HELP: Tip = { ...HELP };
+
+const RESULT: Record<Tool, Tip[]> = {
+  model: [
+    RESULT_MATH,
+    { key: 'summary', selector: '#summary', title: 'In short', text: 'This sums up the result in a few lines.', side: 'right' },
+    {
+      key: 'blockers',
+      selector: '#blockers',
+      title: 'If it is stuck',
+      text: 'If a number is missing, it is listed here. Fill in that box and the rate appears.',
+      side: 'right',
+    },
+    {
+      key: 'share',
+      selector: '.share-tools',
+      title: 'Share it',
+      text: 'Copy a link to this result. Anyone who opens it sees the same numbers.',
+      side: 'top',
+    },
+    {
+      key: 'download',
+      selector: '#excel-result',
+      title: 'Download',
+      text: 'Download the math as an Excel file.',
+      side: 'bottom',
+    },
+    RESULT_HELP,
+  ],
+  combiner: [
+    RESULT_MATH,
+    {
+      key: 'towns',
+      selector: 'table.combiner-towns',
+      title: 'Each town',
+      text: 'This table shows each town’s rate if the districts were combined. Open “Show the math for” a town to see its steps.',
+      side: 'right',
+    },
+    {
+      key: 'share',
+      selector: '.share-tools',
+      title: 'Share or save',
+      text: 'Copy a link to this result, open a printable report, or download a CSV file. A CSV file opens in a spreadsheet.',
+      side: 'top',
+    },
+    RESULT_HELP,
+  ],
+};
+
+// `.notice-more` is the folded “About this tool” text at the top of each page. The page-help
+// tips point outside the panel, so they are absolute.
+const COMPARE: Tip[] = [
+  {
+    key: 'year',
+    selector: '.foundation-year',
+    title: 'Pick a year',
+    text: 'Move the slider to a year from 2030 to 2034. The new formula starts in stages, so each year can give a different answer.',
+    side: 'bottom',
+  },
+  {
+    key: 'boxes',
+    selector: '.foundation-boxes',
+    title: 'Three boxes',
+    text: 'These are the numbers the card uses: FY2025 spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each student.',
+    side: 'right',
+  },
+  {
+    key: 'math',
+    selector: '[data-math=compare]',
+    title: 'The math',
+    text: 'This shows the math for the new formula with your numbers. Read it from the top. Green numbers come from an earlier line.',
+    side: 'left',
+  },
+  {
+    key: 'about',
+    selector: '.notice-more > summary',
+    title: 'More about this tool',
+    text: 'Open “About this tool” at the top of the page to read what the tool does.',
+    side: 'bottom',
+    absolute: true,
+  },
+  {
+    key: 'contact',
+    selector: '.footer-col a[href$="/who-made-this/"]',
+    title: 'Questions?',
+    text: 'Found a mistake or have a question? Open “Who made this” and write to us under “Contact me”.',
+    side: 'top',
+    absolute: true,
+  },
+];
+
+const MARKER_LABELS: Record<string, string> = {
+  boxes: 'About the boxes on this step',
+  math: 'About the math on this step',
+  cards: 'About the ways to start',
+  tray: 'About your group',
+};
+
+function tourOf(page: PageId, stepId: string): Tip[] {
+  const tool = toolOf(page);
+  if ((MIDDLE_STEPS as readonly string[]).includes(stepId)) return middle(tool, stepId as MiddleStep);
+  if (stepId === 'start') return START[tool];
+  if (stepId === 'districts') return tool === 'combiner' ? DISTRICTS : [];
+  if (stepId === 'result') return page === 'foundation_best_guess' ? [] : RESULT[tool];
+  if (stepId === 'compare') return COMPARE;
+  return [];
+}
+
+/** The tips of one step's tour, in order. Empty for a step the page does not have. */
+export function tourFor(page: PageId, stepId: string): readonly Tip[] {
+  return tourOf(page, stepId);
+}
+
+const MARKER_KEYS: Record<string, readonly string[]> = {
+  start: ['cards'],
+  districts: ['tray'],
+  result: ['math'],
+  compare: ['math'],
+  students: ['boxes', 'math'],
+  extra_weight: ['boxes', 'math'],
+  sparse_small: ['boxes', 'math'],
+  spending_town: ['boxes', 'math'],
+  state_figure: ['boxes', 'math'],
+};
+
+/** The ? markers of one step. Each `key` is one of the step's tips. */
+export function markersFor(page: PageId, stepId: string): ReadonlyArray<{ key: string; selector: string; label: string }> {
+  const tour = tourOf(page, stepId);
+  const out: Marker[] = [];
+  for (const key of MARKER_KEYS[stepId] ?? []) {
+    const tip = tour.find((t) => t.key === key);
+    if (tip !== undefined) out.push({ key, selector: tip.selector, label: MARKER_LABELS[key] ?? key });
+  }
+  return out;
+}
+
+const FORM_FIELDS = new Set(['INPUT', 'SELECT', 'TEXTAREA']);
+
+/** The skip rule: a tip whose element is missing, hidden, empty or a form field is not shown. */
+export function canShow(el: { offsetParent: unknown; textContent: string | null; tagName: string; position: string } | null): boolean {
+  if (el === null) return false;
+  if (FORM_FIELDS.has(el.tagName.toUpperCase())) return false;
+  if (el.offsetParent === null && el.position !== 'fixed') return false;
+  return (el.textContent ?? '').trim() !== '';
+}
