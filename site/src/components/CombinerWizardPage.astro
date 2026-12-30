@@ -17,6 +17,7 @@
  */
 import Base from '../layouts/Base.astro';
 import FoundationCard from './FoundationCard.astro';
+import WizardTips from './WizardTips.astro';
 import ResultsActions from './ResultsActions.astro';
 import StudentSource from './StudentSource.astro';
 import combiner from '../generated/combiner.json';
@@ -99,6 +100,7 @@ const WHY_BLANK = [
   </details>
 
   <div class="wizard" data-wizard data-page="combiner">
+    <WizardTips />
     <nav class="wizard-bar" data-wizard-bar aria-label="Steps"></nav>
 
     <div class="wizard-stage" data-wizard-stage>

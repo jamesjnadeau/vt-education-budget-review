@@ -1,0 +1,12 @@
+---
+/**
+ * The tips controls row, just above the step bar on the step-by-step tools. It starts hidden: the
+ * script (tips-dom.ts) shows it and wires the buttons. No ids, so the pinned id lists don't move.
+ */
+---
+
+<div class="wizard-tips" data-wizard-tips hidden>
+  <button type="button" class="wizard-tips-tour" data-tips-tour>Show me around</button>
+  <button type="button" class="wizard-tips-switch" data-tips-switch aria-pressed="false">Tips: off</button>
+  <p class="wizard-tips-offer" data-tips-offer hidden>New here? <button type="button" data-tips-offer-yes>Take a short tour</button> <button type="button" data-tips-offer-no>No thanks</button></p>
+</div>
