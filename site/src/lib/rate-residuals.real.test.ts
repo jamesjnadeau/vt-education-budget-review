@@ -73,7 +73,7 @@ describe.skipIf(!HAVE)('rate notes on the real FY2026 build', () => {
     const years = read<{ years: { fiscal_year: number; towns: Record<string, { homestead_rate: number | null }> }[] }>('journey-years.json');
     const fy = years.years.find((y) => y.fiscal_year === 2026)!.towns;
     const today = townRatesToday(data, sets);
-    expect(today.size).toBe(201);
+    expect(today.size).toBe(202);
     const differ = [...today.keys()].filter((t) => data.towns[t]!.published_homestead_rate !== fy[t]?.homestead_rate);
     expect(differ).toEqual([]);
   });
