@@ -1,5 +1,6 @@
 import { nodeIndex } from './nodes.ts';
 import { resolveRefs } from './refs.ts';
+import { compareSheet } from './sheet-compare.ts';
 import { sparseSheet } from './sheet-sparse.ts';
 import { resultSheet, spendingSheet, stateSheet } from './sheets-tax.ts';
 import { studentsSheet, weightsSheet } from './sheets-students.ts';
@@ -15,7 +16,8 @@ export function buildDraftWorkbook(input: WorkbookInput): Workbook {
   sheets.push(spendingSheet(input, index, sheets));
   sheets.push(stateSheet(input, index, sheets));
   if (input.page === 'funding_taxes') sheets.push(resultSheet(input, index, sheets));
-  // More sheets are added in Tasks 7 to 9.
+  if (input.includeCompare && input.computed.result.compare !== null) sheets.push(compareSheet(input, index, sheets));
+  // More sheets are added in Tasks 8 and 9.
   return { sheets };
 }
 
