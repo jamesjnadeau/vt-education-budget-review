@@ -30,6 +30,8 @@ import '../styles/wizard.css';
 import '../styles/foundation-card.css';
 // The small-school rows' look: /model only (wizard.css is @imported by /combiner's stylesheet).
 import '../styles/model-small-schools.css';
+// The Download Excel button's look: the two wizard pages only (wizard.css is @imported by /combiner's stylesheet).
+import '../styles/model-excel.css';
 
 interface Props {
   page: PageId;
@@ -556,7 +558,11 @@ const compareStep = step('compare');
 
         {hasStep('result') && (
         <section class="wizard-panel" data-wizard-panel data-step="result">
-          <h2 tabindex="-1">{step('result').title}</h2>
+          <div class="excel-head">
+            <h2 tabindex="-1">{step('result').title}</h2>
+            <button type="button" id="excel-result" class="excel-button" data-excel="result" aria-describedby="excel-result-status">Download Excel</button>
+          </div>
+          <p id="excel-result-status" class="excel-status" role="status"></p>
           <p class="wizard-ask">{step('result').ask}</p>
           <div class="wizard-cols">
             <!-- The tax rate first: the math box leads the panel in reading order, not by CSS. -->
@@ -587,7 +593,11 @@ const compareStep = step('compare');
              right after Result. It holds the whole compare card, outside the form. -->
         {hasStep('compare') && (
         <section class="wizard-panel" data-wizard-panel data-step="compare">
-          <h2 tabindex="-1">{compareStep.title}</h2>
+          <div class="excel-head">
+            <h2 tabindex="-1">{compareStep.title}</h2>
+            <button type="button" id="excel-compare" class="excel-button" data-excel="compare" aria-describedby="excel-compare-status">Download Excel</button>
+          </div>
+          <p id="excel-compare-status" class="excel-status" role="status"></p>
           <p class="wizard-ask">{compareStep.ask}</p>
           <!-- The foundation compare card (Act 73 as Act 170 changed it). Hidden until a result has a
                foundation set. Its words come from cardModel (scripts/foundation-card.ts); this markup
@@ -754,4 +764,6 @@ const compareStep = step('compare');
   if (picker && picker.value !== '') air?.setEntity(picker.value);
   // /model/foundation/'s report and CSV buttons, in a chunk of their own that /model/ never loads.
   if (root?.dataset.page === 'foundation_best_guess') void import('../scripts/report/foundation-actions.ts').then((m) => m.attachFoundationActions(root, tool));
+  // The Download Excel buttons on both pages; the workbook code loads on click, not here.
+  if (root) void import('../scripts/report/excel-actions.ts').then((m) => m.attachExcelActions(root, tool));
 </script>

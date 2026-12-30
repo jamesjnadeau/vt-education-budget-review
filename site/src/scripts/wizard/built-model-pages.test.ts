@@ -15,7 +15,7 @@ import { WIZARD_STEPS } from './steps.ts';
  * `/model/` (every step) and `/model/foundation/` (every step but Result, with the Result panel's
  * parts in a hidden holder).
  */
-const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
+const DIST = process.env.VT_DIST ?? join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'dist');
 const NEW_PAGE = join(DIST, 'model', 'foundation', 'index.html');
 const OLD_PAGE = join(DIST, 'model', 'index.html');
 // A build always has /model/; a build without the new page fails here rather than skipping.
@@ -248,5 +248,36 @@ describe.skipIf(!built)('the built /model/ page, beside the new one', () => {
 describe.skipIf(!built)('the Modeling menu', () => {
   it('lists the new page right after /model/', () => {
     expect(fresh).toMatch(/<a href="\/model\/">[^<]*<\/a>\s*<a href="\/model\/foundation\/">Foundation Formula Best Guess<\/a>/);
+  });
+});
+
+const COMBINER_PAGE = join(DIST, 'combiner', 'index.html');
+const combinerHtml = read(COMBINER_PAGE);
+/** How many elements carry this id. */
+const idCount = (html: string, id: string) => ids(html).filter((x) => x === id).length;
+
+describe.skipIf(!built)('the Download Excel buttons', () => {
+  it('/model/ has both, once each, each in its own panel with its h2 still inside', () => {
+    expect(idCount(model, 'excel-result')).toBe(1);
+    expect(idCount(model, 'excel-compare')).toBe(1);
+    expect(idCount(model, 'excel-result-status')).toBe(1);
+    expect(idCount(model, 'excel-compare-status')).toBe(1);
+    for (const step of ['result', 'compare']) {
+      const p = panels(model).find((x) => x.step === step);
+      expect(p?.text, step).toContain(`id="excel-${step}"`);
+      expect(p?.text, step).toMatch(/<h2\b[^>]*\stabindex="-1"/);
+    }
+  });
+
+  it('/model/foundation/ has the compare one once and no Result one', () => {
+    expect(idCount(fresh, 'excel-compare')).toBe(1);
+    expect(idCount(fresh, 'excel-compare-status')).toBe(1);
+    expect(fresh).not.toContain('excel-result');
+  });
+
+  it('/combiner/ has neither', () => {
+    expect(combinerHtml).not.toBe('');
+    expect(combinerHtml).not.toContain('excel-result');
+    expect(combinerHtml).not.toContain('excel-compare');
   });
 });
