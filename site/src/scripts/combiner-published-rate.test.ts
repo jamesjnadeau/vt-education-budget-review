@@ -102,7 +102,7 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
     for (const [town, { district, billed }] of today) {
       if (publishedRateNote({ town, today: { billedRate: { value: billed } } } as never, data) !== null) marked.set(town, district);
     }
-    expect(today.size).toBe(201);
+    expect(today.size).toBe(202);
     expect([...new Set(marked.values())].sort()).toEqual(['town/buels-gore', 'town/canaan', 'town/hartford', 'ud/mountain-views']);
     expect([...marked.keys()].map((t) => nameOf(t, data)).sort()).toEqual([
       'Barnard',
@@ -134,7 +134,7 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
     expect(ends).toHaveLength(10);
   });
 
-  it('gives each town one rate today, though 116 towns are in more than one pool', (ctx) => {
+  it('gives each town one rate today, though 117 towns are in more than one pool', (ctx) => {
     const { data, sets } = loadReal(ctx);
     const avg = todayAverage(data, sets)!;
     const poolsOf = new Map<string, number>();
@@ -146,7 +146,7 @@ describe('publishedRateNote on the real FY2026 data, with the boxes as the page 
     }
     const today = townRatesToday(data, sets);
     const shared = [...today.keys()].filter((t) => (poolsOf.get(t) ?? 0) > 1);
-    expect(shared).toHaveLength(116);
+    expect(shared).toHaveLength(117);
   });
 
   it('gives nothing when the parameter files have no live set for the year', (ctx) => {

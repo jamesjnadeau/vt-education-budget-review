@@ -295,9 +295,9 @@ export function normalizeTown(name: string): string {
 
 // Registry towns the Tax Department lists under a different name, where the
 // match is certain. The three "ID" towns are the town itself (the table has
-// one row for each, with no "ID" in the name). Underhill ID / Underhill Town
-// and Orford NH are left unmatched on purpose: the table has one "Underhill"
-// row that could be either, and no row at all for a New Hampshire town.
+// one row for each, with no "ID" in the name). Underhill ID closed in 2015,
+// so the one "Underhill" row in the table can only be Underhill Town from
+// FY2020 on; the alias is not needed. Orford NH has no row at all.
 export const TAX_NAME_ALIASES: Record<string, string> = {
   'barton id': 'barton',
   'bennington id': 'bennington',
@@ -318,8 +318,9 @@ export function taxKey(name: string): string {
  *
  * - Underhill: the table has one "Underhill" row. The registry's other
  *   candidate, Underhill ID, closed on 2015-07-01, so from FY2020 the row can
- *   only be Underhill Town. (The combiner's CLA join leaves it unmatched; that
- *   is its call for CLA and is not changed here.)
+ *   only be Underhill Town. The CLA join uses the same row (via `taxRateRowName`)
+ *   because `TAX_NAME_ALIASES` does not carry "underhill town" as a key — adding
+ *   it there would change the label, which must stay "Underhill Town".
  * - Warrens Grant: printed "Warren Gore" in most years, "Warren's Gore" in FY2023.
  */
 export const TAX_RATE_EXTRA_NAMES: Record<string, string[]> = {
@@ -545,13 +546,14 @@ export function buildCombinerData(inputs: CombinerInputs): CombinerData {
     const row = taxByName.get(TAX_NAME_ALIASES[key] ?? key);
     const rateName = taxRateRowName(taxKey(e.name), (n) => taxByRateKey.has(n));
     const rate = rateName === undefined ? undefined : taxByRateKey.get(rateName)?.homestead_rate;
+    const claRow = row ?? (rateName !== undefined ? taxByRateKey.get(rateName) : undefined);
     const st = sparsityByTown.get(slug);
     const statePopulation = st?.population[String(densityYear)];
     const hasState = st !== undefined && typeof statePopulation === 'number';
     towns[slug] = {
       label: row?.town ?? e.name,
-      cla: row ? row.cla : null,
-      cla_source: row ? `Vermont Tax Department FY${COMBINER_FISCAL_YEAR} education tax rates table, row "${row.town}"` : null,
+      cla: claRow ? claRow.cla : null,
+      cla_source: claRow ? `Vermont Tax Department FY${COMBINER_FISCAL_YEAR} education tax rates table, row "${claRow.town}"` : null,
       published_homestead_rate: typeof rate === 'number' ? rate : null,
       land_area_sq_mi: censusByTown.get(slug)?.land_area_sq_mi ?? null,
       population_2020: censusByTown.get(slug)?.population?.['decennial_2020'] ?? null,
