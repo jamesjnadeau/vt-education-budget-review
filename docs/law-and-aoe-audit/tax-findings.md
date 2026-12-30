@@ -55,23 +55,28 @@ Act 169 of 2026).
 - **Suggested action:** Ask the Department and AOE which membership § 5402(e)(2)(C) means after Act 127. Record the answer on the methodology page. If the engine models the blend, follow the Department and label it as a practice that departs from the statute text.
 
 ### TAX-3: Every large FY2026 residual is a district over the excess threshold where the published rate carries less excess, or none
-- **Kind:** Data gap (AOE applies the bond exclusion of § 4001(6)(B); the per-district amounts are not on file)
-- **Status:** INFERENCE (the pattern is exact; the bond amounts are not in hand)
+- **Kind:** Data gap (AOE applies the bond exclusion of § 4001(6)(B); the per-pupil offsets are printed on AOE's FY2026 worksheets, see the updates below; what each is made of is not on file)
+- **Status:** CONFIRMED from the worksheets for Hartford, Canaan, Mountain Views and West River (updates below); OPEN for Norwich. The "implied exclusion" column in the table is the original inference and is superseded.
 - **Severity:** Medium (High for the 14 towns involved: up to $0.28 per $100 equalized)
 - **Law:** "For all bonds approved by voters prior to July 1, 2024, voter-approved bond payments toward principal and interest shall not be included in 'education spending' for purposes of calculating excess spending" (4001.txt lines 82-84). Capital reserve draws are added under § 5401(12)(A) (lines 163-166).
 - **AOE does:** The published rates imply an exclusion for these districts (`detail2.out` block B, threshold $15,926, yield $8,596):
 
   | District (FY2026) | Over threshold, $/pupil | Published vs chain | Implied exclusion |
   |---|---:|---|---|
-  | Norwich | 2,368.97 | published 1.9183 = chain with **no** excess | ≥ $1,933,909 |
-  | Hartford | 109.34 | published 1.7994 = chain with no excess | ≥ $235,345 |
+  | Norwich | 2,368.97 | published 1.9183 = chain with **no** excess | ≥ $1,933,909 (counterfactual only; the worksheet offset is $511.63 per pupil and there is still no charge) |
+  | Hartford | 109.34 | published 1.7994 = chain with no excess | ≥ $235,345 (superseded; the worksheet offset is $1,398.03 per pupil) |
   | Mountain Views (7 towns) | 1,426.06 | published 2.0936 vs chain 2.1735 | ≈ $686.98/pupil ≈ $1,006,703 |
   | Canaan | 1,036.32 | published 2.0638 vs chain 2.0938 | ≈ $258.21/pupil ≈ $66,714 |
   | West River A and B (Brookline, Jamaica, Newfane, Townshend, Windham) | 172.86 / 33.79 | published = MUSD rate with no excess (TAX-5) | ≥ overage |
   | Thetford, Marlboro, Hartland, Jay | 1,366.83 / 429.74 / 1,581.96 / 1,197.47 | published = chain **with full** excess | none |
 - **We do:** `comparedSpending` takes the bond and capital-reserve amounts as optional inputs, defaulting to none (tax.ts:198-266). No district's amounts are on file, so the engine over-states these rates.
 - **Evidence:** The rows above. Four districts take the full penalty, which confirms the 118% rule and that the overage goes into the numerator. Only districts with a bond exclusion would publish less than the chain.
-- **Suggested action:** Get AOE's FY2026 and FY2027 excess-spending calculation by district (bond P&I excluded, capital-reserve add-on). Load it as a warehouse record and feed it to `ExcessSpendingAdjustments`. Until then, flag these districts on their pages.
+- **Update 2026-12-23 (released worksheets, `intake/aoe-guidance/pr178-finance-evidence/`):** three of the rows above are settled by offsets printed on the worksheets, so no amount has to be inferred. AOE's FY2026 final worksheets net a per-pupil offset from spending before the threshold test. AOE describes these offsets as pre-July-2024 bond exclusions (January 9, 2026 update, page 11: "38 districts declared about $40M in excluded spending"; April 30, 2026 memo, page 2); what each district's is made of is not on file. Canaan: offset 258.09 ÷ 8,596 = 0.0300, the gap between published 2.0638 and the chain 2.0938. Mountain Views (Woodstock union column): offset 686.57 ÷ 8,596 = 0.0799, which matches the 0.0799 gap to within 0.0001. Hartford: offset 1,398.03 takes spending of 16,035.34 under the $15,926 threshold, so no charge (PDF page 5). Norwich is different: its worksheet nets offset 511.63 from 18,294.97, which leaves 1,857.34 over the threshold, yet line 3 is blank and the rate carries no charge (PDF page 5). The Agency's April 30, 2026 testimony (page 3) says historically it has not applied excess spending to interstate districts and defers to Counsel. Norwich is the one open case in TAX-3. Its offset's make-up is not on file.
+- **Update 2026-12-24:**
+  - West River is an offset case too. Jamaica's FY2026 worksheet (PDF page 3) prints offsets of 165.73 (West River UED, 15,959.79 per pupil) and 172.89 (the modified union district, 16,098.86), which take both parts under $15,926, so neither is charged.
+  - The JFO draft table that marks Norwich "exempt" is dated May 29, 2026 (budget data as of May 18). It lists $0 of FY2027 exclusions for Norwich.
+  - No statute excludes interstate districts or their members from excess spending in 16 V.S.A. chapters 11, 15 and 133, 32 V.S.A. chapter 135, or Acts 127, 84, 183, 73, 164, 169 and 170. § 4001(10) lists "the member school districts of an interstate school district" as school districts. The only interstate carve-out is the contingent § 5401(22) supplemental-spending cap. The compact section is at `model/statute/2026-12-24/16-vsa-781.txt`.
+- **Suggested action:** Get AOE's FY2026 and FY2027 excess-spending calculation by district (bond P&I excluded, capital-reserve add-on). Load it as a warehouse record and feed it to `ExcessSpendingAdjustments`. Until then, flag these districts on their pages. (Superseded for Canaan, Mountain Views and Hartford by the update above: their offsets are on the worksheets; West River's too, as of 2026-12-24. Norwich remains open.)
 
 ### TAX-4: The four districts "published above the chain" in docs/act-127-transition.md are a join error
 - **Kind:** Our engine vs AOE (analysis docs)
@@ -90,7 +95,7 @@ Act 169 of 2026).
 - **Law:** § 5402(e)(1): a unified union member uses "a spending adjustment ... based upon the per pupil education spending of the unified union" (lines 132-134). Modified unions are not mentioned.
 - **AOE does:** Belvidere, Eden, Hyde Park, Johnson and Waterville all get 1.5407. Brookline, Jamaica, Newfane and Townshend all get 1.8647.
 - **We do:** The engine has no MUSD rule. The LTWADM-correction tool blends town by town, giving Belvidere 1.5311, Eden 1.5525 and so on.
-- **Evidence:** `musd.out`. Lamoille North: A at 1.6597, weight 1,106.72, and B at 1.4263, weight 1,151.35 (the members' share of B) give **1.5407**, exact. West River: the same method with no excess (TAX-3) gives **1.8647**, exact; with excess it gives 1.8768.
+- **Evidence:** `musd.out`. Lamoille North: A at 1.6597, weight 1,106.72, and B at 1.4263, weight 1,151.35 (the members' share of B) give **1.5407**, exact. West River: the same method with no excess on either part (TAX-3) gives **1.8647**, exact; with excess it gives 1.8768. Update 2026-12-24: AOE's own worksheets show both. Hyde Park's (PDF page 3) prints 50.99% × 1.4263 + 49.01% × 1.6597; Jamaica's prints the offsets that take both West River parts under the threshold (`intake/aoe-guidance/pr178-finance-evidence/`).
 - **Suggested action:** Model an MUSD as one district for its full members (the part A towns). Partial members (Cambridge, Windham) keep the § 5402(e)(2) blend.
 
 ### TAX-6: FY2025: the Department used AOE's printed per-pupil figure, which for Canaan and NEK Choice is not AOE's own spending ÷ pupils
@@ -137,8 +142,12 @@ Act 169 of 2026).
 - **Kind:** Unclear law / Data gap
 - **Status:** OPEN
 - **Severity:** Medium (the threshold decides which districts pay the penalty)
-- **Law:** At the 2026-07-29 snapshot (lines 134-141), § 5401(12)(B) inflates "the statewide average district per pupil education spending for fiscal year 2025" by the "New England Economic Project cumulative price index". The in-force text at 2026-12-16 (lines 167-175, history "2025, No. 164 (Adj. Sess.), § 14, eff. June 18, 2026") uses the "NIPA implicit price deflator ... for state and local government consumption expenditures and gross investment". So NEEP governed the FY2026 and FY2027 determinations (November 2024 and November 2025), and NIPA governs from June 18, 2026. Act 164's text is not on file. `docs/excess-spending-threshold.md:203` says "NEEP for FY2025–FY2027", which is right for the determinations but stale as a statement of current text.
+- **Law:** At the 2026-07-29 snapshot (lines 134-141), § 5401(12)(B) inflates "the statewide average district per pupil education spending for fiscal year 2025" by the "New England Economic Project cumulative price index". The in-force text at 2026-12-16 (lines 167-175, history "2025, No. 164 (Adj. Sess.), § 14, eff. June 18, 2026") uses the "NIPA implicit price deflator ... for state and local government consumption expenditures and gross investment". So NEEP governed the FY2026 and FY2027 determinations (November 2024 and November 2025), and NIPA governs from June 18, 2026. Act 164's text is on file since #177 (`intake/vt-legislature/2026-acts/ACT164 As Enacted.txt`, Sec. 14). `docs/excess-spending-threshold.md:203` says "NEEP for FY2025–FY2027", which is right for the determinations but stale as a statement of current text.
 - **AOE does:** $15,926 and $16,470. AOE's own FY2025 figures give two candidate bases: total spending ÷ total LTWADM = **13,168.86** (`aoe-edspend/fy2025.yaml` statewide_total), and the simple mean of district per-pupil figures = 13,260.66. With the first, the implied inflation is ×1.02489 to FY2026 and ×1.05990 to FY2027. NIPA actuals FY2026/FY2025 = 1.03345 would give $16,059 (`nipa.out`), so NIPA actuals do not reproduce the figure (expected, since the determination used NEEP, a forecast).
+- **Update 2026-12-23 and 2026-12-24 (published slides, `intake/aoe-guidance/pr178-finance-evidence/`):** the arithmetic is published, so the title's "cannot be reproduced" now applies only to the base and the FY2027 index.
+  - FY2026: the AOE and Tax webinar of December 12, 2024, slide 17, gives "NEEP CPI" 130.2 and 133.5, a factor of 102.5%, and 13,168 × 102.5% = 13,497, × 118% = 15,926. The slide labels the 13,168 "Round to 0 decimal places". The 13,168.86 above comes from a file last saved on 2026-10-16 (`aoe-edspend/fy2025.yaml` banner), so the base at the time was a little lower; it was not cut off.
+  - FY2027: JFO's slides of May 13, 2026 give 13,958 (slide 6), and 13,958 × 118% = 16,470.44. That is 13,168 × 106.0%. Slide 6 calls the inflation "NIPA", before Act 164 took effect; which index was used is still open.
+  - FY2028 on: Act 169 of 2026, Secs. 6–7 replace the rule (115.5% of a NIPA-inflated base, rounded up).
 - **We do:** We take the threshold ÷ 1.18 as the input. That is fine as an input, but nothing checks it.
 - **Evidence:** `check_pupils.out`, `nipa.out`. The `params/fy2027-excess-threshold-16746` branch does not exist in this clone or on origin (`git for-each-ref` and `git ls-remote` found nothing). $16,746 would imply ×1.07766.
 - **Suggested action:** Get AOE's worksheet (the FY2025 base, which average, which pupils, and the NEEP factors). Decide which of $16,470 and $16,746 governs FY2027.
@@ -220,8 +229,8 @@ Act 169 of 2026).
 - **Statewide adjustment from its inputs (§ 5401(17)).** There are no FY2026 or FY2027 per-town education or equalized grand-list values on file (`warehouse/tax-rates-history` has older years only), so 0.7236 and 0.7033 could not be rebuilt.
 - **FY2027 district rates for every town.** There is no AOE FY2027 spending workbook on file. Only the six FY2027 goldens were re-run; the README's "11 of 15" is taken from `model/goldens/README.md`, not re-run. Billed-from-district reproduction is 260/260 (TAX-1).
 - **FY2025 multi-district towns (48).** The FY2025 weighting file has no town × district split, so their blends could not be checked.
-- **Bond exclusion and capital-reserve amounts by district.** Not published on file (TAX-3).
-- **NEEP index values, Act 164 of 2026 § 14, and the `params/fy2027-excess-threshold-16746` branch.** None is on file or in this clone (TAX-9).
+- **Bond exclusion and capital-reserve amounts by district.** Not published on file (TAX-3). (2026-12-23: the per-pupil offsets for eight towns' worksheets are now in `intake/aoe-guidance/pr178-finance-evidence/`; what they are made of is still not on file.)
+- **NEEP index values, Act 164 of 2026 § 14, and the `params/fy2027-excess-threshold-16746` branch.** None was on file or in this clone when this was written (TAX-9). (Since then: Act 164 is on file, #177; the FY2026 NEEP values 130.2 and 133.5 are on webinar slide 17. The FY2027 index values are still missing.)
 - **16 V.S.A. § 4031 and 32 V.S.A. § 6066 text, Act 169 Sec. 3 (§ 6061 statewide-adjustment correction), and Act 183's Canaan and NEK FY2025 provisions.** Not snapshotted. Nothing was fetched, to keep within the time budget and legislature crawl etiquette.
 - **The FY2027 rate table re-issue.** The warehouse holds FY27EdTaxRates_120726 (re-issue); its differences from the 2026-07-29 table were not diffed. Two rows have budget status "B" (§ 5402(b)(3) interim rate); not examined.
 - **Income-sensitized rates.** Not modelled (TAX-12).

@@ -1,0 +1,342 @@
+2026 Final Cash Flow Report
+PAGES FOR:
+
+A. a union school district
+          1. Union district cash flow
+
+B. a town that is a member of a union school district
+          1. Municipal
+          2. Tax rate calculation
+          3. Municipal reconciliation
+
+C. a town that does not belong to a union school district
+          1. Municipal
+          2. School district cash flow
+          3. School district revenues
+          4. Tax rate calculation
+          5. Municipal reconciliation
+          6. School district reconciliation
+
+The figures on the reconciliation pages are only useful if the town has transferred the full
+amount shown on the preliminary cash flow sheets to the school district.
+
+          **Please also download the (1) FY26 Final Cash Flow memo.pdf for more
+          explanation of this report.
+
+
+          Contact us with any questions:
+
+          Julie Robinson
+          julie.robinson@vermont.gov
+
+
+
+          Or if she can not be reached
+
+          Nicole Lee
+          nicole.lee@vermont.gov
+               Municipality                                                                                                                                                                                                    Yellow
+                                                                                                                                                                                                                               Page 1
+
+                                                                   FY2026 Act 68 Cash Flow for Municipality, FINAL Data
+                                                                    Based on FINAL Education Grand Lists, 10-Apr-26
+ District:      Hyde Park                                                                                                                             LEA ID:           T100
+       S.U.:   Lamoille North SU                                                                                                                        County:         Lamoille
+
+
+                                                                                                                                                                                                 Lamoille North          Lamoille North
+      FY2026 Education Spending Summary                                                                                                                                        Local                MUSD                    MUSD
+
+
+ 1.
+ 2. Total Education Spending grant owed to the School Districts                                                                              Page 2,No.
+                                                                                                                                              2017, line85,
+                                                                                                                                                        11 +  lineH.6
+                                                                                                                                                            sec.   19                      -           18,725,725                 15,789,682-    1.
+                                                                                                                                                                                                                                                 2.
+ 3.                                                                                                                                                                                                                                              3.
+ 4. Percent of LTW pupils from Hyde Park at school district(s)                                                                                                                           0%                23.62%                     27.36%     4.
+ 5. Education spending Hyde Park is responsible for                                                                                                                                       -          4,423,016.25               4,320,057.00     5.
+
+
+
+
+                                                                                                                                                                                                     School
+                                                                                                                                              Reference                     Municipal                District                    State
+    Homestead Education Tax                                                                                                                                                 Treasury                Treasury                   Treasury
+ 6. Homestead Education Grand List                                                                                                               1,927,486.00                                                                                    6.
+ 7. Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                                     1.9172                                                                                    7.
+ 8. Homestead education liability                                                                   Homestead EGL x Homestead tax rate           3,695,376.00                                                                                    8.
+
+ 9.            Total credit for tax bills                                                                         32 V.S.A. § 6066a(a)             984,216.94                                                                                    9.
+10.            Municipal portion of credit                                                                                                         101,306.39                                                                                   10.
+11.            Education portion of credit                                                                                                         882,910.55                                                                                   11.
+12.                                                                                   Subtotal                               line 6-line 9       2,812,465.45                                                                                   12.
+13.                                                                                                                                                         -                                                                                   13.
+14.            Late Fee Retained: repealed - Act 144, 2024, Secs. 6 & 7.                                            32 V.S.A. § 5402(c)                                                    -                                                    14.
+15.            Amount raised on homestead properties                                                                     line 12 - line 14       2,812,465.45                                                                                   15.
+
+16.   0.225 of 1.0% of homestead liability retained by municipality                                      32 V.S.A. § 5402(c)                                                        6,328.05                                                  16.
+17.   Net homestead education taxes available for school districts & Education Fund                                                              2,806,137.40                                                                                 17.
+18.   Local amount of homestead tax liability for education spending plus categorical grants                                                            0.00%                                                   -                             18.
+19.   Lamoille North MUSD amount of homestead tax liability for education spending plus categorical grants                                             50.99%                                        1,430,849.46                             19.
+20.   Lamoille North MUSD amount of homestead tax liability for education spending plus categorical grants                                             49.01%                                        1,375,287.94                             20.
+21.   Homestead education tax liability to the state treasury                                                                                                                                                                               - 21.
+22.   Subtotals                                                                                                                                  2,812,465.45                       6,328.05         2,806,137.40                           - 22.
+
+    Non-homestead Education Tax
+23. Non-homestead education grand list                                                                                                             980,192.90                                                                                 23.
+24. Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                                  2.1192                                                                                 24.
+25. Non-homestead education liability                                                Non-homestead EGL x Non-homestead tax rate                  2,077,225.00                                                                                 25.
+26.                                                                                                                                                         -                                                                                 26.
+27.         Amount Raised on Non-homestead properties                                                                                            2,077,225.00                                                                                 27.
+28. 0.225 of 1.0% of Non-homestead liability retained by municipality                                       32 V.S.A. § 5402(c)                                                     4,673.76                                                  28.
+29. Net Non-homestead education taxes available for School districts & Education Fund                            line 27 - line 28               2,072,551.24                                                                                 29.
+30. Local amount of Non-homestead tax liability for education spending plus categorical grants                                                          0.00%                                                   -                             30.
+31. Lamoille North MUSD amount of Non-homestead tax liability for education spending plus categorical grants                                           50.99%                                        1,056,793.88                             31.
+32. Lamoille North MUSD amount of Non-homestead tax liability for education spending plus categorical grants                                           49.01%                                        1,015,757.36                             32.
+33. Non-homestead education liability to the State Treasury                                                                                                                                                                                 - 33.
+34. Subtotals                                                                                                                                    2,077,225.00                       4,673.76         2,072,551.24                           - 34.
+
+
+35. Totals                                                                                                              line 20 + line 32        4,889,690.45                      11,001.81         4,878,688.64                           - 35.
+
+
+                                            FY2026 Municipality Payment Schedule TO the State Treasury
+                                    (Homestead payments are based on line 19, Non-homestead payments on line 31)
+                                       September 10, 2025              December 1, 2025                  December 10, 2025                                   April 30, 2026                                     June 1, 2026
+      Homestead taxes                                                       0.00                                                                                                                                    0.00
+      Non-homestead taxes                                                   0.00                                                                                                                                    0.00
+
+
+
+
+      A.                                               Payments to the School District by the Town Treasurer
+                                                                              16 V.S.A. § 426(a)(b); 32 V.S.A. § 6066a(a)                                                                      School District
+                                                                                                                                                                                                   Subtotals
+           36. Homestead taxes to the Local school district                                                                                                   line 24                      -                                                .
+           37. Non-homestead taxes to the Local school district                                                                                               line 31                      -                                                .
+                                                                                                                                                                                                                   -
+           38. Homestead Taxes to Lamoille North MUSD                                                                                                                          1,430,849.46
+           39. Non-homestead Taxes to Lamoille North MUSD                                                                                                                      1,056,793.88
+                                                                                                                                                                                                     2,487,643.34
+           40. Homestead Taxes to Lamoille North MUSD                                                                                                                          1,375,287.94
+           41. Non-homestead Taxes to Lamoille North MUSD                                                                                                                      1,015,757.36
+                                                                                                                                                                                                     2,391,045.30
+           42. Act 144 local construction property tax sent to the school district by Hyde Park                                                                                            -                                                .
+
+           43. Total education tax dollars sent to the school district(s) by Hyde Park                                                                        Total            4,878,688.64                                                 .
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov
+
+
+
+
+AOE/School Finance/sc 27-Apr-26                                                                       Page 1                                                                                                Report reflects data available as of:
+                                                                                                     Municipality                                                                                                                     10-Apr-26
+   School District                                                                                                                                              Yellow
+                                                                                                                                                                Page 4
+
+                                               FY2026 Education Funding Summary,
+                                           Based on Budget Submitted by School Districts
+
+                    District:     Hyde Park                                                                            LEA ID:      T100
+                          S.U.:   Lamoille North SU                                                                      County:    Lamoille
+
+
+
+
+            Calculation of Homestead Tax Rate
+            The FY2026 Homestead tax rate is based on the local school district budget and each union district budget of which it may be a member. A rate is
+            calculated for each budget and pro-rated, based on the number of LTW pupils that belong to each district (Local & Union) from the municipality. The pro-
+            rated tax rates are divided by the CLA and summed to determine the municipality's homestead education tax rate. (Line 10)
+
+                                                                                                            Local School               Lamoille North       Lamoille North
+                                                                                                              District                    MUSD                 MUSD
+        1   Education spending per LTW pupil                                                                            -                   12,260.76           14,267.10
+        2   Net offsets per LTW pupil for excess spending calculation                                                   -                       345.13              771.48
+        3   Amount per LTW pupil over excess spending threshold, if any                                                 -                          -                   -
+        4   Education spending per LTWd pupil plus any excess spendingExcess for
+                                                                             Spending
+                                                                                 tax rate Threshold Suspended FY2025 -                      12,260.76           14,267.10
+        5   District spending as a percent of education property yield (line 4 ÷ 9,893)                             0.000%                   142.633%              165.97%
+        6   District equalized tax rate (line 5 x base rate of $1.00)                                                   -                       1.4263              1.6597
+        7   Percent of LTW pupils from Hyde Park at school district(s)                                                0.00%                     50.99%              49.01%
+        8   Equalized tax rate from school district (line 6 x line 7)                                                   -                       0.7273              0.8134
+        9   Actual tax rate from the school district (line 8 / CLA)                                                     -                       0.9051              1.0122
+       10   Actual tax rate attributable to municipality                               CLA         80.36%           1.9172
+
+            Calculation of Education Tax Dollars
+                                                                                                                  Homestead           Non-homestead
+      11    Education grand list                                                                                   1,927,486.00            980,192.90
+      12    Education tax rate                                                                                           1.9172                2.1192
+      13    Education tax liability                                                                                3,695,376.00          2,077,225.00
+      14    Homestead education tax credit                                                                           882,910.55
+      15                                                                                                                    -                       -
+      16    Late Fee Retained by Municipality                                                                               -
+      17    Education property taxes raised                                                                        2,812,465.45           2,077,225.00
+      18    Education property taxes retained by town (0.225 of 1.0%)                                                  6,328.05               4,673.76
+      19    Education property taxes available for education spending & Education Fund                             2,806,137.40           2,072,551.24
+
+            Calculation of the Distribution of Education Fund Taxes
+            This section distributes the education taxes raised by the municipality to the municipality's school district(s). The education taxes are apportioned by the
+            LTW pupil ratios for the municipality (line 20). The municipality's LTW pupils at a union(s) as a percent of the union total is used for calculating the amount
+            the municipality owes to the union school district (lines 24 & 25).
+
+                                                                                                                  Local School         Lamoille North       Lamoille North
+                                                                                                                    District              MUSD                 MUSD
+      20    Municipal LTW pupil ratios                                                                                      0.00%               50.99%              49.01%
+      21    Homestead education taxes for education spending & Education Fund                  line 20 x line19               -          1,430,849.46         1,375,287.94
+      22    Non-homestead education taxes for education spending & Education Fund              line 20 x line19               -          1,056,793.88         1,015,757.36
+      23          Subtotal: Total education property taxes available for education spending & Education                       -          2,487,643.34         2,391,045.30
+
+      24    Hyde Park's LTW pupils at union(s) as a percent of union total                                                                     23.62%               27.36%
+      25    Total amounts owed local and union school districts from Education Fund                                           -         18,725,725.00        15,789,682.00
+
+      26    Hyde Park's share of education spending                                                                           -           4,423,016.00        4,320,057.00
+
+      27    Municipal homestead tax transfers to school districts                                                             -           1,430,849.46        1,375,287.94
+      28    Municipal Non-homestead tax transfers to school districts                                                         -           1,056,793.88        1,015,757.36
+
+      29    Additional funds paid to the school district by the State from the Education Fund                                 -           1,935,372.66        1,929,011.70
+      30    Amount of homestead education taxes municipality owes Education Fund                                              -
+      31    Amount of Non-homestead education taxes municipality owes Education Fund                                          -
+
+      32    Net amount owed to Education Fund                                                                                 -
+
+
+                                                                                                                                  Estimated payments to:
+                                                 Number of education property                                     Local School         Lamoille North       Lamoille North
+                                                                                      Education tax source
+                                                       tax due dates                                                District              MUSD                 MUSD
+                                                                                  Homestead                                   -           1,430,849.46        1,375,287.94
+                                                                              1
+                                                                                  Non-homestead                               -           1,056,793.88        1,015,757.36
+                                                                                  Homestead                                   -             715,424.73          687,643.97
+                                                                              2
+                                                                                  Non-homestead                               -             528,396.94          507,878.68
+                                                                                  Homestead                                   -             476,949.82          458,429.31
+                                                                              3
+                                                                                  Non-homestead                               -             352,264.63          338,585.79
+                                                                                  Homestead                                   -             357,712.37          343,821.99
+                                                                              4
+                                                                                  Non-homestead                               -             264,198.47          253,939.34
+
+AOE/School Finance/sc 27-Apr-26                                            Page 4                                                       Report reflects data available as of:
+                                                                        School District                                                                           10-Apr-26
+                   Municipality                                                                                                                                                                                                                  White
+                                                                                                                                                                                                                                                Page 1
+
+
+
+                                                                                                FY2026 Municipality RECONCILIATION, FINAL Data
+                                                                                                     Based on FINAL Education Grand Lists
+  District:      Hyde Park                                                                                                                                                                              LEA ID:      T100
+        S.U.:    Lamoille North SU                                                                                                                                                                       County:     Lamoille
+                 FY2026 Reconciliation Summary
+                                                                                                                                                                                                     Final
+                                                                                                                            Preliminary                                   Final                     minus
+                                                                                                                              Figures                                    Figures                    Prelim
+      Homestead Education Tax
+ 1.   Homestead Education Grand List                                                                                                             1,869,486.00            1,927,486.00                  58,000.00                                                      1.
+ 2.   Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                                   1.9172                  1.9172                          -                                                      2.
+ 3.   Homestead education liability                                                                                                              3,584,179.00            3,695,376.00                 111,197.00                                 Underpayment         3.
+4a.                      Amount of Education tax credit                                                                                            791,536.10              882,910.55                  91,374.45                                  of homestead       4a.
+4b.                      Late fees kept by town for revised Bills                                                                                           -                       -                          -                                taxes and credits    4b.
+4c.                                                                                                                                                                                 -                          -
+ 5.            Amount raised on homestead properties                                                                                             2,792,642.90            2,812,465.45                  19,822.55                                by municipality to    5.
+ 6.   0.225 of 1.0% of homestead liability retained by municipality                                                                                  6,283.45                6,328.05                      44.60                                 School District      6.
+
+ 7. Amount of homestead tax liability for education spending (including credit)                                                                  2,786,359.45            2,806,137.40                  19,777.95                            -           19,777.95     7.
+ 8. Homestead education liability to the State Treasury                                                                                                     -                       -                          -                            -                   -     8.
+
+      Non-homestead Education Tax                                                                                                                                                                                          Overpayment
+ 9.   Non-homestead Education Grand List                                                                                                         1,034,376.90              980,192.90                  (54,184.00)        of non-resident                             9.
+10.   Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                                2.1192                  2.1192                           -             taxes by                               10.
+11.   Non-homestead education liability                                                                                                          2,192,052.00            2,077,225.00                 (114,827.00)        municipality to                            11.
+12.   0.225 of 1.0% of Non-homestead liability retained by municipality                                                                              4,932.12                4,673.76                     (258.36)        School District                            12.
+
+13. Amount of Non-homestead tax liability for education spending plus categorical grants                                                         2,187,119.88            2,072,551.24                 (114,568.64)              114,568.64                       - 13.
+14. Non-homestead education liability to the State Treasury                                                                                                 -                       -                           -                        -                       - 14.
+
+                                                                                                                                                                                                                            From State              To State
+                                                                                                                                                                                               Overpayment total               114,568.64                         15.
+                                                                                                                                                                                              Underpayment total                                        19,777.95 16.
+                                                                                                                                                                  Net tax adjustment to municipality FROM State                  94,790.69                       - 17.
+
+
+
+
+                                                                                                                                                                                  Net adjustment FROM State                     94,790.69                        - 18.
+                                                                                                                                                                                                                                         -                       - 19.
+                                                                                                                                                                       Net adjustment FROM Lamoille North MUSD                   48,333.77                       - 20.
+                                                                                                                                                                       Net adjustment FROM Lamoille North MUSD                   46,456.92                       - 21.
+
+
+a1. Homestead taxes                                                                                                                                                                                                                                                  a1.
+           Reconciliation with school district
+a2.                                                                                       -                                                                                                                                                                          a2.
+a3.            Amount school district was UNDERPAID                                 19,777.95                                                                                                                            Data on this page                           a3.
+
+                                                               Reconciliation with affected homestead taxpayers                                                                                                          are presented as if
+a4.
+a5.                                                                    -
+                                                                                                       Amount RECEIVED FROM homestead taxpayers
+                                                                                                                                          Additional credits and taxes raised                          19,822.55         the school district                         a4.
+                                                                                                                                                                                                                                                                     a5.
+
+a6.
+                                                                       -                                                                               Less 0.225% retained by municipality                  44.60       received the full                           a6.
+a7.                                                                    -                                                                    Amount school district was UNDERPAID                       19,777.95
+                                                                                                                                                                                                                         amount as shown                             a7.
+
+
+b1. Non-homestead taxes
+                                                                                                                                                                                                                         by the preliminary                          b1.
+
+b2.
+           Reconciliation with school district
+                Amount school district was OVERPAID                                 114,568.64
+                                                                                                                                                                                                                         figures.                                    b2.
+b3.                                                                                           -                                                                                                                                                                      b3.
+                                                                                              -
+                                                               Reconciliation with affected Non-homestead taxpayers
+b4.              Amount REFUNDED TO Non-homestead taxpayers                                                                                                                                                                                                          b4.
+b5.               overpayment to school district 114,568.64                                                                                                                                                      -                                                   b5.
+                Plus additional funds previously retained by
+                                                                   258.36                                                                                                                                        -
+b6.                                             municipality                                                                                                                                                                                                         b6.
+b7.                                                 Total      114,827.00                                                                                                                                        -                                                   b7.
+
+
+
+
+                                                                FY2026 Municipality Payment Schedule TO the State Treasury
+                                                                                                                      December 1, 2025                                               June 1, 2026
+c1.                                           Homestead taxes                                                              0.00                                                          0.00                                                                        c1.
+c2.                                           Non-homestead taxes                                                          0.00                                                          0.00                                                                        c2.
+
+
+      Netted reconciliation amount and adjustment
+c3.              School district(s) payment from State Treasury will be increased by:                                                               94,790.69       Reference lines 18-21 above.                                                                     c3.
+                                                                                                                                                            -
+c3.              School district treasurer will transfer this amount to the municipality.                                                                                                                                                                            c3.
+                                                                                                                                                              -
+                                                                                                                                                              -
+                                                                                                                                                              -
+                                                                                                                                                              -
+                                                                                                                                                              -
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at: julie.robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at: Kelly.Murphy@vermont.gov
+
+AOE/School Finance/sc 27-Apr-26                                                                                               Page 1                                                                                              Report reflects data available as of:
+                                                                                                                             Municipality                                                                                                                   10-Apr-26
+

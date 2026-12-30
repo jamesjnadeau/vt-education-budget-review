@@ -3,6 +3,15 @@
 
 Run: python3 docs/law-and-aoe-audit/scripts/membership/repro.py
 Writes results JSON + a text log next to this file.
+
+SUPERSEDED lines (printed with a SUPERSEDED label, kept only so old runs can be compared):
+- row-level poverty check (each town-by-district row vs the whole town). Use the per-town line.
+- FY2026 one-year vs two-year block (town-sy24 has no poverty or EL values; not computed).
+- small-school COUNT tests (school-table counts, dashboard counts). Union member rows carry small-school
+  weights but no counts, so count tests are invalid. Use repro2 (FY2028: 145/148) and repro3 (FY2026: 37/53).
+- FY2028 entry-level area count (repeats towns, 0.02 tolerance). Use repro2's distinct-town line.
+- FY2028 row-level prior-year FRL check. Use the per-town line.
+Current, valid lines are everything else.
 """
 import os as _os
 _HERE = _os.path.dirname(_os.path.abspath(__file__))
@@ -151,7 +160,7 @@ def aoe_band(v):
     bs = [b for b in ('s36', 's55', 's100') if v[b + '_c']]
     return bs[0] if len(bs) == 1 else (None if not bs else 'MULTI:' + ','.join(bs))
 spars = {}
-for yr in (2022, 2023, 2024):
+for yr in (2020, 2021, 2022, 2023, 2024):
     for area in ('lw', 'land'):
         ok = 0; bad = []
         for k, v in d26.items():
@@ -164,6 +173,10 @@ for yr in (2022, 2023, 2024):
 res['fy2026_sparsity'] = {f'{y}-{a}': v[0] for (y, a), v in spars.items()}
 res['fy2026_sparsity_bad_2023_lw'] = spars[(2023, 'lw')][1]
 res['fy2026_sparsity_bad_2023_land'] = spars[(2023, 'land')][1]
+# Newport Town (T140) FY2026: AOE's band is 36-55 (s55, weight 0.12). Which population years fit?
+for yr in (2020, 2021, 2022, 2023, 2024):
+    dn, _ = density(['T140'], yr, 'lw')
+    log(f'FY2026 Newport Town T140 density pop{yr} lw {dn:.2f}: band {band_of(dn)}, AOE band {aoe_band(d26["T140"])}, fits {band_of(dn) == aoe_band(d26["T140"])}')
 # exactly-55 / near-boundary
 near = []
 for k, v in d26.items():
@@ -302,7 +315,7 @@ for k, dd in dens28.items():
     if abs(dd['area'] - (t['land_sq_mi'] + t['water_sq_mi'])) < 0.02: area_lw += 1
     elif abs(dd['area'] - t['land_sq_mi']) < 0.02: area_land += 1
     else: area_other += 1; other.append((k, dd['area'], round(t['land_sq_mi'], 4), t['water_sq_mi']))
-log(f'FY2028 town areas: land+water {area_lw}, land-only {area_land}, neither {area_other}', other[:10])
+log(f'SUPERSEDED, entry-level (a town repeats per district row; 0.02 tolerance leaves some unclassified; use repro2 distinct-town line): FY2028 town areas: land+water {area_lw}, land-only {area_land}, neither {area_other}', other[:10])
 res['fy2028_area'] = dict(lw=area_lw, land=area_land, other=area_other, other_ex=other[:20])
 # FY2028 pop vs sbe 2024 (to see year used)
 popcmp = collections.Counter()
@@ -378,11 +391,11 @@ for lea, v in d28.items():
         aoe_w = W['ss100'] * v['ss100_c'] + W['ss250'] * v['ss250_c']
         st_w = W['ss100'] * s100 + W['ss250'] * s250
         stat_diff.append((lea, v['name'], round(aoe_w, 2), round(st_w, 2), round(st_w - aoe_w, 2)))
-log(f'FY2028 small-school counts reproduced from school table: {ss_ok}/{len(d28)}', ss_bad[:10])
+log(f'SUPERSEDED, count basis (use repro2: 145/148 from weights): FY2028 small-school counts reproduced from school table: {ss_ok}/{len(d28)}', ss_bad[:10])
 log('FY2028 dashboard check: DW (FY26) == dashboard 2026 K-12 for',
     sum(1 for s in schools28 if s['sid'] in enr and 2026 in enr[s['sid']] and enr[s['sid']][2026][0] == s['fy26']), 'of', len(schools28))
 sd = [t for t in stat_diff if abs(t[4]) > 0.005]
-log('FY2028 small-school weight AOE(FY26+FY27) vs statute(FY25+FY26): districts differing', len(sd), 'of', len(stat_diff),
+log('SUPERSEDED, count basis (use repro2: 53 of 74 differ, AOE 1385.78 vs statute 1313.09): FY2028 small-school weight AOE(FY26+FY27) vs statute(FY25+FY26): districts differing', len(sd), 'of', len(stat_diff),
     'net %.2f' % sum(t[4] for t in stat_diff), 'gross %.2f' % sum(abs(t[4]) for t in stat_diff))
 for t in sorted(sd, key=lambda t: -abs(t[4]))[:15]: log('   ', t)
 res['fy2028_ss_ok'] = ss_ok; res['fy2028_ss_bad'] = ss_bad; res['fy2028_ss_stat'] = sd
@@ -419,7 +432,7 @@ for fy, yrsA, yrsS in ((2026, (2024, 2025), (2023, 2024)),):
         if abs(a[0] - v['ss100_c']) < 0.6 and abs(a[1] - v['ss250_c']) < 0.6: okA += 1
         else: badA.append((lea, v['name'], a, (round(v['ss100_c'], 2), round(v['ss250_c'], 2)), s))
         if abs(s[0] - v['ss100_c']) < 0.6 and abs(s[1] - v['ss250_c']) < 0.6: okS += 1
-    log(f'FY2026 small-school counts from dashboard: AOE-years hypothesis {yrsA} matches {okA}/{n}; statute years {yrsS} {okS}/{n}')
+    log(f'SUPERSEDED, count basis (union member rows carry weights but no counts; use repro3 37/53): FY2026 small-school counts from dashboard: AOE-years hypothesis {yrsA} matches {okA}/{n}; statute years {yrsS} {okS}/{n}')
     for b in badA[:12]: log('   ', b)
     res['fy2026_ss_dash'] = dict(n=n, aoe_years=okA, statute_years=okS, bad=badA)
 # FY2026 statutory-years size
@@ -515,7 +528,21 @@ for x in datarows:
     if dlt < 0.011: match += 1
     elif dlt < 2: close += 1
     else: far += 1; farx.append((t, x['lea'], x['pov_c'], s25[t][0]))
-log(f'FY2026 row poverty vs town-sy25 nslelg: exact {match}, within 2 {close}, further {far}, unavailable {miss}', farx[:6])
+log(f'SUPERSEDED row-level (each town-by-district row vs whole town; wrong for towns in two districts): FY2026 row poverty vs town-sy25 nslelg: exact {match}, within 2 {close}, further {far}, unavailable {miss}', farx[:6])
+# Valid check: sum each town's rows across districts first, then compare with the whole town.
+tp = collections.defaultdict(float)
+for x in datarows:
+    if x['town'].startswith('T'): tp[x['town']] += x['pov_c']
+ag = dict(exact=0, close=0, far=0, unavail=0); farx2 = []
+for t in sorted(tp):
+    p = s25.get(t, (None, None))[0]
+    if p is None: ag['unavail'] += 1; continue
+    dlt = abs(p - tp[t])
+    if dlt < 0.011: ag['exact'] += 1
+    elif dlt < 2: ag['close'] += 1
+    else: ag['far'] += 1; farx2.append((t, round(tp[t], 2), p))
+log(f"FY2026 distinct-town poverty vs town-sy25 nslelg (rows summed per town; {len(tp)} towns): exact {ag['exact']}, within 2 {ag['close']}, further {ag['far']}, unavailable {ag['unavail']}", farx2[:6])
+res['fy2026_poverty_town'] = dict(ag, n=len(tp), far_ex=farx2[:20])
 # vs sy24 (to show not two-year average)
 def cmp_avg(rows, cur, prev, label):
     ex_cur = ex_avg = n = 0; delta_w = 0; dd = collections.defaultdict(float); skipped = 0
@@ -534,7 +561,8 @@ def cmp_avg(rows, cur, prev, label):
     big = sorted(dd.items(), key=lambda t: -abs(t[1]))[:6]
     log('    largest:', [(k, round(v, 2)) for k, v in big])
     return dict(n=n, skipped=skipped, cur=ex_cur, avg=ex_avg, delta=round(delta_w, 2), up=up, down=dn, largest=[(k, round(v, 2)) for k, v in big])
-res['fy2026_two_year'] = cmp_avg(datarows, s25, s24, 'FY2026 one-year vs two-year (sy25 vs avg sy24,sy25)')
+res['fy2026_two_year'] = None
+log('NOT COMPUTED here: town-sy24 has no poverty or EL values, so the old one-year vs two-year block compared nothing. Two-year sizing for FY2026 and FY2027 is in repro2.')
 res['fy2028_frl_prior_vs_sy26'] = None
 # FY2028 prior-year FRL (FY27 = sy26?) vs town-sy26
 m_ = 0; n_ = 0
@@ -543,7 +571,18 @@ for x in data28:
     if f and t in s26 and s26[t][0] is not None:
         n_ += 1
         if abs(s26[t][0] - f['p_prior']) < 0.6: m_ += 1
-log(f'FY2028 calculator prior-year FRL vs town-sy26 nslelg within 0.6: {m_}/{n_}')
+log(f'SUPERSEDED row-level: FY2028 calculator prior-year FRL vs town-sy26 nslelg within 0.6: {m_}/{n_}')
+fp = collections.defaultdict(float); fseen = set()
+for x in data28:
+    f = frl.get(x['key'])
+    if f and str(x['town']).startswith('T'): fp[x['town']] += f['p_prior']; fseen.add(x['town'])
+m2 = n2 = 0
+for t in sorted(fseen):
+    p = s26.get(t, (None, None))[0]
+    if p is None: continue
+    n2 += 1
+    if abs(p - fp[t]) < 0.6: m2 += 1
+log(f'FY2028 calculator prior-year FRL summed per town vs town-sy26 nslelg within 0.6: {m2}/{n2}')
 
 json.dump(res, open(f'{OUT}/results.json', 'w'), indent=1, default=str)
 open(f'{OUT}/repro.log', 'w').write('\n'.join(log_lines) + '\n')

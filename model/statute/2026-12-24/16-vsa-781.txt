@@ -1,0 +1,65 @@
+CITATION: 16 V.S.A. § 781
+SOURCE:   https://legislature.vermont.gov/statutes/section/16/015/00781
+RETRIEVED:2026-12-24T09:40Z
+HTTP:     200
+SHA256:   206a219a37b33fb5d6c3aa3662d493acd10e4a7dceb71d73c6f84751b118afd8 (page text via npm run vt:fetch)
+
+Text as published by the Vermont General Assembly (page text; navigation removed). Do not edit it.
+Fetched 2026-12-24 for the draft letters in docs/letters/ (Norwich and the Dresden interstate district). Article XI of the New Hampshire-Vermont Interstate School Compact: paragraph A applies Vermont law to schools located in Vermont, B sets State aid "as though" the member district bore its share of the interstate district's expenses, C keeps the Vermont member district in existence.
+----------------------------------------------------------------------------
+§ 781. Applicability of Vermont laws—Article XI
+A. General School Laws. With respect to the operation and maintenance of any school of the district located
+in Vermont, the provisions of Vermont law shall apply except as otherwise provided
+in this compact and except that the powers and duties of the school board shall be
+exercised and discharged by the interstate board and the powers and duties of the
+union superintendent shall be exercised and discharged by the interstate district
+superintendent.
+B. Vermont State Aid. A Vermont school district shall be entitled to receive such amount of State aid for
+operating expenditures as though its share of the interstate district’s expenses were
+the expenses of the Vermont member district, and as though the Vermont member district
+pupils attending the interstate schools were attending a Vermont union school district’s
+schools. Such State aid shall be paid to the Vermont member school district to reduce
+the sums which would otherwise be required to be raised by taxation within the member
+district.
+C. Continued Existence of Vermont Member School District. A Vermont member school district shall continue in existence, and shall have all of
+the powers and be subject to all of the obligations imposed by law and not herein
+delegated to the interstate district. If the interstate district incorporates only
+a part of the schools in the member school district, then the school board of the
+member school district shall continue in existence and it shall have all of the powers
+and be subject to all of the obligations imposed by law on it and not herein delegated
+to the district. However, if all of the schools in the member school district are
+incorporated into the interstate school district, then the member or members of the
+interstate board representing the member district shall have all of the powers and
+be subject to all of the obligations imposed by law on the members of a school board
+for the member district and not herein delegated to the interstate district. The
+Vermont member school district shall remain liable on its existing indebtedness; and
+the interstate school district shall not become liable therefor. Any trust funds
+and any property not taken over shall be retained by the Vermont member school district
+and held or disposed of according to law.
+D. Suit and Service of Process in Vermont. The courts of Vermont shall have the same jurisdiction over the districts as though
+a Vermont member district were a party instead of the interstate district. The service
+necessary to institute suit in Vermont shall be made on the district by serving one
+of the directors who resides in Vermont, and by mailing a like copy to the clerk and
+to one other director by certified mail with return receipt requested.
+E. Employment. Each employee of an interstate district assigned to a school located in Vermont shall
+be considered an employee of a Vermont school district for the purpose of the State
+Teachers’ Retirement System of Vermont, the State Employees’ Retirement System, the
+Vermont workers’ compensation law, and any other law relating to the regulation of
+employment or the provision of benefits for employees of Vermont school districts
+except as follows:
+1. A teacher in a Vermont member district may elect to remain a member of the State Teachers’
+Retirement System of Vermont, even though assigned to teach in an interstate school
+in New Hampshire.
+2. Employees of interstate districts designated as professional or instructional staff
+members, as defined in article I hereof, may elect to participate in the teachers’
+retirement system of either the State of Vermont or the State of New Hampshire but
+in no case will they participate in both retirement systems simultaneously.
+3. It shall be the duty of the superintendent in an interstate district to: (a) advise
+teachers and other professional staff employees contracted for the district about
+the terms of the contract and the policies and procedures of the retirement system;
+(b) see that each teacher or professional staff employee selects the retirement system
+of his choice at the time his contract is signed; (c) provide the commissioners of
+education in New Hampshire and in Vermont with the names and other pertinent information
+regarding each staff member under his jurisdiction so that each may be enrolled in
+the retirement system of his preference. (Added 1967, No. 243 (Adj. Sess.); amended 1971, No. 185 (Adj. Sess.), § 183, eff. March 29, 1972; 1981, No. 165 (Adj. Sess.), § 1.)
+Statutes

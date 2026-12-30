@@ -1,0 +1,535 @@
+2026 Final Cash Flow Report
+PAGES FOR:
+
+A. a union school district
+          1. Union district cash flow
+
+B. a town that is a member of a union school district
+          1. Municipal
+          2. Tax rate calculation
+          3. Municipal reconciliation
+
+C. a town that does not belong to a union school district
+          1. Municipal
+          2. School district cash flow
+          3. School district revenues
+          4. Tax rate calculation
+          5. Municipal reconciliation
+          6. School district reconciliation
+
+The figures on the reconciliation pages are only useful if the town has transferred the full
+amount shown on the preliminary cash flow sheets to the school district.
+
+          **Please also download the (1) FY26 Final Cash Flow memo.pdf for more
+          explanation of this report.
+
+
+          Contact us with any questions:
+
+          Julie Robinson
+          julie.robinson@vermont.gov
+
+
+
+          Or if she can not be reached
+
+          Nicole Lee
+          nicole.lee@vermont.gov
+                 Municipality                                                                                                                                                                                                  Yellow
+                                                                                                                                                                                                                               Page 1
+
+                                                                   FY2026 Act 68 Cash Flow for Municipality, FINAL Data
+                                                                    Based on FINAL Education Grand Lists, 10-Apr-26
+ District:       Norwich                                                                                                                              LEA ID:           T145
+       S.U.:     Dresden Interstate S.D.                                                                                                                County:         Windsor
+
+
+
+      FY2026 Education Spending Summary                                                                                                                                        Local
+
+
+ 1.
+ 2. Total Education Spending grant owed to the School Districts                                                                              Page 2,No.
+                                                                                                                                              2017, line85,
+                                                                                                                                                        11 +  lineH.6
+                                                                                                                                                            sec.   19             14,873,932                       -                       --    1.
+                                                                                                                                                                                                                                                 2.
+ 3.                                                                                                                                                                                                                                              3.
+ 4. Percent of LTW pupils from Norwich at school district(s)                                                                                                                           100%                 0.00%                       0.00%    4.
+ 5. Education spending Norwich is responsible for                                                                                                                                 14,873,932                  -                           -      5.
+
+
+
+
+                                                                                                                                                                                                     School
+                                                                                                                                              Reference                     Municipal                District                    State
+    Homestead Education Tax                                                                                                                                                 Treasury                Treasury                   Treasury
+ 6. Homestead Education Grand List                                                                                                              8,148,226.12                                                                                     6.
+ 7. Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                                    1.4095                                                                                     7.
+ 8. Homestead education liability                                                                   Homestead EGL x Homestead tax rate         11,484,925.00                                                                                     8.
+
+ 9.              Total credit for tax bills                                                                       32 V.S.A. § 6066a(a)            822,039.13                                                                                     9.
+10.              Municipal portion of credit                                                                                                       57,546.67                                                                                    10.
+11.              Education portion of credit                                                                                                      764,492.46                                                                                    11.
+12.                                                                                   Subtotal                               line 6-line 9     10,720,432.54                                                                                    12.
+13.                                                                                                                                                        -                                                                                    13.
+14.              Late Fee Retained: repealed - Act 144, 2024, Secs. 6 & 7.                                          32 V.S.A. § 5402(c)                                                    -                                                    14.
+15.              Amount raised on homestead properties                                                                   line 12 - line 14     10,720,432.54                                                                                    15.
+
+16.   0.225 of 1.0% of homestead liability retained by municipality                                                 32 V.S.A. § 5402(c)                                            24,120.97                                                 16.
+17.   Net homestead education taxes available for school districts & Education Fund                                                            10,696,311.57                                                                                 17.
+18.   Local amount of homestead tax liability for education spending plus categorical grants                                                        100.00%                                         10,696,311.57                            18.
+19.                                                                                                                                                                                                             -                            19.
+20.                                                                                                                                                                                                             -                            20.
+21.   Homestead education tax liability to the state treasury                                                                                                                                                                              - 21.
+22.   Subtotals                                                                                                                                10,720,432.54                       24,120.97        10,696,311.57                          - 22.
+
+    Non-homestead Education Tax
+23. Non-homestead education grand list                                                                                                           4,236,903.01                                                                                23.
+24. Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                                  1.2513                                                                                24.
+25. Non-homestead education liability                                                Non-homestead EGL x Non-homestead tax rate                  5,301,637.00                                                                                25.
+26.                                                                                                                                                         -                                                                                26.
+27.         Amount Raised on Non-homestead properties                                                                                            5,301,637.00                                                                                27.
+28. 0.225 of 1.0% of Non-homestead liability retained by municipality                                       32 V.S.A. § 5402(c)                                                    11,928.68                                                 28.
+29. Net Non-homestead education taxes available for School districts & Education Fund                            line 27 - line 28               5,289,708.32                                                                                29.
+30. Local amount of Non-homestead tax liability for education spending plus categorical grants                                                       100.00%                                         4,177,620.43                            30.
+31.                                                                                                                                                                                                             -                            31.
+32.                                                                                                                                                                                                             -                            32.
+33. Non-homestead education liability to the State Treasury                                                                                                                                                                     1,112,087.89 33.
+34. Subtotals                                                                                                                                    5,301,637.00                      11,928.68         4,177,620.43               1,112,087.89 34.
+
+
+35. Totals                                                                                                              line 20 + line 32      16,022,069.54                       36,049.65        14,873,932.00               1,112,087.89 35.
+
+
+                                              FY2026 Municipality Payment Schedule TO the State Treasury
+                                      (Homestead payments are based on line 19, Non-homestead payments on line 31)
+                                        September 10, 2025             December 1, 2025                  December 10, 2025                                   April 30, 2026                                     June 1, 2026
+      Homestead taxes                                                        0.00                                                                                                                                   0.00
+      Non-homestead taxes                                                 579,905.00                                                                                                                             532,182.89
+
+
+
+
+      A.                                               Payments to the School District by the Town Treasurer
+                                                                              16 V.S.A. § 426(a)(b); 32 V.S.A. § 6066a(a)                                                                      School District
+                                                                                                                                                                                                   Subtotals
+           36. Homestead taxes to the Local school district                                                                                                   line 24         10,696,311.57                                                 .
+           37. Non-homestead taxes to the Local school district                                                                                               line 31          4,177,620.43                                                 .
+                                                                                                                                                                                                    14,873,932.00
+           38.                                                                                                                                                                             -
+           39.                                                                                                                                                                             -
+                                                                                                                                                                                                                   -
+           40.                                                                                                                                                                             -
+           41.                                                                                                                                                                             -
+                                                                                                                                                                                                                   -
+           42. Act 144 local construction property tax sent to the school district by Norwich                                                                                              -                                                .
+
+           43. Total education tax dollars sent to the school district(s) by Norwich                                                                          Total           14,873,932.00                                                 .
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov
+
+
+
+
+AOE/School Finance/sc 27-Apr-26                                                                       Page 1                                                                                                Report reflects data available as of:
+                                                                                                     Municipality                                                                                                                     10-Apr-26
+            School District                                                                                                                                                                                        Yellow
+                                                                                                                                                                                                                   Page 2
+
+                                                             FY2026 Act 68 Cash Flow for School District, FINAL Data
+                                                                Based on FINAL Education Grand Lists, 10-Apr-26
+
+  District:     Norwich                                                                                                                                              LEA ID:     T145
+        S.U.:   Dresden Interstate S.D.                                                                                                                               County:    Windsor
+                                                                                                                                                                                                                           Rev
+       Summary Data                                                                                                                                              Reference                                                Codes
+  1.   Budgeted expenditures as reported by School District                                                                                                         16,879,059                                                      1.
+  2.      Capital costs excluded from local education spending                   Act 144, amended by Act 150 of the 2002 Legislative session                                 -                                                      2.
+  3.      Revenues dedicated to excluded capital costs                                                                                                                       -                                                      3.
+  4.      Netted capital costs to be raised by local construction tax                                                               line 2 - line 3                          -                                                      4.
+  5.   Net budgeted expenditures, less eligible Act 144 costs                                                                       line 1 - line 2                 16,879,059                                                      5.
+  6.   Net Budgeted revenues as reported by School District (less Act 144 revenues)                                                                                  1,943,960                                                      6.
+  7.   Preliminary education spending                                                                                               line 5 - line 6                 14,935,099                                                      7.
+  8.   Hold-harmless aid for pre-existing eligible capital debt                 Sec. 23(a), Act 60, 1997 amended by Sec. 99(a), Act 71, 1998                                 -                                                      8.
+  9.      Education Spending                                                                                line 7 - line 8, 16 V.S.A. § 4001(6)                    14,935,099                                                      9.
+
+ 10. 87% of base education payment to tech center paid by the State for the district                                                   16 V.S.A. § 1561(b)              61,167                                              3114 10.
+ 11.   Adjusted Education Spending                                                                                                            line 9 - line 10      14,873,932                                                   11.
+ 13.   Education Spending less Health Care Recapture                                                                                        line 11 - line 12       14,873,932                                                   13.
+
+
+       School District Cash Flow
+                                                                                                                                                                 Required
+       Categorical Grants                                                                                                                                        Funding
+ 14.   Hold-harmless aid for pre-existing eligible capital debt                                Sec. 23(a), Act 60, 1997 amended by Sec. 99(a), Act 71, 1998                  -                                                     14.
+ 15.   Small schools support grant                                                                                                      16 V.S.A. § 4015(b)                  -                                                     15.
+ 16.   Small schools financial stability grant                                                                                          16 V.S.A. § 4015(c)                  -                                                     16.
+ 17.   Transportation aid                                                                                                               16 V.S.A. § 4016(a)                  -                                                     17.
+ 18.   Extraordinary transportation aid                                                                                                 16 V.S.A. § 4016(b)                  -                                                     18.
+ 19.      Subtotal of categorical grants                                                                                                                                     -                                                     19.
+
+ 20. Adjusted Education Spending                                                                                                line 13, 16 V.S.A. § 4011(a)        14,873,932                                                     20.
+ 21.   Total Education Spending Owed to the School District                                                                                 line 19 + line 20     14,873,932                                                       21.
+
+
+       Education Fund sources                                                                                                                                    Reference            Sources
+ 22. Payment to School District on behalf of State from homestead education taxes                                                            Page 1, line 18                          10,696,311.57                                22.
+ 23. Balance of education spending after homestead taxes                                                                                    line 21 - line 22     4,177,620.43                                                     23.
+
+ 24. Payment to School District on behalf of State from Non-homestead education taxes                                                        Page 1, line 30                              4,177,620.43                             24.
+ 25. Balance of education spending after Non-homestead taxes                                                                                line 23 - line 24                -                                                     25.
+ 26.   Subtotal of education property taxes                                                                                                                                           14,873,932.00                                26.
+
+ 27. Additional funding required from the State Treasury, including categorical grants                                                  16 V.S.A. § 4028(a)                                          -                             27.
+
+ 28.      Total of funding sources                                                                                                                                                    14,873,932                                   28.
+
+       Revenue Codes
+
+ 29.   Adjusted education grant owed the school district by the Ed Fund                                                                                                                                     14,873,932      3110   29.
+ 30.   Hold-harmless aid for pre-existing eligible capital debt                                                                                       line 14                                                        -      3160   30.
+ 31.   Small schools support grant                                                                                                                    line 15                                                        -      3145   31.
+ 32.   Small schools financial stability grant                                                                                                        line 16                                                        -      3146   32.
+ 33.   Transportation aid                                                                                                                             line 17                                                        -      3150   33.
+ 34.   Extraordinary transportation aid                                                                                                               line 18                                                        -      3152   34.
+ 35.      Subtotal of funding sources                                                                                                                                                                     14,873,932               35.
+                                                                                                                                                                                                                                     .
+
+       Summary of School District Cash Flow
+ 36.   Total funds required by school district                                                                                                       Line 21        14,873,932                                                     36.
+ 37.   Total funding from the Education Fund                                                                                                          line 28                                               14,873,932             37.
+ 38.   Act 144 funds required by school district                                                                                                                             -                                                     38.
+ 39.   Act 144 tax dollars from municipality                                                                                                                                                                         -             39.
+ 40.      Total of funding sources                                                                                                                                  14,873,932                              14,873,932             40.
+
+
+                                                                 No Net Payment Due from the State Treasury
+                                                                             (based on line 25)
+                                        September 10, 2025           December 1, 2025              December 10, 2025                                                     April 30, 2026                      June 1, 2026
+       Receipts FROM the Fund                   0.00                                                     0.00                                                                 0.00
+       If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov
+           If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov
+
+
+
+
+AOE/School Finance/sc 27-Apr-26                                                                                  Page 2                                                                                  Report reflects data available
+                                                                                                              School District                                                                                                10-Apr-26
+        School District                                                                                                                                                 Yellow
+                                                                                                                                                                        Page 3
+
+                                     FY2026 Act 68 Revenues to School Districts from the Education Fund
+                                              Based on Final Education Grand Lists, 10-Apr-26
+
+ District:     Norwich                                                                                                LEA ID:      T145
+       S.U.:   Dresden Interstate S.D.                                                                                  County:    Windsor
+
+
+
+
+      School District Required Funding                                                                            Required
+                                                                                                                  Funding
+ 1. Education Spending                                                                   2017, No. 85, sec. H.6   14,935,099.00-                                                      1.
+
+      Categorical Grants
+ 2.   Hold-harmless aid for pre-existing eligible capital debt                                                                 -                                                      2.
+ 3.   Small schools support grant                                                                                              -                                                      3.
+ 4.   Small schools financial stability grant                                                                                  -                                                      4.
+ 5.   Transportation aid                                                                                                       -                                                      5.
+ 6.   Extraordinary transportation aid                                                                                         -                                                      6.
+
+ 2.     Education Spending plus Categorical Grants                                                                14,935,099.00                                                       2.
+
+
+
+
+      Education Fund Revenues to School District
+                                                                                                                                                           Revenues
+ 3. Payment to School District on behalf of State from homestead education taxes                                                        10,696,311.57                                 3.
+ 4. Payment to School District on behalf of State from non-residential education taxes                                                   4,177,620.43                                 4.
+ 5. Additional Education Spending Grant funding required from the State Treasury                                                                    -                                 5.
+ 6.   Subtotal of State Funds                                                                                                           14,873,932.00                                 6.
+
+ 7.   Adjusted Education spending grant owed the school district by the Ed Fund                                                                            14,873,932.00     3110     7.
+ 8.   87% of base education payment to tech center paid by the State for the district                                                                          61,167.00     3114     8.
+ 9.   Hold-harmless aid for pre-existing eligible capital debt                                                                                                         -     3160     9.
+10.   Small schools support grant                                                                                                                                      -     3145    10.
+11.   Small schools financial stability grant                                                                                                                          -     3146    11.
+12.   Transportation aid                                                                                                                                               -     3150    12.
+13.   Extraordinary transportation aid                                                                                                                                 -     3152    13.
+14.      Total of revenue sources                                                                                                                       14,935,099.00                14.
+
+
+
+
+      Summary
+15. Total funds required by school district                                                                       14,935,099.00                                                      15.
+16. Total revenue from the Education Fund                                                                                                                  14,935,099.00             16.
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov
+
+
+
+
+AOE/School Finance/sc 27-Apr-26                                                       Page 3                                                            Report reflects data available as
+                                                                                   School District                                                                             10-Apr-26
+   School District                                                                                                                                              Yellow
+                                                                                                                                                                Page 4
+
+                                               FY2026 Education Funding Summary,
+                                           Based on Budget Submitted by School Districts
+
+                    District:     Norwich                                                                              LEA ID:      T145
+                          S.U.:   Dresden Interstate S.D.                                                                County:    Windsor
+
+
+
+
+            Calculation of Homestead Tax Rate
+            The FY2026 Homestead tax rate is based on the local school district budget and each union district budget of which it may be a member. A rate is
+            calculated for each budget and pro-rated, based on the number of LTW pupils that belong to each district (Local & Union) from the municipality. The pro-
+            rated tax rates are divided by the CLA and summed to determine the municipality's homestead education tax rate. (Line 10)
+
+                                                                                                            Local School
+                                                                                                              District
+        1   Education spending per LTW pupil                                                                    18,294.97                          -                   -
+        2   Net offsets per LTW pupil for excess spending calculation                                               511.63                         -                   -
+        3   Amount per LTW pupil over excess spending threshold, if any                                                -                           -                   -
+        4   Education spending per LTWd pupil plus any excess spendingExcess for
+                                                                             Spending
+                                                                                 tax rate Threshold Suspended FY2025
+                                                                                                                18,294.97                          -                   -
+        5   District spending as a percent of education property yield (line 4 ÷ 9,893)                           212.831%                      0.000%               0.00%
+        6   District equalized tax rate (line 5 x base rate of $1.00)                                               1.9183                         -                   -
+        7   Percent of LTW pupils from Norwich at school district(s)                                               100.00%                       0.00%               0.00%
+        8   Equalized tax rate from school district (line 6 x line 7)                                               1.9183                         -                   -
+        9   Actual tax rate from the school district (line 8 / CLA)                                                 1.4095                         -                   -
+       10   Actual tax rate attributable to municipality                               CLA        136.10%           1.4095
+
+            Calculation of Education Tax Dollars
+                                                                                                                  Homestead          Non-homestead
+      11    Education grand list                                                                                   8,148,226.12         4,236,903.01
+      12    Education tax rate                                                                                           1.4095               1.2513
+      13    Education tax liability                                                                               11,484,925.00         5,301,637.00
+      14    Homestead education tax credit                                                                           764,492.46
+      15                                                                                                                    -                      -
+      16    Late Fee Retained by Municipality                                                                               -
+      17    Education property taxes raised                                                                       10,720,432.54          5,301,637.00
+      18    Education property taxes retained by town (0.225 of 1.0%)                                                 24,120.97             11,928.68
+      19    Education property taxes available for education spending & Education Fund                            10,696,311.57          5,289,708.32
+
+            Calculation of the Distribution of Education Fund Taxes
+            This section distributes the education taxes raised by the municipality to the municipality's school district(s). The education taxes are apportioned by the
+            LTW pupil ratios for the municipality (line 20). The municipality's LTW pupils at a union(s) as a percent of the union total is used for calculating the amount
+            the municipality owes to the union school district (lines 24 & 25).
+
+                                                                                                                  Local School
+                                                                                                                     District
+      20    Municipal LTW pupil ratios                                                                                    100.00%                0.00%               0.00%
+      21    Homestead education taxes for education spending & Education Fund                  line 20 x line19    10,696,311.57                   -                   -
+      22    Non-homestead education taxes for education spending & Education Fund              line 20 x line19     5,289,708.32                   -                   -
+      23          Subtotal: Total education property taxes available for education spending & Education            15,986,019.89                   -                   -
+
+      24    Norwich's LTW pupils at union(s) as a percent of union total                                                                         0.00%               0.00%
+      25    Total amounts owed local and union school districts from Education Fund                                14,873,932.00                   -                   -
+
+      26    Norwich's share of education spending                                                                  14,873,932.00                   -                   -
+
+      27    Municipal homestead tax transfers to school districts                                                  10,696,311.57                   -                   -
+      28    Municipal Non-homestead tax transfers to school districts                                               4,177,620.43                   -                   -
+
+      29    Additional funds paid to the school district by the State from the Education Fund                                -                     -                   -
+      30    Amount of homestead education taxes municipality owes Education Fund                                             -
+      31    Amount of Non-homestead education taxes municipality owes Education Fund                                1,112,087.89
+
+      32    Net amount owed to Education Fund                                                                       1,112,087.89
+
+
+                                                                                                                                 Estimated payments to:
+                                                 Number of education property                                     Local School
+                                                                                      Education tax source
+                                                       tax due dates                                                District
+                                                                                  Homestead                        10,696,311.57                   -                   -
+                                                                              1
+                                                                                  Non-homestead                     4,177,620.43                   -                   -
+                                                                                  Homestead                         5,348,155.79                   -                   -
+                                                                              2
+                                                                                  Non-homestead                     2,088,810.22                   -                   -
+                                                                                  Homestead                         3,565,437.19                   -                   -
+                                                                              3
+                                                                                  Non-homestead                     1,392,540.14                   -                   -
+                                                                                  Homestead                         2,674,077.89                   -                   -
+                                                                              4
+                                                                                  Non-homestead                     1,044,405.11                   -                   -
+
+AOE/School Finance/sc 27-Apr-26                                            Page 4                                                      Report reflects data available as of:
+                                                                        School District                                                                          10-Apr-26
+                   Municipality                                                                                                                                                                                                                  White
+                                                                                                                                                                                                                                                Page 1
+
+
+
+                                                                                                FY2026 Municipality RECONCILIATION, FINAL Data
+                                                                                                     Based on FINAL Education Grand Lists
+  District:      Norwich                                                                                                                                                                                LEA ID:       T145
+        S.U.:    Dresden Interstate S.D.                                                                                                                                                                 County:      Windsor
+                 FY2026 Reconciliation Summary
+                                                                                                                                                                                                     Final
+                                                                                                                            Preliminary                                   Final                     minus
+                                                                                                                              Figures                                    Figures                    Prelim
+      Homestead Education Tax
+ 1.   Homestead Education Grand List                                                                                                             8,064,363.33           8,148,226.12                   83,862.79                                                      1.
+ 2.   Homestead tax rate (base rate is $1.00, adjusted by district spending and CLA)                                                                   1.4095                 1.4095                           -                                                      2.
+ 3.   Homestead education liability                                                                                                             11,366,720.00          11,484,925.00                  118,205.00                                 Underpayment         3.
+4a.                      Amount of Education tax credit                                                                                            722,578.95             764,492.46                   41,913.51                                  of homestead       4a.
+4b.                      Late fees kept by town for revised Bills                                                                                           -                      -                           -                                taxes and credits    4b.
+4c.                                                                                                                                                                                -                           -
+ 5.            Amount raised on homestead properties                                                                                            10,644,141.05          10,720,432.54                   76,291.49                                by municipality to    5.
+ 6.   0.225 of 1.0% of homestead liability retained by municipality                                                                                 23,949.32              24,120.97                      171.65                                 School District      6.
+
+ 7. Amount of homestead tax liability for education spending (including credit)                                                                 10,620,191.73          10,696,311.57                   76,119.84                           -            76,119.84     7.
+ 8. Homestead education liability to the State Treasury                                                                                                     -                      -                           -                           -                    -     8.
+
+      Non-homestead Education Tax                                                                                                                                                                                           Overpayment
+ 9.   Non-homestead Education Grand List                                                                                                         4,336,097.80            4,236,903.01                  (99,194.79)         of non-resident                            9.
+10.   Non-homestead tax rate (base rate is $1.391, adjusted by the CLA)                                                                                1.2513                  1.2513                           -              taxes by                              10.
+11.   Non-homestead education liability                                                                                                          5,425,759.00            5,301,637.00                 (124,122.00)         municipality to                           11.
+12.   0.225 of 1.0% of Non-homestead liability retained by municipality                                                                             12,207.96               11,928.68                     (279.28)       Schl Dist & Treasury                        12.
+
+13. Amount of Non-homestead tax liability for education spending plus categorical grants                                                         4,253,740.27            4,177,620.43                  (76,119.84)                76,119.84                      - 13.
+14. Non-homestead education liability to the State Treasury                                                                                      1,159,810.77            1,112,087.89                  (47,722.88)                47,722.88                      - 14.
+
+                                                                                                                                                                                                                             From State             To State
+                                                                                                                                                                                               Overpayment total                123,842.72                        15.
+                                                                                                                                                                                              Underpayment total                                        76,119.84 16.
+                                                                                                                                                                  Net tax adjustment to municipality FROM State                   47,722.88                      - 17.
+
+
+
+
+                                                                                                                                                                                  Net adjustment FROM State                     47,722.88                        - 18.
+                                                                                                                                                                                                                                           -                     - 19.
+                                                                                                                                                                                                                                           -                     - 20.
+                                                                                                                                                                                                                                           -                     - 21.
+
+
+a1. Homestead taxes                                                                                                                                                                                                                                                  a1.
+           Reconciliation with school district
+a2.                                                                                       -                                                                                                                                                                          a2.
+a3.            Amount school district was UNDERPAID                                 76,119.84                                                                                                                             Data on this page                          a3.
+
+                                                               Reconciliation with affected homestead taxpayers                                                                                                           are presented as if
+a4.
+a5.                                                                    -
+                                                                                                       Amount RECEIVED FROM homestead taxpayers
+                                                                                                                                          Additional credits and taxes raised                          76,291.49          the school district                        a4.
+                                                                                                                                                                                                                                                                     a5.
+
+a6.
+                                                                       -                                                                               Less 0.225% retained by municipality                  171.65       received the full                          a6.
+a7.                                                                    -                                                                    Amount school district was UNDERPAID                       76,119.84
+                                                                                                                                                                                                                          amount as shown                            a7.
+
+
+b1. Non-homestead taxes
+                                                                                                                                                                                                                          by the preliminary                         b1.
+
+b2.
+           Reconciliation with school district
+     Amount School District & Treasury were OVERPAID                                123,842.72
+                                                                                                                                                                                                                          figures.                                   b2.
+b3.                                                                                           -                                                                                                                                                                      b3.
+                                                                                              -
+                                                               Reconciliation with affected Non-homestead taxpayers
+b4.              Amount REFUNDED TO Non-homestead taxpayers                                                                                                                                                                                                          b4.
+b5.                   from reduction of tax bill 123,842.72                                                                                                                                                       -                                                  b5.
+                Plus additional funds previously retained by
+                                                                   279.28                                                                                                                                         -
+b6.                                             municipality                                                                                                                                                                                                         b6.
+b7.                                                 Total      124,122.00                                                                                                                                         -                                                  b7.
+
+
+
+
+                                                                FY2026 Municipality Payment Schedule TO the State Treasury
+                                                                                                                      December 1, 2025                                               June 1, 2026
+c1.                                           Homestead taxes                                                               0.00                                                         0.00                                                                        c1.
+c2.                                           Non-homestead taxes                                                        579,905.00                                                   532,182.89                                                                     c2.
+
+
+      Netted reconciliation amount and adjustment
+                                                                                                                                                              -
+                                                                                                                                                              -
+c3.                                                                                                                                                                                                                                                                  c3.
+                                                                                                                                                            -
+c3.                           Final education tax bill to State Treasury will be decreased by:                                                      47,722.88
+                                                                                                                                                            -
+                                                                                                                                                            -
+                                                                                                                                                            -
+
+
+
+
+      If you have any questions about these data, please contact Julie Robinson at: julie.robinson@vermont.gov
+          If she cannot be reached, contact Kelly Murphy at: Kelly.Murphy@vermont.gov
+
+AOE/School Finance/sc 27-Apr-26                                                                                               Page 1                                                                                               Report reflects data available as of:
+                                                                                                                             Municipality                                                                                                                    10-Apr-26
+School District                                                                                                                                                                    White
+                                                                                                                                                                                  Page 2
+
+
+
+
+                                       FY2026 Act 68 RECONCILIATION for School Districts, FINAL Data
+                                                   Based on FINAL Education Grand Lists
+
+ District:    Norwich                                                                                              LEA ID:       T145
+      S.U.:   Dresden Interstate S.D.                                                                               County:      Windsor
+
+                                                                                                                                                       Final
+                                                                                                               Preliminary            Final           minus
+    Summary Data                                                                                                 Figures             Figures        Preliminary
+
+
+
+ 7. Town payment to School District on behalf of State from homestead education taxes                          10,620,191.73        10,696,311.57        76,119.84                      7.
+
+13. Town payment to School District on behalf of State from Non-homestead education taxes                       4,253,740.27         4,177,620.43        (76,119.84)                  13.
+
+    TOTAL education property taxes to school district                                                          14,873,932.00        14,873,932.00                  -                     .
+
+    Additional funding required from the State Treasury, including categorical grants                                        -                  -                  -                     .
+
+    Total of funding sources                                                                                   14,873,932.00        14,873,932.00                  -                     .
+
+
+
+
+                                                   No Net Payment Due from the State Treasury
+
+
+                                                             September 10, 2025         December 10, 2025              April 30, 2026
+                       Receipts FROM the Fund                      0.00                      0.00                           0.00
+
+
+                                                                                                                             -
+                                                                                                                             -
+                                                                                                                             -
+    If you have any questions about these data, please contact Julie Robinson at Julie.Robinson@vermont.gov.                 -
+        If she cannot be reached, contact Kelly Murphy at Kelly.Murphy@vermont.gov.
+
+                                                                                                                             -
+
+AOE/School Finance/sc 27-Apr-26                                                       Page 2                                                          Report reflects data available as of:
+                                                                                   School District                                                                              10-Apr-26
+

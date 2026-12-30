@@ -57,7 +57,7 @@ I re-ran every membership script on the **Dec 18** version. The scripts now read
 
   I also read the statute lines behind A3, A4, C1 and C3 and the press-release lines behind E2. Findings I did not re-check are marked *(agent only)*.
 - **For the update,** I re-ran every script: membership, tax and combiner-data.
-  - Membership was run on both the Dec 11 and Dec 18 calculators. The Dec 11 run reproduces the first version's output byte for byte.
+  - Membership was run on both the Dec 11 and Dec 18 calculators, and every output was regenerated from the current scripts. Every weight total is unchanged. What changed is the lines labelled superseded in `scripts/membership/README.md`, plus the corrected per-town and distinct-town checks.
   - Tax and combiner-data don't use the calculator. Their output is unchanged, apart from the order of one sample list in `joins.out`.
 - **Status words:**
   - **Confirmed** = reproduced with numbers.
@@ -89,7 +89,7 @@ I re-ran every membership script on the **Dec 18** version. The scripts now read
 **FY2026 tax rates now fully accounted for.** Using AOE's own inputs, the chain reproduces 213 of 253 town rates exactly. Every one of the other 40 has a known cause:
 - 19 are off by ±0.0001 from rounding.
 - 10 are in modified unions (B7).
-- 10 are excess-spending bond exclusions we can't see: 7 Mountain Views towns plus Norwich, Hartford and Canaan (B6).
+- 10 are excess-spending cases (B6). For 7 Mountain Views towns, Hartford and Canaan, AOE's FY2026 worksheets print the offset that explains the rate. Norwich is open: its worksheet leaves an amount over the threshold and charges nothing.
 - 1 is Buels Gore, whose rate is fixed at 1.00 (C7).
 
 That includes the ten towns that `docs/act-127-transition.md` lists as unexplained.
@@ -113,9 +113,9 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 
 ### A2. Sparsity density counts water; the law says land
 - **Law:** "persons per square mile residing within the land area of the geographic boundaries of the district" (§ 4010, 4010.txt 30–32, 82–83, 89–91).
-- **AOE:** Divides population by "VCGI district Area", which includes lakes and ponds. In the FY2028 calculator, 278 of 291 town areas match land plus water.
+- **AOE:** Divides population by "VCGI district Area", which includes lakes and ponds. In the FY2028 calculator, 236 of 247 towns (each counted once) are nearer land plus water than land.
 - **Evidence:**
-  - **FY2026:** land plus water reproduces AOE's weight for 121 of 122 districts; land only for 116. The audit's own re-run (`membership/repro.dec21.out`) now gives the same counts. Its first run gave 119 and 114 because `repro.py` counted Barton twice for Lake Region; fixed.
+  - **FY2026:** land plus water reproduces AOE's weight for 121 of 122 districts; land only for 116. The audit's own re-run (`membership/repro.dec18.out`) now gives the same counts. Its first run gave 119 and 114 because `repro.py` counted Barton twice for Lake Region; fixed.
   - **FY2027:** 114 of 115 with water, 108 with land only (first run said 112 and 106, same cause).
   - **FY2028, land only:** 6 districts lose 281.5 weighted pupils in total. Quarry Valley −65.7, Addison NW −95.8, South Hero −36.0, Champlain Islands −30.6, Alburgh −26.3, North Country Jr −27.2.
 - **Our side:** We follow AOE, by your ruling Q43 (`population-density.ts:69–71`). The sparsity-weights page shows both measures.
@@ -182,7 +182,7 @@ That includes the ten towns that `docs/act-127-transition.md` lists as unexplain
 ### A9. What goes into the poverty count (open question for AOE)
 - **Law:** The count is the "highest number" of pupils from either the universal income declaration form or direct certification (§ 4010(b)(1)(E), 4010.txt 25–28).
 - **AOE:** Its guide lists a third source, the National School Lunch Program form, among 10 student-level categories. It is unclear whether "higher of" is applied per district, as the statute says, or per student.
-- **Evidence:** AOE's records-request FRL file matches its weighting count exactly for only 90 of 281 town rows.
+- **Evidence:** AOE's records-request FRL file matches its weighting count exactly for 113 of 235 comparable towns (each town's rows summed across its districts), and 70 more are within 2 pupils.
 - **Status:** Open. *(MEMBERSHIP-8.)*
 - [ ] Ask AOE  [ ] Leave  Note:
 
@@ -235,6 +235,8 @@ Act 183's FY2025 Canaan and NEK sections haven't been read; they may explain it.
 - **Index:** The in-force § 5401(12)(B) now names the NIPA deflator (Act 164 of 2026, effective June 18, 2026). The FY2026 and FY2027 thresholds were set under the NEEP index. `docs/excess-spending-threshold.md` still describes NEEP as current.
 - **Branch:** The `params/fy2027-excess-threshold-16746` branch isn't in this clone or on origin, so $16,470 vs $16,746 is unresolved.
 
+- **Update 2026-12-24:** the arithmetic is now on file in published slides (`intake/aoe-guidance/pr178-finance-evidence/`). FY2026: 13,168 × 102.5% (NEEP 133.5 ÷ 130.2) = 13,497, × 118% = 15,926 (AOE and Tax webinar, slide 17). FY2027: 13,958 × 118% = 16,470 (JFO, May 13, 2026, slide 6). Still open: the budgets behind the 13,168, and which index gave FY2027's 106.0%.
+
 *(TAX-9.)*
 - [ ] Ask AOE for its threshold worksheet  Note:
 
@@ -246,12 +248,14 @@ Every large FY2026 residual is a district over the threshold whose published rat
 - **West River:** no penalty.
 
 Thetford, Marlboro, Hartland and Jay take the full penalty, which confirms the rule itself. This fits § 4001(6)(B), which excludes bonds approved before July 1, 2024. AOE's per-district amounts aren't on file. *(TAX-3; inference.)*
+
+**Update 2026-12-24.** AOE's FY2026 final cash flow reports print a per-pupil offset for each of these (`intake/aoe-guidance/pr178-finance-evidence/README.md`), and it explains Hartford, Canaan, Mountain Views and West River without inferring any amount. Norwich is different: its report nets $511.63, which still leaves $1,857.34 over the threshold, and charges nothing. AOE says it has historically not applied excess spending to interstate districts and defers to Legislative Counsel on the law (memo of April 30, 2026, page 3). We found no statute for that. The draft letters in `docs/letters/` ask.
 - [ ] Request AOE's excess-spending calculation by district  Note:
 
 ### B7. Modified unified unions get one uniform rate
 Lamoille North and West River member towns all pay one rate:
 - **Lamoille North:** 1.5407 reproduces exactly.
-- **West River:** 1.8647 reproduces only with no excess spending (B6).
+- **West River:** 1.8647 reproduces only with no excess spending on either part (B6). AOE's Jamaica report prints the offsets that take both parts under the threshold, and its Hyde Park report prints the method (50.99% × 1.4263 + 49.01% × 1.6597).
 
 § 5402(e) only names unified and union districts, so the law is silent here. *(TAX-5.)*
 - [ ] Model as the Department does  Note:

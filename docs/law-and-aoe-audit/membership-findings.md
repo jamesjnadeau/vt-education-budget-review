@@ -6,9 +6,9 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 
 **Update, 2026-12-20.** AOE has re-posted the FY28 calculator five times since the Dec 11 version this audit first used (Dec 14, 15, 16, 17, 18). All six are now in `intake/aoe-weighting/fy2028/` (#174), and the scripts were re-run on the Dec 18 version. The method did not change; only counts moved. Figures below are the Dec 18 version's, with the Dec 11 figure in brackets where it differs.
 
-**Scripts** (all under `docs/law-and-aoe-audit/scripts/membership/`; run with `python3 <script>` from the repo root). Each script's output is saved beside it as `<script>.dec11.out` (the Dec 11 calculator) and `<script>.dec18.out` (the Dec 18 calculator). The scripts read the newest calculator in `intake/aoe-weighting/fy2028/` by default; set `FY28_CALC` to a path to check another version:
-- `repro.py`: FY2026 row and district reproduction, sparsity bands FY2026/27, FY2028 row checks, FY2025 totals. **Ignore** its "small-school counts" lines. Union member rows carry small-school *weights* but no *counts*, so the count-based test is invalid. `repro2.py`/`repro3.py` replace it.
-- `repro2.py`: FY2028 small-school weights by district, year basis, area classification, LT ADM drift, one-year vs two-year sizing for FY2026/FY2027.
+**Scripts** (all under `docs/law-and-aoe-audit/scripts/membership/`; run with `python3 <script>` from the repo root). Each script's output is saved beside it as `<script>.dec11.out` (the Dec 11 calculator) and `<script>.dec18.out` (the Dec 18 calculator). All of them were regenerated together with the current scripts. The scripts read the newest calculator in `intake/aoe-weighting/fy2028/` by default; set `FY28_CALC` to a path to check another version. `repro.dec21.out` is an earlier run of the Dec 18 calculator, before the per-town fixes; it is superseded by `repro.dec18.out`. `scripts/membership/README.md` lists every superseded line.
+- `repro.py`: FY2026 row and district reproduction, sparsity bands FY2026/27 (population years 2020–2024), Newport Town's band by year, per-town poverty check (FY2026), FY2028 row checks, FY2025 totals. Lines labelled **SUPERSEDED** are kept only so old runs can be compared. They are the row-level poverty check, the small-school count tests, the entry-level area count and the row-level FRL check. Union member rows carry small-school *weights* but no *counts*, so count tests are invalid; `repro2.py`/`repro3.py` replace them.
+- `repro2.py`: FY2028 small-school weights by district, year basis, distinct-town area (236 of 247 nearer land+water), LT ADM drift, one-year vs two-year sizing for FY2026/FY2027, dashboard check of FY2028 school counts (192 of 292).
 - `repro3.py`: boundary densities, Newport Town, land-only effect on FY2028, unorganized towns and gores (UTGs), FY2026 small-school year basis.
 - `repro4.py`: grade-weight rounding drift, schools exactly at a threshold.
 - `guide.txt`: `pdftotext -layout` of the AOE calculation-steps PDF. `fy25cmp.txt`: the FY25 weighting comparison PDF.
@@ -62,7 +62,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
     - FY2026: AOE-style years (FY24+FY25) match **37/53**; statutory years (FY23+FY24) match 8/53.
   - Size for FY2028 with statutory years (FY25+FY26, dashboard): AOE 1,385.78 [1,385.62] vs statute 1,313.09, so −72.69 [−72.53]. 53 of 74 eligible districts differ. Largest: Taconic & Green −39.39 [−39.37], Orleans Central −25.40, Twinfield −17.15, Mountain Views +16.63, Brighton −12.81, Slate Valley −11.49. (Jay and Westfield's −6.9/−6.6 in that list are artifacts; see MEMBERSHIP-11.)
   - Size for FY2026: about −111.6 (uses the FY28 school-to-LEA map).
-  - Caveat: the dashboard equals AOE's DW for 202/292 schools; the rest are small differences.
+  - Caveat: the dashboard's Oct 1 K-12 count equals AOE's DW for 192 of 292 schools. 90 differ and 10 have no FY2026 dashboard row (`repro2.dec18.out`). The 202 figure counted the 10 missing rows as equal and is superseded. In the examples the differences are 1 to 13 pupils.
 - **Suggested action:** raise with AOE alongside the poverty/EL error. It is the same kind of mistake (which years are used).
 
 ### MEMBERSHIP-3: Newport Town gets the small-school weight while above 55 persons per square mile (FY2027, FY2028)
@@ -82,10 +82,10 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **Status:** CONFIRMED
 - **Severity:** High
 - **Law:** "persons per square mile residing within the land area of the geographic boundaries of the district" (4010.txt:30–32, 82–83, 89–91).
-- **AOE does:** guide divides by "VCGI district Area" (`guide.txt:75–77`). In the FY28 calculator, 278 of 291 town areas (BQ) are nearer Census land+water than land. The 13 others are small-water towns where VCGI and Census differ by under 1%. Example: Burlington 15.3485 = 10.30 land + 5.05 water.
+- **AOE does:** guide divides by "VCGI district Area" (`guide.txt:75–77`). In the FY28 calculator, 236 of 247 towns are nearer Census land+water than land, counting each town once (`repro2.py`, distinct-town line). The earlier 278 of 291 counted town areas per district row, so a town repeats; it is superseded. The 11 others are within 3.3% of land+water. Example: Burlington 15.3485 = 10.30 land + 5.05 water.
 - **We do:** `sparsityArea` = land + water (`population-density.ts:69–71`; owner ruling Q43). The statute gap is documented in the same comment.
 - **Evidence:**
-  - My recompute (pop July 2023, land+water) matches AOE's FY2026 band for 121/122 districts; land-only matches 116/122. FY2027 (pop 2024): land+water 114/115, land 108/115 (`repro.dec21.out`). These equal the site's pinned counts (`band-check.test.ts`). An earlier version of this line said 119/122, 114/122, 112/115 and 106/115; that was a bug in `repro.py`, which counted Barton twice for Lake Region (Barton ID and Orleans ID both carry Barton's whole-town figures), giving density 37.59 instead of 32.65 and two false misses (U024, U093).
+  - My recompute (pop July 2023, land+water) matches AOE's FY2026 band for 121/122 districts; land-only matches 116/122. FY2027 (pop 2024): land+water 114/115, land 108/115 (`repro.dec18.out`). These equal the site's pinned counts (`band-check.test.ts`). An earlier version of this line said 119/122, 114/122, 112/115 and 106/115; that was a bug in `repro.py`, which counted Barton twice for Lake Region (Barton ID and Orleans ID both carry Barton's whole-town figures), giving density 37.59 instead of 32.65 and two false misses (U024, U093).
   - The one residual that remains under land+water is Oxbow U091 (55.06). The other two earlier residuals (Lake Region U024 and U093) were my double count of Barton, fixed in `repro.py`: Barton ID and Orleans ID carry whole-town figures in sbe-2025. AOE's FY28 densities for them (32.0 and 51.6) are consistent with AOE's bands. The repo's own 121/122 vs 116/122 (`population-density.ts:60–61`) now matches the re-run.
   - FY2028 land-only effect, using AOE's own population: 6 districts change, total **−281.53** [−281.49] weighted pupils:
     - Addison NW: −43.11 [−43.12] sparsity, −52.64 small-school
@@ -138,8 +138,8 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
 - **AOE does:** FY25 uses July 2022 (`guide.txt:82`), FY26 2023, FY27 2024, FY28 "2025 census" (calc BR15). That is FY−3; a literal reading gives FY−2 (e.g. FY2026 determined December 2024 → July 1, 2024).
 - **We do:** `densityYearFor` = FY − 3 (`population-density.ts:82–86`). Follows AOE.
 - **Evidence:**
-  - FY2026 band match: pop 2022 and 2023 both 121/122; pop 2024 120/122 (Newport Town flips at 55.63). (Earlier 119/119/118: Barton double count, see A2.)
-  - FY2027: pop 2024 114/115; pop 2023 113/115 (`repro.dec21.out`; `repro.dec18.out` has the old 112/111 from the double count).
+  - FY2026 band match: pop 2020 120/122; 2021 121/122; 2022 and 2023 121/122; 2024 120/122. Newport Town (T140) fits AOE's FY2026 band for population years 2020–2023 (density 36.35, 41.20, 46.94, 51.84 per sq mi) and not 2024 (55.63, which lands in the 55–100 band). So AOE's figure fits 2020–2023, not only 2023. (Earlier 119/119/118: Barton double count, see A2.)
+  - FY2027: pop 2024 114/115; pop 2023 113/115 (`repro.dec18.out`, regenerated; the earlier 112/111 came from the double count).
   - The July 1 estimate for the determination year is not published by the Census Bureau until the following spring, so FY−3 is the "best available" reading.
 - **Suggested action:** none beyond documenting it as a reasoned reading.
 
@@ -153,7 +153,7 @@ Auditor: membership subagent, 2026-12-20. Repo read-only at the repo (HEAD 1bfe4
   - The fractions (e.g. 285.145) show the count is FTE-weighted ADM, which fits "using average daily membership".
   - The calculator says "(the higher of Universal Income Declaration or FRL Direct Cert)" (`INSTRUCTIONS` F21). The guide says AOE uses 10 student-level NSLELG categories, including the NSLP form (`guide.txt:55–66`).
 - **We do:** the engine takes a district count as given.
-- **Evidence:** the records-request town file (`warehouse/aoe-adm-subgroups/town-sy25.yaml` `nslelg`) matches AOE's FY26 row poverty count exactly for only 90 of 281 comparable rows (60 within 2; 131 further apart, e.g. Middlebury 346.91 vs 316.91) (`repro.dec18.out`). AOE's weighting count is not the same series as its published FRL extract.
+- **Evidence:** the records-request town file (`warehouse/aoe-adm-subgroups/town-sy25.yaml` `nslelg`) matches AOE's FY26 poverty count for **113 of 235** comparable towns exactly, 70 more within 2, and 52 further apart. 18 towns have no published figure (253 towns in all). Each town's rows are summed across its districts before the comparison (`repro.dec18.out`, per-town line). The earlier row-by-row figure (90 exact of 281) compared partial rows with the whole town and is superseded. Middlebury is still apart: 346.91 vs 316.91. AOE's weighting count is not the same series as its published FRL extract.
 - **Suggested action:** ask AOE whether the "higher of" test is applied per district (as statute says) or per student across categories, and whether NSLP-application-only students are counted.
 
 ### MEMBERSHIP-9: Our engine would take AOE's published weighted amounts as inputs (draft PR #172, commit 5e31776)
