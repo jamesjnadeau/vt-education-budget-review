@@ -35,7 +35,7 @@ const checked = dueText(promise.checked_on);
 <article class="tl-card" id={promise.id} data-due-end={lastDay(effectiveDue(promise))}>
   <h3>{promise.title}</h3>
   <p>
-    Due: <time datetime={promise.due}>{dueText(promise.due)}</time>
+    Due: <time datetime={promise.due}>{promise.due_label ?? dueText(promise.due)}</time>
     {' · '}<strong data-status>{STATUS_LABEL[status]}</strong>
   </p>
   <p>Date set by {party[promise.by]} in {kind}. Who does the work: {party[promise.owner]}.</p>

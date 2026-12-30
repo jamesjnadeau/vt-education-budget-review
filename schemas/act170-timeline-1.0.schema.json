@@ -65,6 +65,7 @@
         "owner": { "$ref": "#/$defs/party" },
         "kind": { "enum": ["law", "contract", "plan"] },
         "due": { "$ref": "#/$defs/due" },
+        "due_label": { "type": "string", "minLength": 1 },
         "promised": { "$ref": "#/$defs/cite" },
         "later_dues": {
           "type": "array",

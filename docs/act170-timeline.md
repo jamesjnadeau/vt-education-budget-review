@@ -64,6 +64,7 @@ Sources list and preserves each distinct locator.
 | `owner` | yes | The party that must do the work. This may differ from `by`. |
 | `kind` | yes | `law`, `contract`, or `plan`. Contract cards also explain that delivery to AOE is not proof of public release. |
 | `due` | yes | The first promised date: `YYYY-MM-DD` or `YYYY-MM`. |
+| `due_label` | no | Words shown in place of `due` when the source names only a season, such as `Spring 2027`. Set `due` to the last month of that season; it still decides order and status. |
 | `promised` | yes | Citation for the original promise and date. |
 | `later_dues` | yes | Later dated changes, oldest first; use `[]` when there are none. See below. |
 | `applies_if` | yes | A condition such as `a group proposes a merger`, or `null`. The text is shown publicly; it does not change status by itself. |
@@ -110,8 +111,8 @@ counts without treating every tracker log line as a held meeting: logs can also 
 cancellations and information sessions.
 
 The real-data tests compare each tuple with the corresponding read-only tracker entry. A scheduled
-meeting is not a held meeting. Group 17's December 22 meeting therefore remains described only as
-scheduled unless opened evidence shows that it happened.
+meeting is not a held meeting. Group 17's December 22 meeting, for example, was
+scheduled and then cancelled.
 
 ## Date precision and display status
 

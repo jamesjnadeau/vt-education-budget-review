@@ -61,7 +61,7 @@ blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { typ
   <p class="lede">What was promised about school mergers, and what happened.</p>
   <p><a class="tl-go-today" href="#today">Go to today</a></p>
   <noscript>This page was made on {dueText(today)}. Dates after that may be out of date.</noscript>
-  <p>Act 170 is a Vermont law. AOE is the Agency of Education. The lead facilitator helps run the merger talks.</p>
+  <p>Act 170 is a Vermont law. AOE is the Agency of Education. The lead facilitator helps run the merger talks. This page covers only the school merger work in the law. The law sets other dates that are not listed here.</p>
 
   <div id="timeline">
     {blocks.map((block) => {
@@ -80,7 +80,7 @@ blocks.splice(blocks[at - 1]?.type === 'month' && marker ? at - 1 : at, 0, { typ
             <ul data-next>
               {ordered.map((p) => (
                 <li data-for={p.id} hidden={!next.has(p.id)}>
-                  <a href={`#${p.id}`}>{p.title}</a> · <time datetime={effectiveDue(p)}>{dueText(effectiveDue(p))}</time>
+                  <a href={`#${p.id}`}>{p.title}</a> · <time datetime={effectiveDue(p)}>{(effectiveDue(p) === p.due && p.due_label) || dueText(effectiveDue(p))}</time>
                 </li>
               ))}
             </ul>

@@ -16,6 +16,7 @@ Local copies of the state, facilitators' and Vermont Learning Collaborative sour
 | `Act 170 Good Faith Standard.pdf` | Vermont Learning Collaborative good-faith participation standard, issued September 25, 2026 |
 | `Act 170 Merger Committee Posting Guidance 11.9.pdf` | Meeting notices and posting guidance, November 9, 2026 |
 | `vermont-school-consolidation-progress-update-12-21-2026.html` | Downs Rachlin Martin's December 21 report about the December 18 facilitator update; secondary source, not the update itself |
+| `fnesu-home-page-notice-2026-12-30.txt` | Excerpt of the Franklin Northeast Supervisory Union home page notice that Group 17's December 22 meeting was cancelled, read December 30, 2026 |
 
 Kingdom East's original facilitator update posts of December 4 and December 11, 2026 are cited by link only:
 <https://www.kingdomeast.org/weekly-act-170-facilitation-update-december-4-2026> and

@@ -1,0 +1,8 @@
+Excerpt of the rendered home page of the Franklin Northeast Supervisory Union
+https://www.fnesu.org/
+Read in a browser on 2026-12-30. The page builds this notice with JavaScript, so a plain download does not contain it.
+Text of the notice, copied from the page:
+
+Act 170 Merger Study Committee Meeting
+Tuesday, December 22, 2026
+This meeting has been cancelled.

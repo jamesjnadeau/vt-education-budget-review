@@ -51,6 +51,7 @@ export interface Promise170 {
   owner: Party;
   kind: 'law' | 'contract' | 'plan';
   due: string; // YYYY-MM-DD or YYYY-MM
+  due_label?: string; // shown instead of `due` when the source names only a season
   promised: Cite;
   later_dues: LaterDue[];
   applies_if: string | null;

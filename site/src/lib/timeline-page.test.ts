@@ -55,6 +55,17 @@ describe.skipIf(!existsSync(read('index.html')))('built Act 170 timeline', () =>
     expect(data(card!, 'status').map(text)).toEqual([label]);
   });
 
+  it('shows the promised season, not an invented month, when a source names only a season', () => {
+    const [card] = byId(built(timelinePath), 'board-practice-run');
+    expect(text(card!)).toContain('Due: Spring 2027');
+    expect(text(card!)).not.toContain('June 2027');
+  });
+
+  it('says that the page covers only the merger work in Act 170', () => {
+    const [main] = byId(built(timelinePath), 'main');
+    expect(text(main!)).toContain('This page covers only the school merger work in the law.');
+  });
+
   it('names the VTLC as the hiring party while keeping the date set by law', () => {
     const [card] = byId(built(timelinePath), 'hire-facilitators');
     expect(text(card!)).toContain('Date set by Vermont Legislature in a law. Who does the work: Vermont Learning Collaborative (VTLC).');

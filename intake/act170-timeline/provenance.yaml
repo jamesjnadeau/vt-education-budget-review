@@ -146,3 +146,16 @@ artifacts:
       agents were expected to be appointed in January. No original update was
       found on 2026-12-28. The law firm's source hyperlink opens an unrelated
       Group 11 agenda, not the update; see README.md for the full search record.
+  - file: fnesu-home-page-notice-2026-12-30.txt
+    source_url: https://www.fnesu.org/
+    retrieved_date: "2026-12-30"
+    retrieval_method: scrape
+    sha256: dd9efa87767f1003470ca93e0861243e5491b83a7aab3e8916f1a0407c35ec1f
+    bytes: 362
+    media_type: text/plain
+    retrieved_by: "Claude, reading the page in a browser at James Nadeau's request"
+    document_type: other
+    note: >-
+      Excerpt, not the full page: the notice that the December 22, 2026 Group 17
+      meeting was cancelled. The page is built with JavaScript and the notice
+      may be taken down, so its text was copied here.
