@@ -1,7 +1,7 @@
 # Merger Comparisons page: design
 
-Status: **draft, waiting for the owner's approval.** Nothing is built. Base: `origin/main` at `e295e85` (#217).
-Page: `/model/merger-comparisons/`. Size: a project, one PR (plus a small data PR first, if open question 1 goes the recommended way).
+Status: **approved by the owner, 2026-12-30.** Nothing is built. Plan: `docs/superpowers/plans/2026-12-30-merger-comparisons.md`. Base: `origin/main` at `e295e85` (#217).
+Page: `/model/merger-comparisons/`. Size: a project, one PR, plus a small data PR first (decision 6).
 A builder check on 2026-12-30 re-derived the facts table with its own code; its corrections are in.
 
 ## Intent and why
@@ -17,6 +17,8 @@ It answers part of the State contract's calculator item (due 2027-01-15): compar
 3. **No district-alone column.**
 4. It uses the latest fully confirmed data we have, and fills in everything it can. Readers only adjust missing data and the spending multiplier.
 5. One page with a group picker (approach 1 below).
+6. **Fix Underhill Town's common level of appraisal in the data first,** in its own small PR. The page then needs no missing-data box.
+7. **The yield starts at $8,596** (the FY2026 figure), and readers can edit it. The same goes for the State rate, which starts at $1.00.
 
 ## Goals
 
@@ -30,7 +32,7 @@ It answers part of the State contract's calculator item (due 2027-01-15): compar
 
 - District-alone rates, or a "rate today" column. The page links to `/combiner/`, which has rates today.
 - Groups the reader makes up, or taking districts in and out. That is `/combiner/`.
-- Engine or parameter changes. Data changes other than the Underhill Town join (open question 1). The AIR formula, projected students, income-based rates, CSV and Excel.
+- Engine or parameter changes. Data changes other than the Underhill Town join (decision 6). The AIR formula, projected students, income-based rates, CSV and Excel.
 
 ## Anti-goals (a failure even if it works)
 
@@ -40,7 +42,7 @@ It answers part of the State contract's calculator item (due 2027-01-15): compar
 
 ## What the design rests on
 
-Measured on `e295e85` by running the engine over all 18 groups. The throwaway probes become tests (see "How we know it is right").
+Measured on `e295e85`, before the Underhill Town fix, by running the engine over all 18 groups. With the fix (tried on a scratch copy), 244 rows have both rates, four are blank and 150 of the 244 match in 2034. The throwaway probes become tests (see "How we know it is right").
 
 | Fact | Figure |
 |---|---|
@@ -85,7 +87,7 @@ Town               SU      Group   Difference     SU      Group   Difference
 -- Rutland Northeast --
 Chittenden       $1.7139  $1.3888  $0.3251 less  $x.xxxx  $x.xxxx  ...
 
-New formula assumptions   State rate [1.00]   Yield [8,596, open question 2]
+New formula assumptions   State rate [1.00]   Yield [8,596]
 > Why many new-formula rates are the same
 > What we filled in, and where it came from
 > What this leaves out
@@ -102,9 +104,9 @@ Rows are grouped by SU. The difference is the group rate less the SU rate, worke
 - **Group 14.** Say it is one district and there is nothing to compare. No table.
 - **Multipliers.** Two, both starting at 1: one for every SU in the group, one for the whole group. They must be above 0. A one-district SU always runs at 1, because nothing merged. Its figure comes from the one-member run for both rule sets; that is within 0.00014 of the district's own rate today for all 25 such SUs.
 - **New formula year.** 2030 to 2034, starting at 2034, when the new formula stands alone.
-- **State rate and yield.** Start at the data year's own figures: FY2026 base homestead rate ($1.00) and property yield ($8,596; open question 2). Both are labelled as what-ifs.
+- **State rate and yield.** Start at the data year's own figures: FY2026 base homestead rate ($1.00) and property yield ($8,596). Both boxes can be edited, and both are labelled as what-ifs.
 - **Filled in, shown but not editable:** student counts and weights, spending (FY2026 and FY2025), population density, the Act 84 cut (the largest among the members), the statewide average, each town's common level of appraisal.
-- **Missing data.** With the Underhill Town join fixed (open question 1), no figure is missing and there is no missing-data box. The four Windham and Stannard cells stay blank, with the reason: a second district outside the group also taxes the town. If a later data build leaves a town without a common level of appraisal, its cells show a dash and the reason.
+- **Missing data.** With the Underhill Town join fixed, no figure is missing and there is no missing-data box. The four Windham and Stannard cells stay blank, with the reason: a second district outside the group also taxes the town. If a later data build leaves a town without a common level of appraisal, its cells show a dash and the reason.
 - **Not law yet.** The new-formula side carries the foundation card's "not law yet" note, and for 2031 to 2033 one new line saying the rates leave out a floor in the law that could change them. The card's own 2031 to 2033 notes are about the payment, not the rate, so they are not reused.
 - **Link.** Carries group, both multipliers, year, rate and yield. Bad values fall back to the start value, with a note.
 
@@ -118,21 +120,16 @@ Rows are grouped by SU. The difference is the group rate less the SU rate, worke
 ## Constraints
 
 - Public words at about a 5th-grade level (AGENT.md). Gloss *supervisory union* and *common level of appraisal* on first use. The label is "Spending multiplier", the owner's words, never savings. `/combiner/` calls it "spending factor"; the page says once that they are the same thing.
-- `/combiner/`, `/model/` and `/model/foundation/` keep every number and all their text; only the shared menu changes. The one exception is `/combiner/`'s Underhill Town row, which gains a rate if open question 1 goes the recommended way.
+- `/combiner/`, `/model/` and `/model/foundation/` keep every number and all their text; only the shared menu changes. The exception is Underhill Town: the data fix gives it a rate on `/combiner/` and a common level of appraisal in `/model/`'s and `/model/foundation/`'s town pickers.
 - FY2026 parameters and the foundation set are signed. An unsigned value shows a dash, as elsewhere.
 
 ## How we know it is right
 
 1. For all 18 groups, both columns equal `runCombiner` and the foundation card run directly on the same districts, at multipliers 1 and 0.95.
-2. The blank rows are exactly the known ones, each with its reason: four with the Underhill join fixed, five without.
+2. The blank rows are exactly the known ones, each with its reason: Windham in Groups 3 and 5, Stannard in Groups 11 and 15.
 3. In 2034, merged payments equal the members' payments added up, within a dollar.
 4. The page's words use none of the banned words.
 5. In a real browser, at desktop and 390 px: Groups 2, 3, 13, 14 and 18, a changed multiplier, a copied link. The accessibility check covers the page.
-
-## Open questions for the owner
-
-1. **Underhill Town's common level of appraisal.** (a, recommended) Join the Tax table's "Underhill" row in a small data PR first. The page then needs no missing-data box, and `/combiner/` gains a rate for the town too. (b) Leave the data alone and give this page a box that starts at 0.8416.
-2. **Where the yield starts.** (a, recommended) $8,596, the FY2026 figure, so the whole page is one year. (b) $9,401, the FY2027 figure `/model/` opens on.
 
 ## What this leaves open
 
