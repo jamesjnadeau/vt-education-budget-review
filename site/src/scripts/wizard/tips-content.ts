@@ -60,7 +60,7 @@ const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
 // boxes and math words, so a visitor does not hear the same popover on every step.
 const BOXES_STUDENTS: Record<Tool, string> = {
   model:
-    'These are the numbers this step uses. Most start from the State’s own figures. You can type your own. A number you type is not a published figure.',
+    'Load a district and the boxes start from its State figures. You can type your own. A number you type is not a published figure.',
   combiner:
     'This shows each district’s students and the group’s total, from the State’s long-term counts. Open “Why are some boxes blank?” to read why.',
 };
@@ -71,13 +71,20 @@ const MATH_STUDENTS: Tip = {
   text: 'This shows the math with your numbers. Read it from the top. Each line is a number, a sign, another number, and what they make.',
   side: 'left',
 };
-const LEGEND: Tip = {
+// The combiner’s Students step has no box to click on real data, so its legend skips the yellow sentence.
+const LEGEND_TEXT: Record<Tool, string> = {
+  model:
+    'Click a box and its number lights up yellow in the math. Dashed numbers come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
+  combiner:
+    'Numbers with a dashed line come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
+};
+const legendFor = (tool: Tool): Tip => ({
   key: 'legend',
   selector: '.wizard-math .wizard-legend',
   title: 'The colors',
-  text: 'Click a box and its number lights up yellow in the math. Dashed numbers come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
+  text: LEGEND_TEXT[tool],
   side: 'top',
-};
+});
 const HELP_LINE = 'Stuck? Open the note under a line to see what the law says.';
 const MODEL_HELP_TEXT =
   'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says. A box still to fill shows up in the math as “Needs”.';
@@ -100,44 +107,49 @@ const NEXT: Tip = {
   absolute: true,
 };
 
+const EXTRA_MATH =
+  'This works out the change for each grade group, then the extra weight for students from lower-income homes and students learning English.';
+const SPARSE_MATH =
+  'This looks up the weight for people per square mile, then works out the weight for small schools. It adds the weights up and checks the total against last year’s count.';
+
 type LaterStep = Exclude<MiddleStep, 'students'>;
 /** Words for the boxes and the math of the steps after Students. Each is true of that step alone. */
 const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = {
   model: {
     extra_weight: {
       boxes: 'These are the counts of students from lower-income homes and students learning English. You can type your own.',
-      math: `This works out the extra weight for students from lower-income homes and for students learning English. ${HELP_LINE}`,
+      math: `${EXTRA_MATH} ${HELP_LINE}`,
     },
     sparse_small: {
       boxes: 'These are the people per square mile, any small schools, and last year’s student count.',
-      math: `This looks up the weight for people per square mile. It then works out the weight for small schools. ${HELP_LINE}`,
+      math: `${SPARSE_MATH} ${HELP_LINE}`,
     },
     spending_town: {
       boxes: 'These are what the district spends and the town’s appraisal ratio. Loading a district fills in what it can.',
-      math: `This works out spending for each weighted student, then turns the town’s appraisal ratio into a divisor. ${HELP_LINE}`,
+      math: `This works out spending for each weighted student (each student counted with any extra weight). It then turns the town’s appraisal ratio into a number to divide by. ${HELP_LINE}`,
     },
     state_figure: {
-      boxes: 'These are the State’s average spending per weighted student, and amounts for a capital reserve, bonds and the Act 84 cut.',
-      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending and the Act 84 cut can change it. ${HELP_LINE}`,
+      boxes: 'These are the State’s average spending per student, and amounts for a capital reserve (a building fund) and old building loans (bonds). One more is the Act 84 cut (a short-term cut in some districts’ tax rate).',
+      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending (spending far above the State average) and the Act 84 cut can change it. ${HELP_LINE}`,
     },
   },
   combiner: {
     extra_weight: {
       boxes:
         'These are the counts of students from lower-income homes and students learning English for the whole group. A box shows only where the State has no count. Open “Why are some boxes blank?” to read why.',
-      math: `This works out the extra weight for the group’s students from lower-income homes and students learning English. ${HELP_LINE}`,
+      math: `${EXTRA_MATH} ${HELP_LINE}`,
     },
     sparse_small: {
       boxes: 'This is the people per square mile for the group, and any small schools. Open “Why are some boxes blank?” to read why.',
-      math: `This looks up the weight for people per square mile. It then works out the weight for small schools. ${HELP_LINE}`,
+      math: `${SPARSE_MATH} ${HELP_LINE}`,
     },
     spending_town: {
       boxes: 'This is the spending factor. It starts at 1, so any change in spending is one you chose.',
-      math: `This works out the new district’s spending for each weighted student. It then turns each town’s appraisal ratio into a divisor. ${HELP_LINE}`,
+      math: `This works out the new district’s spending for each weighted student (each student counted with any extra weight). It then turns each town’s appraisal ratio into a number to divide by. ${HELP_LINE}`,
     },
     state_figure: {
-      boxes: 'These are the State’s average spending per weighted student and the Act 84 cut. Both start filled in, and you can change them.',
-      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending and the Act 84 cut can change it. ${HELP_LINE}`,
+      boxes: 'These are the State’s average spending per weighted student and the Act 84 cut (a short-term cut in some districts’ tax rate). Both start filled in, and you can change them.',
+      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending (spending far above the State average) and the Act 84 cut can change it. ${HELP_LINE}`,
     },
   },
 };
@@ -146,7 +158,7 @@ function middle(tool: Tool, step: MiddleStep): Tip[] {
   const ask: Tip = { key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' };
   if (step === 'students') {
     const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'right' };
-    return [ask, boxes, MATH_STUDENTS, LEGEND, HELP[tool], NEXT];
+    return [ask, boxes, MATH_STUDENTS, legendFor(tool), HELP[tool], NEXT];
   }
   const words = LATER[tool][step];
   const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: words.boxes, side: 'right' };
@@ -193,7 +205,7 @@ const START: Record<Tool, Tip[]> = {
       key: 'cards',
       selector: '.wizard-cards',
       title: 'Three ways to start',
-      text: 'Pick a merger study group, or a supervisory union. A supervisory union is a set of districts that share one main office. Or pick the districts yourself.',
+      text: 'Pick a merger study group (a group of districts the law asked to study joining into larger ones), or a supervisory union. A supervisory union is a set of districts that share one central office. Or pick the districts yourself.',
       side: 'bottom',
     },
     {
@@ -225,7 +237,7 @@ const DISTRICTS: Tip[] = [
     key: 'search',
     selector: 'label[for="combiner-search"]',
     title: 'Search',
-    text: 'Type part of a name to find a district or a supervisory union.',
+    text: 'Type part of a name to find a district or a supervisory union (a set of districts that share one central office).',
     side: 'bottom',
   },
   {

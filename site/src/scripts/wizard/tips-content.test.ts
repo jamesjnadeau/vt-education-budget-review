@@ -164,11 +164,39 @@ describe('tour content', () => {
     expect(boxes?.text).toContain('long-term');
   });
 
-  it('words the legend as the page behaves', () => {
+  it('words the legend as the page behaves, per tool', () => {
     const legend = tourFor('funding_taxes', 'students').find((t) => t.key === 'legend');
     expect(legend?.text).toBe(
       'Click a box and its number lights up yellow in the math. Dashed numbers come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
     );
+    expect(tourFor('foundation_best_guess', 'students').find((t) => t.key === 'legend')?.text).toBe(legend?.text);
+    expect(tourFor('combiner', 'students').find((t) => t.key === 'legend')?.text).toBe(
+      'Numbers with a dashed line come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
+    );
+  });
+
+  it('words the later math and boxes tips as round 2 rules', () => {
+    const t = (page: PageId, step: string, key: string) => tourFor(page, step).find((x) => x.key === key)?.text ?? '';
+    for (const page of PAGE_IDS) {
+      expect(t(page, 'extra_weight', 'math')).toContain('the change for each grade group, then the extra weight');
+      expect(t(page, 'sparse_small', 'math')).toContain('adds the weights up and checks the total against last year’s count');
+      expect(t(page, 'spending_town', 'math')).toContain('a number to divide by');
+      expect(t(page, 'spending_town', 'math')).not.toContain('divisor');
+      expect(t(page, 'spending_town', 'math')).toContain('weighted student (each student counted with any extra weight)');
+      expect(t(page, 'state_figure', 'boxes')).toContain('Act 84 cut (a short-term cut in some districts’ tax rate)');
+      expect(t(page, 'state_figure', 'math')).toContain('Excess spending (spending far above the State average)');
+    }
+    for (const page of ['funding_taxes', 'foundation_best_guess'] as const) {
+      expect(t(page, 'state_figure', 'boxes')).toContain('average spending per student,');
+      expect(t(page, 'state_figure', 'boxes')).toContain('capital reserve (a building fund)');
+      expect(t(page, 'state_figure', 'boxes')).toContain('old building loans (bonds)');
+      expect(t(page, 'students', 'boxes')).toBe(
+        'Load a district and the boxes start from its State figures. You can type your own. A number you type is not a published figure.',
+      );
+    }
+    expect(t('combiner', 'state_figure', 'boxes')).toContain('per weighted student');
+    expect(t('combiner', 'districts', 'search')).toContain('supervisory union (a set of districts that share one central office)');
+    expect(t('combiner', 'start', 'cards')).toContain('merger study group (a group of districts the law asked to study joining into larger ones)');
   });
 
   it('glosses weighted student, yield and FY2025 where they first appear in a tour', () => {
