@@ -524,3 +524,13 @@ James Nadeau ticked `docs/audit-signoff-worksheet.md` and signed in chat on 2026
 | --- | --- | --- |
 | ~~Tests that read built pages are skipped in CI, because CI runs the tests before it builds the site.~~ Done: `validate.yml` runs the `site/` tests again after "Build site" and fails on any skip (`.github/scripts/assert-no-skips.mjs`). The first run still skips them; that is expected. | `.github/workflows/validate.yml` | Done. |
 | A hidden count's bound ("at least 1 student") counts children, but the column is ADM, where one preschool child can count as less than one. The `/town/` pages do the same. | `site/src/lib/residents.ts` (`bound`) | Keep; or reword both pages. |
+
+## From the Merger Comparisons page (branch `feat/merger-comparisons`)
+
+| Item | Where | Options |
+| --- | --- | --- |
+| **A Rate today column was added after the first design** (owner, 2026-12-30, after the page was built). It is each town's own district rate today, the figure `/combiner/` shows (`townRatesToday`), beside both mergers in both tables. A town taxed by more than one district today has no single rate today and shows a dash with the reason. The page still has no district-alone column, so the State contract's "existing vs. proposed" comparison is covered for towns but not for districts; keep item 1 of the gap document (PR #148) open for the district side. A merger's rate for a one-district SU can differ from its rate today by 0.0001 (rounding in the two paths). | `site/src/scripts/merger-comparison.ts` (`rateTodayCell`) | Add a district-alone column if wanted. |
+| CSV and Excel downloads. The page has Copy link and Print only. | `site/src/scripts/merger-comparison-tool.ts` | Add them after the page has been used; the Excel code for `/model/` is the pattern. |
+| The pins in `merger-comparison.test.ts` use the FY2026 counts, which carry AOE's averaging mistake (`/ltwadm-error/`). When AOE sends corrected counts and the data is rebuilt, the rates move and the pins must be re-derived, not loosened. | `site/src/scripts/merger-comparison.test.ts` | Re-derive on the new build. |
+| The plan's row pins (248 rows, 244 with both of today's rates, 3 "no change", 150 the same in 2034) count Group 14's three towns. Group 14 is one district, so the page shows no table for it and the test pins the other 17 groups (245, 241, 0, 147) and checks the three towns separately. | `site/src/scripts/merger-comparison.test.ts` | None. |
+| The pooled Act 84 cut is the members' largest, as on `/combiner/`. An SU run with a district outside the group takes that district's cut into account too. | `site/src/scripts/merger-comparison.ts` (`runMerger`) | Keep, as it follows `/combiner/`. |

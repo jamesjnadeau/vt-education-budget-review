@@ -7,8 +7,11 @@
 
 import type { PageId, trackWith } from '../../lib/track.ts';
 
+/** The pages that are wizards. Merger Comparisons has no wizard, so no step or completion to track. */
+export type WizardPageId = Exclude<PageId, 'merger_comparisons'>;
+
 export interface TrackerConfig {
-  page: PageId;
+  page: WizardPageId;
   stepIds: readonly string[];
   stepOfBox: ReadonlyMap<string, string>;
   completion: { step: string; needsRate: boolean };
@@ -16,7 +19,7 @@ export interface TrackerConfig {
 }
 
 /** The step whose view completes the wizard on each page, and whether a computed rate is also needed. */
-export function completionFor(page: PageId): { step: string; needsRate: boolean } {
+export function completionFor(page: WizardPageId): { step: string; needsRate: boolean } {
   switch (page) {
     case 'funding_taxes':
       return { step: 'result', needsRate: true };
@@ -34,7 +37,7 @@ export interface TrackerStepSet {
 }
 
 /** Everything the tracker needs about a page except how to send: used by every wizard page, so none hard-codes its own. */
-export function trackerConfigFor(page: PageId, set: TrackerStepSet): Omit<TrackerConfig, 'send'> {
+export function trackerConfigFor(page: WizardPageId, set: TrackerStepSet): Omit<TrackerConfig, 'send'> {
   return { page, stepIds: set.ids, stepOfBox: set.stepOfBox, completion: completionFor(page) };
 }
 
