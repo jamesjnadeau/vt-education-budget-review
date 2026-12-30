@@ -75,6 +75,8 @@ const PAGE_IDS_BEFORE_WIZARD = [
   'small-school-rows', 'small-school-add', 'small-school-cap-note', 'small-school-row-template',
   // A loaded district's suggested small schools (added on purpose): the block the script draws them in.
   'small-school-suggestions',
+  // The Download Excel button and status line on the Result and compare panels (added by Task 11).
+  'excel-result', 'excel-result-status', 'excel-compare', 'excel-compare-status',
 ];
 
 /** The compare card's slider and three boxes: on the page once each, outside the form. */
@@ -469,11 +471,12 @@ describe('the step panels on the model page', () => {
     expect(rule?.[2]).toMatch(/max-height:\s*none/);
   });
 
-  it('reads the tax rate first on the Result step: its math box comes before everything else in the panel', () => {
+  it('reads the tax rate first on the Result step: its math box comes before every non-Excel control in the panel', () => {
     const result = panelTexts(page)[WIZARD_STEPS.findIndex((s) => s.id === 'result')] ?? '';
     const math = result.indexOf('data-math="result"');
     expect(math).toBeGreaterThanOrEqual(0);
-    const firstControl = result.search(/<(button|input|select|textarea)\b/);
+    // The Download Excel button at the top of the heading comes before the math box by design; skip it.
+    const firstControl = result.search(/<(input|select|textarea)\b|<button\b(?![^>]*excel-button)/);
     expect(firstControl).toBeGreaterThanOrEqual(0);
     expect(math).toBeLessThan(firstControl);
     expect(math).toBeLessThan(result.indexOf('id="summary"'));
