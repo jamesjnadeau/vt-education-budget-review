@@ -982,6 +982,24 @@ div.wizard-eq {
   border-color: var(--border);
   color: var(--link-hover);
 }
+.vtsb-tip .driver-popover-footer {
+  flex-wrap: wrap;
+}
+/* "Turn tips off": a link-like button on its own line under Back / Next. */
+.vtsb-tip .driver-popover-footer .vtsb-tip-off {
+  flex: 0 0 100%;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  text-align: left;
+  text-decoration: underline;
+}
+.vtsb-tip .driver-popover-footer .vtsb-tip-off:hover {
+  background: none;
+  color: var(--link-hover);
+}
 .vtsb-tip .driver-popover-close-btn {
   color: var(--text-muted);
 }
@@ -1027,6 +1045,8 @@ div.wizard-eq {
   .combiner-switch,
   .wizard-tips,
   .wizard-tip-marker,
+  .driver-popover,
+  .driver-overlay,
   .wizard-lines {
     display: none;
   }

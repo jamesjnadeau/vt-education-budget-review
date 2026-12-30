@@ -28,6 +28,13 @@ class N {
   setAttribute(k: string, v: string): void {
     this.attrs.set(k, v);
   }
+  hasAttribute(k: string): boolean {
+    return this.attrs.has(k);
+  }
+  appendChild(n: N): void {
+    n.parent = this;
+    this.children.push(n);
+  }
   querySelector(sel: string): N | null {
     return this.found.get(sel) ?? null;
   }
@@ -104,6 +111,7 @@ function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: s
     for (const sel of SALT) {
       const el = new N('div');
       if (opts.hide?.includes(sel)) el.offsetParent = null;
+      if (sel === '.wizard-math') el.setAttribute('data-math', step);
       p.found.set(sel, el);
     }
     root.found.set(`.wizard-panel[data-step="${step}"]`, p);
@@ -172,13 +180,32 @@ function setup(opts: { broken?: boolean; seed?: Record<string, string>; hide?: s
     sent.push({ name, props, page: o?.page });
   }) as never;
 
-  const mount = () => mountTips(root as never, 'funding_taxes', { store, loadDriver, send, doc: fake as never });
+  const watchers: Array<{ target: unknown; cb: () => void; disconnected: boolean }> = [];
+  const observe = (target: unknown, cb: () => void) => {
+    const w = { target, cb, disconnected: false };
+    watchers.push(w);
+    return {
+      disconnect: () => {
+        w.disconnected = true;
+      },
+    };
+  };
+  /** The page rewrote the children of `target` (innerHTML): the children go, then the live observers run. */
+  const rewrite = (target: N) => {
+    for (const c of target.children) c.parent = null;
+    target.children = [];
+    for (const w of watchers) if (w.target === target && !w.disconnected) w.cb();
+  };
+  switchBtn.focus = () => {
+    fake.activeElement = switchBtn;
+  };
+  const mount = () => mountTips(root as never, 'funding_taxes', { store, loadDriver, send, doc: fake as never, observe: observe as never });
   const step = (id: string) => {
     setCurrent(id);
     root.fire(WIZARD_STEP_EVENT, { detail: { index: 1, id } });
   };
   const flush = () => new Promise<void>((r) => setTimeout(r, 0));
-  return { data, root, row, tourBtn, switchBtn, offer, yes, no, students, start, cards, foot, fake, runs, sent, mount, step, flush, panels };
+  return { data, root, row, tourBtn, switchBtn, offer, yes, no, students, start, cards, foot, fake, runs, sent, mount, step, flush, panels, watchers, rewrite };
 }
 
 describe('mountTips', () => {
@@ -381,10 +408,13 @@ describe('mountTips', () => {
     s.mount();
     s.tourBtn.fire('click');
     await s.flush();
-    const steps = s.runs[0]!.config.steps as Array<{ popover: { title: string; side?: string } }>;
+    const steps = s.runs[0]!.config.steps as Array<{ popover: { title: string; side?: string }; scrollIntoView?: boolean }>;
     expect(steps.find((x) => x.popover.title === 'This step')!.popover.side).toBe('bottom');
+    expect(steps.find((x) => x.popover.title === 'This step')!.scrollIntoView).toBeUndefined();
     expect(steps.find((x) => x.popover.title === 'Ready?')!.popover.side).toBe('top');
+    expect(steps.find((x) => x.popover.title === 'Ready?')!.scrollIntoView).toBe(false);
     expect(steps.find((x) => x.popover.title === 'The boxes')!.popover.side).toBe('top');
+    expect(steps.find((x) => x.popover.title === 'The boxes')!.scrollIntoView).toBe(false);
   });
 
   it('drops a tour whose driver finished loading after the step changed', async () => {
@@ -504,12 +534,79 @@ describe('mountTips', () => {
     };
     const p = lit('P');
     const b = lit('BUTTON');
+    const sm = lit('SUMMARY');
     const onHighlighted = s.runs[0]!.config.onHighlighted as (a: unknown, b: unknown, c: unknown) => void;
     const opts = { driver: { getActiveIndex: () => 0 } };
     onHighlighted(p, null, opts);
     onHighlighted(b, null, opts);
+    onHighlighted(sm, null, opts);
     expect(p.removed).toEqual(['aria-haspopup', 'aria-expanded', 'aria-controls']);
+    expect(sm.removed).toEqual(['aria-haspopup', 'aria-expanded', 'aria-controls']);
     expect(b.removed).toEqual([]);
+  });
+
+  it('keeps the math marker alive when the math box is rewritten, and stops watching after a step change', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    const math = s.students.found.get('.wizard-math')!;
+    const marker = math.children[0]!;
+    expect(marker.className).toBe('wizard-tip-marker');
+    s.rewrite(math);
+    expect(math.children[0]).toBe(marker);
+    expect(math.children).toHaveLength(1);
+    s.rewrite(math); // a second redraw
+    expect(math.children).toEqual([marker]);
+    s.step('extra_weight');
+    expect(s.watchers.filter((w) => w.target === math).every((w) => w.disconnected)).toBe(true);
+    s.rewrite(math);
+    expect(math.children).toEqual([]);
+  });
+
+  it('puts “Turn tips off” in a tour popover’s footer, not in a marker tip', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const render = s.runs[0]!.config.onPopoverRender as (p: { footer: N }) => void;
+    const footer = new N('div');
+    render({ footer });
+    expect(footer.children).toHaveLength(1);
+    expect(footer.children[0]!.textContent).toBe('Turn tips off');
+    expect(footer.children[0]!.attrs.get('type')).toBe('button');
+    s.students.found.get('.wizard-boxes')!.children[0]!.fire('click', { stopPropagation: () => {} });
+    await s.flush();
+    expect(s.runs[1]!.config.onPopoverRender).toBeUndefined();
+  });
+
+  it('“Turn tips off” turns tips off, clears the markers, closes the tour and focuses the switch', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    s.tourBtn.fire('click');
+    await s.flush();
+    const footer = new N('div');
+    (s.runs[0]!.config.onPopoverRender as (p: { footer: N }) => void)({ footer });
+    footer.children[0]!.fire('click');
+    expect(s.switchBtn.attrs.get('aria-pressed')).toBe('false');
+    expect(s.switchBtn.textContent).toBe('Tips: off');
+    expect(s.data['vtsb-tips']).toBe('off');
+    expect(s.students.found.get('.wizard-boxes')!.children).toHaveLength(0);
+    expect(s.runs[0]!.destroyed).toBe(1);
+    s.fake.activeElement = null; // driver.js leaves focus on the page
+    await s.flush();
+    expect(s.fake.activeElement).toBe(s.switchBtn);
+  });
+
+  it('a step toured by hand does not play again by itself', async () => {
+    const s = setup({ seed: { 'vtsb-tips': 'on', 'vtsb-tips-offered': '1' } });
+    s.mount();
+    s.tourBtn.fire('click'); // students, by the button
+    await s.flush();
+    s.step('extra_weight');
+    await s.flush();
+    expect(s.runs).toHaveLength(2);
+    s.step('students');
+    await s.flush();
+    expect(s.runs).toHaveLength(2);
   });
 });
 

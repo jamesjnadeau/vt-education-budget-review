@@ -19,10 +19,12 @@ export interface Tip {
   column?: string;
 }
 
+/** A ? marker: where it sits (`selector`, the whole column) and the tip it opens. */
 export interface Marker {
   key: string;
   selector: string;
   label: string;
+  tip: Tip;
 }
 
 type Tool = 'model' | 'combiner';
@@ -38,11 +40,11 @@ const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
     students:
       'Here you give the number of students who live in the district and go to school. Use the average for each school year.',
     extra_weight:
-      'Some students count extra. That extra is called weight. Students from lower-income homes and students learning English can add weight.',
+      'Some students count extra. That extra is called weight. Students from lower-income homes and students learning English can add weight. Some grades count a little more or less, too.',
     sparse_small:
-      'Places where few people live can count extra students. Very small schools can count extra too. Here you give the people per square mile and your small schools.',
+      'Students in places where few people live can count extra. So can students in very small schools. Here you give the people per square mile and your small schools.',
     spending_town:
-      'Here you give what the district spends. You also give the town’s appraisal ratio, which is how close its listed home values are to real sale prices.',
+      'Here you give what the district spends. You also give the town’s common level of appraisal (how close town values are to real sale prices).',
     state_figure:
       'Here the State turns spending per weighted student (each student counted with any extra weight) into a rate. It uses a dollar figure the State sets each year, called the yield.',
   },
@@ -50,11 +52,11 @@ const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
     students:
       'This is the group you picked and how many students it has. Students are counted in the district where they live and go to school.',
     extra_weight:
-      'Some students count extra. That extra is called weight. Where the State has no count for a district, you give the number for the whole group.',
+      'Some students count extra. That extra is called weight. Where the State has no count for a district, you give the number for the whole group. Some grades count a little more or less, too.',
     sparse_small:
-      'Places where few people live can count extra students. Very small schools can count extra too. Here you give the people per square mile for the group.',
+      'Students in places where few people live can count extra. So can students in very small schools. Here you give the people per square mile for the group.',
     spending_town:
-      'Here you say how much the new district would spend. A factor of 1 means the same total as now. Each town’s rate also uses its appraisal ratio, which is how close its listed home values are to real sale prices.',
+      'Here you say how much the new district would spend. A factor of 1 means the same total as now. Each town’s rate also uses its common level of appraisal (how close town values are to real sale prices).',
     state_figure:
       'Here the State turns spending per weighted student (each student counted with any extra weight) into a rate. It uses a dollar figure the State sets each year, called the yield.',
   },
@@ -67,7 +69,7 @@ const BOXES_STUDENTS: Record<Tool, string> = {
   model:
     'Load a district and the boxes start from its State figures. You can type your own. A number you type is not a published figure.',
   combiner:
-    'This shows each district’s students and the group’s total, from the State’s long-term counts. Open “Why are some boxes blank?” to read why.',
+    'This shows each district’s students and the group’s total. These are the State’s long-term counts: students who live in a district and are enrolled, averaged over two school years. Open “Why are some boxes blank?” to read why.',
 };
 // A column is taller than the screen, so a tip on the whole column gets flipped sideways and covers the
 // other column. Tips point at a short anchor at the top of the column instead.
@@ -135,8 +137,8 @@ const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = 
       math: `${SPARSE_MATH} ${HELP_LINE}`,
     },
     spending_town: {
-      boxes: 'These are what the district spends and the town’s appraisal ratio. Loading a district fills in what it can.',
-      math: `This works out spending for each weighted student (each student counted with any extra weight). It then turns the town’s appraisal ratio into a number to divide by. ${HELP_LINE}`,
+      boxes: 'These are what the district spends and the town’s common level of appraisal. Loading a district fills in what it can.',
+      math: `This works out spending for each weighted student (each student counted with any extra weight). It then turns the town’s common level of appraisal into a number to divide by. ${HELP_LINE}`,
     },
     state_figure: {
       boxes: 'These are the State’s average spending per student, and amounts for a capital reserve (a building fund) and old building loans (bonds). One more is the Act 84 cut (a short-term cut in some districts’ tax rate).',
@@ -155,7 +157,7 @@ const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = 
     },
     spending_town: {
       boxes: 'This is the spending factor. It starts at 1, so any change in spending is one you chose.',
-      math: `This works out the new district’s spending for each weighted student (each student counted with any extra weight). It then turns each town’s appraisal ratio into a number to divide by. ${HELP_LINE}`,
+      math: `This works out the new district’s spending for each weighted student (each student counted with any extra weight). It then turns each town’s common level of appraisal into a number to divide by. ${HELP_LINE}`,
     },
     state_figure: {
       boxes: 'These are the State’s average spending per weighted student and the Act 84 cut (a short-term cut in some districts’ tax rate). Both start filled in, and you can change them.',
@@ -187,7 +189,7 @@ function middle(tool: Tool, step: MiddleStep): Tip[] {
   const ask: Tip = { key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' };
   if (step === 'students') {
     const boxes: Tip = { key: 'boxes', selector: BOXES_ANCHOR[tool][step], column: BOXES_COLUMN, title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'top' };
-    return [ask, boxes, MATH_STUDENTS, legendFor(tool), HELP[tool], NEXT];
+    return [ask, boxes, MATH_STUDENTS, HELP[tool], legendFor(tool), NEXT];
   }
   const words = LATER[tool][step];
   const boxes: Tip = { key: 'boxes', selector: BOXES_ANCHOR[tool][step], column: BOXES_COLUMN, title: 'The boxes', text: words.boxes, side: 'top' };
@@ -195,7 +197,7 @@ function middle(tool: Tool, step: MiddleStep): Tip[] {
   return [ask, boxes, math, NEXT];
 }
 
-const START_ASK = 'Pick how you want to begin. You can change every number later.';
+const START_ASK = 'Pick how you want to begin. You can change the numbers in the boxes later.';
 
 const START: Record<Tool, Tip[]> = {
   model: [
@@ -316,13 +318,13 @@ const RESULT_HELP: Record<Tool, Tip> = {
 const RESULT: Record<Tool, Tip[]> = {
   model: [
     RESULT_MATH,
-    { key: 'summary', selector: '#summary', title: 'In short', text: 'This sums up the result in a few lines.', side: 'right' },
+    { key: 'summary', selector: '#summary', title: 'In short', text: 'This sums up the result in a few lines.', side: 'top' },
     {
       key: 'blockers',
       selector: '#blockers',
       title: 'If it is stuck',
       text: 'If a number is missing, it is listed here. Fill in that box and the rate appears.',
-      side: 'right',
+      side: 'top',
     },
     {
       key: 'share',
@@ -374,7 +376,7 @@ const COMPARE: Tip[] = [
     key: 'boxes',
     selector: '.foundation-boxes label',
     title: 'Three boxes',
-    text: 'These are the numbers the card uses: FY2025 (the 2024–2025 school year) spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each student.',
+    text: 'These are the numbers the card uses: FY2025 (the 2024–2025 school year) spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each weighted student.',
     side: 'top',
   },
   {
@@ -382,7 +384,7 @@ const COMPARE: Tip[] = [
     selector: '[data-math=compare] .wizard-math-title',
     column: '[data-math=compare]',
     title: 'The math',
-    text: 'This shows the math for the new formula with your numbers. Read it from the top. Green numbers come from an earlier line.',
+    text: 'This shows the math for the new formula with your numbers. Read it from the top. Green numbers were worked out on an earlier line.',
     side: 'top',
   },
   {
@@ -410,7 +412,8 @@ const MARKER_LABELS: Record<string, string> = {
   tray: 'About your group',
 };
 
-function tourOf(page: PageId, stepId: string): Tip[] {
+/** The tips of one step's tour, in order. Empty for a step the page does not have. */
+export function tourFor(page: PageId, stepId: string): readonly Tip[] {
   const tool = toolOf(page);
   if ((MIDDLE_STEPS as readonly string[]).includes(stepId)) return middle(tool, stepId as MiddleStep);
   if (stepId === 'start') return START[tool];
@@ -418,11 +421,6 @@ function tourOf(page: PageId, stepId: string): Tip[] {
   if (stepId === 'result') return page === 'foundation_best_guess' ? [] : RESULT[tool];
   if (stepId === 'compare') return COMPARE;
   return [];
-}
-
-/** The tips of one step's tour, in order. Empty for a step the page does not have. */
-export function tourFor(page: PageId, stepId: string): readonly Tip[] {
-  return tourOf(page, stepId);
 }
 
 const MARKER_KEYS: Record<string, readonly string[]> = {
@@ -438,12 +436,12 @@ const MARKER_KEYS: Record<string, readonly string[]> = {
 };
 
 /** The ? markers of one step. Each `key` is one of the step's tips. */
-export function markersFor(page: PageId, stepId: string): ReadonlyArray<{ key: string; selector: string; label: string }> {
-  const tour = tourOf(page, stepId);
+export function markersFor(page: PageId, stepId: string): readonly Marker[] {
+  const tour = tourFor(page, stepId);
   const out: Marker[] = [];
   for (const key of MARKER_KEYS[stepId] ?? []) {
     const tip = tour.find((t) => t.key === key);
-    if (tip !== undefined) out.push({ key, selector: tip.column ?? tip.selector, label: MARKER_LABELS[key] ?? key });
+    if (tip !== undefined) out.push({ key, selector: tip.column ?? tip.selector, label: MARKER_LABELS[key] ?? key, tip });
   }
   return out;
 }

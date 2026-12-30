@@ -89,5 +89,8 @@ describe('wizard.css print rule', () => {
     const m = /([^{}]*\.wizard-tips[^{}]*\.wizard-tip-marker[^{}]*|[^{}]*\.wizard-tip-marker[^{}]*\.wizard-tips[^{}]*)\{([^}]*)\}/.exec(block);
     expect(m).not.toBeNull();
     expect(m![2]).toContain('display: none');
+    // The popover and its overlay are not printed either.
+    expect(m![1]).toContain('.driver-popover');
+    expect(m![1]).toContain('.driver-overlay');
   });
 });

@@ -31,13 +31,10 @@ describe.skipIf(!built)('built pages and the guided tips', () => {
     expect(rows[0]).toMatch(/\shidden(?=[\s>])/);
   });
 
-  it.each(['index.html', 'town/alburgh/index.html', 'methodology/index.html', 'combiner/how-to/index.html'])(
-    '%s has no controls row',
-    (rel) => {
-      if (!existsSync(join(DIST, rel))) return; // a page this build does not have
-      expect(html(rel)).not.toMatch(/data-wizard-tips/);
-    },
-  );
+  it.each(['index.html', 'town/alburgh/index.html', 'methodology/index.html', 'faq/index.html'])('%s has no controls row', (rel) => {
+    expect(existsSync(join(DIST, rel)), rel).toBe(true);
+    expect(html(rel)).not.toMatch(/data-wizard-tips/);
+  });
 
   it('no built page outside the three tools references a driver chunk', () => {
     const others = allHtml(DIST).filter((rel) => !TOOLS.includes(rel.split('\\').join('/')));
@@ -46,7 +43,32 @@ describe.skipIf(!built)('built pages and the guided tips', () => {
     expect(linking).toEqual([]);
   });
 
+  /** Every chunk a script pulls in with a static `import ... from "./x.js"`; a dynamic `import(...)` is not followed. */
+  function staticGraph(entry: string): Set<string> {
+    const seen = new Set<string>();
+    const todo = [entry];
+    while (todo.length > 0) {
+      const name = todo.pop()!;
+      if (seen.has(name)) continue;
+      seen.add(name);
+      const file = join(DIST, '_astro', name);
+      if (!existsSync(file)) continue;
+      const src = readFileSync(file, 'utf8');
+      for (const m of src.matchAll(/(?:^|[;}\s,])(?:import|export)\s*(?:[^"'`()]*?from\s*|\s*)["']\.\/([^"'`]+\.js)["']/g)) todo.push(m[1]!);
+    }
+    return seen;
+  }
+
   it.each(TOOLS)('%s does not load the driver.js script with the page', (rel) => {
-    expect(html(rel)).not.toMatch(/\/_astro\/driver\.js\.[^"']*\.js/);
+    const entries = [...html(rel).matchAll(/<script[^>]*type="module"[^>]*src="\/_astro\/([^"]+\.js)"/g)].map((m) => m[1]!);
+    expect(entries.length, 'the page has a module script').toBeGreaterThan(0);
+    const loaded = new Set(entries.flatMap((e) => [...staticGraph(e)]));
+    expect(loaded.size, 'the walk follows imports').toBeGreaterThan(entries.length);
+    expect([...loaded].filter((n) => /^driver\.js\./.test(n))).toEqual([]);
+    // The walk can fail: the driver chunk exists and the tips code reaches it by a dynamic import.
+    const driver = readdirSync(join(DIST, '_astro')).filter((n) => /^driver\.js\..*\.js$/.test(n));
+    expect(driver).toHaveLength(1);
+    const tipsChunk = readdirSync(join(DIST, '_astro')).find((n) => /^tips-dom\..*\.js$/.test(n))!;
+    expect(readFileSync(join(DIST, '_astro', tipsChunk), 'utf8')).toContain(`import(\`./${driver[0]}\`)`);
   });
 });

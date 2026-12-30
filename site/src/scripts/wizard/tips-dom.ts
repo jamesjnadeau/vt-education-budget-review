@@ -1,6 +1,7 @@
 // DOM glue for the guided tips: draws the controls row, the ? markers and the driver.js tours.
 // Every decision lives in tips.ts / tips-content.ts; this file only reads and writes the DOM.
-// driver.js and its CSS load on demand (dynamic import), never with the page.
+// The driver.js script loads on demand (dynamic import), never with the page. Its CSS is imported in the same
+// place, but the build hoists it into a stylesheet the three tool pages link (about 2 KB), so it loads with the page.
 
 import type { driver as driverFn } from 'driver.js';
 
@@ -8,6 +9,8 @@ import { track, type PageId } from '../../lib/track.ts';
 import { WIZARD_STEP_EVENT, type WizardStepDetail } from './shell.ts';
 import { answerOffer, readState, safeStore, setOn, shouldAutoPlay, type TipsState, type TipsStore } from './tips.ts';
 import { canShow, markersFor, tourFor, type Tip } from './tips-content.ts';
+
+const TURN_OFF_TEXT = 'Turn tips off';
 
 export type DriverFactory = typeof driverFn;
 type Source = 'button' | 'auto' | 'marker' | 'offer';
@@ -17,7 +20,15 @@ export interface TipsDeps {
   loadDriver?: () => Promise<DriverFactory>;
   send?: typeof track;
   doc?: Document;
+  /** Calls `cb` whenever the children of `target` change. Injected so tests can drive it. */
+  observe?: (target: Element, cb: () => void) => { disconnect(): void };
 }
+
+const defaultObserve = (target: Element, cb: () => void): { disconnect(): void } => {
+  const mo = new MutationObserver(cb);
+  mo.observe(target, { childList: true });
+  return mo;
+};
 
 const defaultLoadDriver = async (): Promise<DriverFactory> => {
   const [mod] = await Promise.all([import('driver.js'), import('driver.js/dist/driver.css')]);
@@ -47,6 +58,7 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
   const doc = deps.doc ?? document;
   const send = deps.send ?? track;
   const loadDriver = deps.loadDriver ?? defaultLoadDriver;
+  const observe = deps.observe ?? defaultObserve;
   const store = deps.store ?? safeStore(() => window.localStorage);
 
   const row = root.querySelector<HTMLElement>('[data-wizard-tips]');
@@ -60,6 +72,9 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
   let state: TipsState = readState(store);
   const toured = new Set<string>();
   let markers: HTMLElement[] = [];
+  let watchers: Array<{ disconnect(): void }> = [];
+  /** Where focus goes once the tour that is closing has handed it back. */
+  let focusAfter: HTMLElement | null = null;
   let open: { destroy(): void } | null = null;
   let gone = false;
 
@@ -127,10 +142,27 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
         const r = el.getBoundingClientRect();
         if (r.top < 320 || r.bottom > (doc.defaultView?.innerHeight ?? 0) - 60) el.scrollIntoView({ block: 'center', behavior: 'instant' });
       },
+      // A tour (not a single marker tip) offers a way out of the tips for good, in its footer.
+      ...(single
+        ? {}
+        : {
+            onPopoverRender: (popover: { footer: HTMLElement }) => {
+              const off = doc.createElement('button');
+              off.setAttribute('type', 'button');
+              off.className = 'vtsb-tip-off';
+              off.textContent = TURN_OFF_TEXT;
+              off.addEventListener('click', () => {
+                focusAfter = switchBtn;
+                applyState(setOn(store, false));
+                closeTour();
+              });
+              popover.footer.appendChild(off);
+            },
+          }),
       onHighlighted: (el, _step, opts) => {
         last = Math.max(last, opts.driver.getActiveIndex() ?? 0);
         // driver.js marks the lit element as a popup trigger; a paragraph or a div may not carry those ARIA attributes.
-        if (el && !/^(BUTTON|A|SUMMARY)$/.test(el.tagName)) {
+        if (el && !/^(BUTTON|A)$/.test(el.tagName)) {
           for (const a of ['aria-haspopup', 'aria-expanded', 'aria-controls']) el.removeAttribute(a);
         }
       },
@@ -140,7 +172,10 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
         // driver.js hands focus back after this hook; settle once it has.
         setTimeout(() => {
           // A tip opened from a ? marker hands focus back to that marker, when it is still on the page.
-          if (!gone && open === null && returnTo?.isConnected && returnTo.offsetParent !== null) returnTo.focus();
+          const to = focusAfter;
+          focusAfter = null;
+          if (!gone && open === null && to) to.focus();
+          else if (!gone && open === null && returnTo?.isConnected && returnTo.offsetParent !== null) returnTo.focus();
           else rescueFocus();
         }, 0);
       },
@@ -157,10 +192,13 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
   }
 
   function tourStep(step: string, source: Source): Promise<void> {
+    toured.add(step); // a step toured by hand does not play again by itself
     return run(step, resolveTips(tourFor(page, step), panelOf(step), doc), source, false);
   }
 
   function clearMarkers(): void {
+    for (const w of watchers) w.disconnect();
+    watchers = [];
     for (const m of markers) m.remove();
     markers = [];
   }
@@ -169,15 +207,12 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     clearMarkers();
     const panel = panelOf(step);
     if (panel === null) return;
-    const tips = tourFor(page, step);
     const marked = new Set<HTMLElement>();
     for (const m of markersFor(page, step)) {
-      const tip = tips.find((t) => t.key === m.key);
-      if (!tip) continue;
+      const tip = m.tip;
       const hostTip = { ...tip, selector: m.selector };
       const host = resolveTips([hostTip], panel, doc)[0]; // where the marker sits: the whole column
-      const hit = resolveTips([tip], panel, doc)[0]; // what the popover points at: a short anchor
-      if (!host || !hit || marked.has(host.el)) continue;
+      if (!host || !resolveTips([tip], panel, doc)[0] || marked.has(host.el)) continue;
       marked.add(host.el);
       const btn = doc.createElement('button');
       btn.setAttribute('type', 'button');
@@ -186,12 +221,24 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
       btn.textContent = '?';
       btn.addEventListener('click', (ev) => {
         ev?.stopPropagation?.();
-        void run(step, [resolveTips([tip], panel, doc)[0] ?? hit], 'marker', true, btn); // the math box is redrawn, so look the anchor up again
+        const again = resolveTips([tip], panel, doc)[0]; // the math box is redrawn, so look the anchor up again
+        if (again) void run(step, [again], 'marker', true, btn);
       });
       const grid = /grid|flex/.test(doc.defaultView?.getComputedStyle(host.el).display ?? '');
       // A grid or flex container lays its children out as cells, so the marker goes just before it.
       if (grid && host.el.parentNode) host.el.parentNode.insertBefore(btn, host.el);
-      else host.el.insertBefore(btn, host.el.firstChild);
+      else {
+        host.el.insertBefore(btn, host.el.firstChild);
+        // The math boxes are redrawn with innerHTML, which wipes the marker: put it back first in the box.
+        if (host.el.hasAttribute('data-math')) {
+          const box = host.el;
+          watchers.push(
+            observe(box, () => {
+              if (!gone && btn.parentNode !== box) box.insertBefore(btn, box.firstChild);
+            }),
+          );
+        }
+      }
       markers.push(btn);
     }
   }
@@ -239,7 +286,6 @@ export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}):
     drawMarkers(detail.id);
     const activeTag = doc.activeElement ? doc.activeElement.tagName.toUpperCase() : null;
     if (shouldAutoPlay({ on: state.on, stepId: detail.id, toured, activeTag })) {
-      toured.add(detail.id);
       void tourStep(detail.id, 'auto');
     }
   };

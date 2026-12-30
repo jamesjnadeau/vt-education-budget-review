@@ -58,7 +58,7 @@ describe('tour content', () => {
 
   it('pins the order of keys in each step', () => {
     for (const page of ['funding_taxes', 'foundation_best_guess', 'combiner'] as const) {
-      expect(tourFor(page, 'students').map((t) => t.key), `${page}/students`).toEqual(['ask', 'boxes', 'math', 'legend', 'help', 'next']);
+      expect(tourFor(page, 'students').map((t) => t.key), `${page}/students`).toEqual(['ask', 'boxes', 'math', 'help', 'legend', 'next']);
       for (const step of ['extra_weight', 'sparse_small', 'spending_town', 'state_figure']) {
         expect(tourFor(page, step).map((t) => t.key), `${page}/${step}`).toEqual(['ask', 'boxes', 'math', 'next']);
       }
@@ -68,6 +68,9 @@ describe('tour content', () => {
       expect(tourFor(page, 'compare').map((t) => t.key)).toEqual(['year', 'boxes', 'math', 'about', 'contact']);
     }
     expect(tourFor('funding_taxes', 'result').map((t) => t.key)).toEqual(['math', 'summary', 'blockers', 'share', 'download', 'help']);
+    for (const key of ['summary', 'blockers']) {
+      expect(tourFor('funding_taxes', 'result').find((t) => t.key === key)?.side, key).toBe('top');
+    }
     expect(tourFor('combiner', 'start').map((t) => t.key)).toEqual(['ask', 'cards', 'year', 'after']);
     expect(tourFor('combiner', 'districts').map((t) => t.key)).toEqual(['ask', 'search', 'list', 'tray', 'next']);
     expect(tourFor('combiner', 'result').map((t) => t.key)).toEqual(['math', 'towns', 'share', 'help']);
