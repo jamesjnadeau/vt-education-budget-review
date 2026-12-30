@@ -56,8 +56,9 @@ export function mergerSources(
 export interface MergerBoxes {
   suFactor: number;
   groupFactor: number;
-  statewideRate: number;
-  supplementalYield: number;
+  /** Null when its box is blank or bad: the new-formula cells are then dashes, today's rules still show. */
+  statewideRate: number | null;
+  supplementalYield: number | null;
 }
 
 export interface MergerRun {
@@ -147,11 +148,14 @@ function todayCell(run: MergerRun, town: string, data: CombinerData): RateCell {
   return value === null ? { value: null, reason: todayReason(run, town, data) } : { value, reason: null };
 }
 
-function yearCell(run: MergerRun, town: string, year: FoundationYear, blocked: boolean, today: RateCell): RateCell {
+function yearCell(run: MergerRun, town: string, year: FoundationYear, blocked: boolean, today: RateCell, data: CombinerData): RateCell {
   if (today.value === null) return { value: null, reason: today.reason };
   if (blocked) return { value: null, reason: REASON_NOT_READY };
   const value = run.foundation.towns.find((t) => t.town === town)?.foundation.years[year].billedRate.value ?? null;
-  if (value === null) return { value: null, reason: REASON_NOT_READY };
+  if (value === null) {
+    const why = run.foundation.towns.find((t) => t.town === town)?.foundation.years[year].billedRate.blockers[0]?.detail;
+    return { value: null, reason: why === undefined ? REASON_NOT_READY : plainText(why, data) };
+  }
   return { value, reason: null };
 }
 
@@ -160,6 +164,11 @@ const pair = (su: RateCell, group: RateCell): RatePair => ({
   group,
   difference: su.value !== null && group.value !== null ? group.value - su.value : null,
 });
+
+const andNames = (slugs: readonly string[], data: CombinerData): string => {
+  const n = slugs.map((s) => nameOf(s, data));
+  return n.length <= 1 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
+};
 
 export function compareMergers(groupNumber: number, boxes: MergerBoxes, sources: MergerSources): GroupComparison {
   const { data } = sources;
@@ -177,9 +186,9 @@ export function compareMergers(groupNumber: number, boxes: MergerBoxes, sources:
   const suOf = (d: string): string => data.districts[d]?.su ?? d;
   const suSlugs = [...new Set(members.map(suOf))];
   const sus: SuMerger[] = suSlugs.map((su) => {
-    const all = (data.sus[su]?.districts ?? [su]).filter(usable);
+    const all = (data.sus[su]?.districts ?? members.filter((d) => suOf(d) === su)).filter(usable);
     const run = runMerger(all, boxes.suFactor, boxes, sources);
-    return { su, label: data.sus[su]?.label ?? nameOf(su, data), run, outside: all.filter((d) => !members.includes(d)) };
+    return { su, label: data.sus[su]?.label ?? `Supervisory union of ${andNames(members.filter((d) => suOf(d) === su), data)}`, run, outside: all.filter((d) => !members.includes(d)) };
   });
   const suBlocked = new Map(sus.map((s) => [s.su, blockedCard(s.run)] as const));
 
@@ -195,7 +204,7 @@ export function compareMergers(groupNumber: number, boxes: MergerBoxes, sources:
       const years = Object.fromEntries(
         FOUNDATION_YEARS.map((y) => [
           y,
-          pair(yearCell(s.run, town, y, suBlocked.get(s.su) === true, todaySu), yearCell(group, town, y, groupBlocked, todayGroup)),
+          pair(yearCell(s.run, town, y, suBlocked.get(s.su) === true, todaySu, data), yearCell(group, town, y, groupBlocked, todayGroup, data)),
         ]),
       ) as Record<FoundationYear, RatePair>;
       rows.push({ town, su: s.su, today: pair(todaySu, todayGroup), years });

@@ -68,6 +68,10 @@
   margin: 0.5rem 0;
 }
 
+.merger-page .merger-print-summary {
+  display: none;
+}
+
 /* A phone: the two tables stack (they are two tables), so none needs to scroll sideways. */
 @media (max-width: 40rem) {
   .merger-page .merger-table {
@@ -83,6 +87,10 @@
 }
 
 @media print {
+  .merger-page .merger-print-summary:not(:empty) {
+    display: block;
+    font-weight: 600;
+  }
   .merger-page #merger-form .field-group,
   .merger-page .merger-year,
   .merger-page .merger-actions,

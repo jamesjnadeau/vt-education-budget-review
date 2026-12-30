@@ -85,7 +85,7 @@ describe('merger comparison markup, real build', () => {
   it('Group 3 says who was left out', (ctx) => {
     const { data, sources } = load(ctx);
     const v = visible(mergerListMarkup(ready(compareMergers(3, START, sources)), data));
-    expect(v).toContain('Left out: Somerset. It has no school district budget of its own.');
+    expect(v).toContain('Left out: Somerset. It has no school district budget of its own, so we can’t work out its numbers.');
   });
 
   it('the floor line shows for 2031 to 2033 and not for 2030 or 2034', (ctx) => {

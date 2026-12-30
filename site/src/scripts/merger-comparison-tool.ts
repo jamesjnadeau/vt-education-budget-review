@@ -10,7 +10,7 @@ import type { DeflatorRecord } from '@vt-budget/model';
 import { track } from '../lib/track.ts';
 import type { PrefillSpending } from './adm-prefill.ts';
 import type { CombinerData } from './combiner-view.ts';
-import { decodeLink, encodeLink, readBoxes, startForm, type MergerBoxId, type MergerForm } from './merger-comparison-form.ts';
+import { decodeLink, drawableBoxes, encodeLink, startForm, type MergerBoxId, type MergerForm } from './merger-comparison-form.ts';
 import { compareMergers, mergerSources } from './merger-comparison.ts';
 import { filledInMarkup, mergerListMarkup, messageMarkup, tablesParts } from './merger-comparison-view.ts';
 import type { RawParameterSet } from './foundation-params.ts';
@@ -86,48 +86,68 @@ export function initMergerComparison(
   };
   const notesHtml = (): string => notes.map((n) => `<p class="merger-message">${esc(n)}</p>`).join('');
 
+  /** Set markup only when it changed, so a live region is not read again for the same words. */
+  const lastHtml = new Map<HTMLElement, string>();
+  const setHtml = (el: HTMLElement | null, html: string): void => {
+    if (!el || lastHtml.get(el) === html) return;
+    lastHtml.set(el, html);
+    el.innerHTML = html;
+  };
+  const printSummary = byId<HTMLElement>('merger-print-summary');
+  const describedBy = new Map<string, string>();
+  for (const id of BOX_IDS) describedBy.set(id, box(id)?.getAttribute('aria-describedby') ?? '');
+
   function render(): void {
     const form = readForm();
-    const read = readBoxes(form);
+    const { boxes, problems } = drawableBoxes(form);
     for (const id of BOX_IDS) {
-      const bad = !read.ok && read.problems.some((p) => p.box === id);
       const el = box(id);
       if (!el) continue;
+      const bad = problems.some((p) => p.box === id);
       if (bad) el.setAttribute('aria-invalid', 'true');
       else el.removeAttribute('aria-invalid');
+      el.setAttribute('aria-describedby', `${describedBy.get(id) ?? ''}${bad ? ` ${id}-problem` : ''}`.trim());
     }
+    const problemsHtml =
+      problems.length === 0
+        ? ''
+        : `<p class="merger-message">Fix ${boxes === null ? 'these boxes first' : 'these boxes to see the new formula'}:</p><ul>${problems.map((p) => `<li id="${p.box}-problem">${esc(p.text)}</li>`).join('')}</ul>`;
     const clear = (): void => {
-      if (list) list.innerHTML = '';
-      if (today) today.innerHTML = '';
-      if (formula) formula.innerHTML = '';
-      if (filled) filled.innerHTML = '';
+      setHtml(list, '');
+      setHtml(today, '');
+      setHtml(formula, '');
+      setHtml(filled, '');
+      if (printSummary) printSummary.textContent = '';
       show(tables, false);
     };
     if (toCombiner) toCombiner.href = `${base}/combiner/`;
 
-    if (!read.ok) {
+    if (boxes === null) {
       clear();
-      if (message) message.innerHTML = notesHtml() + `<p class="merger-message">Fix these boxes first:</p><ul>${read.problems.map((p) => `<li>${esc(p.text)}</li>`).join('')}</ul>`;
+      setHtml(message, notesHtml() + problemsHtml);
       return;
     }
     if (form.group === null) {
       clear();
-      if (message) message.innerHTML = notesHtml() + messageMarkup({ kind: 'unknown_group' }, data);
+      setHtml(message, notesHtml() + problemsHtml + messageMarkup({ kind: 'unknown_group' }, data));
       return;
     }
-    const c = compareMergers(form.group, read.boxes, sources!);
+    const c = compareMergers(form.group, boxes, sources!);
     if (c.kind !== 'ready') {
       clear();
-      if (message) message.innerHTML = notesHtml() + messageMarkup(c, data);
+      setHtml(message, notesHtml() + messageMarkup(c, data));
       return;
     }
-    if (message) message.innerHTML = notesHtml();
-    if (list) list.innerHTML = mergerListMarkup(c, data);
+    setHtml(message, notesHtml() + problemsHtml);
+    setHtml(list, mergerListMarkup(c, data));
     const parts = tablesParts(c, form.year, data);
-    if (today) today.innerHTML = parts.today;
-    if (formula) formula.innerHTML = parts.newFormula;
-    if (filled) filled.innerHTML = filledInMarkup(c, sources!);
+    setHtml(today, parts.today);
+    setHtml(formula, parts.newFormula);
+    setHtml(filled, filledInMarkup(c, sources!));
     show(tables, true);
+    if (printSummary) {
+      printSummary.textContent = `${c.name}. Spending multiplier for each supervisory union: ${form.suFactor}. For the whole group: ${form.groupFactor}. State tax rate: ${form.statewideRate || 'blank'}. Yield: ${form.supplementalYield || 'blank'}. New formula year: ${form.year}.`;
+    }
     if (toCombiner) toCombiner.href = `${base}/combiner/?y=${data.fiscal_year}&d=${c.group.districts.join(',')}`;
   }
 

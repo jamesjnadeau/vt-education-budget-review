@@ -44,7 +44,7 @@ export const MERGER_COPY: Readonly<Record<string, string>> = {
   floorLine: 'These years leave out a floor in the law that could change the rates.',
   alreadyOne: 'Already one district, so this column shows it as it is.',
   outside: 'Not in this group: {names}.',
-  leftOut: 'Left out: {names}. It has no school district budget of its own.',
+  leftOut: 'Left out: {names}. It has no school district budget of its own, so we can’t work out its numbers.',
   oneDistrict: '{group} is one school district, so there is no merger to compare.',
   notToday: 'This page does not show today’s rates. You can see them on the Combine districts page.',
   claGloss: 'how close the town’s listed property values are to what homes really sell for',
@@ -123,8 +123,8 @@ export function mergerListMarkup(c: Ready, data: CombinerData): string {
     .join('');
   const left = c.leftOut.length > 0 ? `<p>${esc(fill(copy('leftOut'), { names: andList(names(c.leftOut, data)) }))}</p>` : '';
   return (
-    `<h3>If each supervisory union merged</h3><ul class="merger-list">${items}</ul>` +
-    `<h3>If the whole group merged</h3><p>${esc(andList(names(c.group.districts, data)))}.</p>${left}`
+    `<h2>If each supervisory union merged</h2><ul class="merger-list">${items}</ul>` +
+    `<h2>If the whole group merged</h2><p>${esc(andList(names(c.group.districts, data)))}.</p>${left}`
   );
 }
 
@@ -136,7 +136,7 @@ function mergerFacts(label: string, run: MergerRun, sources: MergerSources): str
   const density = stateDensity(run.districts, data);
   const fact = (term: string, value: string): string => `<dt>${esc(term)}</dt><dd>${esc(value)}</dd>`;
   return (
-    `<h4>${esc(label)}</h4><dl class="merger-facts">` +
+    `<h3>${esc(label)}</h3><dl class="merger-facts">` +
     fact('Districts', andList(names(run.districts, data))) +
     fact(`Students (${AOE_COUNT_SOURCE})`, formatValue(m.longTermMembership.value, 'pupils')) +
     fact(`Weighted students (${AOE_COUNT_SOURCE})`, formatValue(m.total.value, 'pupils')) +
@@ -165,9 +165,10 @@ export function filledInMarkup(c: Ready, sources: MergerSources): string {
     .join('');
   return (
     mergers +
+    `<p>Weighted students count some students more than once, as the State does, because they cost more to teach. The Act 84 cut is a lower tax rate the State gave some districts for a while.</p>` +
     `<p>Statewide average spending for each weighted student: ${esc(avg)}.</p>` +
     `<p>${esc(density)}</p>` +
-    `<h4>Common level of appraisal, by town</h4>` +
+    `<h3>Common level of appraisal, by town</h3>` +
     `<p>A town’s common level of appraisal is ${esc(copy('claGloss'))}.</p>` +
     `<ul class="merger-cla">${cla}</ul>`
   );

@@ -72,6 +72,26 @@ export function readBoxes(form: MergerForm): { ok: true; boxes: MergerBoxes } | 
   return problems.length > 0 ? { ok: false, problems } : { ok: true, boxes };
 }
 
+/**
+ * The boxes for drawing: null when a multiplier is bad (nothing can be drawn). A blank or bad State rate or
+ * yield only turns the new-formula cells to dashes, so today's rules still show; those problems come back too.
+ */
+export function drawableBoxes(form: MergerForm): { boxes: MergerBoxes | null; problems: { box: MergerBoxId; text: string }[] } {
+  const read = readBoxes(form);
+  if (read.ok) return { boxes: read.boxes, problems: [] };
+  const factorBad = read.problems.some((p) => p.box === 'merger-su-factor' || p.box === 'merger-group-factor');
+  if (factorBad) return { boxes: null, problems: read.problems };
+  return {
+    boxes: {
+      suFactor: positive(form.suFactor) as number,
+      groupFactor: positive(form.groupFactor) as number,
+      statewideRate: positive(form.statewideRate),
+      supplementalYield: positive(form.supplementalYield),
+    },
+    problems: read.problems,
+  };
+}
+
 /** `baseUrl` with the group, then only the boxes and year that differ from `start`. */
 export function encodeLink(baseUrl: string, form: MergerForm, start: MergerForm): string {
   const parts: string[] = [];
