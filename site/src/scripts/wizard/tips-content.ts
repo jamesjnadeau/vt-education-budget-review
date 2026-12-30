@@ -39,7 +39,7 @@ const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
     spending_town:
       'Here you give what the district spends. You also give the town’s appraisal ratio, which is how close its listed home values are to real sale prices.',
     state_figure:
-      'Here the State turns spending per weighted student into a rate. It uses a dollar figure the State sets each year.',
+      'Here the State turns spending per weighted student (each student counted with any extra weight) into a rate. It uses a dollar figure the State sets each year, called the yield.',
   },
   combiner: {
     students:
@@ -51,19 +51,20 @@ const PURPOSE: Record<Tool, Record<MiddleStep, string>> = {
     spending_town:
       'Here you say how much the new district would spend. A factor of 1 means the same total as now. Each town’s rate also uses its appraisal ratio, which is how close its listed home values are to real sale prices.',
     state_figure:
-      'Here the State turns spending per weighted student into a rate. It uses a dollar figure the State sets each year, called the yield.',
+      'Here the State turns spending per weighted student (each student counted with any extra weight) into a rate. It uses a dollar figure the State sets each year, called the yield.',
   },
 };
 
-// The column tips are the same on every middle step of every page: built once, reused by key.
-const BOXES: Tip = {
-  key: 'boxes',
-  selector: '.wizard-boxes',
-  title: 'The boxes',
-  text: 'These are the numbers this step uses. Most start from the State’s own figures. You can type your own. A number you type is not a published figure.',
-  side: 'right',
+// The students step is the first middle step on every page, so it carries the full set of 6:
+// the colors and the help live there only. The later steps run 4 tips, each with its own
+// boxes and math words, so a visitor does not hear the same popover on every step.
+const BOXES_STUDENTS: Record<Tool, string> = {
+  model:
+    'These are the numbers this step uses. Most start from the State’s own figures. You can type your own. A number you type is not a published figure.',
+  combiner:
+    'This shows each district’s students and the group’s total, from the State’s long-term counts. Open “Why are some boxes blank?” to read why.',
 };
-const MATH: Tip = {
+const MATH_STUDENTS: Tip = {
   key: 'math',
   selector: '.wizard-math',
   title: 'The math',
@@ -74,15 +75,21 @@ const LEGEND: Tip = {
   key: 'legend',
   selector: '.wizard-math .wizard-legend',
   title: 'The colors',
-  text: 'Yellow lights up when you click its box. Dashed is a number from the law. Green is a worked-out number. Click a green number from an earlier step to go back to it.',
+  text: 'Click a box and its number lights up yellow in the math. Dashed numbers come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
   side: 'top',
 };
-const HELP: Tip = {
-  key: 'help',
-  selector: '.wizard-math',
-  title: 'Need help?',
-  text: 'Stuck? Open “In legal words” under a line to see what the law says. The “Why” notes explain blank boxes.',
-  side: 'left',
+const HELP_LINE = 'Stuck? Open the note under a line to see what the law says.';
+const MODEL_HELP_TEXT =
+  'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says. A box still to fill shows up in the math as “Needs”.';
+const HELP: Record<Tool, Tip> = {
+  model: { key: 'help', selector: '.wizard-math', title: 'Need help?', text: MODEL_HELP_TEXT, side: 'left' },
+  combiner: {
+    key: 'help',
+    selector: '.combiner-why-blank > summary',
+    title: 'Need help?',
+    text: 'Stuck? Open “Why are some boxes blank?” to read why. Under a line in the math, open “In legal words” or “From the law” to see what the law says.',
+    side: 'right',
+  },
 };
 const NEXT: Tip = {
   key: 'next',
@@ -93,8 +100,58 @@ const NEXT: Tip = {
   absolute: true,
 };
 
+type LaterStep = Exclude<MiddleStep, 'students'>;
+/** Words for the boxes and the math of the steps after Students. Each is true of that step alone. */
+const LATER: Record<Tool, Record<LaterStep, { boxes: string; math: string }>> = {
+  model: {
+    extra_weight: {
+      boxes: 'These are the counts of students from lower-income homes and students learning English. You can type your own.',
+      math: `This works out the extra weight for students from lower-income homes and for students learning English. ${HELP_LINE}`,
+    },
+    sparse_small: {
+      boxes: 'These are the people per square mile, any small schools, and last year’s student count.',
+      math: `This looks up the weight for people per square mile. It then works out the weight for small schools. ${HELP_LINE}`,
+    },
+    spending_town: {
+      boxes: 'These are what the district spends and the town’s appraisal ratio. Loading a district fills in what it can.',
+      math: `This works out spending for each weighted student, then turns the town’s appraisal ratio into a divisor. ${HELP_LINE}`,
+    },
+    state_figure: {
+      boxes: 'These are the State’s average spending per weighted student, and amounts for a capital reserve, bonds and the Act 84 cut.',
+      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending and the Act 84 cut can change it. ${HELP_LINE}`,
+    },
+  },
+  combiner: {
+    extra_weight: {
+      boxes:
+        'These are the counts of students from lower-income homes and students learning English for the whole group. A box shows only where the State has no count. Open “Why are some boxes blank?” to read why.',
+      math: `This works out the extra weight for the group’s students from lower-income homes and students learning English. ${HELP_LINE}`,
+    },
+    sparse_small: {
+      boxes: 'This is the people per square mile for the group, and any small schools. Open “Why are some boxes blank?” to read why.',
+      math: `This looks up the weight for people per square mile. It then works out the weight for small schools. ${HELP_LINE}`,
+    },
+    spending_town: {
+      boxes: 'This is the spending factor. It starts at 1, so any change in spending is one you chose.',
+      math: `This works out the new district’s spending for each weighted student. It then turns each town’s appraisal ratio into a divisor. ${HELP_LINE}`,
+    },
+    state_figure: {
+      boxes: 'These are the State’s average spending per weighted student and the Act 84 cut. Both start filled in, and you can change them.',
+      math: `This turns spending for each weighted student into a rate, using the State’s figures. Excess spending and the Act 84 cut can change it. ${HELP_LINE}`,
+    },
+  },
+};
+
 function middle(tool: Tool, step: MiddleStep): Tip[] {
-  return [{ key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' }, BOXES, MATH, LEGEND, HELP, NEXT];
+  const ask: Tip = { key: 'ask', selector: '.wizard-ask', title: 'This step', text: PURPOSE[tool][step], side: 'bottom' };
+  if (step === 'students') {
+    const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: BOXES_STUDENTS[tool], side: 'right' };
+    return [ask, boxes, MATH_STUDENTS, LEGEND, HELP[tool], NEXT];
+  }
+  const words = LATER[tool][step];
+  const boxes: Tip = { key: 'boxes', selector: '.wizard-boxes', title: 'The boxes', text: words.boxes, side: 'right' };
+  const math: Tip = { key: 'math', selector: '.wizard-math', title: 'The math', text: words.math, side: 'left' };
+  return [ask, boxes, math, NEXT];
 }
 
 const START_ASK = 'Pick how you want to begin. You can change every number later.';
@@ -120,7 +177,7 @@ const START: Record<Tool, Tip[]> = {
       key: 'after',
       selector: '.wizard-cards',
       title: 'After you pick',
-      text: 'When you pick a card, the next step opens by itself. You can use Back to come here again.',
+      text: 'Pick “Use the example” or “Type my own” and the next step opens by itself. With “Load a district”, pick a district and a year first.',
       side: 'bottom',
     },
   ],
@@ -143,7 +200,7 @@ const START: Record<Tool, Tip[]> = {
       key: 'year',
       selector: '.controls',
       title: 'The school year',
-      text: 'Pick the fiscal year. That is the year the money is spent. Only FY2026 can be run for now.',
+      text: 'Pick the fiscal year. That is the year the money is spent.',
       side: 'top',
     },
     {
@@ -175,7 +232,7 @@ const DISTRICTS: Tip[] = [
     key: 'list',
     selector: '#combiner-district-list',
     title: 'The list',
-    text: 'Choose a district here to add it to your group. A district that can’t be combined yet says why.',
+    text: 'Choose a district here to add it to your group. If “Also show” is there, tick it to see districts that can’t be combined yet. Each one says why.',
     side: 'right',
   },
   {
@@ -202,7 +259,16 @@ const RESULT_MATH: Tip = {
   text: 'This is how your numbers become the tax rate. Read it from the top.',
   side: 'left',
 };
-const RESULT_HELP: Tip = { ...HELP };
+const RESULT_HELP: Record<Tool, Tip> = {
+  model: { ...HELP.model },
+  combiner: {
+    key: 'help',
+    selector: '.wizard-math',
+    title: 'Need help?',
+    text: 'Stuck? Under a line in the math, open “In legal words” or “From the law” to see what the law says.',
+    side: 'left',
+  },
+};
 
 const RESULT: Record<Tool, Tip[]> = {
   model: [
@@ -229,7 +295,7 @@ const RESULT: Record<Tool, Tip[]> = {
       text: 'Download the math as an Excel file.',
       side: 'bottom',
     },
-    RESULT_HELP,
+    RESULT_HELP.model,
   ],
   combiner: [
     RESULT_MATH,
@@ -247,7 +313,7 @@ const RESULT: Record<Tool, Tip[]> = {
       text: 'Copy a link to this result, open a printable report, or download a CSV file. A CSV file opens in a spreadsheet.',
       side: 'top',
     },
-    RESULT_HELP,
+    RESULT_HELP.combiner,
   ],
 };
 
@@ -265,7 +331,7 @@ const COMPARE: Tip[] = [
     key: 'boxes',
     selector: '.foundation-boxes',
     title: 'Three boxes',
-    text: 'These are the numbers the card uses: FY2025 spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each student.',
+    text: 'These are the numbers the card uses: FY2025 (the 2024–2025 school year) spending, the statewide rate to assume, and the yield. The yield is the dollars a $1.00 rate raises for each student.',
     side: 'right',
   },
   {
@@ -287,7 +353,7 @@ const COMPARE: Tip[] = [
     key: 'contact',
     selector: '.footer-col a[href$="/who-made-this/"]',
     title: 'Questions?',
-    text: 'Found a mistake or have a question? Open “Who made this” and write to us under “Contact me”.',
+    text: 'Found a mistake or have a question? Open “Who made this” and use “Contact me”.',
     side: 'top',
     absolute: true,
   },

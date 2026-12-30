@@ -57,10 +57,10 @@ describe('tour content', () => {
   });
 
   it('pins the order of keys in each step', () => {
-    const middle = ['ask', 'boxes', 'math', 'legend', 'help', 'next'];
     for (const page of ['funding_taxes', 'foundation_best_guess', 'combiner'] as const) {
-      for (const step of ['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure']) {
-        expect(tourFor(page, step).map((t) => t.key), `${page}/${step}`).toEqual(middle);
+      expect(tourFor(page, 'students').map((t) => t.key), `${page}/students`).toEqual(['ask', 'boxes', 'math', 'legend', 'help', 'next']);
+      for (const step of ['extra_weight', 'sparse_small', 'spending_town', 'state_figure']) {
+        expect(tourFor(page, step).map((t) => t.key), `${page}/${step}`).toEqual(['ask', 'boxes', 'math', 'next']);
       }
     }
     for (const page of ['funding_taxes', 'foundation_best_guess'] as const) {
@@ -101,19 +101,83 @@ describe('tour content', () => {
     for (const { tip } of allTips()) if (!tip.absolute) expect(tip.selector).not.toContain('wizard-foot');
   });
 
-  it('puts the shared column tips in one place, reused by key', () => {
-    const a = tourFor('funding_taxes', 'students');
-    const b = tourFor('combiner', 'state_figure');
-    for (const key of ['boxes', 'math', 'legend', 'help', 'next']) {
-      expect(a.find((t) => t.key === key)).toEqual(b.find((t) => t.key === key));
+  const MIDDLE = ['students', 'extra_weight', 'sparse_small', 'spending_town', 'state_figure'];
+  const PAGE_IDS: PageId[] = ['funding_taxes', 'foundation_best_guess', 'combiner'];
+
+  it('gives no two middle steps of a page the same boxes text or the same math text', () => {
+    for (const page of PAGE_IDS) {
+      for (const key of ['boxes', 'math']) {
+        const texts = MIDDLE.map((s) => tourFor(page, s).find((t) => t.key === key)?.text);
+        expect(texts.every((t) => typeof t === 'string' && t !== ''), `${page}/${key}`).toBe(true);
+        expect(new Set(texts).size, `${page}/${key}`).toBe(MIDDLE.length);
+      }
     }
-    expect(a[0]?.text).not.toBe(b[0]?.text);
   });
 
-  it('keeps the help tip naming "In legal words" and the "Why" notes', () => {
-    const help = tourFor('funding_taxes', 'students').find((t) => t.key === 'help');
-    expect(help?.text).toContain('In legal words');
-    expect(help?.text).toContain('Why');
+  it('shows the legend and the full help tip in exactly one tour per page', () => {
+    for (const page of PAGE_IDS) {
+      const steps = PAGES.find((p) => p.page === page)?.ids ?? [];
+      for (const key of ['legend', 'help']) {
+        const where = steps.filter((s) => tourFor(page, s).some((t) => t.key === key && s !== 'result'));
+        expect(where, `${page}/${key}`).toEqual(['students']);
+      }
+    }
+  });
+
+  it('ends each later middle step’s math text with the short help line, and never names a Why note on /model/', () => {
+    for (const page of PAGE_IDS) {
+      for (const step of MIDDLE.slice(1)) {
+        const math = tourFor(page, step).find((t) => t.key === 'math');
+        expect(math?.text, `${page}/${step}`).toMatch(/Stuck\? Open the note under a line to see what the law says\.$/);
+        if (page !== 'combiner') expect(math?.text).not.toContain('Why');
+      }
+    }
+  });
+
+  it('writes the model help tip with the folds the math really has', () => {
+    for (const page of ['funding_taxes', 'foundation_best_guess'] as const) {
+      const help = tourFor(page, 'students').find((t) => t.key === 'help');
+      expect(help?.selector).toBe('.wizard-math');
+      expect(help?.text).toContain('In legal words');
+      expect(help?.text).toContain('From the law');
+      expect(help?.text).toContain('Needs');
+      expect(help?.text).not.toContain('Why');
+    }
+  });
+
+  it('points the combiner students help at the “Why are some boxes blank?” fold', () => {
+    const help = tourFor('combiner', 'students').find((t) => t.key === 'help');
+    expect(help?.selector).toBe('.combiner-why-blank > summary');
+    expect(help?.text).toContain('Why are some boxes blank?');
+    // Only the steps that have that fold may name it.
+    for (const step of ['extra_weight', 'sparse_small']) {
+      expect(tourFor('combiner', step).find((t) => t.key === 'boxes')?.text).toContain('Why are some boxes blank?');
+    }
+    for (const step of ['spending_town', 'state_figure']) {
+      expect(tourFor('combiner', step).find((t) => t.key === 'boxes')?.text).not.toContain('Why are some boxes blank?');
+    }
+  });
+
+  it('does not promise typing on the combiner students boxes', () => {
+    const boxes = tourFor('combiner', 'students').find((t) => t.key === 'boxes');
+    expect(boxes?.text).not.toMatch(/\btype\b|\btyping\b/i);
+    expect(boxes?.text).toContain('long-term');
+  });
+
+  it('words the legend as the page behaves', () => {
+    const legend = tourFor('funding_taxes', 'students').find((t) => t.key === 'legend');
+    expect(legend?.text).toBe(
+      'Click a box and its number lights up yellow in the math. Dashed numbers come from the law. Green numbers were worked out. Click a green number from an earlier step to go back to it.',
+    );
+  });
+
+  it('glosses weighted student, yield and FY2025 where they first appear in a tour', () => {
+    for (const page of PAGE_IDS) {
+      const ask = tourFor(page, 'state_figure')[0]?.text ?? '';
+      expect(ask).toContain('weighted student (each student counted with any extra weight)');
+      expect(ask).toMatch(/yield/);
+      expect(tourFor(page, 'compare').find((t) => t.key === 'boxes')?.text).toContain('FY2025 (the 2024–2025 school year)');
+    }
   });
 
   it('leaves out the guide-page link until #218 lands, and names the contact page', () => {
@@ -125,6 +189,12 @@ describe('tour content', () => {
     expect(contact?.selector).toContain('/who-made-this/');
     const about = tourFor('combiner', 'compare').find((t) => t.key === 'about');
     expect(about?.text).toContain('About this tool');
+    expect(contact?.text).toBe('Found a mistake or have a question? Open “Who made this” and use “Contact me”.');
+  });
+
+  it('tells the districts list about the “Also show” box, and drops the FY2026 line from Start', () => {
+    expect(tourFor('combiner', 'districts').find((t) => t.key === 'list')?.text).toContain('Also show');
+    expect(tourFor('combiner', 'start').find((t) => t.key === 'year')?.text).not.toContain('FY2026');
   });
 });
 
@@ -207,8 +277,11 @@ describe('tip copy', () => {
 
   it('says what happens after a pick on each Start step', () => {
     const after = (page: PageId) => tourFor(page, 'start').find((t) => t.key === 'after');
-    expect(after('funding_taxes')?.text).toContain('next step opens by itself');
-    expect(after('foundation_best_guess')?.text).toContain('next step opens by itself');
+    for (const page of ['funding_taxes', 'foundation_best_guess'] as const) {
+      expect(after(page)?.text).toBe(
+        'Pick “Use the example” or “Type my own” and the next step opens by itself. With “Load a district”, pick a district and a year first.',
+      );
+    }
     expect(after('combiner')?.text).toMatch(/fills? in/);
     expect(after('combiner')?.text).toMatch(/next step/);
     expect(after('combiner')?.selector).toBe('.wizard-cards');
