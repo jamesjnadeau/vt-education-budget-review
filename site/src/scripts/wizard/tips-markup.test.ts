@@ -51,6 +51,36 @@ describe('WizardTips.astro markup', () => {
   });
 });
 
+/** The declarations of the first rule whose selector is exactly `selector`. */
+function rule(selector: string): string {
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const m = new RegExp(`(?:^|\\})\\s*${esc}\\s*\\{([^}]*)\\}`, 'm').exec(css);
+  expect(m, `rule ${selector}`).not.toBeNull();
+  return m![1]!;
+}
+
+describe('wizard.css tips rules', () => {
+  it('the marker is accent on surface, and hover stays accent on accent-soft', () => {
+    const marker = rule('.wizard-tip-marker');
+    expect(marker).toContain('background: var(--surface)');
+    expect(marker).toMatch(/\n\s*color: var\(--accent\);/);
+    expect(marker).not.toContain('--accent-text');
+    const hover = rule('.wizard-tip-marker:hover');
+    expect(hover).toContain('background: var(--accent-soft)');
+    expect(hover).toMatch(/\n\s*color: var\(--accent\);/);
+  });
+  it('the marker is at least 24 by 24 px', () => {
+    const marker = rule('.wizard-tip-marker');
+    expect(marker).toContain('min-width: 24px');
+    expect(marker).toContain('min-height: 24px');
+  });
+  it('the popover is capped in width and inherits the font', () => {
+    const pop = rule('.driver-popover.vtsb-tip');
+    expect(pop).toContain('max-width: min(22rem, calc(100vw - 2rem))');
+    expect(pop).toContain('font: inherit');
+  });
+});
+
 describe('wizard.css print rule', () => {
   it('hides the tips row and the markers on paper', () => {
     const start = css.indexOf('@media print');

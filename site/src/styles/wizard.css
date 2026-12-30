@@ -929,7 +929,7 @@ div.wizard-eq {
   border: 1px solid var(--accent);
   border-radius: 50%;
   background: var(--surface);
-  color: var(--accent-text);
+  color: var(--accent);
   font: inherit;
   font-size: 0.85rem;
   font-weight: 700;
@@ -940,7 +940,7 @@ div.wizard-eq {
 .wizard-tip-marker:hover {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-text);
+  color: var(--accent);
 }
 /* The driver.js popover. */
 .driver-popover.vtsb-tip {
