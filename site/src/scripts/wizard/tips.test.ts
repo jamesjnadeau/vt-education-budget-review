@@ -44,6 +44,15 @@ function throwingStorage(): Storage {
   } as Storage;
 }
 
+// getItem works, setItem throws (old Safari private mode, quota full).
+function setFailingStorage(): Storage {
+  const base = memoryStorage();
+  base.setItem = () => {
+    throw new Error('QuotaExceededError');
+  };
+  return base;
+}
+
 const fresh = (initial: Record<string, string> = {}) => {
   const storage = memoryStorage(initial);
   return { storage, store: safeStore(() => storage) };
@@ -77,7 +86,7 @@ describe('tips state', () => {
     expect(readState(second.store)).toEqual({ on: true, showOffer: false });
   });
 
-  it.each(['yes', 'true', '', 'ON', 'off'])('reads %j as off', (value) => {
+  it.each(['yes', 'true', '', 'ON', 'off'])('reads the value %j as not-on', (value) => {
     const { store } = fresh({ [TIPS_KEY]: value, [OFFERED_KEY]: '1' });
     expect(readState(store)).toEqual({ on: false, showOffer: false });
   });
@@ -94,6 +103,37 @@ describe('tips state', () => {
     expect(() => answerOffer(store, true)).not.toThrow();
     expect(() => setOn(store, true)).not.toThrow();
     expect(readState(store)).toEqual({ on: false, showOffer: false });
+  });
+
+  it('a setItem-only failure marks the store broken', () => {
+    const store = safeStore(() => setFailingStorage());
+    expect(store.broken).toBe(false);
+    answerOffer(store, true);
+    expect(store.broken).toBe(true);
+    const second = safeStore(() => setFailingStorage());
+    setOn(second, false);
+    expect(second.broken).toBe(true);
+  });
+
+  it('a setItem-only failure never shows the offer', () => {
+    const store = safeStore(() => setFailingStorage());
+    expect(readState(store)).toEqual({ on: false, showOffer: false });
+    expect(store.broken).toBe(true);
+  });
+
+  it('a healthy fresh store still offers, and the probe writes only the switch key', () => {
+    const { storage, store } = fresh();
+    expect(readState(store)).toEqual({ on: false, showOffer: true });
+    expect(storage.getItem(TIPS_KEY)).toBe('off');
+    expect(storage.getItem(OFFERED_KEY)).toBeNull();
+  });
+
+  it('on a broken store the session keeps tips on, but a fresh read is off', () => {
+    const storage = setFailingStorage();
+    const store = safeStore(() => storage);
+    // answerOffer returns the answer for this session even though nothing was saved.
+    expect(answerOffer(store, true)).toEqual({ on: true, showOffer: false });
+    expect(readState(safeStore(() => storage))).toEqual({ on: false, showOffer: false });
   });
 
   it('a thunk that throws (getter on window) is caught too', () => {

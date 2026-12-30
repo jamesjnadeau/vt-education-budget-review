@@ -44,6 +44,9 @@ export function safeStore(storage: () => Storage): TipsStore & { broken: boolean
 export function readState(store: TipsStore & { broken: boolean }): TipsState {
   const on = store.get(TIPS_KEY) === 'on';
   const offered = store.get(OFFERED_KEY);
+  // Probe writability with the switch key's current meaning (unset reads the same as 'off'),
+  // so a store that reads but cannot write (old Safari private mode, quota) never offers.
+  if (offered === null && !store.broken) store.set(TIPS_KEY, on ? 'on' : 'off');
   return { on, showOffer: offered === null && !store.broken };
 }
 
@@ -54,6 +57,7 @@ export function setOn(store: TipsStore, on: boolean): TipsState {
 }
 
 export function answerOffer(store: TipsStore, yes: boolean): TipsState {
+  // On a broken store nothing is saved, but the answer still holds for this page session.
   return setOn(store, yes);
 }
 
