@@ -254,6 +254,11 @@ describe('Sparse areas sheet', () => {
     });
   });
 
+  it('gives sparse.weight 0, not #N/A, at density 100 with a blank grade box', () => {
+    const start = plain[0]!;
+    expect(checkCells(start, buildDraftWorkbook(start.input), { 'box.density': 100, 'box.prek-1': null })).toEqual([]);
+  });
+
   it('has no year the page can load with the floor on (add prior-year-membership to SHARE_FIELDS, then remove this test)', () => {
     const years = liveSets(read<RawParameterSet[]>('parameters.json'))
       .filter((s) => s.parameters.some((p) => p.key === 'membership.hold_harmless_applies' && p.value === true))
