@@ -1,0 +1,223 @@
+// DOM glue for the guided tips: draws the controls row, the ? markers and the driver.js tours.
+// Every decision lives in tips.ts / tips-content.ts; this file only reads and writes the DOM.
+// driver.js and its CSS load on demand (dynamic import), never with the page.
+
+import type { driver as driverFn } from 'driver.js';
+
+import { track, type PageId } from '../../lib/track.ts';
+import { WIZARD_STEP_EVENT, type WizardStepDetail } from './shell.ts';
+import { answerOffer, readState, safeStore, setOn, shouldAutoPlay, type TipsState, type TipsStore } from './tips.ts';
+import { canShow, markersFor, tourFor, type Tip } from './tips-content.ts';
+
+export type DriverFactory = typeof driverFn;
+type Source = 'button' | 'auto' | 'marker' | 'offer';
+
+export interface TipsDeps {
+  store?: TipsStore & { broken: boolean };
+  loadDriver?: () => Promise<DriverFactory>;
+  send?: typeof track;
+  doc?: Document;
+}
+
+const defaultLoadDriver = async (): Promise<DriverFactory> => {
+  const [mod] = await Promise.all([import('driver.js'), import('driver.js/dist/driver.css')]);
+  return mod.driver;
+};
+
+/** The tips of a step whose element can be shown, each with its element. */
+export function resolveTips(
+  tips: readonly Tip[],
+  panel: Element | null,
+  doc: Document,
+): Array<{ tip: Tip; el: HTMLElement }> {
+  const out: Array<{ tip: Tip; el: HTMLElement }> = [];
+  for (const tip of tips) {
+    const scope = tip.absolute ? doc : panel;
+    if (scope === null) continue;
+    const el = tip.selector === ':panel' ? (panel as HTMLElement | null) : scope.querySelector<HTMLElement>(tip.selector);
+    const position = el ? (doc.defaultView?.getComputedStyle(el).position ?? '') : '';
+    if (el && canShow({ offsetParent: el.offsetParent, textContent: el.textContent, tagName: el.tagName, position })) {
+      out.push({ tip, el });
+    }
+  }
+  return out;
+}
+
+export function mountTips(root: HTMLElement, page: PageId, deps: TipsDeps = {}): { destroy(): void } {
+  const doc = deps.doc ?? document;
+  const send = deps.send ?? track;
+  const loadDriver = deps.loadDriver ?? defaultLoadDriver;
+  const store = deps.store ?? safeStore(() => window.localStorage);
+
+  const row = root.querySelector<HTMLElement>('[data-wizard-tips]');
+  const tourBtn = root.querySelector<HTMLElement>('[data-tips-tour]');
+  const switchBtn = root.querySelector<HTMLElement>('[data-tips-switch]');
+  const offer = root.querySelector<HTMLElement>('[data-tips-offer]');
+  const offerYes = root.querySelector<HTMLElement>('[data-tips-offer-yes]');
+  const offerNo = root.querySelector<HTMLElement>('[data-tips-offer-no]');
+
+  // Kept in memory for the page: never re-read after this first read.
+  let state: TipsState = readState(store);
+  const toured = new Set<string>();
+  let markers: HTMLElement[] = [];
+  let open: { destroy(): void } | null = null;
+  let gone = false;
+
+  const currentStep = (): string => root.querySelector<HTMLElement>('.wizard-panel.on')?.dataset.step ?? '';
+  const panelOf = (step: string): Element | null => root.querySelector(`.wizard-panel[data-step="${step}"]`);
+
+  function closeTour(): void {
+    const d = open;
+    open = null;
+    d?.destroy();
+  }
+
+  function config(overlayOpacity: number, showProgress: boolean) {
+    return {
+      overlayOpacity,
+      showProgress,
+      allowClose: true,
+      popoverClass: 'vtsb-tip',
+      animate: !doc.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      nextBtnText: 'Next',
+      prevBtnText: 'Back',
+      doneBtnText: 'Done',
+    };
+  }
+
+  const stepOf = (found: Array<{ tip: Tip; el: HTMLElement }>) =>
+    found.map(({ tip, el }) => ({
+      element: el,
+      popover: { title: tip.title, description: tip.text, ...(tip.side ? { side: tip.side } : {}) },
+    }));
+
+  /** Opens the given tips in one driver run (a tour, or one tip for a marker). */
+  async function run(step: string, found: Array<{ tip: Tip; el: HTMLElement }>, source: Source, single: boolean): Promise<void> {
+    if (found.length === 0) return;
+    let factory: DriverFactory;
+    try {
+      factory = await loadDriver();
+    } catch {
+      return; // the tour is a bonus; a failed load changes nothing
+    }
+    if (gone || currentStep() !== step) return;
+    closeTour();
+    let last = -1;
+    const cfg = config(single ? 0 : 0.15, !single);
+    const steps = stepOf(found);
+    const d: ReturnType<DriverFactory> = factory({
+      ...cfg,
+      ...(single ? {} : { steps }),
+      onHighlighted: (_el, _step, opts) => {
+        last = Math.max(last, opts.driver.getActiveIndex() ?? 0);
+      },
+      onDestroyed: () => {
+        if (open === handle) open = null;
+        send('tips_tour_finished', { step, reached_end: last >= found.length - 1 }, { page });
+      },
+    });
+    const handle = { destroy: () => d.destroy() };
+    open = handle;
+    send('tips_tour_started', { step, source }, { page });
+    if (single) {
+      d.highlight(steps[0]!);
+      last = 0;
+    } else {
+      d.drive();
+    }
+  }
+
+  function tourStep(step: string, source: Source): Promise<void> {
+    return run(step, resolveTips(tourFor(page, step), panelOf(step), doc), source, false);
+  }
+
+  function clearMarkers(): void {
+    for (const m of markers) m.remove();
+    markers = [];
+  }
+
+  function drawMarkers(step: string): void {
+    clearMarkers();
+    const panel = panelOf(step);
+    if (panel === null) return;
+    const tips = tourFor(page, step);
+    const marked = new Set<HTMLElement>();
+    for (const m of markersFor(page, step)) {
+      const tip = tips.find((t) => t.key === m.key);
+      if (!tip) continue;
+      const found = resolveTips([tip], panel, doc);
+      const hit = found[0];
+      if (!hit || marked.has(hit.el)) continue;
+      marked.add(hit.el);
+      const btn = doc.createElement('button');
+      btn.setAttribute('type', 'button');
+      btn.className = 'wizard-tip-marker';
+      btn.setAttribute('aria-label', `Tip: ${m.label}`);
+      btn.textContent = '?';
+      btn.addEventListener('click', (ev) => {
+        ev?.stopPropagation?.();
+        void run(step, [hit], 'marker', true);
+      });
+      hit.el.insertBefore(btn, hit.el.firstChild);
+      markers.push(btn);
+    }
+  }
+
+  function showSwitch(): void {
+    if (!switchBtn) return;
+    switchBtn.setAttribute('aria-pressed', String(state.on));
+    switchBtn.textContent = state.on ? 'Tips: on' : 'Tips: off';
+  }
+  function hideOffer(): void {
+    if (offer) offer.hidden = true;
+  }
+
+  function applyState(next: TipsState): void {
+    state = next;
+    showSwitch();
+    if (state.on) drawMarkers(currentStep());
+    else clearMarkers();
+  }
+
+  if (row) row.hidden = false;
+  showSwitch();
+  if (offer) offer.hidden = !state.showOffer;
+  if (state.on) drawMarkers(currentStep());
+
+  tourBtn?.addEventListener('click', () => void tourStep(currentStep(), 'button'));
+  switchBtn?.addEventListener('click', () => applyState(setOn(store, !state.on)));
+  offerYes?.addEventListener('click', () => {
+    send('tips_offer_answered', { answer: 'yes' }, { page });
+    applyState(answerOffer(store, true));
+    hideOffer();
+    void tourStep(currentStep(), 'offer');
+  });
+  offerNo?.addEventListener('click', () => {
+    send('tips_offer_answered', { answer: 'no' }, { page });
+    applyState(answerOffer(store, false));
+    hideOffer();
+  });
+
+  const onStep = (ev: Event): void => {
+    const detail = (ev as CustomEvent<WizardStepDetail>).detail;
+    closeTour();
+    clearMarkers();
+    if (!state.on) return;
+    drawMarkers(detail.id);
+    const activeTag = doc.activeElement ? doc.activeElement.tagName.toUpperCase() : null;
+    if (shouldAutoPlay({ on: state.on, stepId: detail.id, toured, activeTag })) {
+      toured.add(detail.id);
+      void tourStep(detail.id, 'auto');
+    }
+  };
+  root.addEventListener(WIZARD_STEP_EVENT, onStep);
+
+  return {
+    destroy(): void {
+      gone = true;
+      root.removeEventListener(WIZARD_STEP_EVENT, onStep);
+      closeTour();
+      clearMarkers();
+    },
+  };
+}
