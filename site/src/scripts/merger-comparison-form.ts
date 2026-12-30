@@ -41,6 +41,14 @@ function positive(raw: string): number | null {
   return Number.isFinite(n) && n > 0 ? n : null;
 }
 
+/**
+ * The address of the page for a study group, without the site's base path; null for a number the build has
+ * no merger group for (6 and 16 are not committees).
+ */
+export function mergerComparisonHref(number: number, data: Pick<CombinerData, 'groupings'>): string | null {
+  return data.groupings.some((g) => g.number === number) ? `/model/merger-comparisons/?group=${number}` : null;
+}
+
 /** Factors 1 and 1, year 2034, and the year's State rate and yield (blank when the build has none). */
 export function startForm(sources: MergerSources): MergerForm {
   return {

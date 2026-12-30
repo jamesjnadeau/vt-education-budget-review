@@ -1,0 +1,147 @@
+---
+/**
+ * Merger Comparisons (/model/merger-comparisons/): pick a merger study group and see each town's rate if each
+ * supervisory union merged and if the whole group merged, under today's rules and the new formula. The
+ * markup here is the controls and empty containers; scripts/merger-comparison-tool.ts fills them. Generated
+ * JSON is imported only here and handed to the script through window globals, as /combiner/ does.
+ */
+import { FOUNDATION_YEARS } from '@vt-budget/model';
+import type { DeflatorRecord } from '@vt-budget/model';
+
+import Base from '../../layouts/Base.astro';
+import combiner from '../../generated/combiner.json';
+import parameters from '../../generated/parameters.json';
+import resolvedAdm from '../../generated/resolved-adm.json';
+import deflator from '../../generated/deflator.json';
+import type { PrefillSpending } from '../../scripts/adm-prefill.ts';
+import { fy2025Slice, trimDeflator } from '../../scripts/foundation-data.ts';
+import { MERGER_COPY, leavesOutMarkup } from '../../scripts/merger-comparison-view.ts';
+import '../../styles/merger-comparison.css';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const groups = [...combiner.groupings].sort((a, b) => a.number - b.number);
+const spending = (resolvedAdm as { spending?: Record<string, Record<string, PrefillSpending>> }).spending ?? {};
+const liveParameters = JSON.stringify(parameters);
+const combinerData = JSON.stringify(combiner);
+const resolvedAdmData = JSON.stringify({ entities: {}, spending: fy2025Slice(spending, Object.keys(combiner.districts)) });
+const deflatorData = JSON.stringify(trimDeflator(deflator as DeflatorRecord, 2025));
+const copy = MERGER_COPY as Record<string, string>;
+---
+
+<Base
+  title="Merger Comparisons | Vermont School Budgets"
+  description="Pick a merger study group and see what each town's home tax rate could be if each supervisory union became one district, or if the whole group did."
+>
+  <div class="merger-page">
+    <h1>Merger Comparisons</h1>
+    <p class="lede">{copy.lede}</p>
+    <p>{copy.suGloss}</p>
+    <p class="field-help">
+      {copy.countMistake}
+      <a href={`${base}${copy.countMistakePath}`}>{copy.countMistakeLink}</a>
+    </p>
+
+    <form id="merger-form" novalidate>
+      <fieldset class="field-group">
+        <legend>Your group</legend>
+        <div class="controls">
+          <div class="field">
+            <label for="merger-group">Merger study group</label>
+            <select id="merger-group">
+              <option value="">Pick a group</option>
+              {groups.map((g) => <option value={String(g.number)}>{g.name}</option>)}
+            </select>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="field-group">
+        <legend>Spending</legend>
+        <div class="controls">
+          <div class="field">
+            <label for="merger-su-factor">Spending multiplier if each supervisory union merges</label>
+            <input id="merger-su-factor" type="text" inputmode="decimal" value="1" aria-describedby="merger-factor-help merger-su-help" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="merger-group-factor">Spending multiplier if the whole group merges</label>
+            <input id="merger-group-factor" type="text" inputmode="decimal" value="1" aria-describedby="merger-factor-help" autocomplete="off" />
+          </div>
+        </div>
+        <p class="field-help" id="merger-factor-help">{copy.factorHelp}</p>
+        <p class="field-help" id="merger-su-help">{copy.suFactorHelp}</p>
+      </fieldset>
+
+      <div id="merger-message" role="status" aria-live="polite"></div>
+
+      <div id="merger-list" class="merger-merge-list"></div>
+
+      <div id="merger-tables" hidden>
+        <div id="merger-table-today" class="merger-table-wrap"></div>
+        <div class="controls merger-year">
+          <div class="field">
+            <label for="merger-year">Year for the new formula</label>
+            <select id="merger-year">
+              {FOUNDATION_YEARS.map((y) => <option value={String(y)} selected={y === 2034}>{y}</option>)}
+            </select>
+          </div>
+        </div>
+        <div id="merger-table-new" class="merger-table-wrap"></div>
+      </div>
+
+      <fieldset class="field-group">
+        <legend>New formula assumptions</legend>
+        <div class="controls">
+          <div class="field">
+            <label for="merger-rate">State tax rate to assume</label>
+            <input id="merger-rate" type="text" inputmode="decimal" aria-describedby="merger-rate-help" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="merger-yield">Yield for extra spending</label>
+            <input id="merger-yield" type="text" inputmode="decimal" aria-describedby="merger-yield-help" autocomplete="off" />
+          </div>
+        </div>
+        <p class="field-help" id="merger-rate-help">{copy.rateHelp}</p>
+        <p class="field-help" id="merger-yield-help">{copy.yieldHelp}</p>
+      </fieldset>
+    </form>
+
+    <details class="notice-more">
+      <summary>Why many new-formula rates are the same in both columns</summary>
+      <p>{copy.whySame}</p>
+    </details>
+    <details class="notice-more">
+      <summary>What we filled in, and where it came from</summary>
+      <div id="merger-filled-in"></div>
+    </details>
+    <details class="notice-more">
+      <summary>What this leaves out</summary>
+      <Fragment set:html={leavesOutMarkup()} />
+    </details>
+
+    <div class="share-tools merger-actions">
+      <button type="button" id="merger-share">Copy shareable link</button>
+      <button type="button" id="merger-print">Print or save as PDF</button>
+      <span id="merger-share-status" class="share-status" role="status" aria-live="polite"></span>
+    </div>
+    <p>
+      <a id="merger-combiner-link" href={`${base}/combiner/`} data-base={base}>See rates today on the Combine districts page</a>
+    </p>
+  </div>
+</Base>
+
+<script define:vars={{ liveParameters, combinerData, resolvedAdmData, deflatorData }}>
+  window.__VT_PARAMETERS__ = JSON.parse(liveParameters);
+  window.__VT_COMBINER__ = JSON.parse(combinerData);
+  window.__VT_RESOLVED_ADM__ = JSON.parse(resolvedAdmData);
+  window.__VT_DEFLATOR__ = JSON.parse(deflatorData);
+</script>
+
+<script>
+  import { initMergerComparison } from '../../scripts/merger-comparison-tool';
+  initMergerComparison(
+    window.__VT_PARAMETERS__ ?? [],
+    window.__VT_COMBINER__ ?? { fiscal_year: 2026, districts: {}, towns: {}, sus: {}, groupings: [] },
+    window.__VT_RESOLVED_ADM__?.spending ?? {},
+    window.__VT_DEFLATOR__ ?? null,
+  );
+</script>

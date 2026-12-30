@@ -25,6 +25,7 @@ export const STATIC_PAGE_SOURCES: Record<string, string> = {
   // Most of /model/'s words live in the shared wizard page, not in the thin page file.
   '/model/': 'site/src/components/ModelWizardPage.astro',
   '/model/foundation/': `${PAGES}/model/foundation/index.astro`,
+  '/model/merger-comparisons/': `${PAGES}/model/merger-comparisons.astro`,
   '/my/': `${PAGES}/my/index.astro`,
   '/small-sparse/': `${PAGES}/small-sparse/index.astro`,
   '/su/': `${PAGES}/su/index.astro`,

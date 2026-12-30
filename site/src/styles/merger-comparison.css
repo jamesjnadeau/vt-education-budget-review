@@ -1,0 +1,89 @@
+/* The Merger Comparisons page (/model/merger-comparisons/). Only this page loads it. */
+.merger-page .merger-message {
+  font-weight: 600;
+}
+.merger-page .merger-list {
+  padding-left: 1.2rem;
+}
+.merger-page .merger-list li {
+  margin: 0.35rem 0;
+}
+.merger-page .merger-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0.4rem 0 1rem;
+}
+.merger-page .merger-facts dt {
+  font-weight: 600;
+}
+.merger-page .merger-facts dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.merger-page .merger-table {
+  width: 100%;
+  table-layout: auto;
+  margin: 0.75rem 0 1.25rem;
+}
+.merger-page .merger-table caption {
+  text-align: left;
+  font-weight: 700;
+  padding: 0.4rem 0;
+}
+.merger-page .merger-table th[scope='rowgroup'] {
+  background: var(--accent-soft);
+  color: var(--accent-dark);
+  text-align: left;
+}
+.merger-page .merger-table td,
+.merger-page .merger-table th {
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.merger-page .merger-why > summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+.merger-page .merger-why p {
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0;
+  white-space: normal;
+}
+.merger-page .merger-single {
+  font-weight: 400;
+}
+.merger-page input[aria-invalid='true'] {
+  border-color: var(--state-missing);
+  box-shadow: 0 0 0 1px var(--state-missing);
+}
+.merger-page .merger-year {
+  margin: 0.5rem 0;
+}
+
+/* A phone: the two tables stack (they are two tables), so none needs to scroll sideways. */
+@media (max-width: 40rem) {
+  .merger-page .merger-table {
+    font-size: 0.85rem;
+  }
+  .merger-page .merger-table td,
+  .merger-page .merger-table th {
+    padding: 0.35rem 0.3rem;
+  }
+  .merger-page .merger-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .merger-page #merger-form .field-group,
+  .merger-page .merger-year,
+  .merger-page .merger-actions,
+  .merger-page #merger-combiner-link {
+    display: none;
+  }
+  .merger-page details > summary {
+    font-weight: 700;
+  }
+}
