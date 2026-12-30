@@ -1,6 +1,6 @@
 # "Download Excel" on the what-if pages: design
 
-Status: approved by the owner 2026-12-29. Plan: `docs/superpowers/plans/2026-12-29-excel-export.md`. Base: `origin/main` at `c96e725`, which lets Step 4 take up to 10 small schools (#215).
+Status: approved by the owner 2026-12-29. **Phase 1 built 2026-12-30** (branch `feat/excel-export`). Plan: `docs/superpowers/plans/2026-12-29-excel-export.md`. Base: `origin/main` at `c96e725`, which lets Step 4 take up to 10 small schools (#215).
 
 ## Why
 
