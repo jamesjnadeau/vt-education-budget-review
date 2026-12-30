@@ -121,7 +121,7 @@ describe('buildCombinerData', () => {
     expect(d.towns['town/cc']!.published_homestead_rate).toBe(1.6);
   });
 
-  it('finds Underhill Town’s rate under the one "Underhill" row and leaves its CLA unmatched', () => {
+  it('finds Underhill Town’s rate under the one "Underhill" row and uses that row’s CLA', () => {
     const f = fixture();
     const d = buildCombinerData({
       ...f,
@@ -129,8 +129,8 @@ describe('buildCombinerData', () => {
       taxRates: [...f.taxRates, { town: 'Underhill', cla: 0.95, homestead_rate: 1.1423 }],
     });
     expect(d.towns['town/bb']!.published_homestead_rate).toBe(1.1423);
-    expect(d.towns['town/bb']!.cla).toBeNull();
-    expect(d.towns['town/bb']!.cla_source).toBeNull();
+    expect(d.towns['town/bb']!.cla).toBe(0.95);
+    expect(d.towns['town/bb']!.cla_source).toContain('row "Underhill"');
   });
 
   it('gives a null rate when no Tax row matches, even if EdSpend has one', () => {
@@ -735,9 +735,9 @@ describe('the published homestead rate on the real FY2026 build (owner decision 
     expect(towns.filter((t) => data.towns[t]!.published_homestead_rate === null)).toEqual(['town/orford-nh']);
   });
 
-  it('keeps Underhill Town’s rate with no CLA, and gives North Bennington one', (ctx) => {
+  it('keeps Underhill Town’s rate with its CLA from the Tax table, and gives North Bennington one', (ctx) => {
     const { data } = load(ctx);
-    expect(data.towns['town/underhill-town']).toMatchObject({ published_homestead_rate: 1.313, cla: null, cla_source: null });
+    expect(data.towns['town/underhill-town']).toMatchObject({ published_homestead_rate: 1.313, cla: 0.8416 });
     // AOE's copy had no rate for North Bennington; the Tax table does.
     expect(data.towns['town/north-bennington']!.published_homestead_rate).toBe(1.4691);
   });
