@@ -3,7 +3,7 @@
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { initWizard, type Wizard, type WizardOptions } from './shell.ts';
+import { initWizard, WIZARD_STEP_EVENT, type Wizard, type WizardOptions, type WizardStepDetail } from './shell.ts';
 import { WIZARD_STEPS } from './steps.ts';
 
 class FakeClassList {
@@ -75,6 +75,11 @@ class FakeEl {
   dispatch(type: string): void {
     for (const f of [...(this.listeners[type] ?? [])]) f({ target: this });
   }
+  /** A DOM event: calls the listeners registered for `e.type`. */
+  dispatchEvent(e: { type: string }): boolean {
+    for (const f of [...(this.listeners[e.type] ?? [])]) f(e as unknown as { target: unknown });
+    return true;
+  }
   /** A click as a browser does it: a disabled button gets none. */
   click(): void {
     if (!this.disabled) this.dispatch('click');
@@ -137,6 +142,9 @@ afterEach(() => {
 
 /** Eight steps, as on /model/ (Start, five box steps, Result, then the compare step). */
 const STEPS = Array.from({ length: 8 }, (_, i) => ({ id: `s${i}`, title: `T${i}`, bar: `B${i}`, ask: `A${i}` }));
+
+/** Three steps, ids a, b, c. */
+const STEPS3 = ['a', 'b', 'c'].map((id) => ({ id, title: `T${id}`, bar: `B${id}`, ask: `A${id}` }));
 
 interface Built {
   root: FakeEl;
@@ -246,6 +254,27 @@ describe('the wizard shell', () => {
       { block: 'start', behavior: 'auto' },
       { block: 'start', behavior: 'auto' },
     ]);
+  });
+
+  it('dispatches wizard:step on the root after onStep, with the new index and step id', () => {
+    const log: string[] = [];
+    const b = mount({ steps: STEPS3, onStep: (i) => log.push(`onStep ${i}`) });
+    b.root.addEventListener(WIZARD_STEP_EVENT, ((e: { detail: WizardStepDetail }) => {
+      log.push(`event ${e.detail.index} ${e.detail.id}`);
+    }) as never);
+    b.wizard.go(1);
+    expect(log).toEqual([]);
+    settle();
+    expect(log).toEqual(['onStep 1', 'event 1 b']);
+  });
+
+  it('does not dispatch wizard:step for the opening step', () => {
+    const events: unknown[] = [];
+    const b = mount({ steps: STEPS3, start: 2 });
+    b.root.addEventListener(WIZARD_STEP_EVENT, ((e: unknown) => events.push(e)) as never);
+    settle();
+    expect(events).toEqual([]);
+    expect(b.wizard.current()).toBe(2);
   });
 
   it('opens at a later step in place: no slide, no scroll, no focus move, no hash write', () => {
