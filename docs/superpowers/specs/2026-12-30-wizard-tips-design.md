@@ -1,6 +1,6 @@
 # Guided tips on the step-by-step tools: design
 
-Status: draft for owner review (2026-12-30). Approach picked by the owner: **A** (a tour per step plus a tips switch, built on driver.js).
+Status: approved by the owner and built (2026-12-30, branch `feat/wizard-tips`). Approach picked by the owner: **A** (a tour per step plus a tips switch, built on driver.js). Where the build departs from this text, the section "What shipped differently" at the end says so; the code in `site/src/scripts/wizard/tips-content.ts` holds the final words.
 
 ## Why
 
@@ -183,3 +183,13 @@ Three PostHog events: `tips_offer_answered` (yes/no), `tips_tour_started` (page,
 - Popover theme matching the site's colours and fonts.
 - Marker placement in each column header, and on the phone layout.
 - How the onStep hook coexists with the shell's pending focus and slide animation (tours start after the slide finishes).
+
+## What shipped differently (2026-12-30)
+
+- **Fewer repeated tips.** The shared six column tips play only on the first middle step (Students). The later middle steps get four tips each (the step's question, its own boxes text, its own math text ending with a short help line, Next). Reason: the same tips on five steps in a row is about 20 identical popovers in a run, against the goal "as gentle as possible" and the anti-goal of tips that keep coming back. Order on Students: question, boxes, math, help, colours, Next.
+- **Help text.** `/model/` and `/model/foundation/` have no "Why" notes, so their help tip names "In legal words", "From the law" and "Needs". On `/combiner/`, the help tip points at "Why are some boxes blank?", which only the first three middle steps have.
+- **Placement.** Tips on the boxes and math columns point at a short element at the top of the column (the math heading, the first legend or label) and open above it, so they do not flip sideways over the other column. Accepted exceptions: at phone width a tip above a column can cover the last line or two of the column above it, and on the combiner's New formula step the math tip covers part of the towns table above it; both close with Next or Esc.
+- **Last tip.** It does not link the guide page (#218 is not merged); it points at "About this tool" and at "Who made this", where "Contact me" is.
+- **"Turn tips off"** is a button in the footer of tour popovers (not single ? tips); it turns tips off, closes the tour and moves focus to the switch.
+- **driver.js CSS** (about 2 KB) loads with the three tool pages; only the driver.js script loads on first use.
+- **driver.js's ARIA attributes** (`aria-haspopup`, `aria-expanded`, `aria-controls`) are removed from a highlighted element that is not a control, because axe flags them.
