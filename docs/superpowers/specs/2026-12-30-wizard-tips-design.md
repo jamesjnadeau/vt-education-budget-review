@@ -154,6 +154,7 @@ Three PostHog events: `tips_offer_answered` (yes/no), `tips_tour_started` (page,
 
 ## Decided by the owner
 
+- Dimming (2026-12-30, with approval of this doc): a very light layer (about 15%) during a tour; none for the ? markers. driver.js `overlayOpacity: 0.15`; the hints run with `overlay: false`.
 - Approach A (tour per step plus tips switch, driver.js).
 - Same tips on all three tools first, with page-specific tips where steps differ.
 - "Columns" = the boxes and the math column on each step.
