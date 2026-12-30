@@ -255,9 +255,9 @@ describe.skipIf(!HAVE_DATA)('the Tax Department’s rate line over every FY2026 
       }
     }
     // 45 one-town districts (the population above; Dresden and Fairfield's own district get none),
-    // and 165 towns picked in a union's town picker that the State bills through that union alone.
+    // and 166 towns picked in a union's town picker that the State bills through that union alone.
     expect(lines - pickedTowns).toBe(45);
-    expect(pickedTowns).toBe(165);
+    expect(pickedTowns).toBe(166);
     // Maple Run with Fairfield picked: the State bills Fairfield through Maple Run alone.
     const mapleRun = claSelectOptions(planDistrictInputs('ud/maple-run-57', combiner).cla).findIndex((o) => o.text.startsWith('Fairfield ('));
     expect(stateRateLine({ mode: PLAIN, loaded: { entity: 'ud/maple-run-57', year: 2026 }, townPick: mapleRun }, null, combiner)?.text).toMatch(

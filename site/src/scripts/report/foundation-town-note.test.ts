@@ -358,9 +358,9 @@ describe.skipIf(!HAVE_DATA)('the report’s town lines, from the page’s link (
     // The 90 district-town picks with a note on /model/ (state-parts.shared-town.test.ts) can all be loaded.
     expect(noted).toBe(90);
     expect(towns.size).toBe(42);
-    // The 210 picks with the Tax Department's rate (state-parts.real.test.ts: 45 one-town districts,
-    // 165 picked towns) can all be loaded too.
-    expect(rated).toBe(210);
+    // The 211 picks with the Tax Department's rate (state-parts.real.test.ts: 45 one-town districts,
+    // 166 picked towns) can all be loaded too.
+    expect(rated).toBe(211);
     expect(picks).toBeGreaterThan(131);
   });
 });

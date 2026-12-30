@@ -4,6 +4,9 @@ import { describe } from '../../lib/seo';
 import TrackerLink from '../../components/TrackerLink.astro';
 import { getCollection } from 'astro:content';
 import groupingsDoc from '../../generated/groupings.json';
+import combinerData from '../../generated/combiner.json';
+import type { CombinerData } from '../../scripts/combiner-view.ts';
+import { mergerComparisonHref } from '../../scripts/merger-comparison-form.ts';
 import groupingBudgets from '../../generated/grouping-budgets.json';
 import compareDoc from '../../generated/group-compare.json';
 import { createContext, runScenario, defaultAssumptions, formatValue } from '@vt-budget/model';
@@ -74,6 +77,7 @@ const moved = doc.reassignment ?? null;
 const committees = publishedCommittees(moved);
 const committee: Committee | null = committees.find((c) => c.number === grouping.number) ?? null;
 const dissolved = committees.length > 0 && committee === null;
+const mergerHref = mergerComparisonHref(grouping.number, combinerData as unknown as CombinerData);
 const title = committee?.name ?? grouping.name;
 const budgets = budgetsByNumber.get(grouping.number) ?? {
   number: grouping.number,
@@ -161,6 +165,14 @@ const state: 'computed' | 'partial' | 'recruitment' = computable
           eyebrow="Group compare"
           label="Compare the districts in this group side by side"
           hint="Pupils, spending, tax rates and test results."
+        />
+      )}
+      {!dissolved && committee && mergerHref !== null && (
+        <TrackerLink
+          href={`${base}${mergerHref}`}
+          eyebrow="Merger comparison"
+          label="See what a merger could do to tax rates"
+          hint="Each supervisory union as one district, or the whole group."
         />
       )}
       {!dissolved && committee && trackerIds.has(String(grouping.number)) && (

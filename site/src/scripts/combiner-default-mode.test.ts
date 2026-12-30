@@ -156,6 +156,26 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     return copy;
   };
 
+  /**
+   * data/underhill-town-cla gives town/underhill-town its CLA (0.8416) from the Tax table's "Underhill" row.
+   * This moves each member's towns entry for underhill-town: cla null→0.8416, cla_source changes.
+   * Put those back and the pre-fix hash must come back.
+   */
+  const undoUnderhill = (value: unknown): unknown => {
+    const copy = JSON.parse(JSON.stringify(value)) as {
+      members?: { towns?: { town: string; cla: number | null; cla_source: string }[] }[];
+    };
+    for (const m of copy.members ?? []) {
+      for (const t of m.towns ?? []) {
+        if (t.town === 'town/underhill-town') {
+          t.cla = null;
+          t.cla_source = 'no common level of appraisal on file';
+        }
+      }
+    }
+    return copy;
+  };
+
   /** Each pick list with the numbers a reader can check: ready, left out, towns, what the plan does. */
   const lists: {
     name: string;
@@ -171,10 +191,13 @@ describe('the combiner’s default-mode outputs, pinned', () => {
     p1PlanHash?: string;
     /** The plan hash before AOE's weighted amounts (plan 2026-12-19-combiner-rate-today P2; see undoAoe). */
     preAoePlanHash?: string;
+    /** The plan hash before data/underhill-town-cla gave underhill-town its CLA (see undoUnderhill). */
+    underhillPlanHash?: string;
   }[] = [
     // Plan was d5b852cf… (P1): town_districts dropped the not-listed districts. Then 40c89d01… until
-    // plan 2026-12-19-combiner-rate-today P2 (AOE weighted amounts, this plan; see undoAoe).
-    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: '5a76123e8a6d6fe7a642b03979ac4664dbb876b6f64a05ad504fdd9ee6729a15', preAoePlanHash: '40c89d0119b2423eaaad0ac6f941be2413b4f526c8413ad82770885a5080edfc', p1PlanHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665' },
+    // plan 2026-12-19-combiner-rate-today P2 (AOE weighted amounts, this plan; see undoAoe). Then
+    // 5a76123e… until data/underhill-town-cla gave underhill-town its CLA (see undoUnderhill).
+    { name: 'Group 13', pick: (d) => membersOfGroup(d, 13), ready: 3, leftOut: 0, towns: 16, plan: 'ready', summaryHash: 'a8709d24bc9d897c74b4e7621e27c103ee205f1562aac3074919523e4a41544a', planHash: '66abd23c85ca54fe0f840306de581cb22d393073c3cd75f38f70a1986e49172f', preAoePlanHash: '40c89d0119b2423eaaad0ac6f941be2413b4f526c8413ad82770885a5080edfc', p1PlanHash: 'd5b852cfba1c3004de233139b08d67b445f5c9893455ea064dac556b6ec8d665', underhillPlanHash: '5a76123e8a6d6fe7a642b03979ac4664dbb876b6f64a05ad504fdd9ee6729a15' },
     // Summary was cfa0b648… and plan 6eb3c44a… (P1): Somerset's reason, and town_districts. Then plan 5844b520…
     // until plan 2026-12-19-combiner-rate-today P2 (AOE weighted amounts, this plan; see undoAoe).
     { name: 'Group 3', pick: (d) => membersOfGroup(d, 3), ready: 12, leftOut: 1, towns: 24, plan: 'ready', summaryHash: 'faa5b3200b04c07a442a2a4ec716ef3ea34eb010440a0b0c59a00ceaebc01c64', planHash: '8087c7edebdfaa28c1cd7167448a043c2bdc7b50975d1f89abf941f6292c3112', preAoePlanHash: '5844b520cd77936428d8ed3f6b76c719352e7704dc4726e08fdc5803de314a88', p1SummaryHash: 'cfa0b6486d710dabe9c0bcdd5734d1c6a8a05eccffaeb8c6ce3cb3dcea4d6751', p1PlanHash: '6eb3c44a90ba393567e2f6a6d6434f2a8789f2287d1586577a1e0c7840df3571' },
@@ -209,8 +232,9 @@ describe('the combiner’s default-mode outputs, pinned', () => {
         expect(plan.options.pooled_inputs).toEqual({ state_placed_fte: 0, poverty_185_fpl: null, english_learners: null });
       }
       expect(sha(plan)).toBe(list.planHash);
-      if (list.preAoePlanHash) expect(sha(undoAoe(plan))).toBe(list.preAoePlanHash);
-      if (list.p1PlanHash) expect(sha(undoP2(undoAoe(plan), data))).toBe(list.p1PlanHash);
+      if (list.underhillPlanHash) expect(sha(undoUnderhill(plan))).toBe(list.underhillPlanHash);
+      if (list.preAoePlanHash) expect(sha(undoAoe(undoUnderhill(plan)))).toBe(list.preAoePlanHash);
+      if (list.p1PlanHash) expect(sha(undoP2(undoAoe(undoUnderhill(plan)), data))).toBe(list.p1PlanHash);
     });
   }
 

@@ -7,7 +7,7 @@
  * does nothing.
  */
 
-export type PageId = 'funding_taxes' | 'foundation_best_guess' | 'combiner';
+export type PageId = 'funding_taxes' | 'foundation_best_guess' | 'combiner' | 'merger_comparisons';
 
 export interface EventMap {
   // Existing events, properties exactly as sent today.
