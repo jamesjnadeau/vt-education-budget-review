@@ -56,8 +56,8 @@ describe('merger comparison markup, real build', () => {
     expect(v).toContain('$1.7139');
     expect(v).toContain('$1.3888');
     expect(v).toContain('$0.3251 less');
-    expect(html).toContain('<th scope="rowgroup" colspan="4">');
-    for (const h of ['Town', 'If each supervisory union merged', 'If the whole group merged', 'Difference']) expect(html).toContain(`>${h}</th>`);
+    expect(html).toContain('<th scope="rowgroup" colspan="5">');
+    for (const h of ['Town', 'Rate today', 'If each supervisory union merged', 'If the whole group merged', 'Difference']) expect(html).toContain(`>${h}</th>`);
   });
 
   it('names the district outside the group', (ctx) => {

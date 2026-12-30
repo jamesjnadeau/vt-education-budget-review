@@ -44,7 +44,8 @@
 }
 /* The rates keep their digits together; the difference may wrap at its space ("$0.1375 / less"). */
 .merger-page .merger-table td:nth-child(2),
-.merger-page .merger-table td:nth-child(3) {
+.merger-page .merger-table td:nth-child(3),
+.merger-page .merger-table td:nth-child(4) {
   white-space: nowrap;
 }
 .merger-page .merger-why > summary {
@@ -100,4 +101,17 @@
   .merger-page details > summary {
     font-weight: 700;
   }
+}
+
+/* Words only a screen reader needs, so each "Why?" says which cell it belongs to. */
+.merger-page .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

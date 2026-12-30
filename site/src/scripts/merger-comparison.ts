@@ -15,10 +15,13 @@ import { combinerCardOptions, combinerFy2025, foundationForTowns, type CombinerF
 import { isListed, isUsable, nameOf, plainText, pooledAct84Start, stateDensity, toMember, townDistricts, type CombinerData } from './combiner-view.ts';
 import { cardModel } from './foundation-card.ts';
 import { foundationOrNull, foundationSetOf, toParameterSet, type RawParameterSet } from './foundation-params.ts';
+import { townRatesToday, type TownRateToday } from './combiner-rates-today.ts';
 import { homesteadBaseRate, liveSets, propertyYield, publishedStatewideAverage } from './model-tool.ts';
 
 export interface MergerSources {
   data: CombinerData;
+  /** The build's parameter sets, for each town's rate today (`townRatesToday`). */
+  raw: readonly RawParameterSet[];
   /** The year's set joined to the foundation set. */
   parameters: ParameterSet;
   series: DeflatorRecord | null;
@@ -44,6 +47,7 @@ export function mergerSources(
   const parameters = joined?.parameters ?? year;
   return {
     data,
+    raw,
     parameters,
     series: joined?.series ?? series,
     spending,
@@ -108,6 +112,8 @@ export interface RatePair {
 export interface MergerTownRow {
   town: string;
   su: string;
+  /** The rate the town's own district bills today, the same figure /combiner/ shows as its rate today. */
+  rateToday: RateCell;
   today: RatePair;
   years: Readonly<Record<FoundationYear, RatePair>>;
 }
@@ -126,6 +132,8 @@ export type GroupComparison =
 
 export const REASON_SECOND_DISTRICT = 'A school district outside this merger also taxes this town, so its rate can’t be shown as one number.';
 export const REASON_NO_CLA = 'We have no common level of appraisal on file for this town.';
+export const REASON_NO_RATE_TODAY = 'This town pays school tax to more than one district today, so it has no single rate today.';
+export const REASON_NO_RATE_TODAY_OTHER = 'We could not work out today’s rate for this town.';
 export const REASON_NOT_READY = 'The new formula’s numbers are not ready to show.';
 
 const blockedCard = (run: MergerRun): boolean => {
@@ -170,6 +178,24 @@ const andNames = (slugs: readonly string[], data: CombinerData): string => {
   return n.length <= 1 ? (n[0] ?? '') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`;
 };
 
+const todayCache = new WeakMap<MergerSources, ReadonlyMap<string, TownRateToday>>();
+/** Every town's rate today, worked out once for these sources. */
+function ratesToday(sources: MergerSources): ReadonlyMap<string, TownRateToday> {
+  let m = todayCache.get(sources);
+  if (m === undefined) {
+    m = townRatesToday(sources.data, sources.raw);
+    todayCache.set(sources, m);
+  }
+  return m;
+}
+
+function rateTodayCell(town: string, sources: MergerSources): RateCell {
+  const have = ratesToday(sources).get(town);
+  if (have !== undefined) return { value: have.billed, reason: null };
+  const districts = (sources.data.towns[town]?.districts ?? []).filter((d) => isListed(d, sources.data));
+  return { value: null, reason: districts.length > 1 ? REASON_NO_RATE_TODAY : REASON_NO_RATE_TODAY_OTHER };
+}
+
 export function compareMergers(groupNumber: number, boxes: MergerBoxes, sources: MergerSources): GroupComparison {
   const { data } = sources;
   const g = data.groupings.find((x) => x.number === groupNumber);
@@ -207,7 +233,7 @@ export function compareMergers(groupNumber: number, boxes: MergerBoxes, sources:
           pair(yearCell(s.run, town, y, suBlocked.get(s.su) === true, todaySu, data), yearCell(group, town, y, groupBlocked, todayGroup, data)),
         ]),
       ) as Record<FoundationYear, RatePair>;
-      rows.push({ town, su: s.su, today: pair(todaySu, todayGroup), years });
+      rows.push({ town, su: s.su, rateToday: rateTodayCell(town, sources), today: pair(todaySu, todayGroup), years });
     }
   }
   return { kind: 'ready', number: g.number, name: g.name, group, leftOut, sus, rows };

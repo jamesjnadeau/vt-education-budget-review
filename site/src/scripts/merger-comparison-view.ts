@@ -46,7 +46,7 @@ export const MERGER_COPY: Readonly<Record<string, string>> = {
   outside: 'Not in this group: {names}.',
   leftOut: 'Left out: {names}. It has no school district budget of its own, so we can’t work out its numbers.',
   oneDistrict: '{group} is one school district, so there is no merger to compare.',
-  notToday: 'This page does not show today’s rates. You can see them on the Combine districts page.',
+  rateToday: 'Rate today is what each town’s own school district bills now, before any merger. It is the same figure the Combine districts page shows.',
   claGloss: 'how close the town’s listed property values are to what homes really sell for',
 };
 
@@ -67,13 +67,13 @@ export function differenceText(difference: number | null): string {
   return `${formatValue(size, 'rate_per_100')} ${difference > 0 ? 'more' : 'less'}`;
 }
 
-function cellMarkup(cell: RateCell): string {
+function cellMarkup(cell: RateCell, about: string): string {
   if (cell.value !== null) return esc(formatValue(cell.value, 'rate_per_100'));
-  return `${DASH}<details class="merger-why"><summary>Why?</summary><p>${esc(cell.reason ?? 'not worked out')}</p></details>`;
+  return `${DASH}<details class="merger-why"><summary>Why?<span class="sr-only"> No rate ${esc(about)}</span></summary><p>${esc(cell.reason ?? 'not worked out')}</p></details>`;
 }
 
 function tableMarkup(c: Ready, caption: string, pick: (r: Ready['rows'][number]) => RatePair, data: CombinerData): string {
-  const head = ['Town', 'If each supervisory union merged', 'If the whole group merged', 'Difference'];
+  const head = ['Town', 'Rate today', 'If each supervisory union merged', 'If the whole group merged', 'Difference'];
   const body = c.sus
     .map((su) => {
       const single = su.run.single ? ` <span class="merger-single">(already one district)</span>` : '';
@@ -81,14 +81,17 @@ function tableMarkup(c: Ready, caption: string, pick: (r: Ready['rows'][number])
         .filter((r) => r.su === su.su)
         .map((r) => {
           const p = pick(r);
+          const name = nameOf(r.town, data);
           return (
-            `<tr><th scope="row">${esc(nameOf(r.town, data))}</th>` +
-            `<td class="numeric">${cellMarkup(p.su)}</td><td class="numeric">${cellMarkup(p.group)}</td>` +
+            `<tr><th scope="row">${esc(name)}</th>` +
+            `<td class="numeric">${cellMarkup(r.rateToday, `for ${name}, rate today`)}</td>` +
+            `<td class="numeric">${cellMarkup(p.su, `for ${name}, if each supervisory union merged`)}</td>` +
+            `<td class="numeric">${cellMarkup(p.group, `for ${name}, if the whole group merged`)}</td>` +
             `<td class="numeric">${esc(differenceText(p.difference))}</td></tr>`
           );
         })
         .join('');
-      return `<tbody><tr><th scope="rowgroup" colspan="4">${esc(su.label)}${single}</th></tr>${rows}</tbody>`;
+      return `<tbody><tr><th scope="rowgroup" colspan="5">${esc(su.label)}${single}</th></tr>${rows}</tbody>`;
     })
     .join('');
   return (
@@ -184,5 +187,5 @@ export function messageMarkup(c: Exclude<GroupComparison, Ready>, _data?: Combin
 /** What the page leaves out: the card's list, and the line about today's rates. */
 export function leavesOutMarkup(): string {
   const items = omissionFacts(false).map((o) => `<li>${esc(o.text)}</li>`).join('');
-  return `<ul>${items}</ul><p>${esc(copy('notToday'))}</p>`;
+  return `<ul>${items}</ul><p>${esc(copy('rateToday'))}</p>`;
 }

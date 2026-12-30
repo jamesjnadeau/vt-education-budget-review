@@ -14,7 +14,7 @@ It answers part of the State contract's calculator item (due 2027-01-15): compar
 
 1. A new page in the Modeling area called "Merger Comparisons".
 2. It models the SU and the whole group, side by side, and their effect on taxes.
-3. **No district-alone column.**
+3. **No district-alone column.** (A "Rate today" column was first ruled out too, then added by the owner after the page was built, 2026-12-30.)
 4. It uses the latest fully confirmed data we have, and fills in everything it can. Readers only adjust missing data and the spending multiplier.
 5. One page with a group picker (approach 1 below).
 6. **Fix Underhill Town's common level of appraisal in the data first,** in its own small PR. The page then needs no missing-data box.
