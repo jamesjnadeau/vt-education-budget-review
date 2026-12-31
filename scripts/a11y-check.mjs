@@ -28,6 +28,7 @@ export const PAGES = [
   '/model/foundation/',
   '/model/foundation/projections/',
   '/combiner/',
+  '/combiner/how-to/',
   '/methodology/',
   '/methodology/small-sparse/',
   '/ltwadm-error/',

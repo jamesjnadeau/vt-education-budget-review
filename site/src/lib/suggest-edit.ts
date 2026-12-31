@@ -16,6 +16,7 @@ export const STATIC_PAGE_SOURCES: Record<string, string> = {
   '/admin/coverage/': `${PAGES}/admin/coverage.astro`,
   '/changelog/': `${PAGES}/changelog/index.astro`,
   '/combiner/': `${PAGES}/combiner/index.astro`,
+  '/combiner/how-to/': `${PAGES}/combiner/how-to/index.astro`,
   '/contribute/': `${PAGES}/contribute/index.astro`,
   '/contribute/thanks/': `${PAGES}/contribute/thanks/index.astro`,
   '/explanations/': `${PAGES}/explanations/index.astro`,
